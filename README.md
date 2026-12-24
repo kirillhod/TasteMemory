@@ -9,7 +9,7 @@
 - **Приватность по умолчанию:** «Личное» физически не покидает телефон.
 - **Пространства:** «Личное» + одна общая группа (название задаётся при создании).
 - **Платформа:** Android-first на Flutter; iOS/web — позже из того же кода.
-- **Лицензия:** MIT (см. `LICENSE`).
+- **Лицензия:** GPL-3.0-or-later (см. `LICENSE` и раздел «Лицензия» ниже).
 
 Полная спецификация — [docs/SPEC.md](docs/SPEC.md). Реестр решений —
 [docs/DECISIONS.md](docs/DECISIONS.md). План тестирования и матрица покрытия —
@@ -25,6 +25,9 @@
 JPEG в JSON манифеста/экспорта); фото товара можно снять камерой сразу или выбрать из
 галереи; информацию о товаре (имя, бренд, фото) можно редактировать после добавления.
 В v0.3.1: язык текстов напоминаний следует языку приложения (ru/en, Q8).
+В v0.3.2: в настройках появился выбор языка «Как в системе / Русский / English»;
+новые фото товаров и аватары сжимаются в WebP (JPEG — fallback); добавлены пакеты
+фазы 2 в pubspec (`bonsoir`, `shelf`, `workmanager`, dev `patrol`).
 
 Гейт фазы 0 принят владелец по устройству 1 (ADR-014), фаза 1 реализована:
 
@@ -61,15 +64,17 @@ JPEG в JSON манифеста/экспорта); фото товара мож�
 Что проверено (2026-12-24):
 
 - `flutter analyze` — чисто;
-- `flutter test` — **180 тестов, все зелёные** (ядро, drift-БД и инварианты 1–7,
+- `flutter test` — **184 теста, все зелёные** (ядро, drift-БД и инварианты 1–7,
   OFF, виджет-тесты онбординга, каталога, карточки, группы/импорта, настроек, очереди,
   редактирования товара, аватара и выбора источника фото, инварианты манифеста);
-- `flutter build apk --release --split-per-abi` — **APK 0.3.1:** `arm64-v8a` **28.2 МБ**,
-  `armeabi-v7a` 24.6 МБ, `x86_64` 30.4 МБ (versionName 0.3.1, versionCode 2004).
+- `flutter build apk --release --split-per-abi` — **APK 0.3.2:** `arm64-v8a` **28.3 МБ**,
+  `armeabi-v7a` 24.7 МБ, `x86_64` 30.5 МБ (versionName 0.3.2, versionCode 2005).
   Проверено `aapt2`: `com.kirillhod.mytaste`, label `MyTaste`, minSdk 24, targetSdk 36,
-  compileSdk 37, разрешения без `SCHEDULE_EXACT_ALARM` и storage (добавилось `VIBRATE`
-  от flutter_local_notifications), receiver'ы напоминаний на месте. Установлено на
-  телефон the test Android phone обновлением поверх 0.3.0 (2026-12-24 20:13).
+  compileSdk 37, разрешения без `SCHEDULE_EXACT_ALARM`, storage и `FOREGROUND_SERVICE*`
+  (workmanager-разрешения foreground явно удалены через `tools:node="remove"`; остались
+  `VIBRATE` от уведомлений и `WAKE_LOCK` от workmanager — normal permissions),
+  receiver'ы напоминаний на месте. Установлено на телефон the test Android phone обновлением
+  поверх 0.3.1 (2026-12-24 20:26).
 - **Размер APK:** `arm64-v8a` 28.2 МБ — чуть выше цели ~25 МБ (в фазе 0 было 23.1 МБ).
   Что добавило вес: SQLite (`sqlite3`), `flutter_local_notifications`, `image_picker`,
   `flutter_image_compress`, `saf_util`/`saf_stream`, `cached_network_image`, `qr_flutter`.
@@ -154,7 +159,7 @@ adb install -r build\app\outputs\flutter-apk\app-arm64-v8a-release.apk
   core library desugaring (`desugar_jdk_libs:2.1.4`); exact-alarm разрешения не
   используются.
 - **Имена APK:** Flutter называет артефакты по Gradle-модулю (`app-<abi>-release.apk`).
-  Рядом после сборки лежат копии `MyTaste-0.3.1-<abi>.apk`; на устройстве приложение
+  Рядом после сборки лежат копии `MyTaste-0.3.2-<abi>.apk`; на устройстве приложение
   называется `MyTaste` (`android:label`), package id — `com.kirillhod.mytaste`.
 - **Android SDK для сборки:** используется отдельный SDK на `D:` (platforms 34/35/36/37.0,
   build-tools 36.1.0/37.0.0, NDK 28.2.13676358); системный SDK на `C:` не изменяется.
@@ -176,6 +181,40 @@ adb install -r build\app\outputs\flutter-apk\app-arm64-v8a-release.apk
    галереи/камеры; на карточке товара — карандаш «Редактировать товар» (имя, бренд, фото).
 5. Напоминания: «На пробу» → вечером 19:00–21:00 (окно меняется в настройках), только
    если очередь не пуста и уведомления разрешены.
+
+## Лицензия
+
+MyTaste — свободное ПО: распространяется под **GNU General Public License v3.0 or
+later** (GPL-3.0-or-later). Полный текст лицензии — в файле [LICENSE](LICENSE).
+
+```
+MyTaste — personal taste memory
+Copyright (C) 2026 Khodyrev Kirill
+
+This program is free software: you can redistribute it and/or modify
+it under the terms of the GNU General Public License as published by
+the Free Software Foundation, either version 3 of the License, or
+(at your option) any later version.
+
+This program is distributed in the hope that it will be useful,
+but WITHOUT ANY WARRANTY; without even the implied warranty of
+MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+GNU General Public License for more details.
+
+You should have received a copy of the GNU General Public License
+along with this program.  If not, see <https://www.gnu.org/licenses/>.
+```
+
+Что это значит на практике:
+
+- код можно использовать, изучать, менять и распространять, в том числе бесплатно
+  публиковать APK в Google Play / RuStore;
+- если вы распространяете изменённую версию (APK или иной бинарник), её исходники
+  должны быть доступны получателям под той же лицензией — проще всего держать
+  публичный репозиторий на GitHub и прикладывать ссылку на него в описании магазина;
+- закрытые форки и проприетарные переупаковки запрещены;
+- название и логотип **MyTaste** не входят в лицензию на код: форки не должны
+  выдавать себя за оригинальное приложение.
 
 ## Правила работы
 

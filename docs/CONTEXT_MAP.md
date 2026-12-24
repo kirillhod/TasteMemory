@@ -46,7 +46,7 @@
 | `sync_core/merge.dart` | `mergeVerdict(s)`, `mergeProduct`, `mergeMember`, `mergeManifest` | правила слияния (версии в пределах автора, tie-break по `canonicalJson`) |
 | `sync_core/invite.dart` | `Invite` (`toUri`, `tryParse`, `toJson`, `fromManifest`) | QR/файл-приглашение `mytaste://invite?...` |
 | `off/off_client.dart`, `off/off_enricher.dart` | `OffClient.fetchByGtin/parseResponse/toOffCode`, `OffEnricher.enrich/isFallbackName` | обогащение OFF (асинхронное, ошибки глушатся) |
-| `files/photo_picker.dart`, `files/file_transfer.dart` | `PhotoSource` (`gallery`/`camera`), `PhotoPicker`/`DevicePhotoPicker` (`pickAndCompress`, `pickAvatar` — data URI), `FileTransfer`/`SafFileTransfer`/`PickedTextFile` | фото/аватар и SAF-файлы (интерфейсы — для фейков в тестах) |
+| `files/photo_picker.dart`, `files/file_transfer.dart` | `PhotoSource` (`gallery`/`camera`), `PhotoPicker`/`DevicePhotoPicker` (`pickAndCompress`/`pickAvatar` — WebP, JPEG fallback, data URI), `FileTransfer`/`SafFileTransfer`/`PickedTextFile` | фото/аватар и SAF-файлы (интерфейсы — для фейков в тестах) |
 | `reminders/reminder_gateway.dart`, `reminder_coordinator.dart` | `ReminderGateway`/`LocalReminderGateway`, `ReminderCoordinator` (`start`, `requestPermission`, `syncNow`, `notificationsEnabled`) | неточные напоминания |
 | `core/providers.dart` | все Riverpod-провайдеры (см. §5) | связать UI с данными/сервисами |
 | `ui/verdict_style.dart`, `ui/product_thumb.dart`, `ui/freshness.dart`, `ui/profile_avatar.dart`, `ui/avatar_picker.dart`, `ui/photo_source_sheet.dart` | `verdictEmoji/Short/Title/Color`, `roleLabel`, `spaceLabel`, `ProductThumb`, `formatFreshness`, `ProfileAvatar`/`decodeAvatarBytes`, `AvatarPicker`, `showPhotoSourceSheet` | визуальные хелперы, аватар, выбор источника фото |
@@ -130,7 +130,7 @@
 | `reminderCoordinatorProvider` | `Provider<ReminderCoordinator>` | watch в `MyTasteApp`; `start()` слушает стримы |
 | `offClientProvider/offEnricherProvider/photoPickerProvider/fileTransferProvider/reminderGatewayProvider` | `Provider` | сервисы; в тестах подменяются фейками |
 
-## 6. Карта тестов (179 тестов, `flutter test --timeout 60s` ≈ 10 c)
+## 6. Карта тестов (184 теста, `flutter test --timeout 60s` ≈ 10 c)
 
 | Файл | Покрытие |
 |---|---|
