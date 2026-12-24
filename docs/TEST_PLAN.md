@@ -34,7 +34,7 @@ SPEC §11).
 
 ## 2. Automated tests (actually in the repository)
 
-`flutter test` — **205 tests, all green** (2026-12-24; after v0.3.0–v0.5.0 changes and ADR-027):
+`flutter test` — **213 tests, all green** (2026-12-24; after v0.3.0–v0.6.0 changes):
 
 | File | What it verifies |
 |---|---|
@@ -45,6 +45,9 @@ SPEC §11).
 | `test/core/export_format_test.dart` | round-trip, snake_case + `schema_version`, rejection of newer/older schemas, group/personal bundle privacy, data validation (including `photo_hash`) |
 | `test/core/photo_archive_test.dart` | v0.5.0: SHA-256 photo hashes, ZIP round-trip `JSON + photos/<hash>.webp`, ZIP/JSON auto-detection, hash mismatch rejection, ZIP without JSON, broken/non-UTF8 bytes |
 | `test/data/photo_transfer_test.dart` | v0.5.0: `photoHash` on create/edit/remove photo, `collectPhotoBytes`, ZIP import saves photos to `docs/photos/<hash>.<ext>` and updates `photoPath`, old photo never overwrites new |
+| `test/data/lan_sync_test.dart` | v0.6.0: `joinGroup` manifest/rejoin/refuse foreign; loopback HTTP exchange pushes/pulls author bundles + photos, creator stays owner, viewer/editor merge, personal never travels, author bundle has own verdicts only, second exchange idempotent, `lastReceivedAt` freshness |
+| `test/data/group_roles_test.dart` | v0.6.0: owner role changes sync via `role_updated_at`, viewer/left verdict guard, owner-only role changes, leave keeps data + badge, rejoin clears badge |
+| `test/features/group/qr_join_lan_test.dart` | v0.6.0: QR join profile → D1 → manifest → LAN pairing result; Sync now result / no-changes / error snackbars; hotspot start/stop UI |
 | `test/core/off_test.dart` | OFF parser, code normalization, enrichment (fallback name, user name untouched, errors swallowed, manual products not queried) |
 | `test/data/repository_invariants_test.dart` | drift DB: onboarding/profile, verdicts (tombstone, resurrection, queue), lock (D2), aliases/D5, OFF update, D4 merge, export privacy (invariant 2), import/idempotency/commutativity, rejections (invariant 5), foreign group, personal backup, freshness > 24 h, catalog 1000 products < 200 ms |
 | `test/features/scanner/scan_debounce_test.dart` | 2 s window, 2 s boundary, manual input, clock backwards, reset |
@@ -55,6 +58,7 @@ SPEC §11).
 | `test/features/onboarding/onboarding_test.dart` | S0: value, 3 taps to "Just me", "Skip", notification denial/permission, "With group" → group creation |
 | `test/features/catalog/catalog_and_card_test.dart` | S1/S5: "Personal" banner, group dots/aggregate, search, filters, S6.0 when "Group" is selected without a group; S3: one tap → verdict, change, stars, note, "Try", D3; D2 lock; group opinions, "left", freshness > 24 h; S3c: quick add + background OFF, fallback name; D5: weight code binding |
 | `test/features/group/group_settings_try_test.dart` | S6: group creation + D1 (explicit consent) + QR + invite file; group panel, roles, freshness, export without personal; "base gift" import (preview → import → group adoption), rejections (new schema, broken JSON); S7: profile, group name editing (ID/key stable, `name_updated_at`), window 19–21, language choice (system/ru/en, stored in `app_language`), notification permission, OFF/ODbL, personal backup; S4: banner, swipe delete, rating → queue empty, notifications denied/reminders off, reminder text follows app language (ru/en and `app_language` setting) |
+| `test/features/group/group_roles_ui_test.dart` | v0.6.0: owner changes member role via menu, leaves group (badge, data stays) and rejoins (badge cleared) |
 | `test/data/editing_avatar_test.dart` | v0.3.0: `updateProduct` (name/brand/photo, null clearing, ref/verdicts/aliases/queue preserved, errors), OFF does not overwrite user name; profile avatar (known authors + manifest, omitted/null), avatar transfer in group/personal export and import, `mergeMember` (incoming avatar updates local); v0.4.0: `updateGroupName` (trim/errors/id-key stable), same-group name merge by `name_updated_at`, foreign group keeps my name, new name exported |
 | `test/features/editing_avatar_photo_test.dart` | v0.3.0: photo source sheet (camera/gallery) in manual add and product edit; `ProductEditScreen` (name, brand, photo, verdict kept); avatar in settings (camera → save → remove) and on group creation (gallery → manifest); photo avatar on the group page; v0.5.0: "Export with photos" → ZIP with JSON + photos, ZIP import → "Photo in archive" preview → local photo attached |
 | `test/app/locale_test.dart` | ru by default, en for en devices, fallback to ru; `resolveEffectiveLocale`: system follows device, explicit ru/en overrides device |
@@ -68,7 +72,7 @@ SPEC §11).
 | Basket recognition of 50 items from first aim | > 90 % on 3 budget Android phones | Phase 0: 41/43 = 95.3 %; misses — inverted 2D codes (ML Kit does not read them by default) | Gate accepted on device 1 (ADR-014); devices 2–3 not tested |
 | App → scan readiness | < 2 s | Phase 0: cold start 643 ms (App → camera), 932 ms (camera → 1st decode) | Gate accepted (ADR-014) |
 | Card render from local DB | < 200 ms | Local drift streams; catalog search over 1000 products — auto test < 200 ms | Catalog ✓; separate on-device card measurement — not done |
-| APK | ≤ ~25 MB | `flutter build apk --release --split-per-abi` + `aapt2 dump badging` | Phase 0: 23.1 / 19.3 / 25.2 MB. **v0.5.1:** `arm64-v8a` **29.1 MB** (above target by ~4 MB — Q10 closed by maintainer: do not optimize, ADR-020), `armeabi-v7a` 25.8 MB, `x86_64` 31.3 MB (`com.kirillhod.tastememory`, label `TasteMemory`, 0.5.1, versionCode 2008, minSdk 24, targetSdk 36, compileSdk 37, no exact-alarm/storage/`FOREGROUND_SERVICE*`); installed on the phone over 0.5.0 (2026-12-24 21:23) |
+| APK | ≤ ~25 MB | `flutter build apk --release --split-per-abi` + `aapt2 dump badging` | Phase 0: 23.1 / 19.3 / 25.2 MB. **v0.6.0:** `arm64-v8a` **29.4 MB** (above target by ~4 MB — Q10 closed by maintainer: do not optimize, ADR-020), `armeabi-v7a` 26.1 MB, `x86_64` 31.6 MB (`com.kirillhod.tastememory`, label `TasteMemory`, 0.6.0, versionCode 2009, minSdk 24, targetSdk 36, compileSdk 37, no exact-alarm/storage/`FOREGROUND_SERVICE*`); installed on the phone over 0.5.1 (2026-12-24 21:52) |
 | Mandatory network/accounts | 0; core in airplane mode | No network calls in core; network only in `OffEnricher` (errors swallowed) | ✓ (auto — `off_test`); airplane mode on device — verify |
 | Privacy invariant | auto test always green | `repository_invariants_test` (group export without personal), `platform_invariants_test` | ✓ |
 | Crash-free in pilot | ≥ 99 % | — | Pilot (after MVP) |
@@ -77,6 +81,9 @@ SPEC §11).
 
 - Real decoding, camera wake/sleep on tab switches and in background (ADR-027), torch,
   tap-to-focus, zoom, camera permission denial (test #12).
+- Real LAN discovery/exchange on two phones, router client isolation → LocalOnlyHotspot
+  fallback (#10), QR scan on a live camera, workmanager background run, Patrol smoke
+  (`patrol_test/smoke_test.dart`).
 - Inexact reminder delivery in the 19–21 window on Android 13/14 and after reboot
   (tests #13, 14, 22).
 - SAF export/import with a real file manager/cloud (test #15).

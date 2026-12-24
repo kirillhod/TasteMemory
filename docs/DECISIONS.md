@@ -11,7 +11,7 @@ working assumptions were accepted. Disputed items go to "Open questions" for the
 | Platform | Android-first on Flutter; iOS/web later | active |
 | Data model | Personal opinions + shared view; a verdict always has an author | active |
 | Spaces | "Personal" (outside sync) + one group "Family" | active |
-| Synchronization | D: LAN (mDNS + HTTP) + hotspot + QR + manual file; C: SAF folder | active |
+| Synchronization | D: LAN (mDNS + HTTP) + hotspot + QR + manual file; C: SAF folder | D implemented (ADR-028); C postponed by maintainer 2026-12-24 |
 | Trust | Open JSON, soft roles (viewer does not write), honest consent screens | active |
 | Scanner | `mobile_scanner`, bundled ML Kit, fixed formats; camera on demand per maintainer (ADR-027) | implemented in phase 0; ADR-027 |
 | Product key | Normalized GTIN-14; DataMatrix → AI 01 (serial dropped); prefix 2 → binding | GTIN validation done; GS1/weights — phase 1 |
@@ -662,6 +662,67 @@ working assumptions were accepted. Disputed items go to "Open questions" for the
   (`scanner_tab_lifecycle_test.dart`, fake controller); 205 tests green,
   `flutter analyze` clean. Live-device check of heating, permission dialog and first
   decode is still needed.
+
+## ADR-028. Phase 2 LAN sync D: QR join, author bundles over HTTP, hotspot fallback, background task
+
+- **Date:** 2026-12-24
+- **Status:** accepted (it was decided to choose to skip the SAF folder step for now and
+  proceed with QR join, LAN sync, "Sync now", roles and background/live tests)
+- **Decision:**
+  - **QR join (S6.3):** scanner invite dialog → `JoinGroupScreen` (profile) → D1 →
+    `Repository.joinGroup(Invite)` creates a local manifest with the invite's group
+    id/name/key and me as editor → `JoinPairingScreen` (LAN + file fallback). "Join by
+    QR" in S6.0 switches to the Scan tab via `homeTabProvider`. Re-scanning an invite
+    of the current group is a rejoin (clears `left_at`); a second group is refused.
+  - **Author bundles (invariant 1):** `Repository.buildAuthorExportBundle()` contains
+    the manifest, only MY group verdicts (including tombstones), referenced products,
+    aliases and manifest authors. Never personal rows, never foreign verdicts.
+  - **LAN transport (D):** each device runs a `shelf` HTTP server on an ephemeral port
+    and advertises `_tastememory._tcp` via `bonsoir` (TXT: `group`, `author`, `name`).
+    Requests carry `X-TM-Key` = open group key (soft auth). Endpoints:
+    `GET/POST /bundle`, `GET/POST /photos/<sha256>`. Exchange pushes my bundle/photos
+    first, then pulls the peer's, verifies `group_id`/`key` and photo SHA-256, and
+    imports atomically via `importBundle` (idempotent; updates `lastReceivedAt`).
+    Discovery filters by group id and ignores self; `LanSyncCoordinator` keeps the node
+    running while a group exists in the foreground app.
+  - **Hotspot fallback (S6.5):** native Kotlin `LocalOnlyHotspot` behind
+    `com.kirillhod.tastememory/hotspot` (`startHotspot`/`stopHotspot`), requesting
+    `NEARBY_WIFI_DEVICES` on Android 13+; UI shows SSID/password and a refresh hint.
+    `CHANGE_WIFI_STATE` added; no location permissions.
+  - **Sync now (S6.4):** real `SyncNowScreen` with discovered peers, honest counts/no-op
+    and errors; removes the placeholder dialog. Freshness uses import's
+    `lastReceivedAt`.
+  - **Background:** `workmanager` periodic task (15 min, inexact JobScheduler) runs a
+    short LAN discovery/exchange window when a group exists; moved to workmanager-only
+    scheduling (foreground-service permissions remain stripped).
+  - **Live tests:** `patrol_test/smoke_test.dart` (Patrol cold-launch smoke; run with
+    patrol_cli on a device).
+- **Why:** maintainer wanted D (instant local exchange) without waiting for the SAF-folder
+  work; same bundle validation/merge keeps invariants 1–7; photos remain
+  content-addressed.
+- **Consequences:** SAF folder S6.6 (`group/<author_id>.json` + photos) is postponed.
+  LAN/hotspot/Patrol need live-device verification on two phones (router isolation for
+  #10). `role_updated_at` added to `GroupMember` (ADR-029).
+- **Implemented in 0.6.0:** `test/data/lan_sync_test.dart` (loopback HTTP exchange,
+  idempotency, privacy, photo hash, freshness), widget tests `qr_join_lan_test.dart`;
+  `flutter analyze` clean, 213 tests green; APK 0.6.0 (versionCode 2009).
+
+## ADR-029. Soft roles, leave/rejoin: `role_updated_at` + viewer/left write guard
+
+- **Date:** 2026-12-24
+- **Status:** accepted (S6.7 within phase 2)
+- **Decision:** owner can change another active member's role between editor/viewer
+  (`updateMemberRole`, owner role immutable/unassignable). `GroupMember` gets optional
+  `role_updated_at` (`role_updated_at` in JSON, schema stays 1); `mergeMember` uses the
+  later timestamp to propagate role changes, falling back to the legacy deterministic
+  rule when both are absent. `leaveGroup` sets my `left_at` (data stays, badge shown),
+  `rejoinGroup` clears it. A viewer or left member cannot write/delete/lock group
+  verdicts (repository guard + disabled controls + notice on the product card). Group
+  panel has role menu for the owner and Leave/Rejoin buttons.
+- **Why:** S6.7 requires soft roles and leave/return; without a timestamp a local
+  editor/viewer change would be reverted on the next merge.
+- **Consequences:** old manifests without `role_updated_at` keep working; tests
+  `merge_test`, `group_roles_test.dart`, `group_roles_ui_test.dart`.
 
 ## Open questions to the maintainer
 

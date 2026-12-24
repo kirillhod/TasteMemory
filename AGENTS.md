@@ -22,20 +22,18 @@ SPEC wins. Decisions in SPEC §2 are fixed; new or disputed points go to
 
 ## 2. Current state (2026-12-24)
 
-- Phase 0 benchmark gate closed by owner on one device (ADR-014). Phase 1 (local MVP +
-  manual file exchange) done; tags `v0.2.0`–`v0.4.0` (ADR-020…025).
-- `v0.5.0` (phase 2, step 1, Q7/ADR-026): `Product.photoHash` (JSON `photo_hash`, DB
-  schema v3), content-addressed photos `photos/<sha256>.webp`, ZIP export/import with
-  photos; added `archive`, `crypto`. 198 tests green, `flutter analyze` clean; APK 0.5.0
-  installed on the phone; tag `v0.5.0`.
-- `v0.5.1` (ADR-027): scanner camera is on demand — off at launch, starts when the Scan
-  tab is opened, sleeps 12 s after leaving, stops in background; hidden-tab detections
-  ignored. 205 tests green, `flutter analyze` clean; APK 0.5.1 (arm64-v8a 29.1 MB,
-  versionCode 2008) installed on the phone; tag `v0.5.1`.
-- Phase 2 remaining: SAF folder `group/<author_id>.json` + `group/photos/` (invariant 1
-  on disk), QR join (S6.3), mDNS + HTTP exchange (`bonsoir`, `shelf`), hotspot (native
-  Kotlin `LocalOnlyHotspot`), "Sync now" + real sync freshness, roles/leave/return UI
-  (S6.7), `workmanager`/`patrol`. Phase 2 packages are already in pubspec.
+- Phase 0 gate closed on device 1 (ADR-014); phase 1 done; tags `v0.2.0`–`v0.5.1`
+  (ADR-020…027). `v0.5.0` Q7: `Product.photoHash`, schema v3, `photos/<sha256>.webp`,
+  ZIP with photos. `v0.5.1` ADR-027: scanner camera on demand (12 s grace, background stop).
+- `v0.6.0` (phase 2 D, ADR-028/029): QR join (`JoinGroupScreen` → D1 → manifest →
+  `JoinPairingScreen`), LAN `bonsoir`+`shelf` (`/bundle`, `/photos/<sha256>`, `x-tm-key`,
+  `buildAuthorExportBundle` own verdicts only), real `SyncNowScreen` + freshness,
+  LocalOnlyHotspot fallback, soft roles (`role_updated_at`), leave/rejoin, viewer/left
+  write guard, workmanager background LAN sync, `patrol_test/smoke_test.dart`.
+  213 tests green, `flutter analyze` clean; APK 0.6.0 (29.4 MB, versionCode 2009)
+  installed on phone; tag `v0.6.0`.
+- Phase 2 remaining: SAF folder S6.6 (postponed by owner 2026-12-24), live two-phone
+  LAN/hotspot/Patrol verification, workmanager live check.
 - Branch `main`, no remote (local repo); do not push without the owner.
 
 ## 3. Scope guard (SPEC §1, §11)
@@ -155,13 +153,20 @@ manual, try_queue, group, settings); `lib/l10n/` (ARB + generated). Symbols and 
   `TasteMemoryRepository.collectPhotoBytes` collects bytes for export.
 - **Photo picking:** `PhotoPicker.pickAndCompress({source})` / `pickAvatar({source})`;
   `PhotoSource.gallery | camera`; UI sheet `showPhotoSourceSheet`.
+- **LAN/roles (ADR-028/029):** `buildAuthorExportBundle()` exports only my group
+  verdicts + referenced data; `LanSyncServer`/`exchangeWithPeer` push then pull with
+  `x-tm-key`, check group id/key and photo SHA-256; `LanSyncCoordinator` keeps node up
+  in foreground, `background_sync.dart` schedules workmanager 15-min task. `joinGroup`
+  adopts invite (me editor, rejoin clears `left_at`, second group refused). Viewer or
+  left member cannot write/delete/lock group verdicts; owner changes roles via
+  `updateMemberRole` (`role_updated_at` merges later-wins); `leaveGroup`/`rejoinGroup`.
 - **Providers:** Riverpod 3 only — `NotifierProvider`/`Provider`/`StreamProvider`/
   `FutureProvider` (no legacy `StateProvider`). Whole-table drift streams + in-memory
   filtering are intentional at personal scale (1000 products < 200 ms).
 - **UI:** Material import is `package:material_ui/material_ui.dart` (not
   `flutter/material.dart`). All user strings via `AppLocalizations` (ARB ru template + en
   in sync; `flutter gen-l10n` after ARB edits). `HomeShell` keeps `IndexedStack` of 4 tabs
-  (Products, Scan, Try, Group); scanner stays mounted but its camera is on demand
+  (Products, Scan, Try, Group) driven by `homeTabProvider`; scanner stays mounted but its camera is on demand
   (starts on the active Scan tab, sleeps 12 s after leaving, stops in background;
   ADR-027), callbacks ignored unless the tab is active, route is current and `_busy` is
   false; debounce via `ScanDebouncer`. Scanner is
@@ -224,10 +229,7 @@ only (SPEC §11), fakes in tests.
 
 - Inverted 2D codes (white-on-black) are not decoded by ML Kit by default; candidate
   `invertImage: true` on `mobile_scanner`, test on a live device (CPU cost). ADR-014.
-- No LAN/SAF sync yet: "Sync now" shows an honest explanation; group exchange is manual
-  "Export group" → "Import file" (plus ZIP with photos in 0.5.0).
-- Roles (viewer does not write) and leave/return are data/merge/badge only; role/exit UI
-  is phase 2.
+- SAF folder (S6.6) postponed; LAN/hotspot/workmanager/Patrol need live two-phone checks.
 - Import of 5000 products is not benchmarked (search over 1000 has an automated test
   < 200 ms). JSON export reads whole tables into memory.
 - `spaceSelectionProvider` is not persisted between launches (default from onboarding).

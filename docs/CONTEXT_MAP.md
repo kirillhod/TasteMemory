@@ -37,13 +37,14 @@ tables → targeted grep by symbol**. Read `AGENTS.md` first; canon is `docs/SPE
 | `gs1/gs1.dart` | `parseGs1Gtin`, `looksLikeGs1` | DataMatrix "Chestny ZNAK" (AI 01; AI 21 dropped) |
 | `barcode/code_resolver.dart` | `resolveBarcode`, `ResolvedCode` → `GtinProductCode` / `WeightProductCode` / `InviteQrCode` / `UnknownCode`, `expandUpcEToUpcA` | classification of any scanned/entered code |
 | `db/app_database.dart` | tables `Products`, `Verdicts`, `ProductCodes`, `TryItems`, `KnownAuthors`, `Settings`; `AppDatabase.memory()`, `openAppDatabaseFile()`; `schemaVersion = 3` (v1→v2 avatar, v2→v3 `products.photo_hash`) | DB schema; `build_runner` after edits |
-| `data/tastememory_repository.dart` | `TasteMemoryRepository`: `watch*`, `completeOnboarding`, `updateProfile`, `createGroup`, `updateGroupName`, `readManifest`, `productByRef`, `lookupProductRef`, `quickAddProduct`, `createManualProduct`, `updateProduct`, `bindCode`, `applyOffEnrichment`, `mergeProducts`, `putVerdict`, `deleteVerdict`, `lockVerdictToPersonal`, `addTryItem`, `removeTryItem`, `collectPhotoBytes`, `buildGroupExportBundle`, `buildPersonalBackupBundle`, `previewImportSource/Bundle`, `importFromSource/Bundle`; `ImportPreview`, `ImportResult` | any data operation; sections marked `// ---- ... ----` |
+| `data/tastememory_repository.dart` | `TasteMemoryRepository`: `watch*`, `completeOnboarding`, `updateProfile`, `createGroup`, `joinGroup`, `updateGroupName`, `updateMemberRole`, `leaveGroup`, `rejoinGroup`, `readManifest`, `productByRef`, `lookupProductRef`, `quickAddProduct`, `createManualProduct`, `updateProduct`, `bindCode`, `applyOffEnrichment`, `mergeProducts`, `putVerdict`, `deleteVerdict`, `lockVerdictToPersonal`, `addTryItem`, `removeTryItem`, `collectPhotoBytes`, `storedPhotoBytes`, `storePhotoBytes`, `buildAuthorExportBundle`, `buildGroupExportBundle`, `buildPersonalBackupBundle`, `previewImportSource/Bundle`, `importFromSource/Bundle`; `ImportPreview`, `ImportResult` | any data operation; sections marked `// ---- ... ----` |
 | `data/setting_keys.dart` | `SettingKeys.*` (`profileId`, `onboardingDone`, `defaultSpace`, `appLanguage`, `reminderEnabled`, `reminderStartHour`, `reminderEndHour`, `lockWarned`, `groupManifest`) | new local settings |
 | `data/view_models.dart` | `ProductCardData`, `TryQueueItem` | UI models derived from streams |
 | `sync_core/export_format.dart` | `encodeExportBundle`, `decodeExportBundle`, `validateExportMap`, `canonicalJson`, `ImportProblem`, `ImportFormatException` | export/import, validation, rejections |
 | `sync_core/merge.dart` | `mergeVerdict(s)`, `mergeProduct`, `mergeMember`, `mergeManifest` | merge rules (per-author versions, `canonicalJson` tie-break) |
 | `sync_core/invite.dart` | `Invite` (`toUri`, `tryParse`, `toJson`, `fromManifest`) | QR/file invite `tastememory://invite?...` |
 | `sync_core/photo_archive.dart` | `photoHashHex`, `encodeExportZip`, `decodeExportZip`, `decodeExportBytes`, `DecodedExportArchive` | ZIP "JSON + `photos/<sha256>.webp`" (Q7/ADR-026) |
+| `sync_core/lan_sync.dart`, `background_sync.dart`, `hotspot.dart` | `LanSyncServer`, `LanSyncNode`, `exchangeWithPeer`, `LanPeer`, `LanSyncService`; `BackgroundSyncCoordinator`, `runBackgroundLanSync`; `HotspotService`/`MethodChannelHotspotService` | LAN sync, hotspot, workmanager (ADR-028) |
 | `off/off_client.dart`, `off/off_enricher.dart` | `OffClient.fetchByGtin/parseResponse/toOffCode`, `OffEnricher.enrich/isFallbackName` | OFF enrichment (async, errors swallowed) |
 | `files/photo_picker.dart`, `files/file_transfer.dart` | `PhotoSource` (`gallery`/`camera`), `PhotoPicker`/`DevicePhotoPicker` (`pickAndCompress`/`pickAvatar` — WebP, JPEG fallback, data URI), `FileTransfer`/`SafFileTransfer`/`PickedTextFile` | photos/avatar and SAF files (interfaces exist for test fakes) |
 | `reminders/reminder_gateway.dart`, `reminder_coordinator.dart` | `ReminderGateway`/`LocalReminderGateway`, `ReminderCoordinator` (`start`, `requestPermission`, `syncNow`, `notificationsEnabled`) | inexact reminders |
@@ -62,7 +63,7 @@ tables → targeted grep by symbol**. Read `AGENTS.md` first; canon is `docs/SPE
 | S3 Product card | `verdict/presentation/product_card_screen.dart`, `manual/product_edit_screen.dart` | `_put`, `_delete` (D3), `_lock` (D2), `_toggleTry`, `_mergeInto` (D4), "Edit product" → `ProductEditScreen`; states (a)/(b) |
 | S8 Manual add / edit | `manual/manual_add_screen.dart`, `manual/product_edit_screen.dart` | pops `productRef`; optional photo (gallery/camera via `showPhotoSourceSheet`); duplicate hint; edit name/brand/photo |
 | S4 Try queue | `try_queue/try_queue_page.dart` | `Dismissible` (`confirmDismiss` always `false`, list driven by stream), reminder banners |
-| S6 Group | `group/family_page.dart`, `family_empty_state.dart`, `create_family_screen.dart`, `invite_screen.dart`, `widgets/d1_dialog.dart`, `import_flow.dart`, `import_preview_screen.dart`, `group_export.dart` | S6.0/6.1/6.2/6.4 (no sync)/6.8; `startImportFlow`, `exportGroupFlow`, `exportInviteFlow`, `showD1Dialog`; UI says "group", file names keep `family_*` |
+| S6 Group | `group/family_page.dart`, `family_empty_state.dart`, `create_family_screen.dart`, `invite_screen.dart`, `join_group_screen.dart`, `join_pairing_screen.dart`, `sync_now_screen.dart`, `widgets/{d1_dialog,hotspot_section}.dart`, `import_flow.dart`, `import_preview_screen.dart`, `group_export.dart` | S6.0–6.5/6.7/6.8; join/role/leave/sync; "group" UI, `family_*` file names |
 | S7 Settings | `settings/settings_screen.dart`, `settings/trust_info_screen.dart` | profile, window 19–21, notifications, language, OFF/ODbL, personal backup, group name/ID |
 
 ## 3. Key flows (one line each)
@@ -90,7 +91,9 @@ table streams `products/verdicts/aliases/tryItems/authors/settingsProvider`,
 (where we write; group without manifest → personal), `catalogQueryProvider`,
 `catalogFilterProvider`, `catalogRowsProvider` (`buildCatalog`),
 `catalogHasAnyRowsProvider`, `productCardProvider(ref)`, `tryQueueProvider`,
-`notificationsEnabledProvider`, `reminderCoordinatorProvider`; service providers
+`notificationsEnabledProvider`, `reminderCoordinatorProvider`, `canWriteGroupProvider`,
+`lanSyncProvider`/`lanSyncCoordinatorProvider`, `hotspotProvider`,
+`backgroundSyncCoordinatorProvider`; service providers
 `offClient/offEnricher/photoPicker/fileTransfer/reminderGatewayProvider`.
 
 ## 5. Task → minimal context
@@ -104,30 +107,21 @@ table streams `products/verdicts/aliases/tryItems/authors/settingsProvider`,
 | Scanner, formats, codes | `scan_formats.dart` (`kScanFormats`), `scanner_tab.dart`, `scanner_wake_policy.dart`, `code_resolver.dart` | `scan_formats_test`, `code_resolver_test`, `scan_debounce_test`, `scanner_wake_policy_test` | fixed 6 formats; camera on demand + 12 s grace (ADR-027) |
 | Product card (S3) | `product_card_screen.dart` (by method), `verdict_style.dart`, `freshness.dart` | `catalog_and_card_test` | D2 once (`lock_warned`); deletion = tombstone only (D3) |
 | Manual add / D4 / D5 | `manual_add_screen.dart`, `unknown_product_screen.dart`, `repository.mergeProducts/bindCode` | `catalog_and_card_test` (D5), `repository_invariants_test` (D4) | D4 manual products only (`gtin == null`) |
-| Group: create, D1, QR, export/import | `family_page.dart`, `create_family_screen.dart`, `invite_screen.dart`, `d1_dialog.dart`, `import_flow.dart`, `import_preview_screen.dart`, `group_export.dart` | `group_settings_try_test` | D1 explicit consent; group export never includes personal |
+| Group: create, D1, QR, join, LAN, roles | `family_page.dart`, `join_group_screen.dart`, `join_pairing_screen.dart`, `sync_now_screen.dart`, `lan_sync.dart`, `background_sync.dart`, `hotspot.dart` | `group_settings_try_test`, `qr_join_lan_test`, `lan_sync_test`, `group_roles_*` | D1 both sides; author bundle only own verdicts; key header; viewer/left read-only |
 | Settings, OFF, backup | `settings_screen.dart`, `providers.dart`, `off_client.dart` | `group_settings_try_test` (S7), `off_test` | OFF/ODbL attribution always present |
 | Try queue, reminders | `try_queue_page.dart`, `reminder_gateway.dart`, `reminder_coordinator.dart`, `settings_screen.dart` | `group_settings_try_test` (S4), `platform_invariants_test` | inexact alarms only; boot receiver; honest banners |
 | Texts/localization | `lib/l10n/app_ru.arb`, `app_en.arb` | `locale_test`, widget tests by text | ru is template; keys with placeholders have `@key.placeholders` |
 | Manifest/platform | `android/app/src/main/AndroidManifest.xml`, `MainActivity.kt`, `platform_invariants_test.dart` | `platform_invariants_test` | no `SCHEDULE_EXACT_ALARM`, storage permissions, full-screen/foreground |
 | Phase 2 (sync) | see §6 | — | do not change the data model/invariants |
 
-## 6. Phase 2 extension points (sync)
+## 6. Phase 2 sync notes (ADR-028/029)
 
-- **Transport:** new files in `core/sync_core/` (e.g. `author_files.dart`, `transport/…`)
-  and `features/sync/`; reuse `merge.dart`, `export_format.dart`, `Invite` — never
-  duplicate merge/validation.
-- **LAN:** `bonsoir` (mDNS) + `shelf` (mini HTTP), hotspot — native Kotlin
-  (`LocalOnlyHotspot` in `MainActivity.kt` or separate plugin); screens S6.3/S6.5.
-- **SAF folder (C):** `saf_util.pickDirectory` + `saf_stream.writeFileBytes`; write only
-  `group/*.json` and `group/photos/<hash>.webp` (author file + manifest + catalog),
-  **never** personal (invariant 2) — add a test "sync folder has no personal".
-- **Author files:** `group/<author_id>.json` — only this author's verdicts (invariant 1);
-  test "foreign author never leaks into my file".
-- **Photos:** `photos/<sha256>.webp` content-addressed files; ZIP transfer and LAN/SAF
-  share the same model (ADR-026).
-- **workmanager** (background sync, 15 min floor), **patrol** (integration tests).
-- **S6.7 roles/leave/return:** `manifest.members/leftAt` and `mergeMember` exist; UI and
-  viewer write guard on import are needed (phase 1 limitation).
+- **LAN (D):** `bonsoir` `_tastememory._tcp` + `shelf` HTTP `/bundle`, `/photos/<sha256>`
+  (`x-tm-key`, push then pull, merge via `importBundle`); hotspot in `MainActivity.kt`.
+- **SAF (C):** postponed by maintainer 2026-12-24 (`saf_util`/`saf_stream`; only `group/…`,
+  never personal).
+- **Roles/background:** `role_updated_at`, viewer/left read-only, leave/rejoin; workmanager
+  15-min task; `patrol_test/smoke_test.dart`.
 - **Inverted 2D codes:** `invertImage: true` in `scanner_providers.dart`; verify only on a
   live device (affects CPU).
 
