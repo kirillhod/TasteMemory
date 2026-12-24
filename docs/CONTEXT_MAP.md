@@ -49,7 +49,7 @@ tables → targeted grep by symbol**. Read `AGENTS.md` first; canon is `docs/SPE
 | `files/photo_picker.dart`, `files/file_transfer.dart` | `PhotoSource` (`gallery`/`camera`), `PhotoPicker`/`DevicePhotoPicker` (`pickAndCompress`/`pickAvatar` — WebP, JPEG fallback, data URI), `FileTransfer`/`SafFileTransfer`/`PickedTextFile` | photos/avatar and SAF files (interfaces exist for test fakes) |
 | `reminders/reminder_gateway.dart`, `reminder_coordinator.dart` | `ReminderGateway`/`LocalReminderGateway`, `ReminderCoordinator` (`start`, `requestPermission`, `syncNow`, `notificationsEnabled`) | inexact reminders |
 | `providers.dart` | all Riverpod providers (see §4) | wiring UI to data/services |
-| `ui/verdict_style.dart`, `ui/product_thumb.dart`, `ui/freshness.dart`, `ui/profile_avatar.dart`, `ui/avatar_picker.dart`, `ui/photo_source_sheet.dart` | `verdictEmoji/Short/Title/Color`, `roleLabel`, `spaceLabel`, `ProductThumb`, `formatFreshness`, `ProfileAvatar`/`decodeAvatarBytes`, `AvatarPicker`, `showPhotoSourceSheet` | visual helpers, avatar, photo source |
+| `ui/verdict_style.dart`, `ui/product_thumb.dart`, `ui/freshness.dart`, `ui/profile_avatar.dart`, `ui/avatar_picker.dart`, `ui/photo_source_sheet.dart` | `verdictIcon`/`VerdictDot`/`verdictShort/Title/Color`, `roleLabel`, `spaceLabel`, `ProductThumb`, `formatFreshness`, `ProfileAvatar`/`decodeAvatarBytes`, `AvatarPicker`, `showPhotoSourceSheet` | visual helpers, avatar, photo source |
 | `theme/app_theme.dart` | `AppTheme.light()/dark()`, `seedColor` | theme |
 
 ### Features (`lib/features/`)

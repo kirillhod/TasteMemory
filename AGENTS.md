@@ -30,10 +30,10 @@ SPEC wins. Decisions in SPEC §2 are fixed; new or disputed points go to
   `SyncNowScreen` + freshness, LocalOnlyHotspot fallback, soft roles (`role_updated_at`),
   leave/rejoin, viewer/left write guard, workmanager background sync, Patrol smoke.
   0.6.1 fixed discovery (resolve before group filter), refresh keeps HTTP port, friendly
-  unreachable + rediscovery. 214 tests green, `flutter analyze` clean; APK 0.6.1
-  (29.4 MB, versionCode 2010) installed on both phones; tag `v0.6.1`.
-- Phase 2 remaining: SAF folder S6.6 (postponed by owner 2026-12-24), live two-phone
-  LAN/hotspot/Patrol verification, workmanager live check.
+  unreachable + rediscovery. 0.6.2 replaced status emoji with `VerdictDot`/`verdictIcon`
+  (ADR-030; old Android lacks U+1F7E2). 214 tests green, `flutter analyze` clean; APK
+  0.6.2 (29.4 MB, versionCode 2011) installed on both phones; tag `v0.6.2`.
+- Remaining: SAF folder S6.6 (postponed 2026-12-24), live two-phone LAN/hotspot/Patrol/workmanager checks.
 - Branch `main`, no remote (local repo); do not push without the owner.
 
 ## 3. Scope guard (SPEC §1, §11)

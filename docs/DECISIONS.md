@@ -731,6 +731,23 @@ working assumptions were accepted. Disputed items go to "Open questions" for the
 - **Consequences:** old manifests without `role_updated_at` keep working; tests
   `merge_test`, `group_roles_test.dart`, `group_roles_ui_test.dart`.
 
+## ADR-030. Verdict status indicators are app-drawn dots/icons, not emoji
+
+- **Date:** 2026-12-24
+- **Status:** accepted (reported missing green circle on older Android)
+- **Decision:** replace system emoji for app-owned statuses (`🟢/🔴/⚪` in rows, filters,
+  product-card verdict buttons/opinions, personal banner lock) with `VerdictDot`
+  (Container circle using `verdictColor`) and Material `verdictIcon` icons; ARB filter
+  and banner strings no longer embed emoji. User-chosen profile/group avatar emoji stay
+  (that is the feature; photos are the fallback for old fonts).
+- **Why:** `🟢` U+1F7E2 is Unicode 12/Emoji 12 (2019); Android 9 (2018) system emoji
+  font has no glyph, so the buy/status mark rendered as tofu/blank. Vector drawing is
+  identical on every supported Android version and avoids font updates.
+- **Consequences:** `verdictEmoji` removed; `core/ui/verdict_style.dart` exports
+  `verdictIcon`/`VerdictDot`; tests find `VerdictDot` widgets instead of emoji text.
+  `flutter analyze` clean, 214 tests green; APK 0.6.2 (versionCode 2011) installed on
+  both phones.
+
 ## Open questions to the maintainer
 
 | # | Question | When an answer is needed | What the agent does until then |
