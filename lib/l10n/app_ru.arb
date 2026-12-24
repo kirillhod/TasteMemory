@@ -2,60 +2,23 @@
   "@@locale": "ru",
   "appTitle": "MyTaste",
   "scannerTitle": "Сканер",
-  "spikeBadge": "Spike · Фаза 0",
   "cameraStarting": "Запуск камеры…",
-  "cameraReadyIn": "Приложение → камера: {ms} мс",
-  "@cameraReadyIn": {
-    "placeholders": {
-      "ms": { "type": "int" }
-    }
-  },
   "cameraErrorTitle": "Камера недоступна",
   "cameraPermissionDenied": "Нет доступа к камере. Разрешите камеру в настройках или введите код вручную.",
   "cameraErrorGeneric": "Не удалось запустить камеру: {message}",
   "@cameraErrorGeneric": {
-    "placeholders": {
-      "message": { "type": "String" }
-    }
+    "placeholders": { "message": { "type": "String" } }
   },
   "retry": "Повторить",
   "enterCode": "Ввести код",
   "scanHint": "Наведите камеру на штрихкод",
   "tapToFocusHint": "Тап по кадру — фокус",
-  "lastScanTitle": "Последний скан",
-  "acceptedScans": "Принято сканов: {count}",
-  "@acceptedScans": {
-    "placeholders": {
-      "count": { "type": "int" }
-    }
-  },
-  "duplicatesSuppressed": "Отсечено дублей: {count}",
-  "@duplicatesSuppressed": {
-    "placeholders": {
-      "count": { "type": "int" }
-    }
-  },
   "formatManual": "Ввод вручную",
-  "firstDecodePending": "Первый декод: ожидание…",
-  "cameraToFirstDecode": "Камера → первый декод: {ms} мс",
-  "@cameraToFirstDecode": {
-    "placeholders": {
-      "ms": { "type": "int" }
-    }
-  },
-  "processToFirstDecode": "Старт приложения → первый декод: {ms} мс",
-  "@processToFirstDecode": {
-    "placeholders": {
-      "ms": { "type": "int" }
-    }
-  },
   "torchOn": "Фонарик",
   "torchOff": "Выключить фонарик",
   "zoomPercent": "Зум: {percent}%",
   "@zoomPercent": {
-    "placeholders": {
-      "percent": { "type": "int" }
-    }
+    "placeholders": { "percent": { "type": "int" } }
   },
   "manualEntryTitle": "Ввод кода вручную",
   "manualEntryHint": "8–14 цифр штрихкода",
@@ -63,106 +26,346 @@
   "manualEntryChecksumError": "Неверная контрольная цифра",
   "manualEntryValid": "Контрольная цифра верна · GTIN-14: {gtin}",
   "@manualEntryValid": {
-    "placeholders": {
-      "gtin": { "type": "String" }
-    }
+    "placeholders": { "gtin": { "type": "String" } }
   },
   "cancel": "Отмена",
   "apply": "Применить",
-  "benchmarkOpen": "Замер корзины",
-  "benchmarkTitle": "Замер корзины · {target} позиций",
-  "@benchmarkTitle": {
+  "save": "Сохранить",
+  "clear": "Очистить",
+
+  "spacePersonal": "Личное",
+  "spaceFamily": "Семья",
+  "verdictBuy": "Беру",
+  "verdictNeutral": "Нейтрально",
+  "verdictNever": "Не беру",
+  "verdictBuyTitle": "Беру — понравилось",
+  "verdictNeutralTitle": "Нейтрально",
+  "verdictNeverTitle": "Не беру",
+
+  "onboardingTitle1": "Ваша память о вкусе",
+  "onboardingBody1": "Сканируйте штрихкод в магазине и сразу видьте, что вы и ваша семья думаете о товаре. Даже без интернета.",
+  "onboardingNext": "Далее",
+  "onboardingSkip": "Пропустить",
+  "onboardingPermissionsTitle": "Что нужно приложению",
+  "onboardingCameraTitle": "Камера",
+  "onboardingCameraBody": "Нужна для сканирования штрихкодов. Если откажете — останутся ввод кода и ручное добавление.",
+  "onboardingNotificationsTitle": "Уведомления",
+  "onboardingNotificationsBody": "Необязательны: одно неточное напоминание вечером о товарах из очереди «На пробу».",
+  "onboardingAllowNotifications": "Разрешить уведомления",
+  "onboardingNotificationsGranted": "Уведомления разрешены",
+  "onboardingNotificationsDenied": "Уведомления не разрешены — можно включить позже в настройках",
+  "onboardingContinue": "Продолжить",
+  "onboardingChoiceTitle": "С кем вести базу?",
+  "onboardingChoiceBody": "«Только я» — личные вердикты останутся только на этом телефоне. «С семьёй» — создадим семейную группу и пригласим близких.",
+  "onboardingSolo": "Только я",
+  "onboardingWithFamily": "С семьёй",
+  "onboardingSoloHint": "Без группы и лишних шагов",
+  "onboardingFamilyHint": "Создадим семью на следующем шаге",
+
+  "navProducts": "Товары",
+  "navScan": "Скан",
+  "navTry": "На пробу",
+  "navFamily": "Семья",
+
+  "catalogTitle": "Товары",
+  "personalBanner": "🔒 Личное: эти вердикты никогда не покидают телефон",
+  "searchHint": "Поиск по названию, бренду или коду",
+  "filterAll": "Все",
+  "filterBuy": "🟢 Беру",
+  "filterNever": "🔴 Не беру",
+  "filterNeutral": "⚪ Нейтрально",
+  "catalogEmptyTitle": "Пока пусто",
+  "catalogEmptyBody": "Отсканируйте первый товар или добавьте его вручную — вердикт появится здесь.",
+  "catalogNoMatches": "Ничего не найдено",
+  "catalogEmptyFamilyTitle": "Семейной базы ещё нет",
+  "catalogEmptyFamilyBody": "Создайте семью или импортируйте файл, чтобы вести общую базу. Личные вердикты остаются только на этом телефоне.",
+  "familyCreateAction": "Создать семью",
+  "familyImportAction": "Импорт файла",
+  "familyJoinQrAction": "Войти по QR",
+  "familyJoinSoon": "Присоединение по QR-приглашению появится в следующей версии.",
+
+  "scanOrManual": "Не сканируется? Введите код или вручную",
+  "scanManualAction": "Вручную",
+  "scanUnknownTitle": "Это не код товара",
+  "scanUnknownBody": "Код не похож на штрихкод товара: {value}",
+  "@scanUnknownBody": {
+    "placeholders": { "value": { "type": "String" } }
+  },
+  "scanInviteTitle": "Приглашение в семью",
+  "scanInviteBody": "Это QR-приглашение в группу «{name}». Присоединение по QR появится в следующей версии — попросите файл-приглашение или экспорт базы.",
+  "@scanInviteBody": {
+    "placeholders": { "name": { "type": "String" } }
+  },
+
+  "unknownTitle": "Новый товар",
+  "unknownCodeLabel": "Штрихкод: {code}",
+  "@unknownCodeLabel": {
+    "placeholders": { "code": { "type": "String" } }
+  },
+  "unknownNameHint": "Название товара",
+  "unknownNameHelper": "Можно оставить пустым — название, бренд и фото подтянутся из Open Food Facts в фоне, если есть сеть.",
+  "unknownAddButton": "Добавить товар",
+  "unknownAddWithPhoto": "Добавить с фото…",
+  "unknownWeightTitle": "Весовой код",
+  "unknownWeightBody": "Код {code} — весовой (префикс 2). Привяжите его к существующему товару или создайте новый.",
+  "@unknownWeightBody": {
+    "placeholders": { "code": { "type": "String" } }
+  },
+  "unknownBindExisting": "Привязать к существующему",
+  "unknownCreateNew": "Создать новый товар",
+  "unknownBindSearchHint": "Найти товар по названию",
+  "unknownBindEmpty": "В каталоге пока нет товаров для привязки.",
+  "fallbackProductName": "Товар {code}",
+  "@fallbackProductName": {
+    "placeholders": { "code": { "type": "String" } }
+  },
+  "codeBound": "Код привязан к товару «{name}»",
+  "@codeBound": {
+    "placeholders": { "name": { "type": "String" } }
+  },
+  "codeTaken": "Этот код уже привязан к товару «{name}»",
+  "@codeTaken": {
+    "placeholders": { "name": { "type": "String" } }
+  },
+
+  "cardTitle": "Карточка товара",
+  "cardNotFound": "Товар не найден",
+  "cardMyVerdict": "Мой вердикт",
+  "cardNoVerdict": "Вашего вердикта пока нет",
+  "cardChooseVerdict": "Оцените товар — один тап, работает офлайн",
+  "cardChangeVerdict": "Изменить вердикт",
+  "cardNoteHint": "Заметка (например: «приторный»)",
+  "cardSaveNote": "Сохранить заметку",
+  "cardNoteSaved": "Заметка сохранена",
+  "cardTryAdd": "На пробу",
+  "cardTryAdded": "Добавлено в «На пробу»",
+  "cardTryRemove": "Убрать из «На пробу»",
+  "cardTryRemoved": "Убрано из очереди",
+  "cardDelete": "Удалить вердикт",
+  "cardDeleteTitle": "Удалить вердикт?",
+  "cardDeleteBody": "Вердикт исчезнет из базы «{space}». При синхронизации он удалится и у остальных участников. Позже вердикт можно поставить заново.",
+  "@cardDeleteBody": {
+    "placeholders": { "space": { "type": "String" } }
+  },
+  "cardDeleteConfirm": "Удалить",
+  "cardVerdictDeleted": "Вердикт удалён",
+  "cardLock": "Только для меня",
+  "cardLockedMessage": "Вердикт перенесён в «Личное» и скрыт из семейной базы",
+  "cardFamilyTitle": "Мнения семьи",
+  "cardFamilyEmpty": "Других мнений пока нет — поделитесь базой с семьёй.",
+  "cardFreshnessStale": "Данные от {name} получены больше 24 часов назад",
+  "@cardFreshnessStale": {
+    "placeholders": { "name": { "type": "String" } }
+  },
+  "cardLeftBadge": "вышел",
+  "cardAliasesTitle": "Привязанные коды",
+  "cardAliasWeight": "весовой",
+  "cardAliasExtra": "доп. код",
+  "cardMergeAction": "Объединить с другим товаром…",
+  "cardMergeHint": "Выберите ручной товар-дубль, который нужно присоединить к этому",
+  "cardMergeEmpty": "Других ручных товаров без штрихкода нет",
+  "cardMergeConfirmTitle": "Объединить товары?",
+  "cardMergeConfirmBody": "«{drop}» будет присоединён к «{keep}». Вердикты всех авторов, коды и очередь сохранятся.",
+  "@cardMergeConfirmBody": {
     "placeholders": {
-      "target": { "type": "int" }
+      "drop": { "type": "String" },
+      "keep": { "type": "String" }
     }
   },
-  "benchmarkProgress": "Оценено {done} из {target}",
-  "@benchmarkProgress": {
+  "cardMergeConfirm": "Объединить",
+  "cardMergeDone": "Товары объединены",
+  "cardOffAttribution": "Бренд и фото: Open Food Facts (ODbL)",
+
+  "d2Title": "Нельзя развидеть",
+  "d2Body": "Вердикт уже мог попасть в копии у других участников. Мы удалим его из семейной базы, и при синхронизации он исчезнет у них, но гарантировать, что он нигде не остался, нельзя.\n\nВердикт останется только в «Личном» на этом телефоне.",
+  "d2Confirm": "Всё равно скрыть",
+
+  "manualTitle": "Добавить вручную",
+  "manualPhotoPick": "Выбрать фото",
+  "manualPhotoChange": "Заменить фото",
+  "manualPhotoRemove": "Убрать фото",
+  "manualPhotoNote": "Фото сжимается и хранится только на этом телефоне",
+  "manualPhotoFailed": "Не удалось выбрать фото",
+  "manualNameLabel": "Название товара",
+  "manualNameRequired": "Введите название",
+  "manualCodeLabel": "Доп. код (необязательно)",
+  "manualCodeHint": "Весовой или другой штрихкод",
+  "manualCodeFixed": "Код будет привязан к новому товару",
+  "manualSave": "Добавить товар",
+  "manualSaved": "Товар добавлен",
+  "manualSimilarTitle": "Похоже, этот товар уже есть",
+  "manualSimilarOpen": "Открыть «{name}»",
+  "@manualSimilarOpen": {
+    "placeholders": { "name": { "type": "String" } }
+  },
+  "manualBindExisting": "Привязать код к «{name}»",
+  "@manualBindExisting": {
+    "placeholders": { "name": { "type": "String" } }
+  },
+
+  "tryTitle": "На пробу",
+  "tryEmptyTitle": "Очередь пуста",
+  "tryEmptyBody": "Добавляйте товары кнопкой «На пробу» в карточке товара, когда сомневаетесь в покупке.",
+  "tryReminderOn": "Напоминаем вечером в окне {start}–{end}",
+  "@tryReminderOn": {
     "placeholders": {
-      "done": { "type": "int" },
-      "target": { "type": "int" }
+      "start": { "type": "String" },
+      "end": { "type": "String" }
     }
   },
-  "benchmarkHintIdle": "Наведите камеру на штрихкод товара, затем нажмите «Начать позицию» и держите телефон неподвижно.",
-  "benchmarkStartPosition": "Начать позицию {position}",
-  "@benchmarkStartPosition": {
+  "tryReminderOff": "Напоминания выключены — очередь работает, но мы не напомним.",
+  "tryReminderDenied": "Уведомления запрещены — напоминаний не будет. Очередь работает; разрешить уведомления можно в настройках телефона.",
+  "trySwipeRate": "Оценить",
+  "trySwipeRemove": "Убрать",
+  "tryReminderSettings": "Настройки напоминаний",
+
+  "familyTitle": "Семья",
+  "familyIntroTitle": "Семейная база",
+  "familyIntroBody": "Создайте одну семейную группу и делитесь вердиктами с близкими. Личные вердикты в группу не попадают никогда.",
+  "familyImportHint": "Файл экспорта MyTaste (JSON) — «подарок базы» от близких или ваш личный бэкап.",
+  "createFamilyTitle": "Новая семья",
+  "createFamilyNameLabel": "Название группы",
+  "createFamilyNameDefault": "Семья",
+  "createFamilyProfileLabel": "Ваше имя в группе",
+  "createFamilyEmojiLabel": "Эмодзи",
+  "createFamilySubmit": "Создать и показать приглашение",
+  "createFamilyNameRequired": "Введите название группы и ваше имя",
+  "d1Title": "Что увидят другие",
+  "d1Body": "В семейной группе участники увидят:\n• ваше имя и эмодзи;\n• ваши вердикты «Беру / Нейтрально / Не беру», звёзды и заметки в пространстве «Семья»;\n• названия, бренды и фото товаров из семейной базы.\n\nОни НЕ увидят ваши личные вердикты, личные заметки и очередь «На пробу».\n\nФайлы — открытый JSON без шифрования: любой, у кого есть файл или доступ к папке синхронизации, прочитает семейные данные.",
+  "d1Check": "Я понимаю, что эти данные станут доступны участникам группы",
+  "d1Confirm": "Продолжить",
+  "d1HintCheck": "Отметьте подтверждение, чтобы продолжить",
+  "inviteTitle": "Приглашение в семью",
+  "inviteBody": "Покажите этот QR тому, кого приглашаете. Он содержит ID группы и открытый ключ приглашения.",
+  "inviteSaveFile": "Сохранить файл-приглашение",
+  "inviteSaved": "Файл-приглашение сохранён: {name}",
+  "@inviteSaved": {
+    "placeholders": { "name": { "type": "String" } }
+  },
+  "inviteFileTitle": "Приглашение в семью MyTaste",
+  "groupMembersTitle": "Участники",
+  "groupMeBadge": "это вы",
+  "groupLeftBadge": "вышел",
+  "roleOwner": "владелец",
+  "roleEditor": "редактор",
+  "roleViewer": "читатель",
+  "freshnessThisDevice": "на этом устройстве",
+  "freshnessUnknown": "данных ещё не было",
+  "freshnessNow": "только что",
+  "freshnessMinutes": "{n} мин назад",
+  "@freshnessMinutes": {
+    "placeholders": { "n": { "type": "int" } }
+  },
+  "freshnessHours": "{n} ч назад",
+  "@freshnessHours": {
+    "placeholders": { "n": { "type": "int" } }
+  },
+  "freshnessDays": "{n} дн. назад",
+  "@freshnessDays": {
+    "placeholders": { "n": { "type": "int" } }
+  },
+  "groupInviteTitle": "Пригласить близких",
+  "groupSyncAction": "Синк сейчас",
+  "syncSoonTitle": "Синхронизация — в следующей версии",
+  "syncSoonBody": "В этой версии семейная база передаётся файлом: «Экспорт группы» → «Импорт файла». LAN-синхронизация, QR-парование и hotspot появятся в фазе 2.",
+  "groupExportAction": "Экспорт группы",
+  "groupExportHint": "Экспортирует семейные вердикты всех участников. Личное в файл не попадёт.",
+  "exportSaved": "Файл сохранён: {name}",
+  "@exportSaved": {
+    "placeholders": { "name": { "type": "String" } }
+  },
+  "exportFailed": "Не удалось сохранить файл: {error}",
+  "@exportFailed": {
+    "placeholders": { "error": { "type": "String" } }
+  },
+  "importPickFailed": "Не удалось прочитать файл: {error}",
+  "@importPickFailed": {
+    "placeholders": { "error": { "type": "String" } }
+  },
+  "importFailedTitle": "Импорт невозможен",
+  "importPreviewTitle": "Проверка импорта",
+  "importPreviewKindGroup": "Экспорт семейной группы «{name}»",
+  "@importPreviewKindGroup": {
+    "placeholders": { "name": { "type": "String" } }
+  },
+  "importPreviewKindPersonal": "Личный бэкап (только личные вердикты)",
+  "importPreviewForeign": "Группа «{name}» чужая — её авторы и вердикты вольются в вашу семью, а ваша группа останется вашей.",
+  "@importPreviewForeign": {
+    "placeholders": { "name": { "type": "String" } }
+  },
+  "importPreviewNewGroup": "Семья «{name}» будет создана, вы станете её владельцем.",
+  "@importPreviewNewGroup": {
+    "placeholders": { "name": { "type": "String" } }
+  },
+  "importPreviewCounts": "Новых товаров: {products} · новых вердиктов: {verdicts} · обновится вердиктов: {updated} · новых авторов: {authors}",
+  "@importPreviewCounts": {
     "placeholders": {
-      "position": { "type": "int" }
+      "products": { "type": "int" },
+      "verdicts": { "type": "int" },
+      "updated": { "type": "int" },
+      "authors": { "type": "int" }
     }
   },
-  "benchmarkAiming": "Идёт позиция {position}…",
-  "@benchmarkAiming": {
+  "importPreviewUnchanged": "Без изменений: {count} вердиктов",
+  "@importPreviewUnchanged": {
+    "placeholders": { "count": { "type": "int" } }
+  },
+  "importPreviewConfirm": "Импортировать",
+  "importPreviewNote": "Импорт ничего не меняет, пока вы не нажмёте «Импортировать». Файл проверен целиком: при ошибке данные не изменятся.",
+  "importDoneTitle": "Импорт завершён",
+  "importDoneBody": "Добавлено товаров: {products}, вердиктов: {verdicts}, обновлено вердиктов: {updated}, авторов: {authors}.",
+  "@importDoneBody": {
     "placeholders": {
-      "position": { "type": "int" }
+      "products": { "type": "int" },
+      "verdicts": { "type": "int" },
+      "updated": { "type": "int" },
+      "authors": { "type": "int" }
     }
   },
-  "benchmarkAimElapsed": "Прошло: {ms} мс",
-  "@benchmarkAimElapsed": {
-    "placeholders": {
-      "ms": { "type": "int" }
-    }
+  "importOk": "Готово",
+  "importNoChanges": "Всё уже актуально — импортировать нечего.",
+  "importNewer": "Файл создан более новой версией MyTaste. Обновите приложение — импорт отменён, данные не изменены.",
+  "importOlder": "Файл использует неподдерживаемую старую схему. Импорт отменён, данные не изменены.",
+  "importUnsupported": "Это не файл экспорта MyTaste. Импорт отменён, данные не изменены.",
+  "importBroken": "Файл повреждён или не является экспортом MyTaste. Импорт отменён, данные не изменены.",
+  "importInvalid": "Файл не прошёл проверку: {reason}\nИмпорт отменён, данные не изменены.",
+  "@importInvalid": {
+    "placeholders": { "reason": { "type": "String" } }
   },
-  "benchmarkHit": "✓ Позиция {position}: распознано за {ms} мс",
-  "@benchmarkHit": {
-    "placeholders": {
-      "position": { "type": "int" },
-      "ms": { "type": "int" }
-    }
+
+  "settingsTitle": "Настройки",
+  "settingsProfileSection": "Профиль",
+  "settingsNameLabel": "Имя",
+  "settingsEmojiLabel": "Эмодзи",
+  "settingsSaveProfile": "Сохранить профиль",
+  "settingsProfileSaved": "Профиль сохранён",
+  "settingsRemindersSection": "Напоминания",
+  "settingsRemindersEnabled": "Напоминать о очереди «На пробу»",
+  "settingsReminderWindow": "Окно напоминания",
+  "settingsReminderFrom": "с",
+  "settingsReminderTo": "до",
+  "settingsReminderNote": "Напоминание неточное (без точных будильников): система доставит его в выбранном окне. Оно переживает перезапуск приложения и перезагрузку телефона.",
+  "settingsNotificationsOn": "Уведомления разрешены",
+  "settingsNotificationsOff": "Уведомления не разрешены",
+  "settingsRequestNotifications": "Разрешить уведомления",
+  "settingsTrust": "Модель доверия",
+  "settingsTrustSubtitle": "Что увидят другие, роли, открытый JSON",
+  "settingsOffTitle": "Данные о товарах — Open Food Facts",
+  "settingsOffBody": "Названия, бренды и фото некоторых товаров приходят из Open Food Facts (openfoodfacts.org) под лицензией ODbL (opendatacommons.org/licenses/odbl). Приложение полностью работает и без сети.",
+  "settingsBackupPersonal": "Бэкап личного",
+  "settingsBackupPersonalNote": "Экспортирует только личные вердикты в JSON-файл. Храните его в надёжном месте: в нём ваши личные заметки.",
+  "settingsBackupSaved": "Бэкап сохранён: {name}",
+  "@settingsBackupSaved": {
+    "placeholders": { "name": { "type": "String" } }
   },
-  "benchmarkMiss": "✗ Позиция {position}: не распознано",
-  "@benchmarkMiss": {
-    "placeholders": {
-      "position": { "type": "int" }
-    }
+  "settingsAbout": "О приложении",
+  "settingsVersion": "MyTaste {version} · офлайн-first, без аккаунтов и серверов",
+  "@settingsVersion": {
+    "placeholders": { "version": { "type": "String" } }
   },
-  "benchmarkHintAiming": "Держите телефон неподвижно — идёт поиск кода.",
-  "benchmarkNotRecognized": "Не распознано",
-  "benchmarkMissedPositions": "Не распознаны позиции: {positions}",
-  "@benchmarkMissedPositions": {
-    "placeholders": {
-      "positions": { "type": "String" }
-    }
-  },
-  "benchmarkFinish": "Завершить",
-  "benchmarkReset": "Сбросить",
-  "benchmarkNewRun": "Новый замер",
-  "benchmarkSummaryTitle": "Итоги замера",
-  "benchmarkSummaryHitRate": "Распознано с первого наведения: {hits} из {total} ({percent})",
-  "@benchmarkSummaryHitRate": {
-    "placeholders": {
-      "hits": { "type": "int" },
-      "total": { "type": "int" },
-      "percent": { "type": "String" }
-    }
-  },
-  "benchmarkSummaryLatency": "Время до декода, мс: среднее {mean}, медиана {median}, p90 {p90}, мин {min}, макс {max}",
-  "@benchmarkSummaryLatency": {
-    "placeholders": {
-      "mean": { "type": "int" },
-      "median": { "type": "int" },
-      "p90": { "type": "int" },
-      "min": { "type": "int" },
-      "max": { "type": "int" }
-    }
-  },
-  "benchmarkSummaryNoHits": "Нет успешных распознаваний — статистика времени недоступна.",
-  "benchmarkSummaryEmpty": "Пока нет ни одной оценённой позиции.",
-  "benchmarkCopyReport": "Скопировать отчёт",
-  "benchmarkReportCopied": "Отчёт скопирован в буфер обмена",
-  "benchmarkReportHeader": "MyTaste · замер корзины",
-  "benchmarkReportHitLine": "{position}. ✓ {ms} мс · {format} · {code}",
-  "@benchmarkReportHitLine": {
-    "placeholders": {
-      "position": { "type": "int" },
-      "ms": { "type": "int" },
-      "format": { "type": "String" },
-      "code": { "type": "String" }
-    }
-  },
-  "benchmarkReportMissLine": "{position}. ✗ не распознано",
-  "@benchmarkReportMissLine": {
-    "placeholders": {
-      "position": { "type": "int" }
-    }
-  }
+  "trustRolesTitle": "Роли (мягкие)",
+  "trustRolesBody": "Владелец и редактор пишут вердикты. Читатель получает базу, но его правки не принимаются. Роли — договорённость, а не защита: файлы открытые.",
+  "trustOpenTitle": "Открытый JSON",
+  "trustOpenBody": "База — это JSON-файлы с версией схемы. Любой, у кого есть файл или доступ к папке, может прочитать семейные данные. Личное не покидает телефон физически: оно не попадает ни в экспорт группы, ни в синхронизацию.",
+  "trustWhatTitle": "Что видят другие"
 }

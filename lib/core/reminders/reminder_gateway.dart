@@ -1,0 +1,107 @@
+import 'package:flutter_local_notifications/flutter_local_notifications.dart';
+import 'package:timezone/data/latest_all.dart' as tz_data;
+import 'package:timezone/timezone.dart' as tz;
+
+import '../../features/scanner/application/startup_channel.dart';
+
+/// Platform reminder operations, behind an interface so the queue logic and
+/// widget tests never touch the notification plugin.
+abstract class ReminderGateway {
+  /// Whether notifications are allowed right now.
+  Future<bool> notificationsEnabled();
+
+  /// Shows the system permission prompt (Android 13+). Returns the answer.
+  Future<bool> requestPermission();
+
+  /// Schedules ONE daily INEXACT reminder inside the evening window.
+  /// No exact-alarm permission is ever requested (SPEC S4, test case 14).
+  Future<void> scheduleDailyReminder({required int startHour, required int endHour});
+
+  Future<void> cancelReminders();
+}
+
+/// Real implementation: flutter_local_notifications + timezone.
+///
+/// The reminder is a repeating daily notification with
+/// [AndroidScheduleMode.inexactAllowWhileIdle]: Android may delay it, but never
+/// fires it before [startHour]. The plugin's boot receiver reschedules it after
+/// a reboot (see AndroidManifest.xml).
+class LocalReminderGateway implements ReminderGateway {
+  static const int reminderId = 1919;
+  static const String _channelId = 'try_queue_reminder';
+
+  final FlutterLocalNotificationsPlugin _plugin = FlutterLocalNotificationsPlugin();
+  bool _initialized = false;
+  bool _tzReady = false;
+
+  AndroidFlutterLocalNotificationsPlugin? get _android =>
+      _plugin.resolvePlatformSpecificImplementation<AndroidFlutterLocalNotificationsPlugin>();
+
+  Future<void> _ensureInitialized() async {
+    if (!_tzReady) {
+      tz_data.initializeTimeZones();
+      try {
+        final String? name = await readTimeZoneName();
+        if (name != null && name.isNotEmpty) {
+          tz.setLocalLocation(tz.getLocation(name));
+        }
+      } on Object {
+        // Unknown zone name: keep UTC (only shifts the evening reminder time).
+      }
+      _tzReady = true;
+    }
+    if (!_initialized) {
+      await _plugin.initialize(
+        settings: const InitializationSettings(
+          android: AndroidInitializationSettings('@mipmap/ic_launcher'),
+        ),
+      );
+      _initialized = true;
+    }
+  }
+
+  @override
+  Future<bool> notificationsEnabled() async {
+    await _ensureInitialized();
+    return await _android?.areNotificationsEnabled() ?? false;
+  }
+
+  @override
+  Future<bool> requestPermission() async {
+    await _ensureInitialized();
+    return await _android?.requestNotificationsPermission() ?? false;
+  }
+
+  @override
+  Future<void> scheduleDailyReminder({required int startHour, required int endHour}) async {
+    await _ensureInitialized();
+    final tz.TZDateTime now = tz.TZDateTime.now(tz.local);
+    tz.TZDateTime next = tz.TZDateTime(tz.local, now.year, now.month, now.day, startHour);
+    if (!next.isAfter(now)) {
+      next = next.add(const Duration(days: 1));
+    }
+    await _plugin.zonedSchedule(
+      id: reminderId,
+      title: 'Что нового попробовать?',
+      body: 'Загляните в «На пробу» и оцените товары, которые уже пробовали.',
+      scheduledDate: next,
+      notificationDetails: const NotificationDetails(
+        android: AndroidNotificationDetails(
+          _channelId,
+          'Напоминания о дегустации',
+          channelDescription: 'Неточное вечернее напоминание о очереди «На пробу»',
+        ),
+      ),
+      // INEXACT on purpose: no SCHEDULE_EXACT_ALARM / USE_EXACT_ALARM.
+      androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
+      matchDateTimeComponents: DateTimeComponents.time,
+      payload: 'try_queue',
+    );
+  }
+
+  @override
+  Future<void> cancelReminders() async {
+    await _ensureInitialized();
+    await _plugin.cancel(id: reminderId);
+  }
+}

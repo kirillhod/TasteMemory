@@ -1,0 +1,298 @@
+﻿import 'dart:convert';
+
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import 'data/mytaste_repository.dart';
+import 'data/setting_keys.dart';
+import 'data/view_models.dart';
+import 'db/app_database.dart';
+import 'files/file_transfer.dart';
+import 'files/photo_picker.dart';
+import 'models/models.dart';
+import 'off/off_client.dart';
+import 'off/off_enricher.dart';
+import 'reminders/reminder_coordinator.dart';
+import 'reminders/reminder_gateway.dart';
+import '../features/catalog/domain/catalog_view.dart';
+
+// -----------------------------------------------------------------------------
+// Infrastructure (overridden in main() / tests)
+// -----------------------------------------------------------------------------
+
+/// Opened on disk in `main()`; tests override it with an in-memory database.
+final Provider<AppDatabase> databaseProvider = Provider<AppDatabase>((Ref ref) {
+  throw StateError('databaseProvider must be overridden');
+});
+
+final Provider<MytasteRepository> repositoryProvider = Provider<MytasteRepository>(
+  (Ref ref) => MytasteRepository(ref.watch(databaseProvider)),
+);
+
+final Provider<OffClient> offClientProvider = Provider<OffClient>(
+  (Ref ref) => OffClient(),
+);
+
+final Provider<OffEnricher> offEnricherProvider = Provider<OffEnricher>(
+  (Ref ref) => OffEnricher(ref.watch(repositoryProvider), ref.watch(offClientProvider)),
+);
+
+final Provider<PhotoPicker> photoPickerProvider = Provider<PhotoPicker>(
+  (Ref ref) => const DevicePhotoPicker(),
+);
+
+final Provider<FileTransfer> fileTransferProvider = Provider<FileTransfer>(
+  (Ref ref) => SafFileTransfer(),
+);
+
+final Provider<ReminderGateway> reminderGatewayProvider = Provider<ReminderGateway>(
+  (Ref ref) => LocalReminderGateway(),
+);
+
+/// Side-effect coordinator: keeps the inexact reminder in sync with settings
+/// and the queue. Watched once at the app root.
+final Provider<ReminderCoordinator> reminderCoordinatorProvider = Provider<ReminderCoordinator>(
+  (Ref ref) {
+    final ReminderCoordinator coordinator = ReminderCoordinator(ref);
+    coordinator.start();
+    return coordinator;
+  },
+);
+
+/// Whether the OS currently allows notifications. Invalidate it after asking
+/// for the permission or returning from the system settings.
+final notificationsEnabledProvider = FutureProvider.autoDispose<bool>((Ref ref) async {
+  final ReminderCoordinator coordinator = ref.watch(reminderCoordinatorProvider);
+  return coordinator.notificationsEnabled();
+});
+
+// -----------------------------------------------------------------------------
+// Local streams
+// -----------------------------------------------------------------------------
+
+final StreamProvider<List<Product>> productsProvider = StreamProvider<List<Product>>(
+  (Ref ref) => ref.watch(repositoryProvider).watchProducts(),
+);
+
+final StreamProvider<List<Verdict>> verdictsProvider = StreamProvider<List<Verdict>>(
+  (Ref ref) => ref.watch(repositoryProvider).watchVerdicts(),
+);
+
+final StreamProvider<List<CodeAlias>> aliasesProvider = StreamProvider<List<CodeAlias>>(
+  (Ref ref) => ref.watch(repositoryProvider).watchAliases(),
+);
+
+final StreamProvider<List<TryEntry>> tryItemsProvider = StreamProvider<List<TryEntry>>(
+  (Ref ref) => ref.watch(repositoryProvider).watchTryItems(),
+);
+
+final StreamProvider<List<AuthorProfile>> authorsProvider = StreamProvider<List<AuthorProfile>>(
+  (Ref ref) => ref.watch(repositoryProvider).watchAuthors(),
+);
+
+final StreamProvider<Map<String, String>> settingsProvider = StreamProvider<Map<String, String>>(
+  (Ref ref) => ref.watch(repositoryProvider).watchSettings(),
+);
+
+/// True when all core streams have emitted at least once.
+final Provider<bool> dataReadyProvider = Provider<bool>((Ref ref) {
+  return ref.watch(productsProvider).value != null &&
+      ref.watch(verdictsProvider).value != null &&
+      ref.watch(aliasesProvider).value != null &&
+      ref.watch(tryItemsProvider).value != null &&
+      ref.watch(authorsProvider).value != null &&
+      ref.watch(settingsProvider).value != null;
+});
+
+final Provider<bool> onboardedProvider = Provider<bool>((Ref ref) {
+  final Map<String, String>? settings = ref.watch(settingsProvider).value;
+  if (settings == null) {
+    return false;
+  }
+  return settings[SettingKeys.onboardingDone] == '1' && settings[SettingKeys.profileId] != null;
+});
+
+final Provider<AuthorProfile?> myProfileProvider = Provider<AuthorProfile?>((Ref ref) {
+  final Map<String, String>? settings = ref.watch(settingsProvider).value;
+  final List<AuthorProfile>? authors = ref.watch(authorsProvider).value;
+  final String? id = settings?[SettingKeys.profileId];
+  if (id == null || authors == null) {
+    return null;
+  }
+  for (final AuthorProfile author in authors) {
+    if (author.id == id) {
+      return author;
+    }
+  }
+  return null;
+});
+
+final Provider<GroupManifest?> manifestProvider = Provider<GroupManifest?>((Ref ref) {
+  final String? raw = ref.watch(settingsProvider).value?[SettingKeys.groupManifest];
+  if (raw == null) {
+    return null;
+  }
+  try {
+    return GroupManifest.fromJson(jsonDecode(raw) as Map<String, dynamic>);
+  } on Object {
+    return null;
+  }
+});
+
+// -----------------------------------------------------------------------------
+// Active space (the switch on the Товары screen sets where verdicts go)
+// -----------------------------------------------------------------------------
+
+final NotifierProvider<SpaceSelectionNotifier, Space?> spaceSelectionProvider =
+    NotifierProvider<SpaceSelectionNotifier, Space?>(SpaceSelectionNotifier.new);
+
+class SpaceSelectionNotifier extends Notifier<Space?> {
+  @override
+  Space? build() => null;
+
+  void select(Space? space) => state = space;
+}
+
+/// The space shown in the UI: explicit user choice, otherwise the onboarding
+/// default. May be [Space.group] even when no group exists yet (S6.0 state).
+final Provider<Space> activeSpaceProvider = Provider<Space>((Ref ref) {
+  final Space? selection = ref.watch(spaceSelectionProvider);
+  if (selection != null) {
+    return selection;
+  }
+  final String? def = ref.watch(settingsProvider).value?[SettingKeys.defaultSpace];
+  return def == Space.group.name ? Space.group : Space.personal;
+});
+
+/// Where verdicts are actually written: "Семья" without a group falls back to
+/// "Личное" so no verdict is ever stranded in a group space that does not exist.
+final Provider<Space> writeSpaceProvider = Provider<Space>((Ref ref) {
+  final Space active = ref.watch(activeSpaceProvider);
+  final GroupManifest? manifest = ref.watch(manifestProvider);
+  return active == Space.group && manifest == null ? Space.personal : active;
+});
+
+// -----------------------------------------------------------------------------
+// Catalog
+// -----------------------------------------------------------------------------
+
+final NotifierProvider<CatalogQueryNotifier, String> catalogQueryProvider =
+    NotifierProvider<CatalogQueryNotifier, String>(CatalogQueryNotifier.new);
+
+class CatalogQueryNotifier extends Notifier<String> {
+  @override
+  String build() => '';
+
+  void set(String value) => state = value;
+}
+
+final NotifierProvider<CatalogFilterNotifier, CatalogFilter> catalogFilterProvider =
+    NotifierProvider<CatalogFilterNotifier, CatalogFilter>(CatalogFilterNotifier.new);
+
+class CatalogFilterNotifier extends Notifier<CatalogFilter> {
+  @override
+  CatalogFilter build() => CatalogFilter.all;
+
+  void set(CatalogFilter value) => state = value;
+}
+
+final Provider<List<CatalogRow>> catalogRowsProvider = Provider<List<CatalogRow>>((Ref ref) {
+  final List<Product>? products = ref.watch(productsProvider).value;
+  final List<Verdict>? verdicts = ref.watch(verdictsProvider).value;
+  final AuthorProfile? me = ref.watch(myProfileProvider);
+  if (products == null || verdicts == null || me == null) {
+    return const <CatalogRow>[];
+  }
+  final Space space = ref.watch(activeSpaceProvider);
+  final GroupManifest? manifest = ref.watch(manifestProvider);
+  if (space == Space.group && manifest == null) {
+    return const <CatalogRow>[];
+  }
+  return buildCatalog(
+    products: products,
+    verdicts: verdicts,
+    myId: me.id,
+    space: space,
+    manifest: manifest,
+    query: ref.watch(catalogQueryProvider),
+    filter: ref.watch(catalogFilterProvider),
+  );
+});
+
+/// All products of the active space (ignoring search/filter), used for empty
+/// state decisions ("Пока пусто" vs "Ничего не найдено").
+final Provider<bool> catalogHasAnyRowsProvider = Provider<bool>((Ref ref) {
+  final List<Product>? products = ref.watch(productsProvider).value;
+  final List<Verdict>? verdicts = ref.watch(verdictsProvider).value;
+  final AuthorProfile? me = ref.watch(myProfileProvider);
+  if (products == null || verdicts == null || me == null) {
+    return false;
+  }
+  final Space space = ref.watch(activeSpaceProvider);
+  return buildCatalog(
+    products: products,
+    verdicts: verdicts,
+    myId: me.id,
+    space: space,
+    manifest: ref.watch(manifestProvider),
+  ).isNotEmpty;
+});
+
+// -----------------------------------------------------------------------------
+// Product card / queue
+// -----------------------------------------------------------------------------
+
+final productCardProvider = Provider.family<ProductCardData?, String>((Ref ref, String productRef) {
+      final List<Product>? products = ref.watch(productsProvider).value;
+      final List<Verdict>? verdicts = ref.watch(verdictsProvider).value;
+      final List<CodeAlias>? aliases = ref.watch(aliasesProvider).value;
+      final List<TryEntry>? tryItems = ref.watch(tryItemsProvider).value;
+      final List<AuthorProfile>? authors = ref.watch(authorsProvider).value;
+      if (products == null || verdicts == null || aliases == null || tryItems == null || authors == null) {
+        return null;
+      }
+      Product? product;
+      for (final Product p in products) {
+        if (p.ref == productRef) {
+          product = p;
+          break;
+        }
+      }
+      if (product == null) {
+        return null;
+      }
+      return ProductCardData(
+        product: product,
+        verdicts: verdicts.where((Verdict v) => v.productRef == productRef).toList(),
+        authors: <String, AuthorProfile>{
+          for (final AuthorProfile a in authors) a.id: a,
+        },
+        aliases: aliases.where((CodeAlias a) => a.productRef == productRef).toList(),
+        inTryQueue: tryItems.any(
+          (TryEntry t) => t.productRef == productRef && t.status == TryStatus.pending,
+        ),
+      );
+    });
+
+final Provider<List<TryQueueItem>> tryQueueProvider = Provider<List<TryQueueItem>>((Ref ref) {
+  final List<TryEntry>? entries = ref.watch(tryItemsProvider).value;
+  final List<Product>? products = ref.watch(productsProvider).value;
+  if (entries == null || products == null) {
+    return const <TryQueueItem>[];
+  }
+  final Map<String, Product> byRef = <String, Product>{
+    for (final Product p in products) p.ref: p,
+  };
+  final List<TryQueueItem> items = <TryQueueItem>[];
+  for (final TryEntry entry in entries) {
+    final Product? product = byRef[entry.productRef];
+    if (entry.status == TryStatus.pending && product != null) {
+      items.add(TryQueueItem(entry: entry, product: product));
+    }
+  }
+  items.sort((TryQueueItem a, TryQueueItem b) => b.entry.addedAt.compareTo(a.entry.addedAt));
+  return items;
+});
+
+final Provider<String> myAuthorIdProvider = Provider<String>((Ref ref) {
+  return ref.watch(myProfileProvider)?.id ?? '';
+});

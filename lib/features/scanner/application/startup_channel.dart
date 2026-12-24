@@ -19,3 +19,15 @@ Future<int?> readProcessWarmupMs() async {
     return null;
   }
 }
+
+/// IANA name of the device time zone (e.g. `Europe/Moscow`) for scheduling the
+/// evening reminder at local wall-clock time.
+Future<String?> readTimeZoneName() async {
+  try {
+    return await startupChannel.invokeMethod<String>('timeZoneName');
+  } on MissingPluginException {
+    return null;
+  } on PlatformException {
+    return null;
+  }
+}

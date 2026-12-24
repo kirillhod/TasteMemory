@@ -1,0 +1,48 @@
+import '../data/mytaste_repository.dart';
+import 'off_client.dart';
+
+/// Fire-and-forget Open Food Facts enrichment (S3c).
+///
+/// Never blocks the UI: the product already exists locally when this runs, and
+/// any network problem simply leaves the product as it was (test case 20).
+class OffEnricher {
+  OffEnricher(this._repository, this._client);
+
+  final MytasteRepository _repository;
+  final OffClient _client;
+
+  Future<void> enrich(String productRef) async {
+    try {
+      final product = await _repository.productByRef(productRef);
+      final String? gtin = product?.gtin;
+      if (product == null || gtin == null) {
+        return;
+      }
+      final OffProduct? off = await _client.fetchByGtin(gtin);
+      if (off == null) {
+        return;
+      }
+      // Re-read: the user might have renamed the product while the request ran.
+      final current = await _repository.productByRef(productRef);
+      if (current == null) {
+        return;
+      }
+      await _repository.applyOffEnrichment(
+        ref: productRef,
+        name: off.name,
+        brand: off.brand,
+        imageUrl: off.imageUrl,
+        overwriteName: isFallbackName(current.name),
+      );
+    } on Object {
+      // Enrichment must never surface an error to the user.
+    }
+  }
+
+  /// Whether [name] is a generated placeholder that OFF data may replace.
+  static bool isFallbackName(String name) =>
+      name == 'Товар' ||
+      name.startsWith('Товар ') ||
+      name == 'Product' ||
+      name.startsWith('Product ');
+}

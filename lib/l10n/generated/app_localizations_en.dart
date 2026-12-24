@@ -16,15 +16,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get scannerTitle => 'Scanner';
 
   @override
-  String get spikeBadge => 'Spike · Phase 0';
-
-  @override
   String get cameraStarting => 'Starting camera…';
-
-  @override
-  String cameraReadyIn(int ms) {
-    return 'App → camera: $ms ms';
-  }
 
   @override
   String get cameraErrorTitle => 'Camera unavailable';
@@ -51,33 +43,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get tapToFocusHint => 'Tap the frame to focus';
 
   @override
-  String get lastScanTitle => 'Last scan';
-
-  @override
-  String acceptedScans(int count) {
-    return 'Scans accepted: $count';
-  }
-
-  @override
-  String duplicatesSuppressed(int count) {
-    return 'Duplicates suppressed: $count';
-  }
-
-  @override
   String get formatManual => 'Manual entry';
-
-  @override
-  String get firstDecodePending => 'First decode: waiting…';
-
-  @override
-  String cameraToFirstDecode(int ms) {
-    return 'Camera → first decode: $ms ms';
-  }
-
-  @override
-  String processToFirstDecode(int ms) {
-    return 'App start → first decode: $ms ms';
-  }
 
   @override
   String get torchOn => 'Flashlight';
@@ -114,115 +80,771 @@ class AppLocalizationsEn extends AppLocalizations {
   String get apply => 'Apply';
 
   @override
-  String get benchmarkOpen => 'Basket benchmark';
+  String get save => 'Save';
 
   @override
-  String benchmarkTitle(int target) {
-    return 'Basket benchmark · $target items';
+  String get clear => 'Clear';
+
+  @override
+  String get spacePersonal => 'Personal';
+
+  @override
+  String get spaceFamily => 'Family';
+
+  @override
+  String get verdictBuy => 'Buy';
+
+  @override
+  String get verdictNeutral => 'Neutral';
+
+  @override
+  String get verdictNever => 'Never';
+
+  @override
+  String get verdictBuyTitle => 'Buy — liked it';
+
+  @override
+  String get verdictNeutralTitle => 'Neutral';
+
+  @override
+  String get verdictNeverTitle => 'Never buy';
+
+  @override
+  String get onboardingTitle1 => 'Your taste memory';
+
+  @override
+  String get onboardingBody1 =>
+      'Scan a barcode in a store and instantly see what you and your family think about the product. Even offline.';
+
+  @override
+  String get onboardingNext => 'Next';
+
+  @override
+  String get onboardingSkip => 'Skip';
+
+  @override
+  String get onboardingPermissionsTitle => 'What the app needs';
+
+  @override
+  String get onboardingCameraTitle => 'Camera';
+
+  @override
+  String get onboardingCameraBody =>
+      'Needed to scan barcodes. If you decline, code entry and manual adding still work.';
+
+  @override
+  String get onboardingNotificationsTitle => 'Notifications';
+
+  @override
+  String get onboardingNotificationsBody =>
+      'Optional: one inexact evening reminder about the “To try” queue.';
+
+  @override
+  String get onboardingAllowNotifications => 'Allow notifications';
+
+  @override
+  String get onboardingNotificationsGranted => 'Notifications are allowed';
+
+  @override
+  String get onboardingNotificationsDenied =>
+      'Notifications are not allowed — you can enable them later in settings';
+
+  @override
+  String get onboardingContinue => 'Continue';
+
+  @override
+  String get onboardingChoiceTitle => 'Who is this base for?';
+
+  @override
+  String get onboardingChoiceBody =>
+      '“Just me” — personal verdicts stay on this phone only. “With family” — we will create a family group and invite your loved ones.';
+
+  @override
+  String get onboardingSolo => 'Just me';
+
+  @override
+  String get onboardingWithFamily => 'With family';
+
+  @override
+  String get onboardingSoloHint => 'No group, no extra steps';
+
+  @override
+  String get onboardingFamilyHint => 'We will create a family on the next step';
+
+  @override
+  String get navProducts => 'Products';
+
+  @override
+  String get navScan => 'Scan';
+
+  @override
+  String get navTry => 'To try';
+
+  @override
+  String get navFamily => 'Family';
+
+  @override
+  String get catalogTitle => 'Products';
+
+  @override
+  String get personalBanner =>
+      '🔒 Personal: these verdicts never leave the phone';
+
+  @override
+  String get searchHint => 'Search by name, brand or code';
+
+  @override
+  String get filterAll => 'All';
+
+  @override
+  String get filterBuy => '🟢 Buy';
+
+  @override
+  String get filterNever => '🔴 Never';
+
+  @override
+  String get filterNeutral => '⚪ Neutral';
+
+  @override
+  String get catalogEmptyTitle => 'Nothing here yet';
+
+  @override
+  String get catalogEmptyBody =>
+      'Scan your first product or add one manually — its verdict will appear here.';
+
+  @override
+  String get catalogNoMatches => 'Nothing found';
+
+  @override
+  String get catalogEmptyFamilyTitle => 'No family base yet';
+
+  @override
+  String get catalogEmptyFamilyBody =>
+      'Create a family or import a file to keep a shared base. Personal verdicts stay on this phone only.';
+
+  @override
+  String get familyCreateAction => 'Create family';
+
+  @override
+  String get familyImportAction => 'Import file';
+
+  @override
+  String get familyJoinQrAction => 'Join by QR';
+
+  @override
+  String get familyJoinSoon =>
+      'Joining by QR invite is coming in the next version.';
+
+  @override
+  String get scanOrManual => 'Not scanning? Enter code or add manually';
+
+  @override
+  String get scanManualAction => 'Manually';
+
+  @override
+  String get scanUnknownTitle => 'Not a product code';
+
+  @override
+  String scanUnknownBody(String value) {
+    return 'This code does not look like a product barcode: $value';
   }
 
   @override
-  String benchmarkProgress(int done, int target) {
-    return 'Scored $done of $target';
+  String get scanInviteTitle => 'Family invite';
+
+  @override
+  String scanInviteBody(String name) {
+    return 'This is a QR invite to the group “$name”. Joining by QR is coming in the next version — ask for the invite file or a base export.';
   }
 
   @override
-  String get benchmarkHintIdle =>
-      'Point the camera at the product barcode, then tap “Start item” and keep the phone still.';
+  String get unknownTitle => 'New product';
 
   @override
-  String benchmarkStartPosition(int position) {
-    return 'Start item $position';
+  String unknownCodeLabel(String code) {
+    return 'Barcode: $code';
   }
 
   @override
-  String benchmarkAiming(int position) {
-    return 'Item $position in progress…';
+  String get unknownNameHint => 'Product name';
+
+  @override
+  String get unknownNameHelper =>
+      'You can leave it empty — name, brand and photo will be fetched from Open Food Facts in the background if online.';
+
+  @override
+  String get unknownAddButton => 'Add product';
+
+  @override
+  String get unknownAddWithPhoto => 'Add with photo…';
+
+  @override
+  String get unknownWeightTitle => 'Weighted code';
+
+  @override
+  String unknownWeightBody(String code) {
+    return 'Code $code is a weighted code (prefix 2). Bind it to an existing product or create a new one.';
   }
 
   @override
-  String benchmarkAimElapsed(int ms) {
-    return 'Elapsed: $ms ms';
+  String get unknownBindExisting => 'Bind to existing';
+
+  @override
+  String get unknownCreateNew => 'Create new product';
+
+  @override
+  String get unknownBindSearchHint => 'Find a product by name';
+
+  @override
+  String get unknownBindEmpty => 'There are no products to bind to yet.';
+
+  @override
+  String fallbackProductName(String code) {
+    return 'Product $code';
   }
 
   @override
-  String benchmarkHit(int position, int ms) {
-    return '✓ Item $position: decoded in $ms ms';
+  String codeBound(String name) {
+    return 'Code bound to “$name”';
   }
 
   @override
-  String benchmarkMiss(int position) {
-    return '✗ Item $position: not recognised';
+  String codeTaken(String name) {
+    return 'This code is already bound to “$name”';
   }
 
   @override
-  String get benchmarkHintAiming =>
-      'Keep the phone still — looking for a code.';
+  String get cardTitle => 'Product card';
 
   @override
-  String get benchmarkNotRecognized => 'Not recognised';
+  String get cardNotFound => 'Product not found';
 
   @override
-  String benchmarkMissedPositions(String positions) {
-    return 'Items not recognised: $positions';
+  String get cardMyVerdict => 'My verdict';
+
+  @override
+  String get cardNoVerdict => 'You have no verdict yet';
+
+  @override
+  String get cardChooseVerdict => 'Rate it — one tap, works offline';
+
+  @override
+  String get cardChangeVerdict => 'Change verdict';
+
+  @override
+  String get cardNoteHint => 'Note (e.g. “too sweet”)';
+
+  @override
+  String get cardSaveNote => 'Save note';
+
+  @override
+  String get cardNoteSaved => 'Note saved';
+
+  @override
+  String get cardTryAdd => 'To try';
+
+  @override
+  String get cardTryAdded => 'Added to “To try”';
+
+  @override
+  String get cardTryRemove => 'Remove from “To try”';
+
+  @override
+  String get cardTryRemoved => 'Removed from the queue';
+
+  @override
+  String get cardDelete => 'Delete verdict';
+
+  @override
+  String get cardDeleteTitle => 'Delete verdict?';
+
+  @override
+  String cardDeleteBody(String space) {
+    return 'The verdict will disappear from the “$space” base. On sync it will be removed for other members too. You can add it again later.';
   }
 
   @override
-  String get benchmarkFinish => 'Finish';
+  String get cardDeleteConfirm => 'Delete';
 
   @override
-  String get benchmarkReset => 'Reset';
+  String get cardVerdictDeleted => 'Verdict deleted';
 
   @override
-  String get benchmarkNewRun => 'New run';
+  String get cardLock => 'Only for me';
 
   @override
-  String get benchmarkSummaryTitle => 'Benchmark summary';
+  String get cardLockedMessage =>
+      'Verdict moved to “Personal” and hidden from the family base';
 
   @override
-  String benchmarkSummaryHitRate(int hits, int total, String percent) {
-    return 'Recognised on first aim: $hits of $total ($percent)';
+  String get cardFamilyTitle => 'Family opinions';
+
+  @override
+  String get cardFamilyEmpty =>
+      'No other opinions yet — share the base with your family.';
+
+  @override
+  String cardFreshnessStale(String name) {
+    return 'Data from $name was received more than 24 hours ago';
   }
 
   @override
-  String benchmarkSummaryLatency(
-    int mean,
-    int median,
-    int p90,
-    int min,
-    int max,
+  String get cardLeftBadge => 'left';
+
+  @override
+  String get cardAliasesTitle => 'Bound codes';
+
+  @override
+  String get cardAliasWeight => 'weighted';
+
+  @override
+  String get cardAliasExtra => 'extra code';
+
+  @override
+  String get cardMergeAction => 'Merge with another product…';
+
+  @override
+  String get cardMergeHint =>
+      'Pick a manual duplicate to attach to this product';
+
+  @override
+  String get cardMergeEmpty => 'No other manual products without a barcode';
+
+  @override
+  String get cardMergeConfirmTitle => 'Merge products?';
+
+  @override
+  String cardMergeConfirmBody(String drop, String keep) {
+    return '“$drop” will be attached to “$keep”. Verdicts of all authors, codes and the queue are preserved.';
+  }
+
+  @override
+  String get cardMergeConfirm => 'Merge';
+
+  @override
+  String get cardMergeDone => 'Products merged';
+
+  @override
+  String get cardOffAttribution => 'Brand and photo: Open Food Facts (ODbL)';
+
+  @override
+  String get d2Title => 'Can’t be unseen';
+
+  @override
+  String get d2Body =>
+      'The verdict may already be in copies held by other members. We will delete it from the family base and it will disappear on sync, but we cannot guarantee it is gone everywhere.\n\nThe verdict will stay only in “Personal” on this phone.';
+
+  @override
+  String get d2Confirm => 'Hide anyway';
+
+  @override
+  String get manualTitle => 'Add manually';
+
+  @override
+  String get manualPhotoPick => 'Choose photo';
+
+  @override
+  String get manualPhotoChange => 'Replace photo';
+
+  @override
+  String get manualPhotoRemove => 'Remove photo';
+
+  @override
+  String get manualPhotoNote =>
+      'The photo is compressed and stored on this phone only';
+
+  @override
+  String get manualPhotoFailed => 'Could not pick a photo';
+
+  @override
+  String get manualNameLabel => 'Product name';
+
+  @override
+  String get manualNameRequired => 'Enter a name';
+
+  @override
+  String get manualCodeLabel => 'Extra code (optional)';
+
+  @override
+  String get manualCodeHint => 'Weighted or other barcode';
+
+  @override
+  String get manualCodeFixed => 'The code will be bound to the new product';
+
+  @override
+  String get manualSave => 'Add product';
+
+  @override
+  String get manualSaved => 'Product added';
+
+  @override
+  String get manualSimilarTitle => 'Looks like this product already exists';
+
+  @override
+  String manualSimilarOpen(String name) {
+    return 'Open “$name”';
+  }
+
+  @override
+  String manualBindExisting(String name) {
+    return 'Bind code to “$name”';
+  }
+
+  @override
+  String get tryTitle => 'To try';
+
+  @override
+  String get tryEmptyTitle => 'The queue is empty';
+
+  @override
+  String get tryEmptyBody =>
+      'Add products with the “To try” button on a product card when you are unsure about buying.';
+
+  @override
+  String tryReminderOn(String start, String end) {
+    return 'We remind you in the evening between $start and $end';
+  }
+
+  @override
+  String get tryReminderOff =>
+      'Reminders are off — the queue works, but we will not remind you.';
+
+  @override
+  String get tryReminderDenied =>
+      'Notifications are blocked — no reminders will come. The queue works; you can allow notifications in the phone settings.';
+
+  @override
+  String get trySwipeRate => 'Rate';
+
+  @override
+  String get trySwipeRemove => 'Remove';
+
+  @override
+  String get tryReminderSettings => 'Reminder settings';
+
+  @override
+  String get familyTitle => 'Family';
+
+  @override
+  String get familyIntroTitle => 'Family base';
+
+  @override
+  String get familyIntroBody =>
+      'Create one family group and share verdicts with your loved ones. Personal verdicts never get into the group.';
+
+  @override
+  String get familyImportHint =>
+      'A MyTaste export file (JSON) — a “base gift” from your family or your personal backup.';
+
+  @override
+  String get createFamilyTitle => 'New family';
+
+  @override
+  String get createFamilyNameLabel => 'Group name';
+
+  @override
+  String get createFamilyNameDefault => 'Family';
+
+  @override
+  String get createFamilyProfileLabel => 'Your name in the group';
+
+  @override
+  String get createFamilyEmojiLabel => 'Emoji';
+
+  @override
+  String get createFamilySubmit => 'Create and show invite';
+
+  @override
+  String get createFamilyNameRequired => 'Enter the group name and your name';
+
+  @override
+  String get d1Title => 'What others will see';
+
+  @override
+  String get d1Body =>
+      'In the family group members will see:\n• your name and emoji;\n• your verdicts “Buy / Neutral / Never”, stars and notes in the “Family” space;\n• names, brands and photos of products from the family base.\n\nThey will NOT see your personal verdicts, personal notes or the “To try” queue.\n\nFiles are open JSON without encryption: anyone who has the file or access to the sync folder can read the family data.';
+
+  @override
+  String get d1Check =>
+      'I understand that this data will be available to the group members';
+
+  @override
+  String get d1Confirm => 'Continue';
+
+  @override
+  String get d1HintCheck => 'Tick the confirmation to continue';
+
+  @override
+  String get inviteTitle => 'Family invite';
+
+  @override
+  String get inviteBody =>
+      'Show this QR to the person you invite. It contains the group ID and the open invite key.';
+
+  @override
+  String get inviteSaveFile => 'Save invite file';
+
+  @override
+  String inviteSaved(String name) {
+    return 'Invite file saved: $name';
+  }
+
+  @override
+  String get inviteFileTitle => 'MyTaste family invite';
+
+  @override
+  String get groupMembersTitle => 'Members';
+
+  @override
+  String get groupMeBadge => 'you';
+
+  @override
+  String get groupLeftBadge => 'left';
+
+  @override
+  String get roleOwner => 'owner';
+
+  @override
+  String get roleEditor => 'editor';
+
+  @override
+  String get roleViewer => 'viewer';
+
+  @override
+  String get freshnessThisDevice => 'on this device';
+
+  @override
+  String get freshnessUnknown => 'no data received yet';
+
+  @override
+  String get freshnessNow => 'just now';
+
+  @override
+  String freshnessMinutes(int n) {
+    return '$n min ago';
+  }
+
+  @override
+  String freshnessHours(int n) {
+    return '$n h ago';
+  }
+
+  @override
+  String freshnessDays(int n) {
+    return '$n d ago';
+  }
+
+  @override
+  String get groupInviteTitle => 'Invite loved ones';
+
+  @override
+  String get groupSyncAction => 'Sync now';
+
+  @override
+  String get syncSoonTitle => 'Sync is coming in the next version';
+
+  @override
+  String get syncSoonBody =>
+      'In this version the family base is transferred by file: “Export group” → “Import file”. LAN sync, QR pairing and hotspot arrive in Phase 2.';
+
+  @override
+  String get groupExportAction => 'Export group';
+
+  @override
+  String get groupExportHint =>
+      'Exports family verdicts of all members. Personal data never gets into the file.';
+
+  @override
+  String exportSaved(String name) {
+    return 'File saved: $name';
+  }
+
+  @override
+  String exportFailed(String error) {
+    return 'Could not save the file: $error';
+  }
+
+  @override
+  String importPickFailed(String error) {
+    return 'Could not read the file: $error';
+  }
+
+  @override
+  String get importFailedTitle => 'Import is not possible';
+
+  @override
+  String get importPreviewTitle => 'Import preview';
+
+  @override
+  String importPreviewKindGroup(String name) {
+    return 'Family group export “$name”';
+  }
+
+  @override
+  String get importPreviewKindPersonal =>
+      'Personal backup (personal verdicts only)';
+
+  @override
+  String importPreviewForeign(String name) {
+    return 'The group “$name” is foreign — its authors and verdicts will merge into your family, and your group stays yours.';
+  }
+
+  @override
+  String importPreviewNewGroup(String name) {
+    return 'The family “$name” will be created and you will become its owner.';
+  }
+
+  @override
+  String importPreviewCounts(
+    int products,
+    int verdicts,
+    int updated,
+    int authors,
   ) {
-    return 'Time to decode, ms: mean $mean, median $median, p90 $p90, min $min, max $max';
+    return 'New products: $products · new verdicts: $verdicts · verdicts updated: $updated · new authors: $authors';
   }
 
   @override
-  String get benchmarkSummaryNoHits =>
-      'No successful scans — latency statistics are unavailable.';
-
-  @override
-  String get benchmarkSummaryEmpty => 'No items scored yet.';
-
-  @override
-  String get benchmarkCopyReport => 'Copy report';
-
-  @override
-  String get benchmarkReportCopied => 'Report copied to clipboard';
-
-  @override
-  String get benchmarkReportHeader => 'MyTaste · basket benchmark';
-
-  @override
-  String benchmarkReportHitLine(
-    int position,
-    int ms,
-    String format,
-    String code,
-  ) {
-    return '$position. ✓ $ms ms · $format · $code';
+  String importPreviewUnchanged(int count) {
+    return 'Unchanged: $count verdicts';
   }
 
   @override
-  String benchmarkReportMissLine(int position) {
-    return '$position. ✗ not recognised';
+  String get importPreviewConfirm => 'Import';
+
+  @override
+  String get importPreviewNote =>
+      'Nothing changes until you tap “Import”. The whole file has been validated: on error nothing will change.';
+
+  @override
+  String get importDoneTitle => 'Import complete';
+
+  @override
+  String importDoneBody(int products, int verdicts, int updated, int authors) {
+    return 'Products added: $products, verdicts added: $verdicts, verdicts updated: $updated, authors added: $authors.';
   }
+
+  @override
+  String get importOk => 'Done';
+
+  @override
+  String get importNoChanges =>
+      'Everything is already up to date — nothing to import.';
+
+  @override
+  String get importNewer =>
+      'The file was created by a newer version of MyTaste. Update the app — import cancelled, nothing changed.';
+
+  @override
+  String get importOlder =>
+      'The file uses an unsupported old schema. Import cancelled, nothing changed.';
+
+  @override
+  String get importUnsupported =>
+      'This is not a MyTaste export file. Import cancelled, nothing changed.';
+
+  @override
+  String get importBroken =>
+      'The file is damaged or is not a MyTaste export. Import cancelled, nothing changed.';
+
+  @override
+  String importInvalid(String reason) {
+    return 'The file failed validation: $reason\nImport cancelled, nothing changed.';
+  }
+
+  @override
+  String get settingsTitle => 'Settings';
+
+  @override
+  String get settingsProfileSection => 'Profile';
+
+  @override
+  String get settingsNameLabel => 'Name';
+
+  @override
+  String get settingsEmojiLabel => 'Emoji';
+
+  @override
+  String get settingsSaveProfile => 'Save profile';
+
+  @override
+  String get settingsProfileSaved => 'Profile saved';
+
+  @override
+  String get settingsRemindersSection => 'Reminders';
+
+  @override
+  String get settingsRemindersEnabled => 'Remind me about the “To try” queue';
+
+  @override
+  String get settingsReminderWindow => 'Reminder window';
+
+  @override
+  String get settingsReminderFrom => 'from';
+
+  @override
+  String get settingsReminderTo => 'to';
+
+  @override
+  String get settingsReminderNote =>
+      'The reminder is inexact (no exact alarms): the system delivers it inside the chosen window. It survives app restarts and phone reboots.';
+
+  @override
+  String get settingsNotificationsOn => 'Notifications are allowed';
+
+  @override
+  String get settingsNotificationsOff => 'Notifications are not allowed';
+
+  @override
+  String get settingsRequestNotifications => 'Allow notifications';
+
+  @override
+  String get settingsTrust => 'Trust model';
+
+  @override
+  String get settingsTrustSubtitle => 'What others see, roles, open JSON';
+
+  @override
+  String get settingsOffTitle => 'Product data — Open Food Facts';
+
+  @override
+  String get settingsOffBody =>
+      'Names, brands and photos of some products come from Open Food Facts (openfoodfacts.org) under the ODbL licence (opendatacommons.org/licenses/odbl). The app works fully offline.';
+
+  @override
+  String get settingsBackupPersonal => 'Personal backup';
+
+  @override
+  String get settingsBackupPersonalNote =>
+      'Exports personal verdicts only into a JSON file. Keep it in a safe place: it contains your personal notes.';
+
+  @override
+  String settingsBackupSaved(String name) {
+    return 'Backup saved: $name';
+  }
+
+  @override
+  String get settingsAbout => 'About';
+
+  @override
+  String settingsVersion(String version) {
+    return 'MyTaste $version · offline-first, no accounts, no servers';
+  }
+
+  @override
+  String get trustRolesTitle => 'Roles (soft)';
+
+  @override
+  String get trustRolesBody =>
+      'Owner and editor write verdicts. A viewer receives the base, but their edits are not accepted. Roles are an agreement, not protection: the files are open.';
+
+  @override
+  String get trustOpenTitle => 'Open JSON';
+
+  @override
+  String get trustOpenBody =>
+      'The base is JSON files with a schema version. Anyone who has the file or access to the folder can read the family data. Personal data physically never leaves the phone: it is not part of group exports or sync.';
+
+  @override
+  String get trustWhatTitle => 'What others see';
 }

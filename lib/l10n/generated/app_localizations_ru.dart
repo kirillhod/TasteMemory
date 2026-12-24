@@ -16,15 +16,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get scannerTitle => 'Сканер';
 
   @override
-  String get spikeBadge => 'Spike · Фаза 0';
-
-  @override
   String get cameraStarting => 'Запуск камеры…';
-
-  @override
-  String cameraReadyIn(int ms) {
-    return 'Приложение → камера: $ms мс';
-  }
 
   @override
   String get cameraErrorTitle => 'Камера недоступна';
@@ -51,33 +43,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get tapToFocusHint => 'Тап по кадру — фокус';
 
   @override
-  String get lastScanTitle => 'Последний скан';
-
-  @override
-  String acceptedScans(int count) {
-    return 'Принято сканов: $count';
-  }
-
-  @override
-  String duplicatesSuppressed(int count) {
-    return 'Отсечено дублей: $count';
-  }
-
-  @override
   String get formatManual => 'Ввод вручную';
-
-  @override
-  String get firstDecodePending => 'Первый декод: ожидание…';
-
-  @override
-  String cameraToFirstDecode(int ms) {
-    return 'Камера → первый декод: $ms мс';
-  }
-
-  @override
-  String processToFirstDecode(int ms) {
-    return 'Старт приложения → первый декод: $ms мс';
-  }
 
   @override
   String get torchOn => 'Фонарик';
@@ -114,115 +80,770 @@ class AppLocalizationsRu extends AppLocalizations {
   String get apply => 'Применить';
 
   @override
-  String get benchmarkOpen => 'Замер корзины';
+  String get save => 'Сохранить';
 
   @override
-  String benchmarkTitle(int target) {
-    return 'Замер корзины · $target позиций';
+  String get clear => 'Очистить';
+
+  @override
+  String get spacePersonal => 'Личное';
+
+  @override
+  String get spaceFamily => 'Семья';
+
+  @override
+  String get verdictBuy => 'Беру';
+
+  @override
+  String get verdictNeutral => 'Нейтрально';
+
+  @override
+  String get verdictNever => 'Не беру';
+
+  @override
+  String get verdictBuyTitle => 'Беру — понравилось';
+
+  @override
+  String get verdictNeutralTitle => 'Нейтрально';
+
+  @override
+  String get verdictNeverTitle => 'Не беру';
+
+  @override
+  String get onboardingTitle1 => 'Ваша память о вкусе';
+
+  @override
+  String get onboardingBody1 =>
+      'Сканируйте штрихкод в магазине и сразу видьте, что вы и ваша семья думаете о товаре. Даже без интернета.';
+
+  @override
+  String get onboardingNext => 'Далее';
+
+  @override
+  String get onboardingSkip => 'Пропустить';
+
+  @override
+  String get onboardingPermissionsTitle => 'Что нужно приложению';
+
+  @override
+  String get onboardingCameraTitle => 'Камера';
+
+  @override
+  String get onboardingCameraBody =>
+      'Нужна для сканирования штрихкодов. Если откажете — останутся ввод кода и ручное добавление.';
+
+  @override
+  String get onboardingNotificationsTitle => 'Уведомления';
+
+  @override
+  String get onboardingNotificationsBody =>
+      'Необязательны: одно неточное напоминание вечером о товарах из очереди «На пробу».';
+
+  @override
+  String get onboardingAllowNotifications => 'Разрешить уведомления';
+
+  @override
+  String get onboardingNotificationsGranted => 'Уведомления разрешены';
+
+  @override
+  String get onboardingNotificationsDenied =>
+      'Уведомления не разрешены — можно включить позже в настройках';
+
+  @override
+  String get onboardingContinue => 'Продолжить';
+
+  @override
+  String get onboardingChoiceTitle => 'С кем вести базу?';
+
+  @override
+  String get onboardingChoiceBody =>
+      '«Только я» — личные вердикты останутся только на этом телефоне. «С семьёй» — создадим семейную группу и пригласим близких.';
+
+  @override
+  String get onboardingSolo => 'Только я';
+
+  @override
+  String get onboardingWithFamily => 'С семьёй';
+
+  @override
+  String get onboardingSoloHint => 'Без группы и лишних шагов';
+
+  @override
+  String get onboardingFamilyHint => 'Создадим семью на следующем шаге';
+
+  @override
+  String get navProducts => 'Товары';
+
+  @override
+  String get navScan => 'Скан';
+
+  @override
+  String get navTry => 'На пробу';
+
+  @override
+  String get navFamily => 'Семья';
+
+  @override
+  String get catalogTitle => 'Товары';
+
+  @override
+  String get personalBanner =>
+      '🔒 Личное: эти вердикты никогда не покидают телефон';
+
+  @override
+  String get searchHint => 'Поиск по названию, бренду или коду';
+
+  @override
+  String get filterAll => 'Все';
+
+  @override
+  String get filterBuy => '🟢 Беру';
+
+  @override
+  String get filterNever => '🔴 Не беру';
+
+  @override
+  String get filterNeutral => '⚪ Нейтрально';
+
+  @override
+  String get catalogEmptyTitle => 'Пока пусто';
+
+  @override
+  String get catalogEmptyBody =>
+      'Отсканируйте первый товар или добавьте его вручную — вердикт появится здесь.';
+
+  @override
+  String get catalogNoMatches => 'Ничего не найдено';
+
+  @override
+  String get catalogEmptyFamilyTitle => 'Семейной базы ещё нет';
+
+  @override
+  String get catalogEmptyFamilyBody =>
+      'Создайте семью или импортируйте файл, чтобы вести общую базу. Личные вердикты остаются только на этом телефоне.';
+
+  @override
+  String get familyCreateAction => 'Создать семью';
+
+  @override
+  String get familyImportAction => 'Импорт файла';
+
+  @override
+  String get familyJoinQrAction => 'Войти по QR';
+
+  @override
+  String get familyJoinSoon =>
+      'Присоединение по QR-приглашению появится в следующей версии.';
+
+  @override
+  String get scanOrManual => 'Не сканируется? Введите код или вручную';
+
+  @override
+  String get scanManualAction => 'Вручную';
+
+  @override
+  String get scanUnknownTitle => 'Это не код товара';
+
+  @override
+  String scanUnknownBody(String value) {
+    return 'Код не похож на штрихкод товара: $value';
   }
 
   @override
-  String benchmarkProgress(int done, int target) {
-    return 'Оценено $done из $target';
+  String get scanInviteTitle => 'Приглашение в семью';
+
+  @override
+  String scanInviteBody(String name) {
+    return 'Это QR-приглашение в группу «$name». Присоединение по QR появится в следующей версии — попросите файл-приглашение или экспорт базы.';
   }
 
   @override
-  String get benchmarkHintIdle =>
-      'Наведите камеру на штрихкод товара, затем нажмите «Начать позицию» и держите телефон неподвижно.';
+  String get unknownTitle => 'Новый товар';
 
   @override
-  String benchmarkStartPosition(int position) {
-    return 'Начать позицию $position';
+  String unknownCodeLabel(String code) {
+    return 'Штрихкод: $code';
   }
 
   @override
-  String benchmarkAiming(int position) {
-    return 'Идёт позиция $position…';
+  String get unknownNameHint => 'Название товара';
+
+  @override
+  String get unknownNameHelper =>
+      'Можно оставить пустым — название, бренд и фото подтянутся из Open Food Facts в фоне, если есть сеть.';
+
+  @override
+  String get unknownAddButton => 'Добавить товар';
+
+  @override
+  String get unknownAddWithPhoto => 'Добавить с фото…';
+
+  @override
+  String get unknownWeightTitle => 'Весовой код';
+
+  @override
+  String unknownWeightBody(String code) {
+    return 'Код $code — весовой (префикс 2). Привяжите его к существующему товару или создайте новый.';
   }
 
   @override
-  String benchmarkAimElapsed(int ms) {
-    return 'Прошло: $ms мс';
+  String get unknownBindExisting => 'Привязать к существующему';
+
+  @override
+  String get unknownCreateNew => 'Создать новый товар';
+
+  @override
+  String get unknownBindSearchHint => 'Найти товар по названию';
+
+  @override
+  String get unknownBindEmpty => 'В каталоге пока нет товаров для привязки.';
+
+  @override
+  String fallbackProductName(String code) {
+    return 'Товар $code';
   }
 
   @override
-  String benchmarkHit(int position, int ms) {
-    return '✓ Позиция $position: распознано за $ms мс';
+  String codeBound(String name) {
+    return 'Код привязан к товару «$name»';
   }
 
   @override
-  String benchmarkMiss(int position) {
-    return '✗ Позиция $position: не распознано';
+  String codeTaken(String name) {
+    return 'Этот код уже привязан к товару «$name»';
   }
 
   @override
-  String get benchmarkHintAiming =>
-      'Держите телефон неподвижно — идёт поиск кода.';
+  String get cardTitle => 'Карточка товара';
 
   @override
-  String get benchmarkNotRecognized => 'Не распознано';
+  String get cardNotFound => 'Товар не найден';
 
   @override
-  String benchmarkMissedPositions(String positions) {
-    return 'Не распознаны позиции: $positions';
+  String get cardMyVerdict => 'Мой вердикт';
+
+  @override
+  String get cardNoVerdict => 'Вашего вердикта пока нет';
+
+  @override
+  String get cardChooseVerdict => 'Оцените товар — один тап, работает офлайн';
+
+  @override
+  String get cardChangeVerdict => 'Изменить вердикт';
+
+  @override
+  String get cardNoteHint => 'Заметка (например: «приторный»)';
+
+  @override
+  String get cardSaveNote => 'Сохранить заметку';
+
+  @override
+  String get cardNoteSaved => 'Заметка сохранена';
+
+  @override
+  String get cardTryAdd => 'На пробу';
+
+  @override
+  String get cardTryAdded => 'Добавлено в «На пробу»';
+
+  @override
+  String get cardTryRemove => 'Убрать из «На пробу»';
+
+  @override
+  String get cardTryRemoved => 'Убрано из очереди';
+
+  @override
+  String get cardDelete => 'Удалить вердикт';
+
+  @override
+  String get cardDeleteTitle => 'Удалить вердикт?';
+
+  @override
+  String cardDeleteBody(String space) {
+    return 'Вердикт исчезнет из базы «$space». При синхронизации он удалится и у остальных участников. Позже вердикт можно поставить заново.';
   }
 
   @override
-  String get benchmarkFinish => 'Завершить';
+  String get cardDeleteConfirm => 'Удалить';
 
   @override
-  String get benchmarkReset => 'Сбросить';
+  String get cardVerdictDeleted => 'Вердикт удалён';
 
   @override
-  String get benchmarkNewRun => 'Новый замер';
+  String get cardLock => 'Только для меня';
 
   @override
-  String get benchmarkSummaryTitle => 'Итоги замера';
+  String get cardLockedMessage =>
+      'Вердикт перенесён в «Личное» и скрыт из семейной базы';
 
   @override
-  String benchmarkSummaryHitRate(int hits, int total, String percent) {
-    return 'Распознано с первого наведения: $hits из $total ($percent)';
+  String get cardFamilyTitle => 'Мнения семьи';
+
+  @override
+  String get cardFamilyEmpty =>
+      'Других мнений пока нет — поделитесь базой с семьёй.';
+
+  @override
+  String cardFreshnessStale(String name) {
+    return 'Данные от $name получены больше 24 часов назад';
   }
 
   @override
-  String benchmarkSummaryLatency(
-    int mean,
-    int median,
-    int p90,
-    int min,
-    int max,
+  String get cardLeftBadge => 'вышел';
+
+  @override
+  String get cardAliasesTitle => 'Привязанные коды';
+
+  @override
+  String get cardAliasWeight => 'весовой';
+
+  @override
+  String get cardAliasExtra => 'доп. код';
+
+  @override
+  String get cardMergeAction => 'Объединить с другим товаром…';
+
+  @override
+  String get cardMergeHint =>
+      'Выберите ручной товар-дубль, который нужно присоединить к этому';
+
+  @override
+  String get cardMergeEmpty => 'Других ручных товаров без штрихкода нет';
+
+  @override
+  String get cardMergeConfirmTitle => 'Объединить товары?';
+
+  @override
+  String cardMergeConfirmBody(String drop, String keep) {
+    return '«$drop» будет присоединён к «$keep». Вердикты всех авторов, коды и очередь сохранятся.';
+  }
+
+  @override
+  String get cardMergeConfirm => 'Объединить';
+
+  @override
+  String get cardMergeDone => 'Товары объединены';
+
+  @override
+  String get cardOffAttribution => 'Бренд и фото: Open Food Facts (ODbL)';
+
+  @override
+  String get d2Title => 'Нельзя развидеть';
+
+  @override
+  String get d2Body =>
+      'Вердикт уже мог попасть в копии у других участников. Мы удалим его из семейной базы, и при синхронизации он исчезнет у них, но гарантировать, что он нигде не остался, нельзя.\n\nВердикт останется только в «Личном» на этом телефоне.';
+
+  @override
+  String get d2Confirm => 'Всё равно скрыть';
+
+  @override
+  String get manualTitle => 'Добавить вручную';
+
+  @override
+  String get manualPhotoPick => 'Выбрать фото';
+
+  @override
+  String get manualPhotoChange => 'Заменить фото';
+
+  @override
+  String get manualPhotoRemove => 'Убрать фото';
+
+  @override
+  String get manualPhotoNote =>
+      'Фото сжимается и хранится только на этом телефоне';
+
+  @override
+  String get manualPhotoFailed => 'Не удалось выбрать фото';
+
+  @override
+  String get manualNameLabel => 'Название товара';
+
+  @override
+  String get manualNameRequired => 'Введите название';
+
+  @override
+  String get manualCodeLabel => 'Доп. код (необязательно)';
+
+  @override
+  String get manualCodeHint => 'Весовой или другой штрихкод';
+
+  @override
+  String get manualCodeFixed => 'Код будет привязан к новому товару';
+
+  @override
+  String get manualSave => 'Добавить товар';
+
+  @override
+  String get manualSaved => 'Товар добавлен';
+
+  @override
+  String get manualSimilarTitle => 'Похоже, этот товар уже есть';
+
+  @override
+  String manualSimilarOpen(String name) {
+    return 'Открыть «$name»';
+  }
+
+  @override
+  String manualBindExisting(String name) {
+    return 'Привязать код к «$name»';
+  }
+
+  @override
+  String get tryTitle => 'На пробу';
+
+  @override
+  String get tryEmptyTitle => 'Очередь пуста';
+
+  @override
+  String get tryEmptyBody =>
+      'Добавляйте товары кнопкой «На пробу» в карточке товара, когда сомневаетесь в покупке.';
+
+  @override
+  String tryReminderOn(String start, String end) {
+    return 'Напоминаем вечером в окне $start–$end';
+  }
+
+  @override
+  String get tryReminderOff =>
+      'Напоминания выключены — очередь работает, но мы не напомним.';
+
+  @override
+  String get tryReminderDenied =>
+      'Уведомления запрещены — напоминаний не будет. Очередь работает; разрешить уведомления можно в настройках телефона.';
+
+  @override
+  String get trySwipeRate => 'Оценить';
+
+  @override
+  String get trySwipeRemove => 'Убрать';
+
+  @override
+  String get tryReminderSettings => 'Настройки напоминаний';
+
+  @override
+  String get familyTitle => 'Семья';
+
+  @override
+  String get familyIntroTitle => 'Семейная база';
+
+  @override
+  String get familyIntroBody =>
+      'Создайте одну семейную группу и делитесь вердиктами с близкими. Личные вердикты в группу не попадают никогда.';
+
+  @override
+  String get familyImportHint =>
+      'Файл экспорта MyTaste (JSON) — «подарок базы» от близких или ваш личный бэкап.';
+
+  @override
+  String get createFamilyTitle => 'Новая семья';
+
+  @override
+  String get createFamilyNameLabel => 'Название группы';
+
+  @override
+  String get createFamilyNameDefault => 'Семья';
+
+  @override
+  String get createFamilyProfileLabel => 'Ваше имя в группе';
+
+  @override
+  String get createFamilyEmojiLabel => 'Эмодзи';
+
+  @override
+  String get createFamilySubmit => 'Создать и показать приглашение';
+
+  @override
+  String get createFamilyNameRequired => 'Введите название группы и ваше имя';
+
+  @override
+  String get d1Title => 'Что увидят другие';
+
+  @override
+  String get d1Body =>
+      'В семейной группе участники увидят:\n• ваше имя и эмодзи;\n• ваши вердикты «Беру / Нейтрально / Не беру», звёзды и заметки в пространстве «Семья»;\n• названия, бренды и фото товаров из семейной базы.\n\nОни НЕ увидят ваши личные вердикты, личные заметки и очередь «На пробу».\n\nФайлы — открытый JSON без шифрования: любой, у кого есть файл или доступ к папке синхронизации, прочитает семейные данные.';
+
+  @override
+  String get d1Check =>
+      'Я понимаю, что эти данные станут доступны участникам группы';
+
+  @override
+  String get d1Confirm => 'Продолжить';
+
+  @override
+  String get d1HintCheck => 'Отметьте подтверждение, чтобы продолжить';
+
+  @override
+  String get inviteTitle => 'Приглашение в семью';
+
+  @override
+  String get inviteBody =>
+      'Покажите этот QR тому, кого приглашаете. Он содержит ID группы и открытый ключ приглашения.';
+
+  @override
+  String get inviteSaveFile => 'Сохранить файл-приглашение';
+
+  @override
+  String inviteSaved(String name) {
+    return 'Файл-приглашение сохранён: $name';
+  }
+
+  @override
+  String get inviteFileTitle => 'Приглашение в семью MyTaste';
+
+  @override
+  String get groupMembersTitle => 'Участники';
+
+  @override
+  String get groupMeBadge => 'это вы';
+
+  @override
+  String get groupLeftBadge => 'вышел';
+
+  @override
+  String get roleOwner => 'владелец';
+
+  @override
+  String get roleEditor => 'редактор';
+
+  @override
+  String get roleViewer => 'читатель';
+
+  @override
+  String get freshnessThisDevice => 'на этом устройстве';
+
+  @override
+  String get freshnessUnknown => 'данных ещё не было';
+
+  @override
+  String get freshnessNow => 'только что';
+
+  @override
+  String freshnessMinutes(int n) {
+    return '$n мин назад';
+  }
+
+  @override
+  String freshnessHours(int n) {
+    return '$n ч назад';
+  }
+
+  @override
+  String freshnessDays(int n) {
+    return '$n дн. назад';
+  }
+
+  @override
+  String get groupInviteTitle => 'Пригласить близких';
+
+  @override
+  String get groupSyncAction => 'Синк сейчас';
+
+  @override
+  String get syncSoonTitle => 'Синхронизация — в следующей версии';
+
+  @override
+  String get syncSoonBody =>
+      'В этой версии семейная база передаётся файлом: «Экспорт группы» → «Импорт файла». LAN-синхронизация, QR-парование и hotspot появятся в фазе 2.';
+
+  @override
+  String get groupExportAction => 'Экспорт группы';
+
+  @override
+  String get groupExportHint =>
+      'Экспортирует семейные вердикты всех участников. Личное в файл не попадёт.';
+
+  @override
+  String exportSaved(String name) {
+    return 'Файл сохранён: $name';
+  }
+
+  @override
+  String exportFailed(String error) {
+    return 'Не удалось сохранить файл: $error';
+  }
+
+  @override
+  String importPickFailed(String error) {
+    return 'Не удалось прочитать файл: $error';
+  }
+
+  @override
+  String get importFailedTitle => 'Импорт невозможен';
+
+  @override
+  String get importPreviewTitle => 'Проверка импорта';
+
+  @override
+  String importPreviewKindGroup(String name) {
+    return 'Экспорт семейной группы «$name»';
+  }
+
+  @override
+  String get importPreviewKindPersonal =>
+      'Личный бэкап (только личные вердикты)';
+
+  @override
+  String importPreviewForeign(String name) {
+    return 'Группа «$name» чужая — её авторы и вердикты вольются в вашу семью, а ваша группа останется вашей.';
+  }
+
+  @override
+  String importPreviewNewGroup(String name) {
+    return 'Семья «$name» будет создана, вы станете её владельцем.';
+  }
+
+  @override
+  String importPreviewCounts(
+    int products,
+    int verdicts,
+    int updated,
+    int authors,
   ) {
-    return 'Время до декода, мс: среднее $mean, медиана $median, p90 $p90, мин $min, макс $max';
+    return 'Новых товаров: $products · новых вердиктов: $verdicts · обновится вердиктов: $updated · новых авторов: $authors';
   }
 
   @override
-  String get benchmarkSummaryNoHits =>
-      'Нет успешных распознаваний — статистика времени недоступна.';
-
-  @override
-  String get benchmarkSummaryEmpty => 'Пока нет ни одной оценённой позиции.';
-
-  @override
-  String get benchmarkCopyReport => 'Скопировать отчёт';
-
-  @override
-  String get benchmarkReportCopied => 'Отчёт скопирован в буфер обмена';
-
-  @override
-  String get benchmarkReportHeader => 'MyTaste · замер корзины';
-
-  @override
-  String benchmarkReportHitLine(
-    int position,
-    int ms,
-    String format,
-    String code,
-  ) {
-    return '$position. ✓ $ms мс · $format · $code';
+  String importPreviewUnchanged(int count) {
+    return 'Без изменений: $count вердиктов';
   }
 
   @override
-  String benchmarkReportMissLine(int position) {
-    return '$position. ✗ не распознано';
+  String get importPreviewConfirm => 'Импортировать';
+
+  @override
+  String get importPreviewNote =>
+      'Импорт ничего не меняет, пока вы не нажмёте «Импортировать». Файл проверен целиком: при ошибке данные не изменятся.';
+
+  @override
+  String get importDoneTitle => 'Импорт завершён';
+
+  @override
+  String importDoneBody(int products, int verdicts, int updated, int authors) {
+    return 'Добавлено товаров: $products, вердиктов: $verdicts, обновлено вердиктов: $updated, авторов: $authors.';
   }
+
+  @override
+  String get importOk => 'Готово';
+
+  @override
+  String get importNoChanges => 'Всё уже актуально — импортировать нечего.';
+
+  @override
+  String get importNewer =>
+      'Файл создан более новой версией MyTaste. Обновите приложение — импорт отменён, данные не изменены.';
+
+  @override
+  String get importOlder =>
+      'Файл использует неподдерживаемую старую схему. Импорт отменён, данные не изменены.';
+
+  @override
+  String get importUnsupported =>
+      'Это не файл экспорта MyTaste. Импорт отменён, данные не изменены.';
+
+  @override
+  String get importBroken =>
+      'Файл повреждён или не является экспортом MyTaste. Импорт отменён, данные не изменены.';
+
+  @override
+  String importInvalid(String reason) {
+    return 'Файл не прошёл проверку: $reason\nИмпорт отменён, данные не изменены.';
+  }
+
+  @override
+  String get settingsTitle => 'Настройки';
+
+  @override
+  String get settingsProfileSection => 'Профиль';
+
+  @override
+  String get settingsNameLabel => 'Имя';
+
+  @override
+  String get settingsEmojiLabel => 'Эмодзи';
+
+  @override
+  String get settingsSaveProfile => 'Сохранить профиль';
+
+  @override
+  String get settingsProfileSaved => 'Профиль сохранён';
+
+  @override
+  String get settingsRemindersSection => 'Напоминания';
+
+  @override
+  String get settingsRemindersEnabled => 'Напоминать о очереди «На пробу»';
+
+  @override
+  String get settingsReminderWindow => 'Окно напоминания';
+
+  @override
+  String get settingsReminderFrom => 'с';
+
+  @override
+  String get settingsReminderTo => 'до';
+
+  @override
+  String get settingsReminderNote =>
+      'Напоминание неточное (без точных будильников): система доставит его в выбранном окне. Оно переживает перезапуск приложения и перезагрузку телефона.';
+
+  @override
+  String get settingsNotificationsOn => 'Уведомления разрешены';
+
+  @override
+  String get settingsNotificationsOff => 'Уведомления не разрешены';
+
+  @override
+  String get settingsRequestNotifications => 'Разрешить уведомления';
+
+  @override
+  String get settingsTrust => 'Модель доверия';
+
+  @override
+  String get settingsTrustSubtitle => 'Что увидят другие, роли, открытый JSON';
+
+  @override
+  String get settingsOffTitle => 'Данные о товарах — Open Food Facts';
+
+  @override
+  String get settingsOffBody =>
+      'Названия, бренды и фото некоторых товаров приходят из Open Food Facts (openfoodfacts.org) под лицензией ODbL (opendatacommons.org/licenses/odbl). Приложение полностью работает и без сети.';
+
+  @override
+  String get settingsBackupPersonal => 'Бэкап личного';
+
+  @override
+  String get settingsBackupPersonalNote =>
+      'Экспортирует только личные вердикты в JSON-файл. Храните его в надёжном месте: в нём ваши личные заметки.';
+
+  @override
+  String settingsBackupSaved(String name) {
+    return 'Бэкап сохранён: $name';
+  }
+
+  @override
+  String get settingsAbout => 'О приложении';
+
+  @override
+  String settingsVersion(String version) {
+    return 'MyTaste $version · офлайн-first, без аккаунтов и серверов';
+  }
+
+  @override
+  String get trustRolesTitle => 'Роли (мягкие)';
+
+  @override
+  String get trustRolesBody =>
+      'Владелец и редактор пишут вердикты. Читатель получает базу, но его правки не принимаются. Роли — договорённость, а не защита: файлы открытые.';
+
+  @override
+  String get trustOpenTitle => 'Открытый JSON';
+
+  @override
+  String get trustOpenBody =>
+      'База — это JSON-файлы с версией схемы. Любой, у кого есть файл или доступ к папке, может прочитать семейные данные. Личное не покидает телефон физически: оно не попадает ни в экспорт группы, ни в синхронизацию.';
+
+  @override
+  String get trustWhatTitle => 'Что видят другие';
 }
