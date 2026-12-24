@@ -1,0 +1,484 @@
+import 'dart:convert';
+
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:mytaste/core/data/setting_keys.dart';
+import 'package:mytaste/core/models/models.dart';
+import 'package:mytaste/core/sync_core/export_format.dart';
+import 'package:mytaste/features/group/create_family_screen.dart';
+import 'package:mytaste/features/group/family_page.dart';
+import 'package:mytaste/features/group/import_preview_screen.dart';
+import 'package:mytaste/features/settings/settings_screen.dart';
+import 'package:mytaste/features/try_queue/try_queue_page.dart';
+import 'package:mytaste/features/verdict/presentation/product_card_screen.dart';
+import 'package:qr_flutter/qr_flutter.dart';
+
+import '../../support/test_harness.dart';
+
+const String gtinYogurt = '04605825007430';
+const String gtinKefir = '04607003121549';
+
+ExportBundle foreignGroupBundle() => ExportBundle(
+  exportedAt: DateTime.utc(2026, 12, 20),
+  exportKind: ExportKind.group,
+  manifest: GroupManifest(
+    groupId: 'foreign',
+    name: 'Чужая семья',
+    key: 'foreign-key',
+    members: <GroupMember>[
+      GroupMember(
+        id: 'other',
+        name: 'Другой',
+        emoji: '🧔',
+        role: MemberRole.owner,
+        joinedAt: DateTime.utc(2026, 1, 1),
+      ),
+    ],
+  ),
+  authors: const <AuthorProfile>[AuthorProfile(id: 'other', name: 'Другой', emoji: '🧔')],
+  products: <Product>[
+    Product(
+      localId: 'local-1',
+      gtin: gtinYogurt,
+      name: 'Йогурт',
+      source: ProductSource.off,
+      createdAt: DateTime.utc(2026, 1, 1),
+    ),
+  ],
+  verdicts: <Verdict>[
+    Verdict(
+      authorId: 'other',
+      productRef: gtinYogurt,
+      space: Space.group,
+      value: VerdictValue.buy,
+      note: 'огонь',
+      updatedAt: DateTime.utc(2026, 12, 20),
+      version: 1,
+    ),
+  ],
+);
+
+void main() {
+  setUpAll(setUpTestHarness);
+
+  group('family (S6, Phase 1 part)', () {
+    testWidgets('create family: form → D1 consent → manifest → invite QR → invite file', (
+      WidgetTester tester,
+    ) async {
+      useTallViewport(tester);
+      final TestHarness h = TestHarness();
+      addTearDown(h.close);
+      await h.onboard(withFamily: true);
+
+      await tester.pumpWidget(wrapApp(h, const CreateFamilyScreen()));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Новая семья'), findsOneWidget);
+      final List<TextField> fields = tester.widgetList<TextField>(find.byType(TextField)).toList();
+      expect(fields[0].controller!.text, 'Семья');
+      expect(fields[1].controller!.text, 'Я');
+
+      await tester.enterText(find.byType(TextField).at(0), 'Наша семья');
+      await tester.enterText(find.byType(TextField).at(1), 'Кирилл');
+      await tester.pump();
+      await tester.tap(find.text('Создать и показать приглашение'));
+      await tester.pumpAndSettle();
+
+      // D1 "Что увидят другие" is shown to the creator with explicit consent.
+      expect(find.text('Что увидят другие'), findsOneWidget);
+      expect(find.textContaining('Они НЕ увидят ваши личные вердикты'), findsOneWidget);
+      FilledButton confirm() =>
+          tester.widget<FilledButton>(find.widgetWithText(FilledButton, 'Продолжить'));
+      expect(confirm().onPressed, isNull);
+      await tester.tap(find.text('Я понимаю, что эти данные станут доступны участникам группы'));
+      await tester.pumpAndSettle();
+      expect(confirm().onPressed, isNotNull);
+      // Nothing is stored before the consent is confirmed.
+      expect(await h.repo.readManifest(), isNull);
+
+      await tester.tap(find.widgetWithText(FilledButton, 'Продолжить'));
+      await tester.pumpAndSettle();
+
+      final GroupManifest manifest = (await h.repo.readManifest())!;
+      expect(manifest.name, 'Наша семья');
+      expect(manifest.members.single.name, 'Кирилл');
+      expect(manifest.members.single.role, MemberRole.owner);
+      expect(manifest.key, matches(RegExp(r'^[0-9a-f]{32}$')));
+      expect((await h.repo.myProfile())!.name, 'Кирилл');
+
+      // S6.2: big QR invite.
+      expect(find.text('Приглашение в семью'), findsOneWidget);
+      expect(find.byType(QrImageView), findsOneWidget);
+
+      await tester.tap(find.text('Сохранить файл-приглашение'));
+      await tester.pumpAndSettle();
+      expect(h.files.lastExportedName, startsWith('mytaste-invite-'));
+      final Map<String, dynamic> inviteJson =
+          jsonDecode(h.files.lastExportedContent!) as Map<String, dynamic>;
+      expect(inviteJson['format'], 'mytaste.invite');
+      expect(inviteJson['group_id'], manifest.groupId);
+      expect(inviteJson['key'], manifest.key);
+
+      await drainSnackBars(tester);
+      await unmountApp(tester);
+    });
+
+    testWidgets('family panel: members, roles, freshness, group export excludes personal data', (
+      WidgetTester tester,
+    ) async {
+      useTallViewport(tester);
+      final TestHarness h = TestHarness();
+      addTearDown(h.close);
+      await h.onboard(withFamily: true, name: 'Я');
+      await h.repo.createGroup(name: 'Моя семья');
+      final Product shared = await h.repo.quickAddProduct(gtin14: gtinYogurt, name: 'Йогурт');
+      await h.repo.putVerdict(
+        productRef: shared.ref,
+        space: Space.group,
+        value: VerdictValue.buy,
+        note: 'семейное',
+      );
+      final Product secret = await h.repo.createManualProduct(name: 'Секретный торт');
+      await h.repo.putVerdict(
+        productRef: secret.ref,
+        space: Space.personal,
+        value: VerdictValue.buy,
+        note: 'ЛИЧНОЕ-СЕКРЕТ',
+      );
+      await seedFamilyOpinion(
+        h,
+        productRef: shared.ref,
+        productName: 'Йогурт',
+        value: VerdictValue.never,
+        receivedAgo: const Duration(hours: 2),
+      );
+
+      await tester.pumpWidget(wrapApp(h, const FamilyPage()));
+      await settleDatabase(tester);
+
+      expect(find.text('Моя семья'), findsOneWidget);
+      expect(find.text('Участники'), findsOneWidget);
+      expect(find.text('это вы'), findsOneWidget);
+      expect(find.text('владелец'), findsOneWidget);
+      expect(find.text('Мама'), findsOneWidget);
+      expect(find.text('2 ч назад'), findsOneWidget);
+
+      // Export group → only group-space data, never personal notes/products.
+      await tester.tap(find.text('Экспорт группы'));
+      await tester.pumpAndSettle();
+      expect(h.files.lastExportedName, startsWith('mytaste-group-'));
+      final String groupJson = h.files.lastExportedContent!;
+      expect(groupJson, contains('семейное'));
+      expect(groupJson, isNot(contains('ЛИЧНОЕ-СЕКРЕТ')));
+      expect(groupJson, isNot(contains('Секретный торт')));
+      final ExportBundle bundle = decodeExportBundle(groupJson);
+      expect(bundle.exportKind, ExportKind.group);
+      expect(bundle.verdicts.every((Verdict v) => v.space == Space.group), isTrue);
+      expect(bundle.products.map((Product p) => p.ref), <String>[shared.ref]);
+
+      // "Синк сейчас" honestly explains that transport sync is Phase 2.
+      await tester.tap(find.text('Синк сейчас'));
+      await tester.pumpAndSettle();
+      expect(find.text('Синхронизация — в следующей версии'), findsOneWidget);
+      await tester.tap(find.text('Готово'));
+      await tester.pumpAndSettle();
+
+      await drainSnackBars(tester);
+      await unmountApp(tester);
+    });
+
+    testWidgets('import "подарок базы": preview → confirm → atomic merge; a foreign group is adopted', (
+      WidgetTester tester,
+    ) async {
+      useTallViewport(tester);
+      final TestHarness h = TestHarness();
+      addTearDown(h.close);
+      await h.onboard(withFamily: false);
+      h.files.nextImportContent = encodeExportBundle(foreignGroupBundle());
+
+      await tester.pumpWidget(wrapApp(h, const FamilyPage()));
+      await settleDatabase(tester);
+      expect(find.text('Семейная база'), findsOneWidget);
+
+      await tester.tap(find.text('Импорт файла'));
+      await tester.pumpAndSettle();
+
+      // Preview screen: nothing has been written yet.
+      expect(find.text('Проверка импорта'), findsOneWidget);
+      expect(find.text('Экспорт семейной группы «Чужая семья»'), findsOneWidget);
+      expect(find.textContaining('Семья «Чужая семья» будет создана'), findsOneWidget);
+      expect(find.textContaining('Новых товаров: 1 · новых вердиктов: 1'), findsOneWidget);
+      expect(await h.repo.readManifest(), isNull);
+
+      await tester.tap(find.text('Импортировать'));
+      await tester.pumpAndSettle();
+      await settleDatabase(tester);
+
+      expect(find.text('Импорт завершён'), findsOneWidget);
+      expect(find.textContaining('Добавлено товаров: 1, вердиктов: 1'), findsOneWidget);
+      await tester.tap(find.text('Готово'));
+      await tester.pumpAndSettle();
+      await settleDatabase(tester);
+
+      // Back on the family page: the group is adopted, me is owner, authorship kept.
+      expect(find.byType(ImportPreviewScreen), findsNothing);
+      final GroupManifest manifest = (await h.repo.readManifest())!;
+      final String me = await h.myId();
+      expect(manifest.groupId, 'foreign');
+      expect(manifest.memberById(me)!.role, MemberRole.owner);
+      expect(manifest.memberById('other')!.role, MemberRole.owner);
+      expect(find.text('Участники'), findsOneWidget);
+      expect(find.text('Другой'), findsOneWidget);
+      final List<Verdict> verdicts = await repoVerdicts(tester, h);
+      expect(verdicts.single.authorId, 'other');
+      expect(verdicts.single.note, 'огонь');
+
+      await unmountApp(tester);
+    });
+
+    testWidgets('import refusal: a newer schema file is rejected honestly and nothing changes', (
+      WidgetTester tester,
+    ) async {
+      final TestHarness h = TestHarness();
+      addTearDown(h.close);
+      await h.onboard(withFamily: false);
+      h.files.nextImportContent = jsonEncode(<String, Object?>{
+        'format': 'mytaste.export',
+        'schema_version': 99,
+        'export_kind': 'group',
+        'exported_at': '2026-12-24T12:00:00.000Z',
+      });
+
+      await tester.pumpWidget(wrapApp(h, const FamilyPage()));
+      await settleDatabase(tester);
+      await tester.tap(find.text('Импорт файла'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Импорт невозможен'), findsOneWidget);
+      expect(find.textContaining('Файл создан более новой версией MyTaste'), findsOneWidget);
+      await tester.tap(find.text('Готово'));
+      await tester.pumpAndSettle();
+
+      expect(await h.repo.readManifest(), isNull);
+      expect(await repoProducts(tester, h), isEmpty);
+      await unmountApp(tester);
+    });
+
+    testWidgets('import refusal: broken JSON is rejected before any preview', (WidgetTester tester) async {
+      final TestHarness h = TestHarness();
+      addTearDown(h.close);
+      await h.onboard(withFamily: false);
+      h.files.nextImportContent = '{broken json';
+
+      await tester.pumpWidget(wrapApp(h, const FamilyPage()));
+      await settleDatabase(tester);
+      await tester.tap(find.text('Импорт файла'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Импорт невозможен'), findsOneWidget);
+      expect(find.textContaining('Файл повреждён или не является экспортом MyTaste'), findsOneWidget);
+      await tester.tap(find.text('Готово'));
+      await tester.pumpAndSettle();
+      expect(await h.repo.readManifest(), isNull);
+
+      await unmountApp(tester);
+    });
+  });
+
+  group('settings (S7)', () {
+    testWidgets('profile, reminder window 19–21, permission request, OFF attribution, personal backup', (
+      WidgetTester tester,
+    ) async {
+      useTallViewport(tester);
+      final TestHarness h = TestHarness();
+      addTearDown(h.close);
+      await h.onboard(withFamily: true, name: 'Я');
+      await h.repo.createGroup(name: 'Семья');
+      final Product shared = await h.repo.quickAddProduct(gtin14: gtinYogurt, name: 'Йогурт');
+      await h.repo.putVerdict(
+        productRef: shared.ref,
+        space: Space.group,
+        value: VerdictValue.buy,
+        note: 'групповое',
+      );
+      final Product secret = await h.repo.createManualProduct(name: 'Секрет');
+      await h.repo.putVerdict(
+        productRef: secret.ref,
+        space: Space.personal,
+        value: VerdictValue.never,
+        note: 'ЛИЧНОЕ-СЕКРЕТ',
+      );
+
+      await tester.pumpWidget(wrapApp(h, const SettingsScreen()));
+      await settleDatabase(tester);
+
+      // OFF attribution (ODbL) is present (S7).
+      expect(find.text('Данные о товарах — Open Food Facts'), findsOneWidget);
+      expect(find.textContaining('ODbL'), findsWidgets);
+      expect(find.text('Модель доверия'), findsOneWidget);
+
+      // Reminder window default 19–21 from onboarding defaults.
+      List<DropdownButton<int>> dropdowns() =>
+          tester.widgetList<DropdownButton<int>>(find.byType(DropdownButton<int>)).toList();
+      expect(dropdowns(), hasLength(2));
+      expect(dropdowns()[0].value, 19);
+      expect(dropdowns()[1].value, 21);
+
+      // Toggle reminders off, then on again (asks for notification permission).
+      await tester.tap(find.byType(Switch));
+      await settleDatabase(tester);
+      expect(await h.repo.getSetting(SettingKeys.reminderEnabled), '0');
+
+      await tester.tap(find.byType(Switch));
+      await tester.pumpAndSettle();
+      await settleDatabase(tester);
+      expect(await h.repo.getSetting(SettingKeys.reminderEnabled), '1');
+      expect(h.reminders.requestCalls, 1);
+
+      // Change the window start to 20:00.
+      await tester.tap(find.byType(DropdownButton<int>).first);
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('20:00').last);
+      await tester.pumpAndSettle();
+      await settleDatabase(tester);
+      expect(await h.repo.getSetting(SettingKeys.reminderStartHour), '20');
+      expect(await h.repo.getSetting(SettingKeys.reminderEndHour), '21');
+
+      // Personal backup goes through SAF and contains personal data only.
+      await tester.tap(find.widgetWithText(OutlinedButton, 'Бэкап личного'));
+      await tester.pumpAndSettle();
+      await settleDatabase(tester);
+      expect(h.files.lastExportedName, startsWith('mytaste-personal-backup-'));
+      final String backupJson = h.files.lastExportedContent!;
+      final ExportBundle backup = decodeExportBundle(backupJson);
+      expect(backup.exportKind, ExportKind.personalBackup);
+      expect(backup.verdicts.single.note, 'ЛИЧНОЕ-СЕКРЕТ');
+      expect(backupJson, isNot(contains('групповое')));
+
+      await drainSnackBars(tester);
+      await unmountApp(tester);
+    });
+
+    testWidgets('profile edit saves name and emoji', (WidgetTester tester) async {
+      useTallViewport(tester);
+      final TestHarness h = TestHarness();
+      addTearDown(h.close);
+      await h.onboard(withFamily: false, name: 'Я', emoji: '🙂');
+
+      await tester.pumpWidget(wrapApp(h, const SettingsScreen()));
+      await settleDatabase(tester);
+
+      await tester.enterText(find.byType(TextField).at(0), 'Кирилл');
+      await tester.enterText(find.byType(TextField).at(1), '🧑');
+      await tester.tap(find.widgetWithText(FilledButton, 'Сохранить профиль'));
+      await tester.pumpAndSettle();
+      await settleDatabase(tester);
+
+      final AuthorProfile me = (await h.repo.myProfile())!;
+      expect(me.name, 'Кирилл');
+      expect(me.emoji, '🧑');
+      await drainSnackBars(tester);
+      await unmountApp(tester);
+    });
+  });
+
+  group('try queue (S4)', () {
+    testWidgets('reminder banner, swipe to remove, rating opens the card and empties the queue', (
+      WidgetTester tester,
+    ) async {
+      useTallViewport(tester);
+      final TestHarness h = TestHarness();
+      addTearDown(h.close);
+      await h.onboard(withFamily: true);
+      await h.repo.createGroup(name: 'Семья');
+      final Product yogurt = await h.repo.quickAddProduct(gtin14: gtinYogurt, name: 'Йогурт');
+      final Product kefir = await h.repo.quickAddProduct(gtin14: gtinKefir, name: 'Кефир');
+      await h.repo.addTryItem(yogurt.ref);
+      await h.repo.addTryItem(kefir.ref);
+
+      await tester.pumpWidget(wrapApp(h, const TryQueuePage()));
+      await settleDatabase(tester);
+
+      expect(find.text('Йогурт'), findsOneWidget);
+      expect(find.text('Кефир'), findsOneWidget);
+      expect(find.textContaining('Напоминаем вечером в окне 19:00–21:00'), findsOneWidget);
+
+      // The coordinator scheduled one daily inexact reminder at the window start.
+      expect(h.reminders.scheduleCalls, greaterThanOrEqualTo(1));
+      expect(h.reminders.lastStartHour, 19);
+      expect(h.reminders.lastEndHour, 21);
+
+      // Swipe left → "Убрать": the product leaves the queue without a verdict.
+      await tester.drag(find.text('Кефир'), const Offset(-600, 0));
+      await tester.pumpAndSettle();
+      await settleDatabase(tester);
+      expect(find.text('Кефир'), findsNothing);
+      expect((await repoTryItems(tester, h)).map((TryEntry t) => t.productRef).toList(), <String>[yogurt.ref]);
+
+      // Tap the remaining item → card opens in the group space.
+      await tester.tap(find.text('Йогурт'));
+      await tester.pumpAndSettle();
+      await settleDatabase(tester);
+      expect(find.byType(ProductCardScreen), findsOneWidget);
+
+      // One-tap verdict removes the product from the queue.
+      await tester.tap(find.text('🟢 Беру'));
+      await settleDatabase(tester);
+      final List<TryEntry> items = await repoTryItems(tester, h);
+      expect(items.single.productRef, yogurt.ref);
+      expect(items.single.status, TryStatus.done);
+
+      await tester.tap(find.byType(BackButton));
+      await tester.pumpAndSettle();
+      await settleDatabase(tester);
+      expect(find.text('Очередь пуста'), findsOneWidget);
+      expect(find.text('Йогурт'), findsNothing);
+
+      await drainSnackBars(tester);
+      await unmountApp(tester);
+    });
+
+    testWidgets('blocked notifications: the queue still works and the banner is honest', (
+      WidgetTester tester,
+    ) async {
+      useTallViewport(tester);
+      final TestHarness h = TestHarness();
+      addTearDown(h.close);
+      h.reminders.enabled = false;
+      await h.onboard(withFamily: false);
+      final Product yogurt = await h.repo.quickAddProduct(gtin14: gtinYogurt, name: 'Йогурт');
+      await h.repo.addTryItem(yogurt.ref);
+
+      await tester.pumpWidget(wrapApp(h, const TryQueuePage()));
+      await settleDatabase(tester);
+
+      expect(find.text('Йогурт'), findsOneWidget);
+      expect(
+        find.textContaining('Уведомления запрещены — напоминаний не будет'),
+        findsOneWidget,
+      );
+      expect(h.reminders.scheduleCalls, 0);
+
+      await unmountApp(tester);
+    });
+
+    testWidgets('reminders disabled in settings: no schedule, honest banner', (WidgetTester tester) async {
+      useTallViewport(tester);
+      final TestHarness h = TestHarness();
+      addTearDown(h.close);
+      await h.onboard(withFamily: false);
+      await h.repo.setSetting(SettingKeys.reminderEnabled, '0');
+      final Product yogurt = await h.repo.quickAddProduct(gtin14: gtinYogurt, name: 'Йогурт');
+      await h.repo.addTryItem(yogurt.ref);
+
+      await tester.pumpWidget(wrapApp(h, const TryQueuePage()));
+      await settleDatabase(tester);
+
+      expect(find.text('Напоминания выключены — очередь работает, но мы не напомним.'), findsOneWidget);
+      expect(h.reminders.scheduleCalls, 0);
+      expect(h.reminders.cancelCalls, greaterThanOrEqualTo(1));
+
+      await unmountApp(tester);
+    });
+  });
+}

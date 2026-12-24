@@ -71,6 +71,21 @@ void main() {
       }
     });
 
+    test('inexact reminder receivers are declared and no exact-alarm/full-screen extras sneaked in (S4, test 14)', () {
+      expect(
+        manifestXml,
+        contains('com.dexterous.flutterlocalnotifications.ScheduledNotificationReceiver'),
+      );
+      expect(
+        manifestXml,
+        contains('com.dexterous.flutterlocalnotifications.ScheduledNotificationBootReceiver'),
+      );
+      expect(manifestXml, contains('android.intent.action.BOOT_COMPLETED'));
+      expect(manifestXml, isNot(contains('USE_FULL_SCREEN_INTENT')));
+      expect(manifestXml, isNot(contains('REQUEST_IGNORE_BATTERY_OPTIMIZATIONS')));
+      expect(manifestXml, isNot(contains('FOREGROUND_SERVICE')));
+    });
+
     test('camera is not a required hardware feature (manual path must work)', () {
       final RegExpMatch? cameraFeature = RegExp(
         r'<uses-feature\s+android:name="android\.hardware\.camera"[^>]*/>',

@@ -1,0 +1,305 @@
+﻿import 'dart:async';
+
+import 'package:drift/drift.dart' show driftRuntimeOptions;
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:mytaste/core/data/mytaste_repository.dart';
+import 'package:mytaste/core/data/setting_keys.dart';
+import 'package:mytaste/core/db/app_database.dart';
+import 'package:mytaste/core/files/file_transfer.dart';
+import 'package:mytaste/core/files/photo_picker.dart';
+import 'package:mytaste/core/models/models.dart';
+import 'package:mytaste/core/off/off_client.dart';
+import 'package:mytaste/core/providers.dart';
+import 'package:mytaste/core/reminders/reminder_gateway.dart';
+import 'package:mytaste/core/theme/app_theme.dart';
+import 'package:mytaste/l10n/generated/app_localizations.dart';
+
+class FakeReminderGateway implements ReminderGateway {
+  bool enabled = true;
+  bool permissionResult = true;
+  int requestCalls = 0;
+  int scheduleCalls = 0;
+  int cancelCalls = 0;
+  int? lastStartHour;
+  int? lastEndHour;
+
+  @override
+  Future<bool> notificationsEnabled() async => enabled;
+
+  @override
+  Future<bool> requestPermission() async {
+    requestCalls++;
+    enabled = permissionResult;
+    return permissionResult;
+  }
+
+  @override
+  Future<void> scheduleDailyReminder({required int startHour, required int endHour}) async {
+    scheduleCalls++;
+    lastStartHour = startHour;
+    lastEndHour = endHour;
+  }
+
+  @override
+  Future<void> cancelReminders() async {
+    cancelCalls++;
+  }
+}
+
+class FakeFileTransfer implements FileTransfer {
+  String? exportResult = 'saved.json';
+  String? lastExportedName;
+  String? lastExportedContent;
+  final List<String> exportedNames = <String>[];
+
+  String? nextImportContent;
+  String? nextImportName;
+  Object? nextImportError;
+
+  @override
+  Future<String?> exportText({required String fileName, required String content}) async {
+    lastExportedName = fileName;
+    lastExportedContent = content;
+    exportedNames.add(fileName);
+    return exportResult;
+  }
+
+  @override
+  Future<PickedTextFile?> pickTextFile() async {
+    final Object? error = nextImportError;
+    if (error != null) {
+      nextImportError = null;
+      throw error;
+    }
+    final String? content = nextImportContent;
+    if (content == null) {
+      return null;
+    }
+    nextImportContent = null;
+    return PickedTextFile(name: nextImportName ?? 'import.json', content: content);
+  }
+}
+
+class FakeOffClient implements OffClient {
+  OffProduct? result;
+  int calls = 0;
+  String? lastGtin;
+
+  @override
+  Future<OffProduct?> fetchByGtin(String gtin14) async {
+    calls++;
+    lastGtin = gtin14;
+    return result;
+  }
+}
+
+class FakePhotoPicker implements PhotoPicker {
+  String? nextPath;
+  int calls = 0;
+
+  @override
+  Future<String?> pickAndCompress() async {
+    calls++;
+    return nextPath;
+  }
+}
+
+/// Shared widget-test harness: an in-memory database, a real repository with a
+/// controllable clock, and fakes for every platform service.
+class TestHarness {
+  TestHarness({DateTime Function()? clock})
+    : clock = clock ?? (() => DateTime.now().toUtc()) {
+    db = AppDatabase.memory();
+    repo = MytasteRepository(db, clock: () => this.clock());
+  }
+
+  late final AppDatabase db;
+  late final MytasteRepository repo;
+  DateTime Function() clock;
+  FakeReminderGateway reminders = FakeReminderGateway();
+  FakeFileTransfer files = FakeFileTransfer();
+  FakeOffClient off = FakeOffClient();
+  FakePhotoPicker photos = FakePhotoPicker();
+
+  Future<void> onboard({String name = 'Я', String emoji = '🙂', bool withFamily = false}) =>
+      repo.completeOnboarding(name: name, emoji: emoji, withFamily: withFamily);
+
+  Future<String> myId() async => (await repo.myProfile())!.id;
+
+  void setClock(DateTime value) {
+    clock = () => value;
+  }
+
+  /// Best-effort cleanup: widget trees may still hold drift stream listeners
+  /// when tearDowns run, so closing is fire-and-forget (the in-memory database
+  /// dies with the test process anyway).
+  void close() {
+    unawaited(db.close().catchError((Object _) {}));
+  }
+}
+
+/// Call once per test file that uses [TestHarness].
+void setUpTestHarness() {
+  driftRuntimeOptions.dontWarnAboutMultipleDatabases = true;
+}
+
+Widget wrapApp(TestHarness h, Widget home) {
+  return ProviderScope(
+    overrides: [
+      databaseProvider.overrideWithValue(h.db),
+      reminderGatewayProvider.overrideWithValue(h.reminders),
+      fileTransferProvider.overrideWithValue(h.files),
+      offClientProvider.overrideWithValue(h.off),
+      photoPickerProvider.overrideWithValue(h.photos),
+    ],
+    child: MaterialApp(
+      debugShowCheckedModeBanner: false,
+      theme: AppTheme.light(),
+      locale: const Locale('ru'),
+      supportedLocales: AppLocalizations.supportedLocales,
+      localizationsDelegates: AppLocalizations.localizationsDelegates,
+      home: home,
+    ),
+  );
+}
+
+/// Lets pending SnackBar timers finish so tests never end with live timers.
+Future<void> drainSnackBars(WidgetTester tester) async {
+  await tester.pump(const Duration(seconds: 5));
+  await tester.pumpAndSettle();
+}
+
+/// A tall phone-like viewport so lazily built ListView children stay reachable
+/// in widget tests without manual scrolling.
+void useTallViewport(WidgetTester tester) {
+  tester.view.physicalSize = const Size(800, 2400);
+  tester.view.devicePixelRatio = 1.0;
+  addTearDown(tester.view.resetPhysicalSize);
+  addTearDown(tester.view.resetDevicePixelRatio);
+}
+
+/// Unmounts the widget tree and flushes drift's zero-duration stream-close
+/// timers, so flutter_test's pending-timer invariant stays happy.
+Future<void> unmountApp(WidgetTester tester) async {
+  await tester.pumpWidget(const SizedBox.shrink());
+  await tester.pump(const Duration(milliseconds: 50));
+}
+
+/// Reads a drift stream `.first` in real async. Inside `testWidgets` fake
+/// async, drift's stream queries wait for a timer that only advances on
+/// `pump`, so a bare `await watch...().first` would never complete.
+Future<List<Verdict>> repoVerdicts(WidgetTester tester, TestHarness h) async {
+  final List<Verdict>? rows = await tester.runAsync(() => h.repo.watchVerdicts().first);
+  return rows!;
+}
+
+Future<List<TryEntry>> repoTryItems(WidgetTester tester, TestHarness h) async {
+  final List<TryEntry>? rows = await tester.runAsync(() => h.repo.watchTryItems().first);
+  return rows!;
+}
+
+Future<List<Product>> repoProducts(WidgetTester tester, TestHarness h) async {
+  final List<Product>? rows = await tester.runAsync(() => h.repo.watchProducts().first);
+  return rows!;
+}
+
+/// Pumps frames until drift streams have delivered their first snapshots.
+Future<void> settleDatabase(WidgetTester tester) async {
+  for (var i = 0; i < 6; i++) {
+    await tester.pump(const Duration(milliseconds: 20));
+  }
+  await tester.pumpAndSettle();
+}
+
+/// Convenience for tests that need a ready profile with a known id.
+Future<void> seedPersonalVerdict(
+  TestHarness h, {
+  required String gtin,
+  required String name,
+  required VerdictValue value,
+  String? note,
+  int? stars,
+  String? photoPath,
+}) async {
+  final Product product = await h.repo.quickAddProduct(gtin14: gtin, name: name, photoPath: photoPath);
+  await h.repo.putVerdict(
+    productRef: product.ref,
+    space: Space.personal,
+    value: value,
+    stars: stars,
+    note: note,
+  );
+}
+
+/// Adds a stale family author's group verdict via import (author id 'mom').
+Future<void> seedFamilyOpinion(
+  TestHarness h, {
+  required String productRef,
+  required String productName,
+  String authorId = 'mom',
+  String authorName = 'Мама',
+  String emoji = '👩',
+  VerdictValue value = VerdictValue.buy,
+  int? stars,
+  String? note,
+  Duration receivedAgo = Duration.zero,
+  bool left = false,
+}) async {
+  GroupManifest manifest = await h.repo.readManifest() ?? await h.repo.createGroup(name: 'Семья');
+  final DateTime receivedAt = DateTime.now().toUtc().subtract(receivedAgo);
+  final DateTime savedClock = h.clock();
+  final Product product = await h.repo.productByRef(productRef) ?? await h.repo.quickAddProduct(gtin14: productRef, name: productName);
+  final ExportBundle bundle = ExportBundle(
+    exportedAt: receivedAt,
+    exportKind: ExportKind.group,
+    manifest: manifest.copyWith(
+      members: <GroupMember>[
+        ...manifest.members,
+        GroupMember(
+          id: authorId,
+          name: authorName,
+          emoji: emoji,
+          role: MemberRole.editor,
+          joinedAt: receivedAt,
+          leftAt: left ? receivedAt : null,
+        ),
+      ],
+    ),
+    authors: <AuthorProfile>[
+      for (final GroupMember m in manifest.members) AuthorProfile(id: m.id, name: m.name, emoji: m.emoji),
+      AuthorProfile(id: authorId, name: authorName, emoji: emoji),
+    ],
+    products: <Product>[product],
+    verdicts: <Verdict>[
+      Verdict(
+        authorId: authorId,
+        productRef: product.ref,
+        space: Space.group,
+        value: value,
+        stars: stars,
+        note: note,
+        updatedAt: receivedAt,
+        version: 1,
+      ),
+    ],
+  );
+  h.clock = () => receivedAt;
+  try {
+    await h.repo.importBundle(bundle);
+  } finally {
+    h.clock = () => savedClock;
+  }
+}
+
+/// A valid group invite payload for import tests.
+Future<String> currentInviteFile(TestHarness h) async {
+  final GroupManifest? manifest = await h.repo.readManifest();
+  return '{"format":"mytaste.invite","schema_version":1,"group_id":"${manifest?.groupId ?? 'g'}","name":"${manifest?.name ?? 'Семья'}","key":"${manifest?.key ?? 'k'}"}';
+}
+
+/// Default reminder settings seeded by onboarding.
+Future<void> ensureOnboardingDefaults(TestHarness h) async {
+  await h.repo.setSetting(SettingKeys.onboardingDone, '1');
+}

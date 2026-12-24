@@ -1,0 +1,479 @@
+﻿import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:mobile_scanner/mobile_scanner.dart';
+import 'package:mytaste/core/barcode/code_resolver.dart';
+import 'package:mytaste/core/data/setting_keys.dart';
+import 'package:mytaste/core/models/models.dart';
+import 'package:mytaste/core/off/off_client.dart';
+import 'package:mytaste/features/catalog/presentation/catalog_page.dart';
+import 'package:mytaste/features/scanner/presentation/unknown_product_screen.dart';
+import 'package:mytaste/features/verdict/presentation/product_card_screen.dart';
+
+import '../../support/test_harness.dart';
+
+const String gtinYogurt = '04605825007430'; // EAN-13 4605825007430
+const String gtinKefir = '04607003121549'; // EAN-13 4607003121549
+
+void main() {
+  setUpAll(setUpTestHarness);
+
+  group('catalog (S1 / S5)', () {
+    testWidgets('personal space: banner, my dots, search, filters, opening the card', (
+      WidgetTester tester,
+    ) async {
+      final TestHarness h = TestHarness();
+      addTearDown(h.close);
+      await h.onboard(withFamily: false);
+      await seedPersonalVerdict(
+        h,
+        gtin: gtinYogurt,
+        name: 'Йогурт клубничный',
+        value: VerdictValue.buy,
+        stars: 5,
+        note: 'вкусно',
+      );
+      await seedPersonalVerdict(h, gtin: gtinKefir, name: 'Кефир', value: VerdictValue.never);
+
+      await tester.pumpWidget(wrapApp(h, const CatalogPage()));
+      await settleDatabase(tester);
+
+      // S5: personal banner + rows with my dots.
+      expect(find.text('🔒 Личное: эти вердикты никогда не покидают телефон'), findsOneWidget);
+      expect(find.text('Йогурт клубничный'), findsOneWidget);
+      expect(find.text('Кефир'), findsOneWidget);
+      expect(find.text('🟢'), findsOneWidget);
+      expect(find.text('🔴'), findsOneWidget);
+
+      // Filter 🔴: only "Кефир" remains.
+      await tester.tap(find.text('🔴 Не беру'));
+      await tester.pumpAndSettle();
+      expect(find.text('Кефир'), findsOneWidget);
+      expect(find.text('Йогурт клубничный'), findsNothing);
+
+      // Filter "Все" again.
+      await tester.tap(find.text('Все'));
+      await tester.pumpAndSettle();
+      expect(find.text('Йогурт клубничный'), findsOneWidget);
+      expect(find.text('Кефир'), findsOneWidget);
+
+      // Search by name.
+      await tester.enterText(find.byType(TextField), 'йогурт');
+      await tester.pumpAndSettle();
+      expect(find.text('Йогурт клубничный'), findsOneWidget);
+      expect(find.text('Кефир'), findsNothing);
+
+      // Search with no matches shows the honest "nothing found" state.
+      await tester.enterText(find.byType(TextField), 'нет такого');
+      await tester.pumpAndSettle();
+      expect(find.text('Ничего не найдено'), findsOneWidget);
+
+      // Clear restores both rows.
+      await tester.tap(find.byTooltip('Очистить'));
+      await tester.pumpAndSettle();
+      expect(find.text('Йогурт клубничный'), findsOneWidget);
+      expect(find.text('Кефир'), findsOneWidget);
+
+      // Tapping a row opens the product card.
+      await tester.tap(find.text('Йогурт клубничный'));
+      await tester.pumpAndSettle();
+      await settleDatabase(tester);
+      expect(find.byType(ProductCardScreen), findsOneWidget);
+      expect(find.text('Мой вердикт'), findsOneWidget);
+      expect(find.text('Беру — понравилось'), findsOneWidget);
+
+      await unmountApp(tester);
+    });
+
+    testWidgets('choosing "Семья" without a group shows S6.0 instead of the list', (
+      WidgetTester tester,
+    ) async {
+      final TestHarness h = TestHarness();
+      addTearDown(h.close);
+      await h.onboard(withFamily: false);
+      await seedPersonalVerdict(h, gtin: gtinYogurt, name: 'Йогурт', value: VerdictValue.buy);
+
+      await tester.pumpWidget(wrapApp(h, const CatalogPage()));
+      await settleDatabase(tester);
+
+      await tester.tap(find.text('Семья'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Семейная база'), findsOneWidget);
+      expect(find.text('Создать семью'), findsOneWidget);
+      expect(find.text('Импорт файла'), findsOneWidget);
+      expect(find.text('Войти по QR'), findsOneWidget);
+      // Personal verdicts are not shown in the family space, and the banner is gone.
+      expect(find.text('Йогурт'), findsNothing);
+      expect(find.textContaining('никогда не покидают телефон'), findsNothing);
+
+      await tester.tap(find.text('Войти по QR'));
+      await tester.pumpAndSettle();
+      expect(find.textContaining('Присоединение по QR-приглашению появится'), findsOneWidget);
+      await drainSnackBars(tester);
+      await unmountApp(tester);
+    });
+
+    testWidgets('family space: my dot + family aggregate; switching to personal shows only personal', (
+      WidgetTester tester,
+    ) async {
+      useTallViewport(tester);
+      final TestHarness h = TestHarness();
+      addTearDown(h.close);
+      await h.onboard(withFamily: true);
+      await h.repo.createGroup(name: 'Семья');
+      final Product p = await h.repo.quickAddProduct(gtin14: gtinYogurt, name: 'Йогурт');
+      await h.repo.putVerdict(productRef: p.ref, space: Space.group, value: VerdictValue.buy, note: 'мой');
+      await seedFamilyOpinion(
+        h,
+        productRef: p.ref,
+        productName: 'Йогурт',
+        value: VerdictValue.never,
+        note: 'маме не зашло',
+        receivedAgo: const Duration(hours: 2),
+      );
+
+      await tester.pumpWidget(wrapApp(h, const CatalogPage()));
+      await settleDatabase(tester);
+
+      // Default space is "Семья" after onboarding "С семьёй" + created group.
+      expect(find.textContaining('никогда не покидают телефон'), findsNothing);
+      expect(find.text('Йогурт'), findsOneWidget);
+      expect(find.text('🟢'), findsOneWidget); // my dot
+      expect(find.text('🔴1'), findsOneWidget); // mom's aggregate
+      expect(find.text('🟢1'), findsNothing); // aggregate counts others only
+
+      // Switching to "Личное" shows the banner and only personal rows (none).
+      await tester.tap(find.text('Личное'));
+      await tester.pumpAndSettle();
+      expect(find.text('🔒 Личное: эти вердикты никогда не покидают телефон'), findsOneWidget);
+      expect(find.text('Йогурт'), findsNothing);
+      expect(find.text('Пока пусто'), findsOneWidget);
+
+      await unmountApp(tester);
+    });
+  });
+
+  group('product card (S3)', () {
+    testWidgets('one tap writes a verdict; change value, stars, note, try queue, delete (D3)', (
+      WidgetTester tester,
+    ) async {
+      useTallViewport(tester);
+      final TestHarness h = TestHarness();
+      addTearDown(h.close);
+      await h.onboard(withFamily: false);
+      final Product p = await h.repo.quickAddProduct(gtin14: gtinYogurt, name: 'Йогурт клубничный');
+
+      await tester.pumpWidget(wrapApp(h, ProductCardScreen(productRef: p.ref)));
+      await settleDatabase(tester);
+
+      // State (b): no verdict yet.
+      expect(find.text('Вашего вердикта пока нет'), findsOneWidget);
+      expect(find.text('Оцените товар — один тап, работает офлайн'), findsOneWidget);
+
+      // One tap → verdict written instantly, offline.
+      await tester.tap(find.text('🟢 Беру'));
+      await settleDatabase(tester);
+      Verdict verdict = (await repoVerdicts(tester, h)).single;
+      expect(verdict.value, VerdictValue.buy);
+      expect(verdict.version, 1);
+      expect(verdict.space, Space.personal);
+      expect(verdict.authorId, await h.myId());
+      expect(find.text('Мой вердикт'), findsOneWidget);
+      expect(find.text('Беру — понравилось'), findsOneWidget);
+
+      // Change verdict value.
+      await tester.tap(find.text('🔴 Не беру'));
+      await settleDatabase(tester);
+      verdict = (await repoVerdicts(tester, h)).single;
+      expect(verdict.value, VerdictValue.never);
+      expect(verdict.version, 2);
+      expect(find.text('Не беру'), findsOneWidget);
+
+      // Stars: tap the 4th star.
+      await tester.tap(find.byIcon(Icons.star_border_rounded).at(3));
+      await settleDatabase(tester);
+      verdict = (await repoVerdicts(tester, h)).single;
+      expect(verdict.stars, 4);
+      expect(verdict.version, 3);
+      expect(find.byIcon(Icons.star_rounded), findsNWidgets(4));
+
+      // Note.
+      await tester.enterText(find.byType(TextField), 'приторный');
+      await tester.tap(find.text('Сохранить заметку'));
+      await settleDatabase(tester);
+      verdict = (await repoVerdicts(tester, h)).single;
+      expect(verdict.note, 'приторный');
+      expect(verdict.version, 4);
+
+      // "На пробу" toggle.
+      await tester.tap(find.text('На пробу'));
+      await settleDatabase(tester);
+      expect((await repoTryItems(tester, h)).single.status, TryStatus.pending);
+      expect(find.text('Убрать из «На пробу»'), findsOneWidget);
+      await tester.tap(find.text('Убрать из «На пробу»'));
+      await settleDatabase(tester);
+      expect(await repoTryItems(tester, h), isEmpty);
+
+      // D3: delete → confirmation → tombstone, UI returns to state (b).
+      await tester.tap(find.text('Удалить вердикт'));
+      await tester.pumpAndSettle();
+      expect(find.text('Удалить вердикт?'), findsOneWidget);
+      await tester.tap(find.widgetWithText(FilledButton, 'Удалить'));
+      await settleDatabase(tester);
+      verdict = (await repoVerdicts(tester, h)).single;
+      expect(verdict.deleted, isTrue);
+      expect(verdict.version, 5);
+      expect(find.text('Вашего вердикта пока нет'), findsOneWidget);
+      expect(find.text('Беру — понравилось'), findsNothing);
+
+      await drainSnackBars(tester);
+      await unmountApp(tester);
+    });
+
+    testWidgets('lock in the group space: D2 only the first time, then personal copy + group tombstone', (
+      WidgetTester tester,
+    ) async {
+      useTallViewport(tester);
+      final TestHarness h = TestHarness();
+      addTearDown(h.close);
+      await h.onboard(withFamily: true);
+      await h.repo.createGroup(name: 'Семья');
+      final Product p = await h.repo.quickAddProduct(gtin14: gtinYogurt, name: 'Йогурт');
+      await h.repo.putVerdict(
+        productRef: p.ref,
+        space: Space.group,
+        value: VerdictValue.buy,
+        stars: 5,
+        note: 'клубничный',
+      );
+
+      await tester.pumpWidget(wrapApp(h, ProductCardScreen(productRef: p.ref)));
+      await settleDatabase(tester);
+      expect(find.text('Беру — понравилось'), findsOneWidget);
+      expect(find.text('Мнения семьи'), findsOneWidget);
+      expect(find.text('Других мнений пока нет — поделитесь базой с семьёй.'), findsOneWidget);
+
+      // First lock: D2 is shown; cancel changes nothing.
+      await tester.tap(find.text('Только для меня'));
+      await tester.pumpAndSettle();
+      expect(find.text('Нельзя развидеть'), findsOneWidget);
+      expect(find.textContaining('гарантировать, что он нигде не остался, нельзя'), findsOneWidget);
+      await tester.tap(find.text('Отмена'));
+      await tester.pumpAndSettle();
+
+      List<Verdict> rows = await repoVerdicts(tester, h);
+      expect(rows.single.space, Space.group);
+      expect(rows.single.deleted, isFalse);
+      expect(await h.repo.getSetting(SettingKeys.lockWarned), isNull);
+
+      // Confirm: personal copy + group tombstone + warning remembered.
+      await tester.tap(find.text('Только для меня'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Всё равно скрыть'));
+      await settleDatabase(tester);
+
+      rows = await repoVerdicts(tester, h);
+      final Verdict personal = rows.singleWhere((Verdict v) => v.space == Space.personal);
+      final Verdict group = rows.singleWhere((Verdict v) => v.space == Space.group);
+      expect(personal.value, VerdictValue.buy);
+      expect(personal.stars, 5);
+      expect(personal.note, 'клубничный');
+      expect(personal.deleted, isFalse);
+      expect(group.deleted, isTrue);
+      expect(group.version, 2);
+      expect(await h.repo.getSetting(SettingKeys.lockWarned), '1');
+      // The card is still in the group space: my group verdict is gone.
+      expect(find.text('Вашего вердикта пока нет'), findsOneWidget);
+      expect(find.text('Беру — понравилось'), findsNothing);
+
+      await drainSnackBars(tester);
+      await unmountApp(tester);
+    });
+
+    testWidgets('family opinions: author, stars, note, "left" badge and the >24 h freshness line', (
+      WidgetTester tester,
+    ) async {
+      useTallViewport(tester);
+      final TestHarness h = TestHarness();
+      addTearDown(h.close);
+      await h.onboard(withFamily: true);
+      await h.repo.createGroup(name: 'Семья');
+      final Product p = await h.repo.quickAddProduct(gtin14: gtinKefir, name: 'Кефир');
+      await seedFamilyOpinion(
+        h,
+        productRef: p.ref,
+        productName: 'Кефир',
+        value: VerdictValue.buy,
+        stars: 4,
+        note: 'детям нравится',
+        receivedAgo: const Duration(hours: 25),
+        left: true,
+      );
+
+      await tester.pumpWidget(wrapApp(h, ProductCardScreen(productRef: p.ref)));
+      await settleDatabase(tester);
+
+      expect(find.text('Мнения семьи'), findsOneWidget);
+      expect(find.text('Мама'), findsOneWidget);
+      expect(find.text('вышел'), findsOneWidget);
+      expect(find.text('★★★★☆'), findsOneWidget);
+      expect(find.text('«детям нравится»'), findsOneWidget);
+      expect(find.textContaining('Данные от Мама получены больше 24 часов назад'), findsOneWidget);
+
+      await unmountApp(tester);
+    });
+
+    testWidgets('fresh family data (< 24 h) shows no freshness line and no "left" badge', (
+      WidgetTester tester,
+    ) async {
+      useTallViewport(tester);
+      final TestHarness h = TestHarness();
+      addTearDown(h.close);
+      await h.onboard(withFamily: true);
+      await h.repo.createGroup(name: 'Семья');
+      final Product p = await h.repo.quickAddProduct(gtin14: gtinKefir, name: 'Кефир');
+      await seedFamilyOpinion(
+        h,
+        productRef: p.ref,
+        productName: 'Кефир',
+        authorId: 'dad',
+        authorName: 'Папа',
+        emoji: '👨',
+        value: VerdictValue.never,
+        note: 'кислый',
+        receivedAgo: const Duration(hours: 2),
+      );
+
+      await tester.pumpWidget(wrapApp(h, ProductCardScreen(productRef: p.ref)));
+      await settleDatabase(tester);
+
+      expect(find.text('Папа'), findsOneWidget);
+      expect(find.text('«кислый»'), findsOneWidget);
+      expect(find.text('вышел'), findsNothing);
+      expect(find.textContaining('получены больше 24 часов назад'), findsNothing);
+      expect(find.text('Данные от Папа получены больше 24 часов назад'), findsNothing);
+
+      await unmountApp(tester);
+    });
+  });
+
+  group('unknown product (S3c / D5)', () {
+    testWidgets('quick add with a name: product is created and the card opens; OFF fills brand async', (
+      WidgetTester tester,
+    ) async {
+      final TestHarness h = TestHarness();
+      addTearDown(h.close);
+      await h.onboard(withFamily: false);
+      h.off.result = const OffProduct(name: 'Йогурт из OFF', brand: 'Бренд OFF');
+
+      await tester.pumpWidget(
+        wrapApp(
+          h,
+          const UnknownProductScreen(
+            code: GtinProductCode(gtinYogurt, sourceFormat: BarcodeFormat.ean13),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.text('Новый товар'), findsOneWidget);
+      expect(find.text('Штрихкод: 04605825007430'), findsOneWidget);
+      expect(find.text('Добавить товар'), findsOneWidget);
+      expect(find.text('Добавить с фото…'), findsOneWidget);
+
+      await tester.enterText(find.byType(TextField), 'Йогурт клубничный');
+      await tester.tap(find.text('Добавить товар'));
+      await tester.pumpAndSettle();
+      await settleDatabase(tester);
+
+      // Product exists immediately with the user's name.
+      final Product product = (await h.repo.productByRef(gtinYogurt))!;
+      expect(product.name, 'Йогурт клубничный');
+      expect(product.gtin, gtinYogurt);
+      // OFF ran asynchronously and filled the brand without overwriting the name.
+      expect(h.off.calls, 1);
+      expect(h.off.lastGtin, gtinYogurt);
+      final Product enriched = (await h.repo.productByRef(gtinYogurt))!;
+      expect(enriched.brand, 'Бренд OFF');
+      expect(enriched.name, 'Йогурт клубничный');
+      // The card replaced the quick-add screen.
+      expect(find.byType(ProductCardScreen), findsOneWidget);
+      expect(find.text('Йогурт клубничный'), findsOneWidget);
+      expect(find.text('Вашего вердикта пока нет'), findsOneWidget);
+
+      await drainSnackBars(tester);
+      await unmountApp(tester);
+    });
+
+    testWidgets('quick add without a name: fallback name first, then OFF name replaces it', (
+      WidgetTester tester,
+    ) async {
+      final TestHarness h = TestHarness();
+      addTearDown(h.close);
+      await h.onboard(withFamily: false);
+      h.off.result = const OffProduct(name: 'Йогурт из OFF', brand: 'Бренд OFF');
+
+      await tester.pumpWidget(
+        wrapApp(
+          h,
+          const UnknownProductScreen(
+            code: GtinProductCode(gtinYogurt, sourceFormat: BarcodeFormat.ean13),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.text('Добавить товар'));
+      await tester.pumpAndSettle();
+      await settleDatabase(tester);
+
+      final Product product = (await h.repo.productByRef(gtinYogurt))!;
+      expect(product.name, 'Йогурт из OFF');
+      expect(product.brand, 'Бренд OFF');
+      expect(find.text('Йогурт из OFF'), findsOneWidget);
+
+      await drainSnackBars(tester);
+      await unmountApp(tester);
+    });
+
+    testWidgets('weighted code offers binding to an existing product or creating a new one', (
+      WidgetTester tester,
+    ) async {
+      final TestHarness h = TestHarness();
+      addTearDown(h.close);
+      await h.onboard(withFamily: false);
+      final Product existing = await h.repo.createManualProduct(name: 'Бананы');
+
+      await tester.pumpWidget(
+        wrapApp(
+          h,
+          const UnknownProductScreen(
+            code: WeightProductCode('2010003007911', sourceFormat: BarcodeFormat.ean13),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.text('Весовой код'), findsOneWidget);
+      expect(find.textContaining('Код 2010003007911 — весовой (префикс 2)'), findsOneWidget);
+      expect(find.text('Создать новый товар'), findsOneWidget);
+      expect(find.text('Привязать к существующему'), findsOneWidget);
+
+      // Bind to the existing product through the picker sheet.
+      await tester.tap(find.text('Привязать к существующему'));
+      await tester.pumpAndSettle();
+      expect(find.text('Найти товар по названию'), findsOneWidget);
+      await tester.tap(find.text('Бананы').last);
+      await tester.pumpAndSettle();
+      await settleDatabase(tester);
+
+      expect(await h.repo.lookupProductRef('2010003007911'), existing.ref);
+      expect(find.byType(ProductCardScreen), findsOneWidget);
+      expect(find.text('Бананы'), findsOneWidget);
+      expect(find.textContaining('2010003007911 · весовой'), findsOneWidget);
+
+      await drainSnackBars(tester);
+      await unmountApp(tester);
+    });
+  });
+}
