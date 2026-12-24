@@ -234,6 +234,45 @@ class AppLocalizationsEn extends AppLocalizations {
   String get contextSwitchTitle => 'Where to save verdicts?';
 
   @override
+  String get groupsManageTitle => 'Groups';
+
+  @override
+  String get groupsManageAction => 'Manage groups';
+
+  @override
+  String get groupsEmpty =>
+      'No local groups yet. Create a group, join by QR or import a file.';
+
+  @override
+  String get groupActiveBadge => 'active';
+
+  @override
+  String get groupSelectAction => 'Select';
+
+  @override
+  String get groupNotMember => 'not a member';
+
+  @override
+  String groupMembersCount(int n) {
+    return 'Members: $n';
+  }
+
+  @override
+  String get groupRenameAction => 'Rename';
+
+  @override
+  String get groupRenameTitle => 'Rename group';
+
+  @override
+  String get groupRenameRequired => 'Enter a group name';
+
+  @override
+  String get groupRenamed => 'Group renamed';
+
+  @override
+  String get groupActionsMenu => 'Group actions';
+
+  @override
   String contextTargetLabel(String name) {
     return 'Saving to: $name';
   }
@@ -626,7 +665,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get groupIntroBody =>
-      'Create one group — family, friends or classmates — and share verdicts. Personal verdicts never get into the group.';
+      'Create a group — family, friends or classmates — and share verdicts. You can keep several groups; personal verdicts never get into them.';
 
   @override
   String get groupImportHint =>

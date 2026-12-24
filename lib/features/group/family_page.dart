@@ -12,6 +12,7 @@ import '../../l10n/generated/app_localizations.dart';
 import '../settings/settings_screen.dart';
 import 'family_empty_state.dart';
 import 'group_export.dart';
+import 'groups_screen.dart';
 import 'import_flow.dart';
 import 'invite_screen.dart';
 import 'sync_now_screen.dart';
@@ -40,6 +41,8 @@ class FamilyPage extends ConsumerWidget {
     final Map<String, AuthorProfile> authorsById = <String, AuthorProfile>{
       for (final AuthorProfile a in authors) a.id: a,
     };
+    final Map<String, DateTime> groupFreshness =
+        ref.watch(freshnessProvider).value?[manifest.groupId] ?? const <String, DateTime>{};
     final GroupMember? myMember = me == null ? null : manifest.memberById(me.id);
     final bool iAmOwner = myMember?.role == MemberRole.owner && myMember?.leftAt == null;
     final bool iLeft = myMember?.leftAt != null;
@@ -50,6 +53,13 @@ class FamilyPage extends ConsumerWidget {
       appBar: AppBar(
         title: const GroupContextSwitcher(),
         actions: <Widget>[
+          IconButton(
+            tooltip: l10n.groupsManageAction,
+            icon: const Icon(Icons.groups_outlined),
+            onPressed: () => Navigator.of(context).push(
+              MaterialPageRoute<void>(builder: (BuildContext _) => const GroupsScreen()),
+            ),
+          ),
           IconButton(
             tooltip: l10n.settingsTitle,
             icon: const Icon(Icons.settings_outlined),
@@ -196,6 +206,7 @@ class FamilyPage extends ConsumerWidget {
                       member: member,
                       isMe: member.id == me?.id,
                       author: authorsById[member.id],
+                      lastReceivedAt: member.id == me?.id ? null : groupFreshness[member.id],
                       now: now,
                       canEditRole: iAmOwner && member.id != me?.id && member.role != MemberRole.owner,
                       onRoleSelected: (MemberRole role) async {
@@ -302,6 +313,7 @@ class _MemberTile extends StatelessWidget {
     required this.member,
     required this.isMe,
     required this.author,
+    required this.lastReceivedAt,
     required this.now,
     this.canEditRole = false,
     this.onRoleSelected,
@@ -310,6 +322,7 @@ class _MemberTile extends StatelessWidget {
   final GroupMember member;
   final bool isMe;
   final AuthorProfile? author;
+  final DateTime? lastReceivedAt;
   final DateTime now;
   final bool canEditRole;
   final ValueChanged<MemberRole>? onRoleSelected;
@@ -321,7 +334,7 @@ class _MemberTile extends StatelessWidget {
     final bool left = member.leftAt != null;
     final String freshness = isMe
         ? l10n.freshnessThisDevice
-        : formatFreshness(l10n, author?.lastReceivedAt, now);
+        : formatFreshness(l10n, lastReceivedAt, now);
 
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 8),

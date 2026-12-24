@@ -235,6 +235,45 @@ class AppLocalizationsRu extends AppLocalizations {
   String get contextSwitchTitle => 'Куда писать вердикты?';
 
   @override
+  String get groupsManageTitle => 'Группы';
+
+  @override
+  String get groupsManageAction => 'Управление группами';
+
+  @override
+  String get groupsEmpty =>
+      'Локальных групп пока нет. Создайте группу, войдите по QR или импортируйте файл.';
+
+  @override
+  String get groupActiveBadge => 'активна';
+
+  @override
+  String get groupSelectAction => 'Выбрать';
+
+  @override
+  String get groupNotMember => 'вы не участник';
+
+  @override
+  String groupMembersCount(int n) {
+    return 'Участники: $n';
+  }
+
+  @override
+  String get groupRenameAction => 'Переименовать';
+
+  @override
+  String get groupRenameTitle => 'Переименовать группу';
+
+  @override
+  String get groupRenameRequired => 'Введите название группы';
+
+  @override
+  String get groupRenamed => 'Группа переименована';
+
+  @override
+  String get groupActionsMenu => 'Действия с группой';
+
+  @override
   String contextTargetLabel(String name) {
     return 'Пишу в: $name';
   }
@@ -627,7 +666,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get groupIntroBody =>
-      'Создайте одну группу — семью, друзей или одноклассников — и делитесь вердиктами. Личные вердикты в группу не попадают никогда.';
+      'Создайте группу — семью, друзей или одноклассников — и делитесь вердиктами. Групп может быть несколько, а личные вердикты в них не попадают никогда.';
 
   @override
   String get groupImportHint =>

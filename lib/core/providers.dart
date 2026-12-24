@@ -64,18 +64,19 @@ final Provider<LanSyncService> lanSyncProvider = Provider<LanSyncService>((Ref r
   return node;
 });
 
-/// Schedules/cancels the periodic background LAN sync depending on whether a
-/// group exists (workmanager, inexact 15-minute JobScheduler work).
+/// Schedules/cancels the periodic background LAN sync depending on whether the
+/// active context is a group (workmanager, inexact 15-minute JobScheduler work).
 final Provider<BackgroundSyncCoordinator> backgroundSyncCoordinatorProvider =
     Provider<BackgroundSyncCoordinator>((Ref ref) {
       final BackgroundSyncCoordinator coordinator = BackgroundSyncCoordinator();
-      ref.listen<GroupManifest?>(manifestProvider, (GroupManifest? _, GroupManifest? next) {
+      ref.listen<String?>(activeVerdictGroupIdProvider, (String? _, String? next) {
         unawaited(coordinator.update(next != null));
       }, fireImmediately: true);
       return coordinator;
     });
 
-/// Keeps the LAN node running while a group exists (foreground app).
+/// Keeps the LAN node running while the active context is a group: switching
+/// to Personal stops it, switching groups restarts it for the new active group.
 final Provider<LanSyncCoordinator> lanSyncCoordinatorProvider = Provider<LanSyncCoordinator>((Ref ref) {
   final LanSyncCoordinator coordinator = LanSyncCoordinator(ref);
   coordinator.start();
@@ -86,24 +87,45 @@ class LanSyncCoordinator {
   LanSyncCoordinator(this._ref);
 
   final Ref _ref;
-  String? _startedGroupId;
+  String? _desiredGroupId;
+  String? _appliedGroupId;
+  bool _busy = false;
 
   void start() {
-    _ref.listen<GroupManifest?>(manifestProvider, (GroupManifest? _, GroupManifest? next) {
-      final LanSyncService lan = _ref.read(lanSyncProvider);
-      if (next == null) {
-        _startedGroupId = null;
-        unawaited(lan.stop().catchError((Object _) {}));
-      } else if (_startedGroupId != next.groupId) {
-        _startedGroupId = next.groupId;
-        unawaited(
-          lan
-              .stop()
-              .then((void _) => lan.start())
-              .catchError((Object _) {}),
-        );
-      }
+    _ref.listen<String?>(activeVerdictGroupIdProvider, (String? _, String? next) {
+      _desiredGroupId = next;
+      unawaited(_apply());
     }, fireImmediately: true);
+  }
+
+  Future<void> _apply() async {
+    if (_busy) {
+      return;
+    }
+    _busy = true;
+    try {
+      while (_desiredGroupId != _appliedGroupId) {
+        final String? target = _desiredGroupId;
+        final LanSyncService lan = _ref.read(lanSyncProvider);
+        try {
+          await lan.stop();
+        } on Object {
+          // Already stopped or discovery unavailable.
+        }
+        if (target == null) {
+          _appliedGroupId = null;
+          break;
+        }
+        try {
+          await lan.start();
+        } on Object {
+          // Best-effort: a retry happens on the next context change.
+        }
+        _appliedGroupId = target;
+      }
+    } finally {
+      _busy = false;
+    }
   }
 }
 
@@ -151,6 +173,12 @@ final StreamProvider<List<AuthorProfile>> authorsProvider = StreamProvider<List<
   (Ref ref) => ref.watch(repositoryProvider).watchAuthors(),
 );
 
+/// groupId -> authorId -> last received at (ADR-034, per-group freshness).
+final StreamProvider<Map<String, Map<String, DateTime>>> freshnessProvider =
+    StreamProvider<Map<String, Map<String, DateTime>>>(
+      (Ref ref) => ref.watch(repositoryProvider).watchGroupFreshness(),
+    );
+
 final StreamProvider<Map<String, String>> settingsProvider = StreamProvider<Map<String, String>>(
   (Ref ref) => ref.watch(repositoryProvider).watchSettings(),
 );
@@ -162,6 +190,7 @@ final Provider<bool> dataReadyProvider = Provider<bool>((Ref ref) {
       ref.watch(aliasesProvider).value != null &&
       ref.watch(tryItemsProvider).value != null &&
       ref.watch(authorsProvider).value != null &&
+      ref.watch(freshnessProvider).value != null &&
       ref.watch(settingsProvider).value != null;
 });
 
@@ -364,9 +393,18 @@ final productCardProvider = Provider.family<ProductCardData?, String>((Ref ref, 
       final List<CodeAlias>? aliases = ref.watch(aliasesProvider).value;
       final List<TryEntry>? tryItems = ref.watch(tryItemsProvider).value;
       final List<AuthorProfile>? authors = ref.watch(authorsProvider).value;
-      if (products == null || verdicts == null || aliases == null || tryItems == null || authors == null) {
+      final Map<String, Map<String, DateTime>>? freshness = ref.watch(freshnessProvider).value;
+      if (products == null ||
+          verdicts == null ||
+          aliases == null ||
+          tryItems == null ||
+          authors == null ||
+          freshness == null) {
         return null;
       }
+      final String? verdictGroupId = ref.watch(activeVerdictGroupIdProvider);
+      final Map<String, DateTime> groupFreshness =
+          verdictGroupId == null ? const <String, DateTime>{} : (freshness[verdictGroupId] ?? const <String, DateTime>{});
       Product? product;
       for (final Product p in products) {
         if (p.ref == productRef) {
@@ -381,7 +419,10 @@ final productCardProvider = Provider.family<ProductCardData?, String>((Ref ref, 
         product: product,
         verdicts: verdicts.where((Verdict v) => v.productRef == productRef).toList(),
         authors: <String, AuthorProfile>{
-          for (final AuthorProfile a in authors) a.id: a,
+          for (final AuthorProfile a in authors)
+            a.id: verdictGroupId == null
+                ? a
+                : a.copyWith(lastReceivedAt: groupFreshness[a.id]),
         },
         aliases: aliases.where((CodeAlias a) => a.productRef == productRef).toList(),
         inTryQueue: tryItems.any(

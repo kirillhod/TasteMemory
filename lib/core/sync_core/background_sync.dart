@@ -16,7 +16,7 @@ const String kBackgroundSyncTaskName = 'lanSync';
 
 class BackgroundSyncCoordinator {
   bool _initialized = false;
-  bool _scheduled = false;
+  bool? _scheduled;
   bool _updating = false;
   bool _pending = false;
   bool _pendingValue = false;
@@ -88,7 +88,7 @@ void backgroundSyncDispatcher() {
           db,
           docsDirectory: () async => docs,
         );
-        if (await repo.readManifest() != null) {
+        if (await repo.activeSyncGroupId() != null) {
           await runBackgroundLanSync(repo);
         }
       } finally {

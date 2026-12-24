@@ -9,6 +9,7 @@ import '../../../core/providers.dart';
 import '../../../l10n/generated/app_localizations.dart';
 import '../../shell/home_tab.dart';
 import '../create_family_screen.dart';
+import '../groups_screen.dart';
 import '../import_flow.dart';
 
 /// Display name of the active context: "Личное" or the active group name.
@@ -82,6 +83,12 @@ class GroupContextSwitcher extends ConsumerWidget {
     if (choice == null || !context.mounted) {
       return;
     }
+    if (choice.action == 'groups') {
+      await Navigator.of(context).push(
+        MaterialPageRoute<void>(builder: (BuildContext _) => const GroupsScreen()),
+      );
+      return;
+    }
     if (choice.action == 'create') {
       await Navigator.of(context).push(
         MaterialPageRoute<void>(builder: (BuildContext _) => const CreateFamilyScreen()),
@@ -149,6 +156,11 @@ class _ContextSheet extends ConsumerWidget {
               onTap: () => Navigator.of(context).pop(_ContextChoice.group(g)),
             ),
           const Divider(),
+          ListTile(
+            leading: const Icon(Icons.groups_outlined),
+            title: Text(l10n.groupsManageAction),
+            onTap: () => Navigator.of(context).pop(const _ContextChoice.action('groups')),
+          ),
           ListTile(
             leading: const Icon(Icons.group_add_outlined),
             title: Text(l10n.groupCreateAction),

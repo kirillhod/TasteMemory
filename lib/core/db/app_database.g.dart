@@ -2676,6 +2676,282 @@ class SettingsCompanion extends UpdateCompanion<SettingRow> {
   }
 }
 
+class $GroupFreshnessTable extends GroupFreshness
+    with TableInfo<$GroupFreshnessTable, GroupFreshnessRow> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $GroupFreshnessTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _groupIdMeta = const VerificationMeta(
+    'groupId',
+  );
+  @override
+  late final GeneratedColumn<String> groupId = GeneratedColumn<String>(
+    'group_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _authorIdMeta = const VerificationMeta(
+    'authorId',
+  );
+  @override
+  late final GeneratedColumn<String> authorId = GeneratedColumn<String>(
+    'author_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _lastReceivedAtMeta = const VerificationMeta(
+    'lastReceivedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> lastReceivedAt =
+      GeneratedColumn<DateTime>(
+        'last_received_at',
+        aliasedName,
+        false,
+        type: DriftSqlType.dateTime,
+        requiredDuringInsert: true,
+      );
+  @override
+  List<GeneratedColumn> get $columns => [groupId, authorId, lastReceivedAt];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'group_freshness';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<GroupFreshnessRow> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('group_id')) {
+      context.handle(
+        _groupIdMeta,
+        groupId.isAcceptableOrUnknown(data['group_id']!, _groupIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_groupIdMeta);
+    }
+    if (data.containsKey('author_id')) {
+      context.handle(
+        _authorIdMeta,
+        authorId.isAcceptableOrUnknown(data['author_id']!, _authorIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_authorIdMeta);
+    }
+    if (data.containsKey('last_received_at')) {
+      context.handle(
+        _lastReceivedAtMeta,
+        lastReceivedAt.isAcceptableOrUnknown(
+          data['last_received_at']!,
+          _lastReceivedAtMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_lastReceivedAtMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {groupId, authorId};
+  @override
+  GroupFreshnessRow map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return GroupFreshnessRow(
+      groupId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}group_id'],
+      )!,
+      authorId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}author_id'],
+      )!,
+      lastReceivedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}last_received_at'],
+      )!,
+    );
+  }
+
+  @override
+  $GroupFreshnessTable createAlias(String alias) {
+    return $GroupFreshnessTable(attachedDatabase, alias);
+  }
+}
+
+class GroupFreshnessRow extends DataClass
+    implements Insertable<GroupFreshnessRow> {
+  final String groupId;
+  final String authorId;
+  final DateTime lastReceivedAt;
+  const GroupFreshnessRow({
+    required this.groupId,
+    required this.authorId,
+    required this.lastReceivedAt,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['group_id'] = Variable<String>(groupId);
+    map['author_id'] = Variable<String>(authorId);
+    map['last_received_at'] = Variable<DateTime>(lastReceivedAt);
+    return map;
+  }
+
+  GroupFreshnessCompanion toCompanion(bool nullToAbsent) {
+    return GroupFreshnessCompanion(
+      groupId: Value(groupId),
+      authorId: Value(authorId),
+      lastReceivedAt: Value(lastReceivedAt),
+    );
+  }
+
+  factory GroupFreshnessRow.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return GroupFreshnessRow(
+      groupId: serializer.fromJson<String>(json['groupId']),
+      authorId: serializer.fromJson<String>(json['authorId']),
+      lastReceivedAt: serializer.fromJson<DateTime>(json['lastReceivedAt']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'groupId': serializer.toJson<String>(groupId),
+      'authorId': serializer.toJson<String>(authorId),
+      'lastReceivedAt': serializer.toJson<DateTime>(lastReceivedAt),
+    };
+  }
+
+  GroupFreshnessRow copyWith({
+    String? groupId,
+    String? authorId,
+    DateTime? lastReceivedAt,
+  }) => GroupFreshnessRow(
+    groupId: groupId ?? this.groupId,
+    authorId: authorId ?? this.authorId,
+    lastReceivedAt: lastReceivedAt ?? this.lastReceivedAt,
+  );
+  GroupFreshnessRow copyWithCompanion(GroupFreshnessCompanion data) {
+    return GroupFreshnessRow(
+      groupId: data.groupId.present ? data.groupId.value : this.groupId,
+      authorId: data.authorId.present ? data.authorId.value : this.authorId,
+      lastReceivedAt: data.lastReceivedAt.present
+          ? data.lastReceivedAt.value
+          : this.lastReceivedAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('GroupFreshnessRow(')
+          ..write('groupId: $groupId, ')
+          ..write('authorId: $authorId, ')
+          ..write('lastReceivedAt: $lastReceivedAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(groupId, authorId, lastReceivedAt);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is GroupFreshnessRow &&
+          other.groupId == this.groupId &&
+          other.authorId == this.authorId &&
+          other.lastReceivedAt == this.lastReceivedAt);
+}
+
+class GroupFreshnessCompanion extends UpdateCompanion<GroupFreshnessRow> {
+  final Value<String> groupId;
+  final Value<String> authorId;
+  final Value<DateTime> lastReceivedAt;
+  final Value<int> rowid;
+  const GroupFreshnessCompanion({
+    this.groupId = const Value.absent(),
+    this.authorId = const Value.absent(),
+    this.lastReceivedAt = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  GroupFreshnessCompanion.insert({
+    required String groupId,
+    required String authorId,
+    required DateTime lastReceivedAt,
+    this.rowid = const Value.absent(),
+  }) : groupId = Value(groupId),
+       authorId = Value(authorId),
+       lastReceivedAt = Value(lastReceivedAt);
+  static Insertable<GroupFreshnessRow> custom({
+    Expression<String>? groupId,
+    Expression<String>? authorId,
+    Expression<DateTime>? lastReceivedAt,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (groupId != null) 'group_id': groupId,
+      if (authorId != null) 'author_id': authorId,
+      if (lastReceivedAt != null) 'last_received_at': lastReceivedAt,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  GroupFreshnessCompanion copyWith({
+    Value<String>? groupId,
+    Value<String>? authorId,
+    Value<DateTime>? lastReceivedAt,
+    Value<int>? rowid,
+  }) {
+    return GroupFreshnessCompanion(
+      groupId: groupId ?? this.groupId,
+      authorId: authorId ?? this.authorId,
+      lastReceivedAt: lastReceivedAt ?? this.lastReceivedAt,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (groupId.present) {
+      map['group_id'] = Variable<String>(groupId.value);
+    }
+    if (authorId.present) {
+      map['author_id'] = Variable<String>(authorId.value);
+    }
+    if (lastReceivedAt.present) {
+      map['last_received_at'] = Variable<DateTime>(lastReceivedAt.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('GroupFreshnessCompanion(')
+          ..write('groupId: $groupId, ')
+          ..write('authorId: $authorId, ')
+          ..write('lastReceivedAt: $lastReceivedAt, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
 abstract class _$AppDatabase extends GeneratedDatabase {
   _$AppDatabase(QueryExecutor e) : super(e);
   $AppDatabaseManager get managers => $AppDatabaseManager(this);
@@ -2685,6 +2961,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   late final $TryItemsTable tryItems = $TryItemsTable(this);
   late final $KnownAuthorsTable knownAuthors = $KnownAuthorsTable(this);
   late final $SettingsTable settings = $SettingsTable(this);
+  late final $GroupFreshnessTable groupFreshness = $GroupFreshnessTable(this);
   @override
   Iterable<TableInfo<Table, Object?>> get allTables =>
       allSchemaEntities.whereType<TableInfo<Table, Object?>>();
@@ -2696,6 +2973,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     tryItems,
     knownAuthors,
     settings,
+    groupFreshness,
   ];
   @override
   StreamQueryUpdateRules get streamUpdateRules => const StreamQueryUpdateRules([
@@ -4742,6 +5020,185 @@ typedef $$SettingsTableProcessedTableManager =
       SettingRow,
       PrefetchHooks Function()
     >;
+typedef $$GroupFreshnessTableCreateCompanionBuilder =
+    GroupFreshnessCompanion Function({
+      required String groupId,
+      required String authorId,
+      required DateTime lastReceivedAt,
+      Value<int> rowid,
+    });
+typedef $$GroupFreshnessTableUpdateCompanionBuilder =
+    GroupFreshnessCompanion Function({
+      Value<String> groupId,
+      Value<String> authorId,
+      Value<DateTime> lastReceivedAt,
+      Value<int> rowid,
+    });
+
+class $$GroupFreshnessTableFilterComposer
+    extends Composer<_$AppDatabase, $GroupFreshnessTable> {
+  $$GroupFreshnessTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get groupId => $composableBuilder(
+    column: $table.groupId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get authorId => $composableBuilder(
+    column: $table.authorId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get lastReceivedAt => $composableBuilder(
+    column: $table.lastReceivedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$GroupFreshnessTableOrderingComposer
+    extends Composer<_$AppDatabase, $GroupFreshnessTable> {
+  $$GroupFreshnessTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get groupId => $composableBuilder(
+    column: $table.groupId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get authorId => $composableBuilder(
+    column: $table.authorId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get lastReceivedAt => $composableBuilder(
+    column: $table.lastReceivedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$GroupFreshnessTableAnnotationComposer
+    extends Composer<_$AppDatabase, $GroupFreshnessTable> {
+  $$GroupFreshnessTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get groupId =>
+      $composableBuilder(column: $table.groupId, builder: (column) => column);
+
+  GeneratedColumn<String> get authorId =>
+      $composableBuilder(column: $table.authorId, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get lastReceivedAt => $composableBuilder(
+    column: $table.lastReceivedAt,
+    builder: (column) => column,
+  );
+}
+
+class $$GroupFreshnessTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $GroupFreshnessTable,
+          GroupFreshnessRow,
+          $$GroupFreshnessTableFilterComposer,
+          $$GroupFreshnessTableOrderingComposer,
+          $$GroupFreshnessTableAnnotationComposer,
+          $$GroupFreshnessTableCreateCompanionBuilder,
+          $$GroupFreshnessTableUpdateCompanionBuilder,
+          (
+            GroupFreshnessRow,
+            BaseReferences<
+              _$AppDatabase,
+              $GroupFreshnessTable,
+              GroupFreshnessRow
+            >,
+          ),
+          GroupFreshnessRow,
+          PrefetchHooks Function()
+        > {
+  $$GroupFreshnessTableTableManager(
+    _$AppDatabase db,
+    $GroupFreshnessTable table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$GroupFreshnessTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$GroupFreshnessTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$GroupFreshnessTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> groupId = const Value.absent(),
+                Value<String> authorId = const Value.absent(),
+                Value<DateTime> lastReceivedAt = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => GroupFreshnessCompanion(
+                groupId: groupId,
+                authorId: authorId,
+                lastReceivedAt: lastReceivedAt,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String groupId,
+                required String authorId,
+                required DateTime lastReceivedAt,
+                Value<int> rowid = const Value.absent(),
+              }) => GroupFreshnessCompanion.insert(
+                groupId: groupId,
+                authorId: authorId,
+                lastReceivedAt: lastReceivedAt,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$GroupFreshnessTable, GroupFreshnessRow>(table),
+                  BaseReferences<
+                    _$AppDatabase,
+                    $GroupFreshnessTable,
+                    GroupFreshnessRow
+                  >(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$GroupFreshnessTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $GroupFreshnessTable,
+      GroupFreshnessRow,
+      $$GroupFreshnessTableFilterComposer,
+      $$GroupFreshnessTableOrderingComposer,
+      $$GroupFreshnessTableAnnotationComposer,
+      $$GroupFreshnessTableCreateCompanionBuilder,
+      $$GroupFreshnessTableUpdateCompanionBuilder,
+      (
+        GroupFreshnessRow,
+        BaseReferences<_$AppDatabase, $GroupFreshnessTable, GroupFreshnessRow>,
+      ),
+      GroupFreshnessRow,
+      PrefetchHooks Function()
+    >;
 
 class $AppDatabaseManager {
   final _$AppDatabase _db;
@@ -4758,4 +5215,6 @@ class $AppDatabaseManager {
       $$KnownAuthorsTableTableManager(_db, _db.knownAuthors);
   $$SettingsTableTableManager get settings =>
       $$SettingsTableTableManager(_db, _db.settings);
+  $$GroupFreshnessTableTableManager get groupFreshness =>
+      $$GroupFreshnessTableTableManager(_db, _db.groupFreshness);
 }

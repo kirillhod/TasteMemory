@@ -83,6 +83,21 @@
   "groupImportAction": "Импорт файла",
   "groupJoinQrAction": "Войти по QR",
   "contextSwitchTitle": "Куда писать вердикты?",
+  "groupsManageTitle": "Группы",
+  "groupsManageAction": "Управление группами",
+  "groupsEmpty": "Локальных групп пока нет. Создайте группу, войдите по QR или импортируйте файл.",
+  "groupActiveBadge": "активна",
+  "groupSelectAction": "Выбрать",
+  "groupNotMember": "вы не участник",
+  "groupMembersCount": "Участники: {n}",
+  "@groupMembersCount": {
+    "placeholders": { "n": { "type": "int" } }
+  },
+  "groupRenameAction": "Переименовать",
+  "groupRenameTitle": "Переименовать группу",
+  "groupRenameRequired": "Введите название группы",
+  "groupRenamed": "Группа переименована",
+  "groupActionsMenu": "Действия с группой",
   "contextTargetLabel": "Пишу в: {name}",
   "@contextTargetLabel": {
     "placeholders": { "name": { "type": "String" } }
@@ -259,7 +274,7 @@
 
   "groupTitle": "Группа",
   "groupIntroTitle": "Групповая база",
-  "groupIntroBody": "Создайте одну группу — семью, друзей или одноклассников — и делитесь вердиктами. Личные вердикты в группу не попадают никогда.",
+  "groupIntroBody": "Создайте группу — семью, друзей или одноклассников — и делитесь вердиктами. Групп может быть несколько, а личные вердикты в них не попадают никогда.",
   "groupImportHint": "Файл экспорта TasteMemory (JSON) — «подарок базы» от участников группы или ваш личный бэкап.",
   "createGroupTitle": "Новая группа",
   "createGroupNameLabel": "Название группы",

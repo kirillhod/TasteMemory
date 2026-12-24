@@ -112,8 +112,20 @@ class Settings extends Table {
   Set<Column<Object>> get primaryKey => <Column<Object>>{key};
 }
 
+/// When data of a foreign author last arrived in a specific group (ADR-034).
+/// Freshness is per-group: families and friends must not share one timestamp.
+@DataClassName('GroupFreshnessRow')
+class GroupFreshness extends Table {
+  TextColumn get groupId => text()();
+  TextColumn get authorId => text()();
+  DateTimeColumn get lastReceivedAt => dateTime()();
+
+  @override
+  Set<Column<Object>> get primaryKey => <Column<Object>>{groupId, authorId};
+}
+
 @DriftDatabase(
-  tables: <Type>[Products, Verdicts, ProductCodes, TryItems, KnownAuthors, Settings],
+  tables: <Type>[Products, Verdicts, ProductCodes, TryItems, KnownAuthors, Settings, GroupFreshness],
 )
 class AppDatabase extends _$AppDatabase {
   AppDatabase(super.e);
@@ -122,7 +134,7 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase.memory() : super(NativeDatabase.memory());
 
   @override
-  int get schemaVersion => 4;
+  int get schemaVersion => 5;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -162,6 +174,40 @@ class AppDatabase extends _$AppDatabase {
           );
         }
         await m.alterTable(TableMigration(verdicts));
+      }
+      if (from < 5) {
+        // v5: per-group freshness (ADR-034). Backfill the legacy global
+        // last_received_at for every group known on this device.
+        await m.createTable(groupFreshness);
+        final Set<String> groupIds = <String>{};
+        final rows = await customSelect(
+          "SELECT key, value FROM settings WHERE key IN ('group_manifests', 'group_manifest')",
+        ).get();
+        for (final row in rows) {
+          try {
+            final Object? decoded = jsonDecode(row.data['value'] as String);
+            if (decoded is Map) {
+              if (row.data['key'] == 'group_manifests') {
+                for (final Object? entry in decoded.values) {
+                  if (entry is Map && entry['group_id'] is String) {
+                    groupIds.add(entry['group_id'] as String);
+                  }
+                }
+              } else if (decoded['group_id'] is String) {
+                groupIds.add(decoded['group_id'] as String);
+              }
+            }
+          } on Object {
+            // Broken manifest JSON: nothing to backfill for it.
+          }
+        }
+        for (final String groupId in groupIds.where((String id) => id.isNotEmpty)) {
+          await customStatement(
+            'INSERT OR IGNORE INTO group_freshness (group_id, author_id, last_received_at) '
+            'SELECT ?, id, last_received_at FROM known_authors WHERE last_received_at IS NOT NULL',
+            <Object?>[groupId],
+          );
+        }
       }
     },
     beforeOpen: (OpeningDetails details) async {

@@ -74,6 +74,21 @@
   "groupImportAction": "Import file",
   "groupJoinQrAction": "Join by QR",
   "contextSwitchTitle": "Where to save verdicts?",
+  "groupsManageTitle": "Groups",
+  "groupsManageAction": "Manage groups",
+  "groupsEmpty": "No local groups yet. Create a group, join by QR or import a file.",
+  "groupActiveBadge": "active",
+  "groupSelectAction": "Select",
+  "groupNotMember": "not a member",
+  "groupMembersCount": "Members: {n}",
+  "@groupMembersCount": {
+    "placeholders": { "n": { "type": "int" } }
+  },
+  "groupRenameAction": "Rename",
+  "groupRenameTitle": "Rename group",
+  "groupRenameRequired": "Enter a group name",
+  "groupRenamed": "Group renamed",
+  "groupActionsMenu": "Group actions",
   "contextTargetLabel": "Saving to: {name}",
   "@contextTargetLabel": {
     "placeholders": { "name": { "type": "String" } }
@@ -205,7 +220,7 @@
 
   "groupTitle": "Group",
   "groupIntroTitle": "Group base",
-  "groupIntroBody": "Create one group — family, friends or classmates — and share verdicts. Personal verdicts never get into the group.",
+  "groupIntroBody": "Create a group — family, friends or classmates — and share verdicts. You can keep several groups; personal verdicts never get into them.",
   "groupImportHint": "A TasteMemory export file (JSON) — a “base gift” from group members or your personal backup.",
   "createGroupTitle": "New group",
   "createGroupNameLabel": "Group name",

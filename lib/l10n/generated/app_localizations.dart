@@ -515,6 +515,78 @@ abstract class AppLocalizations {
   /// **'Куда писать вердикты?'**
   String get contextSwitchTitle;
 
+  /// No description provided for @groupsManageTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Группы'**
+  String get groupsManageTitle;
+
+  /// No description provided for @groupsManageAction.
+  ///
+  /// In ru, this message translates to:
+  /// **'Управление группами'**
+  String get groupsManageAction;
+
+  /// No description provided for @groupsEmpty.
+  ///
+  /// In ru, this message translates to:
+  /// **'Локальных групп пока нет. Создайте группу, войдите по QR или импортируйте файл.'**
+  String get groupsEmpty;
+
+  /// No description provided for @groupActiveBadge.
+  ///
+  /// In ru, this message translates to:
+  /// **'активна'**
+  String get groupActiveBadge;
+
+  /// No description provided for @groupSelectAction.
+  ///
+  /// In ru, this message translates to:
+  /// **'Выбрать'**
+  String get groupSelectAction;
+
+  /// No description provided for @groupNotMember.
+  ///
+  /// In ru, this message translates to:
+  /// **'вы не участник'**
+  String get groupNotMember;
+
+  /// No description provided for @groupMembersCount.
+  ///
+  /// In ru, this message translates to:
+  /// **'Участники: {n}'**
+  String groupMembersCount(int n);
+
+  /// No description provided for @groupRenameAction.
+  ///
+  /// In ru, this message translates to:
+  /// **'Переименовать'**
+  String get groupRenameAction;
+
+  /// No description provided for @groupRenameTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Переименовать группу'**
+  String get groupRenameTitle;
+
+  /// No description provided for @groupRenameRequired.
+  ///
+  /// In ru, this message translates to:
+  /// **'Введите название группы'**
+  String get groupRenameRequired;
+
+  /// No description provided for @groupRenamed.
+  ///
+  /// In ru, this message translates to:
+  /// **'Группа переименована'**
+  String get groupRenamed;
+
+  /// No description provided for @groupActionsMenu.
+  ///
+  /// In ru, this message translates to:
+  /// **'Действия с группой'**
+  String get groupActionsMenu;
+
   /// No description provided for @contextTargetLabel.
   ///
   /// In ru, this message translates to:
@@ -1208,7 +1280,7 @@ abstract class AppLocalizations {
   /// No description provided for @groupIntroBody.
   ///
   /// In ru, this message translates to:
-  /// **'Создайте одну группу — семью, друзей или одноклассников — и делитесь вердиктами. Личные вердикты в группу не попадают никогда.'**
+  /// **'Создайте группу — семью, друзей или одноклассников — и делитесь вердиктами. Групп может быть несколько, а личные вердикты в них не попадают никогда.'**
   String get groupIntroBody;
 
   /// No description provided for @groupImportHint.

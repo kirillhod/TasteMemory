@@ -354,6 +354,17 @@ class TasteMemoryRepository {
   Stream<List<AuthorProfile>> watchAuthors() =>
       db.select(db.knownAuthors).watch().map((List<AuthorRow> rows) => rows.map(_author).toList());
 
+  /// Freshness timestamps per group: groupId -> authorId -> last received at
+  /// (ADR-034: opinions of different groups never share one timestamp).
+  Stream<Map<String, Map<String, DateTime>>> watchGroupFreshness() =>
+      db.select(db.groupFreshness).watch().map((List<GroupFreshnessRow> rows) {
+        final Map<String, Map<String, DateTime>> result = <String, Map<String, DateTime>>{};
+        for (final GroupFreshnessRow row in rows) {
+          (result[row.groupId] ??= <String, DateTime>{})[row.authorId] = row.lastReceivedAt.toUtc();
+        }
+        return result;
+      });
+
   Stream<Map<String, String>> watchSettings() => db.select(db.settings).watch().map(
     (List<SettingRow> rows) => <String, String>{
       for (final SettingRow row in rows) row.key: row.value,
@@ -600,6 +611,23 @@ class TasteMemoryRepository {
     await setSetting(SettingKeys.activeSpace, space.name);
   }
 
+  /// Group id that background LAN sync should use, or `null` when the active
+  /// context is Personal (or there is no group). Mirrors the provider logic of
+  /// active space (persisted `active_space`, else onboarding default).
+  Future<String?> activeSyncGroupId() async {
+    final Map<String, String> s = await _settingsMap();
+    final List<GroupManifest> all = manifestsFromSettings(s);
+    if (all.isEmpty) {
+      return null;
+    }
+    final String spaceRaw =
+        s[SettingKeys.activeSpace] ?? s[SettingKeys.defaultSpace] ?? Space.personal.name;
+    if (spaceRaw != Space.group.name) {
+      return null;
+    }
+    return activeGroupIdFromSettings(s);
+  }
+
   Future<GroupManifest> createGroup({required String name, bool createNew = false}) async {
     return db.transaction(() async {
       if (!createNew) {
@@ -749,10 +777,10 @@ class TasteMemoryRepository {
   }
 
   /// S6.7 leave: my data stays, my member record gets `left_at` (badge).
-  Future<GroupManifest> leaveGroup() async {
+  Future<GroupManifest> leaveGroup({String? groupId}) async {
     return db.transaction(() async {
       final AuthorProfile me = await _requireProfile();
-      final GroupManifest? manifest = await readManifest();
+      final GroupManifest? manifest = await readManifest(groupId: groupId);
       if (manifest == null) {
         throw StateError('No group yet');
       }
@@ -774,10 +802,10 @@ class TasteMemoryRepository {
   }
 
   /// S6.7 rejoin: clears my `left_at` badge and refreshes my profile fields.
-  Future<GroupManifest> rejoinGroup() async {
+  Future<GroupManifest> rejoinGroup({String? groupId}) async {
     return db.transaction(() async {
       final AuthorProfile me = await _requireProfile();
-      final GroupManifest? manifest = await readManifest();
+      final GroupManifest? manifest = await readManifest(groupId: groupId);
       if (manifest == null) {
         throw StateError('No group yet');
       }
@@ -832,13 +860,13 @@ class TasteMemoryRepository {
 
   /// Renames the local group. The group id and invite key never change; a
   /// timestamp lets other devices of the same group pick the newer name on sync.
-  Future<GroupManifest> updateGroupName(String name) async {
+  Future<GroupManifest> updateGroupName(String name, {String? groupId}) async {
     final String clean = name.trim();
     if (clean.isEmpty) {
       throw ArgumentError.value(name, 'name', 'empty group name');
     }
     return db.transaction(() async {
-      final GroupManifest? manifest = await readManifest();
+      final GroupManifest? manifest = await readManifest(groupId: groupId);
       if (manifest == null) {
         throw StateError('No group yet');
       }
@@ -1634,6 +1662,10 @@ class TasteMemoryRepository {
         for (final AuthorRow r in await db.select(db.knownAuthors).get()) r.id: r,
       };
       final Set<String> bundleAuthorIds = bundle.authors.map((AuthorProfile a) => a.id).toSet();
+      final Set<String> freshAuthorIds = <String>{
+        for (final AuthorProfile a in bundle.authors)
+          if (a.id != me.id) a.id,
+      };
       int authorsAdded = 0;
       for (final AuthorProfile incoming in bundle.authors) {
         final AuthorRow? existing = existingAuthors[incoming.id];
@@ -1701,6 +1733,9 @@ class TasteMemoryRepository {
         // Every manifest member gets a known-author profile so the UI can show
         // names/emojis of imported family members.
         for (final GroupMember member in merged.members) {
+          if (member.id != me.id) {
+            freshAuthorIds.add(member.id);
+          }
           if (!existingAuthors.containsKey(member.id) && member.id != me.id) {
             await db.into(db.knownAuthors).insertOnConflictUpdate(
               KnownAuthorsCompanion.insert(
@@ -1724,6 +1759,20 @@ class TasteMemoryRepository {
               authorsAdded++;
             }
           }
+        }
+      }
+
+      // Per-group freshness (ADR-034): incoming data only refreshes timestamps
+      // of the group it was merged into (the active group for foreign files).
+      if (incomingManifest != null && targetGroupId.isNotEmpty) {
+        for (final String authorId in freshAuthorIds) {
+          await db.into(db.groupFreshness).insertOnConflictUpdate(
+            GroupFreshnessCompanion.insert(
+              groupId: targetGroupId,
+              authorId: authorId,
+              lastReceivedAt: now,
+            ),
+          );
         }
       }
 
@@ -1827,6 +1876,7 @@ class TasteMemoryRepository {
       await (db.delete(db.verdicts)
             ..where((t) => t.space.equalsValue(Space.group) & t.groupId.equals(groupId)))
           .go();
+      await (db.delete(db.groupFreshness)..where((t) => t.groupId.equals(groupId))).go();
       final Map<String, String> s = await _settingsMap();
       if ((s[SettingKeys.activeGroupId] ?? '') == groupId) {
         await setSetting(
