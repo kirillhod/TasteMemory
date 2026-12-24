@@ -1,0 +1,463 @@
+import 'dart:async';
+
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:mobile_scanner/mobile_scanner.dart';
+
+import '../../../core/barcode/code_resolver.dart';
+import '../../../core/providers.dart';
+import '../../../core/sync_core/invite.dart';
+import '../../../core/theme/app_theme.dart';
+import '../../../l10n/generated/app_localizations.dart';
+import '../../manual/manual_add_screen.dart';
+import '../../verdict/presentation/product_card_screen.dart';
+import '../application/scanner_providers.dart';
+import '../domain/scan_code.dart';
+import '../domain/scan_debounce.dart';
+import '../domain/scan_formats.dart';
+import 'scanner_colors.dart';
+import 'unknown_product_screen.dart';
+import 'widgets/manual_code_dialog.dart';
+import 'widgets/scanner_overlay.dart';
+
+/// S2 scanner, living permanently in the shell's IndexedStack (warm camera).
+///
+/// Decoded codes are resolved locally: product GTIN/weight codes open the
+/// product card (or the quick-add screen for unknown goods), group invite QRs
+/// never open a product card, and anything else gets an honest message.
+class ScannerTab extends ConsumerStatefulWidget {
+  const ScannerTab({super.key});
+
+  @override
+  ConsumerState<ScannerTab> createState() => _ScannerTabState();
+}
+
+class _ScannerTabState extends ConsumerState<ScannerTab> {
+  final ScanDebouncer _debouncer = ScanDebouncer();
+  bool _busy = false;
+  String? _lastUnknownValue;
+  DateTime? _lastUnknownAt;
+
+  void _onDetect(BarcodeCapture capture) {
+    if (_busy) {
+      return;
+    }
+    final ModalRoute<dynamic>? route = ModalRoute.of(context);
+    if (route != null && !route.isCurrent) {
+      // A product card, dialog or another route is above the shell.
+      return;
+    }
+    final ScannedCode? code = pickScannedCode(capture.barcodes, DateTime.now());
+    if (code == null) {
+      return;
+    }
+    // S2: the same code within 2 seconds produces one card, not a stack of them.
+    if (!_debouncer.accept(code)) {
+      return;
+    }
+    final ResolvedCode resolved = resolveBarcode(rawValue: code.value, format: code.format);
+    if (resolved is UnknownCode) {
+      _showUnknown(resolved);
+      return;
+    }
+    unawaited(_handleResolution(resolved));
+  }
+
+  void _showUnknown(UnknownCode unknown) {
+    final DateTime now = DateTime.now();
+    if (_lastUnknownValue == unknown.rawValue &&
+        _lastUnknownAt != null &&
+        now.difference(_lastUnknownAt!) < const Duration(seconds: 5)) {
+      return;
+    }
+    _lastUnknownValue = unknown.rawValue;
+    _lastUnknownAt = now;
+    final AppLocalizations l10n = AppLocalizations.of(context);
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(
+        SnackBar(
+          content: Text(l10n.scanUnknownBody(unknown.rawValue)),
+          duration: const Duration(seconds: 3),
+        ),
+      );
+  }
+
+  Future<void> _handleResolution(ResolvedCode resolved) async {
+    if (_busy || !mounted) {
+      return;
+    }
+    switch (resolved) {
+      case InviteQrCode(:final Invite invite):
+        _busy = true;
+        try {
+          await _showInvite(invite);
+        } finally {
+          _busy = false;
+        }
+      case ProductCode():
+        await _openProductCode(resolved);
+      case UnknownCode():
+        _showUnknown(resolved);
+    }
+  }
+
+  Future<void> _showInvite(Invite invite) async {
+    final AppLocalizations l10n = AppLocalizations.of(context);
+    await showDialog<void>(
+      context: context,
+      builder: (BuildContext ctx) => AlertDialog(
+        icon: const Icon(Icons.family_restroom_outlined),
+        title: Text(l10n.scanInviteTitle),
+        content: Text(l10n.scanInviteBody(invite.groupName)),
+        actions: <Widget>[
+          FilledButton(
+            onPressed: () => Navigator.of(ctx).pop(),
+            child: Text(l10n.importOk),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Future<void> _openProductCode(ProductCode code) async {
+    _busy = true;
+    try {
+      final String? productRef = await ref.read(repositoryProvider).lookupProductRef(code.lookupKey);
+      if (!mounted) {
+        return;
+      }
+      if (productRef == null) {
+        await Navigator.of(context).push(
+          MaterialPageRoute<void>(
+            builder: (BuildContext _) => UnknownProductScreen(code: code),
+          ),
+        );
+      } else {
+        await _openCard(productRef);
+      }
+    } finally {
+      _busy = false;
+    }
+  }
+
+  Future<void> _openCard(String productRef) {
+    return Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (BuildContext _) => ProductCardScreen(productRef: productRef),
+      ),
+    );
+  }
+
+  Future<void> _enterCode() async {
+    if (_busy) {
+      return;
+    }
+    final String? gtin14 = await showManualCodeDialog(context);
+    if (gtin14 == null || !mounted) {
+      return;
+    }
+    // Manual entry bypasses the camera debounce (it is an explicit action).
+    await _handleResolution(resolveBarcode(rawValue: gtin14, format: null));
+  }
+
+  Future<void> _addManually() async {
+    if (_busy) {
+      return;
+    }
+    _busy = true;
+    try {
+      await Navigator.of(context).push(
+        MaterialPageRoute<void>(builder: (BuildContext _) => const ManualAddScreen()),
+      );
+    } finally {
+      _busy = false;
+    }
+  }
+
+  Future<void> _retryCamera(MobileScannerController controller) async {
+    try {
+      await controller.start();
+    } on Object {
+      // Rendered from controller.value.error via errorBuilder.
+    }
+  }
+
+  Future<void> _toggleTorch(MobileScannerController controller) async {
+    try {
+      await controller.toggleTorch();
+    } on Object {
+      // No flash unit or camera not ready.
+    }
+  }
+
+  Future<void> _setZoom(MobileScannerController controller, double value) async {
+    if (!controller.value.isRunning) {
+      return;
+    }
+    try {
+      await controller.setZoomScale(value);
+    } on Object {
+      // Camera stopped between the check and the call.
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final AppLocalizations l10n = AppLocalizations.of(context);
+    final MobileScannerController controller = ref.watch(scannerControllerProvider);
+
+    return Theme(
+      data: AppTheme.dark(),
+      child: Scaffold(
+        backgroundColor: Colors.black,
+        body: Stack(
+          fit: StackFit.expand,
+          children: <Widget>[
+            MobileScanner(
+              controller: controller,
+              onDetect: _onDetect,
+              fit: BoxFit.cover,
+              tapToFocus: true,
+              placeholderBuilder: (BuildContext context) => const ColoredBox(color: Colors.black),
+              errorBuilder: (BuildContext context, MobileScannerException error) => _CameraErrorView(
+                error: error,
+                onRetry: () => unawaited(_retryCamera(controller)),
+                onEnterCode: () => unawaited(_enterCode()),
+                onManual: () => unawaited(_addManually()),
+              ),
+              overlayBuilder: (BuildContext context, BoxConstraints constraints) => IgnorePointer(
+                child: ScannerOverlay(hint: l10n.scanHint, subHint: l10n.tapToFocusHint),
+              ),
+            ),
+            ValueListenableBuilder<MobileScannerState>(
+              valueListenable: controller,
+              builder: (BuildContext context, MobileScannerState camera, Widget? _) {
+                final bool failed = camera.error != null && !camera.isRunning;
+                final bool starting = !camera.isRunning && camera.error == null;
+                final bool torchOn = camera.torchState == TorchState.on;
+                final double zoom = camera.zoomScale.clamp(0.0, 1.0);
+                const ButtonStyle compact = ButtonStyle(
+                  padding: WidgetStatePropertyAll<EdgeInsetsGeometry>(
+                    EdgeInsets.symmetric(horizontal: 12),
+                  ),
+                );
+
+                return SafeArea(
+                  child: Stack(
+                    children: <Widget>[
+                      if (!failed)
+                        Positioned(
+                          top: 8,
+                          right: 12,
+                          child: IconButton.filledTonal(
+                            onPressed: () => unawaited(_toggleTorch(controller)),
+                            tooltip: torchOn ? l10n.torchOff : l10n.torchOn,
+                            icon: Icon(torchOn ? Icons.flashlight_on : Icons.flashlight_off),
+                          ),
+                        ),
+                      if (starting)
+                        Positioned.fill(
+                          child: Center(child: _StartingIndicator(label: l10n.cameraStarting)),
+                        ),
+                      Positioned(
+                        left: 0,
+                        right: 0,
+                        bottom: 0,
+                        child: Container(
+                          width: double.infinity,
+                          decoration: const BoxDecoration(
+                            gradient: LinearGradient(
+                              begin: Alignment.topCenter,
+                              end: Alignment.bottomCenter,
+                              colors: <Color>[Colors.transparent, Color(0xD9000000), Colors.black],
+                            ),
+                          ),
+                          padding: const EdgeInsets.fromLTRB(16, 32, 16, 12),
+                          child: Center(
+                            child: ConstrainedBox(
+                              constraints: const BoxConstraints(maxWidth: 560),
+                              child: Column(
+                                mainAxisSize: MainAxisSize.min,
+                                crossAxisAlignment: CrossAxisAlignment.stretch,
+                                children: <Widget>[
+                                  if (!failed)
+                                    Row(
+                                      children: <Widget>[
+                                        const Icon(Icons.zoom_in, color: Colors.white70, size: 20),
+                                        Expanded(
+                                          child: Slider(
+                                            value: zoom,
+                                            onChanged: (double value) => unawaited(_setZoom(controller, value)),
+                                            activeColor: ScannerColors.accent,
+                                            inactiveColor: Colors.white24,
+                                          ),
+                                        ),
+                                        SizedBox(
+                                          width: 76,
+                                          child: Text(
+                                            l10n.zoomPercent((zoom * 100).round()),
+                                            textAlign: TextAlign.end,
+                                            style: const TextStyle(color: Colors.white70, fontSize: 12),
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                  Text(
+                                    l10n.scanOrManual,
+                                    textAlign: TextAlign.center,
+                                    style: const TextStyle(color: Colors.white70, fontSize: 13),
+                                  ),
+                                  const SizedBox(height: 8),
+                                  Row(
+                                    children: <Widget>[
+                                      Expanded(
+                                        child: OutlinedButton.icon(
+                                          onPressed: () => unawaited(_enterCode()),
+                                          style: compact,
+                                          icon: const Icon(Icons.keyboard, size: 18),
+                                          label: Text(
+                                            l10n.enterCode,
+                                            maxLines: 1,
+                                            overflow: TextOverflow.ellipsis,
+                                          ),
+                                        ),
+                                      ),
+                                      const SizedBox(width: 10),
+                                      Expanded(
+                                        child: FilledButton.icon(
+                                          onPressed: () => unawaited(_addManually()),
+                                          style: compact,
+                                          icon: const Icon(Icons.add_a_photo_outlined, size: 18),
+                                          label: Text(
+                                            l10n.scanManualAction,
+                                            maxLines: 1,
+                                            overflow: TextOverflow.ellipsis,
+                                          ),
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                );
+              },
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _StartingIndicator extends StatelessWidget {
+  const _StartingIndicator({required this.label});
+
+  final String label;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 14),
+      decoration: BoxDecoration(
+        color: Colors.black.withValues(alpha: 0.6),
+        borderRadius: BorderRadius.circular(16),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: <Widget>[
+          const SizedBox(
+            width: 18,
+            height: 18,
+            child: CircularProgressIndicator(strokeWidth: 2.5, color: ScannerColors.accent),
+          ),
+          const SizedBox(width: 12),
+          Text(label, style: const TextStyle(color: Colors.white, fontSize: 14)),
+        ],
+      ),
+    );
+  }
+}
+
+class _CameraErrorView extends StatelessWidget {
+  const _CameraErrorView({
+    required this.error,
+    required this.onRetry,
+    required this.onEnterCode,
+    required this.onManual,
+  });
+
+  final MobileScannerException error;
+  final VoidCallback onRetry;
+  final VoidCallback onEnterCode;
+  final VoidCallback onManual;
+
+  @override
+  Widget build(BuildContext context) {
+    final AppLocalizations l10n = AppLocalizations.of(context);
+    final bool denied = error.errorCode == MobileScannerErrorCode.permissionDenied;
+    final String message = denied
+        ? l10n.cameraPermissionDenied
+        : l10n.cameraErrorGeneric(error.errorDetails?.message ?? error.errorCode.name);
+
+    return ColoredBox(
+      color: Colors.black,
+      child: SafeArea(
+        child: Center(
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(32, 0, 32, 150),
+            child: SingleChildScrollView(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: <Widget>[
+                  const Icon(Icons.no_photography_outlined, color: Colors.white54, size: 56),
+                  const SizedBox(height: 16),
+                  Text(
+                    l10n.cameraErrorTitle,
+                    style: const TextStyle(color: Colors.white, fontSize: 20, fontWeight: FontWeight.w700),
+                    textAlign: TextAlign.center,
+                  ),
+                  const SizedBox(height: 8),
+                  Text(
+                    message,
+                    textAlign: TextAlign.center,
+                    style: const TextStyle(color: Colors.white70, fontSize: 14, height: 1.4),
+                  ),
+                  const SizedBox(height: 20),
+                  Wrap(
+                    spacing: 12,
+                    runSpacing: 8,
+                    alignment: WrapAlignment.center,
+                    children: <Widget>[
+                      FilledButton.icon(
+                        onPressed: onRetry,
+                        icon: const Icon(Icons.refresh),
+                        label: Text(l10n.retry),
+                      ),
+                      OutlinedButton.icon(
+                        onPressed: onEnterCode,
+                        icon: const Icon(Icons.keyboard),
+                        label: Text(l10n.enterCode),
+                      ),
+                      OutlinedButton.icon(
+                        onPressed: onManual,
+                        icon: const Icon(Icons.add_a_photo_outlined),
+                        label: Text(l10n.scanManualAction),
+                      ),
+                    ],
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}

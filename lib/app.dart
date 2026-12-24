@@ -1,9 +1,10 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'core/providers.dart';
 import 'core/theme/app_theme.dart';
-import 'features/scanner/application/scanner_providers.dart';
-import 'features/scanner/presentation/scanner_screen.dart';
+import 'features/onboarding/onboarding_screen.dart';
+import 'features/shell/home_shell.dart';
 import 'l10n/generated/app_localizations.dart';
 
 /// Picks the UI language: the device language when MyTaste supports it
@@ -27,9 +28,11 @@ class MyTasteApp extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    // Instantiate the camera metrics tracker at app start: it listens to the
-    // scanner controller from the first frame (warm camera, warm-up timing).
-    ref.watch(cameraMetricsProvider);
+    // Side-effect coordinator: reminds about the try queue (inexact daily
+    // notification in the configured evening window).
+    ref.watch(reminderCoordinatorProvider);
+    final bool ready = ref.watch(dataReadyProvider);
+    final bool onboarded = ref.watch(onboardedProvider);
 
     return MaterialApp(
       onGenerateTitle: (BuildContext context) =>
@@ -41,7 +44,36 @@ class MyTasteApp extends ConsumerWidget {
       localeResolutionCallback: resolveAppLocale,
       supportedLocales: AppLocalizations.supportedLocales,
       localizationsDelegates: AppLocalizations.localizationsDelegates,
-      home: const ScannerScreen(),
+      home: !ready
+          ? const _SplashScreen()
+          : onboarded
+          ? const HomeShell()
+          : const OnboardingScreen(),
+    );
+  }
+}
+
+class _SplashScreen extends StatelessWidget {
+  const _SplashScreen();
+
+  @override
+  Widget build(BuildContext context) {
+    final ColorScheme scheme = Theme.of(context).colorScheme;
+    return Scaffold(
+      body: Center(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: <Widget>[
+            Icon(Icons.restaurant_menu, size: 56, color: scheme.primary),
+            const SizedBox(height: 16),
+            const SizedBox(
+              width: 24,
+              height: 24,
+              child: CircularProgressIndicator(strokeWidth: 2),
+            ),
+          ],
+        ),
+      ),
     );
   }
 }

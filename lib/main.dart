@@ -1,16 +1,23 @@
+import 'dart:io';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:path/path.dart' as p;
+import 'package:path_provider/path_provider.dart';
 
 import 'app.dart';
-import 'features/scanner/application/scanner_providers.dart';
+import 'core/db/app_database.dart';
+import 'core/providers.dart';
 
-void main() {
-  // Warm-up timing starts before any framework work (see CameraMetrics).
-  final Stopwatch stopwatch = Stopwatch()..start();
+Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  final Directory docs = await getApplicationDocumentsDirectory();
+  final AppDatabase db = AppDatabase(
+    openAppDatabaseFile(File(p.join(docs.path, 'mytaste.sqlite'))),
+  );
   runApp(
     ProviderScope(
-      overrides: [appStartStopwatchProvider.overrideWithValue(stopwatch)],
+      overrides: [databaseProvider.overrideWithValue(db)],
       child: const MyTasteApp(),
     ),
   );

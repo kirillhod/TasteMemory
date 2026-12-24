@@ -1,0 +1,290 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:qr_flutter/qr_flutter.dart';
+
+import '../../core/models/models.dart';
+import '../../core/providers.dart';
+import '../../core/sync_core/invite.dart';
+import '../../core/ui/freshness.dart';
+import '../../core/ui/verdict_style.dart';
+import '../../l10n/generated/app_localizations.dart';
+import '../settings/settings_screen.dart';
+import 'family_empty_state.dart';
+import 'group_export.dart';
+import 'import_flow.dart';
+import 'invite_screen.dart';
+
+/// S6 (Phase 1 part): S6.0 when there is no group; otherwise the group panel
+/// with invite QR, file export/import, members, roles and per-author freshness.
+class FamilyPage extends ConsumerWidget {
+  const FamilyPage({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final AppLocalizations l10n = AppLocalizations.of(context);
+    final GroupManifest? manifest = ref.watch(manifestProvider);
+
+    if (manifest == null) {
+      return Scaffold(
+        appBar: AppBar(title: Text(l10n.familyTitle)),
+        body: const FamilyEmptyState(),
+      );
+    }
+
+    final ThemeData theme = Theme.of(context);
+    final AuthorProfile? me = ref.watch(myProfileProvider);
+    final List<AuthorProfile> authors = ref.watch(authorsProvider).value ?? const <AuthorProfile>[];
+    final Map<String, AuthorProfile> authorsById = <String, AuthorProfile>{
+      for (final AuthorProfile a in authors) a.id: a,
+    };
+    final DateTime now = DateTime.now();
+    final String invitePayload = Invite.fromManifest(manifest).toUri().toString();
+
+    return Scaffold(
+      appBar: AppBar(
+        title: Text(l10n.familyTitle),
+        actions: <Widget>[
+          IconButton(
+            tooltip: l10n.settingsTitle,
+            icon: const Icon(Icons.settings_outlined),
+            onPressed: () => Navigator.of(context).push(
+              MaterialPageRoute<void>(builder: (BuildContext _) => const SettingsScreen()),
+            ),
+          ),
+        ],
+      ),
+      body: ListView(
+        padding: const EdgeInsets.fromLTRB(16, 8, 16, 32),
+        children: <Widget>[
+          Card(
+            margin: EdgeInsets.zero,
+            child: Padding(
+              padding: const EdgeInsets.all(16),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: <Widget>[
+                  Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: <Widget>[
+                      Container(
+                        padding: const EdgeInsets.all(8),
+                        decoration: BoxDecoration(
+                          color: Colors.white,
+                          borderRadius: BorderRadius.circular(14),
+                        ),
+                        child: QrImageView(
+                          data: invitePayload,
+                          version: QrVersions.auto,
+                          size: 96,
+                          backgroundColor: Colors.white,
+                          eyeStyle: const QrEyeStyle(eyeShape: QrEyeShape.square, color: Colors.black),
+                          dataModuleStyle: const QrDataModuleStyle(
+                            dataModuleShape: QrDataModuleShape.square,
+                            color: Colors.black,
+                          ),
+                        ),
+                      ),
+                      const SizedBox(width: 14),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: <Widget>[
+                            Text(
+                              l10n.groupInviteTitle,
+                              style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700),
+                            ),
+                            const SizedBox(height: 4),
+                            Text(manifest.name, style: theme.textTheme.titleLarge),
+                            const SizedBox(height: 6),
+                            Text(
+                              l10n.inviteBody,
+                              style: theme.textTheme.bodySmall?.copyWith(height: 1.35),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 12),
+                  Wrap(
+                    spacing: 8,
+                    runSpacing: 8,
+                    children: <Widget>[
+                      OutlinedButton.icon(
+                        onPressed: () => Navigator.of(context).push(
+                          MaterialPageRoute<void>(
+                            builder: (BuildContext _) => InviteScreen(manifest: manifest),
+                          ),
+                        ),
+                        icon: const Icon(Icons.qr_code_2),
+                        label: Text(l10n.inviteTitle),
+                      ),
+                      OutlinedButton.icon(
+                        onPressed: () => exportInviteFlow(context, ref, manifest),
+                        icon: const Icon(Icons.save_alt),
+                        label: Text(l10n.inviteSaveFile),
+                      ),
+                    ],
+                  ),
+                ],
+              ),
+            ),
+          ),
+          const SizedBox(height: 12),
+          Card(
+            margin: EdgeInsets.zero,
+            child: Padding(
+              padding: const EdgeInsets.all(16),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: <Widget>[
+                  Wrap(
+                    spacing: 8,
+                    runSpacing: 8,
+                    children: <Widget>[
+                      FilledButton.icon(
+                        onPressed: () => showDialog<void>(
+                          context: context,
+                          builder: (BuildContext ctx) => AlertDialog(
+                            title: Text(l10n.syncSoonTitle),
+                            content: Text(l10n.syncSoonBody),
+                            actions: <Widget>[
+                              FilledButton(
+                                onPressed: () => Navigator.of(ctx).pop(),
+                                child: Text(l10n.importOk),
+                              ),
+                            ],
+                          ),
+                        ),
+                        icon: const Icon(Icons.sync),
+                        label: Text(l10n.groupSyncAction),
+                      ),
+                      OutlinedButton.icon(
+                        onPressed: () => exportGroupFlow(context, ref),
+                        icon: const Icon(Icons.upload_file_outlined),
+                        label: Text(l10n.groupExportAction),
+                      ),
+                      OutlinedButton.icon(
+                        onPressed: () => startImportFlow(context, ref),
+                        icon: const Icon(Icons.download_outlined),
+                        label: Text(l10n.familyImportAction),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 10),
+                  Text(l10n.groupExportHint, style: theme.textTheme.bodySmall),
+                ],
+              ),
+            ),
+          ),
+          const SizedBox(height: 12),
+          Card(
+            margin: EdgeInsets.zero,
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: <Widget>[
+                  Text(
+                    l10n.groupMembersTitle,
+                    style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700),
+                  ),
+                  const SizedBox(height: 4),
+                  for (final GroupMember member in manifest.members)
+                    _MemberTile(
+                      member: member,
+                      isMe: member.id == me?.id,
+                      author: authorsById[member.id],
+                      now: now,
+                    ),
+                ],
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _MemberTile extends StatelessWidget {
+  const _MemberTile({
+    required this.member,
+    required this.isMe,
+    required this.author,
+    required this.now,
+  });
+
+  final GroupMember member;
+  final bool isMe;
+  final AuthorProfile? author;
+  final DateTime now;
+
+  @override
+  Widget build(BuildContext context) {
+    final AppLocalizations l10n = AppLocalizations.of(context);
+    final ThemeData theme = Theme.of(context);
+    final bool left = member.leftAt != null;
+    final String freshness = isMe
+        ? l10n.freshnessThisDevice
+        : formatFreshness(l10n, author?.lastReceivedAt, now);
+
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 8),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: <Widget>[
+          CircleAvatar(
+            backgroundColor: left ? theme.colorScheme.surfaceContainerHighest : theme.colorScheme.primaryContainer,
+            child: Text(member.emoji, style: const TextStyle(fontSize: 18)),
+          ),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: <Widget>[
+                Wrap(
+                  spacing: 6,
+                  runSpacing: 4,
+                  crossAxisAlignment: WrapCrossAlignment.center,
+                  children: <Widget>[
+                    Text(
+                      member.name,
+                      style: theme.textTheme.titleSmall?.copyWith(
+                        fontWeight: FontWeight.w700,
+                        color: left ? theme.colorScheme.outline : null,
+                      ),
+                    ),
+                    if (isMe) _Badge(text: l10n.groupMeBadge, color: theme.colorScheme.primaryContainer, onColor: theme.colorScheme.onPrimaryContainer),
+                    if (left) _Badge(text: l10n.groupLeftBadge, color: theme.colorScheme.errorContainer, onColor: theme.colorScheme.onErrorContainer),
+                  ],
+                ),
+                const SizedBox(height: 2),
+                Text(roleLabel(l10n, member.role), style: theme.textTheme.bodySmall),
+                const SizedBox(height: 2),
+                Text(freshness, style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.outline)),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _Badge extends StatelessWidget {
+  const _Badge({required this.text, required this.color, required this.onColor});
+
+  final String text;
+  final Color color;
+  final Color onColor;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+      decoration: BoxDecoration(color: color, borderRadius: BorderRadius.circular(999)),
+      child: Text(text, style: TextStyle(fontSize: 11, fontWeight: FontWeight.w600, color: onColor)),
+    );
+  }
+}

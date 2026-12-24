@@ -1,0 +1,308 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../../core/data/setting_keys.dart';
+import '../../core/models/models.dart';
+import '../../core/providers.dart';
+import '../../core/sync_core/export_format.dart';
+import '../../l10n/generated/app_localizations.dart';
+import '../group/group_export.dart';
+import 'trust_info_screen.dart';
+
+/// S7 settings: profile, reminder window (default 19–21), trust model, OFF
+/// attribution and personal backup.
+class SettingsScreen extends ConsumerStatefulWidget {
+  const SettingsScreen({super.key});
+
+  @override
+  ConsumerState<SettingsScreen> createState() => _SettingsScreenState();
+}
+
+class _SettingsScreenState extends ConsumerState<SettingsScreen> {
+  final TextEditingController _name = TextEditingController();
+  final TextEditingController _emoji = TextEditingController();
+  bool _seeded = false;
+  bool _busy = false;
+
+  @override
+  void dispose() {
+    _name.dispose();
+    _emoji.dispose();
+    super.dispose();
+  }
+
+  void _snack(String text) {
+    if (!mounted) {
+      return;
+    }
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(SnackBar(content: Text(text)));
+  }
+
+  Future<void> _saveProfile(AuthorProfile me) async {
+    if (_busy) {
+      return;
+    }
+    _busy = true;
+    final AppLocalizations l10n = AppLocalizations.of(context);
+    try {
+      await ref.read(repositoryProvider).updateProfile(
+        name: _name.text,
+        emoji: _emoji.text.trim().isEmpty ? me.emoji : _emoji.text.trim(),
+      );
+      _snack(l10n.settingsProfileSaved);
+    } on Object catch (error) {
+      _snack(error.toString());
+    } finally {
+      _busy = false;
+    }
+  }
+
+  Future<void> _setReminderEnabled(bool value) async {
+    await ref.read(repositoryProvider).setSetting(SettingKeys.reminderEnabled, value ? '1' : '0');
+    if (value) {
+      await ref.read(reminderCoordinatorProvider).requestPermission();
+      ref.invalidate(notificationsEnabledProvider);
+    }
+  }
+
+  Future<void> _setStartHour(int hour) async {
+    final repo = ref.read(repositoryProvider);
+    await repo.setSetting(SettingKeys.reminderStartHour, '$hour');
+    final Map<String, String>? settings = ref.read(settingsProvider).value;
+    final int end = int.tryParse(settings?[SettingKeys.reminderEndHour] ?? '') ?? 21;
+    if (end <= hour) {
+      await repo.setSetting(SettingKeys.reminderEndHour, '${hour + 1}');
+    }
+  }
+
+  Future<void> _setEndHour(int hour) async {
+    await ref.read(repositoryProvider).setSetting(SettingKeys.reminderEndHour, '$hour');
+  }
+
+  Future<void> _askNotifications() async {
+    await ref.read(reminderCoordinatorProvider).requestPermission();
+    ref.invalidate(notificationsEnabledProvider);
+  }
+
+  Future<void> _backupPersonal() async {
+    final AppLocalizations l10n = AppLocalizations.of(context);
+    try {
+      final ExportBundle bundle = await ref.read(repositoryProvider).buildPersonalBackupBundle();
+      final String? saved = await ref.read(fileTransferProvider).exportText(
+        fileName: 'mytaste-personal-backup-${fileStamp(DateTime.now())}.json',
+        content: encodeExportBundle(bundle),
+      );
+      if (saved != null) {
+        _snack(l10n.settingsBackupSaved(saved));
+      }
+    } on Object catch (error) {
+      _snack(l10n.exportFailed(error.toString()));
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final AppLocalizations l10n = AppLocalizations.of(context);
+    final ThemeData theme = Theme.of(context);
+    final AuthorProfile? me = ref.watch(myProfileProvider);
+    if (!_seeded && me != null) {
+      _seeded = true;
+      _name.text = me.name;
+      _emoji.text = me.emoji;
+    }
+    final Map<String, String> settings = ref.watch(settingsProvider).value ?? const <String, String>{};
+    final bool remindersEnabled = settings[SettingKeys.reminderEnabled] != '0';
+    final int startHour = int.tryParse(settings[SettingKeys.reminderStartHour] ?? '') ?? 19;
+    final int endHour = int.tryParse(settings[SettingKeys.reminderEndHour] ?? '') ?? 21;
+    final bool? notificationsAllowed = ref.watch(notificationsEnabledProvider).value;
+
+    return Scaffold(
+      appBar: AppBar(title: Text(l10n.settingsTitle)),
+      body: ListView(
+        padding: const EdgeInsets.fromLTRB(16, 8, 16, 32),
+        children: <Widget>[
+          _SectionTitle(l10n.settingsProfileSection),
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: <Widget>[
+              Expanded(
+                child: TextField(
+                  controller: _name,
+                  decoration: InputDecoration(
+                    labelText: l10n.settingsNameLabel,
+                    border: const OutlineInputBorder(),
+                  ),
+                ),
+              ),
+              const SizedBox(width: 12),
+              SizedBox(
+                width: 88,
+                child: TextField(
+                  controller: _emoji,
+                  decoration: InputDecoration(
+                    labelText: l10n.settingsEmojiLabel,
+                    border: const OutlineInputBorder(),
+                  ),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 8),
+          Align(
+            alignment: Alignment.centerRight,
+            child: FilledButton.tonal(
+              onPressed: me == null || _busy ? null : () => _saveProfile(me),
+              child: Text(l10n.settingsSaveProfile),
+            ),
+          ),
+          const Divider(height: 32),
+
+          _SectionTitle(l10n.settingsRemindersSection),
+          SwitchListTile(
+            contentPadding: EdgeInsets.zero,
+            title: Text(l10n.settingsRemindersEnabled),
+            value: remindersEnabled,
+            onChanged: _setReminderEnabled,
+          ),
+          const SizedBox(height: 4),
+          Text(l10n.settingsReminderWindow, style: theme.textTheme.titleSmall),
+          const SizedBox(height: 4),
+          Row(
+            children: <Widget>[
+              Text(l10n.settingsReminderFrom),
+              const SizedBox(width: 8),
+              DropdownButton<int>(
+                value: startHour.clamp(16, 21),
+                items: <DropdownMenuItem<int>>[
+                  for (var hour = 16; hour <= 21; hour++)
+                    DropdownMenuItem<int>(value: hour, child: Text('$hour:00')),
+                ],
+                onChanged: (int? value) {
+                  if (value != null) {
+                    _setStartHour(value);
+                  }
+                },
+              ),
+              const SizedBox(width: 20),
+              Text(l10n.settingsReminderTo),
+              const SizedBox(width: 8),
+              DropdownButton<int>(
+                value: endHour > startHour.clamp(16, 21) && endHour <= 23 ? endHour : startHour.clamp(16, 21) + 1,
+                items: <DropdownMenuItem<int>>[
+                  for (var hour = startHour.clamp(16, 21) + 1; hour <= 23; hour++)
+                    DropdownMenuItem<int>(value: hour, child: Text('$hour:00')),
+                ],
+                onChanged: (int? value) {
+                  if (value != null) {
+                    _setEndHour(value);
+                  }
+                },
+              ),
+            ],
+          ),
+          const SizedBox(height: 6),
+          Row(
+            children: <Widget>[
+              Icon(
+                notificationsAllowed == true
+                    ? Icons.notifications_active_outlined
+                    : Icons.notifications_off_outlined,
+                size: 20,
+                color: theme.colorScheme.primary,
+              ),
+              const SizedBox(width: 8),
+              Expanded(
+                child: Text(
+                  notificationsAllowed == true
+                      ? l10n.settingsNotificationsOn
+                      : l10n.settingsNotificationsOff,
+                  style: theme.textTheme.bodyMedium,
+                ),
+              ),
+              if (notificationsAllowed != true)
+                TextButton(
+                  onPressed: _askNotifications,
+                  child: Text(l10n.settingsRequestNotifications),
+                ),
+            ],
+          ),
+          const SizedBox(height: 4),
+          Text(l10n.settingsReminderNote, style: theme.textTheme.bodySmall?.copyWith(height: 1.35)),
+          const Divider(height: 32),
+
+          ListTile(
+            contentPadding: EdgeInsets.zero,
+            leading: const Icon(Icons.shield_outlined),
+            title: Text(l10n.settingsTrust),
+            subtitle: Text(l10n.settingsTrustSubtitle),
+            trailing: const Icon(Icons.chevron_right),
+            onTap: () => Navigator.of(context).push(
+              MaterialPageRoute<void>(builder: (BuildContext _) => const TrustInfoScreen()),
+            ),
+          ),
+          const Divider(height: 24),
+
+          _SectionTitle(l10n.settingsBackupPersonal),
+          Text(l10n.settingsBackupPersonalNote, style: theme.textTheme.bodySmall?.copyWith(height: 1.35)),
+          const SizedBox(height: 10),
+          OutlinedButton.icon(
+            onPressed: _backupPersonal,
+            icon: const Icon(Icons.download_outlined),
+            label: Text(l10n.settingsBackupPersonal),
+          ),
+          const Divider(height: 32),
+
+          // Open Food Facts attribution (ODbL) — always present (S7).
+          Card(
+            margin: EdgeInsets.zero,
+            child: Padding(
+              padding: const EdgeInsets.all(14),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: <Widget>[
+                  Row(
+                    children: <Widget>[
+                      Icon(Icons.info_outline, size: 20, color: theme.colorScheme.primary),
+                      const SizedBox(width: 8),
+                      Expanded(
+                        child: Text(
+                          l10n.settingsOffTitle,
+                          style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700),
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 6),
+                  Text(l10n.settingsOffBody, style: theme.textTheme.bodySmall?.copyWith(height: 1.35)),
+                ],
+              ),
+            ),
+          ),
+          const Divider(height: 32),
+
+          _SectionTitle(l10n.settingsAbout),
+          Text(l10n.settingsVersion('0.2.0'), style: theme.textTheme.bodySmall),
+        ],
+      ),
+    );
+  }
+}
+
+class _SectionTitle extends StatelessWidget {
+  const _SectionTitle(this.text);
+
+  final String text;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 10),
+      child: Text(
+        text,
+        style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700),
+      ),
+    );
+  }
+}
