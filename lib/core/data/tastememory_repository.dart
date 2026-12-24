@@ -1,7 +1,11 @@
 import 'dart:convert';
+import 'dart:io';
 import 'dart:math';
 
+import 'package:crypto/crypto.dart';
 import 'package:drift/drift.dart';
+import 'package:path/path.dart' as p;
+import 'package:path_provider/path_provider.dart';
 import 'package:uuid/uuid.dart';
 
 import '../db/app_database.dart';
@@ -79,14 +83,96 @@ const Object _unsetValue = Object();
 /// author id — they always write as the current profile ("me"). Other authors'
 /// verdicts can only enter through [importBundle].
 class TasteMemoryRepository {
-  TasteMemoryRepository(this.db, {DateTime Function()? clock})
-    : _clock = clock ?? DateTime.now;
+  TasteMemoryRepository(
+    this.db, {
+    DateTime Function()? clock,
+    Future<Directory> Function()? docsDirectory,
+  }) : _clock = clock ?? DateTime.now,
+       _docsDirectory = docsDirectory ?? getApplicationDocumentsDirectory;
 
   final AppDatabase db;
   final DateTime Function() _clock;
+  final Future<Directory> Function() _docsDirectory;
   final Uuid _uuid = const Uuid();
+  Directory? _docsDirCache;
 
   DateTime _now() => _clock().toUtc();
+
+  Future<Directory> _ensureDocsDir() async => _docsDirCache ??= await _docsDirectory();
+
+  /// SHA-256 of a local photo file (content-addressed transfer, ADR-026).
+  /// Returns `null` when the path is empty/unreadable (never throws).
+  static String? photoHashForPath(String? path) {
+    if (path == null || path.trim().isEmpty) {
+      return null;
+    }
+    try {
+      final File file = File(path);
+      if (!file.existsSync()) {
+        return null;
+      }
+      return sha256.convert(file.readAsBytesSync()).toString();
+    } on Object {
+      return null;
+    }
+  }
+
+  static String _photoExtension(Uint8List bytes) {
+    if (bytes.length >= 12 &&
+        bytes[0] == 0x52 &&
+        bytes[1] == 0x49 &&
+        bytes[2] == 0x46 &&
+        bytes[3] == 0x46 &&
+        bytes[8] == 0x57 &&
+        bytes[9] == 0x45 &&
+        bytes[10] == 0x42 &&
+        bytes[11] == 0x50) {
+      return 'webp';
+    }
+    if (bytes.length >= 3 && bytes[0] == 0xFF && bytes[1] == 0xD8 && bytes[2] == 0xFF) {
+      return 'jpg';
+    }
+    if (bytes.length >= 4 && bytes[0] == 0x89 && bytes[1] == 0x50 && bytes[2] == 0x4E && bytes[3] == 0x47) {
+      return 'png';
+    }
+    return 'img';
+  }
+
+  /// Stores photo bytes under `docs/photos/<sha256>.<ext>` and returns the path.
+  /// Synchronous on purpose: called inside the import transaction; files are
+  /// small compressed photos, and sync IO is deterministic in tests.
+  String _storePhotoBytes(String hash, Uint8List bytes) {
+    final Directory docs = _docsDirCache!;
+    final Directory photosDir = Directory(p.join(docs.path, 'photos'));
+    photosDir.createSync(recursive: true);
+    final File file = File(p.join(photosDir.path, '$hash.${_photoExtension(bytes)}'));
+    if (!file.existsSync()) {
+      file.writeAsBytesSync(bytes, flush: true);
+    }
+    return file.path;
+  }
+
+  /// Reads local photo bytes for all products of [products] that carry
+  /// [Product.photoHash] and an existing [Product.photoPath] on this device.
+  Map<String, Uint8List> collectPhotoBytes(Iterable<Product> products) {
+    final Map<String, Uint8List> result = <String, Uint8List>{};
+    for (final Product product in products) {
+      final String? hash = product.photoHash;
+      final String? path = product.photoPath;
+      if (hash == null || hash.isEmpty || path == null || path.isEmpty || result.containsKey(hash)) {
+        continue;
+      }
+      try {
+        final File file = File(path);
+        if (file.existsSync()) {
+          result[hash] = file.readAsBytesSync();
+        }
+      } on Object {
+        // Missing/unreadable local photo: export metadata only for it.
+      }
+    }
+    return result;
+  }
 
   // ---------------------------------------------------------------------------
   // Row <-> model mappers
@@ -98,6 +184,7 @@ class TasteMemoryRepository {
     name: r.name,
     brand: r.brand,
     photoPath: r.photoPath,
+    photoHash: r.photoHash,
     imageUrl: r.imageUrl,
     source: r.source,
     schemaVersion: r.schemaVersion,
@@ -141,6 +228,7 @@ class TasteMemoryRepository {
     name: p.name,
     brand: Value<String?>(p.brand),
     photoPath: Value<String?>(p.photoPath),
+    photoHash: Value<String?>(p.photoHash),
     imageUrl: Value<String?>(p.imageUrl),
     source: p.source,
     schemaVersion: Value<int>(p.schemaVersion),
@@ -447,6 +535,7 @@ class TasteMemoryRepository {
       gtin: gtin,
       name: name.trim().isEmpty ? 'Товар' : name.trim(),
       photoPath: photoPath,
+      photoHash: photoHashForPath(photoPath),
       source: gtin != null ? ProductSource.off : ProductSource.manual,
       createdAt: now,
       updatedAt: now,
@@ -473,6 +562,7 @@ class TasteMemoryRepository {
         localId: id,
         name: cleanName,
         photoPath: photoPath,
+        photoHash: photoHashForPath(photoPath),
         source: ProductSource.manual,
         createdAt: now,
         updatedAt: now,
@@ -567,10 +657,14 @@ class TasteMemoryRepository {
     final String? rawBrand = identical(brand, _unsetValue) ? existing.brand : brand as String?;
     final String? cleanBrand = rawBrand == null || rawBrand.trim().isEmpty ? null : rawBrand.trim();
     final String? nextPhoto = identical(photoPath, _unsetValue) ? existing.photoPath : photoPath as String?;
+    final String? nextPhotoHash = nextPhoto == existing.photoPath
+        ? existing.photoHash ?? photoHashForPath(nextPhoto)
+        : photoHashForPath(nextPhoto);
     final Product updated = existing.copyWith(
       name: cleanName,
       brand: cleanBrand,
       photoPath: nextPhoto,
+      photoHash: nextPhotoHash,
       updatedAt: _now(),
     );
     await db.into(db.products).insertOnConflictUpdate(_productCompanion(updated));
@@ -956,9 +1050,15 @@ class TasteMemoryRepository {
 
   /// Applies the whole bundle in ONE transaction. Any failure rolls everything
   /// back — there is no partial import (invariant 5, test 16).
-  Future<ImportResult> importBundle(ExportBundle bundle) async {
+  Future<ImportResult> importBundle(
+    ExportBundle bundle, {
+    Map<String, Uint8List> photos = const <String, Uint8List>{},
+  }) async {
     // Re-validate even if the caller already decoded the bundle.
     validateExportMap(bundle.toJson());
+    if (photos.isNotEmpty) {
+      await _ensureDocsDir();
+    }
 
     return db.transaction(() async {
       final DateTime now = _now();
@@ -981,6 +1081,29 @@ class TasteMemoryRepository {
             await db.into(db.products).insertOnConflictUpdate(_productCompanion(merged));
             existingProducts[incoming.ref] = merged;
             productsUpdated++;
+          }
+        }
+      }
+
+      // --- Photos (content-addressed files, ADR-026) -------------------------
+      // Only products whose winning photoHash matches the supplied bytes get a
+      // local photoPath; files are stored once as docs/photos/<hash>.<ext>.
+      if (photos.isNotEmpty) {
+        final Map<String, String> storedByHash = <String, String>{};
+        for (final Product incoming in bundle.products) {
+          final String? hash = incoming.photoHash;
+          if (hash == null || !photos.containsKey(hash)) {
+            continue;
+          }
+          final Product? current = existingProducts[incoming.ref];
+          if (current == null || current.photoHash != hash) {
+            continue;
+          }
+          final String localPath = storedByHash[hash] ??= _storePhotoBytes(hash, photos[hash]!);
+          if (current.photoPath != localPath) {
+            final Product withPhoto = current.copyWith(photoPath: localPath);
+            await db.into(db.products).insertOnConflictUpdate(_productCompanion(withPhoto));
+            existingProducts[incoming.ref] = withPhoto;
           }
         }
       }

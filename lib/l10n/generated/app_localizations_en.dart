@@ -686,6 +686,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get groupExportAction => 'Export group';
 
   @override
+  String get groupExportWithPhotosAction => 'Export with photos';
+
+  @override
   String get groupExportHint =>
       'Exports group verdicts of all members. Personal data never gets into the file.';
 
@@ -737,6 +740,11 @@ class AppLocalizationsEn extends AppLocalizations {
     int authors,
   ) {
     return 'New products: $products · new verdicts: $verdicts · verdicts updated: $updated · new authors: $authors';
+  }
+
+  @override
+  String importPreviewPhotos(int count) {
+    return 'Photos in archive: $count';
   }
 
   @override

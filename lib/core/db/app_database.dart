@@ -17,6 +17,7 @@ class Products extends Table {
   TextColumn get name => text()();
   TextColumn get brand => text().nullable()();
   TextColumn get photoPath => text().nullable()();
+  TextColumn get photoHash => text().nullable()();
   TextColumn get imageUrl => text().nullable()();
   TextColumn get source => textEnum<ProductSource>()();
   IntColumn get schemaVersion => integer().withDefault(const Constant(1))();
@@ -117,7 +118,7 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase.memory() : super(NativeDatabase.memory());
 
   @override
-  int get schemaVersion => 2;
+  int get schemaVersion => 3;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -128,6 +129,10 @@ class AppDatabase extends _$AppDatabase {
       if (from < 2) {
         // v2: custom avatar (small JPEG data URI) for known authors.
         await m.addColumn(knownAuthors, knownAuthors.avatar);
+      }
+      if (from < 3) {
+        // v3: content-addressed product photo hash (ADR-026).
+        await m.addColumn(products, products.photoHash);
       }
     },
     beforeOpen: (OpeningDetails details) async {

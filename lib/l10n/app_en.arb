@@ -214,6 +214,7 @@
   "syncSoonTitle": "Sync is coming in the next version",
   "syncSoonBody": "In this version the group base is transferred by file: “Export group” → “Import file”. LAN sync, QR pairing and hotspot arrive in Phase 2.",
   "groupExportAction": "Export group",
+  "groupExportWithPhotosAction": "Export with photos",
   "groupExportHint": "Exports group verdicts of all members. Personal data never gets into the file.",
   "exportSaved": "File saved: {name}",
   "exportFailed": "Could not save the file: {error}",
@@ -225,6 +226,10 @@
   "importPreviewForeign": "The group “{name}” is foreign — its authors and verdicts will merge into your group, while your group keeps its name and key.",
   "importPreviewNewGroup": "The group “{name}” will be created and you will become its owner.",
   "importPreviewCounts": "New products: {products} · new verdicts: {verdicts} · verdicts updated: {updated} · new authors: {authors}",
+  "importPreviewPhotos": "Photos in archive: {count}",
+  "@importPreviewPhotos": {
+    "placeholders": { "count": { "type": "int" } }
+  },
   "importPreviewUnchanged": "Unchanged: {count} verdicts",
   "importPreviewConfirm": "Import",
   "importPreviewNote": "Nothing changes until you tap “Import”. The whole file has been validated: on error nothing will change.",

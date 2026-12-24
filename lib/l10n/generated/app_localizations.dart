@@ -1313,6 +1313,12 @@ abstract class AppLocalizations {
   /// **'Экспорт группы'**
   String get groupExportAction;
 
+  /// No description provided for @groupExportWithPhotosAction.
+  ///
+  /// In ru, this message translates to:
+  /// **'Экспорт с фото'**
+  String get groupExportWithPhotosAction;
+
   /// No description provided for @groupExportHint.
   ///
   /// In ru, this message translates to:
@@ -1383,6 +1389,12 @@ abstract class AppLocalizations {
     int updated,
     int authors,
   );
+
+  /// No description provided for @importPreviewPhotos.
+  ///
+  /// In ru, this message translates to:
+  /// **'Фото в архиве: {count}'**
+  String importPreviewPhotos(int count);
 
   /// No description provided for @importPreviewUnchanged.
   ///

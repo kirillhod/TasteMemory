@@ -5,6 +5,7 @@ import '../../core/data/tastememory_repository.dart';
 import '../../core/files/file_transfer.dart';
 import '../../core/providers.dart';
 import '../../core/sync_core/export_format.dart';
+import '../../core/sync_core/photo_archive.dart';
 import '../../l10n/generated/app_localizations.dart';
 import 'import_preview_screen.dart';
 
@@ -43,18 +44,9 @@ Future<void> startImportFlow(BuildContext context, WidgetRef ref) async {
   final ScaffoldMessengerState messenger = ScaffoldMessenger.of(context);
   final NavigatorState navigator = Navigator.of(context);
 
-  final PickedTextFile? file;
+  final PickedFile? file;
   try {
-    file = await ref.read(fileTransferProvider).pickTextFile();
-  } on FormatException {
-    // Not valid UTF-8 text: treat as a damaged export file.
-    if (context.mounted) {
-      await showImportErrorDialog(
-        context,
-        const ImportFormatException(ImportProblem.brokenJson, 'not UTF-8'),
-      );
-    }
-    return;
+    file = await ref.read(fileTransferProvider).pickExportFile();
   } on Object catch (error) {
     messenger.showSnackBar(SnackBar(content: Text(l10n.importPickFailed(error.toString()))));
     return;
@@ -63,9 +55,20 @@ Future<void> startImportFlow(BuildContext context, WidgetRef ref) async {
     return;
   }
 
+  // Plain JSON export or a "with photos" ZIP (auto-detected by magic bytes).
+  final DecodedExportArchive decoded;
+  try {
+    decoded = decodeExportBytes(file.bytes);
+  } on ImportFormatException catch (error) {
+    if (context.mounted) {
+      await showImportErrorDialog(context, error);
+    }
+    return;
+  }
+
   final ImportPreview preview;
   try {
-    preview = await ref.read(repositoryProvider).previewImportSource(file.content);
+    preview = await ref.read(repositoryProvider).previewImportBundle(decoded.bundle);
   } on ImportFormatException catch (error) {
     if (context.mounted) {
       await showImportErrorDialog(context, error);
@@ -75,7 +78,11 @@ Future<void> startImportFlow(BuildContext context, WidgetRef ref) async {
 
   await navigator.push(
     MaterialPageRoute<void>(
-      builder: (BuildContext _) => ImportPreviewScreen(preview: preview, fileName: file!.name),
+      builder: (BuildContext _) => ImportPreviewScreen(
+        preview: preview,
+        fileName: file!.name,
+        photos: decoded.photos,
+      ),
     ),
   );
 }

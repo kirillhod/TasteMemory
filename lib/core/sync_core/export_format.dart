@@ -157,6 +157,10 @@ void _validateBundle(ExportBundle bundle) {
         fail('Товар ${product.localId} содержит некорректный GTIN-14.');
       }
     }
+    final String? photoHash = product.photoHash;
+    if (photoHash != null && !RegExp(r'^[0-9a-f]{64}$').hasMatch(photoHash)) {
+      fail('Товар ${product.ref} содержит некорректный photo_hash.');
+    }
     if (!productRefs.add(product.ref)) {
       fail('Товар ${product.ref} встречается в файле дважды.');
     }

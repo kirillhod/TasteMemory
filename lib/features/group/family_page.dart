@@ -166,6 +166,11 @@ class FamilyPage extends ConsumerWidget {
                         label: Text(l10n.groupExportAction),
                       ),
                       OutlinedButton.icon(
+                        onPressed: () => exportGroupWithPhotosFlow(context, ref),
+                        icon: const Icon(Icons.photo_library_outlined),
+                        label: Text(l10n.groupExportWithPhotosAction),
+                      ),
+                      OutlinedButton.icon(
                         onPressed: () => startImportFlow(context, ref),
                         icon: const Icon(Icons.download_outlined),
                         label: Text(l10n.groupImportAction),

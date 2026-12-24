@@ -16,7 +16,9 @@ T _$identity<T>(T value) => value;
 /// @nodoc
 mixin _$Product {
 
-@JsonKey(name: 'local_id') String get localId; String? get gtin; String get name; String? get brand;@JsonKey(name: 'photo_path') String? get photoPath;@JsonKey(name: 'image_url') String? get imageUrl; ProductSource get source;@JsonKey(name: 'schema_version') int get schemaVersion;@JsonKey(name: 'created_at') DateTime get createdAt;@JsonKey(name: 'updated_at') DateTime? get updatedAt;
+@JsonKey(name: 'local_id') String get localId; String? get gtin; String get name; String? get brand;@JsonKey(name: 'photo_path') String? get photoPath;/// SHA-256 (lowercase hex) of the local photo bytes; the photo file is
+/// addressed by this hash in sync folders/ZIP archives (ADR-026).
+@JsonKey(name: 'photo_hash') String? get photoHash;@JsonKey(name: 'image_url') String? get imageUrl; ProductSource get source;@JsonKey(name: 'schema_version') int get schemaVersion;@JsonKey(name: 'created_at') DateTime get createdAt;@JsonKey(name: 'updated_at') DateTime? get updatedAt;
 /// Create a copy of Product
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -30,20 +32,20 @@ $ProductCopyWith<Product> get copyWith => _$ProductCopyWithImpl<Product>(this as
 @override
 bool operator ==(Object other) {
   final _this = this as Product;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is Product&&(identical(other.localId, _this.localId) || other.localId == _this.localId)&&(identical(other.gtin, _this.gtin) || other.gtin == _this.gtin)&&(identical(other.name, _this.name) || other.name == _this.name)&&(identical(other.brand, _this.brand) || other.brand == _this.brand)&&(identical(other.photoPath, _this.photoPath) || other.photoPath == _this.photoPath)&&(identical(other.imageUrl, _this.imageUrl) || other.imageUrl == _this.imageUrl)&&(identical(other.source, _this.source) || other.source == _this.source)&&(identical(other.schemaVersion, _this.schemaVersion) || other.schemaVersion == _this.schemaVersion)&&(identical(other.createdAt, _this.createdAt) || other.createdAt == _this.createdAt)&&(identical(other.updatedAt, _this.updatedAt) || other.updatedAt == _this.updatedAt));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is Product&&(identical(other.localId, _this.localId) || other.localId == _this.localId)&&(identical(other.gtin, _this.gtin) || other.gtin == _this.gtin)&&(identical(other.name, _this.name) || other.name == _this.name)&&(identical(other.brand, _this.brand) || other.brand == _this.brand)&&(identical(other.photoPath, _this.photoPath) || other.photoPath == _this.photoPath)&&(identical(other.photoHash, _this.photoHash) || other.photoHash == _this.photoHash)&&(identical(other.imageUrl, _this.imageUrl) || other.imageUrl == _this.imageUrl)&&(identical(other.source, _this.source) || other.source == _this.source)&&(identical(other.schemaVersion, _this.schemaVersion) || other.schemaVersion == _this.schemaVersion)&&(identical(other.createdAt, _this.createdAt) || other.createdAt == _this.createdAt)&&(identical(other.updatedAt, _this.updatedAt) || other.updatedAt == _this.updatedAt));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
   final _this = this as Product;
-  return Object.hash(runtimeType,_this.localId,_this.gtin,_this.name,_this.brand,_this.photoPath,_this.imageUrl,_this.source,_this.schemaVersion,_this.createdAt,_this.updatedAt);
+  return Object.hash(runtimeType,_this.localId,_this.gtin,_this.name,_this.brand,_this.photoPath,_this.photoHash,_this.imageUrl,_this.source,_this.schemaVersion,_this.createdAt,_this.updatedAt);
 }
 
 @override
 String toString() {
   final _this = this as Product;
-  return 'Product(localId: ${_this.localId}, gtin: ${_this.gtin}, name: ${_this.name}, brand: ${_this.brand}, photoPath: ${_this.photoPath}, imageUrl: ${_this.imageUrl}, source: ${_this.source}, schemaVersion: ${_this.schemaVersion}, createdAt: ${_this.createdAt}, updatedAt: ${_this.updatedAt})';
+  return 'Product(localId: ${_this.localId}, gtin: ${_this.gtin}, name: ${_this.name}, brand: ${_this.brand}, photoPath: ${_this.photoPath}, photoHash: ${_this.photoHash}, imageUrl: ${_this.imageUrl}, source: ${_this.source}, schemaVersion: ${_this.schemaVersion}, createdAt: ${_this.createdAt}, updatedAt: ${_this.updatedAt})';
 }
 
 
@@ -54,7 +56,7 @@ abstract mixin class $ProductCopyWith<$Res>  {
   factory $ProductCopyWith(Product value, $Res Function(Product) _then) = _$ProductCopyWithImpl;
 @useResult
 $Res call({
-@JsonKey(name: 'local_id') String localId, String? gtin, String name, String? brand,@JsonKey(name: 'photo_path') String? photoPath,@JsonKey(name: 'image_url') String? imageUrl, ProductSource source,@JsonKey(name: 'schema_version') int schemaVersion,@JsonKey(name: 'created_at') DateTime createdAt,@JsonKey(name: 'updated_at') DateTime? updatedAt
+@JsonKey(name: 'local_id') String localId, String? gtin, String name, String? brand,@JsonKey(name: 'photo_path') String? photoPath,@JsonKey(name: 'photo_hash') String? photoHash,@JsonKey(name: 'image_url') String? imageUrl, ProductSource source,@JsonKey(name: 'schema_version') int schemaVersion,@JsonKey(name: 'created_at') DateTime createdAt,@JsonKey(name: 'updated_at') DateTime? updatedAt
 });
 
 
@@ -71,13 +73,14 @@ class _$ProductCopyWithImpl<$Res>
 
 /// Create a copy of Product
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? localId = null,Object? gtin = freezed,Object? name = null,Object? brand = freezed,Object? photoPath = freezed,Object? imageUrl = freezed,Object? source = null,Object? schemaVersion = null,Object? createdAt = null,Object? updatedAt = freezed,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? localId = null,Object? gtin = freezed,Object? name = null,Object? brand = freezed,Object? photoPath = freezed,Object? photoHash = freezed,Object? imageUrl = freezed,Object? source = null,Object? schemaVersion = null,Object? createdAt = null,Object? updatedAt = freezed,}) {
   return _then(Product(
 localId: null == localId ? _self.localId : localId // ignore: cast_nullable_to_non_nullable
 as String,gtin: freezed == gtin ? _self.gtin : gtin // ignore: cast_nullable_to_non_nullable
 as String?,name: null == name ? _self.name : name // ignore: cast_nullable_to_non_nullable
 as String,brand: freezed == brand ? _self.brand : brand // ignore: cast_nullable_to_non_nullable
 as String?,photoPath: freezed == photoPath ? _self.photoPath : photoPath // ignore: cast_nullable_to_non_nullable
+as String?,photoHash: freezed == photoHash ? _self.photoHash : photoHash // ignore: cast_nullable_to_non_nullable
 as String?,imageUrl: freezed == imageUrl ? _self.imageUrl : imageUrl // ignore: cast_nullable_to_non_nullable
 as String?,source: null == source ? _self.source : source // ignore: cast_nullable_to_non_nullable
 as ProductSource,schemaVersion: null == schemaVersion ? _self.schemaVersion : schemaVersion // ignore: cast_nullable_to_non_nullable
@@ -168,10 +171,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function(@JsonKey(name: 'local_id')  String localId,  String? gtin,  String name,  String? brand, @JsonKey(name: 'photo_path')  String? photoPath, @JsonKey(name: 'image_url')  String? imageUrl,  ProductSource source, @JsonKey(name: 'schema_version')  int schemaVersion, @JsonKey(name: 'created_at')  DateTime createdAt, @JsonKey(name: 'updated_at')  DateTime? updatedAt)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function(@JsonKey(name: 'local_id')  String localId,  String? gtin,  String name,  String? brand, @JsonKey(name: 'photo_path')  String? photoPath, @JsonKey(name: 'photo_hash')  String? photoHash, @JsonKey(name: 'image_url')  String? imageUrl,  ProductSource source, @JsonKey(name: 'schema_version')  int schemaVersion, @JsonKey(name: 'created_at')  DateTime createdAt, @JsonKey(name: 'updated_at')  DateTime? updatedAt)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _Product() when $default != null:
-return $default(_that.localId,_that.gtin,_that.name,_that.brand,_that.photoPath,_that.imageUrl,_that.source,_that.schemaVersion,_that.createdAt,_that.updatedAt);case _:
+return $default(_that.localId,_that.gtin,_that.name,_that.brand,_that.photoPath,_that.photoHash,_that.imageUrl,_that.source,_that.schemaVersion,_that.createdAt,_that.updatedAt);case _:
   return orElse();
 
 }
@@ -189,10 +192,10 @@ return $default(_that.localId,_that.gtin,_that.name,_that.brand,_that.photoPath,
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function(@JsonKey(name: 'local_id')  String localId,  String? gtin,  String name,  String? brand, @JsonKey(name: 'photo_path')  String? photoPath, @JsonKey(name: 'image_url')  String? imageUrl,  ProductSource source, @JsonKey(name: 'schema_version')  int schemaVersion, @JsonKey(name: 'created_at')  DateTime createdAt, @JsonKey(name: 'updated_at')  DateTime? updatedAt)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function(@JsonKey(name: 'local_id')  String localId,  String? gtin,  String name,  String? brand, @JsonKey(name: 'photo_path')  String? photoPath, @JsonKey(name: 'photo_hash')  String? photoHash, @JsonKey(name: 'image_url')  String? imageUrl,  ProductSource source, @JsonKey(name: 'schema_version')  int schemaVersion, @JsonKey(name: 'created_at')  DateTime createdAt, @JsonKey(name: 'updated_at')  DateTime? updatedAt)  $default,) {final _that = this;
 switch (_that) {
 case _Product():
-return $default(_that.localId,_that.gtin,_that.name,_that.brand,_that.photoPath,_that.imageUrl,_that.source,_that.schemaVersion,_that.createdAt,_that.updatedAt);case _:
+return $default(_that.localId,_that.gtin,_that.name,_that.brand,_that.photoPath,_that.photoHash,_that.imageUrl,_that.source,_that.schemaVersion,_that.createdAt,_that.updatedAt);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -209,10 +212,10 @@ return $default(_that.localId,_that.gtin,_that.name,_that.brand,_that.photoPath,
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function(@JsonKey(name: 'local_id')  String localId,  String? gtin,  String name,  String? brand, @JsonKey(name: 'photo_path')  String? photoPath, @JsonKey(name: 'image_url')  String? imageUrl,  ProductSource source, @JsonKey(name: 'schema_version')  int schemaVersion, @JsonKey(name: 'created_at')  DateTime createdAt, @JsonKey(name: 'updated_at')  DateTime? updatedAt)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function(@JsonKey(name: 'local_id')  String localId,  String? gtin,  String name,  String? brand, @JsonKey(name: 'photo_path')  String? photoPath, @JsonKey(name: 'photo_hash')  String? photoHash, @JsonKey(name: 'image_url')  String? imageUrl,  ProductSource source, @JsonKey(name: 'schema_version')  int schemaVersion, @JsonKey(name: 'created_at')  DateTime createdAt, @JsonKey(name: 'updated_at')  DateTime? updatedAt)?  $default,) {final _that = this;
 switch (_that) {
 case _Product() when $default != null:
-return $default(_that.localId,_that.gtin,_that.name,_that.brand,_that.photoPath,_that.imageUrl,_that.source,_that.schemaVersion,_that.createdAt,_that.updatedAt);case _:
+return $default(_that.localId,_that.gtin,_that.name,_that.brand,_that.photoPath,_that.photoHash,_that.imageUrl,_that.source,_that.schemaVersion,_that.createdAt,_that.updatedAt);case _:
   return null;
 
 }
@@ -224,7 +227,7 @@ return $default(_that.localId,_that.gtin,_that.name,_that.brand,_that.photoPath,
 @JsonSerializable()
 
 class _Product extends Product {
-  const _Product({@JsonKey(name: 'local_id') required this.localId, this.gtin, required this.name, this.brand, @JsonKey(name: 'photo_path') this.photoPath, @JsonKey(name: 'image_url') this.imageUrl, required this.source, @JsonKey(name: 'schema_version') this.schemaVersion = kSchemaVersion, @JsonKey(name: 'created_at') required this.createdAt, @JsonKey(name: 'updated_at') this.updatedAt}): super._();
+  const _Product({@JsonKey(name: 'local_id') required this.localId, this.gtin, required this.name, this.brand, @JsonKey(name: 'photo_path') this.photoPath, @JsonKey(name: 'photo_hash') this.photoHash, @JsonKey(name: 'image_url') this.imageUrl, required this.source, @JsonKey(name: 'schema_version') this.schemaVersion = kSchemaVersion, @JsonKey(name: 'created_at') required this.createdAt, @JsonKey(name: 'updated_at') this.updatedAt}): super._();
   factory _Product.fromJson(Map<String, dynamic> json) => _$ProductFromJson(json);
 
 @override@JsonKey(name: 'local_id') final  String localId;
@@ -232,6 +235,9 @@ class _Product extends Product {
 @override final  String name;
 @override final  String? brand;
 @override@JsonKey(name: 'photo_path') final  String? photoPath;
+/// SHA-256 (lowercase hex) of the local photo bytes; the photo file is
+/// addressed by this hash in sync folders/ZIP archives (ADR-026).
+@override@JsonKey(name: 'photo_hash') final  String? photoHash;
 @override@JsonKey(name: 'image_url') final  String? imageUrl;
 @override final  ProductSource source;
 @override@JsonKey(name: 'schema_version') final  int schemaVersion;
@@ -251,18 +257,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _Product&&(identical(other.localId, localId) || other.localId == localId)&&(identical(other.gtin, gtin) || other.gtin == gtin)&&(identical(other.name, name) || other.name == name)&&(identical(other.brand, brand) || other.brand == brand)&&(identical(other.photoPath, photoPath) || other.photoPath == photoPath)&&(identical(other.imageUrl, imageUrl) || other.imageUrl == imageUrl)&&(identical(other.source, source) || other.source == source)&&(identical(other.schemaVersion, schemaVersion) || other.schemaVersion == schemaVersion)&&(identical(other.createdAt, createdAt) || other.createdAt == createdAt)&&(identical(other.updatedAt, updatedAt) || other.updatedAt == updatedAt));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _Product&&(identical(other.localId, localId) || other.localId == localId)&&(identical(other.gtin, gtin) || other.gtin == gtin)&&(identical(other.name, name) || other.name == name)&&(identical(other.brand, brand) || other.brand == brand)&&(identical(other.photoPath, photoPath) || other.photoPath == photoPath)&&(identical(other.photoHash, photoHash) || other.photoHash == photoHash)&&(identical(other.imageUrl, imageUrl) || other.imageUrl == imageUrl)&&(identical(other.source, source) || other.source == source)&&(identical(other.schemaVersion, schemaVersion) || other.schemaVersion == schemaVersion)&&(identical(other.createdAt, createdAt) || other.createdAt == createdAt)&&(identical(other.updatedAt, updatedAt) || other.updatedAt == updatedAt));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
-    return Object.hash(runtimeType,localId,gtin,name,brand,photoPath,imageUrl,source,schemaVersion,createdAt,updatedAt);
+    return Object.hash(runtimeType,localId,gtin,name,brand,photoPath,photoHash,imageUrl,source,schemaVersion,createdAt,updatedAt);
 }
 
 @override
 String toString() {
-    return 'Product(localId: $localId, gtin: $gtin, name: $name, brand: $brand, photoPath: $photoPath, imageUrl: $imageUrl, source: $source, schemaVersion: $schemaVersion, createdAt: $createdAt, updatedAt: $updatedAt)';
+    return 'Product(localId: $localId, gtin: $gtin, name: $name, brand: $brand, photoPath: $photoPath, photoHash: $photoHash, imageUrl: $imageUrl, source: $source, schemaVersion: $schemaVersion, createdAt: $createdAt, updatedAt: $updatedAt)';
 }
 
 
@@ -273,7 +279,7 @@ abstract mixin class _$ProductCopyWith<$Res> implements $ProductCopyWith<$Res> {
   factory _$ProductCopyWith(_Product value, $Res Function(_Product) _then) = __$ProductCopyWithImpl;
 @override @useResult
 $Res call({
-@JsonKey(name: 'local_id') String localId, String? gtin, String name, String? brand,@JsonKey(name: 'photo_path') String? photoPath,@JsonKey(name: 'image_url') String? imageUrl, ProductSource source,@JsonKey(name: 'schema_version') int schemaVersion,@JsonKey(name: 'created_at') DateTime createdAt,@JsonKey(name: 'updated_at') DateTime? updatedAt
+@JsonKey(name: 'local_id') String localId, String? gtin, String name, String? brand,@JsonKey(name: 'photo_path') String? photoPath,@JsonKey(name: 'photo_hash') String? photoHash,@JsonKey(name: 'image_url') String? imageUrl, ProductSource source,@JsonKey(name: 'schema_version') int schemaVersion,@JsonKey(name: 'created_at') DateTime createdAt,@JsonKey(name: 'updated_at') DateTime? updatedAt
 });
 
 
@@ -290,13 +296,14 @@ class __$ProductCopyWithImpl<$Res>
 
 /// Create a copy of Product
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? localId = null,Object? gtin = freezed,Object? name = null,Object? brand = freezed,Object? photoPath = freezed,Object? imageUrl = freezed,Object? source = null,Object? schemaVersion = null,Object? createdAt = null,Object? updatedAt = freezed,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? localId = null,Object? gtin = freezed,Object? name = null,Object? brand = freezed,Object? photoPath = freezed,Object? photoHash = freezed,Object? imageUrl = freezed,Object? source = null,Object? schemaVersion = null,Object? createdAt = null,Object? updatedAt = freezed,}) {
   return _then(_Product(
 localId: null == localId ? _self.localId : localId // ignore: cast_nullable_to_non_nullable
 as String,gtin: freezed == gtin ? _self.gtin : gtin // ignore: cast_nullable_to_non_nullable
 as String?,name: null == name ? _self.name : name // ignore: cast_nullable_to_non_nullable
 as String,brand: freezed == brand ? _self.brand : brand // ignore: cast_nullable_to_non_nullable
 as String?,photoPath: freezed == photoPath ? _self.photoPath : photoPath // ignore: cast_nullable_to_non_nullable
+as String?,photoHash: freezed == photoHash ? _self.photoHash : photoHash // ignore: cast_nullable_to_non_nullable
 as String?,imageUrl: freezed == imageUrl ? _self.imageUrl : imageUrl // ignore: cast_nullable_to_non_nullable
 as String?,source: null == source ? _self.source : source // ignore: cast_nullable_to_non_nullable
 as ProductSource,schemaVersion: null == schemaVersion ? _self.schemaVersion : schemaVersion // ignore: cast_nullable_to_non_nullable

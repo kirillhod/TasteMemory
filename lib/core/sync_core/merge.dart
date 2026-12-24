@@ -85,12 +85,20 @@ Product mergeProduct(Product local, Product incoming) {
   String? pick(String? baseValue, String? otherValue) =>
       _isBlank(baseValue) ? otherValue : baseValue;
 
+  final String? nextPhotoPath = pick(base.photoPath, other.photoPath);
+  final String? nextPhotoHash = _isBlank(nextPhotoPath)
+      ? pick(base.photoHash, other.photoHash)
+      : (nextPhotoPath == base.photoPath
+            ? (base.photoHash ?? other.photoHash)
+            : (other.photoHash ?? base.photoHash));
+
   return base.copyWith(
     localId: base.localId,
     gtin: base.gtin ?? other.gtin,
     name: _isBlank(base.name) ? other.name : base.name,
     brand: pick(base.brand, other.brand),
-    photoPath: pick(base.photoPath, other.photoPath),
+    photoPath: nextPhotoPath,
+    photoHash: nextPhotoHash,
     imageUrl: pick(base.imageUrl, other.imageUrl),
     createdAt: _compareDates(local.createdAt, incoming.createdAt) <= 0
         ? local.createdAt

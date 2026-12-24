@@ -1,4 +1,7 @@
 import 'dart:async';
+import 'dart:convert';
+import 'dart:io';
+import 'dart:typed_data';
 
 import 'package:drift/drift.dart' show driftRuntimeOptions;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -67,9 +70,12 @@ class FakeFileTransfer implements FileTransfer {
   String? exportResult = 'saved.json';
   String? lastExportedName;
   String? lastExportedContent;
+  Uint8List? lastExportedBytes;
+  String? lastExportedMime;
   final List<String> exportedNames = <String>[];
 
   String? nextImportContent;
+  Uint8List? nextImportBytes;
   String? nextImportName;
   Object? nextImportError;
 
@@ -82,18 +88,39 @@ class FakeFileTransfer implements FileTransfer {
   }
 
   @override
-  Future<PickedTextFile?> pickTextFile() async {
+  Future<String?> exportBytes({
+    required String fileName,
+    required Uint8List bytes,
+    required String mimeType,
+  }) async {
+    lastExportedName = fileName;
+    lastExportedBytes = bytes;
+    lastExportedMime = mimeType;
+    exportedNames.add(fileName);
+    return exportResult;
+  }
+
+  @override
+  Future<PickedFile?> pickExportFile() async {
     final Object? error = nextImportError;
     if (error != null) {
       nextImportError = null;
       throw error;
+    }
+    final Uint8List? bytes = nextImportBytes;
+    if (bytes != null) {
+      nextImportBytes = null;
+      return PickedFile(name: nextImportName ?? 'import.zip', bytes: bytes);
     }
     final String? content = nextImportContent;
     if (content == null) {
       return null;
     }
     nextImportContent = null;
-    return PickedTextFile(name: nextImportName ?? 'import.json', content: content);
+    return PickedFile(
+      name: nextImportName ?? 'import.json',
+      bytes: Uint8List.fromList(utf8.encode(content)),
+    );
   }
 }
 
@@ -139,12 +166,20 @@ class TestHarness {
   TestHarness({DateTime Function()? clock})
     : clock = clock ?? (() => DateTime.now().toUtc()) {
     db = AppDatabase.memory();
-    repo = TasteMemoryRepository(db, clock: () => this.clock());
+    repo = TasteMemoryRepository(
+      db,
+      clock: () => this.clock(),
+      docsDirectory: _docsDirectory,
+    );
   }
 
   late final AppDatabase db;
   late final TasteMemoryRepository repo;
   DateTime Function() clock;
+  Directory? _docsDir;
+
+  Future<Directory> _docsDirectory() async =>
+      _docsDir ??= Directory.systemTemp.createTempSync('tastememory_test_docs_');
   FakeReminderGateway reminders = FakeReminderGateway();
   FakeFileTransfer files = FakeFileTransfer();
   FakeOffClient off = FakeOffClient();
@@ -164,6 +199,14 @@ class TestHarness {
   /// dies with the test process anyway).
   void close() {
     unawaited(db.close().catchError((Object _) {}));
+    final Directory? dir = _docsDir;
+    if (dir != null) {
+      try {
+        dir.deleteSync(recursive: true);
+      } on Object {
+        // Best-effort temp cleanup.
+      }
+    }
   }
 }
 
@@ -176,6 +219,7 @@ Widget wrapApp(TestHarness h, Widget home) {
   return ProviderScope(
     overrides: [
       databaseProvider.overrideWithValue(h.db),
+      repositoryProvider.overrideWithValue(h.repo),
       reminderGatewayProvider.overrideWithValue(h.reminders),
       fileTransferProvider.overrideWithValue(h.files),
       offClientProvider.overrideWithValue(h.off),

@@ -280,6 +280,7 @@
   "syncSoonTitle": "Синхронизация — в следующей версии",
   "syncSoonBody": "В этой версии групповая база передаётся файлом: «Экспорт группы» → «Импорт файла». LAN-синхронизация, QR-парование и hotspot появятся в фазе 2.",
   "groupExportAction": "Экспорт группы",
+  "groupExportWithPhotosAction": "Экспорт с фото",
   "groupExportHint": "Экспортирует групповые вердикты всех участников. Личное в файл не попадёт.",
   "exportSaved": "Файл сохранён: {name}",
   "@exportSaved": {
@@ -316,6 +317,10 @@
       "updated": { "type": "int" },
       "authors": { "type": "int" }
     }
+  },
+  "importPreviewPhotos": "Фото в архиве: {count}",
+  "@importPreviewPhotos": {
+    "placeholders": { "count": { "type": "int" } }
   },
   "importPreviewUnchanged": "Без изменений: {count} вердиктов",
   "@importPreviewUnchanged": {

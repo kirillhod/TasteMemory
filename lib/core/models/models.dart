@@ -88,6 +88,10 @@ abstract class Product with _$Product {
     required String name,
     String? brand,
     @JsonKey(name: 'photo_path') String? photoPath,
+
+    /// SHA-256 (lowercase hex) of the local photo bytes; the photo file is
+    /// addressed by this hash in sync folders/ZIP archives (ADR-026).
+    @JsonKey(name: 'photo_hash') String? photoHash,
     @JsonKey(name: 'image_url') String? imageUrl,
     required ProductSource source,
     @JsonKey(name: 'schema_version') @Default(kSchemaVersion) int schemaVersion,

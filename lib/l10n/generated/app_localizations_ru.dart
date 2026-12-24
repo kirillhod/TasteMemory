@@ -686,6 +686,9 @@ class AppLocalizationsRu extends AppLocalizations {
   String get groupExportAction => 'Экспорт группы';
 
   @override
+  String get groupExportWithPhotosAction => 'Экспорт с фото';
+
+  @override
   String get groupExportHint =>
       'Экспортирует групповые вердикты всех участников. Личное в файл не попадёт.';
 
@@ -737,6 +740,11 @@ class AppLocalizationsRu extends AppLocalizations {
     int authors,
   ) {
     return 'Новых товаров: $products · новых вердиктов: $verdicts · обновится вердиктов: $updated · новых авторов: $authors';
+  }
+
+  @override
+  String importPreviewPhotos(int count) {
+    return 'Фото в архиве: $count';
   }
 
   @override

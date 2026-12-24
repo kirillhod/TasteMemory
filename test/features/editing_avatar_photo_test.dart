@@ -1,10 +1,12 @@
 import 'dart:convert';
 import 'dart:io';
+import 'dart:typed_data';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:tastememory/core/files/photo_picker.dart';
 import 'package:tastememory/core/models/models.dart';
+import 'package:tastememory/core/sync_core/photo_archive.dart';
 import 'package:tastememory/core/ui/profile_avatar.dart';
 import 'package:tastememory/features/group/create_family_screen.dart';
 import 'package:tastememory/features/group/family_page.dart';
@@ -220,6 +222,83 @@ void main() {
       final GroupManifest manifest = (await h.repo.readManifest())!;
       expect(manifest.members.single.avatar, avatarPng);
       expect((await h.repo.myProfile())!.avatar, avatarPng);
+      await unmountApp(tester);
+    });
+
+    testWidgets('export with photos produces a ZIP with JSON + content-addressed photo', (
+      WidgetTester tester,
+    ) async {
+      useTallViewport(tester);
+      final TestHarness h = TestHarness();
+      addTearDown(h.close);
+      await h.onboard(withFamily: true);
+      await h.repo.createGroup(name: 'Группа');
+      final File photo = writeTempPng();
+      final Product product = await h.repo.createManualProduct(name: 'Йогурт', photoPath: photo.path);
+      await h.repo.putVerdict(productRef: product.ref, space: Space.group, value: VerdictValue.buy);
+      h.files.exportResult = 'saved.zip';
+
+      await tester.pumpWidget(wrapApp(h, const FamilyPage()));
+      await settleDatabase(tester);
+      await tester.tap(find.text('Экспорт с фото'));
+      await tester.pumpAndSettle();
+      await settleDatabase(tester);
+
+      expect(h.files.lastExportedName, startsWith('tastememory-group-'));
+      expect(h.files.lastExportedName, endsWith('-with-photos.zip'));
+      expect(h.files.lastExportedMime, 'application/zip');
+      final Uint8List bytes = h.files.lastExportedBytes!;
+      final DecodedExportArchive decoded = decodeExportBytes(bytes);
+      expect(decoded.bundle.products.single.photoHash, product.photoHash);
+      expect(decoded.bundle.products.single.photoHash, isNotNull);
+      expect(decoded.photos[product.photoHash], base64Decode(pngBase64));
+
+      await drainSnackBars(tester);
+      await unmountApp(tester);
+    });
+
+    testWidgets('import a with-photos ZIP: preview shows photos, local photo is attached', (
+      WidgetTester tester,
+    ) async {
+      useTallViewport(tester);
+      final TestHarness source = TestHarness();
+      addTearDown(source.close);
+      await source.onboard(withFamily: true);
+      await source.repo.createGroup(name: 'Группа');
+      final File photo = writeTempPng();
+      final Product product = await source.repo.createManualProduct(name: 'Йогурт', photoPath: photo.path);
+      await source.repo.putVerdict(productRef: product.ref, space: Space.group, value: VerdictValue.buy);
+      final ExportBundle bundle = await source.repo.buildGroupExportBundle();
+      final Uint8List zip = encodeExportZip(
+        bundle,
+        source.repo.collectPhotoBytes(bundle.products),
+      );
+
+      final TestHarness h = TestHarness();
+      addTearDown(h.close);
+      await h.onboard(withFamily: false);
+      h.files.nextImportBytes = zip;
+      h.files.nextImportName = 'group-with-photos.zip';
+
+      await tester.pumpWidget(wrapApp(h, const FamilyPage()));
+      await settleDatabase(tester);
+      await tester.tap(find.text('Импорт файла'));
+      await tester.pumpAndSettle();
+      expect(find.text('Проверка импорта'), findsOneWidget);
+      expect(find.text('Фото в архиве: 1'), findsOneWidget);
+
+      await tester.tap(find.text('Импортировать'));
+      await tester.pumpAndSettle();
+      await settleDatabase(tester);
+      expect(find.text('Импорт завершён'), findsOneWidget);
+      await tester.tap(find.text('Готово'));
+      await tester.pumpAndSettle();
+      await settleDatabase(tester);
+
+      final List<Product> products = await repoProducts(tester, h);
+      expect(products.single.photoHash, product.photoHash);
+      expect(products.single.photoPath, isNotNull);
+      expect(File(products.single.photoPath!).readAsBytesSync(), base64Decode(pngBase64));
       await unmountApp(tester);
     });
 

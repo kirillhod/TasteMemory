@@ -1,3 +1,5 @@
+import 'dart:typed_data';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -11,10 +13,18 @@ import 'import_flow.dart';
 /// S6.8 preview: shows what the import will do before anything is written.
 /// Confirmation runs the atomic merge; errors leave the database untouched.
 class ImportPreviewScreen extends ConsumerStatefulWidget {
-  const ImportPreviewScreen({super.key, required this.preview, required this.fileName});
+  const ImportPreviewScreen({
+    super.key,
+    required this.preview,
+    required this.fileName,
+    this.photos = const <String, Uint8List>{},
+  });
 
   final ImportPreview preview;
   final String fileName;
+
+  /// Product photos from a "with photos" ZIP archive, keyed by SHA-256.
+  final Map<String, Uint8List> photos;
 
   @override
   ConsumerState<ImportPreviewScreen> createState() => _ImportPreviewScreenState();
@@ -32,7 +42,10 @@ class _ImportPreviewScreenState extends ConsumerState<ImportPreviewScreen> {
     final ScaffoldMessengerState messenger = ScaffoldMessenger.of(context);
     final NavigatorState navigator = Navigator.of(context);
     try {
-      final ImportResult result = await ref.read(repositoryProvider).importBundle(widget.preview.bundle);
+      final ImportResult result = await ref.read(repositoryProvider).importBundle(
+        widget.preview.bundle,
+        photos: widget.photos,
+      );
       if (!mounted) {
         return;
       }
@@ -141,6 +154,13 @@ class _ImportPreviewScreenState extends ConsumerState<ImportPreviewScreen> {
                     const SizedBox(height: 6),
                     Text(
                       l10n.importPreviewUnchanged(preview.unchangedVerdicts),
+                      style: theme.textTheme.bodySmall,
+                    ),
+                  ],
+                  if (widget.photos.isNotEmpty) ...<Widget>[
+                    const SizedBox(height: 6),
+                    Text(
+                      l10n.importPreviewPhotos(widget.photos.length),
                       style: theme.textTheme.bodySmall,
                     ),
                   ],

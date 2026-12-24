@@ -67,6 +67,17 @@ class $ProductsTable extends Products
     type: DriftSqlType.string,
     requiredDuringInsert: false,
   );
+  static const VerificationMeta _photoHashMeta = const VerificationMeta(
+    'photoHash',
+  );
+  @override
+  late final GeneratedColumn<String> photoHash = GeneratedColumn<String>(
+    'photo_hash',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
   static const VerificationMeta _imageUrlMeta = const VerificationMeta(
     'imageUrl',
   );
@@ -129,6 +140,7 @@ class $ProductsTable extends Products
     name,
     brand,
     photoPath,
+    photoHash,
     imageUrl,
     source,
     schemaVersion,
@@ -187,6 +199,12 @@ class $ProductsTable extends Products
       context.handle(
         _photoPathMeta,
         photoPath.isAcceptableOrUnknown(data['photo_path']!, _photoPathMeta),
+      );
+    }
+    if (data.containsKey('photo_hash')) {
+      context.handle(
+        _photoHashMeta,
+        photoHash.isAcceptableOrUnknown(data['photo_hash']!, _photoHashMeta),
       );
     }
     if (data.containsKey('image_url')) {
@@ -255,6 +273,10 @@ class $ProductsTable extends Products
         DriftSqlType.string,
         data['${effectivePrefix}photo_path'],
       ),
+      photoHash: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}photo_hash'],
+      ),
       imageUrl: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
         data['${effectivePrefix}image_url'],
@@ -296,6 +318,7 @@ class ProductRow extends DataClass implements Insertable<ProductRow> {
   final String name;
   final String? brand;
   final String? photoPath;
+  final String? photoHash;
   final String? imageUrl;
   final ProductSource source;
   final int schemaVersion;
@@ -308,6 +331,7 @@ class ProductRow extends DataClass implements Insertable<ProductRow> {
     required this.name,
     this.brand,
     this.photoPath,
+    this.photoHash,
     this.imageUrl,
     required this.source,
     required this.schemaVersion,
@@ -328,6 +352,9 @@ class ProductRow extends DataClass implements Insertable<ProductRow> {
     }
     if (!nullToAbsent || photoPath != null) {
       map['photo_path'] = Variable<String>(photoPath);
+    }
+    if (!nullToAbsent || photoHash != null) {
+      map['photo_hash'] = Variable<String>(photoHash);
     }
     if (!nullToAbsent || imageUrl != null) {
       map['image_url'] = Variable<String>(imageUrl);
@@ -357,6 +384,9 @@ class ProductRow extends DataClass implements Insertable<ProductRow> {
       photoPath: photoPath == null && nullToAbsent
           ? const Value.absent()
           : Value(photoPath),
+      photoHash: photoHash == null && nullToAbsent
+          ? const Value.absent()
+          : Value(photoHash),
       imageUrl: imageUrl == null && nullToAbsent
           ? const Value.absent()
           : Value(imageUrl),
@@ -381,6 +411,7 @@ class ProductRow extends DataClass implements Insertable<ProductRow> {
       name: serializer.fromJson<String>(json['name']),
       brand: serializer.fromJson<String?>(json['brand']),
       photoPath: serializer.fromJson<String?>(json['photoPath']),
+      photoHash: serializer.fromJson<String?>(json['photoHash']),
       imageUrl: serializer.fromJson<String?>(json['imageUrl']),
       source: $ProductsTable.$convertersource.fromJson(
         serializer.fromJson<String>(json['source']),
@@ -400,6 +431,7 @@ class ProductRow extends DataClass implements Insertable<ProductRow> {
       'name': serializer.toJson<String>(name),
       'brand': serializer.toJson<String?>(brand),
       'photoPath': serializer.toJson<String?>(photoPath),
+      'photoHash': serializer.toJson<String?>(photoHash),
       'imageUrl': serializer.toJson<String?>(imageUrl),
       'source': serializer.toJson<String>(
         $ProductsTable.$convertersource.toJson(source),
@@ -417,6 +449,7 @@ class ProductRow extends DataClass implements Insertable<ProductRow> {
     String? name,
     Value<String?> brand = const Value.absent(),
     Value<String?> photoPath = const Value.absent(),
+    Value<String?> photoHash = const Value.absent(),
     Value<String?> imageUrl = const Value.absent(),
     ProductSource? source,
     int? schemaVersion,
@@ -429,6 +462,7 @@ class ProductRow extends DataClass implements Insertable<ProductRow> {
     name: name ?? this.name,
     brand: brand.present ? brand.value : this.brand,
     photoPath: photoPath.present ? photoPath.value : this.photoPath,
+    photoHash: photoHash.present ? photoHash.value : this.photoHash,
     imageUrl: imageUrl.present ? imageUrl.value : this.imageUrl,
     source: source ?? this.source,
     schemaVersion: schemaVersion ?? this.schemaVersion,
@@ -443,6 +477,7 @@ class ProductRow extends DataClass implements Insertable<ProductRow> {
       name: data.name.present ? data.name.value : this.name,
       brand: data.brand.present ? data.brand.value : this.brand,
       photoPath: data.photoPath.present ? data.photoPath.value : this.photoPath,
+      photoHash: data.photoHash.present ? data.photoHash.value : this.photoHash,
       imageUrl: data.imageUrl.present ? data.imageUrl.value : this.imageUrl,
       source: data.source.present ? data.source.value : this.source,
       schemaVersion: data.schemaVersion.present
@@ -462,6 +497,7 @@ class ProductRow extends DataClass implements Insertable<ProductRow> {
           ..write('name: $name, ')
           ..write('brand: $brand, ')
           ..write('photoPath: $photoPath, ')
+          ..write('photoHash: $photoHash, ')
           ..write('imageUrl: $imageUrl, ')
           ..write('source: $source, ')
           ..write('schemaVersion: $schemaVersion, ')
@@ -479,6 +515,7 @@ class ProductRow extends DataClass implements Insertable<ProductRow> {
     name,
     brand,
     photoPath,
+    photoHash,
     imageUrl,
     source,
     schemaVersion,
@@ -495,6 +532,7 @@ class ProductRow extends DataClass implements Insertable<ProductRow> {
           other.name == this.name &&
           other.brand == this.brand &&
           other.photoPath == this.photoPath &&
+          other.photoHash == this.photoHash &&
           other.imageUrl == this.imageUrl &&
           other.source == this.source &&
           other.schemaVersion == this.schemaVersion &&
@@ -509,6 +547,7 @@ class ProductsCompanion extends UpdateCompanion<ProductRow> {
   final Value<String> name;
   final Value<String?> brand;
   final Value<String?> photoPath;
+  final Value<String?> photoHash;
   final Value<String?> imageUrl;
   final Value<ProductSource> source;
   final Value<int> schemaVersion;
@@ -522,6 +561,7 @@ class ProductsCompanion extends UpdateCompanion<ProductRow> {
     this.name = const Value.absent(),
     this.brand = const Value.absent(),
     this.photoPath = const Value.absent(),
+    this.photoHash = const Value.absent(),
     this.imageUrl = const Value.absent(),
     this.source = const Value.absent(),
     this.schemaVersion = const Value.absent(),
@@ -536,6 +576,7 @@ class ProductsCompanion extends UpdateCompanion<ProductRow> {
     required String name,
     this.brand = const Value.absent(),
     this.photoPath = const Value.absent(),
+    this.photoHash = const Value.absent(),
     this.imageUrl = const Value.absent(),
     required ProductSource source,
     this.schemaVersion = const Value.absent(),
@@ -554,6 +595,7 @@ class ProductsCompanion extends UpdateCompanion<ProductRow> {
     Expression<String>? name,
     Expression<String>? brand,
     Expression<String>? photoPath,
+    Expression<String>? photoHash,
     Expression<String>? imageUrl,
     Expression<String>? source,
     Expression<int>? schemaVersion,
@@ -568,6 +610,7 @@ class ProductsCompanion extends UpdateCompanion<ProductRow> {
       if (name != null) 'name': name,
       if (brand != null) 'brand': brand,
       if (photoPath != null) 'photo_path': photoPath,
+      if (photoHash != null) 'photo_hash': photoHash,
       if (imageUrl != null) 'image_url': imageUrl,
       if (source != null) 'source': source,
       if (schemaVersion != null) 'schema_version': schemaVersion,
@@ -584,6 +627,7 @@ class ProductsCompanion extends UpdateCompanion<ProductRow> {
     Value<String>? name,
     Value<String?>? brand,
     Value<String?>? photoPath,
+    Value<String?>? photoHash,
     Value<String?>? imageUrl,
     Value<ProductSource>? source,
     Value<int>? schemaVersion,
@@ -598,6 +642,7 @@ class ProductsCompanion extends UpdateCompanion<ProductRow> {
       name: name ?? this.name,
       brand: brand ?? this.brand,
       photoPath: photoPath ?? this.photoPath,
+      photoHash: photoHash ?? this.photoHash,
       imageUrl: imageUrl ?? this.imageUrl,
       source: source ?? this.source,
       schemaVersion: schemaVersion ?? this.schemaVersion,
@@ -627,6 +672,9 @@ class ProductsCompanion extends UpdateCompanion<ProductRow> {
     }
     if (photoPath.present) {
       map['photo_path'] = Variable<String>(photoPath.value);
+    }
+    if (photoHash.present) {
+      map['photo_hash'] = Variable<String>(photoHash.value);
     }
     if (imageUrl.present) {
       map['image_url'] = Variable<String>(imageUrl.value);
@@ -660,6 +708,7 @@ class ProductsCompanion extends UpdateCompanion<ProductRow> {
           ..write('name: $name, ')
           ..write('brand: $brand, ')
           ..write('photoPath: $photoPath, ')
+          ..write('photoHash: $photoHash, ')
           ..write('imageUrl: $imageUrl, ')
           ..write('source: $source, ')
           ..write('schemaVersion: $schemaVersion, ')
@@ -2628,6 +2677,7 @@ typedef $$ProductsTableCreateCompanionBuilder = ProductsCompanion Function({
   required String name,
   Value<String?> brand,
   Value<String?> photoPath,
+  Value<String?> photoHash,
   Value<String?> imageUrl,
   required ProductSource source,
   Value<int> schemaVersion,
@@ -2642,6 +2692,7 @@ typedef $$ProductsTableUpdateCompanionBuilder = ProductsCompanion Function({
   Value<String> name,
   Value<String?> brand,
   Value<String?> photoPath,
+  Value<String?> photoHash,
   Value<String?> imageUrl,
   Value<ProductSource> source,
   Value<int> schemaVersion,
@@ -2746,6 +2797,11 @@ class $$ProductsTableFilterComposer
 
   ColumnFilters<String> get photoPath => $composableBuilder(
     column: $table.photoPath,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get photoHash => $composableBuilder(
+    column: $table.photoHash,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -2890,6 +2946,11 @@ class $$ProductsTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<String> get photoHash => $composableBuilder(
+    column: $table.photoHash,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<String> get imageUrl => $composableBuilder(
     column: $table.imageUrl,
     builder: (column) => ColumnOrderings(column),
@@ -2942,6 +3003,9 @@ class $$ProductsTableAnnotationComposer
 
   GeneratedColumn<String> get photoPath =>
       $composableBuilder(column: $table.photoPath, builder: (column) => column);
+
+  GeneratedColumn<String> get photoHash =>
+      $composableBuilder(column: $table.photoHash, builder: (column) => column);
 
   GeneratedColumn<String> get imageUrl =>
       $composableBuilder(column: $table.imageUrl, builder: (column) => column);
@@ -3074,6 +3138,7 @@ class $$ProductsTableTableManager
                 Value<String> name = const Value.absent(),
                 Value<String?> brand = const Value.absent(),
                 Value<String?> photoPath = const Value.absent(),
+                Value<String?> photoHash = const Value.absent(),
                 Value<String?> imageUrl = const Value.absent(),
                 Value<ProductSource> source = const Value.absent(),
                 Value<int> schemaVersion = const Value.absent(),
@@ -3087,6 +3152,7 @@ class $$ProductsTableTableManager
                 name: name,
                 brand: brand,
                 photoPath: photoPath,
+                photoHash: photoHash,
                 imageUrl: imageUrl,
                 source: source,
                 schemaVersion: schemaVersion,
@@ -3102,6 +3168,7 @@ class $$ProductsTableTableManager
                 required String name,
                 Value<String?> brand = const Value.absent(),
                 Value<String?> photoPath = const Value.absent(),
+                Value<String?> photoHash = const Value.absent(),
                 Value<String?> imageUrl = const Value.absent(),
                 required ProductSource source,
                 Value<int> schemaVersion = const Value.absent(),
@@ -3115,6 +3182,7 @@ class $$ProductsTableTableManager
                 name: name,
                 brand: brand,
                 photoPath: photoPath,
+                photoHash: photoHash,
                 imageUrl: imageUrl,
                 source: source,
                 schemaVersion: schemaVersion,
