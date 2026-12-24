@@ -129,7 +129,7 @@ verdict is written.
 | S6.8 | Export/import | JSON (group/my opinions) → share; import → preview → merge with dedup; foreign group → authors into mine |
 | S7 | Settings | Profile, reminder window (default 19–21), personal backup, trust model, OFF attribution (ODbL) |
 | S8 | Manual add | Photo+name, compression, extra code binding, duplicate merge suggestion |
-| S9 | Shopping lists | Personal/group lists; items from catalog or manual (name + qty/unit, e.g. "Яблоки — 10 шт"); qty needed/bought; "Start shopping" active session; scan opens a confirmation sheet ("Took 1 / Took all / Undo", no automatic +1, duplicate-scan guard); group opinions and optional "for whom" on items; share list to group; finish removes bought items, keeps unbought. No prices, calories, recipes, stock or general list-app features |
+| S9 | Shopping lists | Personal/group lists; items from catalog (by product ref) or manual with stable local `itemId` (name + qty/unit, e.g. "Яблоки — 10 шт"); qty needed/taken; "Start shopping" active session; scan: if 1 remains → mark taken immediately + Undo snackbar (2 s duplicate guard), otherwise confirmation sheet ("Took 1 / Took all / Cancel"); group opinions and optional "for whom" on items; share list to group; bought items are never auto-deleted — unbought stay on top, bought move to a bottom "Bought" section; sort/filter; explicit "Clear bought". No prices, calories, recipes, stock or general list-app features |
 
 **Dialogs:** D1 "What others will see" (on creation AND on join, explicit confirmation);
 D2 "Can't unsee" (first lock: copies are already on others' devices, they will be
@@ -163,11 +163,12 @@ shop and sees "Dad 🟢 buy the strawberry one". Fully offline.
   broken/old-schema file → atomic rejection without partial import.
 - S7: window is configurable, default 19–21; OFF attribution present.
 - S8: photo is compressed; merge preserves verdicts of all authors.
-- S9: scanning never increments without explicit confirmation; a repeated scan/debounce
-  cannot add the same pack twice; manual items without a barcode work; personal lists
-  never leave the device; group lists sync only within their group; shopping mode shows
-  group opinions (and the target person's verdict when "for whom" is set); finishing
-  removes bought items only.
+- S9: scanning never changes quantity silently when more than 1 remains; remaining 1
+  marks taken immediately with Undo; a repeated scan/debounce cannot add the same pack
+  twice; manual items without a barcode work via `itemId`; personal lists never leave the
+  device; group lists sync only within their group; shopping mode shows group opinions
+  (and the target person's verdict when "for whom" is set); bought items stay in the list
+  (bottom section) and are removed only by an explicit "Clear bought".
 
 **Non-functional gates:**
 | Metric | Threshold |

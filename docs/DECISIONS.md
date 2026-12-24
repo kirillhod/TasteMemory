@@ -855,7 +855,21 @@ working assumptions were accepted. Disputed items go to "Open questions" for the
   active shopping mode + scan confirmation + finish, DB v6 + tests. Stage 2 — group lists,
   "for whom"/group opinion hints, sync through group bundles/LAN with per-item merge,
   privacy invariants, live two-phone check. Stage 3 — polish, verdict/queue linkage.
-- **Open details to confirm with maintainer:** "for whom" assignee per item (recommended),
+- **Refinements (2026-12-24, maintainer):**
+  - **Scan shortcut:** if exactly 1 unit remains to take, scanning marks it taken without
+    a dialog and shows an Undo snackbar (existing 2 s duplicate debounce still applies;
+    scanning a fully taken item does not increment silently). If more than 1 remains, the
+    confirmation sheet with `− 1 +` opens.
+  - **Manual item identity:** manual items (apples) are not matched by barcode; each list
+    item has a stable UUID `itemId` and nullable `productRef` (catalog link when the item
+    comes from a product). Sync/merge works by `itemId`; adding a manual item with the same
+    normalized name + unit in the same list offers to increase the existing item; two
+    duplicates added independently on different devices can be merged (quantities summed).
+  - **Finish keeps bought items:** "Finish shopping" never deletes items; unbought stay at
+    the top, bought move to a bottom "Bought" section. Sort: manual/added order (default),
+    alphabetically; filter: All / To buy / Bought. "Clear bought" is an explicit action
+    with confirmation.
+- **Open details to confirm with maintainer:** `for whom` assignee per item (recommended),
   whether bought progress syncs between group members, and optional unit labels.
 
 ## Open questions to the maintainer
