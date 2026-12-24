@@ -225,6 +225,10 @@
   "trySwipeRate": "Оценить",
   "trySwipeRemove": "Убрать",
   "tryReminderSettings": "Настройки напоминаний",
+  "reminderNotificationTitle": "Что нового попробовать?",
+  "reminderNotificationBody": "Загляните в «На пробу» и оцените товары, которые уже пробовали.",
+  "reminderChannelName": "Напоминания о дегустации",
+  "reminderChannelDescription": "Неточное вечернее напоминание о очереди «На пробу»",
 
   "groupTitle": "Группа",
   "groupIntroTitle": "Групповая база",

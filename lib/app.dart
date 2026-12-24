@@ -1,27 +1,14 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'core/l10n/app_locale.dart';
 import 'core/providers.dart';
 import 'core/theme/app_theme.dart';
 import 'features/onboarding/onboarding_screen.dart';
 import 'features/shell/home_shell.dart';
 import 'l10n/generated/app_localizations.dart';
 
-/// Picks the UI language: the device language when MyTaste supports it
-/// (ru, en), otherwise Russian — the default locale of the product.
-Locale resolveAppLocale(
-  Locale? deviceLocale,
-  Iterable<Locale> supportedLocales,
-) {
-  if (deviceLocale != null) {
-    for (final Locale supported in supportedLocales) {
-      if (supported.languageCode == deviceLocale.languageCode) {
-        return supported;
-      }
-    }
-  }
-  return const Locale('ru');
-}
+export 'core/l10n/app_locale.dart';
 
 class MyTasteApp extends ConsumerWidget {
   const MyTasteApp({super.key});

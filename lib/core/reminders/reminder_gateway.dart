@@ -13,9 +13,17 @@ abstract class ReminderGateway {
   /// Shows the system permission prompt (Android 13+). Returns the answer.
   Future<bool> requestPermission();
 
-  /// Schedules ONE daily INEXACT reminder inside the evening window.
+  /// Schedules ONE daily INEXACT reminder inside the evening window with the
+  /// already localized [title]/[body] (the app language drives the text).
   /// No exact-alarm permission is ever requested (SPEC S4, test case 14).
-  Future<void> scheduleDailyReminder({required int startHour, required int endHour});
+  Future<void> scheduleDailyReminder({
+    required int startHour,
+    required int endHour,
+    required String title,
+    required String body,
+    required String channelName,
+    required String channelDescription,
+  });
 
   Future<void> cancelReminders();
 }
@@ -73,7 +81,14 @@ class LocalReminderGateway implements ReminderGateway {
   }
 
   @override
-  Future<void> scheduleDailyReminder({required int startHour, required int endHour}) async {
+  Future<void> scheduleDailyReminder({
+    required int startHour,
+    required int endHour,
+    required String title,
+    required String body,
+    required String channelName,
+    required String channelDescription,
+  }) async {
     await _ensureInitialized();
     final tz.TZDateTime now = tz.TZDateTime.now(tz.local);
     tz.TZDateTime next = tz.TZDateTime(tz.local, now.year, now.month, now.day, startHour);
@@ -82,14 +97,14 @@ class LocalReminderGateway implements ReminderGateway {
     }
     await _plugin.zonedSchedule(
       id: reminderId,
-      title: 'Что нового попробовать?',
-      body: 'Загляните в «На пробу» и оцените товары, которые уже пробовали.',
+      title: title,
+      body: body,
       scheduledDate: next,
-      notificationDetails: const NotificationDetails(
+      notificationDetails: NotificationDetails(
         android: AndroidNotificationDetails(
           _channelId,
-          'Напоминания о дегустации',
-          channelDescription: 'Неточное вечернее напоминание о очереди «На пробу»',
+          channelName,
+          channelDescription: channelDescription,
         ),
       ),
       // INEXACT on purpose: no SCHEDULE_EXACT_ALARM / USE_EXACT_ALARM.

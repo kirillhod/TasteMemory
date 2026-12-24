@@ -544,6 +544,20 @@ class AppLocalizationsEn extends AppLocalizations {
   String get tryReminderSettings => 'Reminder settings';
 
   @override
+  String get reminderNotificationTitle => 'Anything new to try?';
+
+  @override
+  String get reminderNotificationBody =>
+      'Check “To try” and rate the products you have already tasted.';
+
+  @override
+  String get reminderChannelName => 'Tasting reminders';
+
+  @override
+  String get reminderChannelDescription =>
+      'Inexact evening reminder about the “To try” queue';
+
+  @override
   String get groupTitle => 'Group';
 
   @override

@@ -24,6 +24,7 @@
 на универсальную «группу»; аватар профиля — эмодзи или фото (галерея/камера, маленький
 JPEG в JSON манифеста/экспорта); фото товара можно снять камерой сразу или выбрать из
 галереи; информацию о товаре (имя, бренд, фото) можно редактировать после добавления.
+В v0.3.1: язык текстов напоминаний следует языку приложения (ru/en, Q8).
 
 Гейт фазы 0 принят владелец по устройству 1 (ADR-014), фаза 1 реализована:
 
@@ -60,15 +61,15 @@ JPEG в JSON манифеста/экспорта); фото товара мож�
 Что проверено (2026-12-24):
 
 - `flutter analyze` — чисто;
-- `flutter test` — **179 тестов, все зелёные** (ядро, drift-БД и инварианты 1–7,
+- `flutter test` — **180 тестов, все зелёные** (ядро, drift-БД и инварианты 1–7,
   OFF, виджет-тесты онбординга, каталога, карточки, группы/импорта, настроек, очереди,
   редактирования товара, аватара и выбора источника фото, инварианты манифеста);
-- `flutter build apk --release --split-per-abi` — **APK 0.3.0:** `arm64-v8a` **28.2 МБ**,
-  `armeabi-v7a` 24.6 МБ, `x86_64` 30.4 МБ (versionName 0.3.0, versionCode 2003).
+- `flutter build apk --release --split-per-abi` — **APK 0.3.1:** `arm64-v8a` **28.2 МБ**,
+  `armeabi-v7a` 24.6 МБ, `x86_64` 30.4 МБ (versionName 0.3.1, versionCode 2004).
   Проверено `aapt2`: `com.kirillhod.mytaste`, label `MyTaste`, minSdk 24, targetSdk 36,
   compileSdk 37, разрешения без `SCHEDULE_EXACT_ALARM` и storage (добавилось `VIBRATE`
   от flutter_local_notifications), receiver'ы напоминаний на месте. Установлено на
-  телефон the test Android phone обновлением поверх 0.2.0 (2026-12-24 20:04; БД мигрирует v1→v2).
+  телефон the test Android phone обновлением поверх 0.3.0 (2026-12-24 20:13).
 - **Размер APK:** `arm64-v8a` 28.2 МБ — чуть выше цели ~25 МБ (в фазе 0 было 23.1 МБ).
   Что добавило вес: SQLite (`sqlite3`), `flutter_local_notifications`, `image_picker`,
   `flutter_image_compress`, `saf_util`/`saf_stream`, `cached_network_image`, `qr_flutter`.
@@ -153,7 +154,7 @@ adb install -r build\app\outputs\flutter-apk\app-arm64-v8a-release.apk
   core library desugaring (`desugar_jdk_libs:2.1.4`); exact-alarm разрешения не
   используются.
 - **Имена APK:** Flutter называет артефакты по Gradle-модулю (`app-<abi>-release.apk`).
-  Рядом после сборки лежат копии `MyTaste-0.3.0-<abi>.apk`; на устройстве приложение
+  Рядом после сборки лежат копии `MyTaste-0.3.1-<abi>.apk`; на устройстве приложение
   называется `MyTaste` (`android:label`), package id — `com.kirillhod.mytaste`.
 - **Android SDK для сборки:** используется отдельный SDK на `D:` (platforms 34/35/36/37.0,
   build-tools 36.1.0/37.0.0, NDK 28.2.13676358); системный SDK на `C:` не изменяется.

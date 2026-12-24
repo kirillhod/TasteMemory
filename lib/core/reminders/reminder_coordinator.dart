@@ -1,8 +1,11 @@
 ﻿import 'dart:async';
 
+import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../l10n/generated/app_localizations.dart';
 import '../data/setting_keys.dart';
+import '../l10n/app_locale.dart';
 import '../models/models.dart';
 import '../providers.dart';
 import 'reminder_gateway.dart';
@@ -71,6 +74,19 @@ class ReminderCoordinator {
       await gateway.cancelReminders();
       return;
     }
-    await gateway.scheduleDailyReminder(startHour: startHour, endHour: endHour);
+    // Notification texts follow the app language (same resolution as the UI).
+    final Locale locale = resolveAppLocale(
+      WidgetsBinding.instance.platformDispatcher.locale,
+      AppLocalizations.supportedLocales,
+    );
+    final AppLocalizations l10n = lookupAppLocalizations(locale);
+    await gateway.scheduleDailyReminder(
+      startHour: startHour,
+      endHour: endHour,
+      title: l10n.reminderNotificationTitle,
+      body: l10n.reminderNotificationBody,
+      channelName: l10n.reminderChannelName,
+      channelDescription: l10n.reminderChannelDescription,
+    );
   }
 }

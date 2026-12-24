@@ -1061,6 +1061,30 @@ abstract class AppLocalizations {
   /// **'Настройки напоминаний'**
   String get tryReminderSettings;
 
+  /// No description provided for @reminderNotificationTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Что нового попробовать?'**
+  String get reminderNotificationTitle;
+
+  /// No description provided for @reminderNotificationBody.
+  ///
+  /// In ru, this message translates to:
+  /// **'Загляните в «На пробу» и оцените товары, которые уже пробовали.'**
+  String get reminderNotificationBody;
+
+  /// No description provided for @reminderChannelName.
+  ///
+  /// In ru, this message translates to:
+  /// **'Напоминания о дегустации'**
+  String get reminderChannelName;
+
+  /// No description provided for @reminderChannelDescription.
+  ///
+  /// In ru, this message translates to:
+  /// **'Неточное вечернее напоминание о очереди «На пробу»'**
+  String get reminderChannelDescription;
+
   /// No description provided for @groupTitle.
   ///
   /// In ru, this message translates to:

@@ -24,6 +24,10 @@ class FakeReminderGateway implements ReminderGateway {
   int cancelCalls = 0;
   int? lastStartHour;
   int? lastEndHour;
+  String? lastTitle;
+  String? lastBody;
+  String? lastChannelName;
+  String? lastChannelDescription;
 
   @override
   Future<bool> notificationsEnabled() async => enabled;
@@ -36,10 +40,21 @@ class FakeReminderGateway implements ReminderGateway {
   }
 
   @override
-  Future<void> scheduleDailyReminder({required int startHour, required int endHour}) async {
+  Future<void> scheduleDailyReminder({
+    required int startHour,
+    required int endHour,
+    required String title,
+    required String body,
+    required String channelName,
+    required String channelDescription,
+  }) async {
     scheduleCalls++;
     lastStartHour = startHour;
     lastEndHour = endHour;
+    lastTitle = title;
+    lastBody = body;
+    lastChannelName = channelName;
+    lastChannelDescription = channelDescription;
   }
 
   @override

@@ -438,6 +438,42 @@ void main() {
       await unmountApp(tester);
     });
 
+    testWidgets('reminder text follows the app language: Russian and English', (
+      WidgetTester tester,
+    ) async {
+      useTallViewport(tester);
+      tester.platformDispatcher.localeTestValue = const Locale('ru');
+      addTearDown(tester.platformDispatcher.clearLocaleTestValue);
+      final TestHarness ru = TestHarness();
+      addTearDown(ru.close);
+      await ru.onboard(withFamily: false);
+      final Product yogurtRu = await ru.repo.quickAddProduct(gtin14: gtinYogurt, name: 'Йогурт');
+      await ru.repo.addTryItem(yogurtRu.ref);
+
+      await tester.pumpWidget(wrapApp(ru, const TryQueuePage()));
+      await settleDatabase(tester);
+      expect(ru.reminders.lastStartHour, 19);
+      expect(ru.reminders.lastTitle, 'Что нового попробовать?');
+      expect(ru.reminders.lastBody, contains('«На пробу»'));
+      expect(ru.reminders.lastChannelName, 'Напоминания о дегустации');
+      await unmountApp(tester);
+
+      tester.platformDispatcher.localeTestValue = const Locale('en');
+      final TestHarness en = TestHarness();
+      addTearDown(en.close);
+      await en.onboard(withFamily: false);
+      final Product yogurtEn = await en.repo.quickAddProduct(gtin14: gtinYogurt, name: 'Йогурт');
+      await en.repo.addTryItem(yogurtEn.ref);
+
+      await tester.pumpWidget(wrapApp(en, const TryQueuePage()));
+      await settleDatabase(tester);
+      expect(en.reminders.lastStartHour, 19);
+      expect(en.reminders.lastTitle, 'Anything new to try?');
+      expect(en.reminders.lastBody, contains('“To try”'));
+      expect(en.reminders.lastChannelName, 'Tasting reminders');
+      await unmountApp(tester);
+    });
+
     testWidgets('blocked notifications: the queue still works and the banner is honest', (
       WidgetTester tester,
     ) async {

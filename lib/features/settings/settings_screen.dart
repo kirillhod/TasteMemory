@@ -298,7 +298,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
           const Divider(height: 32),
 
           _SectionTitle(l10n.settingsAbout),
-          Text(l10n.settingsVersion('0.3.0'), style: theme.textTheme.bodySmall),
+          Text(l10n.settingsVersion('0.3.1'), style: theme.textTheme.bodySmall),
         ],
       ),
     );

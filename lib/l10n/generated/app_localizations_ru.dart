@@ -544,6 +544,20 @@ class AppLocalizationsRu extends AppLocalizations {
   String get tryReminderSettings => 'Настройки напоминаний';
 
   @override
+  String get reminderNotificationTitle => 'Что нового попробовать?';
+
+  @override
+  String get reminderNotificationBody =>
+      'Загляните в «На пробу» и оцените товары, которые уже пробовали.';
+
+  @override
+  String get reminderChannelName => 'Напоминания о дегустации';
+
+  @override
+  String get reminderChannelDescription =>
+      'Неточное вечернее напоминание о очереди «На пробу»';
+
+  @override
   String get groupTitle => 'Группа';
 
   @override

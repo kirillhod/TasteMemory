@@ -171,6 +171,10 @@
   "trySwipeRate": "Rate",
   "trySwipeRemove": "Remove",
   "tryReminderSettings": "Reminder settings",
+  "reminderNotificationTitle": "Anything new to try?",
+  "reminderNotificationBody": "Check “To try” and rate the products you have already tasted.",
+  "reminderChannelName": "Tasting reminders",
+  "reminderChannelDescription": "Inexact evening reminder about the “To try” queue",
 
   "groupTitle": "Group",
   "groupIntroTitle": "Group base",
