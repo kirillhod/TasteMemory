@@ -7,12 +7,6 @@ import '../../../core/providers.dart';
 import '../../../core/ui/product_thumb.dart';
 import '../../../l10n/generated/app_localizations.dart';
 
-/// Display label of an item unit: user text or the localized default ("шт").
-String shoppingUnitLabel(AppLocalizations l10n, String? unit) {
-  final String? clean = unit?.trim();
-  return clean == null || clean.isEmpty ? l10n.shoppingUnitDefault : clean;
-}
-
 /// Prompts for a shopping-list name (create or rename). Returns null on cancel.
 Future<String?> showShoppingListNameDialog(
   BuildContext context, {

@@ -6,16 +6,14 @@ import '../../../core/models/models.dart';
 import '../../../core/providers.dart';
 import '../../../core/ui/product_thumb.dart';
 import '../../../l10n/generated/app_localizations.dart';
-import '../../shell/home_tab.dart';
 import '../../verdict/presentation/product_card_screen.dart';
 import 'shopping_actions.dart';
 
-enum _ShoppingFilter { all, toBuy, bought }
-
 enum _ShoppingSort { added, alpha }
 
-/// One personal shopping list: items, quantities, local taken progress,
-/// "Start/Finish shopping", bought section and sorting/filtering (S9).
+/// One personal shopping list: compact reusable list with quick taken +/-,
+/// local taken progress, bought bottom section, sorting and start/finish
+/// shopping (S9).
 class ShoppingListScreen extends ConsumerStatefulWidget {
   const ShoppingListScreen({super.key, required this.listId});
 
@@ -26,56 +24,21 @@ class ShoppingListScreen extends ConsumerStatefulWidget {
 }
 
 class _ShoppingListScreenState extends ConsumerState<ShoppingListScreen> {
-  _ShoppingFilter _filter = _ShoppingFilter.all;
   _ShoppingSort _sort = _ShoppingSort.added;
 
   Future<void> _startShopping(ShoppingList list) async {
-    await ref.read(repositoryProvider).setActiveShoppingList(list.id);
-    if (!mounted) {
-      return;
-    }
-    ref.read(homeTabProvider.notifier).select(HomeTab.scan);
-    Navigator.of(context).maybePop();
+    await ref.read(repositoryProvider).startShoppingList(list.id);
   }
 
-  Future<void> _finishShopping() async {
-    await ref.read(repositoryProvider).setActiveShoppingList(null);
+  Future<void> _finishShopping(ShoppingList list) async {
+    await ref.read(repositoryProvider).finishShoppingList(list.id);
   }
 
-  Future<void> _toggleBought(ShoppingItem item) async {
+  Future<void> _changeTaken(ShoppingItem item, int delta) async {
     await ref.read(repositoryProvider).setShoppingItemTaken(
       item.id,
-      item.isBought ? 0 : item.qtyNeeded,
+      item.takenQty + delta,
     );
-  }
-
-  Future<void> _clearBought(ShoppingList list, int count) async {
-    final AppLocalizations l10n = AppLocalizations.of(context);
-    final ScaffoldMessengerState messenger = ScaffoldMessenger.of(context);
-    final bool? confirmed = await showDialog<bool>(
-      context: context,
-      builder: (BuildContext ctx) => AlertDialog(
-        title: Text(l10n.shoppingClearBoughtTitle),
-        content: Text(l10n.shoppingClearBoughtBody),
-        actions: <Widget>[
-          TextButton(
-            onPressed: () => Navigator.of(ctx).pop(false),
-            child: Text(l10n.cancel),
-          ),
-          FilledButton(
-            onPressed: () => Navigator.of(ctx).pop(true),
-            child: Text(l10n.shoppingClearBoughtConfirm),
-          ),
-        ],
-      ),
-    );
-    if (confirmed != true || !mounted) {
-      return;
-    }
-    final int removed = await ref.read(repositoryProvider).clearBoughtShoppingItems(list.id);
-    if (removed > 0) {
-      messenger.showSnackBar(SnackBar(content: Text(l10n.shoppingCleared)));
-    }
   }
 
   Future<void> _openItemEditor(ShoppingItem item, Product? product) async {
@@ -166,15 +129,23 @@ class _ShoppingListScreenState extends ConsumerState<ShoppingListScreen> {
 
     unbought.sort(compareItems);
     bought.sort(compareItems);
-    final bool showUnbought = _filter != _ShoppingFilter.bought;
-    final bool showBought = _filter != _ShoppingFilter.toBuy;
-    final int visibleCount =
-        (showUnbought ? unbought.length : 0) + (showBought ? bought.length : 0);
 
     return Scaffold(
       appBar: AppBar(
         title: Text(list.name, overflow: TextOverflow.ellipsis),
         actions: <Widget>[
+          if (isActive)
+            IconButton(
+              tooltip: l10n.shoppingFinishAction,
+              icon: Icon(Icons.done_all, color: theme.colorScheme.primary),
+              onPressed: () => _finishShopping(list!),
+            )
+          else
+            IconButton(
+              tooltip: l10n.shoppingStartAction,
+              icon: const Icon(Icons.shopping_cart_checkout),
+              onPressed: () => _startShopping(list!),
+            ),
           PopupMenuButton<_ShoppingSort>(
             tooltip: l10n.shoppingSortTooltip,
             icon: const Icon(Icons.sort),
@@ -205,81 +176,30 @@ class _ShoppingListScreenState extends ConsumerState<ShoppingListScreen> {
       ),
       body: Column(
         children: <Widget>[
-          Padding(
-            padding: const EdgeInsets.fromLTRB(16, 8, 16, 4),
-            child: isActive
-                ? _ActiveShoppingCard(
-                    list: list,
-                    items: items,
-                    onFinish: _finishShopping,
-                  )
-                : Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: <Widget>[
-                      FilledButton.icon(
-                        onPressed: () => _startShopping(list!),
-                        icon: const Icon(Icons.shopping_cart_checkout),
-                        label: Text(l10n.shoppingStartAction),
-                      ),
-                      const SizedBox(height: 6),
-                      Text(l10n.shoppingStartHint, style: theme.textTheme.bodySmall),
-                    ],
-                  ),
-          ),
-          Padding(
-            padding: const EdgeInsets.fromLTRB(16, 8, 16, 4),
-            child: Wrap(
-              spacing: 8,
-              children: <Widget>[
-                ChoiceChip(
-                  label: Text(l10n.filterAll),
-                  selected: _filter == _ShoppingFilter.all,
-                  onSelected: (_) => setState(() => _filter = _ShoppingFilter.all),
-                ),
-                ChoiceChip(
-                  label: Text(l10n.shoppingFilterToBuy),
-                  selected: _filter == _ShoppingFilter.toBuy,
-                  onSelected: (_) => setState(() => _filter = _ShoppingFilter.toBuy),
-                ),
-                ChoiceChip(
-                  label: Text(l10n.shoppingFilterBought),
-                  selected: _filter == _ShoppingFilter.bought,
-                  onSelected: (_) => setState(() => _filter = _ShoppingFilter.bought),
-                ),
-              ],
-            ),
-          ),
           Expanded(
             child: items.isEmpty
                 ? _EmptyList(
                     onAdd: () => showAddShoppingItemSheet(context, ref, listId: widget.listId),
                   )
-                : visibleCount == 0
-                ? Center(child: Text(l10n.shoppingFilterEmpty))
                 : ListView(
-                    padding: const EdgeInsets.fromLTRB(8, 4, 8, 16),
+                    padding: const EdgeInsets.fromLTRB(8, 6, 8, 16),
                     children: <Widget>[
-                      if (showUnbought && unbought.isNotEmpty) ...<Widget>[
-                        _SectionHeader(label: l10n.shoppingToBuySection),
-                        for (final ShoppingItem item in unbought)
-                          _ShoppingItemTile(
-                            item: item,
-                            product: productsByRef[item.productRef],
-                            onToggle: () => _toggleBought(item),
-                            onTap: () => _openItemEditor(item, productsByRef[item.productRef]),
-                          ),
-                      ],
-                      if (showBought && bought.isNotEmpty) ...<Widget>[
-                        _SectionHeader(
-                          label: l10n.shoppingBoughtSection(bought.length),
-                          actionLabel: l10n.shoppingClearBoughtAction,
-                          onAction: () => _clearBought(list!, bought.length),
+                      for (final ShoppingItem item in unbought)
+                        _ShoppingItemTile(
+                          item: item,
+                          product: productsByRef[item.productRef],
+                          onMinus: item.takenQty > 0 ? () => _changeTaken(item, -1) : null,
+                          onPlus: item.takenQty < item.qtyNeeded ? () => _changeTaken(item, 1) : null,
+                          onTap: () => _openItemEditor(item, productsByRef[item.productRef]),
                         ),
+                      if (bought.isNotEmpty) ...<Widget>[
+                        _SectionHeader(label: l10n.shoppingBoughtSection(bought.length)),
                         for (final ShoppingItem item in bought)
                           _ShoppingItemTile(
                             item: item,
                             product: productsByRef[item.productRef],
-                            onToggle: () => _toggleBought(item),
+                            onMinus: item.takenQty > 0 ? () => _changeTaken(item, -1) : null,
+                            onPlus: null,
                             onTap: () => _openItemEditor(item, productsByRef[item.productRef]),
                           ),
                       ],
@@ -308,104 +228,22 @@ class _ShoppingListScreenState extends ConsumerState<ShoppingListScreen> {
   }
 }
 
-class _ActiveShoppingCard extends StatelessWidget {
-  const _ActiveShoppingCard({
-    required this.list,
-    required this.items,
-    required this.onFinish,
-  });
-
-  final ShoppingList list;
-  final List<ShoppingItem> items;
-  final VoidCallback onFinish;
-
-  @override
-  Widget build(BuildContext context) {
-    final AppLocalizations l10n = AppLocalizations.of(context);
-    final ThemeData theme = Theme.of(context);
-    final int total = items.length;
-    final int bought = items.where((ShoppingItem item) => item.isBought).length;
-    return Card(
-      margin: EdgeInsets.zero,
-      color: theme.colorScheme.primaryContainer,
-      child: Padding(
-        padding: const EdgeInsets.all(12),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: <Widget>[
-            Row(
-              children: <Widget>[
-                Icon(Icons.shopping_cart_checkout, color: theme.colorScheme.onPrimaryContainer),
-                const SizedBox(width: 10),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: <Widget>[
-                      Text(
-                        l10n.shoppingScannerBanner(list.name),
-                        style: theme.textTheme.titleSmall?.copyWith(
-                          fontWeight: FontWeight.w700,
-                          color: theme.colorScheme.onPrimaryContainer,
-                        ),
-                      ),
-                      const SizedBox(height: 2),
-                      Text(
-                        l10n.shoppingProgressLabel(bought, total),
-                        style: theme.textTheme.bodySmall?.copyWith(
-                          color: theme.colorScheme.onPrimaryContainer,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ],
-            ),
-            const SizedBox(height: 10),
-            FilledButton.icon(
-              onPressed: onFinish,
-              icon: const Icon(Icons.done_all),
-              label: Text(l10n.shoppingFinishAction),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
 class _SectionHeader extends StatelessWidget {
-  const _SectionHeader({
-    required this.label,
-    this.actionLabel,
-    this.onAction,
-  });
+  const _SectionHeader({required this.label});
 
   final String label;
-  final String? actionLabel;
-  final VoidCallback? onAction;
 
   @override
   Widget build(BuildContext context) {
     final ThemeData theme = Theme.of(context);
     return Padding(
-      padding: const EdgeInsets.fromLTRB(12, 10, 4, 2),
-      child: Row(
-        children: <Widget>[
-          Expanded(
-            child: Text(
-              label,
-              style: theme.textTheme.titleSmall?.copyWith(
-                fontWeight: FontWeight.w700,
-                color: theme.colorScheme.onSurfaceVariant,
-              ),
-            ),
-          ),
-          if (actionLabel != null && onAction != null)
-            TextButton(
-              onPressed: onAction,
-              child: Text(actionLabel!),
-            ),
-        ],
+      padding: const EdgeInsets.fromLTRB(12, 8, 12, 2),
+      child: Text(
+        label,
+        style: theme.textTheme.labelMedium?.copyWith(
+          fontWeight: FontWeight.w700,
+          color: theme.colorScheme.onSurfaceVariant,
+        ),
       ),
     );
   }
@@ -415,71 +253,79 @@ class _ShoppingItemTile extends StatelessWidget {
   const _ShoppingItemTile({
     required this.item,
     required this.product,
-    required this.onToggle,
+    required this.onMinus,
+    required this.onPlus,
     required this.onTap,
   });
 
   final ShoppingItem item;
   final Product? product;
-  final VoidCallback onToggle;
+  final VoidCallback? onMinus;
+  final VoidCallback? onPlus;
   final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
-    final AppLocalizations l10n = AppLocalizations.of(context);
     final ThemeData theme = Theme.of(context);
     final bool bought = item.isBought;
-    final String unit = shoppingUnitLabel(l10n, item.unit);
-    final String subtitle = bought || item.takenQty > 0
-        ? '${l10n.shoppingNeedQty(item.qtyNeeded, unit)} · ${l10n.shoppingTakenQty(item.takenQty, item.qtyNeeded)}'
-        : l10n.shoppingNeedQty(item.qtyNeeded, unit);
+    final String counter = '${item.takenQty}/${item.qtyNeeded}';
     return Card(
-      margin: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+      margin: const EdgeInsets.symmetric(horizontal: 8, vertical: 1),
       elevation: 0,
       color: bought ? theme.colorScheme.surfaceContainerHighest : null,
       child: InkWell(
         borderRadius: BorderRadius.circular(12),
         onTap: onTap,
         child: Padding(
-          padding: const EdgeInsets.fromLTRB(4, 4, 8, 4),
+          padding: const EdgeInsets.fromLTRB(8, 2, 2, 2),
           child: Row(
             children: <Widget>[
-              Checkbox(
-                value: bought,
-                onChanged: (_) => onToggle(),
-              ),
               if (product != null) ...<Widget>[
                 Opacity(
                   opacity: bought ? 0.6 : 1,
-                  child: ProductThumb(product: product!, size: 40),
+                  child: ProductThumb(product: product!, size: 38),
                 ),
                 const SizedBox(width: 8),
               ],
               Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: <Widget>[
-                    Text(
-                      product?.name ?? item.productRef,
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
-                      style: theme.textTheme.bodyLarge?.copyWith(
-                        fontWeight: FontWeight.w600,
-                        decoration: bought ? TextDecoration.lineThrough : null,
-                        color: bought ? theme.colorScheme.outline : null,
-                      ),
-                    ),
-                    const SizedBox(height: 2),
-                    Text(
-                      subtitle,
-                      style: theme.textTheme.bodySmall?.copyWith(
-                        color: theme.colorScheme.onSurfaceVariant,
-                      ),
-                    ),
-                  ],
+                child: Text(
+                  product?.name ?? item.productRef,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: theme.textTheme.bodyLarge?.copyWith(
+                    fontWeight: FontWeight.w600,
+                    decoration: bought ? TextDecoration.lineThrough : null,
+                    color: bought ? theme.colorScheme.outline : null,
+                  ),
                 ),
               ),
-              const Icon(Icons.chevron_right, size: 20),
+              IconButton(
+                tooltip: null,
+                visualDensity: VisualDensity.compact,
+                constraints: const BoxConstraints(minWidth: 36, minHeight: 36),
+                padding: EdgeInsets.zero,
+                icon: const Icon(Icons.remove_circle_outline, size: 22),
+                onPressed: onMinus,
+              ),
+              SizedBox(
+                width: 34,
+                child: Text(
+                  counter,
+                  textAlign: TextAlign.center,
+                  style: theme.textTheme.bodyMedium?.copyWith(
+                    fontWeight: FontWeight.w700,
+                    color: bought ? theme.colorScheme.outline : theme.colorScheme.onSurface,
+                  ),
+                ),
+              ),
+              IconButton(
+                tooltip: null,
+                visualDensity: VisualDensity.compact,
+                constraints: const BoxConstraints(minWidth: 36, minHeight: 36),
+                padding: EdgeInsets.zero,
+                icon: const Icon(Icons.add_circle_outline, size: 22),
+                onPressed: onPlus,
+              ),
             ],
           ),
         ),
@@ -631,12 +477,14 @@ class _ShoppingItemEditSheetState extends State<_ShoppingItemEditSheet> {
               _StepperRow(
                 label: l10n.shoppingQuantityLabel,
                 value: '$_qty',
+                plusKey: const ValueKey<String>('shoppingEditQtyPlus'),
                 onMinus: () => _changeQty(-1),
                 onPlus: () => _changeQty(1),
               ),
               _StepperRow(
                 label: l10n.shoppingTakenLabel,
                 value: '$_taken / $_qty',
+                plusKey: const ValueKey<String>('shoppingEditTakenPlus'),
                 onMinus: _taken > 0 ? () => _changeTaken(-1) : null,
                 onPlus: _taken < _qty ? () => _changeTaken(1) : null,
               ),
@@ -708,12 +556,14 @@ class _StepperRow extends StatelessWidget {
     required this.value,
     required this.onMinus,
     required this.onPlus,
+    this.plusKey,
   });
 
   final String label;
   final String value;
   final VoidCallback? onMinus;
   final VoidCallback? onPlus;
+  final Key? plusKey;
 
   @override
   Widget build(BuildContext context) {
@@ -733,6 +583,7 @@ class _StepperRow extends StatelessWidget {
           ),
         ),
         IconButton(
+          key: plusKey,
           icon: const Icon(Icons.add_circle_outline),
           onPressed: onPlus,
         ),

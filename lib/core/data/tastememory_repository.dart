@@ -2114,16 +2114,34 @@ class TasteMemoryRepository {
     });
   }
 
-  Future<void> setActiveShoppingList(String? listId) async {
-    if (listId == null || listId.isEmpty) {
-      await setSetting(SettingKeys.activeShoppingListId, '');
-      return;
-    }
-    final ShoppingList? list = await shoppingListById(listId);
-    if (list == null) {
-      throw ArgumentError.value(listId, 'listId', 'unknown shopping list');
-    }
-    await setSetting(SettingKeys.activeShoppingListId, listId);
+  Future<void> _resetShoppingProgressRows(String listId) async {
+    await (db.update(db.shoppingListItems)..where((t) => t.listId.equals(listId)))
+        .write(const ShoppingListItemsCompanion(takenQty: Value<int>(0)));
+  }
+
+  /// Starts a fresh shopping trip on [listId]: local taken progress is reset
+  /// (the list is reusable) and the list becomes the active shopping list.
+  Future<void> startShoppingList(String listId) async {
+    await db.transaction(() async {
+      final ShoppingList? list = await shoppingListById(listId);
+      if (list == null) {
+        throw ArgumentError.value(listId, 'listId', 'unknown shopping list');
+      }
+      await _resetShoppingProgressRows(listId);
+      await setSetting(SettingKeys.activeShoppingListId, listId);
+    });
+  }
+
+  /// Finishes shopping: clears the active session and resets local taken
+  /// progress so the same list can be reused next time.
+  Future<void> finishShoppingList(String listId) async {
+    await db.transaction(() async {
+      await _resetShoppingProgressRows(listId);
+      final String? active = await getSetting(SettingKeys.activeShoppingListId);
+      if (active == listId) {
+        await setSetting(SettingKeys.activeShoppingListId, '');
+      }
+    });
   }
 
   Future<void> _touchShoppingList(String listId, DateTime now) async {
@@ -2294,25 +2312,6 @@ class TasteMemoryRepository {
       }
       await (db.delete(db.shoppingListItems)..where((t) => t.id.equals(id))).go();
       await _touchShoppingList(row.listId, _now());
-    });
-  }
-
-  /// Explicit "Clear bought": removes lines whose local takenQty reached qtyNeeded.
-  Future<int> clearBoughtShoppingItems(String listId) async {
-    return db.transaction(() async {
-      final List<ShoppingItemRow> rows =
-          await (db.select(db.shoppingListItems)..where((t) => t.listId.equals(listId))).get();
-      int removed = 0;
-      for (final ShoppingItemRow row in rows) {
-        if (row.qtyNeeded > 0 && row.takenQty >= row.qtyNeeded) {
-          await (db.delete(db.shoppingListItems)..where((t) => t.id.equals(row.id))).go();
-          removed++;
-        }
-      }
-      if (removed > 0) {
-        await _touchShoppingList(listId, _now());
-      }
-      return removed;
     });
   }
 

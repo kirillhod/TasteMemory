@@ -11,7 +11,6 @@ import '../../../core/ui/product_thumb.dart';
 import '../../../l10n/generated/app_localizations.dart';
 import '../../verdict/presentation/product_card_screen.dart';
 import '../domain/shopping_scan.dart';
-import 'shopping_actions.dart';
 
 /// S9 shopping-mode scan handler (ADR-035), shared by the scanner and tests.
 ///
@@ -72,7 +71,6 @@ Future<void> handleShoppingScanProduct({
         builder: (BuildContext _) => _ScanConfirmSheet(
           item: item!,
           product: product,
-          unit: shoppingUnitLabel(l10n, item.unit),
         ),
       );
       if (count == null || count <= 0) {
@@ -145,12 +143,10 @@ class _ScanConfirmSheet extends StatefulWidget {
   const _ScanConfirmSheet({
     required this.item,
     required this.product,
-    required this.unit,
   });
 
   final ShoppingItem item;
   final Product product;
-  final String unit;
 
   @override
   State<_ScanConfirmSheet> createState() => _ScanConfirmSheetState();
@@ -190,12 +186,8 @@ class _ScanConfirmSheetState extends State<_ScanConfirmSheet> {
                       ),
                       const SizedBox(height: 2),
                       Text(
-                        l10n.shoppingNeedQty(widget.item.qtyNeeded, widget.unit),
-                        style: theme.textTheme.bodySmall,
-                      ),
-                      Text(
-                        l10n.shoppingTakenQty(widget.item.takenQty, widget.item.qtyNeeded),
-                        style: theme.textTheme.bodySmall,
+                        '${widget.item.takenQty}/${widget.item.qtyNeeded}',
+                        style: theme.textTheme.bodyMedium?.copyWith(fontWeight: FontWeight.w700),
                       ),
                     ],
                   ),

@@ -9,7 +9,7 @@ import '../support/test_harness.dart';
 void main() {
   setUpTestHarness();
 
-  test('personal shopping lists: create/rename/delete, catalog + manual products, quantities, taken progress, clear bought', () async {
+  test('personal shopping lists: create/rename/delete, catalog + manual products, quantities, taken progress, start/finish reset', () async {
     final TestHarness h = TestHarness();
     addTearDown(h.close);
     await h.onboard(name: 'Я', withFamily: false);
@@ -75,22 +75,26 @@ void main() {
     );
     expect(clamped.takenQty, 1);
 
-    // Clear bought deletes only fully taken lines.
+    // Start/finish shopping reset local taken progress; items stay forever.
     await h.repo.setShoppingItemTaken(applesItem.id, 1);
-    final int removed = await h.repo.clearBoughtShoppingItems(list.id);
-    expect(removed, 1);
-    final List<ShoppingItem> left = await h.repo.shoppingItemsForList(list.id);
-    expect(left.single.id, applesItem.id);
-    expect(left.single.takenQty, 1);
-
-    // Remove item, active session and delete list.
-    await h.repo.setActiveShoppingList(list.id);
+    await h.repo.startShoppingList(list.id);
     expect(await h.repo.getSetting(SettingKeys.activeShoppingListId), list.id);
+    List<ShoppingItem> reset = await h.repo.shoppingItemsForList(list.id);
+    expect(reset.every((ShoppingItem item) => item.takenQty == 0), isTrue);
+
+    await h.repo.setShoppingItemTaken(applesItem.id, 2);
+    await h.repo.finishShoppingList(list.id);
+    expect(await h.repo.getSetting(SettingKeys.activeShoppingListId), '');
+    reset = await h.repo.shoppingItemsForList(list.id);
+    expect(reset, hasLength(2));
+    expect(reset.every((ShoppingItem item) => item.takenQty == 0), isTrue);
+
+    // Remove item and delete list.
     await h.repo.removeShoppingItem(applesItem.id);
-    expect(await h.repo.shoppingItemsForList(list.id), isEmpty);
+    expect(await h.repo.shoppingItemsForList(list.id), hasLength(1));
 
     final ShoppingList secret = await h.repo.createShoppingList(name: 'Секретный список');
-    await h.repo.setActiveShoppingList(secret.id);
+    await h.repo.startShoppingList(secret.id);
     await h.repo.deleteShoppingList(secret.id);
     expect(await h.repo.shoppingListById(secret.id), isNull);
     expect(await h.repo.getSetting(SettingKeys.activeShoppingListId), '');
