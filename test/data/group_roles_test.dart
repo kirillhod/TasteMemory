@@ -1,0 +1,82 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:tastememory/core/models/models.dart';
+import 'package:tastememory/core/sync_core/invite.dart';
+
+import '../support/test_harness.dart';
+
+void main() {
+  setUpTestHarness();
+
+  test('soft roles sync with timestamps, viewer and left members cannot write group verdicts, leave keeps data', () async {
+    final TestHarness alice = TestHarness();
+    addTearDown(alice.close);
+    await alice.onboard(name: 'Алиса', withFamily: true);
+    final GroupManifest group = await alice.repo.createGroup(name: 'Семья');
+
+    final TestHarness bob = TestHarness();
+    addTearDown(bob.close);
+    await bob.onboard(name: 'Боб');
+    await bob.repo.joinGroup(Invite.fromManifest(group));
+    final String aliceId = (await alice.repo.myProfile())!.id;
+    final String bobId = (await bob.repo.myProfile())!.id;
+
+    // Bob's author bundle teaches Alice about Bob.
+    await alice.repo.importBundle(await bob.repo.buildAuthorExportBundle());
+    expect((await alice.repo.readManifest())!.memberById(bobId)!.role, MemberRole.editor);
+
+    // Owner demotes Bob to viewer; the later role timestamp wins on Bob's device.
+    alice.setClock(DateTime.utc(2026, 12, 24, 13));
+    await alice.repo.updateMemberRole(memberId: bobId, role: MemberRole.viewer);
+    expect((await alice.repo.readManifest())!.memberById(bobId)!.role, MemberRole.viewer);
+    await bob.repo.importBundle(await alice.repo.buildAuthorExportBundle());
+    expect((await bob.repo.readManifest())!.memberById(bobId)!.role, MemberRole.viewer);
+
+    final Product p = await bob.repo.createManualProduct(name: 'Йогурт');
+    await expectLater(
+      bob.repo.putVerdict(productRef: p.ref, space: Space.group, value: VerdictValue.buy),
+      throwsStateError,
+    );
+    // Personal verdicts still work for a viewer.
+    await bob.repo.putVerdict(productRef: p.ref, space: Space.personal, value: VerdictValue.buy);
+
+    // Owner restores editor; the newer timestamp wins over the older viewer.
+    alice.setClock(DateTime.utc(2026, 12, 24, 14));
+    await alice.repo.updateMemberRole(memberId: bobId, role: MemberRole.editor);
+    await bob.repo.importBundle(await alice.repo.buildAuthorExportBundle());
+    expect((await bob.repo.readManifest())!.memberById(bobId)!.role, MemberRole.editor);
+    await bob.repo.putVerdict(productRef: p.ref, space: Space.group, value: VerdictValue.buy);
+
+    // Only the owner changes roles; owner role is not assignable.
+    await expectLater(
+      bob.repo.updateMemberRole(memberId: aliceId, role: MemberRole.viewer),
+      throwsStateError,
+    );
+    await expectLater(
+      alice.repo.updateMemberRole(memberId: bobId, role: MemberRole.owner),
+      throwsArgumentError,
+    );
+    await expectLater(
+      alice.repo.updateMemberRole(memberId: aliceId, role: MemberRole.viewer),
+      throwsStateError,
+    );
+
+    // Leave: data stays, left badge appears, group became read-only for Bob.
+    await bob.repo.leaveGroup();
+    final GroupManifest left = (await bob.repo.readManifest())!;
+    expect(left.memberById(bobId)!.leftAt, isNotNull);
+    final List<Verdict> verdicts = await bob.repo.watchVerdicts().first;
+    expect(
+      verdicts.any((Verdict v) => v.authorId == bobId && v.space == Space.group && !v.deleted),
+      isTrue,
+    );
+    await expectLater(
+      bob.repo.putVerdict(productRef: p.ref, space: Space.group, value: VerdictValue.never),
+      throwsStateError,
+    );
+
+    // Rejoin removes the badge and restores writing.
+    await bob.repo.rejoinGroup();
+    expect((await bob.repo.readManifest())!.memberById(bobId)!.leftAt, isNull);
+    await bob.repo.putVerdict(productRef: p.ref, space: Space.group, value: VerdictValue.never);
+  });
+}

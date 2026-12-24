@@ -17,6 +17,8 @@ import 'package:tastememory/core/models/models.dart';
 import 'package:tastememory/core/off/off_client.dart';
 import 'package:tastememory/core/providers.dart';
 import 'package:tastememory/core/reminders/reminder_gateway.dart';
+import 'package:tastememory/core/sync_core/hotspot.dart';
+import 'package:tastememory/core/sync_core/lan_sync.dart';
 import 'package:tastememory/core/theme/app_theme.dart';
 import 'package:tastememory/l10n/generated/app_localizations.dart';
 
@@ -161,6 +163,102 @@ class FakePhotoPicker implements PhotoPicker {
   }
 }
 
+class FakeLanSyncService implements LanSyncService {
+  bool _running = false;
+  int startCalls = 0;
+  int stopCalls = 0;
+  @override
+  Object? discoveryError;
+  List<LanPeer> peersList = <LanPeer>[];
+  final StreamController<List<LanPeer>> _peers = StreamController<List<LanPeer>>.broadcast();
+  LanSyncResult Function(LanPeer peer)? onSync;
+  Object? nextSyncError;
+
+  @override
+  bool get isRunning => _running;
+
+  @override
+  int get discoveryPort => 44444;
+
+  @override
+  List<LanPeer> get currentPeers => List<LanPeer>.unmodifiable(peersList);
+
+  @override
+  Stream<List<LanPeer>> get peers => _peers.stream;
+
+  void emitPeers() {
+    if (!_peers.isClosed) {
+      _peers.add(currentPeers);
+    }
+  }
+
+  @override
+  Future<void> start() async {
+    _running = true;
+    startCalls++;
+    emitPeers();
+  }
+
+  @override
+  Future<void> stop() async {
+    _running = false;
+    stopCalls++;
+  }
+
+  @override
+  Future<void> dispose() async {
+    await stop();
+  }
+
+  @override
+  Future<LanSyncResult> syncWith(LanPeer peer) async {
+    final Object? error = nextSyncError;
+    if (error != null) {
+      nextSyncError = null;
+      throw error;
+    }
+    final LanSyncResult Function(LanPeer)? handler = onSync;
+    if (handler != null) {
+      return handler(peer);
+    }
+    return LanSyncResult(
+      peer: peer,
+      productsAdded: 0,
+      productsUpdated: 0,
+      verdictsAdded: 0,
+      verdictsUpdated: 0,
+      authorsAdded: 0,
+      aliasesChanged: 0,
+      groupMerged: false,
+      photosReceived: 0,
+      pushed: true,
+    );
+  }
+}
+
+class FakeHotspotService implements HotspotService {
+  HotspotInfo nextInfo = const HotspotInfo(ssid: 'TasteMemory-test', password: '12345678');
+  Object? nextError;
+  int startCalls = 0;
+  int stopCalls = 0;
+
+  @override
+  Future<HotspotInfo> start() async {
+    startCalls++;
+    final Object? error = nextError;
+    if (error != null) {
+      nextError = null;
+      throw error;
+    }
+    return nextInfo;
+  }
+
+  @override
+  Future<void> stop() async {
+    stopCalls++;
+  }
+}
+
 /// Shared widget-test harness: an in-memory database, a real repository with a
 /// controllable clock, and fakes for every platform service.
 class TestHarness {
@@ -185,6 +283,8 @@ class TestHarness {
   FakeFileTransfer files = FakeFileTransfer();
   FakeOffClient off = FakeOffClient();
   FakePhotoPicker photos = FakePhotoPicker();
+  FakeLanSyncService lan = FakeLanSyncService();
+  FakeHotspotService hotspot = FakeHotspotService();
 
   Future<void> onboard({String name = 'Я', String emoji = '🙂', bool withFamily = false}) =>
       repo.completeOnboarding(name: name, emoji: emoji, withFamily: withFamily);
@@ -225,6 +325,8 @@ Widget wrapApp(TestHarness h, Widget home, {List<Override> overrides = const <Ov
       fileTransferProvider.overrideWithValue(h.files),
       offClientProvider.overrideWithValue(h.off),
       photoPickerProvider.overrideWithValue(h.photos),
+      lanSyncProvider.overrideWithValue(h.lan),
+      hotspotProvider.overrideWithValue(h.hotspot),
       ...overrides,
     ],
     child: MaterialApp(

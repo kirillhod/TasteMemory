@@ -9,6 +9,7 @@ import '../../../core/providers.dart';
 import '../../../core/sync_core/invite.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../l10n/generated/app_localizations.dart';
+import '../../group/join_group_screen.dart';
 import '../../manual/manual_add_screen.dart';
 import '../../verdict/presentation/product_card_screen.dart';
 import '../application/scanner_providers.dart';
@@ -176,20 +177,29 @@ class _ScannerTabState extends ConsumerState<ScannerTab> with WidgetsBindingObse
 
   Future<void> _showInvite(Invite invite) async {
     final AppLocalizations l10n = AppLocalizations.of(context);
-    await showDialog<void>(
+    final bool? join = await showDialog<bool>(
       context: context,
       builder: (BuildContext ctx) => AlertDialog(
         icon: const Icon(Icons.family_restroom_outlined),
         title: Text(l10n.scanInviteTitle),
         content: Text(l10n.scanInviteBody(invite.groupName)),
         actions: <Widget>[
+          TextButton(
+            onPressed: () => Navigator.of(ctx).pop(false),
+            child: Text(l10n.cancel),
+          ),
           FilledButton(
-            onPressed: () => Navigator.of(ctx).pop(),
-            child: Text(l10n.importOk),
+            onPressed: () => Navigator.of(ctx).pop(true),
+            child: Text(l10n.joinInviteConfirm),
           ),
         ],
       ),
     );
+    if (join == true && mounted) {
+      await Navigator.of(context).push(
+        MaterialPageRoute<void>(builder: (BuildContext _) => JoinGroupScreen(invite: invite)),
+      );
+    }
   }
 
   Future<void> _openProductCode(ProductCode code) async {

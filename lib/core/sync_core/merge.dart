@@ -126,13 +126,22 @@ GroupMember mergeMember(GroupMember local, GroupMember incoming) {
     leftAt = local.leftAt!.isAfter(incoming.leftAt!) ? local.leftAt : incoming.leftAt;
   }
   final MemberRole role;
+  final int roleByTime = _compareDates(local.roleUpdatedAt, incoming.roleUpdatedAt);
   if (local.role == MemberRole.owner || incoming.role == MemberRole.owner) {
     role = MemberRole.owner;
+  } else if (roleByTime > 0) {
+    role = local.role;
+  } else if (roleByTime < 0) {
+    role = incoming.role;
+  } else if (local.role == incoming.role) {
+    role = local.role;
   } else if (local.role == MemberRole.viewer && incoming.role == MemberRole.viewer) {
     role = MemberRole.viewer;
   } else {
+    // Legacy manifests without role_updated_at: deterministic editor wins.
     role = MemberRole.editor;
   }
+  final DateTime? roleUpdatedAt = roleByTime >= 0 ? local.roleUpdatedAt : incoming.roleUpdatedAt;
   return GroupMember(
     id: local.id,
     name: _isBlank(local.name) ? incoming.name : local.name,
@@ -143,6 +152,7 @@ GroupMember mergeMember(GroupMember local, GroupMember incoming) {
         ? local.joinedAt
         : incoming.joinedAt,
     leftAt: leftAt,
+    roleUpdatedAt: roleUpdatedAt,
   );
 }
 
@@ -190,16 +200,20 @@ GroupManifest mergeManifest(
     return meId;
   }();
 
+  final bool foreignGroup = local.groupId != incoming.groupId;
   final Map<String, GroupMember> merged = <String, GroupMember>{
     for (final GroupMember member in local.members) member.id: member,
   };
   for (final GroupMember incomingMember in incoming.members) {
     final GroupMember? existing = merged[incomingMember.id];
     final GroupMember adjusted;
-    if (incomingMember.role == MemberRole.owner &&
+    if (foreignGroup &&
+        incomingMember.role == MemberRole.owner &&
         localOwnerId != null &&
         incomingMember.id != localOwnerId) {
       // Only the owner of MY group stays an owner after a foreign import.
+      // Same-group devices keep their real owners (QR join must not demote
+      // the creator on the joiner's device).
       adjusted = incomingMember.copyWith(role: MemberRole.editor);
     } else {
       adjusted = incomingMember;

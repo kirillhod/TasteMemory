@@ -18,6 +18,9 @@ class TasteMemoryApp extends ConsumerWidget {
     // Side-effect coordinator: reminds about the try queue (inexact daily
     // notification in the configured evening window).
     ref.watch(reminderCoordinatorProvider);
+    // LAN sync node + mDNS discovery stay available while a group exists.
+    ref.watch(lanSyncCoordinatorProvider);
+    ref.watch(backgroundSyncCoordinatorProvider);
     final bool ready = ref.watch(dataReadyProvider);
     final bool onboarded = ref.watch(onboardedProvider);
     final String? language = ref.watch(appLanguageProvider);

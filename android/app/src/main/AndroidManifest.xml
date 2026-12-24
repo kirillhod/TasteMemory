@@ -10,6 +10,7 @@
 
     <!-- mDNS discovery for LAN sync (Phase 2). -->
     <uses-permission android:name="android.permission.ACCESS_WIFI_STATE" />
+    <uses-permission android:name="android.permission.CHANGE_WIFI_STATE" />
     <uses-permission android:name="android.permission.CHANGE_WIFI_MULTICAST_STATE" />
     <!-- LocalOnlyHotspot fallback and LAN sync on Android 13+. Never used for location. -->
     <uses-permission

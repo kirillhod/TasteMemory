@@ -232,8 +232,17 @@ class AppLocalizationsRu extends AppLocalizations {
   String get groupJoinQrAction => 'Войти по QR';
 
   @override
-  String get groupJoinSoon =>
-      'Присоединение по QR-приглашению появится в следующей версии.';
+  String get joinGroupTitle => 'Вход в группу';
+
+  @override
+  String get joinGroupSubmit => 'Войти в группу';
+
+  @override
+  String get joinGroupAlreadyIn =>
+      'Вы уже в другой группе. Выйдите из текущей, чтобы войти в новую.';
+
+  @override
+  String get joinInviteConfirm => 'Войти';
 
   @override
   String get scanOrManual => 'Не сканируется? Введите код или вручную';
@@ -254,7 +263,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String scanInviteBody(String name) {
-    return 'Это QR-приглашение в группу «$name». Присоединение по QR появится в следующей версии — попросите файл-приглашение или экспорт базы.';
+    return 'Это QR-приглашение в группу «$name». Войдите, чтобы настроить профиль и подключиться к группе.';
   }
 
   @override
@@ -637,6 +646,44 @@ class AppLocalizationsRu extends AppLocalizations {
   String get groupLeftBadge => 'вышел';
 
   @override
+  String get groupRoleMenu => 'Изменить роль';
+
+  @override
+  String groupRoleUpdated(String name, String role) {
+    return 'Роль участника $name: $role';
+  }
+
+  @override
+  String get groupRejoinAction => 'Вернуться в группу';
+
+  @override
+  String get groupRejoined => 'Вы снова в группе';
+
+  @override
+  String get groupLeaveAction => 'Выйти из группы';
+
+  @override
+  String get groupLeaveTitle => 'Выйти из группы?';
+
+  @override
+  String get groupLeaveBody =>
+      'Ваши вердикты останутся в группе с пометкой «вышел». Вернуться можно в любой момент.';
+
+  @override
+  String get groupLeaveConfirm => 'Выйти';
+
+  @override
+  String get groupLeftDone => 'Вы вышли из группы — данные остались';
+
+  @override
+  String get roleViewerNotice =>
+      'Вы читатель в этой группе — новые вердикты не записываются.';
+
+  @override
+  String get groupLeftNotice =>
+      'Вы вышли из группы. Вернитесь в группу, чтобы снова писать вердикты.';
+
+  @override
   String get roleOwner => 'владелец';
 
   @override
@@ -676,11 +723,100 @@ class AppLocalizationsRu extends AppLocalizations {
   String get groupSyncAction => 'Синк сейчас';
 
   @override
-  String get syncSoonTitle => 'Синхронизация — в следующей версии';
+  String get joinPairingTitle => 'Подключение к группе';
 
   @override
-  String get syncSoonBody =>
-      'В этой версии групповая база передаётся файлом: «Экспорт группы» → «Импорт файла». LAN-синхронизация, QR-парование и hotspot появятся в фазе 2.';
+  String joinPairingIntro(String group) {
+    return 'Вы в группе «$group». Найдите устройство с той же группой в локальной сети Wi‑Fi и обменяйтесь данными. Если устройства не видят друг друга, используйте файл группы.';
+  }
+
+  @override
+  String get joinPairingWaiting => 'Ищем устройства в локальной сети…';
+
+  @override
+  String get joinPairingNoPeers =>
+      'Пока никого не видно. Откройте TasteMemory на другом устройстве в той же Wi‑Fi сети и нажмите «Обновить».';
+
+  @override
+  String get joinPairingFileAction => 'Импортировать файл группы';
+
+  @override
+  String get syncTitle => 'Синхронизация';
+
+  @override
+  String get syncExchanging => 'Обмениваемся данными…';
+
+  @override
+  String get syncFoundTitle => 'Найденные устройства';
+
+  @override
+  String get syncPeerAction => 'Обменяться';
+
+  @override
+  String get syncNoPeers =>
+      'Пока никого не видно в локальной сети. Откройте TasteMemory на другом устройстве в той же Wi‑Fi сети и нажмите «Обновить».';
+
+  @override
+  String get syncRefreshAction => 'Обновить';
+
+  @override
+  String get syncLanUnavailable =>
+      'Поиск по локальной сети недоступен. Можно обменяться файлом группы.';
+
+  @override
+  String get syncHotspotHint =>
+      'Не видно друг друга? Включите точку доступа на одном телефоне, подключите второй к ней и нажмите «Обновить».';
+
+  @override
+  String get hotspotAction => 'Включить точку доступа';
+
+  @override
+  String get hotspotTitle => 'Точка доступа TasteMemory';
+
+  @override
+  String get hotspotBody =>
+      'Подключите второе устройство к этой сети Wi‑Fi, затем нажмите «Обновить» на обоих телефонах.';
+
+  @override
+  String hotspotSsid(String ssid) {
+    return 'Сеть: $ssid';
+  }
+
+  @override
+  String hotspotPassword(String password) {
+    return 'Пароль: $password';
+  }
+
+  @override
+  String get hotspotStop => 'Остановить';
+
+  @override
+  String hotspotUnavailable(String error) {
+    return 'Не удалось включить точку доступа: $error';
+  }
+
+  @override
+  String syncFailed(String error) {
+    return 'Не удалось синхронизироваться: $error';
+  }
+
+  @override
+  String syncPeerChanged(String name, int products, int verdicts, int photos) {
+    return 'С $name: товаров $products, вердиктов $verdicts, фото $photos';
+  }
+
+  @override
+  String syncPeerNoChanges(String name) {
+    return 'С $name: всё уже актуально';
+  }
+
+  @override
+  String get syncDoneTitle => 'Синхронизация завершена';
+
+  @override
+  String syncDoneBody(int products, int verdicts, int photos, int authors) {
+    return 'Товаров: $products, вердиктов: $verdicts, фото: $photos, новых авторов: $authors.';
+  }
 
   @override
   String get groupExportAction => 'Экспорт группы';

@@ -12,6 +12,7 @@ import '../db/app_database.dart';
 import '../gtin/gtin.dart';
 import '../models/models.dart';
 import '../sync_core/export_format.dart';
+import '../sync_core/invite.dart';
 import '../sync_core/merge.dart';
 import 'setting_keys.dart';
 
@@ -150,6 +151,69 @@ class TasteMemoryRepository {
       file.writeAsBytesSync(bytes, flush: true);
     }
     return file.path;
+  }
+
+  /// Reads stored photo bytes by their SHA-256 hash from `docs/photos/`.
+  /// Returns `null` when the file is missing or its content no longer matches
+  /// the hash (LAN sync serves photos by hash, ADR-026).
+  Future<Uint8List?> storedPhotoBytes(String hash) async {
+    if (!RegExp(r'^[0-9a-f]{64}$').hasMatch(hash)) {
+      return null;
+    }
+    final Directory docs = await _ensureDocsDir();
+    final Directory photosDir = Directory(p.join(docs.path, 'photos'));
+    if (photosDir.existsSync()) {
+      for (final String ext in const <String>['webp', 'jpg', 'png', 'img']) {
+        final File file = File(p.join(photosDir.path, '$hash.$ext'));
+        if (!file.existsSync()) {
+          continue;
+        }
+        try {
+          final Uint8List bytes = await file.readAsBytes();
+          if (sha256.convert(bytes).toString() == hash) {
+            return bytes;
+          }
+        } on Object {
+          // Unreadable/corrupted photo: treat as missing.
+        }
+      }
+    }
+    // Locally picked photos keep a UUID file name; find them via the product.
+    final List<ProductRow> rows = await (db.select(db.products)
+          ..where((t) => t.photoHash.equals(hash)))
+        .get();
+    for (final ProductRow row in rows) {
+      final String? path = row.photoPath;
+      if (path == null || path.isEmpty) {
+        continue;
+      }
+      try {
+        final File file = File(path);
+        if (!file.existsSync()) {
+          continue;
+        }
+        final Uint8List bytes = await file.readAsBytes();
+        if (sha256.convert(bytes).toString() == hash) {
+          return bytes;
+        }
+      } on Object {
+        // Unreadable/corrupted photo: try the next row.
+      }
+    }
+    return null;
+  }
+
+  /// Stores verified photo bytes under `docs/photos/<hash>.<ext>` (used by LAN
+  /// sync uploads). Rejects bytes that do not match their SHA-256 hash.
+  Future<String> storePhotoBytes(String hash, Uint8List bytes) async {
+    if (!RegExp(r'^[0-9a-f]{64}$').hasMatch(hash)) {
+      throw ArgumentError.value(hash, 'hash', 'not a SHA-256 hex digest');
+    }
+    if (sha256.convert(bytes).toString() != hash) {
+      throw FormatException('Photo bytes do not match hash $hash');
+    }
+    await _ensureDocsDir();
+    return _storePhotoBytes(hash, bytes);
   }
 
   /// Reads local photo bytes for all products of [products] that carry
@@ -452,6 +516,197 @@ class TasteMemoryRepository {
       await _saveManifest(manifest);
       return manifest;
     });
+  }
+
+  /// Joins a group from a QR/file [invite] (S6.3).
+  ///
+  /// Creates a local manifest with the invite's group id/name/key and adds me
+  /// as an editor (the creator stays owner after the first sync). If I am
+  /// already in the same group this acts as a rejoin: my `left_at` badge is
+  /// cleared and my profile name/emoji/avatar are refreshed. Joining a second,
+  /// different group is refused (SPEC: one group).
+  Future<GroupManifest> joinGroup(Invite invite) async {
+    final String groupId = invite.groupId.trim();
+    final String key = invite.key.trim();
+    final String groupName = invite.groupName.trim().isEmpty ? 'Группа' : invite.groupName.trim();
+    if (groupId.isEmpty || key.isEmpty) {
+      throw ArgumentError('Broken invite: group_id and key are required');
+    }
+    return db.transaction(() async {
+      final AuthorProfile me = await _requireProfile();
+      final DateTime now = _now();
+      final GroupManifest? existing = await readManifest();
+      if (existing != null) {
+        if (existing.groupId != groupId) {
+          throw StateError('Already in another group');
+        }
+        if (existing.key != key) {
+          throw ArgumentError('Invite key does not match the current group');
+        }
+        final GroupMember? mine = existing.memberById(me.id);
+        final List<GroupMember> members = existing.members
+            .map(
+              (GroupMember m) => m.id == me.id
+                  ? m.copyWith(name: me.name, emoji: me.emoji, avatar: me.avatar, leftAt: null)
+                  : m,
+            )
+            .toList();
+        if (mine == null) {
+          members.add(
+            GroupMember(
+              id: me.id,
+              name: me.name,
+              emoji: me.emoji,
+              avatar: me.avatar,
+              role: MemberRole.editor,
+              joinedAt: now,
+            ),
+          );
+        }
+        final GroupManifest updated = existing.copyWith(members: members);
+        if (jsonEncode(updated.toJson()) != jsonEncode(existing.toJson())) {
+          await _saveManifest(updated);
+        }
+        return updated;
+      }
+      final GroupManifest manifest = GroupManifest(
+        groupId: groupId,
+        name: groupName,
+        key: key,
+        members: <GroupMember>[
+          GroupMember(
+            id: me.id,
+            name: me.name,
+            emoji: me.emoji,
+            avatar: me.avatar,
+            role: MemberRole.editor,
+            joinedAt: now,
+          ),
+        ],
+        nameUpdatedAt: now,
+      );
+      await _saveManifest(manifest);
+      return manifest;
+    });
+  }
+
+  /// Changes a member's soft role. Only an active owner may do this; the owner
+  /// role itself is not assignable/demotable here (SPEC S6.7 soft roles).
+  Future<GroupManifest> updateMemberRole({
+    required String memberId,
+    required MemberRole role,
+  }) async {
+    if (role == MemberRole.owner) {
+      throw ArgumentError.value(role, 'role', 'owner role cannot be assigned');
+    }
+    return db.transaction(() async {
+      final AuthorProfile me = await _requireProfile();
+      final GroupManifest? manifest = await readManifest();
+      if (manifest == null) {
+        throw StateError('No group yet');
+      }
+      final GroupMember? actor = manifest.memberById(me.id);
+      if (actor == null || actor.leftAt != null || actor.role != MemberRole.owner) {
+        throw StateError('Only the owner can change roles');
+      }
+      final GroupMember? target = manifest.memberById(memberId);
+      if (target == null) {
+        throw ArgumentError.value(memberId, 'memberId', 'unknown member');
+      }
+      if (target.id == me.id || target.role == MemberRole.owner) {
+        throw StateError('The owner role cannot be changed');
+      }
+      final DateTime now = _now();
+      final GroupManifest updated = manifest.copyWith(
+        members: manifest.members
+            .map((GroupMember m) => m.id == memberId ? m.copyWith(role: role, roleUpdatedAt: now) : m)
+            .toList(),
+      );
+      await _saveManifest(updated);
+      return updated;
+    });
+  }
+
+  /// S6.7 leave: my data stays, my member record gets `left_at` (badge).
+  Future<GroupManifest> leaveGroup() async {
+    return db.transaction(() async {
+      final AuthorProfile me = await _requireProfile();
+      final GroupManifest? manifest = await readManifest();
+      if (manifest == null) {
+        throw StateError('No group yet');
+      }
+      final GroupMember? mine = manifest.memberById(me.id);
+      if (mine == null) {
+        throw StateError('Not a group member');
+      }
+      if (mine.leftAt != null) {
+        return manifest;
+      }
+      final GroupManifest updated = manifest.copyWith(
+        members: manifest.members
+            .map((GroupMember m) => m.id == me.id ? m.copyWith(leftAt: _now()) : m)
+            .toList(),
+      );
+      await _saveManifest(updated);
+      return updated;
+    });
+  }
+
+  /// S6.7 rejoin: clears my `left_at` badge and refreshes my profile fields.
+  Future<GroupManifest> rejoinGroup() async {
+    return db.transaction(() async {
+      final AuthorProfile me = await _requireProfile();
+      final GroupManifest? manifest = await readManifest();
+      if (manifest == null) {
+        throw StateError('No group yet');
+      }
+      final DateTime now = _now();
+      final GroupMember? mine = manifest.memberById(me.id);
+      final List<GroupMember> members = manifest.members
+          .map(
+            (GroupMember m) => m.id == me.id
+                ? m.copyWith(
+                    name: me.name,
+                    emoji: me.emoji,
+                    avatar: me.avatar,
+                    leftAt: null,
+                  )
+                : m,
+          )
+          .toList();
+      if (mine == null) {
+        members.add(
+          GroupMember(
+            id: me.id,
+            name: me.name,
+            emoji: me.emoji,
+            avatar: me.avatar,
+            role: MemberRole.editor,
+            joinedAt: now,
+          ),
+        );
+      }
+      final GroupManifest updated = manifest.copyWith(members: members);
+      await _saveManifest(updated);
+      return updated;
+    });
+  }
+
+  Future<void> _ensureCanWriteGroup(AuthorProfile me) async {
+    final GroupManifest? manifest = await readManifest();
+    if (manifest == null) {
+      return;
+    }
+    final GroupMember? member = manifest.memberById(me.id);
+    if (member == null) {
+      throw StateError('Not a member of the group');
+    }
+    if (member.leftAt != null) {
+      throw StateError('Left the group');
+    }
+    if (member.role == MemberRole.viewer) {
+      throw StateError('Viewer cannot write to the group');
+    }
   }
 
   /// Renames the local group. The group id and invite key never change; a
@@ -788,6 +1043,9 @@ class TasteMemoryRepository {
     }
     return db.transaction(() async {
       final AuthorProfile me = await _requireProfile();
+      if (space == Space.group) {
+        await _ensureCanWriteGroup(me);
+      }
       final VerdictRow? prev = await _verdictRow(me.id, productRef, space);
       final DateTime now = _now();
       final Verdict next = Verdict(
@@ -817,6 +1075,9 @@ class TasteMemoryRepository {
   Future<void> deleteVerdict({required String productRef, required Space space}) async {
     await db.transaction(() async {
       final AuthorProfile me = await _requireProfile();
+      if (space == Space.group) {
+        await _ensureCanWriteGroup(me);
+      }
       final VerdictRow? prev = await _verdictRow(me.id, productRef, space);
       if (prev == null || prev.deleted) {
         return;
@@ -840,6 +1101,7 @@ class TasteMemoryRepository {
   Future<bool> lockVerdictToPersonal({required String productRef}) async {
     return db.transaction(() async {
       final AuthorProfile me = await _requireProfile();
+      await _ensureCanWriteGroup(me);
       final VerdictRow? group = await _verdictRow(me.id, productRef, Space.group);
       if (group == null || group.deleted) {
         return false;
@@ -919,6 +1181,43 @@ class TasteMemoryRepository {
 
     // Invariant 2 (physical privacy): a group bundle is built ONLY from rows
     // with space == group. Personal verdicts are never even read here.
+    final ExportBundle bundle = ExportBundle(
+      exportedAt: _now(),
+      exportKind: ExportKind.group,
+      manifest: manifest,
+      authors: manifest.members
+          .map((GroupMember m) => AuthorProfile(id: m.id, name: m.name, emoji: m.emoji, avatar: m.avatar))
+          .toList(),
+      products: products,
+      aliases: aliases,
+      verdicts: verdicts,
+    );
+    validateExportMap(bundle.toJson());
+    return bundle;
+  }
+
+  /// Bundle of MY author file for LAN sync / sync folders (invariant 1):
+  /// contains the manifest and only MY group verdicts, plus the products and
+  /// aliases those verdicts reference. Foreign verdicts and personal rows are
+  /// never included.
+  Future<ExportBundle> buildAuthorExportBundle() async {
+    final GroupManifest? manifest = await readManifest();
+    if (manifest == null) {
+      throw StateError('No group yet');
+    }
+    final AuthorProfile me = await _requireProfile();
+    final List<VerdictRow> rows = await (db.select(db.verdicts)
+          ..where(
+            (t) => t.space.equalsValue(Space.group) & t.authorId.equals(me.id),
+          ))
+        .get();
+    final List<Verdict> verdicts = rows.map(_verdict).toList();
+    final Set<String> refs = verdicts.map((Verdict v) => v.productRef).toSet();
+    final List<Product> products =
+        (await db.select(db.products).get()).map(_product).where((Product p) => refs.contains(p.ref)).toList();
+    final List<CodeRow> aliasRows = await db.select(db.productCodes).get();
+    final List<CodeAlias> aliases =
+        aliasRows.map(_alias).where((CodeAlias a) => refs.contains(a.productRef)).toList();
     final ExportBundle bundle = ExportBundle(
       exportedAt: _now(),
       exportKind: ExportKind.group,

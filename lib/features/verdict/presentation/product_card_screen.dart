@@ -255,6 +255,9 @@ class _ProductCardScreenState extends ConsumerState<ProductCardScreen> {
     final AuthorProfile? me = ref.watch(myProfileProvider);
     final Space space = ref.watch(writeSpaceProvider);
     final GroupManifest? manifest = ref.watch(manifestProvider);
+    final bool canWriteGroup = ref.watch(canWriteGroupProvider);
+    final GroupMember? myMember = me == null ? null : manifest?.memberById(me.id);
+    final bool groupReadOnly = space == Space.group && !canWriteGroup;
     final bool ready = ref.watch(dataReadyProvider);
 
     if (data == null) {
@@ -378,6 +381,28 @@ class _ProductCardScreenState extends ConsumerState<ProductCardScreen> {
               ),
             ),
           ],
+          if (groupReadOnly) ...<Widget>[
+            const SizedBox(height: 12),
+            Container(
+              padding: const EdgeInsets.all(12),
+              decoration: BoxDecoration(
+                color: theme.colorScheme.surfaceContainerHighest,
+                borderRadius: BorderRadius.circular(12),
+              ),
+              child: Row(
+                children: <Widget>[
+                  Icon(Icons.lock_outline, size: 18, color: theme.colorScheme.outline),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: Text(
+                      myMember?.leftAt != null ? l10n.groupLeftNotice : l10n.roleViewerNotice,
+                      style: theme.textTheme.bodySmall,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ],
           const SizedBox(height: 16),
           if (mine != null) ...<Widget>[
             Container(
@@ -424,7 +449,7 @@ class _ProductCardScreenState extends ConsumerState<ProductCardScreen> {
                   _VerdictButton(
                     value: value,
                     selected: mine.value == value,
-                    onTap: () => _put(value, stars: mine.stars),
+                    onTap: groupReadOnly ? null : () => _put(value, stars: mine.stars),
                   ),
               ],
             ),
@@ -434,7 +459,9 @@ class _ProductCardScreenState extends ConsumerState<ProductCardScreen> {
                 for (var star = 1; star <= 5; star++)
                   IconButton(
                     visualDensity: VisualDensity.compact,
-                    onPressed: () => _put(mine.value, stars: mine.stars == star ? null : star),
+                    onPressed: groupReadOnly
+                        ? null
+                        : () => _put(mine.value, stars: mine.stars == star ? null : star),
                     icon: Icon(
                       star <= (mine.stars ?? 0) ? Icons.star_rounded : Icons.star_border_rounded,
                       color: star <= (mine.stars ?? 0)
@@ -453,6 +480,7 @@ class _ProductCardScreenState extends ConsumerState<ProductCardScreen> {
             ),
             TextField(
               controller: _note,
+              enabled: !groupReadOnly,
               minLines: 1,
               maxLines: 3,
               textCapitalization: TextCapitalization.sentences,
@@ -465,7 +493,7 @@ class _ProductCardScreenState extends ConsumerState<ProductCardScreen> {
             Align(
               alignment: Alignment.centerRight,
               child: TextButton.icon(
-                onPressed: () => _saveNote(mine),
+                onPressed: groupReadOnly ? null : () => _saveNote(mine),
                 icon: const Icon(Icons.save_outlined, size: 18),
                 label: Text(l10n.cardSaveNote),
               ),
@@ -486,13 +514,14 @@ class _ProductCardScreenState extends ConsumerState<ProductCardScreen> {
                   _VerdictButton(
                     value: value,
                     selected: false,
-                    onTap: () => _put(value),
+                    onTap: groupReadOnly ? null : () => _put(value),
                   ),
               ],
             ),
             const SizedBox(height: 14),
             TextField(
               controller: _note,
+              enabled: !groupReadOnly,
               minLines: 1,
               maxLines: 3,
               textCapitalization: TextCapitalization.sentences,
@@ -521,12 +550,12 @@ class _ProductCardScreenState extends ConsumerState<ProductCardScreen> {
               children: <Widget>[
                 if (space == Space.group)
                   TextButton.icon(
-                    onPressed: _lock,
+                    onPressed: groupReadOnly ? null : _lock,
                     icon: const Icon(Icons.lock_outline, size: 18),
                     label: Text(l10n.cardLock),
                   ),
                 TextButton.icon(
-                  onPressed: () => _delete(space),
+                  onPressed: groupReadOnly ? null : () => _delete(space),
                   style: TextButton.styleFrom(foregroundColor: verdictColor(VerdictValue.never)),
                   icon: const Icon(Icons.delete_outline, size: 18),
                   label: Text(l10n.cardDelete),
@@ -583,7 +612,7 @@ class _VerdictButton extends StatelessWidget {
 
   final VerdictValue value;
   final bool selected;
-  final VoidCallback onTap;
+  final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) {

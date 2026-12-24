@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../l10n/generated/app_localizations.dart';
+import '../shell/home_tab.dart';
 import 'create_family_screen.dart';
 import 'import_flow.dart';
 
@@ -52,9 +53,7 @@ class FamilyEmptyState extends ConsumerWidget {
               ),
               const SizedBox(height: 8),
               OutlinedButton.icon(
-                onPressed: () => ScaffoldMessenger.of(context).showSnackBar(
-                  SnackBar(content: Text(l10n.groupJoinSoon)),
-                ),
+                onPressed: () => ref.read(homeTabProvider.notifier).select(HomeTab.scan),
                 icon: const Icon(Icons.qr_code_2),
                 label: Text(l10n.groupJoinQrAction),
               ),

@@ -232,8 +232,17 @@ class AppLocalizationsEn extends AppLocalizations {
   String get groupJoinQrAction => 'Join by QR';
 
   @override
-  String get groupJoinSoon =>
-      'Joining by QR invite is coming in the next version.';
+  String get joinGroupTitle => 'Join group';
+
+  @override
+  String get joinGroupSubmit => 'Join group';
+
+  @override
+  String get joinGroupAlreadyIn =>
+      'You are already in another group. Leave it before joining a new one.';
+
+  @override
+  String get joinInviteConfirm => 'Join';
 
   @override
   String get scanOrManual => 'Not scanning? Enter code or add manually';
@@ -254,7 +263,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String scanInviteBody(String name) {
-    return 'This is a QR invite to the group “$name”. Joining by QR is coming in the next version — ask for the invite file or a base export.';
+    return 'This is a QR invite to the group “$name”. Join to set up your profile and connect to the group.';
   }
 
   @override
@@ -637,6 +646,44 @@ class AppLocalizationsEn extends AppLocalizations {
   String get groupLeftBadge => 'left';
 
   @override
+  String get groupRoleMenu => 'Change role';
+
+  @override
+  String groupRoleUpdated(String name, String role) {
+    return 'Role of $name: $role';
+  }
+
+  @override
+  String get groupRejoinAction => 'Rejoin group';
+
+  @override
+  String get groupRejoined => 'You are back in the group';
+
+  @override
+  String get groupLeaveAction => 'Leave group';
+
+  @override
+  String get groupLeaveTitle => 'Leave the group?';
+
+  @override
+  String get groupLeaveBody =>
+      'Your verdicts stay in the group with a “left” badge. You can rejoin at any time.';
+
+  @override
+  String get groupLeaveConfirm => 'Leave';
+
+  @override
+  String get groupLeftDone => 'You left the group — your data stays';
+
+  @override
+  String get roleViewerNotice =>
+      'You are a viewer in this group — new verdicts cannot be saved.';
+
+  @override
+  String get groupLeftNotice =>
+      'You left the group. Rejoin it to write verdicts again.';
+
+  @override
   String get roleOwner => 'owner';
 
   @override
@@ -676,11 +723,100 @@ class AppLocalizationsEn extends AppLocalizations {
   String get groupSyncAction => 'Sync now';
 
   @override
-  String get syncSoonTitle => 'Sync is coming in the next version';
+  String get joinPairingTitle => 'Connect to group';
 
   @override
-  String get syncSoonBody =>
-      'In this version the group base is transferred by file: “Export group” → “Import file”. LAN sync, QR pairing and hotspot arrive in Phase 2.';
+  String joinPairingIntro(String group) {
+    return 'You are in the group “$group”. Find a device with the same group on the local Wi‑Fi network and exchange data. If the devices cannot see each other, use the group file.';
+  }
+
+  @override
+  String get joinPairingWaiting => 'Looking for devices on the local network…';
+
+  @override
+  String get joinPairingNoPeers =>
+      'Nobody is visible yet. Open TasteMemory on another device on the same Wi‑Fi network and tap “Refresh”.';
+
+  @override
+  String get joinPairingFileAction => 'Import group file';
+
+  @override
+  String get syncTitle => 'Sync';
+
+  @override
+  String get syncExchanging => 'Exchanging data…';
+
+  @override
+  String get syncFoundTitle => 'Found devices';
+
+  @override
+  String get syncPeerAction => 'Exchange';
+
+  @override
+  String get syncNoPeers =>
+      'Nobody is visible on the local network yet. Open TasteMemory on another device on the same Wi‑Fi network and tap “Refresh”.';
+
+  @override
+  String get syncRefreshAction => 'Refresh';
+
+  @override
+  String get syncLanUnavailable =>
+      'Local network discovery is unavailable. You can exchange a group file instead.';
+
+  @override
+  String get syncHotspotHint =>
+      'Can’t see each other? Turn on a hotspot on one phone, connect the other to it and tap “Refresh”.';
+
+  @override
+  String get hotspotAction => 'Start hotspot';
+
+  @override
+  String get hotspotTitle => 'TasteMemory hotspot';
+
+  @override
+  String get hotspotBody =>
+      'Connect the other device to this Wi‑Fi network, then tap “Refresh” on both phones.';
+
+  @override
+  String hotspotSsid(String ssid) {
+    return 'Network: $ssid';
+  }
+
+  @override
+  String hotspotPassword(String password) {
+    return 'Password: $password';
+  }
+
+  @override
+  String get hotspotStop => 'Stop';
+
+  @override
+  String hotspotUnavailable(String error) {
+    return 'Could not start the hotspot: $error';
+  }
+
+  @override
+  String syncFailed(String error) {
+    return 'Sync failed: $error';
+  }
+
+  @override
+  String syncPeerChanged(String name, int products, int verdicts, int photos) {
+    return 'With $name: $products products, $verdicts verdicts, $photos photos';
+  }
+
+  @override
+  String syncPeerNoChanges(String name) {
+    return 'With $name: everything is up to date';
+  }
+
+  @override
+  String get syncDoneTitle => 'Sync complete';
+
+  @override
+  String syncDoneBody(int products, int verdicts, int photos, int authors) {
+    return 'Products: $products, verdicts: $verdicts, photos: $photos, new authors: $authors.';
+  }
 
   @override
   String get groupExportAction => 'Export group';

@@ -7,6 +7,7 @@ import '../catalog/presentation/catalog_page.dart';
 import '../group/family_page.dart';
 import '../scanner/presentation/scanner_tab.dart';
 import '../try_queue/try_queue_page.dart';
+import 'home_tab.dart';
 
 /// Bottom navigation: [Товары] (● СКАН ●) [На пробу③] [Семья•].
 ///
@@ -22,28 +23,26 @@ class HomeShell extends ConsumerStatefulWidget {
 }
 
 class _HomeShellState extends ConsumerState<HomeShell> {
-  static const int _scanTabIndex = 1;
-
-  int _index = 0;
-
   @override
   Widget build(BuildContext context) {
     final AppLocalizations l10n = AppLocalizations.of(context);
     final int tryCount = ref.watch(tryQueueProvider).length;
+    final HomeTab tab = ref.watch(homeTabProvider);
 
     return Scaffold(
       body: IndexedStack(
-        index: _index,
+        index: tab.index,
         children: <Widget>[
           const CatalogPage(),
-          ScannerTab(active: _index == _scanTabIndex),
+          ScannerTab(active: tab == HomeTab.scan),
           const TryQueuePage(),
           const FamilyPage(),
         ],
       ),
       bottomNavigationBar: NavigationBar(
-        selectedIndex: _index,
-        onDestinationSelected: (int value) => setState(() => _index = value),
+        selectedIndex: tab.index,
+        onDestinationSelected: (int value) =>
+            ref.read(homeTabProvider.notifier).select(HomeTab.values[value]),
         destinations: <Widget>[
           NavigationDestination(
             icon: const Icon(Icons.storefront_outlined),

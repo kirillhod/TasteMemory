@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -13,6 +14,9 @@ import 'off/off_client.dart';
 import 'off/off_enricher.dart';
 import 'reminders/reminder_coordinator.dart';
 import 'reminders/reminder_gateway.dart';
+import 'sync_core/background_sync.dart';
+import 'sync_core/hotspot.dart';
+import 'sync_core/lan_sync.dart';
 import '../features/catalog/domain/catalog_view.dart';
 
 // -----------------------------------------------------------------------------
@@ -47,6 +51,54 @@ final Provider<FileTransfer> fileTransferProvider = Provider<FileTransfer>(
 final Provider<ReminderGateway> reminderGatewayProvider = Provider<ReminderGateway>(
   (Ref ref) => LocalReminderGateway(),
 );
+
+/// Native LocalOnlyHotspot fallback for LAN sync.
+final Provider<HotspotService> hotspotProvider = Provider<HotspotService>(
+  (Ref ref) => const MethodChannelHotspotService(),
+);
+
+/// LAN sync node (HTTP server + mDNS discovery). Overridden in widget tests
+/// with a fake so no sockets / bonsoir calls happen there.
+final Provider<LanSyncService> lanSyncProvider = Provider<LanSyncService>((Ref ref) {
+  final LanSyncNode node = LanSyncNode(repo: ref.watch(repositoryProvider));
+  ref.onDispose(() => unawaited(node.dispose()));
+  return node;
+});
+
+/// Schedules/cancels the periodic background LAN sync depending on whether a
+/// group exists (workmanager, inexact 15-minute JobScheduler work).
+final Provider<BackgroundSyncCoordinator> backgroundSyncCoordinatorProvider =
+    Provider<BackgroundSyncCoordinator>((Ref ref) {
+      final BackgroundSyncCoordinator coordinator = BackgroundSyncCoordinator();
+      ref.listen<GroupManifest?>(manifestProvider, (GroupManifest? _, GroupManifest? next) {
+        unawaited(coordinator.update(next != null));
+      }, fireImmediately: true);
+      return coordinator;
+    });
+
+/// Keeps the LAN node running while a group exists (foreground app).
+final Provider<LanSyncCoordinator> lanSyncCoordinatorProvider = Provider<LanSyncCoordinator>((Ref ref) {
+  final LanSyncCoordinator coordinator = LanSyncCoordinator(ref);
+  coordinator.start();
+  return coordinator;
+});
+
+class LanSyncCoordinator {
+  LanSyncCoordinator(this._ref);
+
+  final Ref _ref;
+
+  void start() {
+    _ref.listen<GroupManifest?>(manifestProvider, (GroupManifest? _, GroupManifest? next) {
+      final LanSyncService lan = _ref.read(lanSyncProvider);
+      if (next == null) {
+        unawaited(lan.stop());
+      } else {
+        unawaited(lan.start());
+      }
+    }, fireImmediately: true);
+  }
+}
 
 /// Side-effect coordinator: keeps the inexact reminder in sync with settings
 /// and the queue. Watched once at the app root.
@@ -141,6 +193,18 @@ final Provider<GroupManifest?> manifestProvider = Provider<GroupManifest?>((Ref 
   } on Object {
     return null;
   }
+});
+
+/// Whether I may write group verdicts: active member with editor/owner role
+/// (viewer and left members are read-only, soft role rule S6.7).
+final Provider<bool> canWriteGroupProvider = Provider<bool>((Ref ref) {
+  final GroupManifest? manifest = ref.watch(manifestProvider);
+  final AuthorProfile? me = ref.watch(myProfileProvider);
+  if (manifest == null || me == null) {
+    return true;
+  }
+  final GroupMember? member = manifest.memberById(me.id);
+  return member != null && member.leftAt == null && member.role != MemberRole.viewer;
 });
 
 // -----------------------------------------------------------------------------

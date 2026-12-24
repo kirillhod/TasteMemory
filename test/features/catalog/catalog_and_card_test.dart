@@ -1,3 +1,4 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mobile_scanner/mobile_scanner.dart';
@@ -7,6 +8,7 @@ import 'package:tastememory/core/models/models.dart';
 import 'package:tastememory/core/off/off_client.dart';
 import 'package:tastememory/features/catalog/presentation/catalog_page.dart';
 import 'package:tastememory/features/scanner/presentation/unknown_product_screen.dart';
+import 'package:tastememory/features/shell/home_tab.dart';
 import 'package:tastememory/features/verdict/presentation/product_card_screen.dart';
 
 import '../../support/test_harness.dart';
@@ -106,10 +108,12 @@ void main() {
       expect(find.text('Йогурт'), findsNothing);
       expect(find.textContaining('никогда не покидают телефон'), findsNothing);
 
+      final ProviderContainer container = ProviderScope.containerOf(
+        tester.element(find.byType(CatalogPage)),
+      );
       await tester.tap(find.text('Войти по QR'));
       await tester.pumpAndSettle();
-      expect(find.textContaining('Присоединение по QR-приглашению появится'), findsOneWidget);
-      await drainSnackBars(tester);
+      expect(container.read(homeTabProvider), HomeTab.scan);
       await unmountApp(tester);
     });
 

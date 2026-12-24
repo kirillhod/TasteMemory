@@ -238,6 +238,18 @@ void main() {
       expect(mergeMember(b, a).leftAt, at(200));
     });
 
+    test('role changes with a newer role_updated_at win deterministically in both directions', () {
+      final GroupMember demoted = member('x', role: MemberRole.viewer).copyWith(roleUpdatedAt: at(10));
+      final GroupMember editor = member('x', role: MemberRole.editor).copyWith(roleUpdatedAt: at(5));
+      expect(mergeMember(editor, demoted).role, MemberRole.viewer);
+      expect(mergeMember(demoted, editor).role, MemberRole.viewer);
+      expect(mergeMember(editor, demoted).roleUpdatedAt, at(10));
+
+      final GroupMember promoted = member('x', role: MemberRole.editor).copyWith(roleUpdatedAt: at(20));
+      expect(mergeMember(demoted, promoted).role, MemberRole.editor);
+      expect(mergeMember(promoted, demoted).role, MemberRole.editor);
+    });
+
     test('roles merge symmetrically', () {
       expect(
         mergeMember(member('x', role: MemberRole.owner), member('x', role: MemberRole.viewer)).role,
@@ -251,6 +263,41 @@ void main() {
         mergeMember(member('x', role: MemberRole.viewer), member('x', role: MemberRole.viewer)).role,
         MemberRole.viewer,
       );
+    });
+
+    test('same group keeps the real owner when a joiner merges the creator manifest', () {
+      final GroupManifest joiner = manifest(
+        groupId: 'same',
+        name: 'Группа',
+        key: 'k',
+        members: <GroupMember>[
+          member('joiner', name: 'Новичок', role: MemberRole.editor),
+        ],
+      );
+      final GroupManifest creator = manifest(
+        groupId: 'same',
+        name: 'Группа',
+        key: 'k',
+        members: <GroupMember>[
+          member('creator', name: 'Создатель', role: MemberRole.owner),
+        ],
+      );
+      final GroupManifest merged = mergeManifest(
+        joiner,
+        creator,
+        meId: 'joiner',
+        meName: 'Новичок',
+      );
+      expect(merged.memberById('creator')!.role, MemberRole.owner);
+      expect(merged.memberById('joiner')!.role, MemberRole.editor);
+      final GroupManifest hostMerged = mergeManifest(
+        creator,
+        joiner,
+        meId: 'creator',
+        meName: 'Создатель',
+      );
+      expect(hostMerged.memberById('creator')!.role, MemberRole.owner);
+      expect(hostMerged.memberById('joiner')!.role, MemberRole.editor);
     });
 
     test('adopting a foreign group without a local one adds me as owner', () {

@@ -168,6 +168,9 @@ abstract class GroupMember with _$GroupMember {
     required MemberRole role,
     @JsonKey(name: 'joined_at') required DateTime joinedAt,
     @JsonKey(name: 'left_at') DateTime? leftAt,
+
+    /// Local soft-action timestamp for deterministic role change sync.
+    @JsonKey(name: 'role_updated_at') DateTime? roleUpdatedAt,
   }) = _GroupMember;
 
   factory GroupMember.fromJson(Map<String, dynamic> json) =>

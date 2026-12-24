@@ -14,6 +14,7 @@ import 'family_empty_state.dart';
 import 'group_export.dart';
 import 'import_flow.dart';
 import 'invite_screen.dart';
+import 'sync_now_screen.dart';
 
 /// S6 (Phase 1 part): S6.0 when there is no group; otherwise the group panel
 /// with invite QR, file export/import, members, roles and per-author freshness.
@@ -38,6 +39,9 @@ class FamilyPage extends ConsumerWidget {
     final Map<String, AuthorProfile> authorsById = <String, AuthorProfile>{
       for (final AuthorProfile a in authors) a.id: a,
     };
+    final GroupMember? myMember = me == null ? null : manifest.memberById(me.id);
+    final bool iAmOwner = myMember?.role == MemberRole.owner && myMember?.leftAt == null;
+    final bool iLeft = myMember?.leftAt != null;
     final DateTime now = DateTime.now();
     final String invitePayload = Invite.fromManifest(manifest).toUri().toString();
 
@@ -144,18 +148,8 @@ class FamilyPage extends ConsumerWidget {
                     runSpacing: 8,
                     children: <Widget>[
                       FilledButton.icon(
-                        onPressed: () => showDialog<void>(
-                          context: context,
-                          builder: (BuildContext ctx) => AlertDialog(
-                            title: Text(l10n.syncSoonTitle),
-                            content: Text(l10n.syncSoonBody),
-                            actions: <Widget>[
-                              FilledButton(
-                                onPressed: () => Navigator.of(ctx).pop(),
-                                child: Text(l10n.importOk),
-                              ),
-                            ],
-                          ),
+                        onPressed: () => Navigator.of(context).push(
+                          MaterialPageRoute<void>(builder: (BuildContext _) => const SyncNowScreen()),
                         ),
                         icon: const Icon(Icons.sync),
                         label: Text(l10n.groupSyncAction),
@@ -202,6 +196,61 @@ class FamilyPage extends ConsumerWidget {
                       isMe: member.id == me?.id,
                       author: authorsById[member.id],
                       now: now,
+                      canEditRole: iAmOwner && member.id != me?.id && member.role != MemberRole.owner,
+                      onRoleSelected: (MemberRole role) async {
+                        final ScaffoldMessengerState messenger = ScaffoldMessenger.of(context);
+                        try {
+                          await ref.read(repositoryProvider).updateMemberRole(
+                            memberId: member.id,
+                            role: role,
+                          );
+                          messenger.showSnackBar(
+                            SnackBar(content: Text(l10n.groupRoleUpdated(member.name, roleLabel(l10n, role)))),
+                          );
+                        } on Object catch (error) {
+                          messenger.showSnackBar(SnackBar(content: Text(l10n.exportFailed(error.toString()))));
+                        }
+                      },
+                    ),
+                  const SizedBox(height: 4),
+                  if (iLeft)
+                    FilledButton.icon(
+                      onPressed: () async {
+                        final ScaffoldMessengerState messenger = ScaffoldMessenger.of(context);
+                        await ref.read(repositoryProvider).rejoinGroup();
+                        messenger.showSnackBar(SnackBar(content: Text(l10n.groupRejoined)));
+                      },
+                      icon: const Icon(Icons.login_outlined),
+                      label: Text(l10n.groupRejoinAction),
+                    )
+                  else if (myMember != null)
+                    OutlinedButton.icon(
+                      onPressed: () async {
+                        final bool? confirmed = await showDialog<bool>(
+                          context: context,
+                          builder: (BuildContext ctx) => AlertDialog(
+                            title: Text(l10n.groupLeaveTitle),
+                            content: Text(l10n.groupLeaveBody),
+                            actions: <Widget>[
+                              TextButton(
+                                onPressed: () => Navigator.of(ctx).pop(false),
+                                child: Text(l10n.cancel),
+                              ),
+                              FilledButton(
+                                onPressed: () => Navigator.of(ctx).pop(true),
+                                child: Text(l10n.groupLeaveConfirm),
+                              ),
+                            ],
+                          ),
+                        );
+                        if (confirmed == true && context.mounted) {
+                          final ScaffoldMessengerState messenger = ScaffoldMessenger.of(context);
+                          await ref.read(repositoryProvider).leaveGroup();
+                          messenger.showSnackBar(SnackBar(content: Text(l10n.groupLeftDone)));
+                        }
+                      },
+                      icon: const Icon(Icons.logout_outlined),
+                      label: Text(l10n.groupLeaveAction),
                     ),
                 ],
               ),
@@ -219,12 +268,16 @@ class _MemberTile extends StatelessWidget {
     required this.isMe,
     required this.author,
     required this.now,
+    this.canEditRole = false,
+    this.onRoleSelected,
   });
 
   final GroupMember member;
   final bool isMe;
   final AuthorProfile? author;
   final DateTime now;
+  final bool canEditRole;
+  final ValueChanged<MemberRole>? onRoleSelected;
 
   @override
   Widget build(BuildContext context) {
@@ -274,6 +327,25 @@ class _MemberTile extends StatelessWidget {
               ],
             ),
           ),
+          if (canEditRole && !left && onRoleSelected != null)
+            PopupMenuButton<MemberRole>(
+              tooltip: l10n.groupRoleMenu,
+              onSelected: onRoleSelected,
+              itemBuilder: (BuildContext context) => <PopupMenuEntry<MemberRole>>[
+                for (final MemberRole role in const <MemberRole>[MemberRole.editor, MemberRole.viewer])
+                  PopupMenuItem<MemberRole>(
+                    value: role,
+                    child: Row(
+                      children: <Widget>[
+                        if (member.role == role) const Icon(Icons.check, size: 18),
+                        if (member.role == role) const SizedBox(width: 6),
+                        Text(roleLabel(l10n, role)),
+                      ],
+                    ),
+                  ),
+              ],
+              icon: const Icon(Icons.manage_accounts_outlined),
+            ),
         ],
       ),
     );

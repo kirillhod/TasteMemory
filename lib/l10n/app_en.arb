@@ -73,14 +73,17 @@
   "groupCreateAction": "Create group",
   "groupImportAction": "Import file",
   "groupJoinQrAction": "Join by QR",
-  "groupJoinSoon": "Joining by QR invite is coming in the next version.",
+  "joinGroupTitle": "Join group",
+  "joinGroupSubmit": "Join group",
+  "joinGroupAlreadyIn": "You are already in another group. Leave it before joining a new one.",
+  "joinInviteConfirm": "Join",
 
   "scanOrManual": "Not scanning? Enter code or add manually",
   "scanManualAction": "Manually",
   "scanUnknownTitle": "Not a product code",
   "scanUnknownBody": "This code does not look like a product barcode: {value}",
   "scanInviteTitle": "Group invite",
-  "scanInviteBody": "This is a QR invite to the group “{name}”. Joining by QR is coming in the next version — ask for the invite file or a base export.",
+  "scanInviteBody": "This is a QR invite to the group “{name}”. Join to set up your profile and connect to the group.",
 
   "unknownTitle": "New product",
   "unknownCodeLabel": "Barcode: {code}",
@@ -200,6 +203,23 @@
   "groupMembersTitle": "Members",
   "groupMeBadge": "you",
   "groupLeftBadge": "left",
+  "groupRoleMenu": "Change role",
+  "groupRoleUpdated": "Role of {name}: {role}",
+  "@groupRoleUpdated": {
+    "placeholders": {
+      "name": { "type": "String" },
+      "role": { "type": "String" }
+    }
+  },
+  "groupRejoinAction": "Rejoin group",
+  "groupRejoined": "You are back in the group",
+  "groupLeaveAction": "Leave group",
+  "groupLeaveTitle": "Leave the group?",
+  "groupLeaveBody": "Your verdicts stay in the group with a “left” badge. You can rejoin at any time.",
+  "groupLeaveConfirm": "Leave",
+  "groupLeftDone": "You left the group — your data stays",
+  "roleViewerNotice": "You are a viewer in this group — new verdicts cannot be saved.",
+  "groupLeftNotice": "You left the group. Rejoin it to write verdicts again.",
   "roleOwner": "owner",
   "roleEditor": "editor",
   "roleViewer": "viewer",
@@ -211,8 +231,65 @@
   "freshnessDays": "{n} d ago",
   "groupInviteTitle": "Invite members",
   "groupSyncAction": "Sync now",
-  "syncSoonTitle": "Sync is coming in the next version",
-  "syncSoonBody": "In this version the group base is transferred by file: “Export group” → “Import file”. LAN sync, QR pairing and hotspot arrive in Phase 2.",
+  "joinPairingTitle": "Connect to group",
+  "joinPairingIntro": "You are in the group “{group}”. Find a device with the same group on the local Wi‑Fi network and exchange data. If the devices cannot see each other, use the group file.",
+  "@joinPairingIntro": {
+    "placeholders": { "group": { "type": "String" } }
+  },
+  "joinPairingWaiting": "Looking for devices on the local network…",
+  "joinPairingNoPeers": "Nobody is visible yet. Open TasteMemory on another device on the same Wi‑Fi network and tap “Refresh”.",
+  "joinPairingFileAction": "Import group file",
+  "syncTitle": "Sync",
+  "syncExchanging": "Exchanging data…",
+  "syncFoundTitle": "Found devices",
+  "syncPeerAction": "Exchange",
+  "syncNoPeers": "Nobody is visible on the local network yet. Open TasteMemory on another device on the same Wi‑Fi network and tap “Refresh”.",
+  "syncRefreshAction": "Refresh",
+  "syncLanUnavailable": "Local network discovery is unavailable. You can exchange a group file instead.",
+  "syncHotspotHint": "Can’t see each other? Turn on a hotspot on one phone, connect the other to it and tap “Refresh”.",
+  "hotspotAction": "Start hotspot",
+  "hotspotTitle": "TasteMemory hotspot",
+  "hotspotBody": "Connect the other device to this Wi‑Fi network, then tap “Refresh” on both phones.",
+  "hotspotSsid": "Network: {ssid}",
+  "@hotspotSsid": {
+    "placeholders": { "ssid": { "type": "String" } }
+  },
+  "hotspotPassword": "Password: {password}",
+  "@hotspotPassword": {
+    "placeholders": { "password": { "type": "String" } }
+  },
+  "hotspotStop": "Stop",
+  "hotspotUnavailable": "Could not start the hotspot: {error}",
+  "@hotspotUnavailable": {
+    "placeholders": { "error": { "type": "String" } }
+  },
+  "syncFailed": "Sync failed: {error}",
+  "@syncFailed": {
+    "placeholders": { "error": { "type": "String" } }
+  },
+  "syncPeerChanged": "With {name}: {products} products, {verdicts} verdicts, {photos} photos",
+  "@syncPeerChanged": {
+    "placeholders": {
+      "name": { "type": "String" },
+      "products": { "type": "int" },
+      "verdicts": { "type": "int" },
+      "photos": { "type": "int" }
+    }
+  },
+  "syncPeerNoChanges": "With {name}: everything is up to date",
+  "@syncPeerNoChanges": {
+    "placeholders": { "name": { "type": "String" } }
+  },
+  "syncDoneTitle": "Sync complete",
+  "syncDoneBody": "Products: {products}, verdicts: {verdicts}, photos: {photos}, new authors: {authors}.",
+  "@syncDoneBody": {
+    "placeholders": {
+      "products": { "type": "int" },
+      "verdicts": { "type": "int" },
+      "photos": { "type": "int" },
+      "authors": { "type": "int" }
+    }
+  },
   "groupExportAction": "Export group",
   "groupExportWithPhotosAction": "Export with photos",
   "groupExportHint": "Exports group verdicts of all members. Personal data never gets into the file.",

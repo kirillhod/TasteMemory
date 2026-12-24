@@ -104,6 +104,9 @@ _GroupMember _$GroupMemberFromJson(Map<String, dynamic> json) => _GroupMember(
   leftAt: json['left_at'] == null
       ? null
       : DateTime.parse(json['left_at'] as String),
+  roleUpdatedAt: json['role_updated_at'] == null
+      ? null
+      : DateTime.parse(json['role_updated_at'] as String),
 );
 
 Map<String, dynamic> _$GroupMemberToJson(_GroupMember instance) =>
@@ -115,6 +118,7 @@ Map<String, dynamic> _$GroupMemberToJson(_GroupMember instance) =>
       'role': _$MemberRoleEnumMap[instance.role]!,
       'joined_at': instance.joinedAt.toIso8601String(),
       'left_at': instance.leftAt?.toIso8601String(),
+      'role_updated_at': instance.roleUpdatedAt?.toIso8601String(),
     };
 
 const _$MemberRoleEnumMap = {

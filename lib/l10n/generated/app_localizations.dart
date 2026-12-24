@@ -509,11 +509,29 @@ abstract class AppLocalizations {
   /// **'Войти по QR'**
   String get groupJoinQrAction;
 
-  /// No description provided for @groupJoinSoon.
+  /// No description provided for @joinGroupTitle.
   ///
   /// In ru, this message translates to:
-  /// **'Присоединение по QR-приглашению появится в следующей версии.'**
-  String get groupJoinSoon;
+  /// **'Вход в группу'**
+  String get joinGroupTitle;
+
+  /// No description provided for @joinGroupSubmit.
+  ///
+  /// In ru, this message translates to:
+  /// **'Войти в группу'**
+  String get joinGroupSubmit;
+
+  /// No description provided for @joinGroupAlreadyIn.
+  ///
+  /// In ru, this message translates to:
+  /// **'Вы уже в другой группе. Выйдите из текущей, чтобы войти в новую.'**
+  String get joinGroupAlreadyIn;
+
+  /// No description provided for @joinInviteConfirm.
+  ///
+  /// In ru, this message translates to:
+  /// **'Войти'**
+  String get joinInviteConfirm;
 
   /// No description provided for @scanOrManual.
   ///
@@ -548,7 +566,7 @@ abstract class AppLocalizations {
   /// No description provided for @scanInviteBody.
   ///
   /// In ru, this message translates to:
-  /// **'Это QR-приглашение в группу «{name}». Присоединение по QR появится в следующей версии — попросите файл-приглашение или экспорт базы.'**
+  /// **'Это QR-приглашение в группу «{name}». Войдите, чтобы настроить профиль и подключиться к группе.'**
   String scanInviteBody(String name);
 
   /// No description provided for @unknownTitle.
@@ -1229,6 +1247,72 @@ abstract class AppLocalizations {
   /// **'вышел'**
   String get groupLeftBadge;
 
+  /// No description provided for @groupRoleMenu.
+  ///
+  /// In ru, this message translates to:
+  /// **'Изменить роль'**
+  String get groupRoleMenu;
+
+  /// No description provided for @groupRoleUpdated.
+  ///
+  /// In ru, this message translates to:
+  /// **'Роль участника {name}: {role}'**
+  String groupRoleUpdated(String name, String role);
+
+  /// No description provided for @groupRejoinAction.
+  ///
+  /// In ru, this message translates to:
+  /// **'Вернуться в группу'**
+  String get groupRejoinAction;
+
+  /// No description provided for @groupRejoined.
+  ///
+  /// In ru, this message translates to:
+  /// **'Вы снова в группе'**
+  String get groupRejoined;
+
+  /// No description provided for @groupLeaveAction.
+  ///
+  /// In ru, this message translates to:
+  /// **'Выйти из группы'**
+  String get groupLeaveAction;
+
+  /// No description provided for @groupLeaveTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Выйти из группы?'**
+  String get groupLeaveTitle;
+
+  /// No description provided for @groupLeaveBody.
+  ///
+  /// In ru, this message translates to:
+  /// **'Ваши вердикты останутся в группе с пометкой «вышел». Вернуться можно в любой момент.'**
+  String get groupLeaveBody;
+
+  /// No description provided for @groupLeaveConfirm.
+  ///
+  /// In ru, this message translates to:
+  /// **'Выйти'**
+  String get groupLeaveConfirm;
+
+  /// No description provided for @groupLeftDone.
+  ///
+  /// In ru, this message translates to:
+  /// **'Вы вышли из группы — данные остались'**
+  String get groupLeftDone;
+
+  /// No description provided for @roleViewerNotice.
+  ///
+  /// In ru, this message translates to:
+  /// **'Вы читатель в этой группе — новые вердикты не записываются.'**
+  String get roleViewerNotice;
+
+  /// No description provided for @groupLeftNotice.
+  ///
+  /// In ru, this message translates to:
+  /// **'Вы вышли из группы. Вернитесь в группу, чтобы снова писать вердикты.'**
+  String get groupLeftNotice;
+
   /// No description provided for @roleOwner.
   ///
   /// In ru, this message translates to:
@@ -1295,17 +1379,155 @@ abstract class AppLocalizations {
   /// **'Синк сейчас'**
   String get groupSyncAction;
 
-  /// No description provided for @syncSoonTitle.
+  /// No description provided for @joinPairingTitle.
   ///
   /// In ru, this message translates to:
-  /// **'Синхронизация — в следующей версии'**
-  String get syncSoonTitle;
+  /// **'Подключение к группе'**
+  String get joinPairingTitle;
 
-  /// No description provided for @syncSoonBody.
+  /// No description provided for @joinPairingIntro.
   ///
   /// In ru, this message translates to:
-  /// **'В этой версии групповая база передаётся файлом: «Экспорт группы» → «Импорт файла». LAN-синхронизация, QR-парование и hotspot появятся в фазе 2.'**
-  String get syncSoonBody;
+  /// **'Вы в группе «{group}». Найдите устройство с той же группой в локальной сети Wi‑Fi и обменяйтесь данными. Если устройства не видят друг друга, используйте файл группы.'**
+  String joinPairingIntro(String group);
+
+  /// No description provided for @joinPairingWaiting.
+  ///
+  /// In ru, this message translates to:
+  /// **'Ищем устройства в локальной сети…'**
+  String get joinPairingWaiting;
+
+  /// No description provided for @joinPairingNoPeers.
+  ///
+  /// In ru, this message translates to:
+  /// **'Пока никого не видно. Откройте TasteMemory на другом устройстве в той же Wi‑Fi сети и нажмите «Обновить».'**
+  String get joinPairingNoPeers;
+
+  /// No description provided for @joinPairingFileAction.
+  ///
+  /// In ru, this message translates to:
+  /// **'Импортировать файл группы'**
+  String get joinPairingFileAction;
+
+  /// No description provided for @syncTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Синхронизация'**
+  String get syncTitle;
+
+  /// No description provided for @syncExchanging.
+  ///
+  /// In ru, this message translates to:
+  /// **'Обмениваемся данными…'**
+  String get syncExchanging;
+
+  /// No description provided for @syncFoundTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Найденные устройства'**
+  String get syncFoundTitle;
+
+  /// No description provided for @syncPeerAction.
+  ///
+  /// In ru, this message translates to:
+  /// **'Обменяться'**
+  String get syncPeerAction;
+
+  /// No description provided for @syncNoPeers.
+  ///
+  /// In ru, this message translates to:
+  /// **'Пока никого не видно в локальной сети. Откройте TasteMemory на другом устройстве в той же Wi‑Fi сети и нажмите «Обновить».'**
+  String get syncNoPeers;
+
+  /// No description provided for @syncRefreshAction.
+  ///
+  /// In ru, this message translates to:
+  /// **'Обновить'**
+  String get syncRefreshAction;
+
+  /// No description provided for @syncLanUnavailable.
+  ///
+  /// In ru, this message translates to:
+  /// **'Поиск по локальной сети недоступен. Можно обменяться файлом группы.'**
+  String get syncLanUnavailable;
+
+  /// No description provided for @syncHotspotHint.
+  ///
+  /// In ru, this message translates to:
+  /// **'Не видно друг друга? Включите точку доступа на одном телефоне, подключите второй к ней и нажмите «Обновить».'**
+  String get syncHotspotHint;
+
+  /// No description provided for @hotspotAction.
+  ///
+  /// In ru, this message translates to:
+  /// **'Включить точку доступа'**
+  String get hotspotAction;
+
+  /// No description provided for @hotspotTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Точка доступа TasteMemory'**
+  String get hotspotTitle;
+
+  /// No description provided for @hotspotBody.
+  ///
+  /// In ru, this message translates to:
+  /// **'Подключите второе устройство к этой сети Wi‑Fi, затем нажмите «Обновить» на обоих телефонах.'**
+  String get hotspotBody;
+
+  /// No description provided for @hotspotSsid.
+  ///
+  /// In ru, this message translates to:
+  /// **'Сеть: {ssid}'**
+  String hotspotSsid(String ssid);
+
+  /// No description provided for @hotspotPassword.
+  ///
+  /// In ru, this message translates to:
+  /// **'Пароль: {password}'**
+  String hotspotPassword(String password);
+
+  /// No description provided for @hotspotStop.
+  ///
+  /// In ru, this message translates to:
+  /// **'Остановить'**
+  String get hotspotStop;
+
+  /// No description provided for @hotspotUnavailable.
+  ///
+  /// In ru, this message translates to:
+  /// **'Не удалось включить точку доступа: {error}'**
+  String hotspotUnavailable(String error);
+
+  /// No description provided for @syncFailed.
+  ///
+  /// In ru, this message translates to:
+  /// **'Не удалось синхронизироваться: {error}'**
+  String syncFailed(String error);
+
+  /// No description provided for @syncPeerChanged.
+  ///
+  /// In ru, this message translates to:
+  /// **'С {name}: товаров {products}, вердиктов {verdicts}, фото {photos}'**
+  String syncPeerChanged(String name, int products, int verdicts, int photos);
+
+  /// No description provided for @syncPeerNoChanges.
+  ///
+  /// In ru, this message translates to:
+  /// **'С {name}: всё уже актуально'**
+  String syncPeerNoChanges(String name);
+
+  /// No description provided for @syncDoneTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Синхронизация завершена'**
+  String get syncDoneTitle;
+
+  /// No description provided for @syncDoneBody.
+  ///
+  /// In ru, this message translates to:
+  /// **'Товаров: {products}, вердиктов: {verdicts}, фото: {photos}, новых авторов: {authors}.'**
+  String syncDoneBody(int products, int verdicts, int photos, int authors);
 
   /// No description provided for @groupExportAction.
   ///

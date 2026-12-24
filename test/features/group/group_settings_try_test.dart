@@ -176,11 +176,13 @@ void main() {
       expect(bundle.verdicts.every((Verdict v) => v.space == Space.group), isTrue);
       expect(bundle.products.map((Product p) => p.ref), <String>[shared.ref]);
 
-      // "Синк сейчас" honestly explains that transport sync is Phase 2.
+      // "Синк сейчас" opens the real LAN sync screen (fake LAN node in tests).
       await tester.tap(find.text('Синк сейчас'));
       await tester.pumpAndSettle();
-      expect(find.text('Синхронизация — в следующей версии'), findsOneWidget);
-      await tester.tap(find.text('Готово'));
+      expect(find.text('Синхронизация'), findsOneWidget);
+      expect(find.textContaining('Пока никого не видно в локальной сети'), findsOneWidget);
+      expect(h.lan.startCalls, greaterThanOrEqualTo(1));
+      await tester.tap(find.byType(BackButton));
       await tester.pumpAndSettle();
 
       await drainSnackBars(tester);

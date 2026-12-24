@@ -1,0 +1,203 @@
+import 'dart:convert';
+import 'dart:io';
+import 'dart:typed_data';
+
+import 'package:drift/drift.dart' show driftRuntimeOptions;
+import 'package:flutter_test/flutter_test.dart';
+import 'package:tastememory/core/data/tastememory_repository.dart';
+import 'package:tastememory/core/db/app_database.dart';
+import 'package:tastememory/core/models/models.dart';
+import 'package:tastememory/core/sync_core/invite.dart';
+import 'package:tastememory/core/sync_core/lan_sync.dart';
+
+const String pngBase64 =
+    'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=';
+final Uint8List pngBytes = base64Decode(pngBase64);
+
+class _Peer {
+  _Peer(this.docsDir) {
+    db = AppDatabase.memory();
+    repo = TasteMemoryRepository(
+      db,
+      clock: () => now,
+      docsDirectory: () async => docsDir,
+    );
+  }
+
+  final Directory docsDir;
+  late final AppDatabase db;
+  late final TasteMemoryRepository repo;
+  DateTime now = DateTime.utc(2026, 12, 24, 12);
+
+  Future<void> start(String name, {bool withFamily = false}) =>
+      repo.completeOnboarding(name: name, emoji: '🙂', withFamily: withFamily);
+
+  Future<void> close() => db.close();
+}
+
+Directory tempDocs(String prefix) {
+  final Directory dir = Directory.systemTemp.createTempSync(prefix);
+  addTearDown(() {
+    try {
+      dir.deleteSync(recursive: true);
+    } on Object {
+      // best-effort cleanup
+    }
+  });
+  return dir;
+}
+
+void main() {
+  setUpAll(() {
+    driftRuntimeOptions.dontWarnAboutMultipleDatabases = true;
+  });
+
+  test('joinGroup creates a same-key manifest with me as editor, refuses a foreign group, and rejoin clears leftAt',
+      () async {
+    final _Peer alice = _Peer(tempDocs('tm_join_alice_'));
+    addTearDown(alice.close);
+    await alice.start('Алиса', withFamily: true);
+    final GroupManifest created = await alice.repo.createGroup(name: 'Семья');
+    final Invite invite = Invite.fromManifest(created);
+
+    final _Peer bob = _Peer(tempDocs('tm_join_bob_'));
+    addTearDown(bob.close);
+    await bob.start('Боб');
+    final GroupManifest joined = await bob.repo.joinGroup(invite);
+    expect(joined.groupId, created.groupId);
+    expect(joined.key, created.key);
+    expect(joined.name, 'Семья');
+    expect(joined.memberById((await bob.repo.myProfile())!.id)!.role, MemberRole.editor);
+    expect(joined.members, hasLength(1));
+
+    // Rejoin after leaving clears the "left" badge.
+    final String bobId = (await bob.repo.myProfile())!.id;
+    await bob.repo.setSetting('group_manifest', jsonEncode(
+      joined.copyWith(
+        members: <GroupMember>[
+          joined.memberById(bobId)!.copyWith(leftAt: DateTime.utc(2026, 12, 24, 13)),
+        ],
+      ).toJson(),
+    ));
+    final GroupManifest rejoined = await bob.repo.joinGroup(invite);
+    expect(rejoined.memberById(bobId)!.leftAt, isNull);
+
+    // A second, different group is refused.
+    final Invite other = Invite(groupId: 'other', groupName: 'Чужая', key: 'abcd');
+    expect(() => bob.repo.joinGroup(other), throwsStateError);
+  });
+
+  test('LAN exchange merges author bundles both ways, transfers photos, keeps personal private and is idempotent',
+      () async {
+    final Directory aliceDocs = tempDocs('tm_lan_alice_');
+    final Directory bobDocs = tempDocs('tm_lan_bob_');
+    final _Peer alice = _Peer(aliceDocs);
+    final _Peer bob = _Peer(bobDocs);
+    addTearDown(alice.close);
+    addTearDown(bob.close);
+
+    await alice.start('Алиса', withFamily: true);
+    final GroupManifest group = await alice.repo.createGroup(name: 'Семья');
+    final File photoFile = File('${aliceDocs.path}/source.png')..writeAsBytesSync(pngBytes);
+    final Product shared = await alice.repo.createManualProduct(
+      name: 'Йогурт',
+      photoPath: photoFile.path,
+    );
+    await alice.repo.putVerdict(
+      productRef: shared.ref,
+      space: Space.group,
+      value: VerdictValue.buy,
+      stars: 5,
+    );
+    final Product privateProduct = await alice.repo.createManualProduct(name: 'Личное');
+    await alice.repo.putVerdict(
+      productRef: privateProduct.ref,
+      space: Space.personal,
+      value: VerdictValue.never,
+    );
+
+    await bob.start('Боб');
+    await bob.repo.joinGroup(Invite.fromManifest(group));
+    final Product bobProduct = await bob.repo.createManualProduct(name: 'Хлеб');
+    await bob.repo.putVerdict(
+      productRef: bobProduct.ref,
+      space: Space.group,
+      value: VerdictValue.neutral,
+    );
+
+    final ExportBundle aliceBefore = await alice.repo.buildAuthorExportBundle();
+    expect(aliceBefore.products.single.photoHash, shared.photoHash);
+    expect(await alice.repo.storedPhotoBytes(shared.photoHash!), pngBytes);
+
+    final LanSyncServer aliceServer = LanSyncServer(alice.repo);
+    addTearDown(aliceServer.stop);
+    await aliceServer.start(address: InternetAddress.loopbackIPv4);
+    final LanPeer alicePeer = LanPeer(
+      authorId: (await alice.repo.myProfile())!.id,
+      authorName: 'Алиса',
+      host: InternetAddress.loopbackIPv4.address,
+      port: aliceServer.port!,
+    );
+
+    final LanSyncResult result = await exchangeWithPeer(repo: bob.repo, peer: alicePeer);
+    expect(result.pushed, isTrue);
+    expect(result.photosReceived, 1);
+    expect(result.verdictsAdded, 1);
+    expect(result.hasChanges, isTrue);
+
+    final String aliceId = (await alice.repo.myProfile())!.id;
+    final String bobId = (await bob.repo.myProfile())!.id;
+
+    // Bob got Alice's group verdict and photo; Alice got Bob's verdict and membership.
+    final Product bobShared = (await bob.repo.productByRef(shared.ref))!;
+    expect(bobShared.photoHash, shared.photoHash);
+    expect(bobShared.photoPath, startsWith(bobDocs.path));
+    expect(File(bobShared.photoPath!).readAsBytesSync(), pngBytes);
+    final List<Verdict> bobVerdicts = await bob.repo.watchVerdicts().first;
+    expect(
+      bobVerdicts.any(
+        (Verdict v) => v.authorId == aliceId && v.productRef == shared.ref && v.space == Space.group,
+      ),
+      isTrue,
+    );
+    final List<Verdict> aliceVerdicts = await alice.repo.watchVerdicts().first;
+    expect(
+      aliceVerdicts.any(
+        (Verdict v) => v.authorId == bobId && v.productRef == bobProduct.ref && v.space == Space.group,
+      ),
+      isTrue,
+    );
+
+    // Freshness becomes real: peer data arrival updates lastReceivedAt.
+    final List<AuthorProfile> bobAuthors = await bob.repo.watchAuthors().first;
+    expect(bobAuthors.firstWhere((AuthorProfile a) => a.id == aliceId).lastReceivedAt, isNotNull);
+    final List<AuthorProfile> aliceAuthors = await alice.repo.watchAuthors().first;
+    expect(aliceAuthors.firstWhere((AuthorProfile a) => a.id == bobId).lastReceivedAt, isNotNull);
+
+    // Manifest merge: creator stays owner, joiner is editor on both devices.
+    final GroupManifest aliceManifest = (await alice.repo.readManifest())!;
+    final GroupManifest bobManifest = (await bob.repo.readManifest())!;
+    expect(aliceManifest.memberById(aliceId)!.role, MemberRole.owner);
+    expect(aliceManifest.memberById(bobId)!.role, MemberRole.editor);
+    expect(bobManifest.memberById(aliceId)!.role, MemberRole.owner);
+    expect(bobManifest.memberById(bobId)!.role, MemberRole.editor);
+
+    // Invariant 2: personal rows never travel.
+    expect(await bob.repo.productByRef(privateProduct.ref), isNull);
+
+    // Invariant 1: author bundle contains only own group verdicts.
+    final ExportBundle aliceBundle = await alice.repo.buildAuthorExportBundle();
+    expect(aliceBundle.verdicts.every((Verdict v) => v.authorId == aliceId), isTrue);
+    expect(aliceBundle.verdicts.every((Verdict v) => v.space == Space.group), isTrue);
+    expect(aliceBundle.verdicts, hasLength(1));
+    final ExportBundle bobBundle = await bob.repo.buildAuthorExportBundle();
+    expect(bobBundle.verdicts.every((Verdict v) => v.authorId == bobId), isTrue);
+
+    // Second exchange is idempotent.
+    final LanSyncResult again = await exchangeWithPeer(repo: bob.repo, peer: alicePeer);
+    expect(again.verdictsAdded, 0);
+    expect(again.verdictsUpdated, 0);
+    expect(again.productsAdded, 0);
+    expect(again.productsUpdated, 0);
+  });
+}

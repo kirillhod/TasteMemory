@@ -82,7 +82,10 @@
   "groupCreateAction": "Создать группу",
   "groupImportAction": "Импорт файла",
   "groupJoinQrAction": "Войти по QR",
-  "groupJoinSoon": "Присоединение по QR-приглашению появится в следующей версии.",
+  "joinGroupTitle": "Вход в группу",
+  "joinGroupSubmit": "Войти в группу",
+  "joinGroupAlreadyIn": "Вы уже в другой группе. Выйдите из текущей, чтобы войти в новую.",
+  "joinInviteConfirm": "Войти",
 
   "scanOrManual": "Не сканируется? Введите код или вручную",
   "scanManualAction": "Вручную",
@@ -92,7 +95,7 @@
     "placeholders": { "value": { "type": "String" } }
   },
   "scanInviteTitle": "Приглашение в группу",
-  "scanInviteBody": "Это QR-приглашение в группу «{name}». Присоединение по QR появится в следующей версии — попросите файл-приглашение или экспорт базы.",
+  "scanInviteBody": "Это QR-приглашение в группу «{name}». Войдите, чтобы настроить профиль и подключиться к группе.",
   "@scanInviteBody": {
     "placeholders": { "name": { "type": "String" } }
   },
@@ -257,6 +260,23 @@
   "groupMembersTitle": "Участники",
   "groupMeBadge": "это вы",
   "groupLeftBadge": "вышел",
+  "groupRoleMenu": "Изменить роль",
+  "groupRoleUpdated": "Роль участника {name}: {role}",
+  "@groupRoleUpdated": {
+    "placeholders": {
+      "name": { "type": "String" },
+      "role": { "type": "String" }
+    }
+  },
+  "groupRejoinAction": "Вернуться в группу",
+  "groupRejoined": "Вы снова в группе",
+  "groupLeaveAction": "Выйти из группы",
+  "groupLeaveTitle": "Выйти из группы?",
+  "groupLeaveBody": "Ваши вердикты останутся в группе с пометкой «вышел». Вернуться можно в любой момент.",
+  "groupLeaveConfirm": "Выйти",
+  "groupLeftDone": "Вы вышли из группы — данные остались",
+  "roleViewerNotice": "Вы читатель в этой группе — новые вердикты не записываются.",
+  "groupLeftNotice": "Вы вышли из группы. Вернитесь в группу, чтобы снова писать вердикты.",
   "roleOwner": "владелец",
   "roleEditor": "редактор",
   "roleViewer": "читатель",
@@ -277,8 +297,65 @@
   },
   "groupInviteTitle": "Пригласить участников",
   "groupSyncAction": "Синк сейчас",
-  "syncSoonTitle": "Синхронизация — в следующей версии",
-  "syncSoonBody": "В этой версии групповая база передаётся файлом: «Экспорт группы» → «Импорт файла». LAN-синхронизация, QR-парование и hotspot появятся в фазе 2.",
+  "joinPairingTitle": "Подключение к группе",
+  "joinPairingIntro": "Вы в группе «{group}». Найдите устройство с той же группой в локальной сети Wi‑Fi и обменяйтесь данными. Если устройства не видят друг друга, используйте файл группы.",
+  "@joinPairingIntro": {
+    "placeholders": { "group": { "type": "String" } }
+  },
+  "joinPairingWaiting": "Ищем устройства в локальной сети…",
+  "joinPairingNoPeers": "Пока никого не видно. Откройте TasteMemory на другом устройстве в той же Wi‑Fi сети и нажмите «Обновить».",
+  "joinPairingFileAction": "Импортировать файл группы",
+  "syncTitle": "Синхронизация",
+  "syncExchanging": "Обмениваемся данными…",
+  "syncFoundTitle": "Найденные устройства",
+  "syncPeerAction": "Обменяться",
+  "syncNoPeers": "Пока никого не видно в локальной сети. Откройте TasteMemory на другом устройстве в той же Wi‑Fi сети и нажмите «Обновить».",
+  "syncRefreshAction": "Обновить",
+  "syncLanUnavailable": "Поиск по локальной сети недоступен. Можно обменяться файлом группы.",
+  "syncHotspotHint": "Не видно друг друга? Включите точку доступа на одном телефоне, подключите второй к ней и нажмите «Обновить».",
+  "hotspotAction": "Включить точку доступа",
+  "hotspotTitle": "Точка доступа TasteMemory",
+  "hotspotBody": "Подключите второе устройство к этой сети Wi‑Fi, затем нажмите «Обновить» на обоих телефонах.",
+  "hotspotSsid": "Сеть: {ssid}",
+  "@hotspotSsid": {
+    "placeholders": { "ssid": { "type": "String" } }
+  },
+  "hotspotPassword": "Пароль: {password}",
+  "@hotspotPassword": {
+    "placeholders": { "password": { "type": "String" } }
+  },
+  "hotspotStop": "Остановить",
+  "hotspotUnavailable": "Не удалось включить точку доступа: {error}",
+  "@hotspotUnavailable": {
+    "placeholders": { "error": { "type": "String" } }
+  },
+  "syncFailed": "Не удалось синхронизироваться: {error}",
+  "@syncFailed": {
+    "placeholders": { "error": { "type": "String" } }
+  },
+  "syncPeerChanged": "С {name}: товаров {products}, вердиктов {verdicts}, фото {photos}",
+  "@syncPeerChanged": {
+    "placeholders": {
+      "name": { "type": "String" },
+      "products": { "type": "int" },
+      "verdicts": { "type": "int" },
+      "photos": { "type": "int" }
+    }
+  },
+  "syncPeerNoChanges": "С {name}: всё уже актуально",
+  "@syncPeerNoChanges": {
+    "placeholders": { "name": { "type": "String" } }
+  },
+  "syncDoneTitle": "Синхронизация завершена",
+  "syncDoneBody": "Товаров: {products}, вердиктов: {verdicts}, фото: {photos}, новых авторов: {authors}.",
+  "@syncDoneBody": {
+    "placeholders": {
+      "products": { "type": "int" },
+      "verdicts": { "type": "int" },
+      "photos": { "type": "int" },
+      "authors": { "type": "int" }
+    }
+  },
   "groupExportAction": "Экспорт группы",
   "groupExportWithPhotosAction": "Экспорт с фото",
   "groupExportHint": "Экспортирует групповые вердикты всех участников. Личное в файл не попадёт.",
