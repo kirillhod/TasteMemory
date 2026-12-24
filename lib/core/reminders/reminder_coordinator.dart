@@ -74,8 +74,9 @@ class ReminderCoordinator {
       await gateway.cancelReminders();
       return;
     }
-    // Notification texts follow the app language (same resolution as the UI).
-    final Locale locale = resolveAppLocale(
+    // Notification texts follow the app language (same in-app setting as the UI).
+    final Locale locale = resolveEffectiveLocale(
+      settings[SettingKeys.appLanguage],
       WidgetsBinding.instance.platformDispatcher.locale,
       AppLocalizations.supportedLocales,
     );

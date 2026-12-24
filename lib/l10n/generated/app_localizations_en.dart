@@ -806,6 +806,18 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settingsProfileSaved => 'Profile saved';
 
   @override
+  String get settingsLanguageSection => 'Language';
+
+  @override
+  String get languageSystem => 'System';
+
+  @override
+  String get languageRussian => 'Russian';
+
+  @override
+  String get languageEnglish => 'English';
+
+  @override
   String get avatarLabel => 'Avatar';
 
   @override

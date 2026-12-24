@@ -1492,6 +1492,30 @@ abstract class AppLocalizations {
   /// **'Профиль сохранён'**
   String get settingsProfileSaved;
 
+  /// No description provided for @settingsLanguageSection.
+  ///
+  /// In ru, this message translates to:
+  /// **'Язык'**
+  String get settingsLanguageSection;
+
+  /// No description provided for @languageSystem.
+  ///
+  /// In ru, this message translates to:
+  /// **'Как в системе'**
+  String get languageSystem;
+
+  /// No description provided for @languageRussian.
+  ///
+  /// In ru, this message translates to:
+  /// **'Русский'**
+  String get languageRussian;
+
+  /// No description provided for @languageEnglish.
+  ///
+  /// In ru, this message translates to:
+  /// **'English'**
+  String get languageEnglish;
+
   /// No description provided for @avatarLabel.
   ///
   /// In ru, this message translates to:

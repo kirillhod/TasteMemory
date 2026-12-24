@@ -83,7 +83,17 @@ void main() {
       expect(manifestXml, contains('android.intent.action.BOOT_COMPLETED'));
       expect(manifestXml, isNot(contains('USE_FULL_SCREEN_INTENT')));
       expect(manifestXml, isNot(contains('REQUEST_IGNORE_BATTERY_OPTIMIZATIONS')));
-      expect(manifestXml, isNot(contains('FOREGROUND_SERVICE')));
+      final String declarationsOnly = manifestXml.replaceAll(
+        RegExp(r'<uses-permission[^>]*tools:node="remove"[^>]*/>'),
+        '',
+      );
+      expect(declarationsOnly, isNot(contains('FOREGROUND_SERVICE')));
+    });
+
+    test('workmanager foreground-service permissions are explicitly stripped from the merged manifest', () {
+      expect(manifestXml, contains('tools:node="remove"'));
+      expect(manifestXml, contains('android.permission.FOREGROUND_SERVICE'));
+      expect(manifestXml, contains('android.permission.FOREGROUND_SERVICE_SHORT_SERVICE'));
     });
 
     test('camera is not a required hardware feature (manual path must work)', () {

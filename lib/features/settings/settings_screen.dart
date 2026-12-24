@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/data/setting_keys.dart';
+import '../../core/l10n/app_locale.dart';
 import '../../core/models/models.dart';
 import '../../core/providers.dart';
 import '../../core/sync_core/export_format.dart';
@@ -89,6 +90,10 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     ref.invalidate(notificationsEnabledProvider);
   }
 
+  Future<void> _setLanguage(String value) async {
+    await ref.read(repositoryProvider).setSetting(SettingKeys.appLanguage, value);
+  }
+
   Future<void> _backupPersonal() async {
     final AppLocalizations l10n = AppLocalizations.of(context);
     try {
@@ -121,6 +126,8 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     final int startHour = int.tryParse(settings[SettingKeys.reminderStartHour] ?? '') ?? 19;
     final int endHour = int.tryParse(settings[SettingKeys.reminderEndHour] ?? '') ?? 21;
     final bool? notificationsAllowed = ref.watch(notificationsEnabledProvider).value;
+    final String rawLanguage = settings[SettingKeys.appLanguage] ?? appLanguageSystem;
+    final String language = rawLanguage == 'ru' || rawLanguage == 'en' ? rawLanguage : appLanguageSystem;
 
     return Scaffold(
       appBar: AppBar(title: Text(l10n.settingsTitle)),
@@ -171,6 +178,27 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
               onPressed: me == null || _busy ? null : () => _saveProfile(me),
               child: Text(l10n.settingsSaveProfile),
             ),
+          ),
+          const Divider(height: 32),
+
+          _SectionTitle(l10n.settingsLanguageSection),
+          SegmentedButton<String>(
+            segments: <ButtonSegment<String>>[
+              ButtonSegment<String>(
+                value: appLanguageSystem,
+                label: Text(l10n.languageSystem),
+              ),
+              ButtonSegment<String>(
+                value: 'ru',
+                label: Text(l10n.languageRussian),
+              ),
+              ButtonSegment<String>(
+                value: 'en',
+                label: Text(l10n.languageEnglish),
+              ),
+            ],
+            selected: <String>{language},
+            onSelectionChanged: (Set<String> selection) => _setLanguage(selection.first),
           ),
           const Divider(height: 32),
 
@@ -298,7 +326,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
           const Divider(height: 32),
 
           _SectionTitle(l10n.settingsAbout),
-          Text(l10n.settingsVersion('0.3.1'), style: theme.textTheme.bodySmall),
+          Text(l10n.settingsVersion('0.3.2'), style: theme.textTheme.bodySmall),
         ],
       ),
     );

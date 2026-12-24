@@ -359,6 +359,36 @@ void main() {
       await unmountApp(tester);
     });
 
+    testWidgets('language setting: system / Русский / English persists in settings', (
+      WidgetTester tester,
+    ) async {
+      useTallViewport(tester);
+      final TestHarness h = TestHarness();
+      addTearDown(h.close);
+      await h.onboard(withFamily: false);
+
+      await tester.pumpWidget(wrapApp(h, const SettingsScreen()));
+      await settleDatabase(tester);
+      expect(find.text('Язык'), findsOneWidget);
+      expect(find.text('Как в системе'), findsOneWidget);
+
+      await tester.tap(find.text('English'));
+      await tester.pumpAndSettle();
+      await settleDatabase(tester);
+      expect(await h.repo.getSetting(SettingKeys.appLanguage), 'en');
+
+      await tester.tap(find.text('Русский'));
+      await tester.pumpAndSettle();
+      await settleDatabase(tester);
+      expect(await h.repo.getSetting(SettingKeys.appLanguage), 'ru');
+
+      await tester.tap(find.text('Как в системе'));
+      await tester.pumpAndSettle();
+      await settleDatabase(tester);
+      expect(await h.repo.getSetting(SettingKeys.appLanguage), 'system');
+      await unmountApp(tester);
+    });
+
     testWidgets('profile edit saves name and emoji', (WidgetTester tester) async {
       useTallViewport(tester);
       final TestHarness h = TestHarness();
@@ -456,6 +486,13 @@ void main() {
       expect(ru.reminders.lastTitle, 'Что нового попробовать?');
       expect(ru.reminders.lastBody, contains('«На пробу»'));
       expect(ru.reminders.lastChannelName, 'Напоминания о дегустации');
+
+      // The in-app language setting overrides the device language everywhere,
+      // including already scheduled reminder texts.
+      await ru.repo.setSetting(SettingKeys.appLanguage, 'en');
+      await settleDatabase(tester);
+      expect(ru.reminders.lastTitle, 'Anything new to try?');
+      expect(ru.reminders.lastChannelName, 'Tasting reminders');
       await unmountApp(tester);
 
       tester.platformDispatcher.localeTestValue = const Locale('en');

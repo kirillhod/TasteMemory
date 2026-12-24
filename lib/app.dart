@@ -20,6 +20,8 @@ class MyTasteApp extends ConsumerWidget {
     ref.watch(reminderCoordinatorProvider);
     final bool ready = ref.watch(dataReadyProvider);
     final bool onboarded = ref.watch(onboardedProvider);
+    final String? language = ref.watch(appLanguageProvider);
+    final Locale? forcedLocale = language == 'ru' || language == 'en' ? Locale(language!) : null;
 
     return MaterialApp(
       onGenerateTitle: (BuildContext context) =>
@@ -28,6 +30,7 @@ class MyTasteApp extends ConsumerWidget {
       theme: AppTheme.light(),
       darkTheme: AppTheme.dark(),
       themeMode: ThemeMode.system,
+      locale: forcedLocale,
       localeResolutionCallback: resolveAppLocale,
       supportedLocales: AppLocalizations.supportedLocales,
       localizationsDelegates: AppLocalizations.localizationsDelegates,

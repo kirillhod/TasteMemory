@@ -1,7 +1,7 @@
 name: mytaste
 description: "MyTaste — personal taste memory for store products."
 publish_to: 'none'
-version: 0.3.1+4
+version: 0.3.2+5
 
 environment:
   sdk: ^3.14.4
@@ -34,6 +34,10 @@ dependencies:
   qr_flutter: ^4.1.0
   saf_util: ^3.3.0
   saf_stream: ^4.1.0
+  # Phase 2 (SPEC §7): LAN discovery + local HTTP exchange + background sync.
+  bonsoir: ^7.1.6
+  shelf: ^1.4.3
+  workmanager: ^0.10.11
 
 dev_dependencies:
   flutter_test:
@@ -45,6 +49,7 @@ dev_dependencies:
   drift_dev: ^2.36.0
   freezed: ^4.0.3
   json_serializable: ^6.15.2
+  patrol: ^4.12.0
 
 flutter:
   uses-material-design: true

@@ -126,6 +126,11 @@ final Provider<AuthorProfile?> myProfileProvider = Provider<AuthorProfile?>((Ref
   return null;
 });
 
+/// In-app language setting ('system' when unset, or 'ru'/'en').
+final Provider<String?> appLanguageProvider = Provider<String?>((Ref ref) {
+  return ref.watch(settingsProvider).value?[SettingKeys.appLanguage];
+});
+
 final Provider<GroupManifest?> manifestProvider = Provider<GroupManifest?>((Ref ref) {
   final String? raw = ref.watch(settingsProvider).value?[SettingKeys.groupManifest];
   if (raw == null) {

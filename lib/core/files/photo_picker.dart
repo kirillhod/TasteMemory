@@ -46,27 +46,54 @@ class DevicePhotoPicker implements PhotoPicker {
     final Directory docs = await getApplicationDocumentsDirectory();
     final Directory photos = Directory(p.join(docs.path, 'photos'));
     await photos.create(recursive: true);
-    final String dest = p.join(photos.path, '${const Uuid().v4()}.jpg');
+    final String base = p.join(photos.path, const Uuid().v4());
 
-    // Compression is mandatory for manual photos (SPEC §7: flutter_image_compress).
+    // One canonical format for all product photos: lossy WebP (25–35% smaller
+    // than JPEG at similar quality; Android/iOS decode it natively since
+    // API 24). JPEG is the fallback if WebP compression fails on a device.
+    final String? webp = await _compressProductPhoto(
+      picked.path,
+      '$base.webp',
+      CompressFormat.webp,
+    );
+    if (webp != null) {
+      return webp;
+    }
+    final String jpegDest = '$base.jpg';
+    final String? jpeg = await _compressProductPhoto(
+      picked.path,
+      jpegDest,
+      CompressFormat.jpeg,
+    );
+    if (jpeg != null) {
+      return jpeg;
+    }
+    // Last resort so adding a product never fails because of a codec problem.
+    final File copy = await File(picked.path).copy(jpegDest);
+    return copy.path;
+  }
+
+  Future<String?> _compressProductPhoto(
+    String source,
+    String dest,
+    CompressFormat format,
+  ) async {
     try {
       final XFile? compressed = await FlutterImageCompress.compressAndGetFile(
-        picked.path,
+        source,
         dest,
         quality: 80,
         minWidth: 1024,
         minHeight: 1024,
-        format: CompressFormat.jpeg,
+        format: format,
       );
       if (compressed != null && await File(compressed.path).exists()) {
         return compressed.path;
       }
     } on Object {
-      // Fall through to a plain copy so adding a product never fails because
-      // of a codec problem on an exotic image format.
+      // Try the next format.
     }
-    final File copy = await File(picked.path).copy(dest);
-    return copy.path;
+    return null;
   }
 
   @override
@@ -81,23 +108,27 @@ class DevicePhotoPicker implements PhotoPicker {
       return null;
     }
     // Avatars travel inside open JSON manifests/exports, so they must stay tiny:
-    // a 256 px JPEG data URI is a few kilobytes.
-    try {
-      final Uint8List compressed = await FlutterImageCompress.compressWithList(
-        await picked.readAsBytes(),
-        minWidth: 256,
-        minHeight: 256,
-        quality: 78,
-        format: CompressFormat.jpeg,
-      );
-      if (compressed.isNotEmpty) {
-        return 'data:image/jpeg;base64,${base64Encode(compressed)}';
+    // a 256 px WebP data URI is a few kilobytes. JPEG is the fallback.
+    final Uint8List raw = await picked.readAsBytes();
+    for (final CompressFormat format in <CompressFormat>[CompressFormat.webp, CompressFormat.jpeg]) {
+      try {
+        final Uint8List compressed = await FlutterImageCompress.compressWithList(
+          raw,
+          minWidth: 256,
+          minHeight: 256,
+          quality: 78,
+          format: format,
+        );
+        if (compressed.isNotEmpty) {
+          final String mime = format == CompressFormat.webp ? 'webp' : 'jpeg';
+          return 'data:image/$mime;base64,${base64Encode(compressed)}';
+        }
+      } on Object {
+        // Try the next format.
       }
-    } on Object {
-      // Fall through to the original bytes; ProfileAvatar falls back to emoji
-      // if the bytes cannot be decoded.
     }
-    final List<int> raw = await picked.readAsBytes();
+    // Fall through to the original bytes; ProfileAvatar falls back to emoji
+    // if the bytes cannot be decoded.
     return 'data:image/jpeg;base64,${base64Encode(raw)}';
   }
 }

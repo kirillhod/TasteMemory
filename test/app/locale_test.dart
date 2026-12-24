@@ -23,4 +23,32 @@ void main() {
       expect(resolveAppLocale(null, supported), const Locale('ru'));
     });
   });
+
+  group('resolveEffectiveLocale (in-app language setting)', () {
+    test('system setting follows the device language', () {
+      expect(
+        resolveEffectiveLocale(appLanguageSystem, const Locale('en', 'US'), supported),
+        const Locale('en'),
+      );
+      expect(
+        resolveEffectiveLocale(null, const Locale('ru', 'RU'), supported),
+        const Locale('ru'),
+      );
+      expect(
+        resolveEffectiveLocale('unknown', const Locale('de', 'DE'), supported),
+        const Locale('ru'),
+      );
+    });
+
+    test('explicit ru/en overrides the device language', () {
+      expect(
+        resolveEffectiveLocale('en', const Locale('ru', 'RU'), supported),
+        const Locale('en'),
+      );
+      expect(
+        resolveEffectiveLocale('ru', const Locale('en', 'US'), supported),
+        const Locale('ru'),
+      );
+    });
+  });
 }
