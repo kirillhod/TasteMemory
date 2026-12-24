@@ -17,7 +17,7 @@ Full specification — [docs/SPEC.md](docs/SPEC.md). Decision registry —
 For agents and new contributors: [AGENTS.md](AGENTS.md) and
 [docs/CONTEXT_MAP.md](docs/CONTEXT_MAP.md). All project documentation is in English.
 
-## Current status: phase 2 in progress; v0.5.0
+## Current status: phase 2 in progress; v0.5.1
 
 Phase 0 gate accepted on device 1 (ADR-014); phase 1 (local MVP + manual
 file exchange) is complete; tags `v0.2.0`–`v0.4.0`.
@@ -28,8 +28,8 @@ packs one ZIP (`tastememory-export.json` + `photos/<sha256>.webp`) for remote sh
 "Import file" recognizes ZIP, verifies hashes and imports atomically. Added `archive`
 and `crypto`. SAF folder and LAN sync are the next phase 2 steps.
 
-**Post-0.5.0 fix (ADR-027):** the scanner camera is off at launch and starts only when
-the Scan tab is opened; after leaving the tab it sleeps after 12 s, and it stops
+**v0.5.1 — scanner camera fix (ADR-027):** the camera is off at launch and starts only
+when the Scan tab is opened; after leaving the tab it sleeps after 12 s, and it stops
 immediately when the app goes to the background. Hidden-tab detections are ignored.
 
 Earlier milestones (ADR-021…025): "family" wording replaced by "group", profile photo
@@ -39,7 +39,7 @@ photo canon, app renamed to TasteMemory (`tastememory` package, `com.kirillhod.t
 DB `tastememory.sqlite`, formats `tastememory.export` / `tastememory.invite`, QR scheme
 `tastememory://invite`), group name editing in settings (`name_updated_at`, id/key stable).
 
-Modern features (phase 1 + 0.5.0):
+Modern features (phase 1 + 0.5.1):
 
 - **S0 Onboarding:** value → permissions (camera requested by the scanner, notifications
   optional) → "Just me" (3 taps) / "With group" → group creation.
@@ -77,14 +77,14 @@ Verified (2026-12-24):
 - `flutter test` — 205 tests, all green (core, drift DB and invariants 1–7, OFF, widget
   tests for onboarding, catalog, card, group/import, settings, try queue, product
   editing, avatar and photo source, manifest invariants);
-- `flutter build apk --release --split-per-abi` — APK 0.5.0: `arm64-v8a` 29.1 MB,
-  `armeabi-v7a` 25.8 MB, `x86_64` 31.3 MB (versionName 0.5.0, versionCode 2007). `aapt2`:
+- `flutter build apk --release --split-per-abi` — APK 0.5.1: `arm64-v8a` 29.1 MB,
+  `armeabi-v7a` 25.8 MB, `x86_64` 31.3 MB (versionName 0.5.1, versionCode 2008). `aapt2`:
   `com.kirillhod.tastememory`, label `TasteMemory`, minSdk 24, targetSdk 36, compileSdk
   37, permissions without `SCHEDULE_EXACT_ALARM`, storage or `FOREGROUND_SERVICE*`
   (workmanager foreground permissions explicitly removed via `tools:node="remove"`;
   `VIBRATE` from notifications and `WAKE_LOCK` from workmanager remain — normal
-  permissions), reminder receivers in place. Installed on the test Android phone over 0.4.0
-  (2026-12-24 20:53).
+  permissions), reminder receivers in place. Installed on the test Android phone over 0.5.0
+  (2026-12-24 21:23); copies `TasteMemory-0.5.1-<abi>.apk` are next to the build output.
 - APK size: `arm64-v8a` 29.1 MB is above the ~25 MB target (23.1 MB in phase 0; +0.8 MB
   in 0.5.0 from `archive`/`crypto`). Weight added by SQLite (`sqlite3`),
   `flutter_local_notifications`, `image_picker`, `flutter_image_compress`,

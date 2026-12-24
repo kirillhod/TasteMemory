@@ -28,9 +28,10 @@ SPEC wins. Decisions in SPEC §2 are fixed; new or disputed points go to
   schema v3), content-addressed photos `photos/<sha256>.webp`, ZIP export/import with
   photos; added `archive`, `crypto`. 198 tests green, `flutter analyze` clean; APK 0.5.0
   installed on the phone; tag `v0.5.0`.
-- Post-0.5.0 fix (ADR-027): scanner camera is on demand — off at launch, starts when
-  the Scan tab is opened, sleeps 12 s after leaving, stops in background; hidden-tab
-  detections ignored. 205 tests green, `flutter analyze` clean.
+- `v0.5.1` (ADR-027): scanner camera is on demand — off at launch, starts when the Scan
+  tab is opened, sleeps 12 s after leaving, stops in background; hidden-tab detections
+  ignored. 205 tests green, `flutter analyze` clean; APK 0.5.1 (arm64-v8a 29.1 MB,
+  versionCode 2008) installed on the phone; tag `v0.5.1`.
 - Phase 2 remaining: SAF folder `group/<author_id>.json` + `group/photos/` (invariant 1
   on disk), QR join (S6.3), mDNS + HTTP exchange (`bonsoir`, `shelf`), hotspot (native
   Kotlin `LocalOnlyHotspot`), "Sync now" + real sync freshness, roles/leave/return UI
