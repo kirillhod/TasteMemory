@@ -129,7 +129,7 @@ verdict is written.
 | S6.8 | Export/import | JSON (group/my opinions) → share; import → preview → merge with dedup; foreign group → authors into mine |
 | S7 | Settings | Profile, reminder window (default 19–21), personal backup, trust model, OFF attribution (ODbL) |
 | S8 | Manual add | Photo+name, compression, extra code binding, duplicate merge suggestion |
-| S9 | Shopping lists | Personal/group lists; items from catalog (by product ref) or manual with stable local `itemId` (flat free-text rows with qty/unit, e.g. "Яблоки Гала — 6 шт", "Яблоки зелёные — 4 шт"; no taxonomy, explicit merge only); qty needed/taken; "Start shopping" active session; scan: if 1 remains → mark taken immediately + Undo snackbar (2 s duplicate guard), otherwise confirmation sheet ("Took 1 / Took all / Cancel"); shopping mode shows all active group members' verdicts by default, optional "for whom" per item; share list to group; bought items are never auto-deleted — unbought stay on top, bought move to a bottom "Bought" section; sort/filter; explicit "Clear bought". No prices, calories, recipes, stock or general list-app features |
+| S9 | Shopping lists | Personal/group lists; every item references a catalog product (`Product.ref`): barcoded or manual product without a barcode (S8 manual product, `gtin == null`, `ref = localId` UUID; variants are separate products like "Яблоки Гала" / "Яблоки зелёные", no taxonomy; product metadata syncs with the group list so other members see and can rate it); qty needed/taken; "Start shopping" active session; scan: if 1 remains → mark taken immediately + Undo snackbar (2 s duplicate guard), otherwise confirmation sheet ("Took 1 / Took all / Cancel"); shopping mode shows all active group members' verdicts by default, optional "for whom" per item; group sync covers only planned list content (products, quantities, units, "for whom", notes); taken/bought progress is local-only and never exported; bought items are never auto-deleted — unbought stay on top, bought move to a bottom "Bought" section; sort/filter; explicit "Clear bought". No prices, calories, recipes, stock or general list-app features |
 
 **Dialogs:** D1 "What others will see" (on creation AND on join, explicit confirmation);
 D2 "Can't unsee" (first lock: copies are already on others' devices, they will be
@@ -165,10 +165,12 @@ shop and sees "Dad 🟢 buy the strawberry one". Fully offline.
 - S8: photo is compressed; merge preserves verdicts of all authors.
 - S9: scanning never changes quantity silently when more than 1 remains; remaining 1
   marks taken immediately with Undo; a repeated scan/debounce cannot add the same pack
-  twice; manual items without a barcode work via `itemId`; personal lists never leave the
-  device; group lists sync only within their group; shopping mode shows group opinions
-  (and the target person's verdict when "for whom" is set); bought items stay in the list
-  (bottom section) and are removed only by an explicit "Clear bought".
+  twice; manual products without a barcode are created as catalog products (`ref` UUID)
+  and reach other members with the group list; taken/bought progress is local to the
+  device and never appears in export/sync; personal lists never leave the device; group
+  lists sync only their planned content within their group; shopping mode shows group
+  opinions (and the target person's verdict when "for whom" is set); bought items stay in
+  the list (bottom section) and are removed only by an explicit "Clear bought".
 
 **Non-functional gates:**
 | Metric | Threshold |

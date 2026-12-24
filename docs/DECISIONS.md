@@ -860,13 +860,19 @@ working assumptions were accepted. Disputed items go to "Open questions" for the
     a dialog and shows an Undo snackbar (existing 2 s duplicate debounce still applies;
     scanning a fully taken item does not increment silently). If more than 1 remains, the
     confirmation sheet with `− 1 +` opens.
-  - **Manual item identity:** manual items (apples) are not matched by barcode; each list
-    item has a stable UUID `itemId` and nullable `productRef` (catalog link when the item
-    comes from a product). Manual items are flat free-text rows (variants are separate
-    rows, e.g. "Яблоки Гала" and "Яблоки зелёные"); no product taxonomy. Sync/merge works
-    by `itemId`; adding a manual item with the same normalized name + unit in the same
-    list offers to increase the existing item; two duplicates added independently on
-    different devices can be merged explicitly (quantities summed).
+  - **Manual products are catalog products:** every shopping-list item references a
+    catalog product (`productRef` required). Barcode-less goods (apples) are S8 manual
+    products with `gtin == null` and `ref = localId` UUID; variants are separate manual
+    products ("Яблоки Гала", "Яблоки зелёные"), no taxonomy. Group list export includes
+    the product metadata referenced by group-list items, so another member receives the
+    manual product (and can see/rate it); duplicates created on different devices are
+    handled by the existing manual-product merge (D4), extended to move/merge list items.
+    `itemId` is only the list-line key (one product may be in several lists).
+  - **Shopping progress is local-only:** "Start shopping", active session and
+    taken/bought marks live only on the device and are never exported/synced. The group
+    syncs only planned list content (products, quantities, units, optional "for whom",
+    notes) through existing LAN/file group sync; there is no real-time sync of bought
+    state.
   - **Group opinions and "for whom":** in shopping mode all active group members' verdicts
     are shown by default (so it is clear if nobody wants the product or someone does);
     "for whom" is an optional extra per item (pins the target member's verdict/warning).
@@ -874,9 +880,8 @@ working assumptions were accepted. Disputed items go to "Open questions" for the
     the top, bought move to a bottom "Bought" section. Sort: manual/added order (default),
     alphabetically; filter: All / To buy / Bought. "Clear bought" is an explicit action
     with confirmation.
-- **Open details to confirm with maintainer:** whether bought/taken progress syncs between
-  group members (only eventual sync via existing LAN/file, no real-time) and optional unit
-  labels.
+- **Defaults unless maintainer objects:** quantity is an integer plus optional unit label
+  ("шт" default, "кг"/"упак" editable).
 
 ## Open questions to the maintainer
 
