@@ -55,10 +55,10 @@ tables → targeted grep by symbol**. Read `AGENTS.md` first; canon is `docs/SPE
 
 | Screen / flow | File(s) | Notes |
 |---|---|---|
-| Root, navigation | `lib/main.dart`, `lib/app.dart`, `shell/home_shell.dart` | Splash → Onboarding → HomeShell; `IndexedStack` tabs (Products, Scan, Try, Group); scanner always mounted |
+| Root, navigation | `lib/main.dart`, `lib/app.dart`, `shell/home_shell.dart` | Splash → Onboarding → HomeShell; `IndexedStack` tabs (Products, Scan, Try, Group); camera only on active Scan tab +12 s grace (ADR-027) |
 | S0 Onboarding | `onboarding/onboarding_screen.dart` | 3 taps to "Just me"; "With group" → `CreateFamilyScreen` |
 | S1/S5 Products/Personal | `catalog/presentation/catalog_page.dart`, `catalog/domain/catalog_view.dart` | `buildCatalog`, `CatalogRow`, `CatalogFilter`, `isStaleAuthor` (> 24 h) |
-| S2 Scanner | `scanner/presentation/scanner_tab.dart`, `unknown_product_screen.dart`, `widgets/manual_code_dialog.dart`, `widgets/scanner_overlay.dart`; `scanner/domain/{scan_formats,scan_debounce,scan_code}.dart`; `scanner/application/{scanner_providers,startup_channel}.dart` | `_onDetect` → `pickScannedCode` → `ScanDebouncer` → `resolveBarcode`; `UnknownProductScreen` = S3c/D5 |
+| S2 Scanner | `scanner/presentation/scanner_tab.dart`, `unknown_product_screen.dart`, `widgets/{manual_code_dialog,scanner_overlay}.dart`; `scanner/domain/{scan_formats,scan_debounce,scan_code,scanner_wake_policy}.dart`; `scanner/application/{scanner_providers,startup_channel}.dart` | `_onDetect` → `pickScannedCode` → `ScanDebouncer` → `resolveBarcode`; camera policy ADR-027; `UnknownProductScreen` = S3c/D5 |
 | S3 Product card | `verdict/presentation/product_card_screen.dart`, `manual/product_edit_screen.dart` | `_put`, `_delete` (D3), `_lock` (D2), `_toggleTry`, `_mergeInto` (D4), "Edit product" → `ProductEditScreen`; states (a)/(b) |
 | S8 Manual add / edit | `manual/manual_add_screen.dart`, `manual/product_edit_screen.dart` | pops `productRef`; optional photo (gallery/camera via `showPhotoSourceSheet`); duplicate hint; edit name/brand/photo |
 | S4 Try queue | `try_queue/try_queue_page.dart` | `Dismissible` (`confirmDismiss` always `false`, list driven by stream), reminder banners |
@@ -67,9 +67,10 @@ tables → targeted grep by symbol**. Read `AGENTS.md` first; canon is `docs/SPE
 
 ## 3. Key flows (one line each)
 
-- **Scan:** `MobileScanner.onDetect` → `pickScannedCode` → `ScanDebouncer.accept` (dup
-  < 2 s) → `resolveBarcode`: GTIN/weight → `lookupProductRef` → card or
-  `UnknownProductScreen`; invite QR → placeholder dialog (never a card); unknown → snack.
+- **Scan:** `MobileScanner.onDetect` (active tab only) → `pickScannedCode` →
+  `ScanDebouncer.accept` (dup < 2 s) → `resolveBarcode`: GTIN/weight →
+  `lookupProductRef` → card or `UnknownProductScreen`; invite QR → placeholder dialog
+  (never a card); unknown → snack.
 - **Verdict:** UI → `repo.putVerdict(productRef, space: writeSpaceProvider, value, stars,
   note)` → drift → `verdictsProvider` → `productCardProvider`/`catalogRowsProvider`
   recompute; try-queue item marked `done`.
@@ -100,7 +101,7 @@ table streams `products/verdicts/aliases/tryItems/authors/settingsProvider`,
 | Merge/import rules | `merge.dart`, `export_format.dart`, `repository.importBundle` | `merge_test`, `repository_invariants_test` (import sections) | no cross-author LWW; keep idempotent/commutative |
 | New drift table/column | `db/app_database.dart` → `build_runner` → `repository` (streams/mappers) | `db_smoke_test`, `repository_invariants_test` | `schemaVersion=3`, `onCreate`; add migration on change |
 | UI screen/flow | the `features/…` file + `providers.dart` + ARB | widget test under `test/features/…` using `test_harness` | all strings in ARB (ru template + en), `gen-l10n`; not `flutter/material.dart` |
-| Scanner, formats, codes | `scan_formats.dart` (`kScanFormats`), `scanner_tab.dart`, `code_resolver.dart` | `scan_formats_test`, `code_resolver_test`, `scan_debounce_test` | fixed set of 6 formats (SPEC §2) |
+| Scanner, formats, codes | `scan_formats.dart` (`kScanFormats`), `scanner_tab.dart`, `scanner_wake_policy.dart`, `code_resolver.dart` | `scan_formats_test`, `code_resolver_test`, `scan_debounce_test`, `scanner_wake_policy_test` | fixed 6 formats; camera on demand + 12 s grace (ADR-027) |
 | Product card (S3) | `product_card_screen.dart` (by method), `verdict_style.dart`, `freshness.dart` | `catalog_and_card_test` | D2 once (`lock_warned`); deletion = tombstone only (D3) |
 | Manual add / D4 / D5 | `manual_add_screen.dart`, `unknown_product_screen.dart`, `repository.mergeProducts/bindCode` | `catalog_and_card_test` (D5), `repository_invariants_test` (D4) | D4 manual products only (`gtin == null`) |
 | Group: create, D1, QR, export/import | `family_page.dart`, `create_family_screen.dart`, `invite_screen.dart`, `d1_dialog.dart`, `import_flow.dart`, `import_preview_screen.dart`, `group_export.dart` | `group_settings_try_test` | D1 explicit consent; group export never includes personal |

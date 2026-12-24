@@ -28,6 +28,10 @@ packs one ZIP (`tastememory-export.json` + `photos/<sha256>.webp`) for remote sh
 "Import file" recognizes ZIP, verifies hashes and imports atomically. Added `archive`
 and `crypto`. SAF folder and LAN sync are the next phase 2 steps.
 
+**Post-0.5.0 fix (ADR-027):** the scanner camera is off at launch and starts only when
+the Scan tab is opened; after leaving the tab it sleeps after 12 s, and it stops
+immediately when the app goes to the background. Hidden-tab detections are ignored.
+
 Earlier milestones (ADR-021…025): "family" wording replaced by "group", profile photo
 avatars (WebP, JPEG fallback), camera/gallery product photos, product editing (name,
 brand, photo), reminder text follows app language, language switch in settings, WebP
@@ -42,8 +46,8 @@ Modern features (phase 1 + 0.5.0):
 - **S1/S5 Products and Personal:** [Personal|Group] switch, search (1000 products
   < 200 ms), filters 🟢/🔴/⚪/all, row "photo + name + my dot + group aggregate", banner
   "Personal never leaves the phone".
-- **S2 Scanner:** fullscreen, fixed formats (EAN-13/8, UPC-A/E, DataMatrix, QR), warm
-  camera (scanner lives in an `IndexedStack` from launch), torch, tap-to-focus, zoom,
+- **S2 Scanner:** fullscreen, fixed formats (EAN-13/8, UPC-A/E, DataMatrix, QR), camera
+  on demand (starts on the Scan tab, sleeps 12 s after leaving, ADR-027), torch, tap-to-focus, zoom,
   2 s duplicate debounce, "Can't scan? Enter code / Manually", manual input with check
   digit validation; group invite QR → join route, never a product card.
 - **S3 Product card:** (a) my verdict — banner, verdict change, stars 1–5, note, group
@@ -70,7 +74,7 @@ Modern features (phase 1 + 0.5.0):
 Verified (2026-12-24):
 
 - `flutter analyze` — clean;
-- `flutter test` — 198 tests, all green (core, drift DB and invariants 1–7, OFF, widget
+- `flutter test` — 205 tests, all green (core, drift DB and invariants 1–7, OFF, widget
   tests for onboarding, catalog, card, group/import, settings, try queue, product
   editing, avatar and photo source, manifest invariants);
 - `flutter build apk --release --split-per-abi` — APK 0.5.0: `arm64-v8a` 29.1 MB,

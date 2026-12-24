@@ -34,7 +34,7 @@ SPEC §11).
 
 ## 2. Automated tests (actually in the repository)
 
-`flutter test` — **198 tests, all green** (2026-12-24; after v0.3.0–v0.5.0 changes):
+`flutter test` — **205 tests, all green** (2026-12-24; after v0.3.0–v0.5.0 changes and ADR-027):
 
 | File | What it verifies |
 |---|---|
@@ -48,6 +48,8 @@ SPEC §11).
 | `test/core/off_test.dart` | OFF parser, code normalization, enrichment (fallback name, user name untouched, errors swallowed, manual products not queried) |
 | `test/data/repository_invariants_test.dart` | drift DB: onboarding/profile, verdicts (tombstone, resurrection, queue), lock (D2), aliases/D5, OFF update, D4 merge, export privacy (invariant 2), import/idempotency/commutativity, rejections (invariant 5), foreign group, personal backup, freshness > 24 h, catalog 1000 products < 200 ms |
 | `test/features/scanner/scan_debounce_test.dart` | 2 s window, 2 s boundary, manual input, clock backwards, reset |
+| `test/features/scanner/scanner_wake_policy_test.dart` | ADR-027: camera off at launch, wake on Scan tab, 12 s grace sleep after leaving, quick return keeps warm, immediate background sleep/resume, dispose cancels timer |
+| `test/features/scanner/scanner_tab_lifecycle_test.dart` | ADR-027 wiring: `HomeShell` passes the active tab to `ScannerTab`; fake camera starts only on Scan tab, sleeps after 12 s away, quick return keeps it, re-enter after sleep starts again |
 | `test/features/scanner/scan_formats_test.dart` | fixed format set, labels, code picking, DataMatrix/QR pass-through |
 | `test/features/scanner/manual_code_dialog_test.dart` | manual code dialog: length/check digit errors, valid GTIN-14, non-digit filtering, cancel |
 | `test/features/onboarding/onboarding_test.dart` | S0: value, 3 taps to "Just me", "Skip", notification denial/permission, "With group" → group creation |
@@ -73,8 +75,8 @@ SPEC §11).
 
 ## 4. What cannot be verified without a live device
 
-- Real decoding, warm camera, torch, tap-to-focus, zoom, camera permission denial
-  (test #12).
+- Real decoding, camera wake/sleep on tab switches and in background (ADR-027), torch,
+  tap-to-focus, zoom, camera permission denial (test #12).
 - Inexact reminder delivery in the 19–21 window on Android 13/14 and after reboot
   (tests #13, 14, 22).
 - SAF export/import with a real file manager/cloud (test #15).

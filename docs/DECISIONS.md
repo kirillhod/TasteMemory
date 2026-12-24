@@ -13,7 +13,7 @@ working assumptions were accepted. Disputed items go to "Open questions" for the
 | Spaces | "Personal" (outside sync) + one group "Family" | active |
 | Synchronization | D: LAN (mDNS + HTTP) + hotspot + QR + manual file; C: SAF folder | active |
 | Trust | Open JSON, soft roles (viewer does not write), honest consent screens | active |
-| Scanner | `mobile_scanner`, bundled ML Kit, fixed formats, warm camera | implemented in phase 0 |
+| Scanner | `mobile_scanner`, bundled ML Kit, fixed formats; camera on demand per maintainer (ADR-027) | implemented in phase 0; ADR-027 |
 | Product key | Normalized GTIN-14; DataMatrix → AI 01 (serial dropped); prefix 2 → binding | GTIN validation done; GS1/weights — phase 1 |
 | Manual add | Photo + name, no OCR | phase 1 |
 | Deletions | Tombstones | phase 1 |
@@ -115,7 +115,8 @@ working assumptions were accepted. Disputed items go to "Open questions" for the
   - torch — `controller.toggleTorch()`, zoom — `controller.setZoomScale(0.0…1.0)`, the
     slider shows 0…100 % of the zoom scale;
   - warm camera: controller created with `autoStart: true` at app start, scanner widget
-    mounted on the first screen.
+    mounted on the first screen (superseded by ADR-027: camera starts only on the active
+    Scan tab and sleeps after 12 s outside it).
 - **Why:** matches SPEC §2/§7/S2; minimum custom logic on top of the plugin.
 - **Consequences:** "first decode < 1 s" and "> 90 % from first aim" depend on frame
   quality and device — measured by the benchmark (docs/BENCHMARK.md).
@@ -331,9 +332,9 @@ working assumptions were accepted. Disputed items go to "Open questions" for the
 - **Status:** accepted
 - **Decision:**
   - `HomeShell`: `NavigationBar` + `IndexedStack` of 4 tabs (Products, Scan, Try,
-    Family). Scanner is mounted from launch → warm camera; scanner callbacks are ignored
-    when the tab is not on top or a route/dialog is above; 2 s duplicate debounce
-    (`ScanDebouncer`).
+    Family). Scanner is mounted from launch; camera is on demand per ADR-027; scanner
+    callbacks are ignored when the tab is not on top or a route/dialog is above; 2 s
+    duplicate debounce (`ScanDebouncer`).
   - Phase 0 benchmark UI and warm-up metrics are removed from the product scanner (kept
     in tag `v0.1.0` history; ADR-014). "Starting camera…" indicator and camera error
     with "Retry / Enter code / Manually" buttons are kept.
@@ -630,6 +631,37 @@ working assumptions were accepted. Disputed items go to "Open questions" for the
   0.5.0 (arm64-v8a 29.1 MB, versionCode 2007) installed on the phone 20:53. Remaining
   from Q7: SAF folder `group/<author_id>.json` + `group/photos/` and LAN transfer (next
   phase 2 steps).
+
+## ADR-027. Scanner camera wakes on the scan tab and sleeps after a short grace
+
+- **Date:** 2026-12-24
+- **Status:** accepted (replaces the always-warm camera part of ADR-005/ADR-017)
+- **Decision:**
+  - the scanner controller is created with `autoStart: false`; mounting the scanner
+    widget no longer turns the camera on;
+  - `HomeShell` passes `active` (`_index == 1`) to `ScannerTab`; the camera starts only
+    after the user opens the Scan tab for the first time;
+  - leaving the Scan tab starts a sleep timer: the camera stays warm for
+    `kScannerWakeGrace = 12 s` (requested window 10–15 s), then `controller.stop()` releases
+    the camera; returning within the grace cancels the timer and keeps the camera warm
+    without a restart;
+  - app backgrounding (`AppLifecycleState != resumed`) stops the camera immediately;
+    resuming wakes it only if the Scan tab is active;
+  - `_onDetect` ignores captures while the tab is inactive (`!widget.active`), so a warm
+    camera on another tab cannot open a card;
+  - the pure `ScannerWakePolicy` (`scanner/domain/scanner_wake_policy.dart`) owns the
+    timer state and is unit-tested.
+- **Why:** on weak phones the always-on camera + ML Kit loop heated the device and
+  drained the battery on Products/Try/Group tabs; the hidden scanner could also react to
+  an accidental barcode in view. The 12 s grace keeps quick tab peeks instant.
+- **Consequences:** first opening the Scan tab after launch shows the existing "Starting
+  camera..." indicator while the camera starts (phase 0 gate: camera ready < 1 s);
+  revisiting within 12 s is warm. The "warm camera from launch" wording in SPEC
+  §2/§3/S1 is superseded by the decision. 6 unit tests in
+  `scanner_wake_policy_test.dart` + a HomeShell/ScannerTab wiring widget test
+  (`scanner_tab_lifecycle_test.dart`, fake controller); 205 tests green,
+  `flutter analyze` clean. Live-device check of heating, permission dialog and first
+  decode is still needed.
 
 ## Open questions to the maintainer
 

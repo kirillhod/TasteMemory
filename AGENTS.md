@@ -28,6 +28,9 @@ SPEC wins. Decisions in SPEC §2 are fixed; new or disputed points go to
   schema v3), content-addressed photos `photos/<sha256>.webp`, ZIP export/import with
   photos; added `archive`, `crypto`. 198 tests green, `flutter analyze` clean; APK 0.5.0
   installed on the phone; tag `v0.5.0`.
+- Post-0.5.0 fix (ADR-027): scanner camera is on demand — off at launch, starts when
+  the Scan tab is opened, sleeps 12 s after leaving, stops in background; hidden-tab
+  detections ignored. 205 tests green, `flutter analyze` clean.
 - Phase 2 remaining: SAF folder `group/<author_id>.json` + `group/photos/` (invariant 1
   on disk), QR join (S6.3), mDNS + HTTP exchange (`bonsoir`, `shelf`), hotspot (native
   Kotlin `LocalOnlyHotspot`), "Sync now" + real sync freshness, roles/leave/return UI
@@ -157,8 +160,10 @@ manual, try_queue, group, settings); `lib/l10n/` (ARB + generated). Symbols and 
 - **UI:** Material import is `package:material_ui/material_ui.dart` (not
   `flutter/material.dart`). All user strings via `AppLocalizations` (ARB ru template + en
   in sync; `flutter gen-l10n` after ARB edits). `HomeShell` keeps `IndexedStack` of 4 tabs
-  (Products, Scan, Try, Group); scanner is always mounted (warm camera), callbacks ignored
-  unless route is current and `_busy` is false; debounce via `ScanDebouncer`. Scanner is
+  (Products, Scan, Try, Group); scanner stays mounted but its camera is on demand
+  (starts on the active Scan tab, sleeps 12 s after leaving, stops in background;
+  ADR-027), callbacks ignored unless the tab is active, route is current and `_busy` is
+  false; debounce via `ScanDebouncer`. Scanner is
   always dark (`AppTheme.dark()` + `ScannerColors`). S3 card: (a) my verdict in active
   space, (b) no verdict → 3 buttons, (c) unknown → `UnknownProductScreen`. Freshness
   > 24 h is shown only for foreign data (`lastReceivedAt`); "left" badge from
