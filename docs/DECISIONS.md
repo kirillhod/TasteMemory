@@ -1,658 +1,647 @@
-# Реестр решений (ADR-lite)
+# Decision registry (ADR-lite)
 
-Формат записи: **решение / почему / дата**. Зафиксированные решения из SPEC §2 не
-пересматриваются; ADR ниже описывают, как агент реализует их в коде, и какие рабочие
-допущения приняты. Спорное — выносится в раздел «Открытые вопросы» к владелец.
+Entry format: **decision / why / date**. Fixed decisions from SPEC §2 are not
+reconsidered; the ADRs below describe how the agent implements them in code and which
+working assumptions were accepted. Disputed items go to "Open questions" for the maintainer.
 
-## Зафиксированные решения (SPEC §2) — краткая сводка
+## Fixed decisions (SPEC §2) — summary
 
-| Область | Решение | Статус |
+| Area | Decision | Status |
 |---|---|---|
-| Платформа | Android-first на Flutter; iOS/web позже | действует |
-| Модель данных | Личные мнения + общий вид; вердикт всегда с автором | действует |
-| Пространства | «Личное» (вне синка) + одна группа «Семья» | действует |
-| Синхронизация | D: LAN (mDNS + HTTP) + hotspot + QR + ручной файл; C: SAF-папка | действует |
-| Доверие | Открытый JSON, мягкие роли (viewer не пишет), честные экраны согласия | действует |
-| Сканер | `mobile_scanner`, bundled ML Kit, фиксированные форматы, тёплая камера | реализовано в фазе 0 |
-| Ключ товара | Нормализованный GTIN-14; DataMatrix → AI 01 (серийник отбрасываем); префикс 2 → привязка | GTIN-валидация есть; GS1/весовые — фаза 1 |
-| Ручное добавление | Фото + имя, без OCR | фаза 1 |
-| Удаления | Надгробия | фаза 1 |
-| Дедупликация | Каталог по GTIN; ручные — UUID + слияние | фаза 1 |
-| Вышедший участник | Вердикты остаются, бейдж «вышел» | фаза 2 |
-| Импорт чужой группы | Авторы сливаются в свою группу с сохранением авторства | фаза 2 |
-| Напоминания | Неточные будильники, окно 19:00–21:00 | фаза 1 |
-| Инфраструктура | Ноль серверов, ноль аккаунтов, ноль обязательной сети | действует |
+| Platform | Android-first on Flutter; iOS/web later | active |
+| Data model | Personal opinions + shared view; a verdict always has an author | active |
+| Spaces | "Personal" (outside sync) + one group "Family" | active |
+| Synchronization | D: LAN (mDNS + HTTP) + hotspot + QR + manual file; C: SAF folder | active |
+| Trust | Open JSON, soft roles (viewer does not write), honest consent screens | active |
+| Scanner | `mobile_scanner`, bundled ML Kit, fixed formats, warm camera | implemented in phase 0 |
+| Product key | Normalized GTIN-14; DataMatrix → AI 01 (serial dropped); prefix 2 → binding | GTIN validation done; GS1/weights — phase 1 |
+| Manual add | Photo + name, no OCR | phase 1 |
+| Deletions | Tombstones | phase 1 |
+| Deduplication | Catalog by GTIN; manual — UUID + merge | phase 1 |
+| Left member | Verdicts stay, "left" badge | phase 2 |
+| Foreign group import | Authors merge into one's group preserving authorship | phase 2 |
+| Reminders | Inexact alarms, 19:00–21:00 window | phase 1 |
+| Infrastructure | Zero servers, zero accounts, zero mandatory network | active |
 
 ---
 
-## ADR-001. Тулчейн: Flutter 3.50.4, Material через `material_ui`, mobile_scanner 7.5.1, Riverpod 3.5
+## ADR-001. Toolchain: Flutter 3.50.4, Material via `material_ui`, mobile_scanner 7.5.1, Riverpod 3.5
 
-- **Дата:** 2026-12-24
-- **Статус:** принято
-- **Решение:** проект собран на Flutter 3.50.4 (Dart 3.14.4, stable). Material 3
-  подключается официальным пакетом `material_ui` (в этой версии Flutter шаблон и
-  генератор локализаций уже используют его; `package:flutter/material.dart` помечен
-  deprecated). Сканер — `mobile_scanner 7.5.1`, состояние — `flutter_riverpod 3.5.0`.
-- **Почему:** актуальный стабильный тулчейн; `material_ui` — рекомендованный путь
-  шаблона Flutter 3.50 и совместим с `global_material_localizations` из gen-l10n;
-  выбранные версии пакетов разрешились без конфликтов.
-- **Последствия:** импорт Material-виджетов в коде — `package:material_ui/material_ui.dart`.
-  Локализация: `AppLocalizations.localizationsDelegates` уже включает Material-делегаты.
-  `flutter_localizations` и `intl` добавлены явно, т. к. их импортирует сгенерированный код.
-- **Окружение:** на машине не было Flutter — установлен SDK 3.50.4 в `<flutter>`;
-  Android SDK — `%LOCALAPPDATA%\Android\Sdk` (platform 36, build-tools 36.1.0);
-  Gradle использует JDK 21 из Android Studio JBR (`<jdk>`).
+- **Date:** 2026-12-24
+- **Status:** accepted
+- **Decision:** the project is built on Flutter 3.50.4 (Dart 3.14.4, stable). Material 3
+  is imported via the official `material_ui` package (in this Flutter version the
+  template and localization generator already use it; `package:flutter/material.dart` is
+  deprecated). Scanner — `mobile_scanner 7.5.1`, state — `flutter_riverpod 3.5.0`.
+- **Why:** current stable toolchain; `material_ui` is the path recommended by the
+  Flutter 3.50 template and is compatible with `global_material_localizations` from
+  gen-l10n; the chosen package versions resolved without conflicts.
+- **Consequences:** Material widget imports in code — `package:material_ui/material_ui.dart`.
+  Localization: `AppLocalizations.localizationsDelegates` already includes Material
+  delegates. `flutter_localizations` and `intl` are added explicitly because generated
+  code imports them.
+- **Environment:** the machine had no Flutter — SDK 3.50.4 was installed to
+  `<flutter>`; Android SDK — `%LOCALAPPDATA%\Android\Sdk` (platform 36,
+  build-tools 36.1.0); Gradle uses JDK 21 from Android Studio JBR
+  (`<jdk>`).
 
-## ADR-002. Pubspec фазы 0 минимален
+## ADR-002. Phase 0 pubspec is minimal
 
-- **Дата:** 2026-12-24
-- **Статус:** принято (агентское рабочее решение в рамках §7)
-- **Решение:** в фазе 0 подключены только `mobile_scanner`, `flutter_riverpod`,
-  `material_ui`, `intl`, `flutter_localizations`; dev — `flutter_test`,
-  `integration_test`, `flutter_lints`. Остальные зависимости §7 (`drift`,
+- **Date:** 2026-12-24
+- **Status:** accepted (agent working decision within §7)
+- **Decision:** in phase 0 only `mobile_scanner`, `flutter_riverpod`, `material_ui`,
+  `intl`, `flutter_localizations` are included; dev — `flutter_test`,
+  `integration_test`, `flutter_lints`. The remaining §7 dependencies (`drift`,
   `sqlite3_flutter_libs`, `saf_util`, `saf_stream`, `bonsoir`, `shelf`, `workmanager`,
   `flutter_local_notifications`, `timezone`, `image_picker`,
   `flutter_image_compress`, `cached_network_image`, `dio`, `freezed`,
-  `json_serializable`, `build_runner`, `qr_flutter`, `patrol`) добавляются в фазах 1–2,
-  когда появляется использующий их код.
-- **Почему:** фаза 0 — минимальный spike до бенчмарк-гейта («не строй приложение до
-  прохождения гейта»). Неиспользуемые плагины утяжеляют APK (гейт ≤ ~25 МБ) и тянут
-  разрешения/нативную конфигурацию, которые ещё не проверены на живых устройствах.
-  Новых зависимостей вне §7 не добавлено.
-- **Последствия:** перед фазой 1 — `flutter pub add` недостающих пакетов из §7 и
-  проверка сборки. Если владелец хочет видеть весь список в pubspec уже сейчас — это
-  одна правка, но она противоречит «минимальному spike».
+  `json_serializable`, `build_runner`, `qr_flutter`, `patrol`) are added in phases 1–2
+  when code uses them.
+- **Why:** phase 0 is a minimal spike before the benchmark gate ("do not build the app
+  before the gate passes"). Unused plugins bloat the APK (gate ≤ ~25 MB) and pull in
+  permissions/native config not yet verified on live devices. No new dependencies outside
+  §7 were added.
+- **Consequences:** before phase 1 — `flutter pub add` the missing §7 packages and check
+  the build. If the maintainer wants the full list in pubspec right now — one edit, but it
+  contradicts the "minimal spike".
 
-## ADR-003. Spike живёт в основном проекте как `features/scanner`
+## ADR-003. The spike lives in the main project as `features/scanner`
 
-- **Дата:** 2026-12-24
-- **Статус:** принято
-- **Решение:** отдельный одноразовый проект не создаётся. Приложение фазы 0 — один
-  экран `ScannerScreen` (S2 в минимальном виде) + бенчмарк-панель. Код разделён на
-  `domain` (чистые модели и правила), `application` (Riverpod-провайдеры), `presentation`
-  (виджеты), чтобы в фазе 1 переиспользовать сканер для S2 без переписывания.
-- **Почему:** гейт меряет именно `mobile_scanner` в bundled-конфигурации; те же
-  настройки пойдут в продукт. Меньше дублирования, история решений и замеры остаются
-  в репо.
-- **Последствия:** в фазе 1 `ScannerScreen` станет вкладкой нижней навигации; тёплая
-  камера должна сохраниться (контроллер и виджет сканера не должны размонтироваться
-  при переходе на другие вкладки — решение будет зафиксировано в фазе 1).
+- **Date:** 2026-12-24
+- **Status:** accepted
+- **Decision:** no separate throwaway project is created. The phase 0 app is one screen
+  `ScannerScreen` (S2 in minimal form) + a benchmark panel. Code is split into `domain`
+  (pure models and rules), `application` (Riverpod providers), `presentation` (widgets)
+  so that phase 1 can reuse the scanner for S2 without rewriting.
+- **Why:** the gate measures exactly `mobile_scanner` in bundled configuration; the same
+  settings go into the product. Less duplication, decision history and measurements stay
+  in the repo.
+- **Consequences:** in phase 1 `ScannerScreen` becomes a bottom navigation tab; the warm
+  camera must be preserved (controller and scanner widget must not be unmounted when
+  switching tabs — the decision will be recorded in phase 1).
 
-## ADR-004. Android: minSdk 24, compile/target 36, разрешения объявлены заранее
+## ADR-004. Android: minSdk 24, compile/target 36, permissions declared upfront
 
-- **Дата:** 2026-12-24
-- **Статус:** принято
-- **Решение:** `minSdk = 24` (Android 7.0, подтверждено владелец в §13), `compileSdk`/
-  `targetSdk` — значения Flutter 3.50 по умолчанию (36). В манифесте объявлены
-  CAMERA, INTERNET, ACCESS_NETWORK_STATE, ACCESS_WIFI_STATE,
-  CHANGE_WIFI_MULTICAST_STATE, POST_NOTIFICATIONS, RECEIVE_BOOT_COMPLETED,
-  NEARBY_WIFI_DEVICES (`neverForLocation`). Камера не является обязательным железом
-  (`android:required="false"`). `SCHEDULE_EXACT_ALARM`/`USE_EXACT_ALARM` и любые
-  storage-разрешения отсутствуют.
-- **Почему:** список разрешений задан SPEC §8.4; отсутствие exact-alarm и storage —
-  жёсткие требования (§7 «минное поле», SAF). Объявление разрешений будущих фаз
-  сейчас не даёт пользователю запросов (dangerous-разрешения запрашиваются только
-  в рантайме), но фиксирует контракт и проверяется автотестом.
-- **Последствия:** `test/invariants/platform_invariants_test.dart` читает манифест и
-  `build.gradle.kts` и падает при регрессии. Пользователю в фазе 0 показываются только
-  запросы камеры (и, при необходимости, уведомлений — в фазе 1).
+- **Date:** 2026-12-24
+- **Status:** accepted
+- **Decision:** `minSdk = 24` (Android 7.0, confirmed in §13), `compileSdk`/
+  `targetSdk` — Flutter 3.50 defaults (36). The manifest declares CAMERA, INTERNET,
+  ACCESS_NETWORK_STATE, ACCESS_WIFI_STATE, CHANGE_WIFI_MULTICAST_STATE,
+  POST_NOTIFICATIONS, RECEIVE_BOOT_COMPLETED, NEARBY_WIFI_DEVICES (`neverForLocation`).
+  Camera is not required hardware (`android:required="false"`). No
+  `SCHEDULE_EXACT_ALARM`/`USE_EXACT_ALARM` and no storage permissions.
+- **Why:** the permission list is set by SPEC §8.4; no exact-alarm and no storage are hard
+  requirements (§7 minefield, SAF). Declaring future-phase permissions now causes no user
+  prompts (dangerous permissions are requested only at runtime), but fixes the contract
+  and is checked by an automated test.
+- **Consequences:** `test/invariants/platform_invariants_test.dart` reads the manifest
+  and `build.gradle.kts` and fails on regressions. In phase 0 users see only camera
+  prompts (and notifications if needed — in phase 1).
 
-## ADR-005. Настройки сканера и рамка
+## ADR-005. Scanner settings and frame
 
-- **Дата:** 2026-12-24
-- **Статус:** принято
-- **Решение:**
-  - bundled ML Kit: в `android/gradle.properties` НЕ выставляется
-    `dev.steenbakker.mobile_scanner.useUnbundled` (значение по умолчанию — bundled);
-  - фиксированный набор форматов: EAN-13, EAN-8, UPC-A, UPC-E, DataMatrix, QR
-    (`kScanFormats`), список передаётся в контроллер, поэтому прочие форматы ML Kit
-    не декодирует и события по ним не приходят;
-  - `DetectionSpeed.normal`, `detectionTimeoutMs: 250` (значения по умолчанию);
-  - декодирование по всему кадру; рамка на экране — только визуальный ориентир
-    (`scanWindow` не задаётся), чтобы не терять мятые/смещённые штрихкоды;
-  - тап-фокус — встроенный `MobileScanner(tapToFocus: true)`;
-  - фонарик — `controller.toggleTorch()`, зум — `controller.setZoomScale(0.0…1.0)`,
-    слайдер показывает 0…100 % шкалы зума;
-  - тёплая камера: контроллер создаётся с `autoStart: true` на старте приложения,
-    виджет сканера монтируется первым экраном.
-- **Почему:** соответствует SPEC §2/§7/S2; минимум собственной логики поверх плагина.
-- **Последствия:** «первый декод < 1 с» и «> 90 % с первого наведения» зависят от
-  качества кадра и устройства — измеряются бенчмарком (docs/BENCHMARK.md).
+- **Date:** 2026-12-24
+- **Status:** accepted
+- **Decision:**
+  - bundled ML Kit: `dev.steenbakker.mobile_scanner.useUnbundled` is NOT set in
+    `android/gradle.properties` (default is bundled);
+  - fixed format set: EAN-13, EAN-8, UPC-A, UPC-E, DataMatrix, QR (`kScanFormats`); the
+    list is passed to the controller, so ML Kit does not decode other formats and emits
+    no events for them;
+  - `DetectionSpeed.normal`, `detectionTimeoutMs: 250` (defaults);
+  - decoding over the whole frame; the on-screen frame is only a visual guide (`scanWindow`
+    is not set) so crumpled/shifted barcodes are not lost;
+  - tap-focus — built-in `MobileScanner(tapToFocus: true)`;
+  - torch — `controller.toggleTorch()`, zoom — `controller.setZoomScale(0.0…1.0)`, the
+    slider shows 0…100 % of the zoom scale;
+  - warm camera: controller created with `autoStart: true` at app start, scanner widget
+    mounted on the first screen.
+- **Why:** matches SPEC §2/§7/S2; minimum custom logic on top of the plugin.
+- **Consequences:** "first decode < 1 s" and "> 90 % from first aim" depend on frame
+  quality and device — measured by the benchmark (docs/BENCHMARK.md).
 
-## ADR-006. Ручной ввод кода и GTIN в фазе 0
+## ADR-006. Manual code and GTIN input in phase 0
 
-- **Дата:** 2026-12-24
-- **Статус:** принято
-- **Решение:** в `lib/core/gtin/gtin.dart` реализованы проверка контрольной цифры
-  GS1 и нормализация в GTIN-14 (длины 8/12/13/14). Диалог «Ввести код» валидирует
-  ввод на лету, показывает ошибку длины/контрольной цифры и возвращает GTIN-14.
-  Ручной ввод показывается как карточка «Ввод вручную», не считается камерным хитом
-  в замере корзины и работает без камеры (в т. ч. при отказе в разрешении).
-- **Почему:** критерий S2 «ручной ввод валидирует контрольную цифру» и тест-план №12
-  («отказ камеры → ручной путь работает»); GTIN-14 — зафиксированный ключ товара §2,
-  модуль всё равно нужен в фазе 1.
-- **Последствия:** GS1-парсер DataMatrix (AI 01/21, FNC1) и привязка весовых кодов
-  (префикс 2) — в фазе 1; в фазе 0 DataMatrix/QR отображаются как есть (raw value).
+- **Date:** 2026-12-24
+- **Status:** accepted
+- **Decision:** `lib/core/gtin/gtin.dart` implements GS1 check digit validation and
+  GTIN-14 normalization (lengths 8/12/13/14). The "Enter code" dialog validates input on
+  the fly, shows length/check-digit errors and returns GTIN-14. Manual input is shown as
+  a "Manual input" card, does not count as a camera hit in the basket run and works
+  without a camera (including when permission is denied).
+- **Why:** S2 criterion "manual input validates the check digit" and test plan #12
+  ("camera denial → manual path works"); GTIN-14 is the fixed product key in §2, the
+  module is needed in phase 1 anyway.
+- **Consequences:** GS1 DataMatrix parser (AI 01/21, FNC1) and weight code binding
+  (prefix 2) — in phase 1; in phase 0 DataMatrix/QR are displayed as raw value.
 
-## ADR-007. Дебаунс дублей
+## ADR-007. Duplicate debounce
 
-- **Дата:** 2026-12-24
-- **Статус:** принято
-- **Решение:** `ScanDebouncer` — окно 2 с, ключ — значение кода (raw value).
-  Первый декод принимается, повторы в пределах окна (< 2 с) подавляются и считаются
-  в «Отсечено дублей». Ровно в 2 с код принимается снова. Ручной ввод дебаунс
-  обходит. Отрицательная разница времени (часы ушли назад) трактуется как новый декод.
-- **Почему:** S2 «повтор того же кода < 2 сек → одна карточка»; устойчивость к кривым
-  часам согласуется с инвариантом §3.7.
-- **Последствия:** в фазе 1 ключом станет нормализованный GTIN, а не сырая строка;
-  бенчмарк корзины дебаунс не использует (у него своя защёлка на позицию).
+- **Date:** 2026-12-24
+- **Status:** accepted
+- **Decision:** `ScanDebouncer` — 2 s window, key — code value (raw value). The first
+  decode is accepted; repeats within the window (< 2 s) are suppressed and counted in
+  "Duplicates cut". At exactly 2 s the code is accepted again. Manual input bypasses the
+  debounce. A negative time difference (clock went backwards) is treated as a new decode.
+- **Why:** S2 "repeat of the same code < 2 s → one card"; robustness to skewed clocks is
+  consistent with invariant §3.7.
+- **Consequences:** in phase 1 the key becomes normalized GTIN instead of a raw string;
+  the basket benchmark does not use the debounce (it has its own latch per item).
 
-## ADR-008. Метрики прогрева и первого декода
+## ADR-008. Warm-up and first decode metrics
 
-- **Дата:** 2026-12-24
-- **Статус:** принято
-- **Решение:**
-  - `app → камера готова`: нативный вызов
-    `SystemClock.elapsedRealtime() - Process.getStartElapsedRealtime()` через канал
-    `com.kirillhod.tastememory/startup` (метод `warmupLatencyMs`), вызывается в момент
-    перехода контроллера в `isRunning`. Это время от старта процесса Android, а не
-    только от `main()`. Фолбэк (нет канала) — секундомер Dart от начала `main()`.
-  - `камера → первый декод`: Dart-секундомер, разница между `isRunning` и первым
-    камерным декодом.
-  - `старт приложения → первый декод`: `processWarmupMs + (камера → первый декод)`.
-  - Метрики первого декода фиксируются один раз за запуск процесса.
-- **Почему:** гейт «Приложение → готовность скана < 2 сек» должен включать нативную
-  часть запуска; `Process.getStartElapsedRealtime()` доступен с API 24 (наш minSdk).
-- **Последствия:** если камера была запрещена и разрешена позже, «прогрев» включит
-  время диалога разрешения — по протоколу разрешение выдаётся до замера. Значения
-  видны в шапке сканера и в отчёте бенчмарка.
+- **Date:** 2026-12-24
+- **Status:** accepted
+- **Decision:**
+  - `app → camera ready`: native call
+    `SystemClock.elapsedRealtime() - Process.getStartElapsedRealtime()` over channel
+    `com.kirillhod.tastememory/startup` (method `warmupLatencyMs`), called when the
+    controller enters `isRunning`. This is time from the Android process start, not just
+    from `main()`. Fallback (no channel) — Dart stopwatch from `main()` start.
+  - `camera → first decode`: Dart stopwatch, difference between `isRunning` and the first
+    camera decode.
+  - `app start → first decode`: `processWarmupMs + (camera → first decode)`.
+  - First-decode metrics are recorded once per process launch.
+- **Why:** the gate "App → scan readiness < 2 s" must include the native start; 
+  `Process.getStartElapsedRealtime()` is available since API 24 (our minSdk).
+- **Consequences:** if the camera was denied and allowed later, "warm-up" includes the
+  permission dialog time — the protocol requires granting permission before measuring.
+  Values are visible in the scanner header and in the benchmark report.
 
-## ADR-009. Протокол и определения замера корзины (50 позиций)
+## ADR-009. Basket measurement protocol and definitions (50 items)
 
-- **Дата:** 2026-12-24
-- **Статус:** принято (агентское рабочее решение; итог гейта — за владелец)
-- **Решение:** бенчмарк встроен в приложение (панель «Замер корзины»). На позицию:
-  тестировщик наводит камеру на товар, нажимает «Начать позицию N» и держит телефон
-  неподвижно; первый поддержанный камерный декод после нажатия — попадание, задержка =
-  время от нажатия до декода. Если кода нет — «Не распознано» (промах). После 50
-  позиций (или по «Завершить») — сводка: доля попаданий, mean/median/p90/min/max
-  задержки (p90 — nearest-rank), список промахов, копирование текстового отчёта.
-  Незавершённая позиция при раннем завершении отбрасывается.
-- **Почему:** `mobile_scanner` не отдаёт события «кадр без кода», поэтому «первое
-  наведение» нельзя детектировать инструментально. Протокол «сначала навёл — потом
-  нажал» измеряет задержку декодирования уже наведённого кода и долю товаров,
-  распознанных с первого наведения, без отрицательных кадров.
-- **Ограничения:** задержка — прокси-метрика (включает цикл детекции 250 мс и
-  реакцию тестировщика на нажатие); при нарушении протокола (нажал до наведения)
-  метрика завышается — это честно фиксируется в отчёте. Подробно — docs/BENCHMARK.md.
+- **Date:** 2026-12-24
+- **Status:** accepted (agent working decision; the gate result is the the)
+- **Decision:** the benchmark is built into the app ("Basket run" panel). Per item: the
+  tester aims the camera at the product, taps "Start item N" and holds the phone still;
+  the first supported camera decode after the tap is a hit; latency = time from tap to
+  decode. If there is no code — "Not recognized" (miss). After 50 items (or "Finish") —
+  summary: hit share, mean/median/p90/min/max latency (p90 — nearest-rank), list of
+  misses, copying a text report. An unfinished item at early finish is discarded.
+- **Why:** `mobile_scanner` does not emit "frame without code" events, so "first aim"
+  cannot be detected instrumentally. The "aim first — tap second" protocol measures
+  decoding latency of an already aimed code and the share of items recognized from first
+  aim, without negative frames.
+- **Limitations:** latency is a proxy metric (includes the 250 ms detection cycle and
+  the tester's tap reaction); violating the protocol (tapping before aiming) inflates
+  the metric — honestly noted in the report. Details — docs/BENCHMARK.md.
 
-## ADR-010. Локализация
+## ADR-010. Localization
 
-- **Дата:** 2026-12-24
-- **Статус:** принято
-- **Решение:** ARB в `lib/l10n/` (`app_ru.arb` — шаблон, `app_en.arb` — заготовка),
-  сгенерированные файлы лежат в `lib/l10n/generated/` и коммитятся. Язык: русский по
-  умолчанию; если системный язык `en` — английская заготовка; иначе — русский
+- **Date:** 2026-12-24
+- **Status:** accepted
+- **Decision:** ARB in `lib/l10n/` (`app_ru.arb` — template, `app_en.arb` — draft),
+  generated files live in `lib/l10n/generated/` and are committed. Language: Russian by
+  default; if the system language is `en` — English draft; otherwise Russian
   (`resolveAppLocale`).
-- **Почему:** SPEC §8.6 «ru по умолчанию, строки во ARB (i18n-ready)»; генератор
-  Flutter 3.50 берёт Material-делегаты из `material_ui`, поэтому
-  `AppLocalizations.localizationsDelegates` используется напрямую.
-- **Последствия:** все пользовательские строки сканера — в ARB (включая отчёт
-  бенчмарка). Переключатель языка в настройках — фаза 1 (S7).
+- **Why:** SPEC §8.6 "ru by default, strings in ARB (i18n-ready)"; the Flutter 3.50
+  generator takes Material delegates from `material_ui`, so
+  `AppLocalizations.localizationsDelegates` is used directly.
+- **Consequences:** all user strings of the scanner are in ARB (including the benchmark
+  report). Language switch in settings — phase 1 (S7).
 
-## ADR-011. Лицензия, репозиторий, подпись
+## ADR-011. License, repository, signing
 
-- **Дата:** 2026-12-24
-- **Статус:** частично заменено ADR-023 (лицензия — GPL-3.0-or-later; остальные пункты в силе)
-- **Решение:** лицензия MIT (владелец, §13), файл `LICENSE` с копирайтом
-  «Khodyrev Kirill» (взято из git config; владелец может поправить формулировку).
-  Remote не создаётся, push не выполняется — репозиторий локальный. Release-сборка
-  фазы 0 подписана debug-ключом (как в шаблоне `flutter create`).
-- **Почему:** §13 владелец; §9.6 «не пушь без подтверждения», «remote решает владелец».
-- **Последствия:** для RuStore/Play нужен отдельный upload-keystore и
-  `key.properties` (в .gitignore); ключи групп — данные устройства, не в репо.
+- **Date:** 2026-12-24
+- **Status:** partially superseded by ADR-023 (license — GPL-3.0-or-later; other points
+  remain)
+- **Decision:** MIT license (maintainer, §13), `LICENSE` file with copyright "Khodyrev Kirill"
+  (taken from git config; wording may be adjusted). No remote is created, no push — the
+  repository is local. The phase 0 release build is signed with the debug key (as in the
+  `flutter create` template).
+- **Why:** §13 maintainer; §9.6 "do not push without confirmation", "remote is the the decision".
+- **Consequences:** RuStore/Play need a separate upload-keystore and `key.properties`
+  (in .gitignore); group keys are device data, not in the repo.
 
-## ADR-012. Тестирование фазы 0
+## ADR-012. Phase 0 testing
 
-- **Дата:** 2026-12-24
-- **Статус:** принято
-- **Решение:** юнит-тестами покрыты GTIN, форматы/выбор кода, дебаунс, автомат
-  бенчмарка и статистика; виджет-тестами — диалог ручного ввода, панель статуса и
-  панель бенчмарка (без камеры); инвариант-тест читает `AndroidManifest.xml` и
-  `build.gradle.kts`. Камера на эмуляторе не проверяется (§11) — только живые
-  устройства по протоколу бенчмарка. Инварианты данных §3.1–3.7 получают автотесты
-  вместе с кодом экспорта/синка (фаза 1/2): в фазе 0 такого кода нет, и нарушать
-  инвариант 2 нечему.
-- **Почему:** быстрые детерминированные тесты; честная граница «что можно проверить
-  без устройства».
-- **Последствия:** см. docs/TEST_PLAN.md — матрица покрытия по фазам.
+- **Date:** 2026-12-24
+- **Status:** accepted
+- **Decision:** unit tests cover GTIN, formats/code picking, debounce, the benchmark
+  state machine and statistics; widget tests — manual input dialog, status panel and
+  benchmark panel (without camera); the invariant test reads `AndroidManifest.xml` and
+  `build.gradle.kts`. Camera is not tested on an emulator (§11) — only live devices per
+  the benchmark protocol. Data invariants §3.1–3.7 get automated tests together with
+  export/sync code (phase 1/2): phase 0 has no such code, so there is nothing to violate
+  invariant 2.
+- **Why:** fast deterministic tests; an honest boundary of "what can be tested without a
+  device".
+- **Consequences:** see docs/TEST_PLAN.md — coverage matrix by phase.
 
 ---
 
-## ADR-013. `kotlin.incremental=false` на Windows при разных дисках pub cache и проекта
+## ADR-013. `kotlin.incremental=false` on Windows with pub cache and project on different drives
 
-- **Дата:** 2026-12-24
-- **Статус:** принято (вынужденный обход ошибки сборки)
-- **Решение:** в `android/gradle.properties` добавлено `kotlin.incremental=false`.
-- **Почему:** первая release-сборка падала на `:mobile_scanner:compileReleaseKotlin`
-  с `Could not close incremental caches …`. Корневая причина в стеке:
+- **Date:** 2026-12-24
+- **Status:** accepted (forced workaround for a build error)
+- **Decision:** `kotlin.incremental=false` added to `android/gradle.properties`.
+- **Why:** the first release build failed on `:mobile_scanner:compileReleaseKotlin` with
+  `Could not close incremental caches …`. Root cause in the stack:
   `IllegalArgumentException: this and base files have different roots:
   C:\Users\…\Pub\Cache\…\mobile_scanner-7.5.1\…\AutoTorch.kt and
-  <project>\android` — инкрементальный кэш Kotlin строит
-  относительные пути от корня проекта, а исходники плагина лежат в pub cache на
-  другом диске. После отключения инкрементальной компиляции Kotlin сборка
-  `assembleRelease` проходит (универсальный APK 62.7 МБ; split-per-abi: 23.1 / 19.3 /
-  25.2 МБ).
-- **Последствия:** Kotlin-модули компилируются неинкрементально (сборка чуть дольше);
-  на машинах, где pub cache и проект на одном диске, настройку можно не задавать.
-  Альтернатива (перенос `PUB_CACHE` на диск проекта) — окружение, а не репозиторий,
-  поэтому в репо закреплён переносимый вариант. Проверка `flutter analyze` и
-  `flutter test` от настройки не зависит.
+  <project>\android` — the Kotlin incremental cache builds
+  relative paths from the project root, while plugin sources live in pub cache on
+  another drive. After disabling incremental Kotlin compilation, `assembleRelease`
+  succeeds (universal APK 62.7 MB; split-per-abi: 23.1 / 19.3 / 25.2 MB).
+- **Consequences:** Kotlin modules compile non-incrementally (build slightly longer);
+  on machines where pub cache and project share a drive the setting may be omitted. The
+  alternative (moving `PUB_CACHE` to the project drive) is environment, not repo, so the
+  portable variant is committed. `flutter analyze` and `flutter test` are unaffected.
 
-## ADR-014. Гейт фазы 0 принят владелец по одному устройству; инвертированные 2D-коды
+## ADR-014. Phase 0 gate accepted on one device; inverted 2D codes
 
-- **Дата:** 2026-12-24
-- **Статус:** принято владелец
-- **Решение:** владелец остановил бенчмарк-прогоны после первого устройства (test phone
-  test Android phone, Android 13) и принял гейт по его результатам:
-  41/43 = 95,3 % распознавания с первого наведения, задержка median 151 мс / mean
-  264 мс / p90 443 мс, холодный старт: App → камера 643 мс, камера → первый декод
-  932 мс. Устройства 2 и 3 не тестировались; корзина была 43 позиции, не 50.
-- **Почему:** метрики устройства 1 с большим запасом внутри порогов; два промаха
-  (поз. 2, 3) объяснены владелец — инвертированные 2D-коды (DataMatrix «Честный ЗНАК»
-  белым по чёрному и белый точечный QR), которые ML Kit по умолчанию не читает.
-- **Последствия:** фаза 1 открыта. Ограничение известно: инвертированные 2D-коды не
-  декодируются; кандидат на исправление — `invertImage: true` у `mobile_scanner`
-  (Android), проверять в фазе 1 на живом устройстве, т. к. флаг добавляет CPU-нагрузку
-  на каждый кадр. В фазе 1 также убираем бенчмарк-UI из продуктового сканера (гейт
-  закрыт, скоуп-страж).
+- **Date:** 2026-12-24
+- **Status:** accepted
+- **Decision:** the maintainer stopped benchmark runs after the first device (test phone
+  test Android phone, Android 13) and accepted the gate on its results:
+  41/43 = 95.3 % first-aim recognition, latency median 151 ms / mean 264 ms / p90
+  443 ms, cold start: App → camera 643 ms, camera → first decode 932 ms. Devices 2 and 3
+  were not tested; the basket was 43 items, not 50.
+- **Why:** device 1 metrics are well within thresholds; the two misses (items 2, 3) were
+  explained by the maintainer — inverted 2D codes ("Chestny ZNAK" DataMatrix white-on-black
+  and a white dotted QR), which ML Kit does not read by default.
+- **Consequences:** phase 1 is open. Known limitation: inverted 2D codes are not decoded;
+  a candidate fix is `invertImage: true` on `mobile_scanner` (Android), to verify in
+  phase 1 on a live device since the flag adds CPU load per frame. Phase 1 also removes
+  the benchmark UI from the product scanner (gate closed, scope guard).
 
-## ADR-015. Зависимости фазы 1; `sqlite3` вместо `sqlite3_flutter_libs`
+## ADR-015. Phase 1 dependencies; `sqlite3` instead of `sqlite3_flutter_libs`
 
-- **Дата:** 2026-12-24
-- **Статус:** принято (агентское рабочее решение; см. открытые вопросы)
-- **Решение:** добавлены из §7: `drift 2.36`, `sqlite3 3.9.4`, `freezed` +
+- **Date:** 2026-12-24
+- **Status:** accepted (agent working decision; see open questions)
+- **Decision:** added from §7: `drift 2.36`, `sqlite3 3.9.4`, `freezed` +
   `json_serializable` (+ `build_runner`, `drift_dev`), `dio`, `cached_network_image`,
   `image_picker`, `flutter_image_compress`, `flutter_local_notifications 23.2` +
-  `timezone`, `qr_flutter`, `saf_util`, `saf_stream`. Дополнительно: `path_provider`
-  (путь к файлу БД, папке фото и экспорту — штатный компаньон drift). Не добавлены
-  в фазе 1: `bonsoir`, `shelf`, `workmanager`, `patrol` — они нужны только для
-  LAN-синка/фона/интеграционных тестов фазы 2.
-- **Почему `sqlite3` вместо `sqlite3_flutter_libs`:** пакет `sqlite3_flutter_libs`
-  0.6.0 помечен `+eol` («Not used anymore, update to version 3.x of package:sqlite3
-  instead»). `sqlite3 3.9.4` сам бандлит SQLite через build hooks: и в Android-APK,
-  и в host-тестах (`flutter test` с drift in-memory работает без доп. настроек).
-- **Почему `path_provider`:** без него drift негде открыть файл БД; альтернатива —
-  свой MethodChannel. Зависимость стандартная, не платная, не сетевая. Вынесена в
-  открытые вопросы (Q6).
-- **build.yaml:** `json_serializable: explicit_to_json: true`, чтобы вложенные
-  freezed-модели в `toJson()` сразу были `Map<String, dynamic>` (нужно валидатору
-  импорта и каноническому JSON для tie-break слияния).
-- **Последствия:** после изменения моделей/таблиц — `dart run build_runner build
-  --delete-conflicting-outputs`; сгенерированные файлы коммитятся.
+  `timezone`, `qr_flutter`, `saf_util`, `saf_stream`. Additionally: `path_provider` (DB
+  file path, photos folder, export — the standard drift companion). Not added in
+  phase 1: `bonsoir`, `shelf`, `workmanager`, `patrol` — needed only for LAN
+  sync/background/integration tests of phase 2.
+- **Why `sqlite3` instead of `sqlite3_flutter_libs`:** package `sqlite3_flutter_libs`
+  0.6.0 is marked `+eol` ("Not used anymore, update to version 3.x of package:sqlite3
+  instead"). `sqlite3 3.9.4` bundles SQLite itself via build hooks: both in the Android
+  APK and in host tests (`flutter test` with in-memory drift works without extra setup).
+- **Why `path_provider`:** without it drift has nowhere to open the DB file; the
+  alternative is a custom MethodChannel. The dependency is standard, not paid, not
+  network. Raised as open question Q6.
+- **build.yaml:** `json_serializable: explicit_to_json: true`, so nested freezed models
+  in `toJson()` are immediately `Map<String, dynamic>` (needed by the import validator
+  and canonical JSON for merge tie-break).
+- **Consequences:** after model/table changes — `dart run build_runner build
+  --delete-conflicting-outputs`; generated files are committed.
 
-## ADR-016. Модель данных и формат экспорта фазы 1
+## ADR-016. Phase 1 data model and export format
 
-- **Дата:** 2026-12-24
-- **Статус:** принято
-- **Решение:**
-  - Ключ товара `ref = gtin ?? localId`: GTIN-14 для штрихкодовых товаров, UUID
-    (`local_id`) для ручных. `local_id` есть у всех товаров; у ручных он совпадает с
-    `ref`, у штрихкодовых — отдельный UUID.
-  - Вердикт: ключ `(author_id, product_ref, space)`; `version` монотонен в пределах
-    автора; удаление — надгробие (`deleted=true`, `version+1`, значение сохраняется);
-    повторное добавление — `version+1` (не сброс в 1).
-  - **Внутренние методы записи вердиктов не принимают `author_id`** — всегда пишут от
-    текущего профиля. Чужие вердикты попадают в БД только через `importBundle`.
-    Это структурно закрывает инвариант 1 на фазе 1 (файлов авторов в LAN ещё нет).
-  - Экспорт — `ExportBundle` (`format: tastememory.export`, `schema_version`,
+- **Date:** 2026-12-24
+- **Status:** accepted
+- **Decision:**
+  - Product key `ref = gtin ?? localId`: GTIN-14 for barcoded products, UUID (`local_id`)
+    for manual ones. Every product has `local_id`; for manual it equals `ref`, for
+    barcoded it is a separate UUID.
+  - Verdict: key `(author_id, product_ref, space)`; `version` monotonic within an
+    author; deletion is a tombstone (`deleted=true`, `version+1`, value kept); re-adding
+    is `version+1` (not reset to 1).
+  - **Internal verdict write methods do not take `author_id`** — they always write as the
+    current profile. Foreign verdicts enter the DB only via `importBundle`. This
+    structurally covers invariant 1 in phase 1 (no author files in LAN yet).
+  - Export — `ExportBundle` (`format: tastememory.export`, `schema_version`,
     `exported_at`, `export_kind: group|personal_backup`, `manifest?`, `authors`,
-    `products`, `aliases`, `verdicts`). Групповой экспорт читает из БД **только**
-    `space == group`; `validateExportMap` отвергает `group`-бандл с личными
-    вердиктами и `personal_backup` с семейными/манифестом.
-  - Слияние вердиктов — `mergeVerdict`: больше версия побеждает; равные версии —
-    детерминированный tie-break по каноническому JSON (коммутативно, идемпотентно,
-    без кросс-авторского LWW). Продукты — `mergeProduct` (по `ref`, метаданные от
-    более позднего `updated_at`, пустые поля заполняются); алиасы — при конфликте
-    меньший `product_ref`, `weight` важнее `extra`, ранняя дата; манифест —
-    `mergeManifest`: моя группа сохраняет id/имя/ключ, чужие авторы добавляются,
-    чужой owner понижается до editor, активная запись снимает `left_at`; если группы
-    нет — манифест усыновляется, я добавляюсь владельцем.
-  - Импорт: `decodeExportBundle` (полная валидация) → `previewImport*` (dry-run,
-    БД не меняется) → `importBundle` одной транзакцией; любая ошибка → откат.
-  - **Ограничение:** локальные фото (`photo_path`) в JSON не встраиваются (это
-    локальные пути; 5000 товаров с base64 раздули бы файл). Переносятся имя, бренд,
-    GTIN, `image_url` (OFF). См. открытый вопрос Q7.
-  - Приглашение: QR и файл `tastememory://invite?v=1&group_id=…&name=…&key=…` /
-    `{"format":"tastememory.invite", ...}`. Присоединение по нему — фаза 2.
-- **Последствия:** инварианты 1–7 покрыты автотестами (ядро + реальная in-memory БД,
-  `test/core/*`, `test/data/repository_invariants_test.dart`).
+    `products`, `aliases`, `verdicts`). Group export reads **only** `space == group` from
+    the DB; `validateExportMap` rejects a `group` bundle with personal verdicts and a
+    `personal_backup` with family data/manifest.
+  - Verdict merge — `mergeVerdict`: higher version wins; equal versions — deterministic
+    tie-break by canonical JSON (commutative, idempotent, no cross-author LWW). Products —
+    `mergeProduct` (by `ref`, metadata from the later `updated_at`, empty fields filled);
+    aliases — on conflict the smaller `product_ref`, `weight` over `extra`, earliest
+    date; manifest — `mergeManifest`: my group keeps id/name/key, foreign authors are
+    added, a foreign owner is demoted to editor, an active record clears `left_at`; if
+    there is no group — the manifest is adopted, I am added as owner.
+  - Import: `decodeExportBundle` (full validation) → `previewImport*` (dry-run, DB
+    unchanged) → `importBundle` in one transaction; any error → rollback.
+  - **Limitation:** local photos (`photo_path`) are not embedded in JSON (they are local
+    paths; 5000 products with base64 would bloat the file). Name, brand, GTIN,
+    `image_url` (OFF) are transferred. See open question Q7.
+  - Invite: QR and file `tastememory://invite?v=1&group_id=…&name=…&key=…` /
+    `{"format":"tastememory.invite", ...}`. Joining via it — phase 2.
+- **Consequences:** invariants 1–7 are covered by automated tests (core + real in-memory
+  DB, `test/core/*`, `test/data/repository_invariants_test.dart`).
 
-## ADR-017. UI фазы 1
+## ADR-017. Phase 1 UI
 
-- **Дата:** 2026-12-24
-- **Статус:** принято
-- **Решение:**
-  - `HomeShell`: `NavigationBar` + `IndexedStack` из 4 вкладок (Товары, Скан, На
-    пробу, Семья). Сканер смонтирован с запуска → тёплая камера; колбэки сканера
-    игнорируются, если вкладка не верхняя или поверх открыт маршрут/диалог; дебаунс
-    дублей 2 с (`ScanDebouncer`).
-  - Бенчмарк-UI и метрики прогрева фазы 0 удалены из продуктового сканера (остались
-    в истории тега `v0.1.0`; ADR-014). Индикатор «Запуск камеры…» и ошибка камеры с
-    кнопками «Повторить / Ввести код / Вручную» сохранены.
-  - Корень: Splash (ждём первые эмиссии потоков) → `OnboardingScreen`, если онбординг
-    не завершён → `HomeShell`.
-  - `activeSpaceProvider` (что показываем; по умолчанию из онбординга) и
-    `writeSpaceProvider` (куда пишем: «Семья» без созданной группы → «Личное»).
-    Переключатель на S1 и сегмент в карточке меняют один и тот же
-    `spaceSelectionProvider`.
-  - Ручное добавление: имя обязательно, фото опционально (сжимается
-    `flutter_image_compress`: quality 80, ≤1024 px, в `docs/photos/`); OCR нет.
-    Подсказка дубля — по вхождению названия; D4-слияние доступно для ручных товаров
-    (`gtin == null`) из меню карточки; переносятся вердикты всех авторов, алиасы и
-    очередь; при двух вердиктах одного автора в одном пространстве побеждает
-    большая версия.
-  - OFF — только асинхронное обогащение (бренд, фото, название если текущее —
-    сгенерированный fallback «Товар NNNN»/«Product NNNN»); ошибки/таймауты глушатся
-    (`OffEnricher`), UI никогда не ждёт сеть.
-  - Карточка: (a)/(b) в одном экране (баннер + смена вердикта + звёзды + заметка +
-    «На пробу» + замок/удаление; у (b) — три кнопки-вердикта и поле заметки);
-    (c) — `UnknownProductScreen` (быстрое добавление с OFF в фоне, «с фото…»,
-    весовой код → создать/привязать к существующему). DataMatrix сразу даёт GTIN-14.
-  - Свежесть: строка у мнения автора, если `lastReceivedAt` старше 24 ч (у своих
-    данных не показывается); «вышел» — бейдж из манифеста. D2 показывается один раз
-    (флаг `lock_warned`), затем перенос в «Личное» + надгробие в группе. D3 — диалог
-    подтверждения.
-  - Уведомления: текст напоминаний пока только на русском (UI-локализация ru/en).
-- **Последствия:** S6 в фазе 1 — S6.0, S6.1, S6.2 (QR + файл-приглашение), S6.4
-  (участники/роли/свежесть, без «Синк сейчас» — заглушка-объяснение), S6.8
-  (экспорт/импорт). S6.3, S6.5, S6.6, S6.7 — фаза 2.
+- **Date:** 2026-12-24
+- **Status:** accepted
+- **Decision:**
+  - `HomeShell`: `NavigationBar` + `IndexedStack` of 4 tabs (Products, Scan, Try,
+    Family). Scanner is mounted from launch → warm camera; scanner callbacks are ignored
+    when the tab is not on top or a route/dialog is above; 2 s duplicate debounce
+    (`ScanDebouncer`).
+  - Phase 0 benchmark UI and warm-up metrics are removed from the product scanner (kept
+    in tag `v0.1.0` history; ADR-014). "Starting camera…" indicator and camera error
+    with "Retry / Enter code / Manually" buttons are kept.
+  - Root: Splash (wait for first stream emissions) → `OnboardingScreen` if onboarding is
+    not done → `HomeShell`.
+  - `activeSpaceProvider` (what is shown; default from onboarding) and
+    `writeSpaceProvider` (where we write: "Family" without a created group → "Personal").
+    The switch on S1 and the segment on the card change the same `spaceSelectionProvider`.
+  - Manual add: name required, photo optional (compressed by `flutter_image_compress`:
+    quality 80, ≤1024 px, into `docs/photos/`); no OCR. Duplicate hint — by name match;
+    D4 merge is available for manual products (`gtin == null`) from the card menu;
+    verdicts of all authors, aliases and queue are moved; when two verdicts of one
+    author in one space conflict, the higher version wins.
+  - OFF — async enrichment only (brand, photo, name if current is the generated fallback
+    "Товар NNNN"/"Product NNNN"); errors/timeouts are swallowed (`OffEnricher`), UI
+    never waits for network.
+  - Card: (a)/(b) in one screen (banner + verdict change + stars + note + "Try" +
+    lock/delete; (b) has three verdict buttons and a note field); (c) —
+    `UnknownProductScreen` (quick add with OFF in background, "with photo…", weight code
+    → create/bind to existing). DataMatrix gives GTIN-14 immediately.
+  - Freshness: a line at the author's opinion if `lastReceivedAt` is older than 24 h (not
+    shown for own data); "left" — badge from the manifest. D2 is shown once
+    (`lock_warned` flag), then move to "Personal" + tombstone in group. D3 —
+    confirmation dialog.
+  - Notifications: reminder text localized (ru/en) since v0.3.1 (Q8).
+- **Consequences:** S6 in phase 1 — S6.0, S6.1, S6.2 (QR + invite file), S6.4
+  (members/roles/freshness, without "Sync now" — placeholder explanation), S6.8
+  (export/import). S6.3, S6.5, S6.6, S6.7 — phase 2.
 
-## ADR-018. Напоминания S4: только неточные будильники
+## ADR-018. S4 reminders: inexact alarms only
 
-- **Дата:** 2026-12-24
-- **Статус:** принято
-- **Решение:** `LocalReminderGateway` (flutter_local_notifications + timezone):
-  один ежедневный повтор (`matchDateTimeComponents: DateTimeComponents.time`) на
-  `startHour` окна, `AndroidScheduleMode.inexactAllowWhileIdle`, канал
-  `try_queue_reminder`, id 1919. В манифесте — только приёмники
-  `ScheduledNotificationReceiver` и `ScheduledNotificationBootReceiver`
-  (BOOT_COMPLETED / MY_PACKAGE_REPLACED / QUICKBOOT); `SCHEDULE_EXACT_ALARM`,
-  `USE_EXACT_ALARM`, full-screen intent и foreground service отсутствуют.
-  Часовой пояс — IANA-имя из нативного канала (`TimeZone.getDefault().id`).
-  `ReminderCoordinator` (живёт, пока приложение в памяти) слушает настройки и
-  очередь: ставит напоминание, только если онбординг завершён, напоминания включены,
-  очередь не пуста и уведомления разрешены; иначе отменяет.
-- **Почему:** SPEC S4/§7: окно 19–21 по умолчанию, без exact-permission; boot
-  receiver плагина перепланирует после перезагрузки.
-- **Последствия:** при отказе в уведомлениях или выключенных напоминаниях S4
-  показывает честный баннер; «Разрешить уведомления» есть в онбординге и S7.
-  Логика перепланирования срабатывает при следующем запуске/изменении настроек;
-  до этого Android доставляет последний запланированный ежедневный повтор.
+- **Date:** 2026-12-24
+- **Status:** accepted
+- **Decision:** `LocalReminderGateway` (flutter_local_notifications + timezone): one
+  daily repeat (`matchDateTimeComponents: DateTimeComponents.time`) at `startHour` of
+  the window, `AndroidScheduleMode.inexactAllowWhileIdle`, channel `try_queue_reminder`,
+  id 1919. In the manifest — only receivers `ScheduledNotificationReceiver` and
+  `ScheduledNotificationBootReceiver` (BOOT_COMPLETED / MY_PACKAGE_REPLACED /
+  QUICKBOOT); `SCHEDULE_EXACT_ALARM`, `USE_EXACT_ALARM`, full-screen intent and
+  foreground service are absent. Time zone — IANA name from a native channel
+  (`TimeZone.getDefault().id`). `ReminderCoordinator` (lives while the app is in memory)
+  listens to settings and the queue: schedules a reminder only if onboarding is done,
+  reminders are enabled, the queue is not empty and notifications are allowed; otherwise
+  cancels.
+- **Why:** SPEC S4/§7: window 19–21 by default, no exact permission; the plugin's boot
+  receiver reschedules after reboot.
+- **Consequences:** when notifications are denied or reminders are off, S4 shows an
+  honest banner; "Allow notifications" exists in onboarding and S7. Rescheduling logic
+  triggers on the next launch/settings change; until then Android delivers the last
+  scheduled daily repeat.
 
-## ADR-019. Диск C: кэши и временные файлы инструментов — только на D:
+## ADR-019. Drive C: tool caches and temp files only on D:
 
-- **Дата:** 2026-12-24
-- **Статус:** принято по требованию владелец
-- **Решение:** все команды сборки/тестов запускаются с окружением
+- **Date:** 2026-12-24
+- **Status:** accepted requirement
+- **Decision:** all build/test commands run with the environment
   `PUB_CACHE=<cache>\pub-cache`,
   `GRADLE_USER_HOME=<cache>\gradle`,
   `ANDROID_USER_HOME=<cache>\android-home`,
-  `TEMP=TMP=<cache>\tmp`. Настройки живут в окружении команд, не в репо.
-- **Почему:** владелец заметил активность в `%USERPROFILE%\AppData` (pub cache и
-  Gradle-кэш, созданные до замечания) и попросил ничего не делать на C:.
-- **Последствия:** новые пакеты pub, зависимости Gradle, debug-keystore и
-  временные файлы идут на D:. Копии, созданные ранее (`Pub\Cache` ~707 МБ,
-  `.gradle` ~2.6 ГБ, `.android` ~9 МБ), перенесены на D:; оригиналы на C: не
-  удалялись без подтверждения владелец (Q9). Gradle-демоны, запущенные ранее, могут
-  держать старые кэши — при необходимости останавливаются `gradlew --stop`.
+  `TEMP=TMP=<cache>\tmp`. Settings live in the command environment, not in
+  the repo.
+- **Why:** the maintainer noticed activity in `%USERPROFILE%\AppData` (pub cache and Gradle
+  cache created before the remark) and asked to do nothing on C:.
+- **Consequences:** new pub packages, Gradle dependencies, debug keystore and temp files
+  go to D:. Copies created earlier (`Pub\Cache` ~707 MB, `.gradle` ~2.6 GB, `.android`
+  ~9 MB) were moved to D:; originals on C: were not deleted without confirmation
+  (Q9). Gradle daemons started earlier may hold old caches — stop them with
+  `gradlew --stop` if needed.
 
-## ADR-020. Сборка фазы 1: compileSdk 37, desugaring, Android SDK на D:, размер APK
+## ADR-020. Phase 1 build: compileSdk 37, desugaring, Android SDK on D:, APK size
 
-- **Дата:** 2026-12-24
-- **Статус:** принято
-- **Решение:**
-  - `compileSdk = 37` в `android/app/build.gradle.kts` (требование
-    `flutter_local_notifications 23.2`; `targetSdk` остаётся 36 из Flutter);
-  - включён core library desugaring: `isCoreLibraryDesugaringEnabled = true` +
-    `coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.4")` — без него
-    сборка падает на `:app:checkReleaseAarMetadata` («requires core library
-    desugaring to be enabled for :app»);
-  - сборка идёт с отдельным Android SDK на `<cache>\android-sdk`
-    (platforms 34/35/36/37.0, build-tools 36.1.0/37.0.0, NDK 28.2.13676358,
-    cmake 3.22.1, platform-tools; `licenses/` скопированы с `C:`), `ANDROID_HOME` и
-    `ANDROID_SDK_ROOT` указывают туда; `cmdline-tools`/`adb` берутся из системного
-    SDK только на чтение. Без `ANDROID_HOME` на `D:` AGP тянет недостающие платформы
-    в `C:` (один раз успел создать `platforms/android-34` в `C:`-SDK до остановки
-    сборки; не удалялся без разрешения владелец — Q9);
-  - после сборки рядом с `app-<abi>-release.apk` кладутся копии
-    `TasteMemory-<version>-<abi>.apk` (имя файла APK Flutter берёт из Gradle-модуля
-    `app`, а не из имени проекта; на устройстве приложение называется `TasteMemory`).
-- **Результат (2026-12-24):** `arm64-v8a` **28.2 МБ** (versionCode 2002),
-  `armeabi-v7a` 24.5 МБ, `x86_64` 30.3 МБ. `aapt2`: package
-  `com.kirillhod.tastememory`, versionName `0.2.0`, minSdk 24, targetSdk 36,
-  compileSdk 37, label `TasteMemory`, `native-code arm64-v8a`; разрешения: CAMERA,
-  INTERNET, ACCESS_NETWORK_STATE, ACCESS_WIFI_STATE, CHANGE_WIFI_MULTICAST_STATE,
-  NEARBY_WIFI_DEVICES (`neverForLocation`), POST_NOTIFICATIONS,
-  RECEIVE_BOOT_COMPLETED, VIBRATE (добавлен flutter_local_notifications),
-  служебное DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION; `SCHEDULE_EXACT_ALARM` и
-  storage-разрешений нет; receiver'ы напоминаний и boot-receiver в слитом
-  манифесте есть. APK установлен на телефон the test Android phone (обновление поверх
-  0.1.0, подпись debug-ключом совпала).
-- **Размер:** `arm64-v8a` 28.2 МБ — чуть выше цели SPEC §5 «≤ ~25 МБ» (в фазе 0
-  было 23.1 МБ). Прирост дали SQLite (`sqlite3`), `flutter_local_notifications`,
+- **Date:** 2026-12-24
+- **Status:** accepted
+- **Decision:**
+  - `compileSdk = 37` in `android/app/build.gradle.kts` (requirement of
+    `flutter_local_notifications 23.2`; `targetSdk` stays 36 from Flutter);
+  - core library desugaring enabled: `isCoreLibraryDesugaringEnabled = true` +
+    `coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.4")` — without it the
+    build fails at `:app:checkReleaseAarMetadata` ("requires core library desugaring to
+    be enabled for :app");
+  - builds use the separate Android SDK at `<cache>\android-sdk`
+    (platforms 34/35/36/37.0, build-tools 36.1.0/37.0.0, NDK 28.2.13676358, cmake
+    3.22.1, platform-tools; `licenses/` copied from `C:`), `ANDROID_HOME` and
+    `ANDROID_SDK_ROOT` point there; `cmdline-tools`/`adb` are taken from the system SDK
+    read-only. Without `ANDROID_HOME` on `D:` AGP pulls missing platforms into `C:` (it
+    once created `platforms/android-34` in the `C:` SDK before the build was stopped; not
+    deleted without permission — Q9);
+  - after the build, copies `TasteMemory-<version>-<abi>.apk` are placed next to
+    `app-<abi>-release.apk` (Flutter takes the APK name from the Gradle module `app`,
+    not the project name; on the device the app is called `TasteMemory`).
+- **Result (2026-12-24):** `arm64-v8a` **28.2 MB** (versionCode 2002), `armeabi-v7a`
+  24.5 MB, `x86_64` 30.3 MB. `aapt2`: package `com.kirillhod.tastememory`, versionName
+  `0.2.0`, minSdk 24, targetSdk 36, compileSdk 37, label `TasteMemory`, `native-code
+  arm64-v8a`; permissions: CAMERA, INTERNET, ACCESS_NETWORK_STATE, ACCESS_WIFI_STATE,
+  CHANGE_WIFI_MULTICAST_STATE, NEARBY_WIFI_DEVICES (`neverForLocation`),
+  POST_NOTIFICATIONS, RECEIVE_BOOT_COMPLETED, VIBRATE (added by
+  flutter_local_notifications), service DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION; no
+  `SCHEDULE_EXACT_ALARM` and no storage permissions; reminder receivers and boot receiver
+  are present in the merged manifest. APK installed on the test Android phone (update over
+  0.1.0, debug signature matched).
+- **Size:** `arm64-v8a` 28.2 MB — slightly above the SPEC §5 target "≤ ~25 MB" (23.1 MB
+  in phase 0). The growth came from SQLite (`sqlite3`), `flutter_local_notifications`,
   `image_picker`, `flutter_image_compress`, `saf_util`/`saf_stream`,
-  `cached_network_image`, `qr_flutter` и сам код фазы 1. Функционально не
-  блокирует; кандидаты оптимизации: R8/ресурс-shrink для release, ревизия
-  зависимостей/ресурсов, AAB для Play. Вопрос Q10.
-- **Последствия:** при обновлении зависимостей, требующих другой compileSdk, менять
-  `compileSdk` только вместе с установкой платформы в `D:`-SDK. `VIBRATE` —
-  обычное (normal) разрешение плагина уведомлений, не запрашивается у пользователя.
+  `cached_network_image`, `qr_flutter` and phase 1 code itself. Not blocking
+  functionally; optimization candidates: R8/resource shrink for release, dependency/
+  resource review, AAB for Play. Question Q10.
+- **Consequences:** when updating dependencies that require another compileSdk, change
+  `compileSdk` only together with installing the platform into the `D:` SDK. `VIBRATE` is
+  a normal permission of the notifications plugin, not requested from the user.
 
-## ADR-021. Поправки после тестирования владелец (v0.3.0): «группа», аватар-фото, камера для фото товара, редактирование товара
+## ADR-021. Testing fixes (v0.3.0): "group", photo avatar, camera for product photo, product editing
 
-- **Дата:** 2026-12-24
-- **Статус:** принято по запросу владелец
-- **Решение:**
-  - **Терминология:** в ru-строках «семья / семейный / близкие» заменены на
-    «группа / групповой / участники» (включая дефолтное имя группы «Группа»);
-    en-заготовка обновлена синхронно («group»). ARB-ключи переименованы
-    (`spaceGroup`, `navGroup`, `groupTitle`, `groupIntro*`, `createGroup*`,
-    `cardGroup*`, `groupCreateAction` и т. п.), иконки family → group.
-    Внутренние имена файлов (`family_page.dart` и др.) и JSON/enum (`Space.group`)
-    не менялись.
-  - **Аватар профиля:** `AuthorProfile.avatar` и `GroupMember.avatar` —
-    необязательный data URI (`data:image/jpeg;base64,...`, сжатый JPEG ≤ 256 px,
-    единицы КБ). Аватар входит в манифест группы, групповой экспорт и личный бэкап,
-    чтобы другие участники видели фото после импорта; без фото показывается эмодзи
-    (он же запасной вариант). В БД схема **v2**: колонка `known_authors.avatar`,
-    миграция `onUpgrade` (`from < 2` → `addColumn`). `updateProfile(avatar: ...)`:
-    параметр не передан — сохранить текущий, `null` — убрать фото.
-  - **Фото товара:** `PhotoPicker` принимает `PhotoSource.gallery | camera`;
-    выбор источника — общий лист `showPhotoSourceSheet` («Сделать фото» /
-    «Выбрать из галереи») в ручном добавлении и редактировании товара. Съёмка —
-    `image_picker` (`ImageSource.camera`); разрешение CAMERA уже объявлено для
-    сканера. Сжатие — прежнее (`flutter_image_compress`, ≤ 1024 px, quality 80).
-  - **Редактирование товара:** экран `ProductEditScreen` открывается с карточки
-    (иконка «Редактировать товар»): имя (обязательно), бренд, фото (камера/галерея/
-    убрать). `TasteMemoryRepository.updateProduct` меняет метаданные и `updatedAt`, не
-    трогая `ref`, вердикты, алиасы и очередь; пустое имя/неизвестный `ref` →
-    `ArgumentError`. `OffEnricher` перезаписывает имя только если оно
-    fallback-шаблон («Товар …» / «Product …»).
-- **Почему:** владелец после ручного тестирования v0.2.0 попросил более универсальное
-  слово «группа» (друзья, одноклассники и т. п.), аватар не только эмодзи, но и
-  фото из галереи/камеры, возможность снять фото товара сразу на месте и исправлять
-  данные товара после добавления (имя/бренд/фото).
-- **Последствия:** версия `0.3.0+3`, схема БД 2 (существующие установки 0.2.0
-  мигрируют автоматически); версия JSON-схемы остаётся 1 — опциональное поле
-  `avatar` совместимо со старыми файлами (старые клиенты его игнорируют). Удаление
-  аватара на другом устройстве слиянием манифеста не распространяется (пустой
-  `avatar` входящего манифеста сохраняет локальный) — известное ограничение; на
-  своём устройстве профиль и манифест обновляются сразу. Встраивание аватара —
-  осознанное исключение из Q7 только для аватара; фото товаров по-прежнему не
-  встраиваются в JSON.
-- **Результат (2026-12-24):** `flutter analyze` чисто, `flutter test` — 179 зелёных;
-  APK 0.3.0: `arm64-v8a` 28.2 МБ, `armeabi-v7a` 24.6 МБ, `x86_64` 30.4 МБ
-  (versionCode 2003); `aapt2`: `com.kirillhod.tastememory`, label `TasteMemory`, minSdk 24,
-  targetSdk 36, compileSdk 37; установлен на the test Android phone обновлением поверх 0.2.0
-  (2026-12-24 20:04).
+- **Date:** 2026-12-24
+- **Status:** accepted per request
+- **Decision:**
+  - **Terminology:** in ru strings "семья / семейный / близкие" replaced by
+    "группа / групповой / участники" (including the default group name "Группа"); the en
+    draft updated in sync ("group"). ARB keys renamed (`spaceGroup`, `navGroup`,
+    `groupTitle`, `groupIntro*`, `createGroup*`, `cardGroup*`, `groupCreateAction`, etc.),
+    family → group icons. Internal file names (`family_page.dart` etc.) and JSON/enum
+    (`Space.group`) unchanged.
+  - **Profile avatar:** `AuthorProfile.avatar` and `GroupMember.avatar` — optional data
+    URI (`data:image/jpeg;base64,...`, compressed JPEG ≤ 256 px, a few KB). The avatar is
+    part of the group manifest, group export and personal backup so other members see
+    the photo after import; without a photo the emoji is shown (also the fallback). DB
+    schema **v2**: column `known_authors.avatar`, migration `onUpgrade` (`from < 2` →
+    `addColumn`). `updateProfile(avatar: ...)`: parameter omitted — keep current, `null`
+    — remove the photo.
+  - **Product photo:** `PhotoPicker` accepts `PhotoSource.gallery | camera`; source
+    selection — shared sheet `showPhotoSourceSheet` ("Take photo" / "Choose from
+    gallery") in manual add and product edit. Capture — `image_picker`
+    (`ImageSource.camera`); CAMERA permission is already declared for the scanner.
+    Compression — as before (`flutter_image_compress`, ≤ 1024 px, quality 80).
+  - **Product editing:** `ProductEditScreen` opens from the card ("Edit product" icon):
+    name (required), brand, photo (camera/gallery/remove).
+    `TasteMemoryRepository.updateProduct` changes metadata and `updatedAt` without
+    touching `ref`, verdicts, aliases or queue; empty name/unknown `ref` →
+    `ArgumentError`. `OffEnricher` overwrites the name only if it is a fallback template
+    ("Товар …" / "Product …").
+- **Why:** after manual testing of v0.2.0 the maintainer asked for the more universal word
+  "group" (friends, classmates, etc.), an avatar not only emoji but also a photo from
+  gallery/camera, the ability to take a product photo on the spot and fix product data
+  (name/brand/photo) after adding.
+- **Consequences:** version `0.3.0+3`, DB schema 2 (existing 0.2.0 installs migrate
+  automatically); JSON schema version stays 1 — optional field `avatar` is compatible
+  with old files (old clients ignore it). Removing an avatar on another device is not
+  propagated by manifest merge (empty `avatar` in the incoming manifest keeps the local
+  one) — known limitation; on the own device profile and manifest update immediately.
+  Embedding the avatar is a deliberate exception to Q7 for the avatar only; product
+  photos are still not embedded in JSON.
+- **Result (2026-12-24):** `flutter analyze` clean, `flutter test` — 179 green; APK
+  0.3.0: `arm64-v8a` 28.2 MB, `armeabi-v7a` 24.6 MB, `x86_64` 30.4 MB (versionCode
+  2003); `aapt2`: `com.kirillhod.tastememory`, label `TasteMemory`, minSdk 24, targetSdk
+  36, compileSdk 37; installed on the test Android phone over 0.2.0 (2026-12-24 20:04).
 
-## ADR-022. v0.3.2: переключатель языка в настройках, WebP-канон фото, пакеты фазы 2
+## ADR-022. v0.3.2: language switch in settings, WebP photo canon, phase 2 packages
 
-- **Дата:** 2026-12-24
-- **Статус:** принято по решениям владелец
-- **Решение:**
-  - **Язык интерфейса:** новый ключ settings `app_language` (`system` по умолчанию,
-    `ru`, `en`). В настройках — сегмент «Язык: Как в системе / Русский / English»;
-    `TasteMemoryApp` при явном выборе задаёт `MaterialApp.locale`, иначе работает
-    `resolveAppLocale` (язык устройства → ru fallback). Уведомления используют то же
-    решение через `resolveEffectiveLocale` (Q8), поэтому смена языка сразу влияет и на
-    текст напоминаний (при следующем `syncNow`).
-  - **Формат фото:** новые фото товаров и аватары сжимаются в **WebP lossy**
-    (quality 80; фото ≤~1024 px, аватар ≤256 px, data URI `image/webp`); JPEG —
-    автоматический fallback при сбое WebP-кодера. Старые JPEG-файлы продолжают
-    отображаться без миграции. WebP на 25–35 % меньше JPEG при том же качестве и
-    нативно декодируется на Android/iOS (minSdk 24).
-  - **Пакеты фазы 2 (SPEC §7) одобрены владельцем и добавлены:** `bonsoir ^7.1.6`
-    (mDNS/DNS-SD), `shelf ^1.4.3` (локальный HTTP), `workmanager ^0.10.11`
-    (фоновая синхронизация, пол ~15 мин), `patrol ^4.12.0` (dev: интеграционные
-    тесты на живых устройствах). Код синка фазы 2 ещё не начат.
-  - **Q3:** параметры OFF оставлены текущими («пока ставь так»).
-- **Почему:** владелец хочет сам посмотреть английский текст и дать фидбэк (Q5),
-  выбрать единый эффективный формат картинок (Q7), одобрил пакеты для фазы 2.
-- **Последствия:** версия `0.3.2+5`; JSON-схема не меняется (аватар по-прежнему
-  data URI, MIME может быть `image/webp`); старые аватары JPEG валидны.
-  `workmanager` в library-манифесте приносит `FOREGROUND_SERVICE` и
-  `FOREGROUND_SERVICE_SHORT_SERVICE`; они явно удалены из merged-манифеста
-  (`tools:node="remove"`), т.к. используем только периодический JobScheduler-синк
-  (инвариант-тест проверяет). `WAKE_LOCK` от workmanager — normal permission.
-- **Результат сборки (2026-12-24):** `flutter analyze` чисто, 184 теста зелёные;
-  APK 0.3.2: `arm64-v8a` 28.3 МБ, `armeabi-v7a` 24.7 МБ, `x86_64` 30.5 МБ
-  (versionCode 2005); `aapt2`: `com.kirillhod.tastememory`, label `TasteMemory`, minSdk 24,
-  targetSdk 36, compileSdk 37, без `FOREGROUND_SERVICE*`/`SCHEDULE_EXACT_ALARM`/storage;
-  установлен на the test Android phone поверх 0.3.1 (2026-12-24 20:26).
+- **Date:** 2026-12-24
+- **Status:** accepted decisions
+- **Decision:**
+  - **UI language:** new settings key `app_language` (`system` by default, `ru`, `en`).
+    In settings — segment "Language: System / Русский / English"; `TasteMemoryApp` sets
+    `MaterialApp.locale` on explicit choice, otherwise `resolveAppLocale` works (device
+    language → ru fallback). Notifications use the same decision via
+    `resolveEffectiveLocale` (Q8), so a language change immediately affects reminder text
+    (at the next `syncNow`).
+  - **Photo format:** new product photos and avatars are compressed to **WebP lossy**
+    (quality 80; photos ≤~1024 px, avatar ≤256 px, data URI `image/webp`); JPEG is an
+    automatic fallback on WebP encoder failure. Old JPEG files still display without
+    migration. WebP is 25–35 % smaller than JPEG at the same quality and decodes
+    natively on Android/iOS (minSdk 24).
+  - **Phase 2 packages (SPEC §7) approved and added:** `bonsoir ^7.1.6`
+    (mDNS/DNS-SD), `shelf ^1.4.3` (local HTTP), `workmanager ^0.10.11` (background sync,
+    floor ~15 min), `patrol ^4.12.0` (dev: integration tests on live devices). Phase 2
+    sync code not started yet.
+  - **Q3:** OFF parameters kept as current ("set it like that for now").
+- **Why:** the maintainer wants to review the English text himself and give feedback (Q5),
+  choose one efficient image format (Q7), approved packages for phase 2.
+- **Consequences:** version `0.3.2+5`; JSON schema unchanged (avatar is still a data URI,
+  MIME may be `image/webp`); old JPEG avatars are valid. `workmanager` brings
+  `FOREGROUND_SERVICE` and `FOREGROUND_SERVICE_SHORT_SERVICE` in its library manifest;
+  they are explicitly removed from the merged manifest (`tools:node="remove"`) because we
+  use only periodic JobScheduler sync (checked by the invariant test). `WAKE_LOCK` from
+  workmanager is a normal permission.
+- **Build result (2026-12-24):** `flutter analyze` clean, 184 tests green; APK 0.3.2:
+  `arm64-v8a` 28.3 MB, `armeabi-v7a` 24.7 MB, `x86_64` 30.5 MB (versionCode 2005);
+  `aapt2`: `com.kirillhod.tastememory`, label `TasteMemory`, minSdk 24, targetSdk 36,
+  compileSdk 37, without `FOREGROUND_SERVICE*`/`SCHEDULE_EXACT_ALARM`/storage; installed
+  on the test Android phone over 0.3.1 (2026-12-24 20:26).
 
-## ADR-023. Лицензия проекта: GPL-3.0-or-later
+## ADR-023. Project license: GPL-3.0-or-later
 
-- **Дата:** 2026-12-24
-- **Статус:** принято владелец
-- **Решение:** код TasteMemory лицензируется под **GNU General Public License v3.0 or
-  later** (GPL-3.0-or-later). `LICENSE` содержит полный текст GPLv3; в README добавлен
-  раздел «Лицензия» с уведомлением о копирайте (`Copyright (C) 2026 Khodyrev Kirill`),
-  условиями распространения и оговоркой, что название и логотип TasteMemory не входят в
-  лицензию на код. `docs/SPEC.md` (там указан MIT в §13) не редактировался — это
-  решение владелец, зафиксированное в ADR.
-- **Почему:** владелец планирует бесплатно публиковать приложение в Google Play/RuStore
-  и держать открытый репозиторий на GitHub; GPL-3.0-or-later запрещает закрытые
-  форки/переупаковки и требует открывать исходники распространяемых изменённых версий.
-- **Последствия:** при публикации APK в сторах нужно обеспечить доступность исходников
-  (например, публичный GitHub-репозиторий + ссылка в описании). Зависимости проекта
-  (MIT/BSD/Apache-2.0 и т. п.) совместимы с GPLv3; GPLv2-only код добавлять нельзя.
-  GPL не ограничивает цену (приложение может быть бесплатным) и не запрещает
-  использование кода в личных/учебных целях.
+- **Date:** 2026-12-24
+- **Status:** accepted
+- **Decision:** TasteMemory code is licensed under the **GNU General Public License v3.0
+  or later** (GPL-3.0-or-later). `LICENSE` contains the full GPLv3 text; README has a
+  "License" section with the copyright notice (`Copyright (C) 2026 Khodyrev Kirill`),
+  distribution terms and a note that the TasteMemory name and logo are not part of the
+  code license. `docs/SPEC.md` (which mentions MIT in §13) was not edited — this is the
+  the decision recorded in an ADR.
+- **Why:** the maintainer plans to publish the app for free on Google Play/RuStore and keep
+  an open GitHub repository; GPL-3.0-or-later forbids closed forks/repackaging and
+  requires publishing sources of distributed modified versions.
+- **Consequences:** when publishing APKs in stores, source availability must be ensured
+  (e.g. public GitHub repository + link in the listing). Project dependencies
+  (MIT/BSD/Apache-2.0 etc.) are compatible with GPLv3; GPLv2-only code must not be
+  added. GPL does not restrict price (the app may be free) and does not forbid personal/
+  educational use of the code.
 
-## ADR-024. Переименование приложения в TasteMemory (v0.4.0)
+## ADR-024. App renamed to TasteMemory (v0.4.0)
 
-- **Дата:** 2026-12-24
-- **Статус:** принято владелец
-- **Решение:** приложение переименовано в **TasteMemory** везде; обратная совместимость
-  со старыми данными/экспортами не сохраняется (владелец: приложение ещё не в релизе,
-  данных нет — лучший момент для изменения).
-  - **Видимое имя:** `android:label` / `appTitle` / `settingsVersion` / ARB-строки /
-    README / docs — «TasteMemory»; копии APK — `TasteMemory-<version>-<abi>.apk`.
-  - **Код и пакеты:** Dart-пакет `name: tastememory` (все импорты
-    `package:tastememory/...`), классы `TasteMemoryApp`, `TasteMemoryRepository`
+- **Date:** 2026-12-24
+- **Status:** accepted
+- **Decision:** the app is renamed to **TasteMemory** everywhere; no backward
+  compatibility with old data/exports (maintainer: the app is not released yet, there is no
+  data — the best moment to change).
+  - **Visible name:** `android:label` / `appTitle` / `settingsVersion` / ARB strings /
+    README / docs — "TasteMemory"; APK copies — `TasteMemory-<version>-<abi>.apk`.
+  - **Code and packages:** Dart package `name: tastememory` (all imports
+    `package:tastememory/...`), classes `TasteMemoryApp`, `TasteMemoryRepository`
     (`lib/core/data/tastememory_repository.dart`), Gradle namespace/applicationId
-    `com.kirillhod.tastememory`, `MainActivity` в
+    `com.kirillhod.tastememory`, `MainActivity` in
     `android/app/src/main/kotlin/com/kirillhod/tastememory/`, MethodChannel
     `com.kirillhod.tastememory/startup`.
-  - **Данные и обмен:** файл БД `docs/tastememory.sqlite`; формат экспорта
-    `tastememory.export`, приглашение `tastememory.invite`, QR-схема
-    `tastememory://invite?...`; имена файлов `tastememory-group-*.json`,
+  - **Data and exchange:** DB file `docs/tastememory.sqlite`; export format
+    `tastememory.export`, invite `tastememory.invite`, QR scheme
+    `tastememory://invite?...`; file names `tastememory-group-*.json`,
     `tastememory-personal-backup-*.json`, `tastememory-invite-*.json`.
-  - **Версия:** `0.4.0+6` (новый package id ставится как отдельное приложение;
-    старую тестовую установку `com.kirillhod.mytaste` нужно удалить с телефона).
-  - В `docs/SPEC.md` по прямому указанию владелец («название поменяем везде») заменены
-    только вхождения названия/схемы; остальной текст ТЗ не менялся.
-- **Почему:** владелец выбрал имя TasteMemory (единый формат «память вкуса» лучше отражает
-  суть прежнего названия); до релиза смена package id, форматов и схемы QR безопасна.
-- **Последствия:** старые экспорты/приглашения с прежним именем и старая БД не
-  читаются — не требуются; теги `v0.1.0`–`v0.3.2` остаются в истории как есть.
-  Локальная папка репозитория на диске может сохранить старое имя — на приложение не
-  влияет.
-- **Результат (2026-12-24):** `flutter analyze` чисто, 188 тестов зелёные; APK 0.4.0
-  (`com.kirillhod.tastememory`, label `TasteMemory`): `arm64-v8a` 28.3 МБ,
-  `armeabi-v7a` 24.7 МБ, `x86_64` 30.6 МБ, versionCode 2006; установлен на телефон
-  как новый пакет, старая тестовая установка удалена (2026-12-24 20:37).
+  - **Version:** `0.4.0+6` (the new package id installs as a separate app; the old test
+    install `com.kirillhod.mytaste` must be removed from the phone).
+  - In `docs/SPEC.md`, by direct maintainer instruction ("rename everywhere"), only
+    occurrences of the name/scheme were replaced; the rest of the spec text was not
+    changed.
+- **Why:** the it was decided to choose the name TasteMemory (a single "taste memory" format better
+  reflects the essence of the previous name); before release, changing package id,
+  formats and QR scheme is safe.
+- **Consequences:** old exports/invites with the previous name and the old DB are not
+  read — not required; tags `v0.1.0`–`v0.3.2` stay in history as is. The local repository
+  folder on disk may keep the old name — does not affect the app.
+- **Result (2026-12-24):** `flutter analyze` clean, 188 tests green; APK 0.4.0
+  (`com.kirillhod.tastememory`, label `TasteMemory`): `arm64-v8a` 28.3 MB,
+  `armeabi-v7a` 24.7 MB, `x86_64` 30.6 MB, versionCode 2006; installed on the phone as a
+  new package, old test install removed (2026-12-24 20:37).
 
-## ADR-025. Редактирование информации о группе в настройках (v0.4.0)
+## ADR-025. Group info editing in settings (v0.4.0)
 
-- **Дата:** 2026-12-24
-- **Статус:** принято по запросу владелец
-- **Решение:** в настройках появился раздел «Группа» (если группа создана): поле
-  «Название группы», кнопка «Сохранить название» и read-only «ID группы» (UUID).
-  `TasteMemoryRepository.updateGroupName(name)` валидирует непустое имя, обновляет
-  `GroupManifest.name` и метку `name_updated_at`; `groupId` и `key` никогда не
-  меняются. В `GroupManifest` добавлено необязательное поле `name_updated_at`
-  (JSON snake_case, схема остаётся 1, старые файлы без поля читаются как null).
-  `mergeManifest` для той же `group_id` выбирает имя с более поздним
-  `name_updated_at` (при равенстве — детерминированный tie-break по строке), а для
-  чужой группы по-прежнему сохраняет id/имя/ключ локальной группы.
-- **Почему:** владелец заметил, что информацию о группе нельзя изменить; также важно,
-  чтобы переименование доезжало до других устройств той же группы при импорте.
-- **Последствия:** переименование не ломает приглашения и синхронизацию (id/ключ
-  стабильны); для группы без манифеста раздел показывает подсказку создать группу.
-  Покрыто repo-тестами (`updateGroupName`, слияние имён своей/чужой группы, экспорт)
-  и widget-тестом настроек.
+- **Date:** 2026-12-24
+- **Status:** accepted per request
+- **Decision:** settings got a "Group" section (if a group exists): "Group name" field,
+  "Save name" button and read-only "Group ID" (UUID).
+  `TasteMemoryRepository.updateGroupName(name)` validates a non-empty name, updates
+  `GroupManifest.name` and the `name_updated_at` timestamp; `groupId` and `key` never
+  change. `GroupManifest` got an optional `name_updated_at` field (JSON snake_case,
+  schema stays 1, old files without the field read as null). `mergeManifest` for the same
+  `group_id` picks the name with the later `name_updated_at` (on ties — deterministic
+  string tie-break), while for a foreign group it still keeps the local group's
+  id/name/key.
+- **Why:** the maintainer noticed group info could not be changed; it is also important that
+  a rename reaches other devices of the same group on import.
+- **Consequences:** renaming does not break invites or sync (id/key stable); for a group
+  without a manifest the section shows a hint to create a group. Covered by repo tests
+  (`updateGroupName`, own/foreign group name merge, export) and a settings widget test.
 
-## ADR-026. Q7: перенос фото товаров — content-addressed файлы + ZIP «JSON + фото»
+## ADR-026. Q7: product photo transfer — content-addressed files + ZIP "JSON + photos"
 
-- **Дата:** 2026-12-24
-- **Статус:** принято владелец
-- **Решение:**
-  - **Формат:** WebP lossy (quality 80, фото ≤~1024 px; аватар ≤256 px, JPEG
-    fallback) — уже реализовано в 0.3.2 (ADR-022).
-  - **Метаданные:** у `Product` добавляется необязательное поле `photo_hash`
-    (`photo_hash` в JSON, SHA-256 содержимого WebP-файла; схема JSON остаётся 1).
-  - **Файлы фото:** в локальной песочнице и в папке синка/LAN фото адресуются по
-    содержимому: `photos/<sha256>.webp` (одинаковые фото не дублируются, файл
-    иммутабелен, при слиянии товаров ссылка идёт по хешу). JSON-экспорт остаётся
-    метаданными; фото товаров в JSON не встраиваются (исключение — маленькие
-    аватары, ADR-021).
-  - **Удалённый обмен:** «Экспорт с фото» одним **ZIP**: внутри JSON-бандл и
-    `photos/<hash>.webp`; получатель импортирует ZIP через «Импорт файла» (превью →
-    одна транзакция; проверка целостности хешей). Обычный JSON-экспорт остаётся
-    без фото.
-  - **Постоянный синк:** SAF-папка с файлами авторов `group/<author_id>.json` и
-    `group/photos/<hash>.webp`, синкается любым внешним инструментом (Syncthing,
-    Nextcloud, FolderSync и т. п.); LAN-синк и hotspot передают те же данные.
-- **Почему:** полноразмерные фото в base64 раздувают JSON (+33 %) и ломают
-  валидацию/слияние; content-addressed файлы дают дедупликацию и целостность;
-  ZIP решает сценарий «поделиться с человеком на расстоянии» одним файлом;
-  SAF-папка — автоматический синк.
-- **Последствия (фаза 2):** для ZIP добавлен pure-Dart пакет `archive ^4.8.0`
-  и прямая зависимость `crypto ^3.0.8` (SHA-256; был транзитивным) — владелец подтвердил
-  вариант с ZIP. Схема БД: v3 — колонка `products.photo_hash` (миграция
-  `onUpgrade`). Изменение `Product`/импорта затронуло `mergeProduct`, валидатор
-  экспорта, `importBundle` и тесты.
-- **Реализовано в 0.5.0 (2026-12-24, шаг 1 фазы 2):** `photo_hash` у товара,
-  `photos/<sha256>.webp`, ZIP «Экспорт с фото» / импорт ZIP с проверкой хешей,
-  сохранение фото в локальную песочницу. `flutter analyze` чисто, 198 тестов зелёные;
-  APK 0.5.0 (arm64-v8a 29.1 МБ, versionCode 2007) установлен на телефон 20:53.
-  Осталось из Q7: SAF-папка `group/<author_id>.json` + `group/photos/` и LAN-передача
-  (следующие шаги фазы 2).
+- **Date:** 2026-12-24
+- **Status:** accepted
+- **Decision:**
+  - **Format:** WebP lossy (quality 80, photos ≤~1024 px; avatar ≤256 px, JPEG fallback)
+    — already implemented in 0.3.2 (ADR-022).
+  - **Metadata:** `Product` gets an optional field `photo_hash` (`photo_hash` in JSON,
+    SHA-256 of the WebP file content; JSON schema stays 1).
+  - **Photo files:** in the local sandbox and in the sync/LAN folder photos are
+    content-addressed: `photos/<sha256>.webp` (identical photos are not duplicated, the
+    file is immutable, product merge links by hash). JSON export stays metadata; product
+    photos are not embedded in JSON (exception — small avatars, ADR-021).
+  - **Remote exchange:** "Export with photos" as one **ZIP**: inside are the JSON bundle
+    and `photos/<hash>.webp`; the recipient imports the ZIP via "Import file" (preview →
+    one transaction; hash integrity check). Regular JSON export stays without photos.
+  - **Permanent sync:** SAF folder with author files `group/<author_id>.json` and
+    `group/photos/<hash>.webp`, synced by any external tool (Syncthing, Nextcloud,
+    FolderSync, etc.); LAN sync and hotspot transfer the same data.
+- **Why:** full-size photos in base64 bloat JSON (+33 %) and break validation/merge;
+  content-addressed files give deduplication and integrity; ZIP solves "share with a
+  person at a distance" with one file; SAF folder — automatic sync.
+- **Consequences (phase 2):** for ZIP added the pure-Dart package `archive ^4.8.0` and a
+  direct dependency `crypto ^3.0.8` (SHA-256; was transitive) — the it was confirmed the
+  ZIP option. DB schema: v3 — column `products.photo_hash` (migration `onUpgrade`).
+  Changes to `Product`/import affected `mergeProduct`, the export validator, `importBundle`
+  and tests.
+- **Implemented in 0.5.0 (2026-12-24, phase 2 step 1):** `photo_hash` on the product,
+  `photos/<sha256>.webp`, ZIP "Export with photos" / ZIP import with hash verification,
+  saving photos into the local sandbox. `flutter analyze` clean, 198 tests green; APK
+  0.5.0 (arm64-v8a 29.1 MB, versionCode 2007) installed on the phone 20:53. Remaining
+  from Q7: SAF folder `group/<author_id>.json` + `group/photos/` and LAN transfer (next
+  phase 2 steps).
 
-## Открытые вопросы к владелец
+## Open questions to the maintainer
 
-| # | Вопрос | Когда нужен ответ | Что делает агент до ответа |
+| # | Question | When an answer is needed | What the agent does until then |
 |---|---|---|---|
-| Q1 | ~~Прогон бенчмарка на 3 устройствах и решение по гейту~~ — **закрыт 2026-12-24:** гейт принят по устройству 1 (ADR-014) | — | — |
-| Q2 | Upload-keystore и владелец подписи для RuStore/Play | **Отложено владелец (2026-12-24)** — вернуться перед сборками в сторы | Debug-подпись только для внутренних сборок |
-| Q3 | ~~OFF: подтвердить параметры~~ — **закрыт 2026-12-24:** владелец сказал «пока ставь так» — оставляем `world.openfoodfacts.org` API v2, поля `product_name, brands, image_front_small_url, image_front_url, status`, таймауты 4/6 с, User-Agent `TasteMemory/0.3.2 (Android; personal taste memory)`. Вернуться к контакту/домену при необходимости | — | Текущие значения; сеть только для обогащения |
-| Q4 | ~~Копирайт и лицензия~~ — **закрыт 2026-12-24:** владелец выбрал **GPL-3.0-or-later** (бесплатное приложение в Google Play/RuStore + открытый GitHub-репо; запрет закрытых форков). Copyright: `2026 Khodyrev Kirill`. `LICENSE` заменён полным текстом GPLv3, README дополнен разделом «Лицензия» (включая оговорку про название/логотип TasteMemory) — ADR-023 | — | Реализовано |
-| Q5 | ~~Английский черновик~~ — **в работе:** владелец (2026-12-24) попросил добавить смену языка в настройках, чтобы самому посмотреть en-текст и дать фидбэк. В 0.3.2 добавлен выбор языка «Как в системе / Русский / English» (`app_language`), уведомления следуют ему. en-текст остаётся черновиком до вычитки владелец | После осмотра владелец | en-заготовка используется только при выбранном en/английской системе |
-| Q6 | `path_provider` добавлен сверх §7 (нужен drift для пути к БД/фото/экспорту). Ок? | Не блокирует | Используется |
-| Q7 | ~~Фото товаров в экспорте~~ — **закрыт 2026-12-24:** владелец выбрал **вариант A + ZIP-экспорт с фото** (ADR-026): обычный JSON — метаданные; фото товаров — отдельные content-addressed файлы `photos/<sha256>.webp` в SAF-папке/LAN; для удалённой отправки одним файлом — ZIP «JSON + photos/<hash>.webp»; у товара поле `photo_hash`; аватары по-прежнему маленький data URI в JSON | Фаза 2 | Реализовать в фазе 2 |
-| Q8 | ~~Текст локальных уведомлений пока только на русском~~ — **закрыт 2026-12-24:** язык уведомлений = язык приложения (ru/en), как в UI; тексты вынесены в ARB (`reminderNotificationTitle/Body`, `reminderChannelName/Description`), выбор языка — `resolveAppLocale` (0.3.1) | — | Реализовано |
-| Q9 | ~~Удалить ли артефакты на C:~~ — **закрыт 2026-12-24, владелец разрешил почистить:** удалены `%USERPROFILE%\AppData\Local\Pub\Cache` (706,8 МБ), `%USERPROFILE%\.gradle` (2595,4 МБ), `%USERPROFILE%\.android\cache` (8,8 МБ), `%USERPROFILE%\AppData\Local\Android\Sdk\platforms\android-34` и `.temp\PackageOperation01` (55,2 МБ). Оставлены `adbkey`/`adb_known_hosts`/`debug.keystore` (чтобы не потерять авторизацию телефона) и исходные части C:-SDK (`cmdline-tools`, `licenses`, `platforms/android-36`) | — | Выполнено |
-| Q10 | ~~Размер APK `arm64-v8a` 28.2 МБ при цели «≤ ~25 МБ»~~ — **закрыт 2026-12-24:** владелец решил не оптимизировать сейчас (R8/ресурс-shrink не включаем, размер принимаем как есть) | — | Не оптимизирую |
+| Q1 | ~~Benchmark runs on 3 devices and gate decision~~ — **closed 2026-12-24:** gate accepted on device 1 (ADR-014) | — | — |
+| Q2 | Upload-keystore and signing maintainer for RuStore/Play | **Deferred by maintainer (2026-12-24)** — return before store builds | Debug signing for internal builds only |
+| Q3 | ~~OFF: confirm parameters~~ — **closed 2026-12-24:** maintainer said "set it like that for now" — keep `world.openfoodfacts.org` API v2, fields `product_name, brands, image_front_small_url, image_front_url, status`, timeouts 4/6 s, User-Agent `TasteMemory/0.3.2 (Android; personal taste memory)`. Revisit contact/domain if needed | — | Current values; network only for enrichment |
+| Q4 | ~~Copyright and license~~ — **closed 2026-12-24:** it was decided to choose **GPL-3.0-or-later** (free app on Google Play/RuStore + open GitHub repo; closed forks prohibited). Copyright: `2026 Khodyrev Kirill`. `LICENSE` replaced with full GPLv3 text, README got a "License" section (including the TasteMemory name/logo note) — ADR-023 | — | Implemented |
+| Q5 | ~~English draft~~ — **in progress:** maintainer (2026-12-24) asked for a language switch in settings to review the en text and give feedback. In 0.3.2 the language choice "System / Русский / English" (`app_language`) was added, notifications follow it. en text remains a draft until review | After review | en draft used only when en is selected / system is English |
+| Q6 | `path_provider` added beyond §7 (needed by drift for DB/photo/export paths). OK? | Non-blocking | Used |
+| Q7 | ~~Product photos in export~~ — **closed 2026-12-24:** it was decided to choose **option A + ZIP export with photos** (ADR-026): regular JSON — metadata; product photos — separate content-addressed files `photos/<sha256>.webp` in SAF folder/LAN; for remote sending as one file — ZIP "JSON + photos/<hash>.webp"; product field `photo_hash`; avatars are still a small data URI in JSON | Phase 2 | Implement in phase 2 |
+| Q8 | ~~Local notification text only in Russian~~ — **closed 2026-12-24:** notification language = app language (ru/en), like the UI; texts moved to ARB (`reminderNotificationTitle/Body`, `reminderChannelName/Description`), language choice — `resolveAppLocale` (0.3.1) | — | Implemented |
+| Q9 | ~~Delete artifacts on C:~~ — **closed 2026-12-24, maintainer allowed cleanup:** deleted `%USERPROFILE%\AppData\Local\Pub\Cache` (706.8 MB), `%USERPROFILE%\.gradle` (2595.4 MB), `%USERPROFILE%\.android\cache` (8.8 MB), `%USERPROFILE%\AppData\Local\Android\Sdk\platforms\android-34` and `.temp\PackageOperation01` (55.2 MB). Kept `adbkey`/`adb_known_hosts`/`debug.keystore` (to keep phone authorization) and original C: SDK parts (`cmdline-tools`, `licenses`, `platforms/android-36`) | — | Done |
+| Q10 | ~~APK size `arm64-v8a` 28.2 MB vs "≤ ~25 MB" target~~ — **closed 2026-12-24:** it was decided not to optimize now (no R8/resource shrink, accept the size) | — | Not optimizing |

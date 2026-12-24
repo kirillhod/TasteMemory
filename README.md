@@ -1,142 +1,131 @@
 # TasteMemory
 
-**Личная база вкусов о магазинных товарах.** Сканируешь штрихкод в магазине —
-за секунду видишь свой вердикт («беру / нейтрально / не беру») и мнения участников
-своей группы. Новый товар пробуешь, оцениваешь дома, а базой можно поделиться с
-группой — семьёй, друзьями или одноклассниками.
+**A personal taste memory for store products.** Scan a barcode in a shop and see in a
+second your own verdict ("buy / neutral / never buy") and the opinions of your group
+members. Try a new product, rate it at home, and share your base with your group —
+family, friends or classmates.
 
-- **Офлайн-first:** ноль серверов, ноль аккаунтов, ноль обязательной сети.
-- **Приватность по умолчанию:** «Личное» физически не покидает телефон.
-- **Пространства:** «Личное» + одна общая группа (название задаётся при создании).
-- **Платформа:** Android-first на Flutter; iOS/web — позже из того же кода.
-- **Лицензия:** GPL-3.0-or-later (см. `LICENSE` и раздел «Лицензия» ниже).
+- **Offline-first:** zero servers, zero accounts, zero mandatory network.
+- **Privacy by default:** "Personal" data physically never leaves the phone.
+- **Spaces:** "Personal" + one shared group (the name is set on creation).
+- **Platform:** Android-first on Flutter; iOS/web later from the same code.
+- **License:** GPL-3.0-or-later (see `LICENSE` and "License" below).
 
-Полная спецификация — [docs/SPEC.md](docs/SPEC.md). Реестр решений —
-[docs/DECISIONS.md](docs/DECISIONS.md). План тестирования и матрица покрытия —
-[docs/TEST_PLAN.md](docs/TEST_PLAN.md). Бенчмарк фазы 0 — [docs/BENCHMARK.md](docs/BENCHMARK.md).
-Для агентов и новых контрибьюторов: [AGENTS.md](AGENTS.md) (правила, окружение,
-грабли) и [docs/CONTEXT_MAP.md](docs/CONTEXT_MAP.md) (карта контекста: задача →
-минимальный набор файлов).
+Full specification — [docs/SPEC.md](docs/SPEC.md). Decision registry —
+[docs/DECISIONS.md](docs/DECISIONS.md). Test plan and coverage matrix —
+[docs/TEST_PLAN.md](docs/TEST_PLAN.md). Phase 0 benchmark — [docs/BENCHMARK.md](docs/BENCHMARK.md).
+For agents and new contributors: [AGENTS.md](AGENTS.md) and
+[docs/CONTEXT_MAP.md](docs/CONTEXT_MAP.md). All project documentation is in English.
 
-## Текущий статус: фаза 1 — локальный MVP + ручной файл (без LAN/SAF-синка); v0.4.0
+## Current status: phase 2 in progress; v0.5.0
 
-В v0.3.0 (поправки владелец после тестирования, ADR-021): «семья» в интерфейсе заменена
-на универсальную «группу»; аватар профиля — эмодзи или фото (галерея/камера, маленький
-JPEG в JSON манифеста/экспорта); фото товара можно снять камерой сразу или выбрать из
-галереи; информацию о товаре (имя, бренд, фото) можно редактировать после добавления.
-В v0.3.1: язык текстов напоминаний следует языку приложения (ru/en, Q8).
-В v0.3.2: в настройках появился выбор языка «Как в системе / Русский / English»;
-новые фото товаров и аватары сжимаются в WebP (JPEG — fallback); добавлены пакеты
-фазы 2 в pubspec (`bonsoir`, `shelf`, `workmanager`, dev `patrol`).
-В v0.4.0 приложение переименовано в **TasteMemory** везде (ADR-024): label, ARB,
-Dart-пакет `tastememory`, applicationId/namespace `com.kirillhod.tastememory`, БД
-`tastememory.sqlite`, форматы `tastememory.export`/`tastememory.invite`, QR-схема
-`tastememory://invite`; совместимость со старыми данными не сохраняется (pre-release).
-В настройках добавлен раздел «Группа»: можно изменить название группы (ID и ключ
-приглашения не меняются; `name_updated_at` позволяет передать новое имя при импорте)
-и увидеть ID группы.
+Phase 0 gate accepted on device 1 (ADR-014); phase 1 (local MVP + manual
+file exchange) is complete; tags `v0.2.0`–`v0.4.0`.
 
-В v0.5.0 (фаза 2, первый шаг, ADR-026): у товара появилось поле `photo_hash`
-(SHA-256, БД схема v3), фото адресуются по содержимому (`photos/<hash>.webp`);
-кнопка «Экспорт с фото» собирает один ZIP (`tastememory-export.json` +
-`photos/<hash>.webp`) для удалённой отправки, «Импорт файла» распознаёт ZIP и
-проверяет хеши перед атомарным импортом. Добавлены пакеты `archive` и `crypto`.
-SAF-папка/LAN-синк — следующие шаги фазы 2.
+**v0.5.0 — phase 2, step 1 (Q7/ADR-026):** `Product.photoHash` (JSON `photo_hash`, DB
+schema v3), content-addressed photos (`photos/<sha256>.webp`); "Export with photos"
+packs one ZIP (`tastememory-export.json` + `photos/<sha256>.webp`) for remote sharing;
+"Import file" recognizes ZIP, verifies hashes and imports atomically. Added `archive`
+and `crypto`. SAF folder and LAN sync are the next phase 2 steps.
 
-Фаза 2 (синк) — план по Q7 (ADR-026): фото товаров остаются отдельными файлами
-`photos/<sha256>.webp` (поле `photo_hash` у товара), обычный экспорт — JSON с
-метаданными, «Экспорт с фото» — ZIP «JSON + фото» для удалённой отправки, SAF-папка
-`group/<author_id>.json` + `group/photos/` для постоянного синка, затем LAN/hotspot.
+Earlier milestones (ADR-021…025): "family" wording replaced by "group", profile photo
+avatars (WebP, JPEG fallback), camera/gallery product photos, product editing (name,
+brand, photo), reminder text follows app language, language switch in settings, WebP
+photo canon, app renamed to TasteMemory (`tastememory` package, `com.kirillhod.tastememory`,
+DB `tastememory.sqlite`, formats `tastememory.export` / `tastememory.invite`, QR scheme
+`tastememory://invite`), group name editing in settings (`name_updated_at`, id/key stable).
 
-Гейт фазы 0 принят владелец по устройству 1 (ADR-014), фаза 1 реализована:
+Modern features (phase 1 + 0.5.0):
 
-- **S0 Онбординг:** ценность → разрешения (камера запрашивается сканером, уведомления
-  опционально) → «Только я» (3 тапа) / «С группой» → создание группы.
-- **S1/S5 Товары и Личное:** переключатель [Личное|Группа], поиск (1000 товаров < 200 мс),
-  фильтры 🟢/🔴/⚪/все, строка «фото + имя + моя точка + агрегат группы», баннер
-  «Личное никогда не покидает телефон».
-- **S2 Сканер:** фуллскрин, фиксированные форматы (EAN-13/8, UPC-A/E, DataMatrix, QR),
-  тёплая камера (сканер живёт в `IndexedStack` с запуска), фонарик, тап-фокус, зум,
-  дебаунс дублей 2 с, «Не сканируется? Ввести код / Вручную», ручной ввод с проверкой
-  контрольной цифры; QR-приглашение группы → не карточка.
-- **S3 Карточка товара:** (a) мой вердикт — баннер, смена вердикта, звёзды 1–5, заметка,
-  мнения группы (аватар/эмодзи) со свежестью > 24 ч и бейджем «вышел», замок (D2
-  «Нельзя развидеть») и удаление (D3, надгробие); редактирование товара (имя, бренд,
-  фото — камера/галерея); (b) нет вердикта — 3 кнопки в один тап + «На пробу»;
-  (c) неизвестный товар — быстрое добавление, OFF-обогащение асинхронно (не блокирует
-  UI), DataMatrix → GTIN-14 молча, весовой код (префикс 2) → привязка/создание (D5).
-- **S4 На пробу:** очередь, свайп «Оценить» / «Убрать», неточное ежедневное
-  напоминание в окне 19:00–21:00 (без exact-alarm), переживает перезапуск и перезагрузку
-  (boot receiver), честные баннеры при отказе в уведомлениях/выключенных напоминаниях.
-- **S6 Группа (часть фазы 1):** S6.0 (нет группы), создание группы + D1 «Что увидят
-  другие» с явным согласием, манифест локально, QR-приглашение (S6.2) + файл-приглашение,
-  панель участников с ролями и свежестью, экспорт группы (без личного) и импорт файла
-  «подарок базы» с превью и атомарным слиянием (чужая группа → авторы в мою, авторство
-  сохраняется). LAN-синк, QR-парование, hotspot и SAF-папка — фаза 2.
-- **S7 Настройки:** профиль (имя, эмодзи, аватар из галереи/камеры), окно напоминаний
-  (дефолт 19–21), разрешение уведомлений, модель доверия (что видят другие, мягкие роли,
-  открытый JSON), атрибуция Open Food Facts (ODbL), бэкап личного (JSON через SAF).
-- **S8 Ручное добавление:** фото из галереи или камеры (сжатие `flutter_image_compress`,
-  хранение только на устройстве) + имя, доп. код, предложение дубля, слияние D4 с
-  сохранением вердиктов всех авторов, алиасов и очереди.
+- **S0 Onboarding:** value → permissions (camera requested by the scanner, notifications
+  optional) → "Just me" (3 taps) / "With group" → group creation.
+- **S1/S5 Products and Personal:** [Personal|Group] switch, search (1000 products
+  < 200 ms), filters 🟢/🔴/⚪/all, row "photo + name + my dot + group aggregate", banner
+  "Personal never leaves the phone".
+- **S2 Scanner:** fullscreen, fixed formats (EAN-13/8, UPC-A/E, DataMatrix, QR), warm
+  camera (scanner lives in an `IndexedStack` from launch), torch, tap-to-focus, zoom,
+  2 s duplicate debounce, "Can't scan? Enter code / Manually", manual input with check
+  digit validation; group invite QR → join route, never a product card.
+- **S3 Product card:** (a) my verdict — banner, verdict change, stars 1–5, note, group
+  opinions (avatar/emoji) with > 24 h freshness and "left" badge, lock (D2 "Can't
+  unsee") and delete (D3, tombstone), product editing (name, brand, photo);
+  (b) no verdict — 3 one-tap buttons + "Try"; (c) unknown product — quick add, async OFF
+  enrichment, DataMatrix → GTIN-14 silently, weight code (prefix 2) → bind/create (D5).
+- **S4 Try queue:** queue, swipe "Rate" / "Remove", inexact daily reminder in the
+  19:00–21:00 window (no exact alarm), survives restart and reboot (boot receiver),
+  honest banners when notifications are denied or reminders are off.
+- **S6 Group (phase 1 part):** S6.0 (no group), group creation + D1 "What others will
+  see" with explicit consent, local manifest, QR invite (S6.2) + invite file, member
+  panel with roles and freshness, group export (never personal) and "base gift" file
+  import with preview and atomic merge (foreign group → authors merged into mine,
+  authorship preserved). LAN sync, QR pairing, hotspot and SAF folder are phase 2.
+- **S7 Settings:** profile (name, emoji, avatar from gallery/camera), reminder window
+  (default 19–21), language (system / ru / en), notification permission, trust model
+  (what others see, soft roles, open JSON), Open Food Facts attribution (ODbL), personal
+  backup (JSON/ZIP via SAF), group name and ID.
+- **S8 Manual add:** photo from gallery or camera (`flutter_image_compress`, stored only
+  on the device) + name, extra code, duplicate suggestion, D4 merge preserving all
+  authors' verdicts, aliases and try queue.
 
-Что проверено (2026-12-24):
+Verified (2026-12-24):
 
-- `flutter analyze` — чисто;
-- `flutter test` — **198 тестов, все зелёные** (ядро, drift-БД и инварианты 1–7,
-  OFF, виджет-тесты онбординга, каталога, карточки, группы/импорта, настроек, очереди,
-  редактирования товара, аватара и выбора источника фото, инварианты манифеста);
-- `flutter build apk --release --split-per-abi` — **APK 0.5.0:** `arm64-v8a` **29.1 МБ**,
-  `armeabi-v7a` 25.8 МБ, `x86_64` 31.3 МБ (versionName 0.5.0, versionCode 2007).
-  Проверено `aapt2`: `com.kirillhod.tastememory`, label `TasteMemory`, minSdk 24,
-  targetSdk 36, compileSdk 37, разрешения без `SCHEDULE_EXACT_ALARM`, storage и
-  `FOREGROUND_SERVICE*` (workmanager-разрешения foreground явно удалены через
-  `tools:node="remove"`; остались `VIBRATE` от уведомлений и `WAKE_LOCK` от
-  workmanager — normal permissions), receiver'ы напоминаний на месте. Установлено на
-  телефон the test Android phone обновлением поверх 0.4.0 (2026-12-24 20:53).
-- **Размер APK:** `arm64-v8a` 29.1 МБ — выше цели ~25 МБ (в фазе 0 было 23.1 МБ; +0.8 МБ в 0.5.0 дали `archive`/`crypto` для ZIP-экспорта с фото).
-  Что добавило вес: SQLite (`sqlite3`), `flutter_local_notifications`, `image_picker`,
-  `flutter_image_compress`, `saf_util`/`saf_stream`, `cached_network_image`, `qr_flutter`.
-  Кандидаты на оптимизацию — R8/ресурс-shrink и ревизия зависимостей (Q10, ADR-020).
+- `flutter analyze` — clean;
+- `flutter test` — 198 tests, all green (core, drift DB and invariants 1–7, OFF, widget
+  tests for onboarding, catalog, card, group/import, settings, try queue, product
+  editing, avatar and photo source, manifest invariants);
+- `flutter build apk --release --split-per-abi` — APK 0.5.0: `arm64-v8a` 29.1 MB,
+  `armeabi-v7a` 25.8 MB, `x86_64` 31.3 MB (versionName 0.5.0, versionCode 2007). `aapt2`:
+  `com.kirillhod.tastememory`, label `TasteMemory`, minSdk 24, targetSdk 36, compileSdk
+  37, permissions without `SCHEDULE_EXACT_ALARM`, storage or `FOREGROUND_SERVICE*`
+  (workmanager foreground permissions explicitly removed via `tools:node="remove"`;
+  `VIBRATE` from notifications and `WAKE_LOCK` from workmanager remain — normal
+  permissions), reminder receivers in place. Installed on the test Android phone over 0.4.0
+  (2026-12-24 20:53).
+- APK size: `arm64-v8a` 29.1 MB is above the ~25 MB target (23.1 MB in phase 0; +0.8 MB
+  in 0.5.0 from `archive`/`crypto`). Weight added by SQLite (`sqlite3`),
+  `flutter_local_notifications`, `image_picker`, `flutter_image_compress`,
+  `saf_util`/`saf_stream`, `cached_network_image`, `qr_flutter`. Closed Q10: do
+  not optimize now (ADR-020).
 
-## Структура
+## Structure
 
 ```
 lib/
-  main.dart                 открытие БД, ProviderScope, TasteMemoryApp
-  app.dart                  MaterialApp, тема, локализация, Splash → Онбординг → Оболочка
+  main.dart                 open DB, ProviderScope, TasteMemoryApp
+  app.dart                  MaterialApp, theme, localization, Splash → Onboarding → Shell
   core/
-    models/                 freezed-модели + JSON (Product, Verdict, GroupManifest, ExportBundle…)
-    gtin/ gs1/ barcode/     GTIN-14, GS1 AI 01, резолвер кодов (EAN/UPC-E/вес/QR-инвайт)
-    db/                     drift-схема v2 (products, verdicts, product_codes, try_items, authors+avatar, settings)
-    data/                   TasteMemoryRepository, ключи настроек, view models
-    sync_core/              формат экспорта, слияние (mergeVerdict/Product/Manifest), Invite
-    off/                    Open Food Facts (dio) + асинхронный OffEnricher
-    files/                  выбор/сжатие фото (галерея/камера, аватар), SAF экспорт/импорт
-    reminders/              неточные напоминания (flutter_local_notifications + timezone)
+    models/                 freezed models + JSON (Product, Verdict, GroupManifest, ExportBundle…)
+    gtin/ gs1/ barcode/     GTIN-14, GS1 AI 01, code resolver (EAN/UPC-E/weight/QR invite)
+    db/                     drift schema v3 (products+photo_hash, verdicts, product_codes,
+                            try_items, authors+avatar, settings)
+    data/                   TasteMemoryRepository, setting keys, view models
+    sync_core/              export format, merge, Invite, photo_archive (ZIP with photos)
+    off/                    Open Food Facts (dio) + async OffEnricher
+    files/                  photo picking/compression (gallery/camera, avatar), SAF files
+    reminders/              inexact reminders (flutter_local_notifications + timezone)
     ui/ theme/ providers.dart
   features/
     onboarding/ catalog/ scanner/ verdict/ manual/ try_queue/ group/ settings/ shell/
-  l10n/                     ARB (ru — шаблон, en — заготовка) + generated/
+  l10n/                     ARB (ru template, en draft) + generated/
 test/                       core/ data/ features/ app/ invariants/ support/
-docs/                       SPEC.md, DECISIONS.md, TEST_PLAN.md, BENCHMARK.md
-android/                    Android-проект (Kotlin, minSdk 24, target 36, compile 37)
+docs/                       SPEC.md, DECISIONS.md, TEST_PLAN.md, BENCHMARK.md, CONTEXT_MAP.md
+android/                    Android project (Kotlin, minSdk 24, target 36, compile 37)
 ```
 
-Фаза 2 добавит `core/sync_core` транспорт (файлы авторов), `bonsoir` + `shelf` + hotspot
-(нативный Kotlin), SAF-папку, панель группы с «Синк сейчас», роли/выход/возврат и
-QR-присоединение.
+Phase 2 will add `core/sync_core` transport (author files), `bonsoir` + `shelf` +
+hotspot (native Kotlin), SAF folder, group panel with "Sync now", roles/leave/return
+and QR joining.
 
-## Требования
+## Requirements
 
-- Flutter 3.50.4 (stable, Dart 3.14.4); на машине разработчика — `<flutter>`.
-- Android SDK (platform 36, build-tools 36.1.0), JDK 21 (JBR из Android Studio).
-- Живое Android-устройство (API 24+) для проверки камеры/уведомлений/SAF — эмулятор не
-  подходит.
+- Flutter 3.50.4 (stable, Dart 3.14.4); on the dev machine — `<flutter>`.
+- Android SDK (platform 36, build-tools 36.1.0), JDK 21 (JBR from Android Studio).
+- A live Android device (API 24+) to check camera/notifications/SAF — an emulator is
+  not suitable.
 
-### Окружение сборки на этой машине (диск C не используется)
+### Build environment on this machine (drive C not used)
 
-Все кэши и временные файлы инструментов вынесены на `D:` (ADR-019):
+All tool caches and temp files live on `D:` (ADR-019):
 
 ```powershell
 $env:PUB_CACHE='<cache>\pub-cache'
@@ -149,62 +138,60 @@ $env:JAVA_HOME='<jdk>'
 $env:Path="<flutter>\bin;$env:JAVA_HOME\bin;$env:Path"
 ```
 
-## Команды
+## Commands
 
 ```powershell
 flutter pub get
-flutter gen-l10n                                   # после правки ARB
-dart run build_runner build --delete-conflicting-outputs   # после правки моделей/таблиц
+flutter gen-l10n                                   # after ARB edits
+dart run build_runner build --delete-conflicting-outputs   # after model/drift edits
 
 flutter analyze
-flutter test
+flutter test                                       # use --timeout 60s in automation
 
-flutter build apk --release --split-per-abi       # APK на ABI (arm64-v8a и др.)
-flutter build apk --release                        # универсальный APK (все ABI)
+flutter build apk --release --split-per-abi       # per-ABI APKs (arm64-v8a etc.)
+flutter build apk --release                        # universal APK (all ABIs)
 
 adb install -r build\app\outputs\flutter-apk\app-arm64-v8a-release.apk
 ```
 
-Артефакты: `build/app/outputs/flutter-apk/`.
+Artifacts: `build/app/outputs/flutter-apk/`.
 
-### Примечания по сборке
+### Build notes
 
-- **`kotlin.incremental=false`** в `android/gradle.properties`: на Windows
-  инкрементальный кэш Kotlin падает, если pub cache и проект на разных дисках.
-- **SQLite:** `drift 2.36` + `sqlite3 3.9.4` (пакет `sqlite3_flutter_libs` помечен EOL и
-  не используется); SQLite бандлится в APK и доступен в host-тестах.
-- **Уведомления:** `flutter_local_notifications 23.2` требует compileSdk 37 — в
-  `android/app/build.gradle.kts` стоит `compileSdk = 37` (targetSdk 36) и включён
-  core library desugaring (`desugar_jdk_libs:2.1.4`); exact-alarm разрешения не
-  используются.
-- **Имена APK:** Flutter называет артефакты по Gradle-модулю (`app-<abi>-release.apk`).
-  Рядом после сборки лежат копии `TasteMemory-0.3.2-<abi>.apk`; на устройстве приложение
-  называется `TasteMemory` (`android:label`), package id — `com.kirillhod.tastememory`.
-- **Android SDK для сборки:** используется отдельный SDK на `D:` (platforms 34/35/36/37.0,
-  build-tools 36.1.0/37.0.0, NDK 28.2.13676358); системный SDK на `C:` не изменяется.
-- Release в фазе 1 подписан debug-ключом (как в шаблоне `flutter create`) — только для
-  внутренних сборок и тестирования; для RuStore/Play нужен upload-keystore (Q2).
-- Сгенерированные файлы (`lib/l10n/generated/`, `*.freezed.dart`, `*.g.dart`) коммитятся.
+- `kotlin.incremental=false` in `android/gradle.properties`: on Windows the incremental
+  Kotlin cache breaks when pub cache and project are on different drives.
+- SQLite: `drift 2.36` + `sqlite3 3.9.4` (`sqlite3_flutter_libs` is EOL and unused);
+  SQLite is bundled in the APK and available in host tests.
+- Notifications: `flutter_local_notifications 23.2` requires compileSdk 37 —
+  `android/app/build.gradle.kts` sets `compileSdk = 37` (targetSdk 36) and enables core
+  library desugaring (`desugar_jdk_libs:2.1.4`); exact-alarm permissions are not used.
+- APK names: Flutter names artifacts after the Gradle module (`app-<abi>-release.apk`);
+  copies `TasteMemory-<version>-<abi>.apk` sit next to them after a build; the app label is
+  `TasteMemory`, package id `com.kirillhod.tastememory`.
+- Android SDK for builds: the separate SDK on `D:` (platforms 34/35/36/37.0, build-tools
+  36.1.0/37.0.0, NDK 28.2.13676358); the system SDK on `C:` stays untouched.
+- Release builds are signed with the debug key (Flutter template) — internal builds and
+  testing only; stores need an upload-keystore (Q2).
+- Generated files (`lib/l10n/generated/`, `*.freezed.dart`, `*.g.dart`) are committed.
 
-## Как пользоваться
+## How to use
 
-1. Первый запуск: онбординг → «Только я» или «С группой» → разрешите камеру.
-2. Скан: наведите камеру на штрихкод → карточка товара; незнакомый товар → «Добавить
-   товар» (название можно оставить пустым — подтянется из Open Food Facts, если есть
-   сеть) или «Добавить с фото…».
-3. Оценка: один тап по 🟢 / ⚪ / 🔴; звёзды, заметка, «На пробу», замок «Только для меня»,
-   удаление — на карточке.
-4. Группа: вкладка «Группа» → «Создать группу» → D1 → QR/файл-приглашение. Обмен базой в
-   фазе 1 — файлами: «Экспорт группы» → «Импорт файла» у другого участника.
-   Аватар и фото: в настройках профиля и при создании группы — эмодзи или фото из
-   галереи/камеры; на карточке товара — карандаш «Редактировать товар» (имя, бренд, фото).
-5. Напоминания: «На пробу» → вечером 19:00–21:00 (окно меняется в настройках), только
-   если очередь не пуста и уведомления разрешены.
+1. First launch: onboarding → "Just me" or "With group" → allow camera.
+2. Scan: point the camera at a barcode → product card; unknown product → "Add product"
+   (name can stay empty — filled from Open Food Facts if online) or "Add with photo…".
+3. Verdict: one tap on 🟢 / ⚪ / 🔴; stars, note, "Try", "Only for me" lock, delete — on
+   the card.
+4. Group: "Group" tab → "Create group" → D1 → QR/file invite. In phase 1 exchange is by
+   files: "Export group" → "Import file" on the other device. Avatars and photos: in
+   profile settings and group creation — emoji or gallery/camera photo; on the product
+   card — the pencil "Edit product" (name, brand, photo).
+5. Reminders: "Try" queue → evening 19:00–21:00 (window configurable in settings), only
+   when the queue is not empty and notifications are allowed.
 
-## Лицензия
+## License
 
-TasteMemory — свободное ПО: распространяется под **GNU General Public License v3.0 or
-later** (GPL-3.0-or-later). Полный текст лицензии — в файле [LICENSE](LICENSE).
+TasteMemory is free software: distributed under the **GNU General Public License v3.0 or
+later** (GPL-3.0-or-later). Full license text is in [LICENSE](LICENSE).
 
 ```
 TasteMemory — personal taste memory
@@ -224,22 +211,23 @@ You should have received a copy of the GNU General Public License
 along with this program.  If not, see <https://www.gnu.org/licenses/>.
 ```
 
-Что это значит на практике:
+In practice:
 
-- код можно использовать, изучать, менять и распространять, в том числе бесплатно
-  публиковать APK в Google Play / RuStore;
-- если вы распространяете изменённую версию (APK или иной бинарник), её исходники
-  должны быть доступны получателям под той же лицензией — проще всего держать
-  публичный репозиторий на GitHub и прикладывать ссылку на него в описании магазина;
-- закрытые форки и проприетарные переупаковки запрещены;
-- название и логотип **TasteMemory** не входят в лицензию на код: форки не должны
-  выдавать себя за оригинальное приложение.
+- you may use, study, modify and distribute the code, including publishing the APK for
+  free on Google Play / RuStore;
+- if you distribute a modified version (APK or other binary), its source must be
+  available to recipients under the same license — easiest is a public GitHub repository
+  linked from the store listing;
+- closed forks and proprietary repackaging are prohibited;
+- the **TasteMemory** name and logo are not part of the code license: forks must not
+  pretend to be the original app.
 
-## Правила работы
+## Working rules
 
-- Офлайн-first: core-сценарии работают в авиарежиме; сеть — только обогащение OFF.
-- Не добавлять без одобрения владелец: бэкенд, аккаунты, аналитику, рекламу, платные
-  SDK, облачный синк, OCR, несколько групп, шифрование, зависимости вне SPEC §7.
-- Приватность-инвариант — автотест с первого дня.
-- Коммиты — Conventional Commits; remote и push — только по решению владелец
-  (сейчас репозиторий локальный).
+- Offline-first: core scenarios work in airplane mode; network is only OFF enrichment.
+- Do not add without approval: backend, accounts, analytics, ads, paid SDKs, cloud
+  sync, OCR, multiple groups, encryption, dependencies outside SPEC §7.
+- The privacy invariant is an automated test from day one.
+- Commits follow Conventional Commits; remote and push only by decision (currently
+  local repository only).
+- All project documentation is in English.

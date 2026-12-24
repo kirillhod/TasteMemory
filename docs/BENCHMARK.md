@@ -1,167 +1,162 @@
-# Фаза 0 — бенчмарк-гейт сканера
+# Phase 0 — scanner benchmark gate
 
-Гейт: **время до первого декода < 1 с** и **распознавание корзины из 50 позиций с
-первого наведения > 90 %** на **3 бюджетных Android**. Пока гейт не пройден и владелец
-не принял решение, фаза 1 не начинается (SPEC §10).
+Gate: **time to first decode < 1 s** and **recognition of a 50-item basket from first
+aim > 90 %** on **3 budget Android phones**. Until the gate is passed and the maintainer
+decides, phase 1 does not start (SPEC §10).
 
-## 1. Сборка
+## 1. Build
 
-- APK: `build/app/outputs/flutter-apk/app-release.apk` (команда
+- APK: `build/app/outputs/flutter-apk/app-release.apk` (command
   `flutter build apk --release`).
-- Размер APK (универсальный, все ABI): **см. таблицу ниже** — заполняется по факту сборки.
-- ML Kit bundled (модель внутри APK, Google Play Services и сеть не нужны),
-  фиксированные форматы: EAN-13, EAN-8, UPC-A, UPC-E, DataMatrix, QR.
-- Release-подпись фазы 0 — debug-ключ (для внутреннего тестирования, не для сторов).
+- APK size (universal, all ABIs): **see the table below** — filled from the actual build.
+- ML Kit bundled (model inside the APK, no Google Play Services or network needed),
+  fixed formats: EAN-13, EAN-8, UPC-A, UPC-E, DataMatrix, QR.
+- Phase 0 release signing — debug key (internal testing, not for stores).
 
-### Сборка и размер (факт, 2026-12-24)
+### Build and size (actual, 2026-12-24)
 
-| Параметр | Значение |
+| Parameter | Value |
 |---|---|
 | Flutter | 3.50.4 (stable), Dart 3.14.4 |
 | mobile_scanner | 7.5.1 (bundled ML Kit) |
-| Команды | `flutter build apk --release` и `flutter build apk --release --split-per-abi` |
-| Универсальный APK (`app-release.apk`, 3 ABI) | 62.7 МБ |
-| `app-arm64-v8a-release.apk` | **23.1 МБ** |
-| `app-armeabi-v7a-release.apk` | **19.3 МБ** |
-| `app-x86_64-release.apk` | 25.2 МБ |
-| Размер установленного приложения (по `adb shell dumpsys package`) | _заполняется после установки на устройство_ |
-| Порог гейта | ≤ ~25 МБ |
+| Commands | `flutter build apk --release` and `flutter build apk --release --split-per-abi` |
+| Universal APK (`app-release.apk`, 3 ABIs) | 62.7 MB |
+| `app-arm64-v8a-release.apk` | **23.1 MB** |
+| `app-armeabi-v7a-release.apk` | **19.3 MB** |
+| `app-x86_64-release.apk` | 25.2 MB |
+| Installed app size (via `adb shell dumpsys package`) | _filled after installing on a device_ |
+| Gate threshold | ≤ ~25 MB |
 
-Вывод по размеру: телефонные APK (`arm64-v8a` — основная масса современных
-бюджетных Android, `armeabi-v7a` — старые 32-битные) укладываются в ~25 МБ.
-Универсальный APK содержит три ABI и для гейта не показателен; для RuStore/Play
-использовать split-per-abi или AAB.
+Size conclusion: phone APKs (`arm64-v8a` — most modern budget Android phones,
+`armeabi-v7a` — older 32-bit) fit within ~25 MB. The universal APK contains three ABIs
+and is not representative for the gate; use split-per-abi or AAB for RuStore/Play.
 
-Проверка собранного `app-arm64-v8a-release.apk` через `aapt2 dump badging`:
+Checking the built `app-arm64-v8a-release.apk` with `aapt2 dump badging`:
 `package com.kirillhod.tastememory`, `versionName 0.1.0`, `minSdkVersion 24`,
-`targetSdkVersion 36`, `native-code arm64-v8a`. Разрешения в слитом манифесте:
+`targetSdkVersion 36`, `native-code arm64-v8a`. Permissions in the merged manifest:
 CAMERA, INTERNET, ACCESS_NETWORK_STATE, ACCESS_WIFI_STATE,
 CHANGE_WIFI_MULTICAST_STATE, NEARBY_WIFI_DEVICES (`neverForLocation`),
-POST_NOTIFICATIONS, RECEIVE_BOOT_COMPLETED, плюс служебное
-`com.kirillhod.tastememory.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION` от библиотек
-(не запрашивается у пользователя). `SCHEDULE_EXACT_ALARM` и storage-разрешений нет.
+POST_NOTIFICATIONS, RECEIVE_BOOT_COMPLETED, plus the service
+`com.kirillhod.tastememory.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION` from libraries (not
+requested from the user). No `SCHEDULE_EXACT_ALARM`, no storage permissions.
 
-## 2. Что и как измеряет приложение
+## 2. What the app measures and how
 
-| Метрика | Где видно | Определение |
+| Metric | Where shown | Definition |
 |---|---|---|
-| Приложение → камера готова | чип в шапке сканера | от старта процесса Android (`Process.getStartElapsedRealtime`) до `isRunning` камеры. Если нативный канал недоступен — от `main()` (фолбэк). |
-| Камера → первый декод | чип под карточкой последнего скана | от `isRunning` до первого камерного декода за запуск процесса. |
-| Старт приложения → первый декод | чип под карточкой | `приложение → камера` + `камера → первый декод`. |
-| Распознавание с первого наведения | «Замер корзины», итоговая сводка | доля позиций, на которых первый камерный декод пришёл после нажатия «Начать позицию». |
-| Время до декода на позицию | «Замер корзины», сводка + отчёт | от нажатия «Начать позицию N» до первого камерного декода (позиция уже наведена — см. протокол). |
+| App → camera ready | chip in the scanner header | from Android process start (`Process.getStartElapsedRealtime`) to camera `isRunning`. If the native channel is unavailable — from `main()` (fallback). |
+| Camera → first decode | chip under the last-scan card | from `isRunning` to the first camera decode of the process. |
+| App start → first decode | chip under the card | `app → camera` + `camera → first decode`. |
+| Recognition from first aim | "Basket run" summary | share of items where the first camera decode arrived after tapping "Start item". |
+| Time to decode per item | "Basket run" summary + report | from tapping "Start item N" to the first camera decode (item is already aimed — see protocol). |
 
-Приложение считает: долю попаданий, mean / median / nearest-rank p90 / min / max
-задержки по попаданиям, список промахов. Кнопка «Скопировать отчёт» кладёт
-текстовый отчёт в буфер обмена (его можно переслать владелец любым мессенджером).
+The app computes: hit rate, mean / median / nearest-rank p90 / min / max latency over
+hits, list of misses. The "Copy report" button puts a text report on the clipboard (can
+be sent to the maintainer via any messenger).
 
-## 3. Подготовка устройства
+## 3. Device preparation
 
-1. Установить APK (через `adb install -r app-release.apk` или передав файл на телефон).
-2. Запустить приложение, **выдать разрешение камеры** (и уведомления, если спросит).
-   Если разрешение было отклонено, «прогрев» будет включать время диалога — такой
-   замер недействителен.
-3. Не менять настройки энергосбережения; яркость экрана — как обычно. Закрыть
-   лишние приложения не требуется (нас интересует «среднее устройство»).
-4. Проверить, что в шапке появился чип «Приложение → камера: … мс».
+1. Install the APK (via `adb install -r app-release.apk` or by transferring the file).
+2. Launch the app, **grant camera permission** (and notifications if asked). If
+   permission was denied, "warm-up" includes the dialog time — such a measurement is
+   invalid.
+3. Do not change power-saving settings; screen brightness as usual. Closing other apps
+   is not required (we care about an "average device").
+4. Check that the header shows the chip "App → camera: … ms".
 
-## 4. Протокол «Замер корзины» (50 позиций)
+## 4. "Basket run" protocol (50 items)
 
-Корзина: 50 реальных товаров из магазина, включая:
-- обычные EAN-13 / EAN-8 / UPC;
-- весовые товары (штрихкод начинается с префикса 2 — сканер должен выдать код);
-- DataMatrix-маркировку («Честный ЗНАК», молочка и др.);
-- мятые, бликующие, изогнутые упаковки;
-- несколько одинаковых товаров с разными серийниками DataMatrix (для замера это
-  отдельные позиции: каждая должна декодироваться).
+Basket: 50 real shop products, including:
+- regular EAN-13 / EAN-8 / UPC;
+- weight products (barcode starts with prefix 2 — the scanner should output the code);
+- DataMatrix marking ("Chestny ZNAK", dairy, etc.);
+- crumpled, glossy, curved packaging;
+- several identical products with different DataMatrix serials (for the benchmark these
+  are separate items: each must decode).
 
-Порядок на одну позицию:
+Steps per item:
 
-1. Наведите камеру на штрихкод товара так, чтобы он был в рамке, и **удерживайте
-   телефон неподвижно**. Камера уже тёплая и работает — декоды до нажатия не
-   учитываются.
-2. Нажмите **«Начать позицию N»** (не убирая телефон с товара). Запускается таймер
-   «Прошло: … мс».
-3. Если в течение ~5 секунд код распознан — позиция автоматически засчитывается:
-   «✓ Позиция N: распознано за X мс». Переходите к следующему товару (шаг 1).
-4. Если кода нет ~5 секунд — нажмите **«Не распознано»**: «✗ Позиция N: не
-   распознано». Переходите к следующему товару.
-5. После 50-й позиции откроется сводка. Если нужно закончить раньше — «Завершить»
-   (незавершённая позиция не считается).
-6. Нажмите **«Скопировать отчёт»** и перешлите текст владелец. «Новый замер» сбрасывает
-   результат для следующего устройства/повторного прогона.
+1. Aim the camera at the barcode so it is inside the frame, and **hold the phone still**.
+   The camera is already warm and running — decodes before the tap are not counted.
+2. Tap **"Start item N"** (without moving the phone away from the product). The timer
+   "Elapsed: … ms" starts.
+3. If the code is recognized within ~5 seconds, the item is counted automatically:
+   "✓ Item N: recognized in X ms". Move to the next product (step 1).
+4. If there is no code for ~5 seconds — tap **"Not recognized"**: "✗ Item N: not
+   recognized". Move to the next product.
+5. After item 50 the summary opens. To finish earlier — "Finish" (unfinished item is not
+   counted).
+6. Tap **"Copy report"** and send the text to the maintainer. "New run" resets the result for
+   the next device / repeat run.
 
-> Почему «сначала навёл, потом нажал»: `mobile_scanner` не сообщает о кадрах без
-> кода, поэтому момент «первого наведения» нельзя определить инструментально.
-> При таком протоколе задержка измеряет декодирование уже наведённого кода, а доля
-> попаданий — способность сканера распознать товар с первого наведения. Нарушение
-> протокола (нажать до наведения) завышает задержку — так делать нельзя.
+> Why "aim first, tap second": `mobile_scanner` does not report frames without a code,
+> so the "first aim" moment cannot be detected instrumentally. With this protocol the
+> latency measures decoding of an already aimed code, while the hit rate reflects the
+> scanner's ability to recognize a product from first aim. Violating the protocol
+> (tapping before aiming) inflates latency — do not do that.
 
-### Замер холодного старта
+### Cold start measurement
 
-1. Полностью закрыть приложение (свайп из недавних / `adb shell am force-stop com.kirillhod.tastememory`).
-2. Запустить, сразу навести на любой товар.
-3. Записать из шапки и карточки: «Приложение → камера», «Камера → первый декод»,
-   «Старт приложения → первый декод».
-4. Повторить 3 раза, в таблицу — медиану.
+1. Close the app completely (swipe from recents / `adb shell am force-stop com.kirillhod.tastememory`).
+2. Launch and immediately aim at any product.
+3. Record from the header and card: "App → camera", "Camera → first decode",
+   "App start → first decode".
+4. Repeat 3 times, put the median in the table.
 
-## 5. Таблица результатов (заполняет владелец / тестировщик)
+## 5. Results table (filled by maintainer / tester)
 
-| Устройство (модель, Android) | App → камера, мс (медиана 3 запусков) | Камера → 1-й декод, мс | Старт → 1-й декод, мс | Корзина: попаданий | Доля | Задержка mean / median / p90 / min / max, мс | Заметки |
+| Device (model, Android) | App → camera, ms (median of 3 launches) | Camera → 1st decode, ms | Start → 1st decode, ms | Basket: hits | Share | Latency mean / median / p90 / min / max, ms | Notes |
 |---|---|---|---|---|---|---|---|
-| 1. test Android phone, Android 13 (SDK 33), arm64-v8a, APK 0.1.0 (bundled ML Kit) | **643** (1 замер) | **932** (1 замер) | **1575** (1 замер) | **41 из 43** | **95,3 %** | **264 / 151 / 443 / 3 / 3233** | 4 DataMatrix ✓, 3 QR ✓, 2 промаха (поз. 2, 3 — формат не зафиксирован); 2 позиции > 1 с (19: 1041 мс, 34: 3233 мс) |
-| Устройство 2: _TBD_ | | | | | | | |
-| Устройство 3: _TBD_ | | | | | | | |
+| 1. test Android phone, Android 13 (SDK 33), arm64-v8a, APK 0.1.0 (bundled ML Kit) | **643** (1 run) | **932** (1 run) | **1575** (1 run) | **41 of 43** | **95.3 %** | **264 / 151 / 443 / 3 / 3233** | 4 DataMatrix ✓, 3 QR ✓, 2 misses (items 2, 3 — format not recorded); 2 items > 1 s (19: 1041 ms, 34: 3233 ms) |
+| Device 2: _TBD_ | | | | | | | |
+| Device 3: _TBD_ | | | | | | | |
 
-**Ход прогона №1 (2026-12-24, отчёт из приложения):**
+**Run #1 log (2026-12-24, app report):**
 
-- Позиций в прогоне: 43 (не 50 — корзина/ранний финиш; для гейта желательно 50).
-- Попадания: 41. Промахи: поз. 2 и 3 — **инвертированные 2D-коды** (уточнено владелец):
-  «Честный ЗНАК» DataMatrix белым по чёрному и белый QR «точечками» (белый код на
-  чёрном фоне). ML Kit Barcode Scanning по умолчанию инвертированные коды не
-  декодирует; у `mobile_scanner` для Android есть флаг `invertImage: true`, который
-  переворачивает цвета кадра перед анализом (ценой CPU на каждый кадр). Кандидат на
-  проверку в фазе 1 (S2) на живом устройстве; на гейт не влияет — доля 95,3 % > 90 %.
-- Попадания по форматам: EAN-13 — 34, DataMatrix — 4 (поз. 7, 8, 13, 15), QR — 3
-  (поз. 35–37, ссылки `team-clean.ru` на бытовую химию).
-- Весовые коды (префикс 2): поз. 5 (`2010003007911`) и 20 (`2010001896913`) — оба
-  распознаны как EAN-13, как и ожидается для весовых штрихкодов РФ.
-- DataMatrix → GTIN (AI 01) совпал с EAN-13 того же товара в трёх случаях:
-  поз. 7 (`…0104605825007430…`) ↔ поз. 6 (`4605825007430`);
-  поз. 8 (`…0104607003121549…`) ↔ поз. 9 (`4607003121549`);
-  поз. 13 (`…0104680019560953…`) ↔ поз. 12 (`4680019560953`).
-  Это подтверждает ключевую логику фазы 1: DataMatrix и EAN-13 одного товара дают
-  один GTIN-14 (поз. 15 — `…0104610003252786…` — пары в корзине не было).
-- Выбросы задержки: поз. 19 — 1041 мс, поз. 34 — 3233 мс; остальные 39 попаданий
-  ≤ 733 мс, из них 38 ≤ 474 мс (без двух выбросов mean = 168 мс).
-  Очень малые значения (3 мс у поз. 16, 16–19 мс у поз. 12, 32) — декод кадра,
-  который уже обрабатывался в момент нажатия «Начать позицию»; это допустимо
-  протоколом (позиция уже наведена), но говорит, что задержка — «tap → ближайший
-  декод», а не чистое время детекции.
+- Items in the run: 43 (not 50 — basket/early finish; 50 is desired for the gate).
+- Hits: 41. Misses: items 2 and 3 — **inverted 2D codes** (clarified by maintainer):
+  "Chestny ZNAK" DataMatrix white-on-black and a white dotted QR (white code on black
+  background). ML Kit Barcode Scanning does not decode inverted codes by default;
+  `mobile_scanner` for Android has an `invertImage: true` flag that inverts frame colors
+  before analysis (at the cost of CPU per frame). Candidate to verify in phase 1 (S2) on
+  a live device; it does not affect the gate — the share 95.3 % > 90 %.
+- Hits by format: EAN-13 — 34, DataMatrix — 4 (items 7, 8, 13, 15), QR — 3 (items 35–37,
+  links `team-clean.ru` to household chemicals).
+- Weight codes (prefix 2): items 5 (`2010003007911`) and 20 (`2010001896913`) — both
+  recognized as EAN-13, as expected for Russian weight barcodes.
+- DataMatrix → GTIN (AI 01) matched the EAN-13 of the same product in three cases:
+  item 7 (`…0104605825007430…`) ↔ item 6 (`4605825007430`);
+  item 8 (`…0104607003121549…`) ↔ item 9 (`4607003121549`);
+  item 13 (`…0104680019560953…`) ↔ item 12 (`4680019560953`).
+  This confirms the key phase 1 logic: DataMatrix and EAN-13 of the same product yield
+  one GTIN-14 (item 15 — `…0104610003252786…` — had no pair in the basket).
+- Latency outliers: item 19 — 1041 ms, item 34 — 3233 ms; the other 39 hits ≤ 733 ms,
+  38 of them ≤ 474 ms (mean without the two outliers = 168 ms). Very small values (3 ms
+  for item 16, 16–19 ms for items 12, 32) are decodes of a frame already being processed
+  when "Start item" was tapped; the protocol allows this (item already aimed), but it
+  means latency is "tap → nearest decode", not pure detection time.
 
-**Холодный старт устройства 1 (один замер, владелец, 2026-12-24):**
-«Приложение → камера» — **643 мс**, «Камера → первый декод» — **932 мс**,
-«Старт приложения → первый декод» — **1575 мс**. Сумма сходится: 643 + 932 = 1575.
-Готовность скана 643 мс < 2 с ✓, камера → первый декод 932 мс < 1 с ✓
-(по протоколу желательна медиана из 3 запусков — пока один замер).
+**Cold start of device 1 (one run, maintainer, 2026-12-24):**
+"App → camera" — **643 ms**, "Camera → first decode" — **932 ms**, "App start → first
+decode" — **1575 ms**. The sum matches: 643 + 932 = 1575. Scan readiness 643 ms < 2 s ✓,
+camera → first decode 932 ms < 1 s ✓ (the protocol prefers a median of 3 launches —
+currently one run).
 
-**Решение по гейту (владелец, 2026-12-24): гейт ПРИНЯТ по устройству 1, дальнейшие
-прогоны не проводятся.** Владелец принял решение «больше не делать прогонов» после
-разбора промахов (инвертированные 2D-коды). Итог: доля 41/43 = 95,3 % (> 90 %),
-median 151 мс / mean 264 мс (< 1 с), холодный старт 643 мс (App → камера, < 2 с) и
-932 мс (камера → первый декод, < 1 с). Устройства 2 и 3 не тестировались — это
-осознанное решение владелец; ограничение зафиксировано в DECISIONS (ADR-014).
-Фаза 1 открыта.
+**Gate decision (maintainer, 2026-12-24): gate ACCEPTED on device 1, no further runs.**
+It was decided "no more runs" after analyzing the misses (inverted 2D codes). Result:
+share 41/43 = 95.3 % (> 90 %), median 151 ms / mean 264 ms (< 1 s), cold start 643 ms
+(App → camera, < 2 s) and 932 ms (camera → first decode, < 1 s). Devices 2 and 3 were
+not tested — a deliberate decision; the limitation is recorded in DECISIONS
+(ADR-014). Phase 1 is open.
 
-## 6. Ограничения методики
+## 6. Methodology limitations
 
-- Приложение не видит «отрицательные» кадры (нет кода) — доля распознавания
-  считается по ручной отметке «Не распознано» и по факту первого декода после
-  «Начать позицию».
-- Задержка включает цикл детекции `mobile_scanner` (250 мс) и задержку нажатия
-  тестировщиком — это консервативная оценка.
-- Замер на эмуляторе недействителен (SPEC §11).
-- Разные серийники одного DataMatrix-товара считаются разными позициями; для
-  продукта (фаза 1) они сольются в один GTIN — на гейт это не влияет.
-- Приложение в фазе 0 не содержит сетевых вызовов; офлайн-характер замера
-  обеспечивается bundled-моделью ML Kit.
+- The app does not see "negative" frames (no code) — recognition share is derived from
+  the manual "Not recognized" mark and from the first decode after "Start item".
+- Latency includes the `mobile_scanner` detection cycle (250 ms) and the tester's tap
+  latency — a conservative estimate.
+- Measuring on an emulator is invalid (SPEC §11).
+- Different serials of one DataMatrix product count as different items; for the product
+  (phase 1) they merge into one GTIN — does not affect the gate.
+- Phase 0 app makes no network calls; offline behavior is ensured by the bundled ML Kit
+  model.

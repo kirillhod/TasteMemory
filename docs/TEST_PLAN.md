@@ -1,82 +1,82 @@
-# TEST_PLAN — краевые случаи (SPEC §6) и матрица покрытия
+# TEST_PLAN — edge cases (SPEC §6) and coverage matrix
 
-Канонический список краевых случаев из SPEC §6. Колонка «Статус» обновляется по
-мерам готовности фаз; «Авто» — детерминированный тест в `flutter test`, «Устройство» —
-ручная проверка на живом Android (камера, LAN, уведомления, SAF на эмуляторе не
-проверяются, SPEC §11).
+Canonical list of edge cases from SPEC §6. The "Status" column is updated as phases
+mature; "Auto" is a deterministic test in `flutter test`, "Device" is a manual check on a
+live Android device (camera, LAN, notifications, SAF are not tested on an emulator,
+SPEC §11).
 
-## 1. Обязательные краевые случаи
+## 1. Mandatory edge cases
 
-| № | Сценарий | Как проверяется | Фаза | Статус |
+| # | Scenario | How it is verified | Phase | Status |
 |---|---|---|---|---|
-| 1 | Два автора офлайн правят один товар → синк → оба мнения на месте | Авто: обмен бандлами двух БД (`repository_invariants_test`: «two authors merge offline edits»), оба мнения с разными значениями и версиями | 1–2 | Авто ✓ (обмен файлом). LAN-транспорт — фаза 2 |
-| 2 | Удаление → синк → повторное добавление → корректное воскрешение | Авто: `put/delete (tombstone)/re-add` (версии 1→2→3 tombstone→4), импорт надгробия и воскрешения у второго устройства (`repository_invariants_test`) | 1–2 | Авто ✓ (файл). LAN — фаза 2 |
-| 3 | Замок после шаринга → D2 → надгробие → у другого исчезает после синка | Авто: repo `lockVerdictToPersonal` + импорт tombstone к Бобу (вердикт пропадает из каталога); виджет-тест: D2 один раз, «Отмена» ничего не меняет, подтверждение → личная копия + tombstone | 1–2 | Авто ✓ (файл). LAN — фаза 2 |
-| 4 | Весовой код из двух магазинов → один товар, оба кода резолвятся | Авто: `WeightProductCode` (EAN-13 префикс 2 и GTIN-14 с индикатором 2), `bindCode`/`lookupProductRef`, D4-слияние переносит алиасы; виджет-тест D5: привязка весового кода к существующему товару | 1 | Авто ✓ |
-| 5 | DataMatrix с разными серийниками, один GTIN → одна карточка | Авто: `gs1_test` — 4 реальных payload'а из корзины, разные AI 21 → один GTIN; GTIN из DataMatrix совпадает с GTIN-14 из EAN-13 того же товара; `code_resolver_test` | 1 | Авто ✓ |
-| 6 | Два ручных дубля → слияние → вердикты обоих авторов сохранены | Авто: `mergeProducts` (личный + групповой + вердикт Боба из импорта, алиас, очередь), конфликт версий одного автора → большая версия; запрет слияния GTIN-товаров | 1 | Авто ✓ |
-| 7 | Участник вышел → вернулся → бейдж снят, история цела | Авто: `mergeMember` (активная запись снимает `leftAt`, обе «вышел» → поздняя дата), виджет-тест бейджа «вышел» на карточке | 2 | Частично: логика слияния и бейдж ✓; UI выхода/ролей и возврата — фаза 2 |
-| 8 | Импорт чужой группы → авторы слиты, авторство сохранено, дублей нет | Авто: repo (чужая группа → моя сохраняет id/имя/ключ, чужой owner → editor, товары по GTIN без дублей, вердикты за своими авторами) + виджет-тест полного флоу «Импорт файла» → превью → импорт → усыновление группы | 1–2 | Авто ✓ (файл). LAN — фаза 2 |
-| 9 | Потеря телефона → повторное парование → групповое восстановлено, личное честно нет | Авто: личный бэкап (settings widget + repo) экспортирует только personal и импортируется в personal без группы; повторное парование — фаза 2 | 2 | Частично ✓ (личный бэкап); парование — фаза 2 |
-| 10 | Роутер изолирует клиентов → hotspot-фолбэк работает | Устройство: 2 телефона, изолирующий роутер | 2 | Запланировано |
-| 11 | Данные > 24 ч → жёлтая свежесть + строка на карточке | Авто: `isStaleAuthor` (ровно 24 ч — не stale, 24 ч + 1 мин — stale), виджет-тест: строка «Данные от Мама получены больше 24 часов назад»; свежие (<24 ч) — строки нет; панель группы: «2 ч назад» | 1–2 | Авто ✓ |
-| 12 | Отказ камеры → ручной путь работает | Авто: `manual_code_dialog_test` (проверка контрольной цифры, GTIN-14), `unknown_product_screen` (быстрое добавление), ручное добавление в repo; в сканере — errorBuilder с «Повторить / Ввести код / Вручную». **Устройство:** отклонить разрешение камеры | 0–1 | Авто ✓; устройство — ожидает проверки владелец |
-| 13 | Отказ уведомлений → очередь работает, напоминаний нет, честная пометка | Авто: `onboarding_test` (отказ не блокирует), виджет-тест S4: `notificationsEnabled=false` → баннер «Уведомления запрещены…», планировщик не вызывается; `reminderEnabled=0` → баннер «выключены», cancel | 1 | Авто ✓ (логика); устройство — ожидает |
-| 14 | Android 14: неточный будильник в окне 19–21, exact-permission не запрашивается | Авто: `platform_invariants_test` — нет `SCHEDULE_EXACT_ALARM`/`USE_EXACT_ALARM`/full-screen/foreground; есть `ScheduledNotificationReceiver` + boot receiver; настройки по умолчанию 19–21 (`onboarding_test`, `settings` widget-тест); в коде только `AndroidScheduleMode.inexactAllowWhileIdle` | 0–1 | Манифест/дефолты ✓; доставка на Android 14 — проверить на устройстве |
-| 15 | SAF-разрешение отозвано → честный статус, приложение живо | Обработка ошибок экспорта/импорта (снекбары `exportFailed`/`importPickFailed`), сам сценарий — на устройстве | 2 | Частично (ошибки не роняют UI); устройство — фаза 2 |
-| 16 | Битый импорт → атомарный отказ без частичного импорта | Авто: repo — новая схема, старые данные, битый JSON, не-объект, чужой формат, невалидный вердикт в валидном бандле → БД не изменилась; виджет-тесты: диалоги «Импорт невозможен» для новой схемы и битого JSON, превью без записи | 1 | Авто ✓ |
-| 17 | Часы устройств разъехались → слияние не ломается | Авто: `merge_test` (версия важнее `updated_at`, коммутативность/идемпотентность при равных версиях), `repository_invariants_test` (коммутативность импорта A/B, lastReceivedAt), дебаунс и время ожидания устойчивы к отрицательной разнице | 1–2 | Авто ✓ (слияние файлов). LAN — фаза 2 |
-| 18 | Импорт 5000 товаров → превью < 2 сек, без ANR | Не измерялось; поиск по 1000 товаров в каталоге — авто-тест < 200 мс | 1–2 | Частично (каталог 1000 ✓); бенчмарк 5000 — запланировано |
-| 19 | Авиарежим → скан → вердикт → очередь работают | Авто: ядро/репозиторий без сети; OFF-ошибки глушатся (`off_test`); ручной ввод и очередь — в виджет-тестах. **Устройство:** авиарежим | 0–1 | Авто ✓ (код без обязательной сети); устройство — ожидает |
-| 20 | OFF лежит/медленный → карточка не блокируется | Авто: `off_test` — ошибка/пустой ответ → товар не меняется, ручные товары без GTIN не запрашиваются, имя пользователя не перезаписывается, fallback-имя заменяется; вызов enrich — fire-and-forget | 1 | Авто ✓ |
-| 21 | QR группы в продуктовом контексте → вход, не карточка | Авто: `code_resolver_test` (`tastememory://invite…` → `InviteQrCode`, URL-QR `team-clean.ru` → `UnknownCode`), виджет сканера показывает диалог-заглушку «Присоединение по QR — в следующей версии» вместо карточки | 0–2 | Частично ✓ (классификация и «не карточка»); сам вход — фаза 2 |
-| 22 | Перезагрузка → напоминания перепланированы, синк-при-открытии работает | Boot receiver объявлен (инвариант-тест); на устройстве не проверялось; синк-при-открытии — фаза 2 | 1–2 | Частично; устройство — ожидает |
+| 1 | Two authors edit one product offline → sync → both opinions present | Auto: bundle exchange between two DBs (`repository_invariants_test`: "two authors merge offline edits"), both opinions with different values/versions | 1–2 | Auto ✓ (file exchange). LAN transport — phase 2 |
+| 2 | Delete → sync → re-add → correct resurrection | Auto: `put/delete (tombstone)/re-add` (versions 1→2→3 tombstone→4), tombstone and resurrection import on the second device (`repository_invariants_test`) | 1–2 | Auto ✓ (file). LAN — phase 2 |
+| 3 | Lock after sharing → D2 → tombstone → disappears on the other device after sync | Auto: repo `lockVerdictToPersonal` + tombstone import to Bob (verdict disappears from catalog); widget test: D2 once, "Cancel" changes nothing, confirm → personal copy + tombstone | 1–2 | Auto ✓ (file). LAN — phase 2 |
+| 4 | Weight code from two shops → one product, both codes resolve | Auto: `WeightProductCode` (EAN-13 prefix 2 and GTIN-14 indicator 2), `bindCode`/`lookupProductRef`, D4 merge carries aliases; widget test D5: binding a weight code to an existing product | 1 | Auto ✓ |
+| 5 | DataMatrix with different serials, one GTIN → one card | Auto: `gs1_test` — 4 real payloads from the basket, different AI 21 → one GTIN; DataMatrix GTIN matches EAN-13 GTIN-14 of the same product; `code_resolver_test` | 1 | Auto ✓ |
+| 6 | Two manual duplicates → merge → verdicts of both authors kept | Auto: `mergeProducts` (personal + group + Bob's imported verdict, alias, queue), same-author version conflict → higher version; GTIN products cannot be merged | 1 | Auto ✓ |
+| 7 | Member left → returned → badge removed, history intact | Auto: `mergeMember` (active record clears `leftAt`, both left → later date), widget test of the "left" badge on the card | 2 | Partial: merge logic and badge ✓; leave/roles and return UI — phase 2 |
+| 8 | Import of a foreign group → authors merged, authorship kept, no duplicates | Auto: repo (foreign group → mine keeps id/name/key, foreign owner → editor, products by GTIN without duplicates, verdicts stay with their authors) + full "Import file" → preview → import → group adoption widget test | 1–2 | Auto ✓ (file). LAN — phase 2 |
+| 9 | Phone lost → re-pairing → group restored, personal honestly not | Auto: personal backup (settings widget + repo) exports only personal and imports into personal without group; re-pairing — phase 2 | 2 | Partial ✓ (personal backup); pairing — phase 2 |
+| 10 | Router isolates clients → hotspot fallback works | Device: 2 phones, isolating router | 2 | Planned |
+| 11 | Data > 24 h → yellow freshness + line on the card | Auto: `isStaleAuthor` (exactly 24 h — not stale, 24 h + 1 min — stale), widget test: line "Data from Mom received more than 24 hours ago"; fresh (<24 h) — no line; group panel: "2 h ago" | 1–2 | Auto ✓ |
+| 12 | Camera denied → manual path works | Auto: `manual_code_dialog_test` (check digit, GTIN-14), `unknown_product_screen` (quick add), manual add in repo; scanner has errorBuilder with "Retry / Enter code / Manually". **Device:** deny camera permission | 0–1 | Auto ✓; device — awaiting verification |
+| 13 | Notifications denied → queue works, no reminders, honest notice | Auto: `onboarding_test` (denial does not block), S4 widget test: `notificationsEnabled=false` → banner "Notifications are off…", scheduler not called; `reminderEnabled=0` → "off" banner, cancel | 1 | Auto ✓ (logic); device — pending |
+| 14 | Android 14: inexact alarm in the 19–21 window, no exact permission requested | Auto: `platform_invariants_test` — no `SCHEDULE_EXACT_ALARM`/`USE_EXACT_ALARM`/full-screen/foreground; `ScheduledNotificationReceiver` + boot receiver present; default window 19–21 (`onboarding_test`, settings widget test); code uses only `AndroidScheduleMode.inexactAllowWhileIdle` | 0–1 | Manifest/defaults ✓; Android 14 delivery — verify on device |
+| 15 | SAF permission revoked → honest status, app stays alive | Export/import error handling (snackbars `exportFailed`/`importPickFailed`), scenario itself on device | 2 | Partial (errors do not crash UI); device — phase 2 |
+| 16 | Broken import → atomic rejection without partial import | Auto: repo — new schema, old data, broken JSON, non-object, wrong format, invalid verdict in a valid bundle → DB unchanged; widget tests: "Import impossible" dialogs for new schema and broken JSON, preview without writes | 1 | Auto ✓ |
+| 17 | Device clocks disagree → merge does not break | Auto: `merge_test` (version beats `updated_at`, commutativity/idempotency at equal versions), `repository_invariants_test` (import commutativity A/B, lastReceivedAt), debounce and wait windows are robust to negative time differences | 1–2 | Auto ✓ (file merge). LAN — phase 2 |
+| 18 | Import of 5000 products → preview < 2 s, no ANR | Not measured; catalog search over 1000 products has an auto test < 200 ms | 1–2 | Partial (catalog 1000 ✓); 5000 benchmark — planned |
+| 19 | Airplane mode → scan → verdict → queue work | Auto: core/repository have no network; OFF errors swallowed (`off_test`); manual input and queue in widget tests. **Device:** airplane mode | 0–1 | Auto ✓ (code without mandatory network); device — pending |
+| 20 | OFF down/slow → card is not blocked | Auto: `off_test` — error/empty response → product unchanged, manual products without GTIN are not queried, user name never overwritten, fallback name replaced; enrich call is fire-and-forget | 1 | Auto ✓ |
+| 21 | Group QR in product context → join, not a card | Auto: `code_resolver_test` (`tastememory://invite…` → `InviteQrCode`, URL QR `team-clean.ru` → `UnknownCode`), scanner widget shows placeholder dialog "QR joining is coming in the next version" instead of a card | 0–2 | Partial ✓ (classification and "not a card"); joining itself — phase 2 |
+| 22 | Reboot → reminders rescheduled, sync-on-open works | Boot receiver declared (invariant test); not checked on device; sync-on-open — phase 2 | 1–2 | Partial; device — pending |
 
-## 2. Автотесты (фактически в репозитории)
+## 2. Automated tests (actually in the repository)
 
-`flutter test` — **198 тестов, все зелёные** (2026-12-24; после поправок v0.3.0–v0.5.0):
+`flutter test` — **198 tests, all green** (2026-12-24; after v0.3.0–v0.5.0 changes):
 
-| Файл | Что проверяет |
+| File | What it verifies |
 |---|---|
-| `test/core/gtin_test.dart` | контрольная цифра GS1 (8/12/13/14), ошибки длины/нецифр, нормализация в GTIN-14 |
-| `test/core/gs1_test.dart` | AI 01 из реальных DataMatrix «Честный ЗНАК» (4 payload'а из корзины), FNC1, серийник отбрасывается, битые коды, совпадение с EAN-13 |
-| `test/core/code_resolver_test.dart` | EAN-13/8, UPC-A, UPC-E (4 ветки свёртки), весовые префиксы 2, DataMatrix, invite-QR vs URL-QR, ручной ввод |
-| `test/core/merge_test.dart` | `mergeVerdict` (версии, tombstone/воскрешение, tie-break), коммутативность/идемпотентность, `mergeProduct`, `mergeMember`/`mergeManifest` (rejoin, роли, чужая группа) |
-| `test/core/export_format_test.dart` | round-trip, snake_case + `schema_version`, отказ новых/старых схем, приватность group/personal бандлов, валидация данных (включая `photo_hash`) |
-| `test/core/photo_archive_test.dart` | v0.5.0: SHA-256 фото, ZIP round-trip `JSON + photos/<hash>.webp`, автоопределение ZIP/JSON, отказ при несовпадении хеша, ZIP без JSON, битые/не-UTF8 байты |
-| `test/data/photo_transfer_test.dart` | v0.5.0: `photoHash` при создании/редактировании/удалении фото, `collectPhotoBytes`, ZIP-импорт сохраняет фото в `docs/photos/<hash>.<ext>` и обновляет `photoPath`, старое фото не перезаписывает новое |
-| `test/core/off_test.dart` | парсер OFF, нормализация кода, обогащение (fallback-имя, имя пользователя не трогается, ошибки глушатся, ручные товары без запросов) |
-| `test/data/repository_invariants_test.dart` | drift-БД: онбординг/профиль, вердикты (tombstone, воскрешение, очередь), lock (D2), алиасы/D5, OFF-обновление, D4-слияние, приватность экспорта (инвариант 2), импорт/идемпотентность/коммутативность, отказы (инвариант 5), чужая группа, личный бэкап, свежесть > 24 ч, каталог 1000 товаров < 200 мс |
-| `test/features/scanner/scan_debounce_test.dart` | окно 2 с, граница 2 с, ручной ввод, часы назад, сброс |
-| `test/features/scanner/scan_formats_test.dart` | фиксированный набор форматов, подписи, выбор кода, DataMatrix/QR pass-through |
-| `test/features/scanner/manual_code_dialog_test.dart` | диалог ручного ввода: ошибки длины/контрольной цифры, валидный GTIN-14, фильтрация нецифр, отмена |
-| `test/features/onboarding/onboarding_test.dart` | S0: ценность, 3 тапа до «Только я», «Пропустить», отказ/разрешение уведомлений, «С группой» → создание группы |
-| `test/features/catalog/catalog_and_card_test.dart` | S1/S5: баннер «Личное», точки/агрегат группы, поиск, фильтры, S6.0 при выборе «Группы» без группы; S3: один тап → вердикт, смена, звёзды, заметка, «На пробу», D3; D2-замок; мнения группы, «вышел», свежесть > 24 ч; S3c: быстрое добавление + OFF в фоне, fallback-имя; D5: привязка весового кода |
-| `test/features/group/group_settings_try_test.dart` | S6: создание группы + D1 (явное согласие) + QR + файл-приглашение; панель группы, роли, свежесть, экспорт без личного; импорт «подарка базы» (превью → импорт → усыновление группы), отказы (новая схема, битый JSON); S7: профиль, редактирование названия группы (ID/ключ стабильны, `name_updated_at`), окно 19–21, выбор языка (system/ru/en, сохраняется в `app_language`), разрешение уведомлений, OFF/ODbL, личный бэкап; S4: баннер, свайп-удаление, оценка → очередь пуста, запрет уведомлений/выключенные напоминания, текст напоминания следует языку приложения (ru/en и настройке `app_language`) |
-| `test/data/editing_avatar_test.dart` | v0.3.0: `updateProduct` (имя/бренд/фото, очистка null, сохранение ref/вердиктов/алиасов/очереди, ошибки), OFF не перезаписывает пользовательское имя; аватар профиля (известные авторы + манифест, omitted/null), перенос аватара в group/personal экспорте и при импорте, `mergeMember` (входящий аватар обновляет локальный); v0.4.0: `updateGroupName` (trim/ошибки/id-ключ стабильны), слияние имён одной группы по `name_updated_at`, чужая группа сохраняет моё имя, экспорт нового имени |
-| `test/features/editing_avatar_photo_test.dart` | v0.3.0: лист выбора источника фото (камера/галерея) в ручном добавлении и редактировании товара; `ProductEditScreen` (имя, бренд, фото, вердикт сохраняется); аватар в настройках (камера → сохранить → убрать) и при создании группы (галерея → манифест); отображение аватара-фото на странице группы; v0.5.0: «Экспорт с фото» → ZIP с JSON + фото, импорт ZIP → превью «Фото в архиве» → локальное фото прикреплено |
-| `test/app/locale_test.dart` | ru по умолчанию, en для en-устройств, fallback на ru; `resolveEffectiveLocale`: system следует устройству, явные ru/en переопределяют устройство |
-| `test/invariants/platform_invariants_test.dart` | манифест: обязательные разрешения, `neverForLocation`, нет exact-alarm, нет storage-разрешений, камера не обязательна, получатели напоминаний и boot-receiver; gradle: minSdk 24, applicationId, отсутствие `useUnbundled`; workmanager-разрешения `FOREGROUND_SERVICE*` явно удалены из merged-манифеста |
+| `test/core/gtin_test.dart` | GS1 check digit (8/12/13/14), length/non-digit errors, GTIN-14 normalization |
+| `test/core/gs1_test.dart` | AI 01 from real "Chestny ZNAK" DataMatrix payloads (4 from the basket), FNC1, serial dropped, broken codes, match with EAN-13 |
+| `test/core/code_resolver_test.dart` | EAN-13/8, UPC-A, UPC-E (4 folding branches), weight prefix 2, DataMatrix, invite QR vs URL QR, manual input |
+| `test/core/merge_test.dart` | `mergeVerdict` (versions, tombstone/resurrection, tie-break), commutativity/idempotency, `mergeProduct`, `mergeMember`/`mergeManifest` (rejoin, roles, foreign group) |
+| `test/core/export_format_test.dart` | round-trip, snake_case + `schema_version`, rejection of newer/older schemas, group/personal bundle privacy, data validation (including `photo_hash`) |
+| `test/core/photo_archive_test.dart` | v0.5.0: SHA-256 photo hashes, ZIP round-trip `JSON + photos/<hash>.webp`, ZIP/JSON auto-detection, hash mismatch rejection, ZIP without JSON, broken/non-UTF8 bytes |
+| `test/data/photo_transfer_test.dart` | v0.5.0: `photoHash` on create/edit/remove photo, `collectPhotoBytes`, ZIP import saves photos to `docs/photos/<hash>.<ext>` and updates `photoPath`, old photo never overwrites new |
+| `test/core/off_test.dart` | OFF parser, code normalization, enrichment (fallback name, user name untouched, errors swallowed, manual products not queried) |
+| `test/data/repository_invariants_test.dart` | drift DB: onboarding/profile, verdicts (tombstone, resurrection, queue), lock (D2), aliases/D5, OFF update, D4 merge, export privacy (invariant 2), import/idempotency/commutativity, rejections (invariant 5), foreign group, personal backup, freshness > 24 h, catalog 1000 products < 200 ms |
+| `test/features/scanner/scan_debounce_test.dart` | 2 s window, 2 s boundary, manual input, clock backwards, reset |
+| `test/features/scanner/scan_formats_test.dart` | fixed format set, labels, code picking, DataMatrix/QR pass-through |
+| `test/features/scanner/manual_code_dialog_test.dart` | manual code dialog: length/check digit errors, valid GTIN-14, non-digit filtering, cancel |
+| `test/features/onboarding/onboarding_test.dart` | S0: value, 3 taps to "Just me", "Skip", notification denial/permission, "With group" → group creation |
+| `test/features/catalog/catalog_and_card_test.dart` | S1/S5: "Personal" banner, group dots/aggregate, search, filters, S6.0 when "Group" is selected without a group; S3: one tap → verdict, change, stars, note, "Try", D3; D2 lock; group opinions, "left", freshness > 24 h; S3c: quick add + background OFF, fallback name; D5: weight code binding |
+| `test/features/group/group_settings_try_test.dart` | S6: group creation + D1 (explicit consent) + QR + invite file; group panel, roles, freshness, export without personal; "base gift" import (preview → import → group adoption), rejections (new schema, broken JSON); S7: profile, group name editing (ID/key stable, `name_updated_at`), window 19–21, language choice (system/ru/en, stored in `app_language`), notification permission, OFF/ODbL, personal backup; S4: banner, swipe delete, rating → queue empty, notifications denied/reminders off, reminder text follows app language (ru/en and `app_language` setting) |
+| `test/data/editing_avatar_test.dart` | v0.3.0: `updateProduct` (name/brand/photo, null clearing, ref/verdicts/aliases/queue preserved, errors), OFF does not overwrite user name; profile avatar (known authors + manifest, omitted/null), avatar transfer in group/personal export and import, `mergeMember` (incoming avatar updates local); v0.4.0: `updateGroupName` (trim/errors/id-key stable), same-group name merge by `name_updated_at`, foreign group keeps my name, new name exported |
+| `test/features/editing_avatar_photo_test.dart` | v0.3.0: photo source sheet (camera/gallery) in manual add and product edit; `ProductEditScreen` (name, brand, photo, verdict kept); avatar in settings (camera → save → remove) and on group creation (gallery → manifest); photo avatar on the group page; v0.5.0: "Export with photos" → ZIP with JSON + photos, ZIP import → "Photo in archive" preview → local photo attached |
+| `test/app/locale_test.dart` | ru by default, en for en devices, fallback to ru; `resolveEffectiveLocale`: system follows device, explicit ru/en overrides device |
+| `test/invariants/platform_invariants_test.dart` | manifest: required permissions, `neverForLocation`, no exact-alarm, no storage permissions, camera not required, reminder receivers and boot receiver; gradle: minSdk 24, applicationId, no `useUnbundled`; workmanager `FOREGROUND_SERVICE*` permissions explicitly removed from the merged manifest |
 
-## 3. Нефункциональные гейты (SPEC §5)
+## 3. Non-functional gates (SPEC §5)
 
-| Метрика | Порог | Как измеряется | Статус |
+| Metric | Threshold | How measured | Status |
 |---|---|---|---|
-| Камера → первый декод | < 1 с (среднее устройство) | Фаза 0 (замер корзины, тег v0.1.0): median 151 мс, mean 264 мс, p90 443 мс на test Android phone | Гейт принят владелец по устройству 1 (ADR-014) |
-| Распознавание корзины 50 позиций с первого наведения | > 90 % на 3 бюджетных Android | Фаза 0: 41/43 = 95,3 %; промахи — инвертированные 2D-коды (ML Kit не читает по умолчанию) | Гейт принят владелец по устройству 1 (ADR-014); устройства 2–3 не тестировались |
-| Приложение → готовность скана | < 2 с | Фаза 0: холодный старт 643 мс (App → камера), 932 мс (камера → 1-й декод) | Гейт принят владелец (ADR-014) |
-| Рендер карточки из локальной БД | < 200 мс | Локальные drift-потоки; поиск по 1000 товаров в каталоге — авто-тест < 200 мс | Каталог ✓; отдельный замер карточки на устройстве — не проводился |
-| APK | ≤ ~25 МБ | `flutter build apk --release --split-per-abi` + `aapt2 dump badging` | Фаза 0: 23.1 / 19.3 / 25.2 МБ. **v0.5.0:** `arm64-v8a` **29.1 МБ** (выше цели на ~4 МБ — Q10 закрыт владелец: не оптимизировать, ADR-020; +0.8 МБ на `archive`/`crypto`), `armeabi-v7a` 25.8 МБ, `x86_64` 31.3 МБ; манифест проверен `aapt2` (`com.kirillhod.tastememory`, label `TasteMemory`, 0.5.0, versionCode 2007, minSdk 24, targetSdk 36, compileSdk 37, без exact-alarm/storage/`FOREGROUND_SERVICE*`; `WAKE_LOCK` от workmanager — normal; receiver'ы на месте); установлен на телефон поверх 0.4.0 (2026-12-24 20:53) |
-| Обязательная сеть/аккаунты | 0; core в авиарежиме | В core нет сетевых вызовов; сеть только в `OffEnricher` (ошибки глушатся) | ✓ (авто — `off_test`); авиарежим на устройстве — проверить |
-| Приватность-инвариант | автотест зелёный всегда | `repository_invariants_test` (групповой экспорт без личного), `platform_invariants_test` | ✓ |
-| Crash-free в пилоте | ≥ 99 % | — | Пилот (после MVP) |
+| Camera → first decode | < 1 s (average device) | Phase 0 (basket run, tag v0.1.0): median 151 ms, mean 264 ms, p90 443 ms on test Android phone | Gate accepted on device 1 (ADR-014) |
+| Basket recognition of 50 items from first aim | > 90 % on 3 budget Android phones | Phase 0: 41/43 = 95.3 %; misses — inverted 2D codes (ML Kit does not read them by default) | Gate accepted on device 1 (ADR-014); devices 2–3 not tested |
+| App → scan readiness | < 2 s | Phase 0: cold start 643 ms (App → camera), 932 ms (camera → 1st decode) | Gate accepted (ADR-014) |
+| Card render from local DB | < 200 ms | Local drift streams; catalog search over 1000 products — auto test < 200 ms | Catalog ✓; separate on-device card measurement — not done |
+| APK | ≤ ~25 MB | `flutter build apk --release --split-per-abi` + `aapt2 dump badging` | Phase 0: 23.1 / 19.3 / 25.2 MB. **v0.5.0:** `arm64-v8a` **29.1 MB** (above target by ~4 MB — Q10 closed by maintainer: do not optimize, ADR-020; +0.8 MB for `archive`/`crypto`), `armeabi-v7a` 25.8 MB, `x86_64` 31.3 MB; manifest checked with `aapt2` (`com.kirillhod.tastememory`, label `TasteMemory`, 0.5.0, versionCode 2007, minSdk 24, targetSdk 36, compileSdk 37, no exact-alarm/storage/`FOREGROUND_SERVICE*`; `WAKE_LOCK` from workmanager — normal; receivers present); installed on the phone over 0.4.0 (2026-12-24 20:53) |
+| Mandatory network/accounts | 0; core in airplane mode | No network calls in core; network only in `OffEnricher` (errors swallowed) | ✓ (auto — `off_test`); airplane mode on device — verify |
+| Privacy invariant | auto test always green | `repository_invariants_test` (group export without personal), `platform_invariants_test` | ✓ |
+| Crash-free in pilot | ≥ 99 % | — | Pilot (after MVP) |
 
-## 4. Что нельзя проверить без живого устройства
+## 4. What cannot be verified without a live device
 
-- Реальное декодирование, тёплая камера, фонарик, тап-фокус, зум, отказ в разрешении
-  камеры (тест №12).
-- Доставка неточного напоминания в окне 19–21 на Android 13/14 и после перезагрузки
-  (тесты №13, 14, 22).
-- SAF-экспорт/импорт на реальном файловом менеджере/облаке (тест №15).
-- LAN/hotspot/QR-парование (тесты №7, 9, 10) — после реализации фазы 2.
-- Эмулятор для этих проверок не используется (SPEC §11).
+- Real decoding, warm camera, torch, tap-to-focus, zoom, camera permission denial
+  (test #12).
+- Inexact reminder delivery in the 19–21 window on Android 13/14 and after reboot
+  (tests #13, 14, 22).
+- SAF export/import with a real file manager/cloud (test #15).
+- LAN/hotspot/QR pairing (tests #7, 9, 10) — after phase 2 implementation.
+- An emulator is not used for these checks (SPEC §11).

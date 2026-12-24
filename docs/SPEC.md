@@ -1,342 +1,351 @@
-# ПРОМПТ ДЛЯ АГЕНТА-РАЗРАБОТЧИКА
-## Продукт: личная база вкусов о магазинных товарах (рабочее название — TasteMemory)
+# PROMPT FOR THE DEVELOPER AGENT
+## Product: a personal taste memory for store products (working name — TasteMemory)
 
-Ты — агент-разработчик. Твоя задача — спроектировать и реализовать Android-приложение
-по этой спецификации. Документ самодостаточен: вся нужная информация здесь.
-Не предполагай ничего из внешнего контекста. Спорные места — спрашивай владельца (owner),
-а не решай сам. Ниже: контекст → решения → архитектура → экраны → приёмка → тесты →
-инструменты → создание проекта → git → фазы → правила работы → первые задачи.
-
----
-
-## 1. КОНТЕКСТ: что строим и зачем
-
-**Проблема.** Люди покупают товары в магазинах, забывают, что понравилось, а что нет,
-и снова берут невкусное. Готового инструмента «личная память о вкусе + передача её
-другому человеку» на рынке нет. Существуют: учёт запасов дома (Grocy, KitchenOwl),
-оценка полезности (Yuka), списки покупок (OurGroceries, Listonic) — но ни один не
-хранит ЛИЧНЫЕ вердикты «беру / не беру» с возможностью поделиться своей базой.
-Спрос подтверждён: люди на форумах ведут списки и даже хранят обёртки, чтобы помнить.
-
-**Суть продукта.** Сканируешь штрих-код товара в магазине → за 1–2 секунды видишь
-свой вердикт («🟢 брал, понравилось» / 🔴 «не бери, приторный») и мнения своей семьи.
-Новый товар → пробуешь → оцениваешь дома. Базой можно поделиться с близкими.
-
-**Аудитория первой волны:** семьи/пары 2–4 человека, Android, РФ-контекст
-(маркировка «Честный ЗНАК», RuStore). Массовый пользователь, не гики.
-
-**Анти-сценарии (сознательно НЕ делаем):** учёт запасов и сроков годности, калории
-и полезность, публичные отзывы, сравнение цен, полноценные списки покупок.
-Расползание в эти стороны убьёт фокус. Если тянет добавить — спрашивай owner.
-
-**Философия:** офлайн-first, ноль серверов, ноль аккаунтов, ноль обязательной сети,
-приватность по умолчанию, честность вместо иллюзии контроля.
+You are a developer agent. Your task is to design and implement an Android app
+according to this specification. The document is self-contained: all necessary
+information is here. Do not assume anything from external context. Ask the owner about
+disputed points instead of deciding yourself. Below: context → decisions → architecture
+→ screens → acceptance → tests → tools → project creation → git → phases → working
+rules → first tasks.
 
 ---
 
-## 2. ЗАФИКСИРОВАННЫЕ РЕШЕНИЯ (не пересматривать без owner)
+## 1. CONTEXT: what we build and why
 
-| Область | Решение |
+**Problem.** People buy products in stores, forget what they liked and what they did
+not, and buy the bad stuff again. There is no ready tool on the market for "personal
+taste memory + passing it on to another person". Existing tools: home inventory (Grocy,
+KitchenOwl), health scoring (Yuka), shopping lists (OurGroceries, Listonic) — but none
+stores PERSONAL "buy / never buy" verdicts with the ability to share one's base.
+Demand is confirmed: people on forums keep lists and even store wrappers to remember.
+
+**The essence of the product.** You scan a product barcode in a store → within 1–2
+seconds you see your verdict ("🟢 bought it, liked it" / 🔴 "don't buy, too sweet") and
+your family's opinions. New product → try it → rate it at home. You can share the base
+with close ones.
+
+**First-wave audience:** families/couples of 2–4 people, Android, Russian context
+("Chestny ZNAK" marking, RuStore). Mass users, not geeks.
+
+**Anti-scenarios (deliberately NOT doing):** stock and expiry tracking, calories and
+health, public reviews, price comparison, full shopping lists. Spreading into these
+directions kills focus. If you feel like adding something — ask the owner.
+
+**Philosophy:** offline-first, zero servers, zero accounts, zero mandatory network,
+privacy by default, honesty instead of an illusion of control.
+
+---
+
+## 2. FIXED DECISIONS (do not reconsider without the owner)
+
+| Area | Decision |
 |---|---|
-| Платформа | Android-first на Flutter; iOS/web позже из того же кода |
-| Модель данных | Личные мнения + общий вид. Вердикт ВСЕГДА имеет автора |
-| Пространства | «Личное» (физически вне синка, только на устройстве) + ОДНА группа «Семья» |
-| Синхронизация | D: LAN (mDNS-обнаружение + HTTP-обмен) + hotspot-фолбэк + QR-парование + ручной файл. C: SAF-папка, синкуется любым внешним инструментом |
-| Доверие | Открытый JSON, мягкие роли (viewer = клиент не пишет), честные экраны согласия |
-| Сканер | mobile_scanner, bundled ML Kit, фиксированный набор форматов, тёплая камера |
-| Ключ товара | Нормализованный GTIN-14; DataMatrix → GTIN (AI 01), серийник отбрасываем; префикс 2 (весовые) → привязка к товару |
-| Ручное добавление | Фото + имя. БЕЗ OCR в MVP |
-| Удаления | Надгробия (tombstones), не физическое стирание |
-| Дедупликация | Каталог по GTIN; ручные товары — UUID + UX слияния |
-| Вышедший участник | Вердикты остаются, бейдж «вышел» |
-| Импорт чужой группы | Авторы сливаются в свою группу, авторство сохраняется |
-| Напоминания | Неточные будильники, окно 19:00–21:00 по умолчанию |
-| Инфраструктура | Ноль серверов, ноль аккаунтов, ноль обязательной сети |
+| Platform | Android-first on Flutter; iOS/web later from the same code |
+| Data model | Personal opinions + a shared view. A verdict ALWAYS has an author |
+| Spaces | "Personal" (physically outside sync, device only) + ONE group "Family" |
+| Synchronization | D: LAN (mDNS discovery + HTTP exchange) + hotspot fallback + QR pairing + manual file. C: SAF folder, synced by any external tool |
+| Trust | Open JSON, soft roles (viewer = client does not write), honest consent screens |
+| Scanner | mobile_scanner, bundled ML Kit, fixed set of formats, warm camera |
+| Product key | Normalized GTIN-14; DataMatrix → GTIN (AI 01), serial dropped; prefix 2 (weight) → bind to a product |
+| Manual add | Photo + name. NO OCR in the MVP |
+| Deletions | Tombstones, not physical erasure |
+| Deduplication | Catalog by GTIN; manual products — UUID + merge UX |
+| Left member | Verdicts stay, "left" badge |
+| Import of a foreign group | Authors merge into one's own group, authorship preserved |
+| Reminders | Inexact alarms, 19:00–21:00 window by default |
+| Infrastructure | Zero servers, zero accounts, zero mandatory network |
 
 ---
 
-## 3. АРХИТЕКТУРА
+## 3. ARCHITECTURE
 
-**Принцип №1: синк-агностичное ядро.** Приложение полностью работает офлайн.
-Синхронизация — сменный транспорт. Модель данных НЕ зависит от транспорта.
-Это позволяет позже добавить облако/бэкенд без переписывания модели.
+**Principle #1: sync-agnostic core.** The app works fully offline. Synchronization is a
+replaceable transport. The data model does NOT depend on the transport. This allows
+adding cloud/backend later without rewriting the model.
 
-**Принцип №2: каждый автор пишет только свой файл.** Конфликтов слияния нет
-в принципе. «Общая база» = объединённый вид чужих мнений, а не одна общая запись.
-Расхождение мнений («ты 🟢, мама 🔴») — это фича, не баг.
+**Principle #2: every author writes only their own file.** Merge conflicts do not exist
+in principle. "Shared base" = a combined view of others' opinions, not one shared
+record. Different opinions ("you 🟢, mom 🔴") are a feature, not a bug.
 
-**Принцип №3: приватность физическая, а не логическая.** При файловом синке
-любой с доступом к папке читает всё. Поэтому «Личное» — отдельный файл, который
-НИКОГДА не попадает в синк-папку, LAN-обмен и групповой экспорт. Не флаг в общем файле.
+**Principle #3: privacy is physical, not logical.** With file sync, anyone with access
+to the folder reads everything. Therefore "Personal" is a separate file that NEVER
+lands in the sync folder, LAN exchange or group export. Not a flag in a shared file.
 
-**Сущности (концептуально):**
-- Product: gtin (GTIN-14, nullable для ручных), local_id (UUID), name, brand?,
+**Entities (conceptually):**
+- Product: gtin (GTIN-14, nullable for manual), local_id (UUID), name, brand?,
   photo_path?, source (off|manual), created_at, schema_version
 - Verdict: author_id, product_ref (gtin|uuid), space (personal|group),
   value (buy|neutral|never), stars (1–5)?, note?, updated_at,
-  version (монотонный внутри автора), deleted (tombstone)
+  version (monotonic within an author), deleted (tombstone)
 - TryItem: product_ref, added_at, status (pending|done|removed)
-- GroupManifest: group_id, name, key (открытый), members[{id, name, emoji,
+- GroupManifest: group_id, name, key (open), members[{id, name, emoji,
   role (owner|editor|viewer), joined_at, left_at?}], schema_version
 
-**Файловая раскладка (открытый JSON, версия схемы в каждом файле):**
-- personal/verdicts.json — НИКОГДА не синкается
+**File layout (open JSON, schema version in every file):**
+- personal/verdicts.json — NEVER synced
 - group/manifest.json
-- group/<author_id>.json — вердикты + надгробия автора
-- group/catalog.json (или дельты по авторам) — товары
-- Синк = объединение файлов авторов; каталог дедуплицируется по GTIN;
-  ручные дубли — через явное слияние с сохранением вердиктов всех авторов.
+- group/<author_id>.json — verdicts + tombstones of the author
+- group/catalog.json (or deltas per author) — products
+- Sync = union of author files; the catalog is deduplicated by GTIN;
+  manual duplicates — via explicit merge preserving verdicts of all authors.
 
-**Сквозные инварианты (автотест на каждый, с первого дня):**
-1. Каждый автор пишет только свой файл.
-2. Личное никогда не покидает устройство (нет в синк-папке, экспорте группы, LAN).
-3. Удаление = надгробие; повторное добавление тем же автором корректно воскрешает.
-4. Ключ товара — GTIN-14; ручные — UUID; слияние сохраняет вердикты всех авторов.
-5. Версия схемы в каждом файле; импорт более новой версии → честный отказ.
-6. Синк идемпотентен и коммутативен (порядок и повтор не меняют результат).
-7. Никаких кросс-авторских LWW: версии внутри автора → кривые часы не ломают слияние.
+**Cross-cutting invariants (an automated test for each, from day one):**
+1. Every author writes only their own file.
+2. Personal never leaves the device (not in the sync folder, group export, LAN).
+3. Deletion = tombstone; re-adding by the same author correctly resurrects it.
+4. Product key — GTIN-14; manual — UUID; merge preserves verdicts of all authors.
+5. Schema version in every file; importing a newer version → honest rejection.
+6. Sync is idempotent and commutative (order and repetition do not change the result).
+7. No cross-author LWW: versions within an author → skewed clocks do not break merge.
 
 ---
 
-## 4. ЭКРАНЫ И ПОТОКИ
+## 4. SCREENS AND FLOWS
 
-Навигация: нижняя панель [Товары] (● СКАН ●) [На пробу③] [Семья•].
-Скан в центре, камера греется при открытии приложения. Настройки — шестерёнка в шапке.
-Переключатель пространств [Личное|Семья] на экране Товаров задаёт, куда пишется вердикт.
+Navigation: bottom bar [Products] (● SCAN ●) [Try③] [Family•].
+Scan in the center, the camera warms up when the app opens. Settings — gear in the
+header. The space switch [Personal|Family] on the Products screen decides where a
+verdict is written.
 
-| ID | Экран | Суть |
+| ID | Screen | Essence |
 |---|---|---|
-| S0 | Онбординг | Ценность в фразу → разрешения (камера обязательно, уведомления опционально) → «Только я / С семьёй» (можно пропустить) |
-| S1 | Товары | Переключатель пространств, поиск, фильтры (🟢/🔴/⚪/все), строка: фото+имя+моя точка+агрегат семьи |
-| S2 | Сканер | Фуллскрин, фикс-форматы, фонарик, тап-фокус, зум, дебаунс дублей; «Не сканируется? Ввести код / вручную»; QR группы → маршрут во вход |
-| S3 | Карточка товара | 3 состояния: (a) мой вердикт есть — баннер+звёзды+заметка+мнения семьи+замок; (b) нет моего — 3 кнопки вердикта + «на пробу»; (c) неизвестен — быстрое добавление, OFF асинхронно, префикс 2 → привязка, DataMatrix → GTIN молча |
-| S4 | На пробу | Список неоценённых, свайп оценить/убрать, неточное вечернее напоминание → S3b |
-| S5 | Личное | Тот же S1 + баннер «никогда не покидает телефон» + замки |
-| S6.0 | Семья (нет группы) | [Создать] [Войти по QR] [Импорт файла] |
-| S6.1 | Создание | Имя группы + мой профиль → экран доверия D1 → манифест локально → QR |
-| S6.2 | QR-приглашение | Большой QR (ID+ключ), фолбэк «файл-приглашение» |
-| S6.3 | Вход | Скан QR → профиль → D1 → парование (LAN/hotspot/файл) |
-| S6.4 | Панель группы | Участники+роли, свежесть по каждому («Мама: 2 ч назад»), [Синк сейчас], статус папки; вышедший — бейдж |
-| S6.5 | LAN-синк | Найденные устройства → обмен → честный итог; «не видите друг друга? → точка доступа» |
-| S6.6 | Папка (C) | SAF-выбор, тестовая запись, «синкай чем угодно», имена файлов авторов |
-| S6.7 | Участники | Смена роли (мягкая), выход (данные остаются+бейдж), повторный вход снимает бейдж |
-| S6.8 | Экспорт/импорт | JSON (группа/мои мнения) → share; импорт → превью → слияние с дедуп; чужая группа → авторы в свою |
-| S7 | Настройки | Профиль, окно напоминаний (дефолт 19–21), бэкап личного, модель доверия, атрибуция OFF (ODbL) |
-| S8 | Ручное добавление | Фото+имя, сжатие, привязка доп.кода, предложение слияния дублей |
+| S0 | Onboarding | Value in one phrase → permissions (camera required, notifications optional) → "Just me / With family" (skippable) |
+| S1 | Products | Space switch, search, filters (🟢/🔴/⚪/all), row: photo+name+my dot+family aggregate |
+| S2 | Scanner | Fullscreen, fixed formats, torch, tap-focus, zoom, duplicate debounce; "Can't scan? Enter code / manually"; group QR → route to join |
+| S3 | Product card | 3 states: (a) my verdict exists — banner+stars+note+family opinions+lock; (b) no verdict — 3 verdict buttons + "try"; (c) unknown — quick add, OFF async, prefix 2 → binding, DataMatrix → GTIN silently |
+| S4 | Try | List of unrated items, swipe to rate/remove, inexact evening reminder → S3b |
+| S5 | Personal | Same as S1 + banner "never leaves the phone" + locks |
+| S6.0 | Family (no group) | [Create] [Join by QR] [Import file] |
+| S6.1 | Creation | Group name + my profile → trust screen D1 → manifest locally → QR |
+| S6.2 | QR invite | Large QR (ID+key), "invite file" fallback |
+| S6.3 | Join | Scan QR → profile → D1 → pairing (LAN/hotspot/file) |
+| S6.4 | Group panel | Members+roles, freshness per member ("Mom: 2 h ago"), [Sync now], folder status; left member — badge |
+| S6.5 | LAN sync | Found devices → exchange → honest result; "don't see each other? → hotspot" |
+| S6.6 | Folder (C) | SAF picker, test write, "sync with anything", author file names |
+| S6.7 | Members | Role change (soft), leave (data stays + badge), rejoin removes badge |
+| S6.8 | Export/import | JSON (group/my opinions) → share; import → preview → merge with dedup; foreign group → authors into mine |
+| S7 | Settings | Profile, reminder window (default 19–21), personal backup, trust model, OFF attribution (ODbL) |
+| S8 | Manual add | Photo+name, compression, extra code binding, duplicate merge suggestion |
 
-**Диалоги:** D1 «Что увидят другие» (при создании И при входе, явное подтверждение);
-D2 «Нельзя развидеть» (первый замок: копии уже у других, сотрём при синке, но guarantee нет);
-D3 удаление вердикта (надгробие); D4 слияние дублей; D5 привязка весового кода.
+**Dialogs:** D1 "What others will see" (on creation AND on join, explicit confirmation);
+D2 "Can't unsee" (first lock: copies are already on others' devices, they will be
+deleted on sync, but there is no guarantee); D3 verdict deletion (tombstone); D4 merge
+duplicates; D5 weight code binding.
 
-**Онбординг группы (эталонный сценарий):**
-Муж создаёт «Семья» → D1 → QR. Жена ставит приложение → Войти → скан QR → профиль →
-D1 → парование по домашнему Wi-Fi (фолбэк hotspot/файл). На следующий день жена в
-магазине сканирует йогурт и видит «Папа 🟢 бери клубничный». Полностью офлайн.
+**Group onboarding (reference scenario):**
+Husband creates "Family" → D1 → QR. Wife installs the app → Join → scan QR → profile →
+D1 → pairing over home Wi-Fi (hotspot/file fallback). Next day the wife scans yogurt in a
+shop and sees "Dad 🟢 buy the strawberry one". Fully offline.
 
 ---
 
-## 5. КРИТЕРИИ ПРИЁМКИ (каждый — проверяемый)
+## 5. ACCEPTANCE CRITERIA (each one verifiable)
 
-- S0: без сети/аккаунта; отказ камеры → ручной путь работает; отказ уведомлений не
-  блокирует; «только я» ≤ 3 тапа до S1.
-- S1: поиск по 1000 товаров < 200 мс; вердикт пишется в активное пространство; камера прогрета.
-- S2: декодирует EAN-13/8, UPC-A/E, DataMatrix, QR; прочие игнорирует; первый декод
-  < 1 сек; повтор того же кода < 2 сек → одна карточка; ручной ввод валидирует контрольную
-  цифру; полный офлайн; QR группы → вход, не карточка.
-- S3: один тап пишет вердикт мгновенно офлайн; OFF-обогащение асинхронно и НЕ блокирует
-  UI; замок переносит в личное + надгробие в группу; строка свежести только при > 24 ч.
-- S4: напоминание неточное в окне 19–21, БЕЗ SCHEDULE_EXACT_ALARM; переживает закрытие
-  приложения и перезагрузку; оценка удаляет из очереди.
-- S5: личный файл физически отсутствует в синк-папке (инвариант-тест).
-- S6: D1 и создающему, и входящему; парование работает через LAN/hotspot/файл; синк
-  идемпотентен; вышедший — бейдж, данные на месте; импорт чужой группы сливает авторов;
-  битый/старой схемы файл → атомарный отказ без частичного импорта.
-- S7: окно настраивается, дефолт 19–21; атрибуция OFF present.
-- S8: фото сжимается; слияние сохраняет вердикты всех авторов.
+- S0: no network/account; camera denial → manual path works; notification denial does
+  not block; "just me" ≤ 3 taps to S1.
+- S1: search over 1000 products < 200 ms; verdict is written to the active space; camera
+  is warm.
+- S2: decodes EAN-13/8, UPC-A/E, DataMatrix, QR; ignores others; first decode < 1 s;
+  repeat of the same code < 2 s → one card; manual input validates the check digit;
+  fully offline; group QR → join, not a product card.
+- S3: one tap writes a verdict instantly offline; OFF enrichment is async and does NOT
+  block the UI; lock moves to personal + tombstone in group; freshness line only at
+  > 24 h.
+- S4: reminder is inexact in the 19–21 window, WITHOUT SCHEDULE_EXACT_ALARM; survives
+  app close and reboot; rating removes the item from the queue.
+- S5: the personal file is physically absent from the sync folder (invariant test).
+- S6: D1 for both creator and joiner; pairing works over LAN/hotspot/file; sync is
+  idempotent; left member — badge, data stays; foreign group import merges authors;
+  broken/old-schema file → atomic rejection without partial import.
+- S7: window is configurable, default 19–21; OFF attribution present.
+- S8: photo is compressed; merge preserves verdicts of all authors.
 
-**Нефункциональные гейты:**
-| Метрика | Порог |
+**Non-functional gates:**
+| Metric | Threshold |
 |---|---|
-| Камера → первый декод | < 1 сек (среднее устройство) |
-| Распознавание корзины 50 позиций с первого наведения | > 90% на 3 бюджетных Android |
-| Приложение → готовность скана | < 2 сек |
-| Рендер карточки из локальной БД | < 200 мс |
-| APK | ≤ ~25 МБ |
-| Обязательная сеть/аккаунты | 0; core в авиарежиме |
-| Приватность-инвариант | автотест зелёный всегда |
-| Crash-free в пилоте | ≥ 99% |
+| Camera → first decode | < 1 s (average device) |
+| Basket recognition of 50 items from first aim | > 90 % on 3 budget Android phones |
+| App → scan readiness | < 2 s |
+| Card render from local DB | < 200 ms |
+| APK | ≤ ~25 MB |
+| Mandatory network/accounts | 0; core in airplane mode |
+| Privacy invariant | auto test always green |
+| Crash-free in pilot | ≥ 99 % |
 
 ---
 
-## 6. ТЕСТ-ПЛАН КРАЕВЫХ СЛУЧАЕВ (обязателен)
+## 6. EDGE CASE TEST PLAN (mandatory)
 
-1. Два автора офлайн правят один товар → синк → оба мнения на месте.
-2. Удаление → синк → повторное добавление → корректное воскрешение.
-3. Замок после шаринга → D2 → надгробие → у другого исчезает после синка.
-4. Весовой код из двух магазинов → один товар, оба кода резолвятся.
-5. DataMatrix разные серийники один GTIN → одна карточка.
-6. Два ручных дубля → слияние → вердикты обоих авторов сохранены.
-7. Участник вышел → вернулся → бейдж снят, история цела.
-8. Импорт чужой группы → авторы слиты, авторство сохранено, дублей нет.
-9. Потеря телефона → повторное парование → групповое восстановлено, личное честно нет.
-10. Роутер изолирует клиентов → hotspot-фолбэк работает.
-11. Данные > 24 ч → жёлтая свежесть + строка на карточке.
-12. Отказ камеры → ручной путь работает.
-13. Отказ уведомлений → очередь работает, напоминаний нет, честная пометка.
-14. Android 14 неточный будильник → в окне, exact-permission не запрашивается.
-15. SAF-разрешение отозвано → честный статус, приложение живо.
-16. Битый импорт → атомарный отказ.
-17. Часы устройств разъехались → слияние не ломается.
-18. Импорт 5000 товаров → превью < 2 сек, без ANR.
-19. Авиарежим → скан→вердикт→очередь работают.
-20. OFF лежит/медленный → карточка не блокируется.
-21. QR группы в продуктовом контексте → вход, не карточка.
-22. Перезагрузка → напоминания перепланированы, синк-при-открытии работает.
+1. Two authors edit one product offline → sync → both opinions present.
+2. Delete → sync → re-add → correct resurrection.
+3. Lock after sharing → D2 → tombstone → disappears on the other device after sync.
+4. Weight code from two shops → one product, both codes resolve.
+5. DataMatrix different serials, one GTIN → one card.
+6. Two manual duplicates → merge → verdicts of both authors kept.
+7. Member left → came back → badge removed, history intact.
+8. Foreign group import → authors merged, authorship preserved, no duplicates.
+9. Phone lost → re-pairing → group restored, personal honestly not.
+10. Router isolates clients → hotspot fallback works.
+11. Data > 24 h → yellow freshness + line on the card.
+12. Camera denied → manual path works.
+13. Notifications denied → queue works, no reminders, honest notice.
+14. Android 14 inexact alarm → in the window, exact permission not requested.
+15. SAF permission revoked → honest status, app stays alive.
+16. Broken import → atomic rejection.
+17. Device clocks disagree → merge does not break.
+18. Import of 5000 products → preview < 2 s, no ANR.
+19. Airplane mode → scan→verdict→queue work.
+20. OFF down/slow → card is not blocked.
+21. Group QR in product context → join, not a card.
+22. Reboot → reminders rescheduled, sync-on-open works.
 
 ---
 
-## 7. ИНСТРУМЕНТЫ (проверено; риски учтены)
+## 7. TOOLS (verified; risks considered)
 
-| Подсистема | Инструмент | Примечание |
+| Subsystem | Tool | Note |
 |---|---|---|
-| Каркас | Flutter + Material 3 | Android-first |
-| Состояние | flutter_riverpod | |
-| Локальная БД | drift + sqlite3_flutter_libs | миграции, реактивные запросы |
-| Сканер | mobile_scanner | CameraX+ML Kit (Android), AVFoundation (iOS); bundled модель (+3–10 МБ, работает без GMS) |
-| GS1-парсинг | СВОЙ мини-модуль (AI 01/21, FNC1) + тесты | пакет gs1_barcode_parser 0.0.x — молодой, не зависеть; можно вендорить как референс |
-| GTIN | своя нормализация в GTIN-14 + контрольная цифра | библиотека не нужна |
-| SAF-папка | saf_util + saf_stream | выбор папки + чтение/запись |
-| LAN-обнаружение | bonsoir | mDNS на Android NSD / Apple Bonjour |
-| LAN-передача | shelf (мини-HTTP на телефоне) | обмен файлами авторов + дельта каталога |
-| Hotspot-фолбэк | нативный Kotlin-модуль (LocalOnlyHotspot) | зрелого плагина нет; ~день работы |
-| Фон | workmanager | пол 15 мин; синк-при-открытии — отдельный немедленный путь |
-| Напоминания | flutter_local_notifications + timezone | НЕТОЧНЫЕ будильники |
-| Фото | image_picker + flutter_image_compress | сжатие обязательно |
-| Картинки OFF | cached_network_image | |
-| Сеть | dio | только обогащение, офлайн-first |
-| Модели | freezed + json_serializable | schema_version в каждом файле |
-| QR-генерация | qr_flutter | парный QR |
-| Тесты | flutter_test, integration_test, patrol | камера/LAN — только живые устройства |
+| Framework | Flutter + Material 3 | Android-first |
+| State | flutter_riverpod | |
+| Local DB | drift + sqlite3_flutter_libs | migrations, reactive queries |
+| Scanner | mobile_scanner | CameraX+ML Kit (Android), AVFoundation (iOS); bundled model (+3–10 MB, works without GMS) |
+| GS1 parsing | OWN mini-module (AI 01/21, FNC1) + tests | package gs1_barcode_parser 0.0.x is young, do not depend on it; may vendor as reference |
+| GTIN | own normalization to GTIN-14 + check digit | no library needed |
+| SAF folder | saf_util + saf_stream | folder picker + read/write |
+| LAN discovery | bonsoir | mDNS on Android NSD / Apple Bonjour |
+| LAN transfer | shelf (mini HTTP on the phone) | exchange of author files + catalog delta |
+| Hotspot fallback | native Kotlin module (LocalOnlyHotspot) | no mature plugin; ~1 day of work |
+| Background | workmanager | 15 min floor; sync-on-open is a separate immediate path |
+| Reminders | flutter_local_notifications + timezone | INEXACT alarms |
+| Photos | image_picker + flutter_image_compress | compression is mandatory |
+| OFF images | cached_network_image | |
+| Network | dio | enrichment only, offline-first |
+| Models | freezed + json_serializable | schema_version in every file |
+| QR generation | qr_flutter | pairing QR |
+| Tests | flutter_test, integration_test, patrol | camera/LAN — live devices only |
 
-**Минные поля (НЕ наступать):**
-- OCR кириллицы: ML Kit Text Recognition v2 НЕ поддерживает кириллицу. OCR вынесен
-  из MVP. Не пытайся распознавать русские названия через ML Kit.
-- Syncthing на Android фрагментирован (официальное app закрыто, форки меняются).
-  Наш C — папочная интеграция БЕЗ привязки к конкретному синкеру. В документации —
-  варианты, не одна ссылка.
-- Точные будильники на Android 14+ запрещены по умолчанию, Play давит за permission.
-  Используй неточные.
-- Nearby Connections не ядро (с конца 2026 не включает Wi-Fi/BT сам). LAN+hotspot достаточно.
-- Коммерческие сканеры (Scanbot/barKoder) — платный план Б ТОЛЬКО если бенчмарк-гейт
-  провален и owner одобрил.
+**Minefields (DO NOT step on):**
+- Cyrillic OCR: ML Kit Text Recognition v2 does NOT support Cyrillic. OCR is out of the
+  MVP. Do not try to recognize Russian names via ML Kit.
+- Syncthing on Android is fragmented (official app closed, forks change). Our C is a
+  folder integration WITHOUT binding to a specific syncer. Documentation should list
+  options, not one link.
+- Exact alarms on Android 14+ are forbidden by default, Play pushes against the
+  permission. Use inexact ones.
+- Nearby Connections is not the core (since late 2026 it does not enable Wi-Fi/BT by
+  itself). LAN+hotspot is enough.
+- Commercial scanners (Scanbot/barKoder) — a paid plan B ONLY if the benchmark gate fails
+  and the owner approves.
 
 ---
 
-## 8. СОЗДАНИЕ ПРОЕКТА (выполни в начале)
+## 8. PROJECT CREATION (do at the beginning)
 
 1. `flutter create --org <TBD_org> --project-name <TBD_name> --platforms android <app>`
-   (iOS/web таргеты добавим позже; не генерируй их сейчас без нужды).
-2. minSdk: 24 (проверь требования плагинов; mobile_scanner/bonsoir заявляют 21+).
-   targetSdk/compileSdk: актуальные стабильные.
-3. Структура (feature-first):
+   (iOS/web targets will be added later; do not generate them now without need).
+2. minSdk: 24 (check plugin requirements; mobile_scanner/bonsoir claim 21+).
+   targetSdk/compileSdk: current stable.
+3. Structure (feature-first):
    ```
    lib/
      core/        (db, gtin, gs1, sync_core, models, theme)
      features/
        scanner/  catalog/  verdict/  try_queue/
        group/    sync/     settings/  onboarding/
-     l10n/        (ARB, ru по умолчанию, en заготовка)
-   test/          (юнит + инварианты)
+     l10n/        (ARB, ru by default, en draft)
+   test/          (unit + invariants)
    integration_test/
    docs/          (SPEC.md, DECISIONS.md, TEST_PLAN.md)
    ```
-4. AndroidManifest разрешения: CAMERA; INTERNET + ACCESS_NETWORK_STATE (OFF/LAN);
+4. AndroidManifest permissions: CAMERA; INTERNET + ACCESS_NETWORK_STATE (OFF/LAN);
    ACCESS_WIFI_STATE + CHANGE_WIFI_MULTICAST_STATE (mDNS); POST_NOTIFICATIONS (13+);
-   RECEIVE_BOOT_COMPLETED (перепланирование напоминаний); NEARBY_WIFI_DEVICES
-   с neverForLocation (13+, для hotspot/LAN). БЕЗ SCHEDULE_EXACT_ALARM.
-   Storage-разрешения НЕ нужны (SAF).
-5. pubspec: зависимости из §7.Generated-файлы (*.g.dart, *.freezed.dart) коммить
-   для воспроизводимости; build_runner запускать при изменении моделей.
-6. Локализация: ru по умолчанию, строки во ARB (i18n-ready). Material 3.
-7. Проверь `flutter analyze` и `flutter test` зелёные до первого коммита фич.
+   RECEIVE_BOOT_COMPLETED (rescheduling reminders); NEARBY_WIFI_DEVICES
+   with neverForLocation (13+, for hotspot/LAN). NO SCHEDULE_EXACT_ALARM.
+   Storage permissions are NOT needed (SAF).
+5. pubspec: dependencies from §7. Generated files (*.g.dart, *.freezed.dart) are
+   committed for reproducibility; run build_runner when models change.
+6. Localization: ru by default, strings in ARB (i18n-ready). Material 3.
+7. Verify `flutter analyze` and `flutter test` are green before the first feature commit.
 
 ---
 
-## 9. GIT (выполни в начале)
+## 9. GIT (do at the beginning)
 
 1. `git init -b main`.
-2. .gitignore: стандартный Flutter + build/, .dart_tool/, *.jks/keystore,
-   локальные конфиги. Никаких секретов и персональных данных в репо.
-   Ключи групп — это данные приложения на устройстве, НЕ в репо.
-3. README.md: одностраничник продукта + setup + команды run/test/build.
-4. docs/: положи этот документ как docs/SPEC.md; docs/DECISIONS.md (реестр решений
-   в формате ADR-lite: решение/почему/дата); docs/TEST_PLAN.md (§6).
-5. Коммиты: Conventional Commits (feat/fix/chore/test/docs/refactor), маленькие,
-   атомарные. Ветки feat/<short>, fix/<short>. Теги v0.x на вехах.
-6. Не делай force-push в main. Remote — owner решает (по умолчанию приватный GitHub);
-   не пушь без подтверждения owner.
-7. Лицензия: TBD owner. До решения — приватный репо, без LICENSE-файла.
+2. .gitignore: standard Flutter + build/, .dart_tool/, *.jks/keystore, local configs. No
+   secrets or personal data in the repo. Group keys are app data on the device, NOT in
+   the repo.
+3. README.md: product one-pager + setup + run/test/build commands.
+4. docs/: put this document as docs/SPEC.md; docs/DECISIONS.md (decision registry in
+   ADR-lite format: decision/why/date); docs/TEST_PLAN.md (§6).
+5. Commits: Conventional Commits (feat/fix/chore/test/docs/refactor), small, atomic.
+   Branches feat/<short>, fix/<short>. Tags v0.x on milestones.
+6. Do not force-push to main. Remote is the owner's decision (private GitHub by default);
+   do not push without owner confirmation.
+7. License: TBD owner. Until decided — private repo, no LICENSE file.
 
 ---
 
-## 10. ФАЗЫ И ПОРЯДОК РАБОТЫ
+## 10. PHASES AND ORDER OF WORK
 
-**Фаза 0 — БЕНЧМАРК-ГЕЙТ (делай ПЕРВЫМ, до основного приложения).**
-Собери минимальный spike: экран сканера на mobile_scanner (bundled, фикс-форматы,
-тёплая камера, фонарик/фокус/зум). Прогони на 3 бюджетных Android с реальной корзиной
-50 товаров (включая весовые, DataMatrix-молочку, мятые/бликующие). Замерь: время до
-первого декода (цель < 1 сек) и долю распознавания с первого наведения (цель > 90%).
-**Остановись и доложи owner цифры.** Гейт пройден → фаза 1. Провален → owner решает
-(коммерческий SDK / упрощение UX). Не строй приложение до прохождения гейта.
+**Phase 0 — BENCHMARK GATE (do FIRST, before the main app).**
+Build a minimal spike: a scanner screen on mobile_scanner (bundled, fixed formats, warm
+camera, torch/focus/zoom). Run it on 3 budget Android phones with a real 50-item basket
+(including weight items, DataMatrix dairy, crumpled/glossy ones). Measure: time to first
+decode (target < 1 s) and first-aim recognition share (target > 90 %).
+**Stop and report the numbers to the owner.** Gate passed → phase 1. Failed → the owner
+decides (commercial SDK / UX simplification). Do not build the app before the gate
+passes.
 
-**Фаза 1 — MVP локальный + ручной файл.**
-Ядро (БД, GTIN/GS1, модели), скан→карточка→вердикт, очередь «на пробу» с неточными
-напоминаниями, личное/семейное пространства, ручное добавление, экспорт/импорт JSON
-(«подарок базы»), настройка. Инвариант-тесты с первого дня. Без синка ещё.
+**Phase 1 — local MVP + manual file.**
+Core (DB, GTIN/GS1, models), scan→card→verdict, "try" queue with inexact reminders,
+personal/family spaces, manual add, JSON export/import ("base gift"), settings.
+Invariant tests from day one. No sync yet.
 
-**Фаза 2 — Синк D + C.**
-QR-парование, LAN-обнаружение+обмен, hotspot-фолбэк (нативный модуль), SAF-папка,
-панель группы со свежестью, роли, выход/возврат, импорт чужой группы, экраны D1/D2.
+**Phase 2 — Sync D + C.**
+QR pairing, LAN discovery+exchange, hotspot fallback (native module), SAF folder, group
+panel with freshness, roles, leave/return, foreign group import, D1/D2 screens.
 
-**Триггеры, не даты.** Дальше (облако/бэкенд/сообщество/iOS/web-синк) — только по
-запросу owner, без пересмотра модели данных.
+**Triggers, not dates.** Further steps (cloud/backend/community/iOS/web sync) — only on
+owner request, without reconsidering the data model.
 
-**Definition of Done MVP:** все критерии §5 зелёные; бенчмарк-гейт пройден; тест-план
-§6 пройден; семейный пилот 2–4 недели (≥2 участника, синк через D ≥ раз в неделю,
-очередь реально используется); D1/D2 в нужные моменты; exact-alarm permission отсутствует;
-сборки RuStore + Play готовы; crash-free ≥ 99%.
-
----
-
-## 11. ПРАВИЛА РАБОТЫ ДЛЯ ТЕБЯ (агента)
-
-- НЕ добавляй без одобрения owner: бэкенд, аккаунты, аналитику, рекламу, платные SDK,
-  облачный синк, OCR, несколько групп, шифрование, новые зависимости вне §7.
-- Офлайн-first: каждый core-сценарий обязан работать в авиарежиме. Сеть — только обогащение.
-- Приватность-инвариант (§3.2) — автотест с первого дня, всегда зелёный.
-- Не пересматривай зафиксированные решения (§2). Если решение кажется неверным —
-  аргументируй owner, но не меняй самовольно.
-- Скоуп-страж: анти-сценарии §1 неприкосновенны.
-- Тестируй инварианты и краевые случаи, не только happy path.
-- Камеру и LAN проверяй на живых устройствах, не на эмуляторе.
-- Формат отчёта после каждого шага: что сделано / статус тестов / следующее / блокеры.
-- Спрашивай owner при: провале гейта, новой зависимости, изменении скоупа, решениях TBD.
+**MVP Definition of Done:** all §5 criteria green; benchmark gate passed; §6 test plan
+passed; family pilot 2–4 weeks (≥2 members, sync via D ≥ once a week, queue actually
+used); D1/D2 at the right moments; no exact-alarm permission; RuStore + Play builds
+ready; crash-free ≥ 99 %.
 
 ---
 
-## 12. ПЕРВЫЕ ЗАДАЧИ (по порядку)
+## 11. WORKING RULES FOR YOU (the agent)
 
-1. Прочитай документ целиком. Задай owner вопросы по TBD (§13) — до кода.
-2. Создай проект (§8) и git (§9), положи docs/.
-3. Выполни Фаза 0 (бенчмарк-spike). ДОЛОЖИ цифры. Жди решения по гейту.
-4. После одобрения — Фаза 1.
+- Do NOT add without owner approval: backend, accounts, analytics, ads, paid SDKs,
+  cloud sync, OCR, multiple groups, encryption, new dependencies outside §7.
+- Offline-first: every core scenario must work in airplane mode. Network — enrichment
+  only.
+- Privacy invariant (§3.2) — an automated test from day one, always green.
+- Do not reconsider fixed decisions (§2). If a decision seems wrong — argue to the owner,
+  but do not change it on your own.
+- Scope guard: §1 anti-scenarios are untouchable.
+- Test invariants and edge cases, not just the happy path.
+- Check camera and LAN on live devices, not on an emulator.
+- Report format after each step: what was done / test status / next / blockers.
+- Ask the owner about: gate failure, a new dependency, scope change, TBD decisions.
 
 ---
 
-## 13. TBD — заполни owner (или агент спросит)
+## 12. FIRST TASKS (in order)
 
-- Рабочее название приложения: TasteMemory
-- Package / org (например com.owner.appname): com.kirillhod.tastememory
-- Лицензия / открытость кода (приватный по умолчанию): MIT
-- min Android подтверждение (предложение 24 / Android 7.0): Android 7.0
-- Remote-репозиторий (GitHub приватный / другое / пока локально): пока локально
+1. Read the document fully. Ask the owner questions about TBD (§13) — before coding.
+2. Create the project (§8) and git (§9), put docs/.
+3. Run Phase 0 (benchmark spike). REPORT the numbers. Wait for the gate decision.
+4. After approval — Phase 1.
+
+---
+
+## 13. TBD — to be filled by the owner (or the agent asks)
+
+- App working name: TasteMemory
+- Package / org (e.g. com.owner.appname): com.kirillhod.tastememory
+- License / open source (private by default): MIT
+- min Android confirmation (proposal 24 / Android 7.0): Android 7.0
+- Remote repository (private GitHub / other / local for now): local for now
