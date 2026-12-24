@@ -59,7 +59,11 @@ class _JoinPairingScreenState extends ConsumerState<JoinPairingScreen> {
       });
     }
     try {
-      await _lan.start();
+      if (_lan.isRunning) {
+        await _lan.refreshDiscovery();
+      } else {
+        await _lan.start();
+      }
       if (mounted) {
         setState(() {
           _starting = false;
@@ -78,8 +82,29 @@ class _JoinPairingScreenState extends ConsumerState<JoinPairingScreen> {
   }
 
   Future<void> _refresh() async {
-    await _lan.stop();
-    await _start();
+    if (mounted) {
+      setState(() {
+        _starting = true;
+        _error = null;
+      });
+    }
+    try {
+      await _lan.refreshDiscovery();
+      if (mounted) {
+        setState(() {
+          _starting = false;
+          _peers = _lan.currentPeers;
+          _error = _lan.discoveryError;
+        });
+      }
+    } on Object catch (error) {
+      if (mounted) {
+        setState(() {
+          _starting = false;
+          _error = error;
+        });
+      }
+    }
   }
 
   Future<void> _sync(LanPeer peer) async {
@@ -121,6 +146,13 @@ class _JoinPairingScreenState extends ConsumerState<JoinPairingScreen> {
       }
       ref.read(homeTabProvider.notifier).select(HomeTab.group);
       Navigator.of(context).popUntil((Route<dynamic> route) => route.isFirst);
+    } on LanSyncUnreachableException {
+      if (!mounted) {
+        return;
+      }
+      setState(() => _syncing = false);
+      messenger.showSnackBar(SnackBar(content: Text(l10n.syncPeerUnreachable(peer.authorName))));
+      unawaited(_refresh());
     } on Object catch (error) {
       if (!mounted) {
         return;
@@ -201,6 +233,8 @@ class _JoinPairingScreenState extends ConsumerState<JoinPairingScreen> {
               style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.error),
             ),
           ],
+          const SizedBox(height: 8),
+          Text(l10n.syncBothOpenHint, style: theme.textTheme.bodySmall),
           const SizedBox(height: 12),
           OutlinedButton.icon(
             onPressed: _starting || _syncing ? null : () => unawaited(_refresh()),

@@ -346,6 +346,11 @@
   "@syncPeerNoChanges": {
     "placeholders": { "name": { "type": "String" } }
   },
+  "syncPeerUnreachable": "Не удалось подключиться к {name}. Убедитесь, что TasteMemory открыта на обоих телефонах, и обновите список.",
+  "@syncPeerUnreachable": {
+    "placeholders": { "name": { "type": "String" } }
+  },
+  "syncBothOpenHint": "Держите TasteMemory открытой на обоих телефонах во время синхронизации.",
   "syncDoneTitle": "Синхронизация завершена",
   "syncDoneBody": "Товаров: {products}, вердиктов: {verdicts}, фото: {photos}, новых авторов: {authors}.",
   "@syncDoneBody": {

@@ -280,6 +280,11 @@
   "@syncPeerNoChanges": {
     "placeholders": { "name": { "type": "String" } }
   },
+  "syncPeerUnreachable": "Could not connect to {name}. Make sure TasteMemory is open on both phones and refresh the list.",
+  "@syncPeerUnreachable": {
+    "placeholders": { "name": { "type": "String" } }
+  },
+  "syncBothOpenHint": "Keep TasteMemory open on both phones during sync.",
   "syncDoneTitle": "Sync complete",
   "syncDoneBody": "Products: {products}, verdicts: {verdicts}, photos: {photos}, new authors: {authors}.",
   "@syncDoneBody": {

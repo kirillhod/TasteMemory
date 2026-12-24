@@ -83,6 +83,15 @@ class LanSyncException implements Exception {
   String toString() => 'LanSyncException: $message';
 }
 
+/// The peer was discovered earlier but its phone is no longer reachable
+/// (connection refused/timeout: app closed, stale mDNS record or changed port).
+class LanSyncUnreachableException extends LanSyncException {
+  const LanSyncUnreachableException(super.message);
+
+  @override
+  String toString() => 'LanSyncUnreachableException: $message';
+}
+
 /// Local HTTP endpoint of one device (shelf). Serves only the current author's
 /// group bundle and content-addressed photos; requires the group key header.
 ///
@@ -347,6 +356,12 @@ Future<LanSyncResult> exchangeWithPeer({
       photosReceived: receivedPhotos.length,
       pushed: true,
     );
+  } on SocketException catch (error) {
+    throw LanSyncUnreachableException(
+      '${peer.authorName}: ${error.message} (${error.osError?.message ?? 'connection failed'})',
+    );
+  } on TimeoutException catch (error) {
+    throw LanSyncUnreachableException('${peer.authorName}: timeout (${error.message ?? ''})');
   } finally {
     client.close(force: true);
   }
@@ -363,6 +378,7 @@ abstract class LanSyncService {
   Stream<List<LanPeer>> get peers;
   Object? get discoveryError;
   Future<void> start();
+  Future<void> refreshDiscovery();
   Future<void> stop();
   Future<void> dispose();
   Future<LanSyncResult> syncWith(LanPeer peer);
@@ -383,7 +399,7 @@ class LanSyncNode implements LanSyncService {
   final Map<String, LanPeer> _peersById = <String, LanPeer>{};
   final StreamController<List<LanPeer>> _peersController =
       StreamController<List<LanPeer>>.broadcast();
-  bool _starting = false;
+  Completer<void>? _startCompleter;
   @override
   Object? discoveryError;
 
@@ -399,10 +415,15 @@ class LanSyncNode implements LanSyncService {
 
   @override
   Future<void> start() async {
-    if (isRunning || _starting) {
+    if (isRunning) {
       return;
     }
-    _starting = true;
+    final Completer<void>? inFlight = _startCompleter;
+    if (inFlight != null) {
+      return inFlight.future;
+    }
+    final Completer<void> completer = Completer<void>();
+    _startCompleter = completer;
     try {
       final GroupManifest? manifest = await repo.readManifest();
       final AuthorProfile? me = await repo.myProfile();
@@ -420,8 +441,16 @@ class LanSyncNode implements LanSyncService {
         await _startDiscovery(manifest, me, server.port!);
       }
       _emitPeers();
+      if (!completer.isCompleted) {
+        completer.complete();
+      }
+    } on Object catch (error, stackTrace) {
+      if (!completer.isCompleted) {
+        completer.completeError(error, stackTrace);
+      }
+      rethrow;
     } finally {
-      _starting = false;
+      _startCompleter = null;
     }
   }
 
@@ -439,6 +468,11 @@ class LanSyncNode implements LanSyncService {
       );
       final BonsoirBroadcast broadcast = BonsoirBroadcast(service: service);
       await broadcast.initialize();
+      broadcast.eventStream?.listen((BonsoirBroadcastEvent event) {
+        if (event is BonsoirBroadcastUnknownEvent) {
+          discoveryError = 'broadcast: ${event.id}';
+        }
+      });
       await broadcast.start();
       _broadcast = broadcast;
     } on Object catch (error) {
@@ -466,12 +500,21 @@ class LanSyncNode implements LanSyncService {
   ) {
     switch (event) {
       case BonsoirDiscoveryServiceFoundEvent(:final BonsoirService service):
-        if (_matches(service, manifest.groupId, meId)) {
+        // The Found event usually has no TXT attributes yet. Resolve first so
+        // host/port/attributes arrive via Resolved/Updated, then filter by group.
+        if (service.type == kLanServiceType || service.type.endsWith('._tcp')) {
           unawaited(service.resolve(discovery.serviceResolver));
         }
       case BonsoirDiscoveryServiceResolvedEvent(:final BonsoirService service):
-      case BonsoirDiscoveryServiceUpdatedEvent(:final BonsoirService service):
         _upsertPeer(service, manifest.groupId, meId);
+      case BonsoirDiscoveryServiceUpdatedEvent(:final BonsoirService service):
+        if (service.hostAddresses.isEmpty || service.port <= 0) {
+          if (service.type == kLanServiceType || service.type.endsWith('._tcp')) {
+            unawaited(service.resolve(discovery.serviceResolver));
+          }
+        } else {
+          _upsertPeer(service, manifest.groupId, meId);
+        }
       case BonsoirDiscoveryServiceLostEvent(:final BonsoirService service):
         final String? authorId = service.attributes['author'];
         if (authorId != null && _peersById.remove(authorId) != null) {
@@ -534,8 +577,7 @@ class LanSyncNode implements LanSyncService {
   Future<LanSyncResult> syncWith(LanPeer peer) =>
       exchangeWithPeer(repo: repo, peer: peer);
 
-  @override
-  Future<void> stop() async {
+  Future<void> _stopDiscoveryOnly() async {
     await _discoverySub?.cancel();
     _discoverySub = null;
     final BonsoirDiscovery? discovery = _discovery;
@@ -556,6 +598,34 @@ class LanSyncNode implements LanSyncService {
         // Broadcast already stopped/unavailable.
       }
     }
+  }
+
+  /// Restarts ONLY mDNS discovery/broadcast, keeping the same HTTP server and
+  /// port so peers never see a stale port (avoids Connection refused).
+  @override
+  Future<void> refreshDiscovery() async {
+    if (!isRunning) {
+      await start();
+      return;
+    }
+    final GroupManifest? manifest = await repo.readManifest();
+    final AuthorProfile? me = await repo.myProfile();
+    if (manifest == null || me == null) {
+      return;
+    }
+    await _stopDiscoveryOnly();
+    _peersById.clear();
+    discoveryError = null;
+    _emitPeers();
+    if (discoveryEnabled) {
+      await _startDiscovery(manifest, me, port!);
+    }
+    _emitPeers();
+  }
+
+  @override
+  Future<void> stop() async {
+    await _stopDiscoveryOnly();
     final LanSyncServer? server = _server;
     _server = null;
     if (server != null) {

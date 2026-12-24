@@ -811,6 +811,15 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String syncPeerUnreachable(String name) {
+    return 'Could not connect to $name. Make sure TasteMemory is open on both phones and refresh the list.';
+  }
+
+  @override
+  String get syncBothOpenHint =>
+      'Keep TasteMemory open on both phones during sync.';
+
+  @override
   String get syncDoneTitle => 'Sync complete';
 
   @override

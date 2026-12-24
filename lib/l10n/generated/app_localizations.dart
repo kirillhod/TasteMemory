@@ -1517,6 +1517,18 @@ abstract class AppLocalizations {
   /// **'С {name}: всё уже актуально'**
   String syncPeerNoChanges(String name);
 
+  /// No description provided for @syncPeerUnreachable.
+  ///
+  /// In ru, this message translates to:
+  /// **'Не удалось подключиться к {name}. Убедитесь, что TasteMemory открыта на обоих телефонах, и обновите список.'**
+  String syncPeerUnreachable(String name);
+
+  /// No description provided for @syncBothOpenHint.
+  ///
+  /// In ru, this message translates to:
+  /// **'Держите TasteMemory открытой на обоих телефонах во время синхронизации.'**
+  String get syncBothOpenHint;
+
   /// No description provided for @syncDoneTitle.
   ///
   /// In ru, this message translates to:

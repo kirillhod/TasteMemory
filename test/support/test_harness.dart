@@ -199,6 +199,14 @@ class FakeLanSyncService implements LanSyncService {
     emitPeers();
   }
 
+  int refreshCalls = 0;
+
+  @override
+  Future<void> refreshDiscovery() async {
+    refreshCalls++;
+    emitPeers();
+  }
+
   @override
   Future<void> stop() async {
     _running = false;

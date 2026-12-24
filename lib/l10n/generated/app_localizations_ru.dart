@@ -811,6 +811,15 @@ class AppLocalizationsRu extends AppLocalizations {
   }
 
   @override
+  String syncPeerUnreachable(String name) {
+    return 'Не удалось подключиться к $name. Убедитесь, что TasteMemory открыта на обоих телефонах, и обновите список.';
+  }
+
+  @override
+  String get syncBothOpenHint =>
+      'Держите TasteMemory открытой на обоих телефонах во время синхронизации.';
+
+  @override
   String get syncDoneTitle => 'Синхронизация завершена';
 
   @override

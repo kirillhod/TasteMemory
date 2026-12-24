@@ -87,6 +87,23 @@ void main() {
     expect(() => bob.repo.joinGroup(other), throwsStateError);
   });
 
+  test('connection refused is reported as LanSyncUnreachableException', () async {
+    final _Peer alice = _Peer(tempDocs('tm_lan_unreachable_'));
+    addTearDown(alice.close);
+    await alice.start('Алиса', withFamily: true);
+    await alice.repo.createGroup(name: 'Семья');
+    const LanPeer stalePeer = LanPeer(
+      authorId: 'gone',
+      authorName: 'Гость',
+      host: '127.0.0.1',
+      port: 1,
+    );
+    await expectLater(
+      exchangeWithPeer(repo: alice.repo, peer: stalePeer),
+      throwsA(isA<LanSyncUnreachableException>()),
+    );
+  });
+
   test('LAN exchange merges author bundles both ways, transfers photos, keeps personal private and is idempotent',
       () async {
     final Directory aliceDocs = tempDocs('tm_lan_alice_');

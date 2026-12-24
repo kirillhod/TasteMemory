@@ -92,9 +92,9 @@ class LanSyncCoordinator {
     _ref.listen<GroupManifest?>(manifestProvider, (GroupManifest? _, GroupManifest? next) {
       final LanSyncService lan = _ref.read(lanSyncProvider);
       if (next == null) {
-        unawaited(lan.stop());
+        unawaited(lan.stop().catchError((Object _) {}));
       } else {
-        unawaited(lan.start());
+        unawaited(lan.start().catchError((Object _) {}));
       }
     }, fireImmediately: true);
   }
