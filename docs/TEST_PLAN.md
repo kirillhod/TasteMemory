@@ -35,7 +35,7 @@ SPEC §11).
 
 ## 2. Automated tests (actually in the repository)
 
-`flutter test` — **234 tests, all green** (2026-12-25; after v0.3.0–v0.9.1 changes):
+`flutter test` — **234 tests, all green** (2026-12-25; after v0.3.0–v0.9.2 changes):
 
 | File | What it verifies |
 |---|---|
@@ -54,7 +54,7 @@ SPEC §11).
 | `test/features/group/groups_screen_test.dart` | v0.8.0: groups management list/select/rename/leave/rejoin/remove, switcher opens management screen, product card per-group freshness, LAN coordinator starts for active group, restarts on group switch and stops in Personal |
 | `test/support/db_smoke_test.dart` | host drift DB smoke; v0.8.0: v4→v5 migration creates `group_freshness` and backfills known authors; v0.9.0: v5→v6 creates shopping tables |
 | `test/data/shopping_lists_test.dart` | v0.9.0/0.9.1: personal list CRUD, catalog + manual product items, add increments quantity, taken clamp/update, start/finish reset taken progress (items kept), list delete cascade, active session setting, personal lists absent from exports, D4 merge moves/merges shopping lines |
-| `test/features/shopping/shopping_test.dart` | v0.9.0/0.9.1: Lists tab create/rename/delete, add catalog/manual item with quantity + duplicate manual reuse, compact `taken/needed` + quick +/-, bought bottom section, sort/edit, reusable start/finish (no tab jump, finish resets), scan flow (last-unit auto + Undo, partial sheet, already taken, not in list add/take/open), product card add to existing/new list |
+| `test/features/shopping/shopping_test.dart` | v0.9.0–v0.9.2: Lists tab create/rename/delete, add catalog/manual item with quantity + duplicate manual reuse, plan mode `N unit` + quick +/- editing `qtyNeeded` (no taken/Bought), active `taken/needed` + quick +/- taken, bought bottom section, sort/edit, reusable start/finish (no tab jump, finish resets), scan flow (last-unit auto + Undo, partial sheet, already taken, not in list add/take/open), product card add to existing/new list |
 | `test/features/group/qr_join_lan_test.dart` | v0.6.0: QR join profile → D1 → manifest → LAN pairing result; Sync now result / no-changes / error snackbars; hotspot start/stop UI |
 | `test/core/off_test.dart` | OFF parser, code normalization, enrichment (fallback name, user name untouched, errors swallowed, manual products not queried) |
 | `test/data/repository_invariants_test.dart` | drift DB: onboarding/profile, verdicts (tombstone, resurrection, queue), lock (D2), aliases/D5, OFF update, D4 merge, export privacy (invariant 2), import/idempotency/commutativity, rejections (invariant 5), foreign group, personal backup, freshness > 24 h, catalog 1000 products < 200 ms |
@@ -80,7 +80,7 @@ SPEC §11).
 | Basket recognition of 50 items from first aim | > 90 % on 3 budget Android phones | Phase 0: 41/43 = 95.3 %; misses — inverted 2D codes (ML Kit does not read them by default) | Gate accepted on device 1 (ADR-014); devices 2–3 not tested |
 | App → scan readiness | < 2 s | Phase 0: cold start 643 ms (App → camera), 932 ms (camera → 1st decode) | Gate accepted (ADR-014) |
 | Card render from local DB | < 200 ms | Local drift streams; catalog search over 1000 products — auto test < 200 ms | Catalog ✓; separate on-device card measurement — not done |
-| APK | ≤ ~25 MB | `flutter build apk --release --split-per-abi` + `aapt2 dump badging` | Phase 0: 23.1 / 19.3 / 25.2 MB. **v0.9.1:** `arm64-v8a` **29.6 MB** (above target by ~4 MB — Q10 closed by maintainer: do not optimize, ADR-020), `armeabi-v7a` 26.4 MB, `x86_64` 31.9 MB (`com.kirillhod.tastememory`, label `TasteMemory`, 0.9.1, versionCode 2017, minSdk 24, targetSdk 36, compileSdk 37, no exact-alarm/storage/`FOREGROUND_SERVICE*`); built, both phones disconnected during install; live UI check pending |
+| APK | ≤ ~25 MB | `flutter build apk --release --split-per-abi` + `aapt2 dump badging` | Phase 0: 23.1 / 19.3 / 25.2 MB. **v0.9.2:** `arm64-v8a` **29.6 MB** (above target by ~4 MB — Q10 closed by maintainer: do not optimize, ADR-020), `armeabi-v7a` 26.4 MB, `x86_64` 31.9 MB (`com.kirillhod.tastememory`, label `TasteMemory`, 0.9.2, versionCode 2018, minSdk 24, targetSdk 36, compileSdk 37, no exact-alarm/storage/`FOREGROUND_SERVICE*`); installed on the test phone, launch clean; interactive UI check manual (the device blocks adb input) |
 | Mandatory network/accounts | 0; core in airplane mode | No network calls in core; network only in `OffEnricher` (errors swallowed) | ✓ (auto — `off_test`); airplane mode on device — verify |
 | Privacy invariant | auto test always green | `repository_invariants_test` (group export without personal), `platform_invariants_test` | ✓ |
 | Crash-free in pilot | ≥ 99 % | — | Pilot (after MVP) |

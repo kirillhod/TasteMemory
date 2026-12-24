@@ -897,6 +897,10 @@ working assumptions were accepted. Disputed items go to "Open questions" for the
     the list is reusable: Finish resets taken progress to 0 and never deletes items;
     "Clear bought" deletion removed (items are removed only explicitly via the item edit
     sheet).
+  - **Bugfix v0.9.2 (report):** outside an active shopping session quick `+`/`−`
+    edits the planned `qtyNeeded` (row shows `N unit`, no Bought section, no Taken
+    stepper in the item editor); during an active session quick `+`/`−` marks taken
+    quantity and the row shows `taken/needed` with the Bought bottom section.
   - Tests: 234 green; stage 2 (group lists and sync) is next.
 
 ## Open questions to the maintainer
