@@ -41,12 +41,27 @@ class _ShoppingListScreenState extends ConsumerState<ShoppingListScreen> {
     );
   }
 
-  Future<void> _openItemEditor(ShoppingItem item, Product? product) async {
+  Future<void> _changeNeeded(ShoppingItem item, int delta) async {
+    final int next = item.qtyNeeded + delta;
+    if (next < 1) {
+      return;
+    }
+    await ref.read(repositoryProvider).updateShoppingItem(
+      id: item.id,
+      qtyNeeded: next,
+    );
+  }
+
+  Future<void> _openItemEditor(ShoppingItem item, Product? product, bool showTaken) async {
     final _ItemEditResult? result = await showModalBottomSheet<_ItemEditResult>(
       context: context,
       isScrollControlled: true,
       showDragHandle: true,
-      builder: (BuildContext _) => _ShoppingItemEditSheet(item: item, product: product),
+      builder: (BuildContext _) => _ShoppingItemEditSheet(
+        item: item,
+        product: product,
+        showTaken: showTaken,
+      ),
     );
     if (result == null || !mounted) {
       return;
@@ -101,14 +116,20 @@ class _ShoppingListScreenState extends ConsumerState<ShoppingListScreen> {
     final String? activeId = ref.watch(activeShoppingListIdProvider);
     final bool isActive = activeId == widget.listId;
 
+    // Bought grouping only exists during an active trip: outside shopping the
+    // list shows its planned quantities and +/- edits qtyNeeded.
     final List<ShoppingItem> unbought = <ShoppingItem>[];
     final List<ShoppingItem> bought = <ShoppingItem>[];
     for (final ShoppingItem item in items) {
-      if (item.isBought) {
+      if (isActive && item.isBought) {
         bought.add(item);
       } else {
         unbought.add(item);
       }
+    }
+    String plannedLabel(ShoppingItem item) {
+      final String? unit = item.unit?.trim();
+      return '${item.qtyNeeded} ${unit == null || unit.isEmpty ? l10n.shoppingUnitDefault : unit}';
     }
     int compareItems(ShoppingItem a, ShoppingItem b) {
       if (_sort == _ShoppingSort.alpha) {
@@ -186,21 +207,37 @@ class _ShoppingListScreenState extends ConsumerState<ShoppingListScreen> {
                     children: <Widget>[
                       for (final ShoppingItem item in unbought)
                         _ShoppingItemTile(
-                          item: item,
                           product: productsByRef[item.productRef],
-                          onMinus: item.takenQty > 0 ? () => _changeTaken(item, -1) : null,
-                          onPlus: item.takenQty < item.qtyNeeded ? () => _changeTaken(item, 1) : null,
-                          onTap: () => _openItemEditor(item, productsByRef[item.productRef]),
+                          fallback: item.productRef,
+                          bought: false,
+                          counter: isActive ? '${item.takenQty}/${item.qtyNeeded}' : plannedLabel(item),
+                          onMinus: isActive
+                              ? (item.takenQty > 0 ? () => _changeTaken(item, -1) : null)
+                              : (item.qtyNeeded > 1 ? () => _changeNeeded(item, -1) : null),
+                          onPlus: isActive
+                              ? (item.takenQty < item.qtyNeeded ? () => _changeTaken(item, 1) : null)
+                              : () => _changeNeeded(item, 1),
+                          onTap: () => _openItemEditor(
+                            item,
+                            productsByRef[item.productRef],
+                            isActive,
+                          ),
                         ),
                       if (bought.isNotEmpty) ...<Widget>[
                         _SectionHeader(label: l10n.shoppingBoughtSection(bought.length)),
                         for (final ShoppingItem item in bought)
                           _ShoppingItemTile(
-                            item: item,
                             product: productsByRef[item.productRef],
+                            fallback: item.productRef,
+                            bought: true,
+                            counter: '${item.takenQty}/${item.qtyNeeded}',
                             onMinus: item.takenQty > 0 ? () => _changeTaken(item, -1) : null,
                             onPlus: null,
-                            onTap: () => _openItemEditor(item, productsByRef[item.productRef]),
+                            onTap: () => _openItemEditor(
+                              item,
+                              productsByRef[item.productRef],
+                              isActive,
+                            ),
                           ),
                       ],
                     ],
@@ -251,15 +288,19 @@ class _SectionHeader extends StatelessWidget {
 
 class _ShoppingItemTile extends StatelessWidget {
   const _ShoppingItemTile({
-    required this.item,
     required this.product,
+    required this.fallback,
+    required this.bought,
+    required this.counter,
     required this.onMinus,
     required this.onPlus,
     required this.onTap,
   });
 
-  final ShoppingItem item;
   final Product? product;
+  final String fallback;
+  final bool bought;
+  final String counter;
   final VoidCallback? onMinus;
   final VoidCallback? onPlus;
   final VoidCallback onTap;
@@ -267,8 +308,6 @@ class _ShoppingItemTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final ThemeData theme = Theme.of(context);
-    final bool bought = item.isBought;
-    final String counter = '${item.takenQty}/${item.qtyNeeded}';
     return Card(
       margin: const EdgeInsets.symmetric(horizontal: 8, vertical: 1),
       elevation: 0,
@@ -289,7 +328,7 @@ class _ShoppingItemTile extends StatelessWidget {
               ],
               Expanded(
                 child: Text(
-                  product?.name ?? item.productRef,
+                  product?.name ?? fallback,
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
                   style: theme.textTheme.bodyLarge?.copyWith(
@@ -308,7 +347,7 @@ class _ShoppingItemTile extends StatelessWidget {
                 onPressed: onMinus,
               ),
               SizedBox(
-                width: 34,
+                width: 52,
                 child: Text(
                   counter,
                   textAlign: TextAlign.center,
@@ -387,10 +426,15 @@ class _ItemEditResult {
 }
 
 class _ShoppingItemEditSheet extends StatefulWidget {
-  const _ShoppingItemEditSheet({required this.item, required this.product});
+  const _ShoppingItemEditSheet({
+    required this.item,
+    required this.product,
+    required this.showTaken,
+  });
 
   final ShoppingItem item;
   final Product? product;
+  final bool showTaken;
 
   @override
   State<_ShoppingItemEditSheet> createState() => _ShoppingItemEditSheetState();
@@ -481,13 +525,14 @@ class _ShoppingItemEditSheetState extends State<_ShoppingItemEditSheet> {
                 onMinus: () => _changeQty(-1),
                 onPlus: () => _changeQty(1),
               ),
-              _StepperRow(
-                label: l10n.shoppingTakenLabel,
-                value: '$_taken / $_qty',
-                plusKey: const ValueKey<String>('shoppingEditTakenPlus'),
-                onMinus: _taken > 0 ? () => _changeTaken(-1) : null,
-                onPlus: _taken < _qty ? () => _changeTaken(1) : null,
-              ),
+              if (widget.showTaken)
+                _StepperRow(
+                  label: l10n.shoppingTakenLabel,
+                  value: '$_taken / $_qty',
+                  plusKey: const ValueKey<String>('shoppingEditTakenPlus'),
+                  onMinus: _taken > 0 ? () => _changeTaken(-1) : null,
+                  onPlus: _taken < _qty ? () => _changeTaken(1) : null,
+                ),
               const SizedBox(height: 8),
               TextField(
                 controller: _unit,

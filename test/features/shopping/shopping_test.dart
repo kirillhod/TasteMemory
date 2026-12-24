@@ -124,7 +124,7 @@ void main() {
     await tester.pumpAndSettle();
     await settleDatabase(tester);
     expect(find.text('Йогурт'), findsOneWidget);
-    expect(find.text('0/1'), findsOneWidget);
+    expect(find.text('1 шт'), findsOneWidget);
     await drainSnackBars(tester);
 
     // Manual product: Яблоки Гала — 3 шт.
@@ -147,7 +147,7 @@ void main() {
     await tester.pumpAndSettle();
     await settleDatabase(tester);
     expect(find.text('Яблоки Гала'), findsOneWidget);
-    expect(find.text('0/3'), findsOneWidget);
+    expect(find.text('3 шт'), findsOneWidget);
     await drainSnackBars(tester);
     List<ShoppingItem> items = await tester.runAsync(() => h.repo.shoppingItemsForList(list.id)) ?? <ShoppingItem>[];
     expect(items, hasLength(2));
@@ -175,12 +175,12 @@ void main() {
     items = await tester.runAsync(() => h.repo.shoppingItemsForList(list.id)) ?? <ShoppingItem>[];
     applesItem = items.singleWhere((ShoppingItem item) => item.productRef == apples.ref);
     expect(applesItem.qtyNeeded, 4);
-    expect(find.text('0/4'), findsOneWidget);
+    expect(find.text('4 шт'), findsOneWidget);
     await drainSnackBars(tester);
     await unmountApp(tester);
   });
 
-  testWidgets('shopping list screen: compact counters, quick +/-, bought section, sort, edit, reusable start/finish', (
+  testWidgets('shopping list screen: plan mode +/- edits qty, active mode tracks taken, reusable finish', (
     WidgetTester tester,
   ) async {
     useTallViewport(tester);
@@ -197,8 +197,11 @@ void main() {
     await settleDatabase(tester);
     expect(find.text('Бананы'), findsOneWidget);
     expect(find.text('Апельсины'), findsOneWidget);
-    expect(find.text('0/1'), findsOneWidget);
-    expect(find.text('0/2'), findsOneWidget);
+    // Outside shopping the row shows planned quantity, not taken/needed.
+    expect(find.text('1 шт'), findsOneWidget);
+    expect(find.text('2 шт'), findsOneWidget);
+    expect(find.text('0/1'), findsNothing);
+    expect(find.text('0/2'), findsNothing);
     expect(find.textContaining('Нужно:'), findsNothing);
     expect(find.textContaining('Взято:'), findsNothing);
     expect(
@@ -219,31 +222,20 @@ void main() {
     Finder itemCard(String name) =>
         find.ancestor(of: find.text(name), matching: find.byType(Card));
 
-    // Quick plus: 0/2 -> 1/2 -> 2/2 moves to the bottom "Bought" section.
+    // Plan mode: quick + adds needed quantity (2 -> 3), never marks taken
+    // and never moves the item to the Bought section.
     await tester.tap(
       find.descendant(of: itemCard('Апельсины'), matching: find.byIcon(Icons.add_circle_outline)),
     );
     await settleDatabase(tester);
-    expect(find.text('1/2'), findsOneWidget);
+    expect(find.text('3 шт'), findsOneWidget);
     expect(find.text('Куплено (1)'), findsNothing);
-    await tester.tap(
-      find.descendant(of: itemCard('Апельсины'), matching: find.byIcon(Icons.add_circle_outline)),
-    );
-    await settleDatabase(tester);
-    expect(find.text('2/2'), findsOneWidget);
-    expect(find.text('Куплено (1)'), findsOneWidget);
-    expect(
-      tester.getTopLeft(find.text('Бананы')).dy < tester.getTopLeft(find.text('Апельсины')).dy,
-      isTrue,
-    );
-
-    // Quick minus moves it out of Bought back to the main list.
-    await tester.tap(
-      find.descendant(of: itemCard('Апельсины'), matching: find.byIcon(Icons.remove_circle_outline)),
-    );
-    await settleDatabase(tester);
-    expect(find.text('1/2'), findsOneWidget);
-    expect(find.text('Куплено (1)'), findsNothing);
+    List<ShoppingItem> current =
+        await tester.runAsync(() => h.repo.shoppingItemsForList(list.id)) ?? <ShoppingItem>[];
+    ShoppingItem orangesItem =
+        current.singleWhere((ShoppingItem item) => item.productRef == oranges.ref);
+    expect(orangesItem.qtyNeeded, 3);
+    expect(orangesItem.takenQty, 0);
 
     // Start shopping stays on the list screen, activates it and resets progress.
     final ProviderContainer container = ProviderScope.containerOf(
@@ -254,43 +246,61 @@ void main() {
     expect(container.read(activeShoppingListIdProvider), list.id);
     expect(find.byType(ShoppingListScreen), findsOneWidget);
     expect(find.byTooltip('Завершить покупки'), findsOneWidget);
-    expect(find.text('0/2'), findsOneWidget);
+    expect(find.text('0/3'), findsOneWidget);
     expect(find.text('0/1'), findsOneWidget);
     expect(find.text('Куплено (1)'), findsNothing);
 
-    // During shopping quick + marks oranges bought; finishing resets everything
-    // and keeps all items (reusable list).
-    await tester.tap(
-      find.descendant(of: itemCard('Апельсины'), matching: find.byIcon(Icons.add_circle_outline)),
-    );
-    await settleDatabase(tester);
-    await tester.tap(
-      find.descendant(of: itemCard('Апельсины'), matching: find.byIcon(Icons.add_circle_outline)),
-    );
-    await settleDatabase(tester);
+    // Active shopping: quick + now tracks taken 0/3 -> 1/3 -> 2/3 -> 3/3
+    // and moves the item to the bottom "Bought" section without changing qty.
+    for (int i = 0; i < 3; i++) {
+      await tester.tap(
+        find.descendant(of: itemCard('Апельсины'), matching: find.byIcon(Icons.add_circle_outline)),
+      );
+      await settleDatabase(tester);
+    }
+    expect(find.text('3/3'), findsOneWidget);
     expect(find.text('Куплено (1)'), findsOneWidget);
+    current =
+        await tester.runAsync(() => h.repo.shoppingItemsForList(list.id)) ?? <ShoppingItem>[];
+    orangesItem = current.singleWhere((ShoppingItem item) => item.productRef == oranges.ref);
+    expect(orangesItem.qtyNeeded, 3);
+    expect(orangesItem.takenQty, 3);
+
+    // Quick minus moves it out of Bought back to the main list.
+    await tester.tap(
+      find.descendant(of: itemCard('Апельсины'), matching: find.byIcon(Icons.remove_circle_outline)),
+    );
+    await settleDatabase(tester);
+    expect(find.text('2/3'), findsOneWidget);
+    expect(find.text('Куплено (1)'), findsNothing);
+
+    // Finish resets taken progress, keeps planned quantities and items.
     await tester.tap(find.byTooltip('Завершить покупки'));
     await settleDatabase(tester);
     expect(container.read(activeShoppingListIdProvider), isNull);
     expect(find.byTooltip('Начать покупки'), findsOneWidget);
     expect(find.text('Куплено (1)'), findsNothing);
-    expect(find.text('0/1'), findsOneWidget);
-    expect(find.text('0/2'), findsOneWidget);
+    expect(find.text('1 шт'), findsOneWidget);
+    expect(find.text('3 шт'), findsOneWidget);
     expect(find.text('Бананы'), findsOneWidget);
     expect(find.text('Апельсины'), findsOneWidget);
 
-    // Edit item: quantity 1 -> 2, unit -> кг.
+    // Edit item: quantity 1 -> 2, unit -> кг (taken stepper is hidden in plan mode).
     await tester.tap(find.text('Бананы'));
     await tester.pumpAndSettle();
     expect(find.text('Позиция списка'), findsOneWidget);
+    expect(find.byKey(const ValueKey<String>('shoppingEditTakenPlus')), findsNothing);
     await tester.tap(find.byKey(const ValueKey<String>('shoppingEditQtyPlus')));
     await tester.pump();
     await tester.enterText(find.byType(TextField).last, 'кг');
     await tester.tap(find.widgetWithText(FilledButton, 'Сохранить'));
     await tester.pumpAndSettle();
     await settleDatabase(tester);
-    final List<ShoppingItem> afterEdit = await tester.runAsync(() => h.repo.shoppingItemsForList(list.id)) ?? <ShoppingItem>[];
-    final ShoppingItem edited = afterEdit.firstWhere((ShoppingItem item) => item.productRef == bananas.ref);
+    expect(find.text('2 кг'), findsOneWidget);
+    final List<ShoppingItem> afterEdit =
+        await tester.runAsync(() => h.repo.shoppingItemsForList(list.id)) ?? <ShoppingItem>[];
+    final ShoppingItem edited =
+        afterEdit.firstWhere((ShoppingItem item) => item.productRef == bananas.ref);
     expect(edited.qtyNeeded, 2);
     expect(edited.unit, 'кг');
     await unmountApp(tester);
