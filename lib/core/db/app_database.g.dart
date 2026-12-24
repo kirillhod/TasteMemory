@@ -1,0 +1,4553 @@
+// GENERATED CODE - DO NOT MODIFY BY HAND
+
+part of 'app_database.dart';
+
+// ignore_for_file: type=lint
+class $ProductsTable extends Products
+    with TableInfo<$ProductsTable, ProductRow> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $ProductsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _refMeta = const VerificationMeta('ref');
+  @override
+  late final GeneratedColumn<String> ref = GeneratedColumn<String>(
+    'ref',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _localIdMeta = const VerificationMeta(
+    'localId',
+  );
+  @override
+  late final GeneratedColumn<String> localId = GeneratedColumn<String>(
+    'local_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _gtinMeta = const VerificationMeta('gtin');
+  @override
+  late final GeneratedColumn<String> gtin = GeneratedColumn<String>(
+    'gtin',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _nameMeta = const VerificationMeta('name');
+  @override
+  late final GeneratedColumn<String> name = GeneratedColumn<String>(
+    'name',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _brandMeta = const VerificationMeta('brand');
+  @override
+  late final GeneratedColumn<String> brand = GeneratedColumn<String>(
+    'brand',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _photoPathMeta = const VerificationMeta(
+    'photoPath',
+  );
+  @override
+  late final GeneratedColumn<String> photoPath = GeneratedColumn<String>(
+    'photo_path',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _imageUrlMeta = const VerificationMeta(
+    'imageUrl',
+  );
+  @override
+  late final GeneratedColumn<String> imageUrl = GeneratedColumn<String>(
+    'image_url',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  @override
+  late final GeneratedColumnWithTypeConverter<ProductSource, String> source =
+      GeneratedColumn<String>(
+        'source',
+        aliasedName,
+        false,
+        type: DriftSqlType.string,
+        requiredDuringInsert: true,
+      ).withConverter<ProductSource>($ProductsTable.$convertersource);
+  static const VerificationMeta _schemaVersionMeta = const VerificationMeta(
+    'schemaVersion',
+  );
+  @override
+  late final GeneratedColumn<int> schemaVersion = GeneratedColumn<int>(
+    'schema_version',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(1),
+  );
+  static const VerificationMeta _createdAtMeta = const VerificationMeta(
+    'createdAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> createdAt = GeneratedColumn<DateTime>(
+    'created_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _updatedAtMeta = const VerificationMeta(
+    'updatedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> updatedAt = GeneratedColumn<DateTime>(
+    'updated_at',
+    aliasedName,
+    true,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    ref,
+    localId,
+    gtin,
+    name,
+    brand,
+    photoPath,
+    imageUrl,
+    source,
+    schemaVersion,
+    createdAt,
+    updatedAt,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'products';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<ProductRow> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('ref')) {
+      context.handle(
+        _refMeta,
+        ref.isAcceptableOrUnknown(data['ref']!, _refMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_refMeta);
+    }
+    if (data.containsKey('local_id')) {
+      context.handle(
+        _localIdMeta,
+        localId.isAcceptableOrUnknown(data['local_id']!, _localIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_localIdMeta);
+    }
+    if (data.containsKey('gtin')) {
+      context.handle(
+        _gtinMeta,
+        gtin.isAcceptableOrUnknown(data['gtin']!, _gtinMeta),
+      );
+    }
+    if (data.containsKey('name')) {
+      context.handle(
+        _nameMeta,
+        name.isAcceptableOrUnknown(data['name']!, _nameMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_nameMeta);
+    }
+    if (data.containsKey('brand')) {
+      context.handle(
+        _brandMeta,
+        brand.isAcceptableOrUnknown(data['brand']!, _brandMeta),
+      );
+    }
+    if (data.containsKey('photo_path')) {
+      context.handle(
+        _photoPathMeta,
+        photoPath.isAcceptableOrUnknown(data['photo_path']!, _photoPathMeta),
+      );
+    }
+    if (data.containsKey('image_url')) {
+      context.handle(
+        _imageUrlMeta,
+        imageUrl.isAcceptableOrUnknown(data['image_url']!, _imageUrlMeta),
+      );
+    }
+    if (data.containsKey('schema_version')) {
+      context.handle(
+        _schemaVersionMeta,
+        schemaVersion.isAcceptableOrUnknown(
+          data['schema_version']!,
+          _schemaVersionMeta,
+        ),
+      );
+    }
+    if (data.containsKey('created_at')) {
+      context.handle(
+        _createdAtMeta,
+        createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_createdAtMeta);
+    }
+    if (data.containsKey('updated_at')) {
+      context.handle(
+        _updatedAtMeta,
+        updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {ref};
+  @override
+  List<Set<GeneratedColumn>> get uniqueKeys => [
+    {gtin},
+  ];
+  @override
+  ProductRow map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return ProductRow(
+      ref: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}ref'],
+      )!,
+      localId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}local_id'],
+      )!,
+      gtin: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}gtin'],
+      ),
+      name: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}name'],
+      )!,
+      brand: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}brand'],
+      ),
+      photoPath: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}photo_path'],
+      ),
+      imageUrl: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}image_url'],
+      ),
+      source: $ProductsTable.$convertersource.fromSql(
+        attachedDatabase.typeMapping.read(
+          DriftSqlType.string,
+          data['${effectivePrefix}source'],
+        )!,
+      ),
+      schemaVersion: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}schema_version'],
+      )!,
+      createdAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}created_at'],
+      )!,
+      updatedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}updated_at'],
+      ),
+    );
+  }
+
+  @override
+  $ProductsTable createAlias(String alias) {
+    return $ProductsTable(attachedDatabase, alias);
+  }
+
+  static JsonTypeConverter2<ProductSource, String, String> $convertersource =
+      const EnumNameConverter<ProductSource>(ProductSource.values);
+}
+
+class ProductRow extends DataClass implements Insertable<ProductRow> {
+  final String ref;
+  final String localId;
+  final String? gtin;
+  final String name;
+  final String? brand;
+  final String? photoPath;
+  final String? imageUrl;
+  final ProductSource source;
+  final int schemaVersion;
+  final DateTime createdAt;
+  final DateTime? updatedAt;
+  const ProductRow({
+    required this.ref,
+    required this.localId,
+    this.gtin,
+    required this.name,
+    this.brand,
+    this.photoPath,
+    this.imageUrl,
+    required this.source,
+    required this.schemaVersion,
+    required this.createdAt,
+    this.updatedAt,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['ref'] = Variable<String>(ref);
+    map['local_id'] = Variable<String>(localId);
+    if (!nullToAbsent || gtin != null) {
+      map['gtin'] = Variable<String>(gtin);
+    }
+    map['name'] = Variable<String>(name);
+    if (!nullToAbsent || brand != null) {
+      map['brand'] = Variable<String>(brand);
+    }
+    if (!nullToAbsent || photoPath != null) {
+      map['photo_path'] = Variable<String>(photoPath);
+    }
+    if (!nullToAbsent || imageUrl != null) {
+      map['image_url'] = Variable<String>(imageUrl);
+    }
+    {
+      map['source'] = Variable<String>(
+        $ProductsTable.$convertersource.toSql(source),
+      );
+    }
+    map['schema_version'] = Variable<int>(schemaVersion);
+    map['created_at'] = Variable<DateTime>(createdAt);
+    if (!nullToAbsent || updatedAt != null) {
+      map['updated_at'] = Variable<DateTime>(updatedAt);
+    }
+    return map;
+  }
+
+  ProductsCompanion toCompanion(bool nullToAbsent) {
+    return ProductsCompanion(
+      ref: Value(ref),
+      localId: Value(localId),
+      gtin: gtin == null && nullToAbsent ? const Value.absent() : Value(gtin),
+      name: Value(name),
+      brand: brand == null && nullToAbsent
+          ? const Value.absent()
+          : Value(brand),
+      photoPath: photoPath == null && nullToAbsent
+          ? const Value.absent()
+          : Value(photoPath),
+      imageUrl: imageUrl == null && nullToAbsent
+          ? const Value.absent()
+          : Value(imageUrl),
+      source: Value(source),
+      schemaVersion: Value(schemaVersion),
+      createdAt: Value(createdAt),
+      updatedAt: updatedAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(updatedAt),
+    );
+  }
+
+  factory ProductRow.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return ProductRow(
+      ref: serializer.fromJson<String>(json['ref']),
+      localId: serializer.fromJson<String>(json['localId']),
+      gtin: serializer.fromJson<String?>(json['gtin']),
+      name: serializer.fromJson<String>(json['name']),
+      brand: serializer.fromJson<String?>(json['brand']),
+      photoPath: serializer.fromJson<String?>(json['photoPath']),
+      imageUrl: serializer.fromJson<String?>(json['imageUrl']),
+      source: $ProductsTable.$convertersource.fromJson(
+        serializer.fromJson<String>(json['source']),
+      ),
+      schemaVersion: serializer.fromJson<int>(json['schemaVersion']),
+      createdAt: serializer.fromJson<DateTime>(json['createdAt']),
+      updatedAt: serializer.fromJson<DateTime?>(json['updatedAt']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'ref': serializer.toJson<String>(ref),
+      'localId': serializer.toJson<String>(localId),
+      'gtin': serializer.toJson<String?>(gtin),
+      'name': serializer.toJson<String>(name),
+      'brand': serializer.toJson<String?>(brand),
+      'photoPath': serializer.toJson<String?>(photoPath),
+      'imageUrl': serializer.toJson<String?>(imageUrl),
+      'source': serializer.toJson<String>(
+        $ProductsTable.$convertersource.toJson(source),
+      ),
+      'schemaVersion': serializer.toJson<int>(schemaVersion),
+      'createdAt': serializer.toJson<DateTime>(createdAt),
+      'updatedAt': serializer.toJson<DateTime?>(updatedAt),
+    };
+  }
+
+  ProductRow copyWith({
+    String? ref,
+    String? localId,
+    Value<String?> gtin = const Value.absent(),
+    String? name,
+    Value<String?> brand = const Value.absent(),
+    Value<String?> photoPath = const Value.absent(),
+    Value<String?> imageUrl = const Value.absent(),
+    ProductSource? source,
+    int? schemaVersion,
+    DateTime? createdAt,
+    Value<DateTime?> updatedAt = const Value.absent(),
+  }) => ProductRow(
+    ref: ref ?? this.ref,
+    localId: localId ?? this.localId,
+    gtin: gtin.present ? gtin.value : this.gtin,
+    name: name ?? this.name,
+    brand: brand.present ? brand.value : this.brand,
+    photoPath: photoPath.present ? photoPath.value : this.photoPath,
+    imageUrl: imageUrl.present ? imageUrl.value : this.imageUrl,
+    source: source ?? this.source,
+    schemaVersion: schemaVersion ?? this.schemaVersion,
+    createdAt: createdAt ?? this.createdAt,
+    updatedAt: updatedAt.present ? updatedAt.value : this.updatedAt,
+  );
+  ProductRow copyWithCompanion(ProductsCompanion data) {
+    return ProductRow(
+      ref: data.ref.present ? data.ref.value : this.ref,
+      localId: data.localId.present ? data.localId.value : this.localId,
+      gtin: data.gtin.present ? data.gtin.value : this.gtin,
+      name: data.name.present ? data.name.value : this.name,
+      brand: data.brand.present ? data.brand.value : this.brand,
+      photoPath: data.photoPath.present ? data.photoPath.value : this.photoPath,
+      imageUrl: data.imageUrl.present ? data.imageUrl.value : this.imageUrl,
+      source: data.source.present ? data.source.value : this.source,
+      schemaVersion: data.schemaVersion.present
+          ? data.schemaVersion.value
+          : this.schemaVersion,
+      createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
+      updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('ProductRow(')
+          ..write('ref: $ref, ')
+          ..write('localId: $localId, ')
+          ..write('gtin: $gtin, ')
+          ..write('name: $name, ')
+          ..write('brand: $brand, ')
+          ..write('photoPath: $photoPath, ')
+          ..write('imageUrl: $imageUrl, ')
+          ..write('source: $source, ')
+          ..write('schemaVersion: $schemaVersion, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    ref,
+    localId,
+    gtin,
+    name,
+    brand,
+    photoPath,
+    imageUrl,
+    source,
+    schemaVersion,
+    createdAt,
+    updatedAt,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is ProductRow &&
+          other.ref == this.ref &&
+          other.localId == this.localId &&
+          other.gtin == this.gtin &&
+          other.name == this.name &&
+          other.brand == this.brand &&
+          other.photoPath == this.photoPath &&
+          other.imageUrl == this.imageUrl &&
+          other.source == this.source &&
+          other.schemaVersion == this.schemaVersion &&
+          other.createdAt == this.createdAt &&
+          other.updatedAt == this.updatedAt);
+}
+
+class ProductsCompanion extends UpdateCompanion<ProductRow> {
+  final Value<String> ref;
+  final Value<String> localId;
+  final Value<String?> gtin;
+  final Value<String> name;
+  final Value<String?> brand;
+  final Value<String?> photoPath;
+  final Value<String?> imageUrl;
+  final Value<ProductSource> source;
+  final Value<int> schemaVersion;
+  final Value<DateTime> createdAt;
+  final Value<DateTime?> updatedAt;
+  final Value<int> rowid;
+  const ProductsCompanion({
+    this.ref = const Value.absent(),
+    this.localId = const Value.absent(),
+    this.gtin = const Value.absent(),
+    this.name = const Value.absent(),
+    this.brand = const Value.absent(),
+    this.photoPath = const Value.absent(),
+    this.imageUrl = const Value.absent(),
+    this.source = const Value.absent(),
+    this.schemaVersion = const Value.absent(),
+    this.createdAt = const Value.absent(),
+    this.updatedAt = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  ProductsCompanion.insert({
+    required String ref,
+    required String localId,
+    this.gtin = const Value.absent(),
+    required String name,
+    this.brand = const Value.absent(),
+    this.photoPath = const Value.absent(),
+    this.imageUrl = const Value.absent(),
+    required ProductSource source,
+    this.schemaVersion = const Value.absent(),
+    required DateTime createdAt,
+    this.updatedAt = const Value.absent(),
+    this.rowid = const Value.absent(),
+  }) : ref = Value(ref),
+       localId = Value(localId),
+       name = Value(name),
+       source = Value(source),
+       createdAt = Value(createdAt);
+  static Insertable<ProductRow> custom({
+    Expression<String>? ref,
+    Expression<String>? localId,
+    Expression<String>? gtin,
+    Expression<String>? name,
+    Expression<String>? brand,
+    Expression<String>? photoPath,
+    Expression<String>? imageUrl,
+    Expression<String>? source,
+    Expression<int>? schemaVersion,
+    Expression<DateTime>? createdAt,
+    Expression<DateTime>? updatedAt,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (ref != null) 'ref': ref,
+      if (localId != null) 'local_id': localId,
+      if (gtin != null) 'gtin': gtin,
+      if (name != null) 'name': name,
+      if (brand != null) 'brand': brand,
+      if (photoPath != null) 'photo_path': photoPath,
+      if (imageUrl != null) 'image_url': imageUrl,
+      if (source != null) 'source': source,
+      if (schemaVersion != null) 'schema_version': schemaVersion,
+      if (createdAt != null) 'created_at': createdAt,
+      if (updatedAt != null) 'updated_at': updatedAt,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  ProductsCompanion copyWith({
+    Value<String>? ref,
+    Value<String>? localId,
+    Value<String?>? gtin,
+    Value<String>? name,
+    Value<String?>? brand,
+    Value<String?>? photoPath,
+    Value<String?>? imageUrl,
+    Value<ProductSource>? source,
+    Value<int>? schemaVersion,
+    Value<DateTime>? createdAt,
+    Value<DateTime?>? updatedAt,
+    Value<int>? rowid,
+  }) {
+    return ProductsCompanion(
+      ref: ref ?? this.ref,
+      localId: localId ?? this.localId,
+      gtin: gtin ?? this.gtin,
+      name: name ?? this.name,
+      brand: brand ?? this.brand,
+      photoPath: photoPath ?? this.photoPath,
+      imageUrl: imageUrl ?? this.imageUrl,
+      source: source ?? this.source,
+      schemaVersion: schemaVersion ?? this.schemaVersion,
+      createdAt: createdAt ?? this.createdAt,
+      updatedAt: updatedAt ?? this.updatedAt,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (ref.present) {
+      map['ref'] = Variable<String>(ref.value);
+    }
+    if (localId.present) {
+      map['local_id'] = Variable<String>(localId.value);
+    }
+    if (gtin.present) {
+      map['gtin'] = Variable<String>(gtin.value);
+    }
+    if (name.present) {
+      map['name'] = Variable<String>(name.value);
+    }
+    if (brand.present) {
+      map['brand'] = Variable<String>(brand.value);
+    }
+    if (photoPath.present) {
+      map['photo_path'] = Variable<String>(photoPath.value);
+    }
+    if (imageUrl.present) {
+      map['image_url'] = Variable<String>(imageUrl.value);
+    }
+    if (source.present) {
+      map['source'] = Variable<String>(
+        $ProductsTable.$convertersource.toSql(source.value),
+      );
+    }
+    if (schemaVersion.present) {
+      map['schema_version'] = Variable<int>(schemaVersion.value);
+    }
+    if (createdAt.present) {
+      map['created_at'] = Variable<DateTime>(createdAt.value);
+    }
+    if (updatedAt.present) {
+      map['updated_at'] = Variable<DateTime>(updatedAt.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('ProductsCompanion(')
+          ..write('ref: $ref, ')
+          ..write('localId: $localId, ')
+          ..write('gtin: $gtin, ')
+          ..write('name: $name, ')
+          ..write('brand: $brand, ')
+          ..write('photoPath: $photoPath, ')
+          ..write('imageUrl: $imageUrl, ')
+          ..write('source: $source, ')
+          ..write('schemaVersion: $schemaVersion, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $VerdictsTable extends Verdicts
+    with TableInfo<$VerdictsTable, VerdictRow> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $VerdictsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _authorIdMeta = const VerificationMeta(
+    'authorId',
+  );
+  @override
+  late final GeneratedColumn<String> authorId = GeneratedColumn<String>(
+    'author_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _productRefMeta = const VerificationMeta(
+    'productRef',
+  );
+  @override
+  late final GeneratedColumn<String> productRef = GeneratedColumn<String>(
+    'product_ref',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES products (ref) ON DELETE CASCADE',
+    ),
+  );
+  @override
+  late final GeneratedColumnWithTypeConverter<Space, String> space =
+      GeneratedColumn<String>(
+        'space',
+        aliasedName,
+        false,
+        type: DriftSqlType.string,
+        requiredDuringInsert: true,
+      ).withConverter<Space>($VerdictsTable.$converterspace);
+  @override
+  late final GeneratedColumnWithTypeConverter<VerdictValue, String> value =
+      GeneratedColumn<String>(
+        'value',
+        aliasedName,
+        false,
+        type: DriftSqlType.string,
+        requiredDuringInsert: true,
+      ).withConverter<VerdictValue>($VerdictsTable.$convertervalue);
+  static const VerificationMeta _starsMeta = const VerificationMeta('stars');
+  @override
+  late final GeneratedColumn<int> stars = GeneratedColumn<int>(
+    'stars',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _noteMeta = const VerificationMeta('note');
+  @override
+  late final GeneratedColumn<String> note = GeneratedColumn<String>(
+    'note',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _updatedAtMeta = const VerificationMeta(
+    'updatedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> updatedAt = GeneratedColumn<DateTime>(
+    'updated_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _versionMeta = const VerificationMeta(
+    'version',
+  );
+  @override
+  late final GeneratedColumn<int> version = GeneratedColumn<int>(
+    'version',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _deletedMeta = const VerificationMeta(
+    'deleted',
+  );
+  @override
+  late final GeneratedColumn<bool> deleted = GeneratedColumn<bool>(
+    'deleted',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("deleted" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
+  static const VerificationMeta _schemaVersionMeta = const VerificationMeta(
+    'schemaVersion',
+  );
+  @override
+  late final GeneratedColumn<int> schemaVersion = GeneratedColumn<int>(
+    'schema_version',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(1),
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    authorId,
+    productRef,
+    space,
+    value,
+    stars,
+    note,
+    updatedAt,
+    version,
+    deleted,
+    schemaVersion,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'verdicts';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<VerdictRow> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('author_id')) {
+      context.handle(
+        _authorIdMeta,
+        authorId.isAcceptableOrUnknown(data['author_id']!, _authorIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_authorIdMeta);
+    }
+    if (data.containsKey('product_ref')) {
+      context.handle(
+        _productRefMeta,
+        productRef.isAcceptableOrUnknown(data['product_ref']!, _productRefMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_productRefMeta);
+    }
+    if (data.containsKey('stars')) {
+      context.handle(
+        _starsMeta,
+        stars.isAcceptableOrUnknown(data['stars']!, _starsMeta),
+      );
+    }
+    if (data.containsKey('note')) {
+      context.handle(
+        _noteMeta,
+        note.isAcceptableOrUnknown(data['note']!, _noteMeta),
+      );
+    }
+    if (data.containsKey('updated_at')) {
+      context.handle(
+        _updatedAtMeta,
+        updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_updatedAtMeta);
+    }
+    if (data.containsKey('version')) {
+      context.handle(
+        _versionMeta,
+        version.isAcceptableOrUnknown(data['version']!, _versionMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_versionMeta);
+    }
+    if (data.containsKey('deleted')) {
+      context.handle(
+        _deletedMeta,
+        deleted.isAcceptableOrUnknown(data['deleted']!, _deletedMeta),
+      );
+    }
+    if (data.containsKey('schema_version')) {
+      context.handle(
+        _schemaVersionMeta,
+        schemaVersion.isAcceptableOrUnknown(
+          data['schema_version']!,
+          _schemaVersionMeta,
+        ),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {authorId, productRef, space};
+  @override
+  VerdictRow map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return VerdictRow(
+      authorId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}author_id'],
+      )!,
+      productRef: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}product_ref'],
+      )!,
+      space: $VerdictsTable.$converterspace.fromSql(
+        attachedDatabase.typeMapping.read(
+          DriftSqlType.string,
+          data['${effectivePrefix}space'],
+        )!,
+      ),
+      value: $VerdictsTable.$convertervalue.fromSql(
+        attachedDatabase.typeMapping.read(
+          DriftSqlType.string,
+          data['${effectivePrefix}value'],
+        )!,
+      ),
+      stars: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}stars'],
+      ),
+      note: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}note'],
+      ),
+      updatedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}updated_at'],
+      )!,
+      version: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}version'],
+      )!,
+      deleted: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}deleted'],
+      )!,
+      schemaVersion: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}schema_version'],
+      )!,
+    );
+  }
+
+  @override
+  $VerdictsTable createAlias(String alias) {
+    return $VerdictsTable(attachedDatabase, alias);
+  }
+
+  static JsonTypeConverter2<Space, String, String> $converterspace =
+      const EnumNameConverter<Space>(Space.values);
+  static JsonTypeConverter2<VerdictValue, String, String> $convertervalue =
+      const EnumNameConverter<VerdictValue>(VerdictValue.values);
+}
+
+class VerdictRow extends DataClass implements Insertable<VerdictRow> {
+  final String authorId;
+  final String productRef;
+  final Space space;
+  final VerdictValue value;
+  final int? stars;
+  final String? note;
+  final DateTime updatedAt;
+  final int version;
+  final bool deleted;
+  final int schemaVersion;
+  const VerdictRow({
+    required this.authorId,
+    required this.productRef,
+    required this.space,
+    required this.value,
+    this.stars,
+    this.note,
+    required this.updatedAt,
+    required this.version,
+    required this.deleted,
+    required this.schemaVersion,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['author_id'] = Variable<String>(authorId);
+    map['product_ref'] = Variable<String>(productRef);
+    {
+      map['space'] = Variable<String>(
+        $VerdictsTable.$converterspace.toSql(space),
+      );
+    }
+    {
+      map['value'] = Variable<String>(
+        $VerdictsTable.$convertervalue.toSql(value),
+      );
+    }
+    if (!nullToAbsent || stars != null) {
+      map['stars'] = Variable<int>(stars);
+    }
+    if (!nullToAbsent || note != null) {
+      map['note'] = Variable<String>(note);
+    }
+    map['updated_at'] = Variable<DateTime>(updatedAt);
+    map['version'] = Variable<int>(version);
+    map['deleted'] = Variable<bool>(deleted);
+    map['schema_version'] = Variable<int>(schemaVersion);
+    return map;
+  }
+
+  VerdictsCompanion toCompanion(bool nullToAbsent) {
+    return VerdictsCompanion(
+      authorId: Value(authorId),
+      productRef: Value(productRef),
+      space: Value(space),
+      value: Value(value),
+      stars: stars == null && nullToAbsent
+          ? const Value.absent()
+          : Value(stars),
+      note: note == null && nullToAbsent ? const Value.absent() : Value(note),
+      updatedAt: Value(updatedAt),
+      version: Value(version),
+      deleted: Value(deleted),
+      schemaVersion: Value(schemaVersion),
+    );
+  }
+
+  factory VerdictRow.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return VerdictRow(
+      authorId: serializer.fromJson<String>(json['authorId']),
+      productRef: serializer.fromJson<String>(json['productRef']),
+      space: $VerdictsTable.$converterspace.fromJson(
+        serializer.fromJson<String>(json['space']),
+      ),
+      value: $VerdictsTable.$convertervalue.fromJson(
+        serializer.fromJson<String>(json['value']),
+      ),
+      stars: serializer.fromJson<int?>(json['stars']),
+      note: serializer.fromJson<String?>(json['note']),
+      updatedAt: serializer.fromJson<DateTime>(json['updatedAt']),
+      version: serializer.fromJson<int>(json['version']),
+      deleted: serializer.fromJson<bool>(json['deleted']),
+      schemaVersion: serializer.fromJson<int>(json['schemaVersion']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'authorId': serializer.toJson<String>(authorId),
+      'productRef': serializer.toJson<String>(productRef),
+      'space': serializer.toJson<String>(
+        $VerdictsTable.$converterspace.toJson(space),
+      ),
+      'value': serializer.toJson<String>(
+        $VerdictsTable.$convertervalue.toJson(value),
+      ),
+      'stars': serializer.toJson<int?>(stars),
+      'note': serializer.toJson<String?>(note),
+      'updatedAt': serializer.toJson<DateTime>(updatedAt),
+      'version': serializer.toJson<int>(version),
+      'deleted': serializer.toJson<bool>(deleted),
+      'schemaVersion': serializer.toJson<int>(schemaVersion),
+    };
+  }
+
+  VerdictRow copyWith({
+    String? authorId,
+    String? productRef,
+    Space? space,
+    VerdictValue? value,
+    Value<int?> stars = const Value.absent(),
+    Value<String?> note = const Value.absent(),
+    DateTime? updatedAt,
+    int? version,
+    bool? deleted,
+    int? schemaVersion,
+  }) => VerdictRow(
+    authorId: authorId ?? this.authorId,
+    productRef: productRef ?? this.productRef,
+    space: space ?? this.space,
+    value: value ?? this.value,
+    stars: stars.present ? stars.value : this.stars,
+    note: note.present ? note.value : this.note,
+    updatedAt: updatedAt ?? this.updatedAt,
+    version: version ?? this.version,
+    deleted: deleted ?? this.deleted,
+    schemaVersion: schemaVersion ?? this.schemaVersion,
+  );
+  VerdictRow copyWithCompanion(VerdictsCompanion data) {
+    return VerdictRow(
+      authorId: data.authorId.present ? data.authorId.value : this.authorId,
+      productRef: data.productRef.present
+          ? data.productRef.value
+          : this.productRef,
+      space: data.space.present ? data.space.value : this.space,
+      value: data.value.present ? data.value.value : this.value,
+      stars: data.stars.present ? data.stars.value : this.stars,
+      note: data.note.present ? data.note.value : this.note,
+      updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
+      version: data.version.present ? data.version.value : this.version,
+      deleted: data.deleted.present ? data.deleted.value : this.deleted,
+      schemaVersion: data.schemaVersion.present
+          ? data.schemaVersion.value
+          : this.schemaVersion,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('VerdictRow(')
+          ..write('authorId: $authorId, ')
+          ..write('productRef: $productRef, ')
+          ..write('space: $space, ')
+          ..write('value: $value, ')
+          ..write('stars: $stars, ')
+          ..write('note: $note, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('version: $version, ')
+          ..write('deleted: $deleted, ')
+          ..write('schemaVersion: $schemaVersion')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    authorId,
+    productRef,
+    space,
+    value,
+    stars,
+    note,
+    updatedAt,
+    version,
+    deleted,
+    schemaVersion,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is VerdictRow &&
+          other.authorId == this.authorId &&
+          other.productRef == this.productRef &&
+          other.space == this.space &&
+          other.value == this.value &&
+          other.stars == this.stars &&
+          other.note == this.note &&
+          other.updatedAt == this.updatedAt &&
+          other.version == this.version &&
+          other.deleted == this.deleted &&
+          other.schemaVersion == this.schemaVersion);
+}
+
+class VerdictsCompanion extends UpdateCompanion<VerdictRow> {
+  final Value<String> authorId;
+  final Value<String> productRef;
+  final Value<Space> space;
+  final Value<VerdictValue> value;
+  final Value<int?> stars;
+  final Value<String?> note;
+  final Value<DateTime> updatedAt;
+  final Value<int> version;
+  final Value<bool> deleted;
+  final Value<int> schemaVersion;
+  final Value<int> rowid;
+  const VerdictsCompanion({
+    this.authorId = const Value.absent(),
+    this.productRef = const Value.absent(),
+    this.space = const Value.absent(),
+    this.value = const Value.absent(),
+    this.stars = const Value.absent(),
+    this.note = const Value.absent(),
+    this.updatedAt = const Value.absent(),
+    this.version = const Value.absent(),
+    this.deleted = const Value.absent(),
+    this.schemaVersion = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  VerdictsCompanion.insert({
+    required String authorId,
+    required String productRef,
+    required Space space,
+    required VerdictValue value,
+    this.stars = const Value.absent(),
+    this.note = const Value.absent(),
+    required DateTime updatedAt,
+    required int version,
+    this.deleted = const Value.absent(),
+    this.schemaVersion = const Value.absent(),
+    this.rowid = const Value.absent(),
+  }) : authorId = Value(authorId),
+       productRef = Value(productRef),
+       space = Value(space),
+       value = Value(value),
+       updatedAt = Value(updatedAt),
+       version = Value(version);
+  static Insertable<VerdictRow> custom({
+    Expression<String>? authorId,
+    Expression<String>? productRef,
+    Expression<String>? space,
+    Expression<String>? value,
+    Expression<int>? stars,
+    Expression<String>? note,
+    Expression<DateTime>? updatedAt,
+    Expression<int>? version,
+    Expression<bool>? deleted,
+    Expression<int>? schemaVersion,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (authorId != null) 'author_id': authorId,
+      if (productRef != null) 'product_ref': productRef,
+      if (space != null) 'space': space,
+      if (value != null) 'value': value,
+      if (stars != null) 'stars': stars,
+      if (note != null) 'note': note,
+      if (updatedAt != null) 'updated_at': updatedAt,
+      if (version != null) 'version': version,
+      if (deleted != null) 'deleted': deleted,
+      if (schemaVersion != null) 'schema_version': schemaVersion,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  VerdictsCompanion copyWith({
+    Value<String>? authorId,
+    Value<String>? productRef,
+    Value<Space>? space,
+    Value<VerdictValue>? value,
+    Value<int?>? stars,
+    Value<String?>? note,
+    Value<DateTime>? updatedAt,
+    Value<int>? version,
+    Value<bool>? deleted,
+    Value<int>? schemaVersion,
+    Value<int>? rowid,
+  }) {
+    return VerdictsCompanion(
+      authorId: authorId ?? this.authorId,
+      productRef: productRef ?? this.productRef,
+      space: space ?? this.space,
+      value: value ?? this.value,
+      stars: stars ?? this.stars,
+      note: note ?? this.note,
+      updatedAt: updatedAt ?? this.updatedAt,
+      version: version ?? this.version,
+      deleted: deleted ?? this.deleted,
+      schemaVersion: schemaVersion ?? this.schemaVersion,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (authorId.present) {
+      map['author_id'] = Variable<String>(authorId.value);
+    }
+    if (productRef.present) {
+      map['product_ref'] = Variable<String>(productRef.value);
+    }
+    if (space.present) {
+      map['space'] = Variable<String>(
+        $VerdictsTable.$converterspace.toSql(space.value),
+      );
+    }
+    if (value.present) {
+      map['value'] = Variable<String>(
+        $VerdictsTable.$convertervalue.toSql(value.value),
+      );
+    }
+    if (stars.present) {
+      map['stars'] = Variable<int>(stars.value);
+    }
+    if (note.present) {
+      map['note'] = Variable<String>(note.value);
+    }
+    if (updatedAt.present) {
+      map['updated_at'] = Variable<DateTime>(updatedAt.value);
+    }
+    if (version.present) {
+      map['version'] = Variable<int>(version.value);
+    }
+    if (deleted.present) {
+      map['deleted'] = Variable<bool>(deleted.value);
+    }
+    if (schemaVersion.present) {
+      map['schema_version'] = Variable<int>(schemaVersion.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('VerdictsCompanion(')
+          ..write('authorId: $authorId, ')
+          ..write('productRef: $productRef, ')
+          ..write('space: $space, ')
+          ..write('value: $value, ')
+          ..write('stars: $stars, ')
+          ..write('note: $note, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('version: $version, ')
+          ..write('deleted: $deleted, ')
+          ..write('schemaVersion: $schemaVersion, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $ProductCodesTable extends ProductCodes
+    with TableInfo<$ProductCodesTable, CodeRow> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $ProductCodesTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _codeMeta = const VerificationMeta('code');
+  @override
+  late final GeneratedColumn<String> code = GeneratedColumn<String>(
+    'code',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _productRefMeta = const VerificationMeta(
+    'productRef',
+  );
+  @override
+  late final GeneratedColumn<String> productRef = GeneratedColumn<String>(
+    'product_ref',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES products (ref) ON DELETE CASCADE',
+    ),
+  );
+  @override
+  late final GeneratedColumnWithTypeConverter<CodeKind, String> kind =
+      GeneratedColumn<String>(
+        'kind',
+        aliasedName,
+        false,
+        type: DriftSqlType.string,
+        requiredDuringInsert: true,
+      ).withConverter<CodeKind>($ProductCodesTable.$converterkind);
+  static const VerificationMeta _createdAtMeta = const VerificationMeta(
+    'createdAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> createdAt = GeneratedColumn<DateTime>(
+    'created_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _schemaVersionMeta = const VerificationMeta(
+    'schemaVersion',
+  );
+  @override
+  late final GeneratedColumn<int> schemaVersion = GeneratedColumn<int>(
+    'schema_version',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(1),
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    code,
+    productRef,
+    kind,
+    createdAt,
+    schemaVersion,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'product_codes';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<CodeRow> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('code')) {
+      context.handle(
+        _codeMeta,
+        code.isAcceptableOrUnknown(data['code']!, _codeMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_codeMeta);
+    }
+    if (data.containsKey('product_ref')) {
+      context.handle(
+        _productRefMeta,
+        productRef.isAcceptableOrUnknown(data['product_ref']!, _productRefMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_productRefMeta);
+    }
+    if (data.containsKey('created_at')) {
+      context.handle(
+        _createdAtMeta,
+        createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_createdAtMeta);
+    }
+    if (data.containsKey('schema_version')) {
+      context.handle(
+        _schemaVersionMeta,
+        schemaVersion.isAcceptableOrUnknown(
+          data['schema_version']!,
+          _schemaVersionMeta,
+        ),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {code};
+  @override
+  CodeRow map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return CodeRow(
+      code: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}code'],
+      )!,
+      productRef: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}product_ref'],
+      )!,
+      kind: $ProductCodesTable.$converterkind.fromSql(
+        attachedDatabase.typeMapping.read(
+          DriftSqlType.string,
+          data['${effectivePrefix}kind'],
+        )!,
+      ),
+      createdAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}created_at'],
+      )!,
+      schemaVersion: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}schema_version'],
+      )!,
+    );
+  }
+
+  @override
+  $ProductCodesTable createAlias(String alias) {
+    return $ProductCodesTable(attachedDatabase, alias);
+  }
+
+  static JsonTypeConverter2<CodeKind, String, String> $converterkind =
+      const EnumNameConverter<CodeKind>(CodeKind.values);
+}
+
+class CodeRow extends DataClass implements Insertable<CodeRow> {
+  final String code;
+  final String productRef;
+  final CodeKind kind;
+  final DateTime createdAt;
+  final int schemaVersion;
+  const CodeRow({
+    required this.code,
+    required this.productRef,
+    required this.kind,
+    required this.createdAt,
+    required this.schemaVersion,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['code'] = Variable<String>(code);
+    map['product_ref'] = Variable<String>(productRef);
+    {
+      map['kind'] = Variable<String>(
+        $ProductCodesTable.$converterkind.toSql(kind),
+      );
+    }
+    map['created_at'] = Variable<DateTime>(createdAt);
+    map['schema_version'] = Variable<int>(schemaVersion);
+    return map;
+  }
+
+  ProductCodesCompanion toCompanion(bool nullToAbsent) {
+    return ProductCodesCompanion(
+      code: Value(code),
+      productRef: Value(productRef),
+      kind: Value(kind),
+      createdAt: Value(createdAt),
+      schemaVersion: Value(schemaVersion),
+    );
+  }
+
+  factory CodeRow.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return CodeRow(
+      code: serializer.fromJson<String>(json['code']),
+      productRef: serializer.fromJson<String>(json['productRef']),
+      kind: $ProductCodesTable.$converterkind.fromJson(
+        serializer.fromJson<String>(json['kind']),
+      ),
+      createdAt: serializer.fromJson<DateTime>(json['createdAt']),
+      schemaVersion: serializer.fromJson<int>(json['schemaVersion']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'code': serializer.toJson<String>(code),
+      'productRef': serializer.toJson<String>(productRef),
+      'kind': serializer.toJson<String>(
+        $ProductCodesTable.$converterkind.toJson(kind),
+      ),
+      'createdAt': serializer.toJson<DateTime>(createdAt),
+      'schemaVersion': serializer.toJson<int>(schemaVersion),
+    };
+  }
+
+  CodeRow copyWith({
+    String? code,
+    String? productRef,
+    CodeKind? kind,
+    DateTime? createdAt,
+    int? schemaVersion,
+  }) => CodeRow(
+    code: code ?? this.code,
+    productRef: productRef ?? this.productRef,
+    kind: kind ?? this.kind,
+    createdAt: createdAt ?? this.createdAt,
+    schemaVersion: schemaVersion ?? this.schemaVersion,
+  );
+  CodeRow copyWithCompanion(ProductCodesCompanion data) {
+    return CodeRow(
+      code: data.code.present ? data.code.value : this.code,
+      productRef: data.productRef.present
+          ? data.productRef.value
+          : this.productRef,
+      kind: data.kind.present ? data.kind.value : this.kind,
+      createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
+      schemaVersion: data.schemaVersion.present
+          ? data.schemaVersion.value
+          : this.schemaVersion,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('CodeRow(')
+          ..write('code: $code, ')
+          ..write('productRef: $productRef, ')
+          ..write('kind: $kind, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('schemaVersion: $schemaVersion')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode =>
+      Object.hash(code, productRef, kind, createdAt, schemaVersion);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is CodeRow &&
+          other.code == this.code &&
+          other.productRef == this.productRef &&
+          other.kind == this.kind &&
+          other.createdAt == this.createdAt &&
+          other.schemaVersion == this.schemaVersion);
+}
+
+class ProductCodesCompanion extends UpdateCompanion<CodeRow> {
+  final Value<String> code;
+  final Value<String> productRef;
+  final Value<CodeKind> kind;
+  final Value<DateTime> createdAt;
+  final Value<int> schemaVersion;
+  final Value<int> rowid;
+  const ProductCodesCompanion({
+    this.code = const Value.absent(),
+    this.productRef = const Value.absent(),
+    this.kind = const Value.absent(),
+    this.createdAt = const Value.absent(),
+    this.schemaVersion = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  ProductCodesCompanion.insert({
+    required String code,
+    required String productRef,
+    required CodeKind kind,
+    required DateTime createdAt,
+    this.schemaVersion = const Value.absent(),
+    this.rowid = const Value.absent(),
+  }) : code = Value(code),
+       productRef = Value(productRef),
+       kind = Value(kind),
+       createdAt = Value(createdAt);
+  static Insertable<CodeRow> custom({
+    Expression<String>? code,
+    Expression<String>? productRef,
+    Expression<String>? kind,
+    Expression<DateTime>? createdAt,
+    Expression<int>? schemaVersion,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (code != null) 'code': code,
+      if (productRef != null) 'product_ref': productRef,
+      if (kind != null) 'kind': kind,
+      if (createdAt != null) 'created_at': createdAt,
+      if (schemaVersion != null) 'schema_version': schemaVersion,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  ProductCodesCompanion copyWith({
+    Value<String>? code,
+    Value<String>? productRef,
+    Value<CodeKind>? kind,
+    Value<DateTime>? createdAt,
+    Value<int>? schemaVersion,
+    Value<int>? rowid,
+  }) {
+    return ProductCodesCompanion(
+      code: code ?? this.code,
+      productRef: productRef ?? this.productRef,
+      kind: kind ?? this.kind,
+      createdAt: createdAt ?? this.createdAt,
+      schemaVersion: schemaVersion ?? this.schemaVersion,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (code.present) {
+      map['code'] = Variable<String>(code.value);
+    }
+    if (productRef.present) {
+      map['product_ref'] = Variable<String>(productRef.value);
+    }
+    if (kind.present) {
+      map['kind'] = Variable<String>(
+        $ProductCodesTable.$converterkind.toSql(kind.value),
+      );
+    }
+    if (createdAt.present) {
+      map['created_at'] = Variable<DateTime>(createdAt.value);
+    }
+    if (schemaVersion.present) {
+      map['schema_version'] = Variable<int>(schemaVersion.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('ProductCodesCompanion(')
+          ..write('code: $code, ')
+          ..write('productRef: $productRef, ')
+          ..write('kind: $kind, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('schemaVersion: $schemaVersion, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $TryItemsTable extends TryItems with TableInfo<$TryItemsTable, TryRow> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $TryItemsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _productRefMeta = const VerificationMeta(
+    'productRef',
+  );
+  @override
+  late final GeneratedColumn<String> productRef = GeneratedColumn<String>(
+    'product_ref',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES products (ref) ON DELETE CASCADE',
+    ),
+  );
+  static const VerificationMeta _addedAtMeta = const VerificationMeta(
+    'addedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> addedAt = GeneratedColumn<DateTime>(
+    'added_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  @override
+  late final GeneratedColumnWithTypeConverter<TryStatus, String> status =
+      GeneratedColumn<String>(
+        'status',
+        aliasedName,
+        false,
+        type: DriftSqlType.string,
+        requiredDuringInsert: true,
+      ).withConverter<TryStatus>($TryItemsTable.$converterstatus);
+  @override
+  List<GeneratedColumn> get $columns => [productRef, addedAt, status];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'try_items';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<TryRow> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('product_ref')) {
+      context.handle(
+        _productRefMeta,
+        productRef.isAcceptableOrUnknown(data['product_ref']!, _productRefMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_productRefMeta);
+    }
+    if (data.containsKey('added_at')) {
+      context.handle(
+        _addedAtMeta,
+        addedAt.isAcceptableOrUnknown(data['added_at']!, _addedAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_addedAtMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {productRef};
+  @override
+  TryRow map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return TryRow(
+      productRef: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}product_ref'],
+      )!,
+      addedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}added_at'],
+      )!,
+      status: $TryItemsTable.$converterstatus.fromSql(
+        attachedDatabase.typeMapping.read(
+          DriftSqlType.string,
+          data['${effectivePrefix}status'],
+        )!,
+      ),
+    );
+  }
+
+  @override
+  $TryItemsTable createAlias(String alias) {
+    return $TryItemsTable(attachedDatabase, alias);
+  }
+
+  static JsonTypeConverter2<TryStatus, String, String> $converterstatus =
+      const EnumNameConverter<TryStatus>(TryStatus.values);
+}
+
+class TryRow extends DataClass implements Insertable<TryRow> {
+  final String productRef;
+  final DateTime addedAt;
+  final TryStatus status;
+  const TryRow({
+    required this.productRef,
+    required this.addedAt,
+    required this.status,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['product_ref'] = Variable<String>(productRef);
+    map['added_at'] = Variable<DateTime>(addedAt);
+    {
+      map['status'] = Variable<String>(
+        $TryItemsTable.$converterstatus.toSql(status),
+      );
+    }
+    return map;
+  }
+
+  TryItemsCompanion toCompanion(bool nullToAbsent) {
+    return TryItemsCompanion(
+      productRef: Value(productRef),
+      addedAt: Value(addedAt),
+      status: Value(status),
+    );
+  }
+
+  factory TryRow.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return TryRow(
+      productRef: serializer.fromJson<String>(json['productRef']),
+      addedAt: serializer.fromJson<DateTime>(json['addedAt']),
+      status: $TryItemsTable.$converterstatus.fromJson(
+        serializer.fromJson<String>(json['status']),
+      ),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'productRef': serializer.toJson<String>(productRef),
+      'addedAt': serializer.toJson<DateTime>(addedAt),
+      'status': serializer.toJson<String>(
+        $TryItemsTable.$converterstatus.toJson(status),
+      ),
+    };
+  }
+
+  TryRow copyWith({String? productRef, DateTime? addedAt, TryStatus? status}) =>
+      TryRow(
+        productRef: productRef ?? this.productRef,
+        addedAt: addedAt ?? this.addedAt,
+        status: status ?? this.status,
+      );
+  TryRow copyWithCompanion(TryItemsCompanion data) {
+    return TryRow(
+      productRef: data.productRef.present
+          ? data.productRef.value
+          : this.productRef,
+      addedAt: data.addedAt.present ? data.addedAt.value : this.addedAt,
+      status: data.status.present ? data.status.value : this.status,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('TryRow(')
+          ..write('productRef: $productRef, ')
+          ..write('addedAt: $addedAt, ')
+          ..write('status: $status')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(productRef, addedAt, status);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is TryRow &&
+          other.productRef == this.productRef &&
+          other.addedAt == this.addedAt &&
+          other.status == this.status);
+}
+
+class TryItemsCompanion extends UpdateCompanion<TryRow> {
+  final Value<String> productRef;
+  final Value<DateTime> addedAt;
+  final Value<TryStatus> status;
+  final Value<int> rowid;
+  const TryItemsCompanion({
+    this.productRef = const Value.absent(),
+    this.addedAt = const Value.absent(),
+    this.status = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  TryItemsCompanion.insert({
+    required String productRef,
+    required DateTime addedAt,
+    required TryStatus status,
+    this.rowid = const Value.absent(),
+  }) : productRef = Value(productRef),
+       addedAt = Value(addedAt),
+       status = Value(status);
+  static Insertable<TryRow> custom({
+    Expression<String>? productRef,
+    Expression<DateTime>? addedAt,
+    Expression<String>? status,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (productRef != null) 'product_ref': productRef,
+      if (addedAt != null) 'added_at': addedAt,
+      if (status != null) 'status': status,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  TryItemsCompanion copyWith({
+    Value<String>? productRef,
+    Value<DateTime>? addedAt,
+    Value<TryStatus>? status,
+    Value<int>? rowid,
+  }) {
+    return TryItemsCompanion(
+      productRef: productRef ?? this.productRef,
+      addedAt: addedAt ?? this.addedAt,
+      status: status ?? this.status,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (productRef.present) {
+      map['product_ref'] = Variable<String>(productRef.value);
+    }
+    if (addedAt.present) {
+      map['added_at'] = Variable<DateTime>(addedAt.value);
+    }
+    if (status.present) {
+      map['status'] = Variable<String>(
+        $TryItemsTable.$converterstatus.toSql(status.value),
+      );
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('TryItemsCompanion(')
+          ..write('productRef: $productRef, ')
+          ..write('addedAt: $addedAt, ')
+          ..write('status: $status, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $KnownAuthorsTable extends KnownAuthors
+    with TableInfo<$KnownAuthorsTable, AuthorRow> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $KnownAuthorsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _nameMeta = const VerificationMeta('name');
+  @override
+  late final GeneratedColumn<String> name = GeneratedColumn<String>(
+    'name',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _emojiMeta = const VerificationMeta('emoji');
+  @override
+  late final GeneratedColumn<String> emoji = GeneratedColumn<String>(
+    'emoji',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant('🙂'),
+  );
+  static const VerificationMeta _lastReceivedAtMeta = const VerificationMeta(
+    'lastReceivedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> lastReceivedAt =
+      GeneratedColumn<DateTime>(
+        'last_received_at',
+        aliasedName,
+        true,
+        type: DriftSqlType.dateTime,
+        requiredDuringInsert: false,
+      );
+  static const VerificationMeta _updatedAtMeta = const VerificationMeta(
+    'updatedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> updatedAt = GeneratedColumn<DateTime>(
+    'updated_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    name,
+    emoji,
+    lastReceivedAt,
+    updatedAt,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'known_authors';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<AuthorRow> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
+    }
+    if (data.containsKey('name')) {
+      context.handle(
+        _nameMeta,
+        name.isAcceptableOrUnknown(data['name']!, _nameMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_nameMeta);
+    }
+    if (data.containsKey('emoji')) {
+      context.handle(
+        _emojiMeta,
+        emoji.isAcceptableOrUnknown(data['emoji']!, _emojiMeta),
+      );
+    }
+    if (data.containsKey('last_received_at')) {
+      context.handle(
+        _lastReceivedAtMeta,
+        lastReceivedAt.isAcceptableOrUnknown(
+          data['last_received_at']!,
+          _lastReceivedAtMeta,
+        ),
+      );
+    }
+    if (data.containsKey('updated_at')) {
+      context.handle(
+        _updatedAtMeta,
+        updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_updatedAtMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  AuthorRow map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return AuthorRow(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
+      name: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}name'],
+      )!,
+      emoji: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}emoji'],
+      )!,
+      lastReceivedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}last_received_at'],
+      ),
+      updatedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}updated_at'],
+      )!,
+    );
+  }
+
+  @override
+  $KnownAuthorsTable createAlias(String alias) {
+    return $KnownAuthorsTable(attachedDatabase, alias);
+  }
+}
+
+class AuthorRow extends DataClass implements Insertable<AuthorRow> {
+  final String id;
+  final String name;
+  final String emoji;
+  final DateTime? lastReceivedAt;
+  final DateTime updatedAt;
+  const AuthorRow({
+    required this.id,
+    required this.name,
+    required this.emoji,
+    this.lastReceivedAt,
+    required this.updatedAt,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    map['name'] = Variable<String>(name);
+    map['emoji'] = Variable<String>(emoji);
+    if (!nullToAbsent || lastReceivedAt != null) {
+      map['last_received_at'] = Variable<DateTime>(lastReceivedAt);
+    }
+    map['updated_at'] = Variable<DateTime>(updatedAt);
+    return map;
+  }
+
+  KnownAuthorsCompanion toCompanion(bool nullToAbsent) {
+    return KnownAuthorsCompanion(
+      id: Value(id),
+      name: Value(name),
+      emoji: Value(emoji),
+      lastReceivedAt: lastReceivedAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(lastReceivedAt),
+      updatedAt: Value(updatedAt),
+    );
+  }
+
+  factory AuthorRow.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return AuthorRow(
+      id: serializer.fromJson<String>(json['id']),
+      name: serializer.fromJson<String>(json['name']),
+      emoji: serializer.fromJson<String>(json['emoji']),
+      lastReceivedAt: serializer.fromJson<DateTime?>(json['lastReceivedAt']),
+      updatedAt: serializer.fromJson<DateTime>(json['updatedAt']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'name': serializer.toJson<String>(name),
+      'emoji': serializer.toJson<String>(emoji),
+      'lastReceivedAt': serializer.toJson<DateTime?>(lastReceivedAt),
+      'updatedAt': serializer.toJson<DateTime>(updatedAt),
+    };
+  }
+
+  AuthorRow copyWith({
+    String? id,
+    String? name,
+    String? emoji,
+    Value<DateTime?> lastReceivedAt = const Value.absent(),
+    DateTime? updatedAt,
+  }) => AuthorRow(
+    id: id ?? this.id,
+    name: name ?? this.name,
+    emoji: emoji ?? this.emoji,
+    lastReceivedAt: lastReceivedAt.present
+        ? lastReceivedAt.value
+        : this.lastReceivedAt,
+    updatedAt: updatedAt ?? this.updatedAt,
+  );
+  AuthorRow copyWithCompanion(KnownAuthorsCompanion data) {
+    return AuthorRow(
+      id: data.id.present ? data.id.value : this.id,
+      name: data.name.present ? data.name.value : this.name,
+      emoji: data.emoji.present ? data.emoji.value : this.emoji,
+      lastReceivedAt: data.lastReceivedAt.present
+          ? data.lastReceivedAt.value
+          : this.lastReceivedAt,
+      updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('AuthorRow(')
+          ..write('id: $id, ')
+          ..write('name: $name, ')
+          ..write('emoji: $emoji, ')
+          ..write('lastReceivedAt: $lastReceivedAt, ')
+          ..write('updatedAt: $updatedAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(id, name, emoji, lastReceivedAt, updatedAt);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is AuthorRow &&
+          other.id == this.id &&
+          other.name == this.name &&
+          other.emoji == this.emoji &&
+          other.lastReceivedAt == this.lastReceivedAt &&
+          other.updatedAt == this.updatedAt);
+}
+
+class KnownAuthorsCompanion extends UpdateCompanion<AuthorRow> {
+  final Value<String> id;
+  final Value<String> name;
+  final Value<String> emoji;
+  final Value<DateTime?> lastReceivedAt;
+  final Value<DateTime> updatedAt;
+  final Value<int> rowid;
+  const KnownAuthorsCompanion({
+    this.id = const Value.absent(),
+    this.name = const Value.absent(),
+    this.emoji = const Value.absent(),
+    this.lastReceivedAt = const Value.absent(),
+    this.updatedAt = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  KnownAuthorsCompanion.insert({
+    required String id,
+    required String name,
+    this.emoji = const Value.absent(),
+    this.lastReceivedAt = const Value.absent(),
+    required DateTime updatedAt,
+    this.rowid = const Value.absent(),
+  }) : id = Value(id),
+       name = Value(name),
+       updatedAt = Value(updatedAt);
+  static Insertable<AuthorRow> custom({
+    Expression<String>? id,
+    Expression<String>? name,
+    Expression<String>? emoji,
+    Expression<DateTime>? lastReceivedAt,
+    Expression<DateTime>? updatedAt,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (name != null) 'name': name,
+      if (emoji != null) 'emoji': emoji,
+      if (lastReceivedAt != null) 'last_received_at': lastReceivedAt,
+      if (updatedAt != null) 'updated_at': updatedAt,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  KnownAuthorsCompanion copyWith({
+    Value<String>? id,
+    Value<String>? name,
+    Value<String>? emoji,
+    Value<DateTime?>? lastReceivedAt,
+    Value<DateTime>? updatedAt,
+    Value<int>? rowid,
+  }) {
+    return KnownAuthorsCompanion(
+      id: id ?? this.id,
+      name: name ?? this.name,
+      emoji: emoji ?? this.emoji,
+      lastReceivedAt: lastReceivedAt ?? this.lastReceivedAt,
+      updatedAt: updatedAt ?? this.updatedAt,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (name.present) {
+      map['name'] = Variable<String>(name.value);
+    }
+    if (emoji.present) {
+      map['emoji'] = Variable<String>(emoji.value);
+    }
+    if (lastReceivedAt.present) {
+      map['last_received_at'] = Variable<DateTime>(lastReceivedAt.value);
+    }
+    if (updatedAt.present) {
+      map['updated_at'] = Variable<DateTime>(updatedAt.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('KnownAuthorsCompanion(')
+          ..write('id: $id, ')
+          ..write('name: $name, ')
+          ..write('emoji: $emoji, ')
+          ..write('lastReceivedAt: $lastReceivedAt, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $SettingsTable extends Settings
+    with TableInfo<$SettingsTable, SettingRow> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $SettingsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _keyMeta = const VerificationMeta('key');
+  @override
+  late final GeneratedColumn<String> key = GeneratedColumn<String>(
+    'key',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _valueMeta = const VerificationMeta('value');
+  @override
+  late final GeneratedColumn<String> value = GeneratedColumn<String>(
+    'value',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [key, value];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'settings';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<SettingRow> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('key')) {
+      context.handle(
+        _keyMeta,
+        key.isAcceptableOrUnknown(data['key']!, _keyMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_keyMeta);
+    }
+    if (data.containsKey('value')) {
+      context.handle(
+        _valueMeta,
+        value.isAcceptableOrUnknown(data['value']!, _valueMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_valueMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {key};
+  @override
+  SettingRow map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return SettingRow(
+      key: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}key'],
+      )!,
+      value: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}value'],
+      )!,
+    );
+  }
+
+  @override
+  $SettingsTable createAlias(String alias) {
+    return $SettingsTable(attachedDatabase, alias);
+  }
+}
+
+class SettingRow extends DataClass implements Insertable<SettingRow> {
+  final String key;
+  final String value;
+  const SettingRow({required this.key, required this.value});
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['key'] = Variable<String>(key);
+    map['value'] = Variable<String>(value);
+    return map;
+  }
+
+  SettingsCompanion toCompanion(bool nullToAbsent) {
+    return SettingsCompanion(key: Value(key), value: Value(value));
+  }
+
+  factory SettingRow.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return SettingRow(
+      key: serializer.fromJson<String>(json['key']),
+      value: serializer.fromJson<String>(json['value']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'key': serializer.toJson<String>(key),
+      'value': serializer.toJson<String>(value),
+    };
+  }
+
+  SettingRow copyWith({String? key, String? value}) =>
+      SettingRow(key: key ?? this.key, value: value ?? this.value);
+  SettingRow copyWithCompanion(SettingsCompanion data) {
+    return SettingRow(
+      key: data.key.present ? data.key.value : this.key,
+      value: data.value.present ? data.value.value : this.value,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('SettingRow(')
+          ..write('key: $key, ')
+          ..write('value: $value')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(key, value);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is SettingRow &&
+          other.key == this.key &&
+          other.value == this.value);
+}
+
+class SettingsCompanion extends UpdateCompanion<SettingRow> {
+  final Value<String> key;
+  final Value<String> value;
+  final Value<int> rowid;
+  const SettingsCompanion({
+    this.key = const Value.absent(),
+    this.value = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  SettingsCompanion.insert({
+    required String key,
+    required String value,
+    this.rowid = const Value.absent(),
+  }) : key = Value(key),
+       value = Value(value);
+  static Insertable<SettingRow> custom({
+    Expression<String>? key,
+    Expression<String>? value,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (key != null) 'key': key,
+      if (value != null) 'value': value,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  SettingsCompanion copyWith({
+    Value<String>? key,
+    Value<String>? value,
+    Value<int>? rowid,
+  }) {
+    return SettingsCompanion(
+      key: key ?? this.key,
+      value: value ?? this.value,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (key.present) {
+      map['key'] = Variable<String>(key.value);
+    }
+    if (value.present) {
+      map['value'] = Variable<String>(value.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('SettingsCompanion(')
+          ..write('key: $key, ')
+          ..write('value: $value, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+abstract class _$AppDatabase extends GeneratedDatabase {
+  _$AppDatabase(QueryExecutor e) : super(e);
+  $AppDatabaseManager get managers => $AppDatabaseManager(this);
+  late final $ProductsTable products = $ProductsTable(this);
+  late final $VerdictsTable verdicts = $VerdictsTable(this);
+  late final $ProductCodesTable productCodes = $ProductCodesTable(this);
+  late final $TryItemsTable tryItems = $TryItemsTable(this);
+  late final $KnownAuthorsTable knownAuthors = $KnownAuthorsTable(this);
+  late final $SettingsTable settings = $SettingsTable(this);
+  @override
+  Iterable<TableInfo<Table, Object?>> get allTables =>
+      allSchemaEntities.whereType<TableInfo<Table, Object?>>();
+  @override
+  List<DatabaseSchemaEntity> get allSchemaEntities => [
+    products,
+    verdicts,
+    productCodes,
+    tryItems,
+    knownAuthors,
+    settings,
+  ];
+  @override
+  StreamQueryUpdateRules get streamUpdateRules => const StreamQueryUpdateRules([
+    WritePropagation(
+      on: TableUpdateQuery.onTableName(
+        'products',
+        limitUpdateKind: UpdateKind.delete,
+      ),
+      result: [TableUpdate('verdicts', kind: UpdateKind.delete)],
+    ),
+    WritePropagation(
+      on: TableUpdateQuery.onTableName(
+        'products',
+        limitUpdateKind: UpdateKind.delete,
+      ),
+      result: [TableUpdate('product_codes', kind: UpdateKind.delete)],
+    ),
+    WritePropagation(
+      on: TableUpdateQuery.onTableName(
+        'products',
+        limitUpdateKind: UpdateKind.delete,
+      ),
+      result: [TableUpdate('try_items', kind: UpdateKind.delete)],
+    ),
+  ]);
+}
+
+typedef $$ProductsTableCreateCompanionBuilder = ProductsCompanion Function({
+  required String ref,
+  required String localId,
+  Value<String?> gtin,
+  required String name,
+  Value<String?> brand,
+  Value<String?> photoPath,
+  Value<String?> imageUrl,
+  required ProductSource source,
+  Value<int> schemaVersion,
+  required DateTime createdAt,
+  Value<DateTime?> updatedAt,
+  Value<int> rowid,
+});
+typedef $$ProductsTableUpdateCompanionBuilder = ProductsCompanion Function({
+  Value<String> ref,
+  Value<String> localId,
+  Value<String?> gtin,
+  Value<String> name,
+  Value<String?> brand,
+  Value<String?> photoPath,
+  Value<String?> imageUrl,
+  Value<ProductSource> source,
+  Value<int> schemaVersion,
+  Value<DateTime> createdAt,
+  Value<DateTime?> updatedAt,
+  Value<int> rowid,
+});
+
+final class $$ProductsTableReferences
+    extends BaseReferences<_$AppDatabase, $ProductsTable, ProductRow> {
+  $$ProductsTableReferences(super.$_db, super.$_table, super.$_typedResult);
+
+  static MultiTypedResultKey<$VerdictsTable, List<VerdictRow>>
+  _verdictsRefsTable(_$AppDatabase db) => MultiTypedResultKey.fromTable(
+    db.verdicts,
+    aliasName: 'products__ref__verdicts__product_ref',
+  );
+
+  $$VerdictsTableProcessedTableManager get verdictsRefs {
+    final manager = $$VerdictsTableTableManager(
+      $_db,
+      $_db.verdicts,
+    ).filter((f) => f.productRef.ref.sqlEquals($_itemColumn<String>('ref')!));
+
+    final cache = $_typedResult.readTableOrNull(_verdictsRefsTable($_db));
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
+
+  static MultiTypedResultKey<$ProductCodesTable, List<CodeRow>>
+  _productCodesRefsTable(_$AppDatabase db) => MultiTypedResultKey.fromTable(
+    db.productCodes,
+    aliasName: 'products__ref__product_codes__product_ref',
+  );
+
+  $$ProductCodesTableProcessedTableManager get productCodesRefs {
+    final manager = $$ProductCodesTableTableManager(
+      $_db,
+      $_db.productCodes,
+    ).filter((f) => f.productRef.ref.sqlEquals($_itemColumn<String>('ref')!));
+
+    final cache = $_typedResult.readTableOrNull(_productCodesRefsTable($_db));
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
+
+  static MultiTypedResultKey<$TryItemsTable, List<TryRow>> _tryItemsRefsTable(
+    _$AppDatabase db,
+  ) => MultiTypedResultKey.fromTable(
+    db.tryItems,
+    aliasName: 'products__ref__try_items__product_ref',
+  );
+
+  $$TryItemsTableProcessedTableManager get tryItemsRefs {
+    final manager = $$TryItemsTableTableManager(
+      $_db,
+      $_db.tryItems,
+    ).filter((f) => f.productRef.ref.sqlEquals($_itemColumn<String>('ref')!));
+
+    final cache = $_typedResult.readTableOrNull(_tryItemsRefsTable($_db));
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
+}
+
+class $$ProductsTableFilterComposer
+    extends Composer<_$AppDatabase, $ProductsTable> {
+  $$ProductsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get ref => $composableBuilder(
+    column: $table.ref,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get localId => $composableBuilder(
+    column: $table.localId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get gtin => $composableBuilder(
+    column: $table.gtin,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get name => $composableBuilder(
+    column: $table.name,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get brand => $composableBuilder(
+    column: $table.brand,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get photoPath => $composableBuilder(
+    column: $table.photoPath,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get imageUrl => $composableBuilder(
+    column: $table.imageUrl,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnWithTypeConverterFilters<ProductSource, ProductSource, String>
+  get source => $composableBuilder(
+    column: $table.source,
+    builder: (column) => ColumnWithTypeConverterFilters(column),
+  );
+
+  ColumnFilters<int> get schemaVersion => $composableBuilder(
+    column: $table.schemaVersion,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  Expression<bool> verdictsRefs(
+    Expression<bool> Function($$VerdictsTableFilterComposer f) f,
+  ) {
+    final $$VerdictsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.ref,
+      referencedTable: $db.verdicts,
+      getReferencedColumn: (t) => t.productRef,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$VerdictsTableFilterComposer(
+            $db: $db,
+            $table: $db.verdicts,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
+  Expression<bool> productCodesRefs(
+    Expression<bool> Function($$ProductCodesTableFilterComposer f) f,
+  ) {
+    final $$ProductCodesTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.ref,
+      referencedTable: $db.productCodes,
+      getReferencedColumn: (t) => t.productRef,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$ProductCodesTableFilterComposer(
+            $db: $db,
+            $table: $db.productCodes,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
+  Expression<bool> tryItemsRefs(
+    Expression<bool> Function($$TryItemsTableFilterComposer f) f,
+  ) {
+    final $$TryItemsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.ref,
+      referencedTable: $db.tryItems,
+      getReferencedColumn: (t) => t.productRef,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$TryItemsTableFilterComposer(
+            $db: $db,
+            $table: $db.tryItems,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+}
+
+class $$ProductsTableOrderingComposer
+    extends Composer<_$AppDatabase, $ProductsTable> {
+  $$ProductsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get ref => $composableBuilder(
+    column: $table.ref,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get localId => $composableBuilder(
+    column: $table.localId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get gtin => $composableBuilder(
+    column: $table.gtin,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get name => $composableBuilder(
+    column: $table.name,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get brand => $composableBuilder(
+    column: $table.brand,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get photoPath => $composableBuilder(
+    column: $table.photoPath,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get imageUrl => $composableBuilder(
+    column: $table.imageUrl,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get source => $composableBuilder(
+    column: $table.source,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get schemaVersion => $composableBuilder(
+    column: $table.schemaVersion,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$ProductsTableAnnotationComposer
+    extends Composer<_$AppDatabase, $ProductsTable> {
+  $$ProductsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get ref =>
+      $composableBuilder(column: $table.ref, builder: (column) => column);
+
+  GeneratedColumn<String> get localId =>
+      $composableBuilder(column: $table.localId, builder: (column) => column);
+
+  GeneratedColumn<String> get gtin =>
+      $composableBuilder(column: $table.gtin, builder: (column) => column);
+
+  GeneratedColumn<String> get name =>
+      $composableBuilder(column: $table.name, builder: (column) => column);
+
+  GeneratedColumn<String> get brand =>
+      $composableBuilder(column: $table.brand, builder: (column) => column);
+
+  GeneratedColumn<String> get photoPath =>
+      $composableBuilder(column: $table.photoPath, builder: (column) => column);
+
+  GeneratedColumn<String> get imageUrl =>
+      $composableBuilder(column: $table.imageUrl, builder: (column) => column);
+
+  GeneratedColumnWithTypeConverter<ProductSource, String> get source =>
+      $composableBuilder(column: $table.source, builder: (column) => column);
+
+  GeneratedColumn<int> get schemaVersion => $composableBuilder(
+    column: $table.schemaVersion,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<DateTime> get createdAt =>
+      $composableBuilder(column: $table.createdAt, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get updatedAt =>
+      $composableBuilder(column: $table.updatedAt, builder: (column) => column);
+
+  Expression<T> verdictsRefs<T extends Object>(
+    Expression<T> Function($$VerdictsTableAnnotationComposer a) f,
+  ) {
+    final $$VerdictsTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.ref,
+      referencedTable: $db.verdicts,
+      getReferencedColumn: (t) => t.productRef,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$VerdictsTableAnnotationComposer(
+            $db: $db,
+            $table: $db.verdicts,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
+  Expression<T> productCodesRefs<T extends Object>(
+    Expression<T> Function($$ProductCodesTableAnnotationComposer a) f,
+  ) {
+    final $$ProductCodesTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.ref,
+      referencedTable: $db.productCodes,
+      getReferencedColumn: (t) => t.productRef,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$ProductCodesTableAnnotationComposer(
+            $db: $db,
+            $table: $db.productCodes,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
+  Expression<T> tryItemsRefs<T extends Object>(
+    Expression<T> Function($$TryItemsTableAnnotationComposer a) f,
+  ) {
+    final $$TryItemsTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.ref,
+      referencedTable: $db.tryItems,
+      getReferencedColumn: (t) => t.productRef,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$TryItemsTableAnnotationComposer(
+            $db: $db,
+            $table: $db.tryItems,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+}
+
+class $$ProductsTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $ProductsTable,
+          ProductRow,
+          $$ProductsTableFilterComposer,
+          $$ProductsTableOrderingComposer,
+          $$ProductsTableAnnotationComposer,
+          $$ProductsTableCreateCompanionBuilder,
+          $$ProductsTableUpdateCompanionBuilder,
+          (ProductRow, $$ProductsTableReferences),
+          ProductRow,
+          PrefetchHooks Function({
+            bool verdictsRefs,
+            bool productCodesRefs,
+            bool tryItemsRefs,
+          })
+        > {
+  $$ProductsTableTableManager(_$AppDatabase db, $ProductsTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$ProductsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$ProductsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$ProductsTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> ref = const Value.absent(),
+                Value<String> localId = const Value.absent(),
+                Value<String?> gtin = const Value.absent(),
+                Value<String> name = const Value.absent(),
+                Value<String?> brand = const Value.absent(),
+                Value<String?> photoPath = const Value.absent(),
+                Value<String?> imageUrl = const Value.absent(),
+                Value<ProductSource> source = const Value.absent(),
+                Value<int> schemaVersion = const Value.absent(),
+                Value<DateTime> createdAt = const Value.absent(),
+                Value<DateTime?> updatedAt = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => ProductsCompanion(
+                ref: ref,
+                localId: localId,
+                gtin: gtin,
+                name: name,
+                brand: brand,
+                photoPath: photoPath,
+                imageUrl: imageUrl,
+                source: source,
+                schemaVersion: schemaVersion,
+                createdAt: createdAt,
+                updatedAt: updatedAt,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String ref,
+                required String localId,
+                Value<String?> gtin = const Value.absent(),
+                required String name,
+                Value<String?> brand = const Value.absent(),
+                Value<String?> photoPath = const Value.absent(),
+                Value<String?> imageUrl = const Value.absent(),
+                required ProductSource source,
+                Value<int> schemaVersion = const Value.absent(),
+                required DateTime createdAt,
+                Value<DateTime?> updatedAt = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => ProductsCompanion.insert(
+                ref: ref,
+                localId: localId,
+                gtin: gtin,
+                name: name,
+                brand: brand,
+                photoPath: photoPath,
+                imageUrl: imageUrl,
+                source: source,
+                schemaVersion: schemaVersion,
+                createdAt: createdAt,
+                updatedAt: updatedAt,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$ProductsTable, ProductRow>(table),
+                  $$ProductsTableReferences(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback:
+              ({
+                verdictsRefs = false,
+                productCodesRefs = false,
+                tryItemsRefs = false,
+              }) {
+                return PrefetchHooks(
+                  db: db,
+                  explicitlyWatchedTables: [
+                    if (verdictsRefs) db.verdicts,
+                    if (productCodesRefs) db.productCodes,
+                    if (tryItemsRefs) db.tryItems,
+                  ],
+                  addJoins: null,
+                  getPrefetchedDataCallback: (items) async {
+                    return [
+                      if (verdictsRefs)
+                        await $_getPrefetchedDataByColumns<
+                          ProductRow,
+                          $ProductsTable,
+                          VerdictRow,
+                          $VerdictsTable
+                        >(
+                          currentTable: table,
+                          referencedTable: $$ProductsTableReferences
+                              ._verdictsRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$ProductsTableReferences(
+                                db,
+                                table,
+                                p0,
+                              ).verdictsRefs,
+                          currentColumn: 'ref',
+                          referencedColumn: 'product_ref',
+                          typedResults: items,
+                        ),
+                      if (productCodesRefs)
+                        await $_getPrefetchedDataByColumns<
+                          ProductRow,
+                          $ProductsTable,
+                          CodeRow,
+                          $ProductCodesTable
+                        >(
+                          currentTable: table,
+                          referencedTable: $$ProductsTableReferences
+                              ._productCodesRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$ProductsTableReferences(
+                                db,
+                                table,
+                                p0,
+                              ).productCodesRefs,
+                          currentColumn: 'ref',
+                          referencedColumn: 'product_ref',
+                          typedResults: items,
+                        ),
+                      if (tryItemsRefs)
+                        await $_getPrefetchedDataByColumns<
+                          ProductRow,
+                          $ProductsTable,
+                          TryRow,
+                          $TryItemsTable
+                        >(
+                          currentTable: table,
+                          referencedTable: $$ProductsTableReferences
+                              ._tryItemsRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$ProductsTableReferences(
+                                db,
+                                table,
+                                p0,
+                              ).tryItemsRefs,
+                          currentColumn: 'ref',
+                          referencedColumn: 'product_ref',
+                          typedResults: items,
+                        ),
+                    ];
+                  },
+                );
+              },
+        ),
+      );
+}
+
+typedef $$ProductsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $ProductsTable,
+      ProductRow,
+      $$ProductsTableFilterComposer,
+      $$ProductsTableOrderingComposer,
+      $$ProductsTableAnnotationComposer,
+      $$ProductsTableCreateCompanionBuilder,
+      $$ProductsTableUpdateCompanionBuilder,
+      (ProductRow, $$ProductsTableReferences),
+      ProductRow,
+      PrefetchHooks Function({
+        bool verdictsRefs,
+        bool productCodesRefs,
+        bool tryItemsRefs,
+      })
+    >;
+typedef $$VerdictsTableCreateCompanionBuilder = VerdictsCompanion Function({
+  required String authorId,
+  required String productRef,
+  required Space space,
+  required VerdictValue value,
+  Value<int?> stars,
+  Value<String?> note,
+  required DateTime updatedAt,
+  required int version,
+  Value<bool> deleted,
+  Value<int> schemaVersion,
+  Value<int> rowid,
+});
+typedef $$VerdictsTableUpdateCompanionBuilder = VerdictsCompanion Function({
+  Value<String> authorId,
+  Value<String> productRef,
+  Value<Space> space,
+  Value<VerdictValue> value,
+  Value<int?> stars,
+  Value<String?> note,
+  Value<DateTime> updatedAt,
+  Value<int> version,
+  Value<bool> deleted,
+  Value<int> schemaVersion,
+  Value<int> rowid,
+});
+
+final class $$VerdictsTableReferences
+    extends BaseReferences<_$AppDatabase, $VerdictsTable, VerdictRow> {
+  $$VerdictsTableReferences(super.$_db, super.$_table, super.$_typedResult);
+
+  static $ProductsTable _productRefTable(_$AppDatabase db) =>
+      db.products.createAlias('verdicts__product_ref__products__ref');
+
+  $$ProductsTableProcessedTableManager get productRef {
+    final $_column = $_itemColumn<String>('product_ref')!;
+
+    final manager = $$ProductsTableTableManager(
+      $_db,
+      $_db.products,
+    ).filter((f) => f.ref.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_productRefTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+}
+
+class $$VerdictsTableFilterComposer
+    extends Composer<_$AppDatabase, $VerdictsTable> {
+  $$VerdictsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get authorId => $composableBuilder(
+    column: $table.authorId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnWithTypeConverterFilters<Space, Space, String> get space =>
+      $composableBuilder(
+        column: $table.space,
+        builder: (column) => ColumnWithTypeConverterFilters(column),
+      );
+
+  ColumnWithTypeConverterFilters<VerdictValue, VerdictValue, String>
+  get value => $composableBuilder(
+    column: $table.value,
+    builder: (column) => ColumnWithTypeConverterFilters(column),
+  );
+
+  ColumnFilters<int> get stars => $composableBuilder(
+    column: $table.stars,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get note => $composableBuilder(
+    column: $table.note,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get version => $composableBuilder(
+    column: $table.version,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get deleted => $composableBuilder(
+    column: $table.deleted,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get schemaVersion => $composableBuilder(
+    column: $table.schemaVersion,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  $$ProductsTableFilterComposer get productRef {
+    final $$ProductsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.productRef,
+      referencedTable: $db.products,
+      getReferencedColumn: (t) => t.ref,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$ProductsTableFilterComposer(
+            $db: $db,
+            $table: $db.products,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$VerdictsTableOrderingComposer
+    extends Composer<_$AppDatabase, $VerdictsTable> {
+  $$VerdictsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get authorId => $composableBuilder(
+    column: $table.authorId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get space => $composableBuilder(
+    column: $table.space,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get value => $composableBuilder(
+    column: $table.value,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get stars => $composableBuilder(
+    column: $table.stars,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get note => $composableBuilder(
+    column: $table.note,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get version => $composableBuilder(
+    column: $table.version,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get deleted => $composableBuilder(
+    column: $table.deleted,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get schemaVersion => $composableBuilder(
+    column: $table.schemaVersion,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  $$ProductsTableOrderingComposer get productRef {
+    final $$ProductsTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.productRef,
+      referencedTable: $db.products,
+      getReferencedColumn: (t) => t.ref,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$ProductsTableOrderingComposer(
+            $db: $db,
+            $table: $db.products,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$VerdictsTableAnnotationComposer
+    extends Composer<_$AppDatabase, $VerdictsTable> {
+  $$VerdictsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get authorId =>
+      $composableBuilder(column: $table.authorId, builder: (column) => column);
+
+  GeneratedColumnWithTypeConverter<Space, String> get space =>
+      $composableBuilder(column: $table.space, builder: (column) => column);
+
+  GeneratedColumnWithTypeConverter<VerdictValue, String> get value =>
+      $composableBuilder(column: $table.value, builder: (column) => column);
+
+  GeneratedColumn<int> get stars =>
+      $composableBuilder(column: $table.stars, builder: (column) => column);
+
+  GeneratedColumn<String> get note =>
+      $composableBuilder(column: $table.note, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get updatedAt =>
+      $composableBuilder(column: $table.updatedAt, builder: (column) => column);
+
+  GeneratedColumn<int> get version =>
+      $composableBuilder(column: $table.version, builder: (column) => column);
+
+  GeneratedColumn<bool> get deleted =>
+      $composableBuilder(column: $table.deleted, builder: (column) => column);
+
+  GeneratedColumn<int> get schemaVersion => $composableBuilder(
+    column: $table.schemaVersion,
+    builder: (column) => column,
+  );
+
+  $$ProductsTableAnnotationComposer get productRef {
+    final $$ProductsTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.productRef,
+      referencedTable: $db.products,
+      getReferencedColumn: (t) => t.ref,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$ProductsTableAnnotationComposer(
+            $db: $db,
+            $table: $db.products,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$VerdictsTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $VerdictsTable,
+          VerdictRow,
+          $$VerdictsTableFilterComposer,
+          $$VerdictsTableOrderingComposer,
+          $$VerdictsTableAnnotationComposer,
+          $$VerdictsTableCreateCompanionBuilder,
+          $$VerdictsTableUpdateCompanionBuilder,
+          (VerdictRow, $$VerdictsTableReferences),
+          VerdictRow,
+          PrefetchHooks Function({bool productRef})
+        > {
+  $$VerdictsTableTableManager(_$AppDatabase db, $VerdictsTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$VerdictsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$VerdictsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$VerdictsTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> authorId = const Value.absent(),
+                Value<String> productRef = const Value.absent(),
+                Value<Space> space = const Value.absent(),
+                Value<VerdictValue> value = const Value.absent(),
+                Value<int?> stars = const Value.absent(),
+                Value<String?> note = const Value.absent(),
+                Value<DateTime> updatedAt = const Value.absent(),
+                Value<int> version = const Value.absent(),
+                Value<bool> deleted = const Value.absent(),
+                Value<int> schemaVersion = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => VerdictsCompanion(
+                authorId: authorId,
+                productRef: productRef,
+                space: space,
+                value: value,
+                stars: stars,
+                note: note,
+                updatedAt: updatedAt,
+                version: version,
+                deleted: deleted,
+                schemaVersion: schemaVersion,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String authorId,
+                required String productRef,
+                required Space space,
+                required VerdictValue value,
+                Value<int?> stars = const Value.absent(),
+                Value<String?> note = const Value.absent(),
+                required DateTime updatedAt,
+                required int version,
+                Value<bool> deleted = const Value.absent(),
+                Value<int> schemaVersion = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => VerdictsCompanion.insert(
+                authorId: authorId,
+                productRef: productRef,
+                space: space,
+                value: value,
+                stars: stars,
+                note: note,
+                updatedAt: updatedAt,
+                version: version,
+                deleted: deleted,
+                schemaVersion: schemaVersion,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$VerdictsTable, VerdictRow>(table),
+                  $$VerdictsTableReferences(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: ({productRef = false}) {
+            return PrefetchHooks(
+              db: db,
+              explicitlyWatchedTables: [],
+              addJoins:
+                  <
+                    T extends TableManagerState<
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic
+                    >
+                  >(state) {
+                    if (productRef) {
+                      state = state.withJoin(
+                        currentTable: table,
+                        currentColumn: table.productRef,
+                        referencedTable: $$VerdictsTableReferences
+                            ._productRefTable(db),
+                        referencedColumn: $$VerdictsTableReferences
+                            ._productRefTable(db)
+                            .ref,
+                      ) as T;
+                    }
+
+                    return state;
+                  },
+              getPrefetchedDataCallback: (items) async {
+                return [];
+              },
+            );
+          },
+        ),
+      );
+}
+
+typedef $$VerdictsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $VerdictsTable,
+      VerdictRow,
+      $$VerdictsTableFilterComposer,
+      $$VerdictsTableOrderingComposer,
+      $$VerdictsTableAnnotationComposer,
+      $$VerdictsTableCreateCompanionBuilder,
+      $$VerdictsTableUpdateCompanionBuilder,
+      (VerdictRow, $$VerdictsTableReferences),
+      VerdictRow,
+      PrefetchHooks Function({bool productRef})
+    >;
+typedef $$ProductCodesTableCreateCompanionBuilder =
+    ProductCodesCompanion Function({
+      required String code,
+      required String productRef,
+      required CodeKind kind,
+      required DateTime createdAt,
+      Value<int> schemaVersion,
+      Value<int> rowid,
+    });
+typedef $$ProductCodesTableUpdateCompanionBuilder =
+    ProductCodesCompanion Function({
+      Value<String> code,
+      Value<String> productRef,
+      Value<CodeKind> kind,
+      Value<DateTime> createdAt,
+      Value<int> schemaVersion,
+      Value<int> rowid,
+    });
+
+final class $$ProductCodesTableReferences
+    extends BaseReferences<_$AppDatabase, $ProductCodesTable, CodeRow> {
+  $$ProductCodesTableReferences(super.$_db, super.$_table, super.$_typedResult);
+
+  static $ProductsTable _productRefTable(_$AppDatabase db) =>
+      db.products.createAlias('product_codes__product_ref__products__ref');
+
+  $$ProductsTableProcessedTableManager get productRef {
+    final $_column = $_itemColumn<String>('product_ref')!;
+
+    final manager = $$ProductsTableTableManager(
+      $_db,
+      $_db.products,
+    ).filter((f) => f.ref.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_productRefTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+}
+
+class $$ProductCodesTableFilterComposer
+    extends Composer<_$AppDatabase, $ProductCodesTable> {
+  $$ProductCodesTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get code => $composableBuilder(
+    column: $table.code,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnWithTypeConverterFilters<CodeKind, CodeKind, String> get kind =>
+      $composableBuilder(
+        column: $table.kind,
+        builder: (column) => ColumnWithTypeConverterFilters(column),
+      );
+
+  ColumnFilters<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get schemaVersion => $composableBuilder(
+    column: $table.schemaVersion,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  $$ProductsTableFilterComposer get productRef {
+    final $$ProductsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.productRef,
+      referencedTable: $db.products,
+      getReferencedColumn: (t) => t.ref,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$ProductsTableFilterComposer(
+            $db: $db,
+            $table: $db.products,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$ProductCodesTableOrderingComposer
+    extends Composer<_$AppDatabase, $ProductCodesTable> {
+  $$ProductCodesTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get code => $composableBuilder(
+    column: $table.code,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get kind => $composableBuilder(
+    column: $table.kind,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get schemaVersion => $composableBuilder(
+    column: $table.schemaVersion,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  $$ProductsTableOrderingComposer get productRef {
+    final $$ProductsTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.productRef,
+      referencedTable: $db.products,
+      getReferencedColumn: (t) => t.ref,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$ProductsTableOrderingComposer(
+            $db: $db,
+            $table: $db.products,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$ProductCodesTableAnnotationComposer
+    extends Composer<_$AppDatabase, $ProductCodesTable> {
+  $$ProductCodesTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get code =>
+      $composableBuilder(column: $table.code, builder: (column) => column);
+
+  GeneratedColumnWithTypeConverter<CodeKind, String> get kind =>
+      $composableBuilder(column: $table.kind, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get createdAt =>
+      $composableBuilder(column: $table.createdAt, builder: (column) => column);
+
+  GeneratedColumn<int> get schemaVersion => $composableBuilder(
+    column: $table.schemaVersion,
+    builder: (column) => column,
+  );
+
+  $$ProductsTableAnnotationComposer get productRef {
+    final $$ProductsTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.productRef,
+      referencedTable: $db.products,
+      getReferencedColumn: (t) => t.ref,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$ProductsTableAnnotationComposer(
+            $db: $db,
+            $table: $db.products,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$ProductCodesTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $ProductCodesTable,
+          CodeRow,
+          $$ProductCodesTableFilterComposer,
+          $$ProductCodesTableOrderingComposer,
+          $$ProductCodesTableAnnotationComposer,
+          $$ProductCodesTableCreateCompanionBuilder,
+          $$ProductCodesTableUpdateCompanionBuilder,
+          (CodeRow, $$ProductCodesTableReferences),
+          CodeRow,
+          PrefetchHooks Function({bool productRef})
+        > {
+  $$ProductCodesTableTableManager(_$AppDatabase db, $ProductCodesTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$ProductCodesTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$ProductCodesTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$ProductCodesTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> code = const Value.absent(),
+                Value<String> productRef = const Value.absent(),
+                Value<CodeKind> kind = const Value.absent(),
+                Value<DateTime> createdAt = const Value.absent(),
+                Value<int> schemaVersion = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => ProductCodesCompanion(
+                code: code,
+                productRef: productRef,
+                kind: kind,
+                createdAt: createdAt,
+                schemaVersion: schemaVersion,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String code,
+                required String productRef,
+                required CodeKind kind,
+                required DateTime createdAt,
+                Value<int> schemaVersion = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => ProductCodesCompanion.insert(
+                code: code,
+                productRef: productRef,
+                kind: kind,
+                createdAt: createdAt,
+                schemaVersion: schemaVersion,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$ProductCodesTable, CodeRow>(table),
+                  $$ProductCodesTableReferences(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: ({productRef = false}) {
+            return PrefetchHooks(
+              db: db,
+              explicitlyWatchedTables: [],
+              addJoins:
+                  <
+                    T extends TableManagerState<
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic
+                    >
+                  >(state) {
+                    if (productRef) {
+                      state = state.withJoin(
+                        currentTable: table,
+                        currentColumn: table.productRef,
+                        referencedTable: $$ProductCodesTableReferences
+                            ._productRefTable(db),
+                        referencedColumn: $$ProductCodesTableReferences
+                            ._productRefTable(db)
+                            .ref,
+                      ) as T;
+                    }
+
+                    return state;
+                  },
+              getPrefetchedDataCallback: (items) async {
+                return [];
+              },
+            );
+          },
+        ),
+      );
+}
+
+typedef $$ProductCodesTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $ProductCodesTable,
+      CodeRow,
+      $$ProductCodesTableFilterComposer,
+      $$ProductCodesTableOrderingComposer,
+      $$ProductCodesTableAnnotationComposer,
+      $$ProductCodesTableCreateCompanionBuilder,
+      $$ProductCodesTableUpdateCompanionBuilder,
+      (CodeRow, $$ProductCodesTableReferences),
+      CodeRow,
+      PrefetchHooks Function({bool productRef})
+    >;
+typedef $$TryItemsTableCreateCompanionBuilder = TryItemsCompanion Function({
+  required String productRef,
+  required DateTime addedAt,
+  required TryStatus status,
+  Value<int> rowid,
+});
+typedef $$TryItemsTableUpdateCompanionBuilder = TryItemsCompanion Function({
+  Value<String> productRef,
+  Value<DateTime> addedAt,
+  Value<TryStatus> status,
+  Value<int> rowid,
+});
+
+final class $$TryItemsTableReferences
+    extends BaseReferences<_$AppDatabase, $TryItemsTable, TryRow> {
+  $$TryItemsTableReferences(super.$_db, super.$_table, super.$_typedResult);
+
+  static $ProductsTable _productRefTable(_$AppDatabase db) =>
+      db.products.createAlias('try_items__product_ref__products__ref');
+
+  $$ProductsTableProcessedTableManager get productRef {
+    final $_column = $_itemColumn<String>('product_ref')!;
+
+    final manager = $$ProductsTableTableManager(
+      $_db,
+      $_db.products,
+    ).filter((f) => f.ref.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_productRefTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+}
+
+class $$TryItemsTableFilterComposer
+    extends Composer<_$AppDatabase, $TryItemsTable> {
+  $$TryItemsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<DateTime> get addedAt => $composableBuilder(
+    column: $table.addedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnWithTypeConverterFilters<TryStatus, TryStatus, String> get status =>
+      $composableBuilder(
+        column: $table.status,
+        builder: (column) => ColumnWithTypeConverterFilters(column),
+      );
+
+  $$ProductsTableFilterComposer get productRef {
+    final $$ProductsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.productRef,
+      referencedTable: $db.products,
+      getReferencedColumn: (t) => t.ref,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$ProductsTableFilterComposer(
+            $db: $db,
+            $table: $db.products,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$TryItemsTableOrderingComposer
+    extends Composer<_$AppDatabase, $TryItemsTable> {
+  $$TryItemsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<DateTime> get addedAt => $composableBuilder(
+    column: $table.addedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get status => $composableBuilder(
+    column: $table.status,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  $$ProductsTableOrderingComposer get productRef {
+    final $$ProductsTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.productRef,
+      referencedTable: $db.products,
+      getReferencedColumn: (t) => t.ref,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$ProductsTableOrderingComposer(
+            $db: $db,
+            $table: $db.products,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$TryItemsTableAnnotationComposer
+    extends Composer<_$AppDatabase, $TryItemsTable> {
+  $$TryItemsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<DateTime> get addedAt =>
+      $composableBuilder(column: $table.addedAt, builder: (column) => column);
+
+  GeneratedColumnWithTypeConverter<TryStatus, String> get status =>
+      $composableBuilder(column: $table.status, builder: (column) => column);
+
+  $$ProductsTableAnnotationComposer get productRef {
+    final $$ProductsTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.productRef,
+      referencedTable: $db.products,
+      getReferencedColumn: (t) => t.ref,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$ProductsTableAnnotationComposer(
+            $db: $db,
+            $table: $db.products,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$TryItemsTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $TryItemsTable,
+          TryRow,
+          $$TryItemsTableFilterComposer,
+          $$TryItemsTableOrderingComposer,
+          $$TryItemsTableAnnotationComposer,
+          $$TryItemsTableCreateCompanionBuilder,
+          $$TryItemsTableUpdateCompanionBuilder,
+          (TryRow, $$TryItemsTableReferences),
+          TryRow,
+          PrefetchHooks Function({bool productRef})
+        > {
+  $$TryItemsTableTableManager(_$AppDatabase db, $TryItemsTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$TryItemsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$TryItemsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$TryItemsTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> productRef = const Value.absent(),
+                Value<DateTime> addedAt = const Value.absent(),
+                Value<TryStatus> status = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => TryItemsCompanion(
+                productRef: productRef,
+                addedAt: addedAt,
+                status: status,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String productRef,
+                required DateTime addedAt,
+                required TryStatus status,
+                Value<int> rowid = const Value.absent(),
+              }) => TryItemsCompanion.insert(
+                productRef: productRef,
+                addedAt: addedAt,
+                status: status,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$TryItemsTable, TryRow>(table),
+                  $$TryItemsTableReferences(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: ({productRef = false}) {
+            return PrefetchHooks(
+              db: db,
+              explicitlyWatchedTables: [],
+              addJoins:
+                  <
+                    T extends TableManagerState<
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic
+                    >
+                  >(state) {
+                    if (productRef) {
+                      state = state.withJoin(
+                        currentTable: table,
+                        currentColumn: table.productRef,
+                        referencedTable: $$TryItemsTableReferences
+                            ._productRefTable(db),
+                        referencedColumn: $$TryItemsTableReferences
+                            ._productRefTable(db)
+                            .ref,
+                      ) as T;
+                    }
+
+                    return state;
+                  },
+              getPrefetchedDataCallback: (items) async {
+                return [];
+              },
+            );
+          },
+        ),
+      );
+}
+
+typedef $$TryItemsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $TryItemsTable,
+      TryRow,
+      $$TryItemsTableFilterComposer,
+      $$TryItemsTableOrderingComposer,
+      $$TryItemsTableAnnotationComposer,
+      $$TryItemsTableCreateCompanionBuilder,
+      $$TryItemsTableUpdateCompanionBuilder,
+      (TryRow, $$TryItemsTableReferences),
+      TryRow,
+      PrefetchHooks Function({bool productRef})
+    >;
+typedef $$KnownAuthorsTableCreateCompanionBuilder =
+    KnownAuthorsCompanion Function({
+      required String id,
+      required String name,
+      Value<String> emoji,
+      Value<DateTime?> lastReceivedAt,
+      required DateTime updatedAt,
+      Value<int> rowid,
+    });
+typedef $$KnownAuthorsTableUpdateCompanionBuilder =
+    KnownAuthorsCompanion Function({
+      Value<String> id,
+      Value<String> name,
+      Value<String> emoji,
+      Value<DateTime?> lastReceivedAt,
+      Value<DateTime> updatedAt,
+      Value<int> rowid,
+    });
+
+class $$KnownAuthorsTableFilterComposer
+    extends Composer<_$AppDatabase, $KnownAuthorsTable> {
+  $$KnownAuthorsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get name => $composableBuilder(
+    column: $table.name,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get emoji => $composableBuilder(
+    column: $table.emoji,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get lastReceivedAt => $composableBuilder(
+    column: $table.lastReceivedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$KnownAuthorsTableOrderingComposer
+    extends Composer<_$AppDatabase, $KnownAuthorsTable> {
+  $$KnownAuthorsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get name => $composableBuilder(
+    column: $table.name,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get emoji => $composableBuilder(
+    column: $table.emoji,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get lastReceivedAt => $composableBuilder(
+    column: $table.lastReceivedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$KnownAuthorsTableAnnotationComposer
+    extends Composer<_$AppDatabase, $KnownAuthorsTable> {
+  $$KnownAuthorsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get name =>
+      $composableBuilder(column: $table.name, builder: (column) => column);
+
+  GeneratedColumn<String> get emoji =>
+      $composableBuilder(column: $table.emoji, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get lastReceivedAt => $composableBuilder(
+    column: $table.lastReceivedAt,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<DateTime> get updatedAt =>
+      $composableBuilder(column: $table.updatedAt, builder: (column) => column);
+}
+
+class $$KnownAuthorsTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $KnownAuthorsTable,
+          AuthorRow,
+          $$KnownAuthorsTableFilterComposer,
+          $$KnownAuthorsTableOrderingComposer,
+          $$KnownAuthorsTableAnnotationComposer,
+          $$KnownAuthorsTableCreateCompanionBuilder,
+          $$KnownAuthorsTableUpdateCompanionBuilder,
+          (
+            AuthorRow,
+            BaseReferences<_$AppDatabase, $KnownAuthorsTable, AuthorRow>,
+          ),
+          AuthorRow,
+          PrefetchHooks Function()
+        > {
+  $$KnownAuthorsTableTableManager(_$AppDatabase db, $KnownAuthorsTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$KnownAuthorsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$KnownAuthorsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$KnownAuthorsTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                Value<String> name = const Value.absent(),
+                Value<String> emoji = const Value.absent(),
+                Value<DateTime?> lastReceivedAt = const Value.absent(),
+                Value<DateTime> updatedAt = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => KnownAuthorsCompanion(
+                id: id,
+                name: name,
+                emoji: emoji,
+                lastReceivedAt: lastReceivedAt,
+                updatedAt: updatedAt,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String id,
+                required String name,
+                Value<String> emoji = const Value.absent(),
+                Value<DateTime?> lastReceivedAt = const Value.absent(),
+                required DateTime updatedAt,
+                Value<int> rowid = const Value.absent(),
+              }) => KnownAuthorsCompanion.insert(
+                id: id,
+                name: name,
+                emoji: emoji,
+                lastReceivedAt: lastReceivedAt,
+                updatedAt: updatedAt,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$KnownAuthorsTable, AuthorRow>(table),
+                  BaseReferences<_$AppDatabase, $KnownAuthorsTable, AuthorRow>(
+                    db,
+                    table,
+                    e,
+                  ),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$KnownAuthorsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $KnownAuthorsTable,
+      AuthorRow,
+      $$KnownAuthorsTableFilterComposer,
+      $$KnownAuthorsTableOrderingComposer,
+      $$KnownAuthorsTableAnnotationComposer,
+      $$KnownAuthorsTableCreateCompanionBuilder,
+      $$KnownAuthorsTableUpdateCompanionBuilder,
+      (AuthorRow, BaseReferences<_$AppDatabase, $KnownAuthorsTable, AuthorRow>),
+      AuthorRow,
+      PrefetchHooks Function()
+    >;
+typedef $$SettingsTableCreateCompanionBuilder = SettingsCompanion Function({
+  required String key,
+  required String value,
+  Value<int> rowid,
+});
+typedef $$SettingsTableUpdateCompanionBuilder = SettingsCompanion Function({
+  Value<String> key,
+  Value<String> value,
+  Value<int> rowid,
+});
+
+class $$SettingsTableFilterComposer
+    extends Composer<_$AppDatabase, $SettingsTable> {
+  $$SettingsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get key => $composableBuilder(
+    column: $table.key,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get value => $composableBuilder(
+    column: $table.value,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$SettingsTableOrderingComposer
+    extends Composer<_$AppDatabase, $SettingsTable> {
+  $$SettingsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get key => $composableBuilder(
+    column: $table.key,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get value => $composableBuilder(
+    column: $table.value,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$SettingsTableAnnotationComposer
+    extends Composer<_$AppDatabase, $SettingsTable> {
+  $$SettingsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get key =>
+      $composableBuilder(column: $table.key, builder: (column) => column);
+
+  GeneratedColumn<String> get value =>
+      $composableBuilder(column: $table.value, builder: (column) => column);
+}
+
+class $$SettingsTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $SettingsTable,
+          SettingRow,
+          $$SettingsTableFilterComposer,
+          $$SettingsTableOrderingComposer,
+          $$SettingsTableAnnotationComposer,
+          $$SettingsTableCreateCompanionBuilder,
+          $$SettingsTableUpdateCompanionBuilder,
+          (
+            SettingRow,
+            BaseReferences<_$AppDatabase, $SettingsTable, SettingRow>,
+          ),
+          SettingRow,
+          PrefetchHooks Function()
+        > {
+  $$SettingsTableTableManager(_$AppDatabase db, $SettingsTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$SettingsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$SettingsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$SettingsTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback: ({
+            Value<String> key = const Value.absent(),
+            Value<String> value = const Value.absent(),
+            Value<int> rowid = const Value.absent(),
+          }) => SettingsCompanion(key: key, value: value, rowid: rowid),
+          createCompanionCallback: ({
+            required String key,
+            required String value,
+            Value<int> rowid = const Value.absent(),
+          }) => SettingsCompanion.insert(key: key, value: value, rowid: rowid),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$SettingsTable, SettingRow>(table),
+                  BaseReferences<_$AppDatabase, $SettingsTable, SettingRow>(
+                    db,
+                    table,
+                    e,
+                  ),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$SettingsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $SettingsTable,
+      SettingRow,
+      $$SettingsTableFilterComposer,
+      $$SettingsTableOrderingComposer,
+      $$SettingsTableAnnotationComposer,
+      $$SettingsTableCreateCompanionBuilder,
+      $$SettingsTableUpdateCompanionBuilder,
+      (SettingRow, BaseReferences<_$AppDatabase, $SettingsTable, SettingRow>),
+      SettingRow,
+      PrefetchHooks Function()
+    >;
+
+class $AppDatabaseManager {
+  final _$AppDatabase _db;
+  $AppDatabaseManager(this._db);
+  $$ProductsTableTableManager get products =>
+      $$ProductsTableTableManager(_db, _db.products);
+  $$VerdictsTableTableManager get verdicts =>
+      $$VerdictsTableTableManager(_db, _db.verdicts);
+  $$ProductCodesTableTableManager get productCodes =>
+      $$ProductCodesTableTableManager(_db, _db.productCodes);
+  $$TryItemsTableTableManager get tryItems =>
+      $$TryItemsTableTableManager(_db, _db.tryItems);
+  $$KnownAuthorsTableTableManager get knownAuthors =>
+      $$KnownAuthorsTableTableManager(_db, _db.knownAuthors);
+  $$SettingsTableTableManager get settings =>
+      $$SettingsTableTableManager(_db, _db.settings);
+}

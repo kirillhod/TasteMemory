@@ -1,0 +1,208 @@
+// GENERATED CODE - DO NOT MODIFY BY HAND
+
+part of 'models.dart';
+
+// **************************************************************************
+// JsonSerializableGenerator
+// **************************************************************************
+
+_Product _$ProductFromJson(Map<String, dynamic> json) => _Product(
+  localId: json['local_id'] as String,
+  gtin: json['gtin'] as String?,
+  name: json['name'] as String,
+  brand: json['brand'] as String?,
+  photoPath: json['photo_path'] as String?,
+  imageUrl: json['image_url'] as String?,
+  source: $enumDecode(_$ProductSourceEnumMap, json['source']),
+  schemaVersion: (json['schema_version'] as num?)?.toInt() ?? kSchemaVersion,
+  createdAt: DateTime.parse(json['created_at'] as String),
+  updatedAt: json['updated_at'] == null
+      ? null
+      : DateTime.parse(json['updated_at'] as String),
+);
+
+Map<String, dynamic> _$ProductToJson(_Product instance) => <String, dynamic>{
+  'local_id': instance.localId,
+  'gtin': instance.gtin,
+  'name': instance.name,
+  'brand': instance.brand,
+  'photo_path': instance.photoPath,
+  'image_url': instance.imageUrl,
+  'source': _$ProductSourceEnumMap[instance.source]!,
+  'schema_version': instance.schemaVersion,
+  'created_at': instance.createdAt.toIso8601String(),
+  'updated_at': instance.updatedAt?.toIso8601String(),
+};
+
+const _$ProductSourceEnumMap = {
+  ProductSource.off: 'off',
+  ProductSource.manual: 'manual',
+};
+
+_Verdict _$VerdictFromJson(Map<String, dynamic> json) => _Verdict(
+  authorId: json['author_id'] as String,
+  productRef: json['product_ref'] as String,
+  space: $enumDecode(_$SpaceEnumMap, json['space']),
+  value: $enumDecode(_$VerdictValueEnumMap, json['value']),
+  stars: (json['stars'] as num?)?.toInt(),
+  note: json['note'] as String?,
+  updatedAt: DateTime.parse(json['updated_at'] as String),
+  version: (json['version'] as num).toInt(),
+  deleted: json['deleted'] as bool? ?? false,
+  schemaVersion: (json['schema_version'] as num?)?.toInt() ?? kSchemaVersion,
+);
+
+Map<String, dynamic> _$VerdictToJson(_Verdict instance) => <String, dynamic>{
+  'author_id': instance.authorId,
+  'product_ref': instance.productRef,
+  'space': _$SpaceEnumMap[instance.space]!,
+  'value': _$VerdictValueEnumMap[instance.value]!,
+  'stars': instance.stars,
+  'note': instance.note,
+  'updated_at': instance.updatedAt.toIso8601String(),
+  'version': instance.version,
+  'deleted': instance.deleted,
+  'schema_version': instance.schemaVersion,
+};
+
+const _$SpaceEnumMap = {Space.personal: 'personal', Space.group: 'group'};
+
+const _$VerdictValueEnumMap = {
+  VerdictValue.buy: 'buy',
+  VerdictValue.neutral: 'neutral',
+  VerdictValue.never: 'never',
+};
+
+_AuthorProfile _$AuthorProfileFromJson(Map<String, dynamic> json) =>
+    _AuthorProfile(
+      id: json['id'] as String,
+      name: json['name'] as String,
+      emoji: json['emoji'] as String? ?? '🙂',
+      schemaVersion:
+          (json['schema_version'] as num?)?.toInt() ?? kSchemaVersion,
+    );
+
+Map<String, dynamic> _$AuthorProfileToJson(_AuthorProfile instance) =>
+    <String, dynamic>{
+      'id': instance.id,
+      'name': instance.name,
+      'emoji': instance.emoji,
+      'schema_version': instance.schemaVersion,
+    };
+
+_GroupMember _$GroupMemberFromJson(Map<String, dynamic> json) => _GroupMember(
+  id: json['id'] as String,
+  name: json['name'] as String,
+  emoji: json['emoji'] as String? ?? '🙂',
+  role: $enumDecode(_$MemberRoleEnumMap, json['role']),
+  joinedAt: DateTime.parse(json['joined_at'] as String),
+  leftAt: json['left_at'] == null
+      ? null
+      : DateTime.parse(json['left_at'] as String),
+);
+
+Map<String, dynamic> _$GroupMemberToJson(_GroupMember instance) =>
+    <String, dynamic>{
+      'id': instance.id,
+      'name': instance.name,
+      'emoji': instance.emoji,
+      'role': _$MemberRoleEnumMap[instance.role]!,
+      'joined_at': instance.joinedAt.toIso8601String(),
+      'left_at': instance.leftAt?.toIso8601String(),
+    };
+
+const _$MemberRoleEnumMap = {
+  MemberRole.owner: 'owner',
+  MemberRole.editor: 'editor',
+  MemberRole.viewer: 'viewer',
+};
+
+_GroupManifest _$GroupManifestFromJson(Map<String, dynamic> json) =>
+    _GroupManifest(
+      groupId: json['group_id'] as String,
+      name: json['name'] as String,
+      key: json['key'] as String,
+      members: (json['members'] as List<dynamic>)
+          .map((e) => GroupMember.fromJson(e as Map<String, dynamic>))
+          .toList(),
+      schemaVersion:
+          (json['schema_version'] as num?)?.toInt() ?? kSchemaVersion,
+    );
+
+Map<String, dynamic> _$GroupManifestToJson(_GroupManifest instance) =>
+    <String, dynamic>{
+      'group_id': instance.groupId,
+      'name': instance.name,
+      'key': instance.key,
+      'members': instance.members.map((e) => e.toJson()).toList(),
+      'schema_version': instance.schemaVersion,
+    };
+
+_CodeAlias _$CodeAliasFromJson(Map<String, dynamic> json) => _CodeAlias(
+  code: json['code'] as String,
+  productRef: json['product_ref'] as String,
+  kind: $enumDecode(_$CodeKindEnumMap, json['kind']),
+  createdAt: DateTime.parse(json['created_at'] as String),
+  schemaVersion: (json['schema_version'] as num?)?.toInt() ?? kSchemaVersion,
+);
+
+Map<String, dynamic> _$CodeAliasToJson(_CodeAlias instance) =>
+    <String, dynamic>{
+      'code': instance.code,
+      'product_ref': instance.productRef,
+      'kind': _$CodeKindEnumMap[instance.kind]!,
+      'created_at': instance.createdAt.toIso8601String(),
+      'schema_version': instance.schemaVersion,
+    };
+
+const _$CodeKindEnumMap = {CodeKind.weight: 'weight', CodeKind.extra: 'extra'};
+
+_ExportBundle _$ExportBundleFromJson(Map<String, dynamic> json) =>
+    _ExportBundle(
+      format: json['format'] as String? ?? kExportFormat,
+      schemaVersion:
+          (json['schema_version'] as num?)?.toInt() ?? kSchemaVersion,
+      exportedAt: DateTime.parse(json['exported_at'] as String),
+      exportKind: $enumDecode(_$ExportKindEnumMap, json['export_kind']),
+      manifest: json['manifest'] == null
+          ? null
+          : GroupManifest.fromJson(json['manifest'] as Map<String, dynamic>),
+      authors:
+          (json['authors'] as List<dynamic>?)
+              ?.map((e) => AuthorProfile.fromJson(e as Map<String, dynamic>))
+              .toList() ??
+          const <AuthorProfile>[],
+      products:
+          (json['products'] as List<dynamic>?)
+              ?.map((e) => Product.fromJson(e as Map<String, dynamic>))
+              .toList() ??
+          const <Product>[],
+      aliases:
+          (json['aliases'] as List<dynamic>?)
+              ?.map((e) => CodeAlias.fromJson(e as Map<String, dynamic>))
+              .toList() ??
+          const <CodeAlias>[],
+      verdicts:
+          (json['verdicts'] as List<dynamic>?)
+              ?.map((e) => Verdict.fromJson(e as Map<String, dynamic>))
+              .toList() ??
+          const <Verdict>[],
+    );
+
+Map<String, dynamic> _$ExportBundleToJson(_ExportBundle instance) =>
+    <String, dynamic>{
+      'format': instance.format,
+      'schema_version': instance.schemaVersion,
+      'exported_at': instance.exportedAt.toIso8601String(),
+      'export_kind': _$ExportKindEnumMap[instance.exportKind]!,
+      'manifest': instance.manifest?.toJson(),
+      'authors': instance.authors.map((e) => e.toJson()).toList(),
+      'products': instance.products.map((e) => e.toJson()).toList(),
+      'aliases': instance.aliases.map((e) => e.toJson()).toList(),
+      'verdicts': instance.verdicts.map((e) => e.toJson()).toList(),
+    };
+
+const _$ExportKindEnumMap = {
+  ExportKind.group: 'group',
+  ExportKind.personalBackup: 'personal_backup',
+};

@@ -1,0 +1,133 @@
+import 'package:flutter/foundation.dart';
+
+import '../../../core/models/models.dart';
+
+/// Filter chips of the catalog (SPEC S1: 🟢 / 🔴 / ⚪ / все).
+enum CatalogFilter { all, buy, never, neutral }
+
+/// One row of the catalog list: product + my verdict in the active space +
+/// aggregate of other (active) family authors.
+@immutable
+class CatalogRow {
+  const CatalogRow({
+    required this.product,
+    required this.myValue,
+    required this.myStars,
+    required this.myNote,
+    required this.familyCounts,
+    required this.familyAuthors,
+  });
+
+  final Product product;
+  final VerdictValue? myValue;
+  final int? myStars;
+  final String? myNote;
+
+  /// Non-deleted group verdicts of other active authors, by value.
+  final Map<VerdictValue, int> familyCounts;
+
+  /// Author ids of those family verdicts (for the avatar stack / tooltip).
+  final List<String> familyAuthors;
+
+  int familyCount(VerdictValue value) => familyCounts[value] ?? 0;
+}
+
+/// Builds the visible catalog for the active [space], search [query] and
+/// [filter]. Pure and synchronous: with ~1000 products it runs in single-digit
+/// milliseconds, well under the 200 ms budget (S1).
+List<CatalogRow> buildCatalog({
+  required List<Product> products,
+  required List<Verdict> verdicts,
+  required String myId,
+  required Space space,
+  required GroupManifest? manifest,
+  String query = '',
+  CatalogFilter filter = CatalogFilter.all,
+}) {
+  final Map<String, List<Verdict>> byProduct = <String, List<Verdict>>{};
+  for (final Verdict v in verdicts) {
+    if (v.deleted || v.space != space) {
+      continue;
+    }
+    (byProduct[v.productRef] ??= <Verdict>[]).add(v);
+  }
+
+  final String q = query.trim().toLowerCase();
+  final List<CatalogRow> rows = <CatalogRow>[];
+
+  for (final Product product in products) {
+    final List<Verdict>? list = byProduct[product.ref];
+    if (list == null || list.isEmpty) {
+      continue;
+    }
+
+    Verdict? mine;
+    final Map<VerdictValue, int> familyCounts = <VerdictValue, int>{};
+    final List<String> familyAuthors = <String>[];
+    for (final Verdict v in list) {
+      if (v.authorId == myId) {
+        mine = v;
+        continue;
+      }
+      if (space == Space.group) {
+        final GroupMember? member = manifest?.memberById(v.authorId);
+        final bool active = member == null || member.leftAt == null;
+        if (active) {
+          familyCounts[v.value] = (familyCounts[v.value] ?? 0) + 1;
+          familyAuthors.add(v.authorId);
+        }
+      }
+    }
+
+    if (filter != CatalogFilter.all) {
+      final VerdictValue wanted = switch (filter) {
+        CatalogFilter.buy => VerdictValue.buy,
+        CatalogFilter.never => VerdictValue.never,
+        CatalogFilter.neutral => VerdictValue.neutral,
+        CatalogFilter.all => VerdictValue.neutral,
+      };
+      if (mine?.value != wanted) {
+        continue;
+      }
+    }
+
+    if (q.isNotEmpty) {
+      final String haystack = <String>[
+        product.name,
+        product.brand ?? '',
+        product.gtin ?? '',
+        product.localId,
+      ].join(' ').toLowerCase();
+      if (!haystack.contains(q)) {
+        continue;
+      }
+    }
+
+    rows.add(
+      CatalogRow(
+        product: product,
+        myValue: mine?.value,
+        myStars: mine?.stars,
+        myNote: mine?.note,
+        familyCounts: familyCounts,
+        familyAuthors: familyAuthors,
+      ),
+    );
+  }
+
+  rows.sort(
+    (CatalogRow a, CatalogRow b) =>
+        a.product.name.toLowerCase().compareTo(b.product.name.toLowerCase()),
+  );
+  return rows;
+}
+
+/// Whether opinions of [authorId] are stale: data received more than 24 hours
+/// ago. The card shows a freshness line ONLY in that case (S3, test case 11).
+bool isStaleAuthor(AuthorProfile? author, DateTime now) {
+  final DateTime? receivedAt = author?.lastReceivedAt;
+  if (author == null || receivedAt == null) {
+    return false;
+  }
+  return now.difference(receivedAt) > const Duration(hours: 24);
+}

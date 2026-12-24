@@ -1,0 +1,2092 @@
+// GENERATED CODE - DO NOT MODIFY BY HAND
+// coverage:ignore-file
+// ignore_for_file: type=lint, type=warning, deprecated_member_use, deprecated_member_use_from_same_package
+// ignore_for_file: unused_element, deprecated_member_use, deprecated_member_use_from_same_package, use_function_type_syntax_for_parameters, unnecessary_const, avoid_init_to_null, invalid_override_different_default_values_named, prefer_expression_function_bodies, annotate_overrides, invalid_annotation_target, unnecessary_question_mark
+
+part of 'models.dart';
+
+// **************************************************************************
+// FreezedGenerator
+// **************************************************************************
+
+// GENERATED CODE - DO NOT MODIFY BY HAND
+// dart format off
+T _$identity<T>(T value) => value;
+
+/// @nodoc
+mixin _$Product {
+
+@JsonKey(name: 'local_id') String get localId; String? get gtin; String get name; String? get brand;@JsonKey(name: 'photo_path') String? get photoPath;@JsonKey(name: 'image_url') String? get imageUrl; ProductSource get source;@JsonKey(name: 'schema_version') int get schemaVersion;@JsonKey(name: 'created_at') DateTime get createdAt;@JsonKey(name: 'updated_at') DateTime? get updatedAt;
+/// Create a copy of Product
+/// with the given fields replaced by the non-null parameter values.
+@JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+$ProductCopyWith<Product> get copyWith => _$ProductCopyWithImpl<Product>(this as Product, _$identity);
+
+  /// Serializes this Product to a JSON map.
+  Map<String, dynamic> toJson();
+
+
+@override
+bool operator ==(Object other) {
+  final _this = this as Product;
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is Product&&(identical(other.localId, _this.localId) || other.localId == _this.localId)&&(identical(other.gtin, _this.gtin) || other.gtin == _this.gtin)&&(identical(other.name, _this.name) || other.name == _this.name)&&(identical(other.brand, _this.brand) || other.brand == _this.brand)&&(identical(other.photoPath, _this.photoPath) || other.photoPath == _this.photoPath)&&(identical(other.imageUrl, _this.imageUrl) || other.imageUrl == _this.imageUrl)&&(identical(other.source, _this.source) || other.source == _this.source)&&(identical(other.schemaVersion, _this.schemaVersion) || other.schemaVersion == _this.schemaVersion)&&(identical(other.createdAt, _this.createdAt) || other.createdAt == _this.createdAt)&&(identical(other.updatedAt, _this.updatedAt) || other.updatedAt == _this.updatedAt));
+}
+
+@JsonKey(includeFromJson: false, includeToJson: false)
+@override
+int get hashCode {
+  final _this = this as Product;
+  return Object.hash(runtimeType,_this.localId,_this.gtin,_this.name,_this.brand,_this.photoPath,_this.imageUrl,_this.source,_this.schemaVersion,_this.createdAt,_this.updatedAt);
+}
+
+@override
+String toString() {
+  final _this = this as Product;
+  return 'Product(localId: ${_this.localId}, gtin: ${_this.gtin}, name: ${_this.name}, brand: ${_this.brand}, photoPath: ${_this.photoPath}, imageUrl: ${_this.imageUrl}, source: ${_this.source}, schemaVersion: ${_this.schemaVersion}, createdAt: ${_this.createdAt}, updatedAt: ${_this.updatedAt})';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class $ProductCopyWith<$Res>  {
+  factory $ProductCopyWith(Product value, $Res Function(Product) _then) = _$ProductCopyWithImpl;
+@useResult
+$Res call({
+@JsonKey(name: 'local_id') String localId, String? gtin, String name, String? brand,@JsonKey(name: 'photo_path') String? photoPath,@JsonKey(name: 'image_url') String? imageUrl, ProductSource source,@JsonKey(name: 'schema_version') int schemaVersion,@JsonKey(name: 'created_at') DateTime createdAt,@JsonKey(name: 'updated_at') DateTime? updatedAt
+});
+
+
+
+
+}
+/// @nodoc
+class _$ProductCopyWithImpl<$Res>
+    implements $ProductCopyWith<$Res> {
+  _$ProductCopyWithImpl(this._self, this._then);
+
+  final Product _self;
+  final $Res Function(Product) _then;
+
+/// Create a copy of Product
+/// with the given fields replaced by the non-null parameter values.
+@pragma('vm:prefer-inline') @override $Res call({Object? localId = null,Object? gtin = freezed,Object? name = null,Object? brand = freezed,Object? photoPath = freezed,Object? imageUrl = freezed,Object? source = null,Object? schemaVersion = null,Object? createdAt = null,Object? updatedAt = freezed,}) {
+  return _then(Product(
+localId: null == localId ? _self.localId : localId // ignore: cast_nullable_to_non_nullable
+as String,gtin: freezed == gtin ? _self.gtin : gtin // ignore: cast_nullable_to_non_nullable
+as String?,name: null == name ? _self.name : name // ignore: cast_nullable_to_non_nullable
+as String,brand: freezed == brand ? _self.brand : brand // ignore: cast_nullable_to_non_nullable
+as String?,photoPath: freezed == photoPath ? _self.photoPath : photoPath // ignore: cast_nullable_to_non_nullable
+as String?,imageUrl: freezed == imageUrl ? _self.imageUrl : imageUrl // ignore: cast_nullable_to_non_nullable
+as String?,source: null == source ? _self.source : source // ignore: cast_nullable_to_non_nullable
+as ProductSource,schemaVersion: null == schemaVersion ? _self.schemaVersion : schemaVersion // ignore: cast_nullable_to_non_nullable
+as int,createdAt: null == createdAt ? _self.createdAt : createdAt // ignore: cast_nullable_to_non_nullable
+as DateTime,updatedAt: freezed == updatedAt ? _self.updatedAt : updatedAt // ignore: cast_nullable_to_non_nullable
+as DateTime?,
+  ));
+}
+
+}
+
+
+/// Adds pattern-matching-related methods to [Product].
+extension ProductPatterns on Product {
+/// A variant of `map` that fallback to returning `orElse`.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case _:
+///     return orElse();
+/// }
+/// ```
+
+@optionalTypeArgs TResult maybeMap<TResult extends Object?>(TResult Function( _Product value)?  $default,{required TResult orElse(),}){
+final _that = this;
+switch (_that) {
+case _Product() when $default != null:
+return $default(_that);case _:
+  return orElse();
+
+}
+}
+/// A `switch`-like method, using callbacks.
+///
+/// Callbacks receives the raw object, upcasted.
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case final Subclass2 value:
+///     return ...;
+/// }
+/// ```
+
+@optionalTypeArgs TResult map<TResult extends Object?>(TResult Function( _Product value)  $default,){
+final _that = this;
+switch (_that) {
+case _Product():
+return $default(_that);case _:
+  throw StateError('Unexpected subclass');
+
+}
+}
+/// A variant of `map` that fallback to returning `null`.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case _:
+///     return null;
+/// }
+/// ```
+
+@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>(TResult? Function( _Product value)?  $default,){
+final _that = this;
+switch (_that) {
+case _Product() when $default != null:
+return $default(_that);case _:
+  return null;
+
+}
+}
+/// A variant of `when` that fallback to an `orElse` callback.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case _:
+///     return orElse();
+/// }
+/// ```
+
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function(@JsonKey(name: 'local_id')  String localId,  String? gtin,  String name,  String? brand, @JsonKey(name: 'photo_path')  String? photoPath, @JsonKey(name: 'image_url')  String? imageUrl,  ProductSource source, @JsonKey(name: 'schema_version')  int schemaVersion, @JsonKey(name: 'created_at')  DateTime createdAt, @JsonKey(name: 'updated_at')  DateTime? updatedAt)?  $default,{required TResult orElse(),}) {final _that = this;
+switch (_that) {
+case _Product() when $default != null:
+return $default(_that.localId,_that.gtin,_that.name,_that.brand,_that.photoPath,_that.imageUrl,_that.source,_that.schemaVersion,_that.createdAt,_that.updatedAt);case _:
+  return orElse();
+
+}
+}
+/// A `switch`-like method, using callbacks.
+///
+/// As opposed to `map`, this offers destructuring.
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case Subclass2(:final field2):
+///     return ...;
+/// }
+/// ```
+
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function(@JsonKey(name: 'local_id')  String localId,  String? gtin,  String name,  String? brand, @JsonKey(name: 'photo_path')  String? photoPath, @JsonKey(name: 'image_url')  String? imageUrl,  ProductSource source, @JsonKey(name: 'schema_version')  int schemaVersion, @JsonKey(name: 'created_at')  DateTime createdAt, @JsonKey(name: 'updated_at')  DateTime? updatedAt)  $default,) {final _that = this;
+switch (_that) {
+case _Product():
+return $default(_that.localId,_that.gtin,_that.name,_that.brand,_that.photoPath,_that.imageUrl,_that.source,_that.schemaVersion,_that.createdAt,_that.updatedAt);case _:
+  throw StateError('Unexpected subclass');
+
+}
+}
+/// A variant of `when` that fallback to returning `null`
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case _:
+///     return null;
+/// }
+/// ```
+
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function(@JsonKey(name: 'local_id')  String localId,  String? gtin,  String name,  String? brand, @JsonKey(name: 'photo_path')  String? photoPath, @JsonKey(name: 'image_url')  String? imageUrl,  ProductSource source, @JsonKey(name: 'schema_version')  int schemaVersion, @JsonKey(name: 'created_at')  DateTime createdAt, @JsonKey(name: 'updated_at')  DateTime? updatedAt)?  $default,) {final _that = this;
+switch (_that) {
+case _Product() when $default != null:
+return $default(_that.localId,_that.gtin,_that.name,_that.brand,_that.photoPath,_that.imageUrl,_that.source,_that.schemaVersion,_that.createdAt,_that.updatedAt);case _:
+  return null;
+
+}
+}
+
+}
+
+/// @nodoc
+@JsonSerializable()
+
+class _Product extends Product {
+  const _Product({@JsonKey(name: 'local_id') required this.localId, this.gtin, required this.name, this.brand, @JsonKey(name: 'photo_path') this.photoPath, @JsonKey(name: 'image_url') this.imageUrl, required this.source, @JsonKey(name: 'schema_version') this.schemaVersion = kSchemaVersion, @JsonKey(name: 'created_at') required this.createdAt, @JsonKey(name: 'updated_at') this.updatedAt}): super._();
+  factory _Product.fromJson(Map<String, dynamic> json) => _$ProductFromJson(json);
+
+@override@JsonKey(name: 'local_id') final  String localId;
+@override final  String? gtin;
+@override final  String name;
+@override final  String? brand;
+@override@JsonKey(name: 'photo_path') final  String? photoPath;
+@override@JsonKey(name: 'image_url') final  String? imageUrl;
+@override final  ProductSource source;
+@override@JsonKey(name: 'schema_version') final  int schemaVersion;
+@override@JsonKey(name: 'created_at') final  DateTime createdAt;
+@override@JsonKey(name: 'updated_at') final  DateTime? updatedAt;
+
+/// Create a copy of Product
+/// with the given fields replaced by the non-null parameter values.
+@override @JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+_$ProductCopyWith<_Product> get copyWith => __$ProductCopyWithImpl<_Product>(this, _$identity);
+
+@override
+Map<String, dynamic> toJson() {
+  return _$ProductToJson(this, );
+}
+
+@override
+bool operator ==(Object other) {
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _Product&&(identical(other.localId, localId) || other.localId == localId)&&(identical(other.gtin, gtin) || other.gtin == gtin)&&(identical(other.name, name) || other.name == name)&&(identical(other.brand, brand) || other.brand == brand)&&(identical(other.photoPath, photoPath) || other.photoPath == photoPath)&&(identical(other.imageUrl, imageUrl) || other.imageUrl == imageUrl)&&(identical(other.source, source) || other.source == source)&&(identical(other.schemaVersion, schemaVersion) || other.schemaVersion == schemaVersion)&&(identical(other.createdAt, createdAt) || other.createdAt == createdAt)&&(identical(other.updatedAt, updatedAt) || other.updatedAt == updatedAt));
+}
+
+@JsonKey(includeFromJson: false, includeToJson: false)
+@override
+int get hashCode {
+    return Object.hash(runtimeType,localId,gtin,name,brand,photoPath,imageUrl,source,schemaVersion,createdAt,updatedAt);
+}
+
+@override
+String toString() {
+    return 'Product(localId: $localId, gtin: $gtin, name: $name, brand: $brand, photoPath: $photoPath, imageUrl: $imageUrl, source: $source, schemaVersion: $schemaVersion, createdAt: $createdAt, updatedAt: $updatedAt)';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class _$ProductCopyWith<$Res> implements $ProductCopyWith<$Res> {
+  factory _$ProductCopyWith(_Product value, $Res Function(_Product) _then) = __$ProductCopyWithImpl;
+@override @useResult
+$Res call({
+@JsonKey(name: 'local_id') String localId, String? gtin, String name, String? brand,@JsonKey(name: 'photo_path') String? photoPath,@JsonKey(name: 'image_url') String? imageUrl, ProductSource source,@JsonKey(name: 'schema_version') int schemaVersion,@JsonKey(name: 'created_at') DateTime createdAt,@JsonKey(name: 'updated_at') DateTime? updatedAt
+});
+
+
+
+
+}
+/// @nodoc
+class __$ProductCopyWithImpl<$Res>
+    implements _$ProductCopyWith<$Res> {
+  __$ProductCopyWithImpl(this._self, this._then);
+
+  final _Product _self;
+  final $Res Function(_Product) _then;
+
+/// Create a copy of Product
+/// with the given fields replaced by the non-null parameter values.
+@override @pragma('vm:prefer-inline') $Res call({Object? localId = null,Object? gtin = freezed,Object? name = null,Object? brand = freezed,Object? photoPath = freezed,Object? imageUrl = freezed,Object? source = null,Object? schemaVersion = null,Object? createdAt = null,Object? updatedAt = freezed,}) {
+  return _then(_Product(
+localId: null == localId ? _self.localId : localId // ignore: cast_nullable_to_non_nullable
+as String,gtin: freezed == gtin ? _self.gtin : gtin // ignore: cast_nullable_to_non_nullable
+as String?,name: null == name ? _self.name : name // ignore: cast_nullable_to_non_nullable
+as String,brand: freezed == brand ? _self.brand : brand // ignore: cast_nullable_to_non_nullable
+as String?,photoPath: freezed == photoPath ? _self.photoPath : photoPath // ignore: cast_nullable_to_non_nullable
+as String?,imageUrl: freezed == imageUrl ? _self.imageUrl : imageUrl // ignore: cast_nullable_to_non_nullable
+as String?,source: null == source ? _self.source : source // ignore: cast_nullable_to_non_nullable
+as ProductSource,schemaVersion: null == schemaVersion ? _self.schemaVersion : schemaVersion // ignore: cast_nullable_to_non_nullable
+as int,createdAt: null == createdAt ? _self.createdAt : createdAt // ignore: cast_nullable_to_non_nullable
+as DateTime,updatedAt: freezed == updatedAt ? _self.updatedAt : updatedAt // ignore: cast_nullable_to_non_nullable
+as DateTime?,
+  ));
+}
+
+
+}
+
+
+/// @nodoc
+mixin _$Verdict {
+
+@JsonKey(name: 'author_id') String get authorId;@JsonKey(name: 'product_ref') String get productRef; Space get space; VerdictValue get value; int? get stars; String? get note;@JsonKey(name: 'updated_at') DateTime get updatedAt; int get version; bool get deleted;@JsonKey(name: 'schema_version') int get schemaVersion;
+/// Create a copy of Verdict
+/// with the given fields replaced by the non-null parameter values.
+@JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+$VerdictCopyWith<Verdict> get copyWith => _$VerdictCopyWithImpl<Verdict>(this as Verdict, _$identity);
+
+  /// Serializes this Verdict to a JSON map.
+  Map<String, dynamic> toJson();
+
+
+@override
+bool operator ==(Object other) {
+  final _this = this as Verdict;
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is Verdict&&(identical(other.authorId, _this.authorId) || other.authorId == _this.authorId)&&(identical(other.productRef, _this.productRef) || other.productRef == _this.productRef)&&(identical(other.space, _this.space) || other.space == _this.space)&&(identical(other.value, _this.value) || other.value == _this.value)&&(identical(other.stars, _this.stars) || other.stars == _this.stars)&&(identical(other.note, _this.note) || other.note == _this.note)&&(identical(other.updatedAt, _this.updatedAt) || other.updatedAt == _this.updatedAt)&&(identical(other.version, _this.version) || other.version == _this.version)&&(identical(other.deleted, _this.deleted) || other.deleted == _this.deleted)&&(identical(other.schemaVersion, _this.schemaVersion) || other.schemaVersion == _this.schemaVersion));
+}
+
+@JsonKey(includeFromJson: false, includeToJson: false)
+@override
+int get hashCode {
+  final _this = this as Verdict;
+  return Object.hash(runtimeType,_this.authorId,_this.productRef,_this.space,_this.value,_this.stars,_this.note,_this.updatedAt,_this.version,_this.deleted,_this.schemaVersion);
+}
+
+@override
+String toString() {
+  final _this = this as Verdict;
+  return 'Verdict(authorId: ${_this.authorId}, productRef: ${_this.productRef}, space: ${_this.space}, value: ${_this.value}, stars: ${_this.stars}, note: ${_this.note}, updatedAt: ${_this.updatedAt}, version: ${_this.version}, deleted: ${_this.deleted}, schemaVersion: ${_this.schemaVersion})';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class $VerdictCopyWith<$Res>  {
+  factory $VerdictCopyWith(Verdict value, $Res Function(Verdict) _then) = _$VerdictCopyWithImpl;
+@useResult
+$Res call({
+@JsonKey(name: 'author_id') String authorId,@JsonKey(name: 'product_ref') String productRef, Space space, VerdictValue value, int? stars, String? note,@JsonKey(name: 'updated_at') DateTime updatedAt, int version, bool deleted,@JsonKey(name: 'schema_version') int schemaVersion
+});
+
+
+
+
+}
+/// @nodoc
+class _$VerdictCopyWithImpl<$Res>
+    implements $VerdictCopyWith<$Res> {
+  _$VerdictCopyWithImpl(this._self, this._then);
+
+  final Verdict _self;
+  final $Res Function(Verdict) _then;
+
+/// Create a copy of Verdict
+/// with the given fields replaced by the non-null parameter values.
+@pragma('vm:prefer-inline') @override $Res call({Object? authorId = null,Object? productRef = null,Object? space = null,Object? value = null,Object? stars = freezed,Object? note = freezed,Object? updatedAt = null,Object? version = null,Object? deleted = null,Object? schemaVersion = null,}) {
+  return _then(Verdict(
+authorId: null == authorId ? _self.authorId : authorId // ignore: cast_nullable_to_non_nullable
+as String,productRef: null == productRef ? _self.productRef : productRef // ignore: cast_nullable_to_non_nullable
+as String,space: null == space ? _self.space : space // ignore: cast_nullable_to_non_nullable
+as Space,value: null == value ? _self.value : value // ignore: cast_nullable_to_non_nullable
+as VerdictValue,stars: freezed == stars ? _self.stars : stars // ignore: cast_nullable_to_non_nullable
+as int?,note: freezed == note ? _self.note : note // ignore: cast_nullable_to_non_nullable
+as String?,updatedAt: null == updatedAt ? _self.updatedAt : updatedAt // ignore: cast_nullable_to_non_nullable
+as DateTime,version: null == version ? _self.version : version // ignore: cast_nullable_to_non_nullable
+as int,deleted: null == deleted ? _self.deleted : deleted // ignore: cast_nullable_to_non_nullable
+as bool,schemaVersion: null == schemaVersion ? _self.schemaVersion : schemaVersion // ignore: cast_nullable_to_non_nullable
+as int,
+  ));
+}
+
+}
+
+
+/// Adds pattern-matching-related methods to [Verdict].
+extension VerdictPatterns on Verdict {
+/// A variant of `map` that fallback to returning `orElse`.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case _:
+///     return orElse();
+/// }
+/// ```
+
+@optionalTypeArgs TResult maybeMap<TResult extends Object?>(TResult Function( _Verdict value)?  $default,{required TResult orElse(),}){
+final _that = this;
+switch (_that) {
+case _Verdict() when $default != null:
+return $default(_that);case _:
+  return orElse();
+
+}
+}
+/// A `switch`-like method, using callbacks.
+///
+/// Callbacks receives the raw object, upcasted.
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case final Subclass2 value:
+///     return ...;
+/// }
+/// ```
+
+@optionalTypeArgs TResult map<TResult extends Object?>(TResult Function( _Verdict value)  $default,){
+final _that = this;
+switch (_that) {
+case _Verdict():
+return $default(_that);case _:
+  throw StateError('Unexpected subclass');
+
+}
+}
+/// A variant of `map` that fallback to returning `null`.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case _:
+///     return null;
+/// }
+/// ```
+
+@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>(TResult? Function( _Verdict value)?  $default,){
+final _that = this;
+switch (_that) {
+case _Verdict() when $default != null:
+return $default(_that);case _:
+  return null;
+
+}
+}
+/// A variant of `when` that fallback to an `orElse` callback.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case _:
+///     return orElse();
+/// }
+/// ```
+
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function(@JsonKey(name: 'author_id')  String authorId, @JsonKey(name: 'product_ref')  String productRef,  Space space,  VerdictValue value,  int? stars,  String? note, @JsonKey(name: 'updated_at')  DateTime updatedAt,  int version,  bool deleted, @JsonKey(name: 'schema_version')  int schemaVersion)?  $default,{required TResult orElse(),}) {final _that = this;
+switch (_that) {
+case _Verdict() when $default != null:
+return $default(_that.authorId,_that.productRef,_that.space,_that.value,_that.stars,_that.note,_that.updatedAt,_that.version,_that.deleted,_that.schemaVersion);case _:
+  return orElse();
+
+}
+}
+/// A `switch`-like method, using callbacks.
+///
+/// As opposed to `map`, this offers destructuring.
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case Subclass2(:final field2):
+///     return ...;
+/// }
+/// ```
+
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function(@JsonKey(name: 'author_id')  String authorId, @JsonKey(name: 'product_ref')  String productRef,  Space space,  VerdictValue value,  int? stars,  String? note, @JsonKey(name: 'updated_at')  DateTime updatedAt,  int version,  bool deleted, @JsonKey(name: 'schema_version')  int schemaVersion)  $default,) {final _that = this;
+switch (_that) {
+case _Verdict():
+return $default(_that.authorId,_that.productRef,_that.space,_that.value,_that.stars,_that.note,_that.updatedAt,_that.version,_that.deleted,_that.schemaVersion);case _:
+  throw StateError('Unexpected subclass');
+
+}
+}
+/// A variant of `when` that fallback to returning `null`
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case _:
+///     return null;
+/// }
+/// ```
+
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function(@JsonKey(name: 'author_id')  String authorId, @JsonKey(name: 'product_ref')  String productRef,  Space space,  VerdictValue value,  int? stars,  String? note, @JsonKey(name: 'updated_at')  DateTime updatedAt,  int version,  bool deleted, @JsonKey(name: 'schema_version')  int schemaVersion)?  $default,) {final _that = this;
+switch (_that) {
+case _Verdict() when $default != null:
+return $default(_that.authorId,_that.productRef,_that.space,_that.value,_that.stars,_that.note,_that.updatedAt,_that.version,_that.deleted,_that.schemaVersion);case _:
+  return null;
+
+}
+}
+
+}
+
+/// @nodoc
+@JsonSerializable()
+
+class _Verdict implements Verdict {
+  const _Verdict({@JsonKey(name: 'author_id') required this.authorId, @JsonKey(name: 'product_ref') required this.productRef, required this.space, required this.value, this.stars, this.note, @JsonKey(name: 'updated_at') required this.updatedAt, required this.version, this.deleted = false, @JsonKey(name: 'schema_version') this.schemaVersion = kSchemaVersion});
+  factory _Verdict.fromJson(Map<String, dynamic> json) => _$VerdictFromJson(json);
+
+@override@JsonKey(name: 'author_id') final  String authorId;
+@override@JsonKey(name: 'product_ref') final  String productRef;
+@override final  Space space;
+@override final  VerdictValue value;
+@override final  int? stars;
+@override final  String? note;
+@override@JsonKey(name: 'updated_at') final  DateTime updatedAt;
+@override final  int version;
+@override@JsonKey() final  bool deleted;
+@override@JsonKey(name: 'schema_version') final  int schemaVersion;
+
+/// Create a copy of Verdict
+/// with the given fields replaced by the non-null parameter values.
+@override @JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+_$VerdictCopyWith<_Verdict> get copyWith => __$VerdictCopyWithImpl<_Verdict>(this, _$identity);
+
+@override
+Map<String, dynamic> toJson() {
+  return _$VerdictToJson(this, );
+}
+
+@override
+bool operator ==(Object other) {
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _Verdict&&(identical(other.authorId, authorId) || other.authorId == authorId)&&(identical(other.productRef, productRef) || other.productRef == productRef)&&(identical(other.space, space) || other.space == space)&&(identical(other.value, value) || other.value == value)&&(identical(other.stars, stars) || other.stars == stars)&&(identical(other.note, note) || other.note == note)&&(identical(other.updatedAt, updatedAt) || other.updatedAt == updatedAt)&&(identical(other.version, version) || other.version == version)&&(identical(other.deleted, deleted) || other.deleted == deleted)&&(identical(other.schemaVersion, schemaVersion) || other.schemaVersion == schemaVersion));
+}
+
+@JsonKey(includeFromJson: false, includeToJson: false)
+@override
+int get hashCode {
+    return Object.hash(runtimeType,authorId,productRef,space,value,stars,note,updatedAt,version,deleted,schemaVersion);
+}
+
+@override
+String toString() {
+    return 'Verdict(authorId: $authorId, productRef: $productRef, space: $space, value: $value, stars: $stars, note: $note, updatedAt: $updatedAt, version: $version, deleted: $deleted, schemaVersion: $schemaVersion)';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class _$VerdictCopyWith<$Res> implements $VerdictCopyWith<$Res> {
+  factory _$VerdictCopyWith(_Verdict value, $Res Function(_Verdict) _then) = __$VerdictCopyWithImpl;
+@override @useResult
+$Res call({
+@JsonKey(name: 'author_id') String authorId,@JsonKey(name: 'product_ref') String productRef, Space space, VerdictValue value, int? stars, String? note,@JsonKey(name: 'updated_at') DateTime updatedAt, int version, bool deleted,@JsonKey(name: 'schema_version') int schemaVersion
+});
+
+
+
+
+}
+/// @nodoc
+class __$VerdictCopyWithImpl<$Res>
+    implements _$VerdictCopyWith<$Res> {
+  __$VerdictCopyWithImpl(this._self, this._then);
+
+  final _Verdict _self;
+  final $Res Function(_Verdict) _then;
+
+/// Create a copy of Verdict
+/// with the given fields replaced by the non-null parameter values.
+@override @pragma('vm:prefer-inline') $Res call({Object? authorId = null,Object? productRef = null,Object? space = null,Object? value = null,Object? stars = freezed,Object? note = freezed,Object? updatedAt = null,Object? version = null,Object? deleted = null,Object? schemaVersion = null,}) {
+  return _then(_Verdict(
+authorId: null == authorId ? _self.authorId : authorId // ignore: cast_nullable_to_non_nullable
+as String,productRef: null == productRef ? _self.productRef : productRef // ignore: cast_nullable_to_non_nullable
+as String,space: null == space ? _self.space : space // ignore: cast_nullable_to_non_nullable
+as Space,value: null == value ? _self.value : value // ignore: cast_nullable_to_non_nullable
+as VerdictValue,stars: freezed == stars ? _self.stars : stars // ignore: cast_nullable_to_non_nullable
+as int?,note: freezed == note ? _self.note : note // ignore: cast_nullable_to_non_nullable
+as String?,updatedAt: null == updatedAt ? _self.updatedAt : updatedAt // ignore: cast_nullable_to_non_nullable
+as DateTime,version: null == version ? _self.version : version // ignore: cast_nullable_to_non_nullable
+as int,deleted: null == deleted ? _self.deleted : deleted // ignore: cast_nullable_to_non_nullable
+as bool,schemaVersion: null == schemaVersion ? _self.schemaVersion : schemaVersion // ignore: cast_nullable_to_non_nullable
+as int,
+  ));
+}
+
+
+}
+
+
+/// @nodoc
+mixin _$AuthorProfile {
+
+ String get id; String get name; String get emoji;@JsonKey(name: 'schema_version') int get schemaVersion;/// Local-only: when data from this author last arrived (import/sync).
+/// Drives the "> 24 h" freshness line; never written to files.
+@JsonKey(includeFromJson: false, includeToJson: false) DateTime? get lastReceivedAt;
+/// Create a copy of AuthorProfile
+/// with the given fields replaced by the non-null parameter values.
+@JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+$AuthorProfileCopyWith<AuthorProfile> get copyWith => _$AuthorProfileCopyWithImpl<AuthorProfile>(this as AuthorProfile, _$identity);
+
+  /// Serializes this AuthorProfile to a JSON map.
+  Map<String, dynamic> toJson();
+
+
+@override
+bool operator ==(Object other) {
+  final _this = this as AuthorProfile;
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is AuthorProfile&&(identical(other.id, _this.id) || other.id == _this.id)&&(identical(other.name, _this.name) || other.name == _this.name)&&(identical(other.emoji, _this.emoji) || other.emoji == _this.emoji)&&(identical(other.schemaVersion, _this.schemaVersion) || other.schemaVersion == _this.schemaVersion)&&(identical(other.lastReceivedAt, _this.lastReceivedAt) || other.lastReceivedAt == _this.lastReceivedAt));
+}
+
+@JsonKey(includeFromJson: false, includeToJson: false)
+@override
+int get hashCode {
+  final _this = this as AuthorProfile;
+  return Object.hash(runtimeType,_this.id,_this.name,_this.emoji,_this.schemaVersion,_this.lastReceivedAt);
+}
+
+@override
+String toString() {
+  final _this = this as AuthorProfile;
+  return 'AuthorProfile(id: ${_this.id}, name: ${_this.name}, emoji: ${_this.emoji}, schemaVersion: ${_this.schemaVersion}, lastReceivedAt: ${_this.lastReceivedAt})';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class $AuthorProfileCopyWith<$Res>  {
+  factory $AuthorProfileCopyWith(AuthorProfile value, $Res Function(AuthorProfile) _then) = _$AuthorProfileCopyWithImpl;
+@useResult
+$Res call({
+ String id, String name, String emoji,@JsonKey(name: 'schema_version') int schemaVersion,@JsonKey(includeFromJson: false, includeToJson: false) DateTime? lastReceivedAt
+});
+
+
+
+
+}
+/// @nodoc
+class _$AuthorProfileCopyWithImpl<$Res>
+    implements $AuthorProfileCopyWith<$Res> {
+  _$AuthorProfileCopyWithImpl(this._self, this._then);
+
+  final AuthorProfile _self;
+  final $Res Function(AuthorProfile) _then;
+
+/// Create a copy of AuthorProfile
+/// with the given fields replaced by the non-null parameter values.
+@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? name = null,Object? emoji = null,Object? schemaVersion = null,Object? lastReceivedAt = freezed,}) {
+  return _then(AuthorProfile(
+id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
+as String,name: null == name ? _self.name : name // ignore: cast_nullable_to_non_nullable
+as String,emoji: null == emoji ? _self.emoji : emoji // ignore: cast_nullable_to_non_nullable
+as String,schemaVersion: null == schemaVersion ? _self.schemaVersion : schemaVersion // ignore: cast_nullable_to_non_nullable
+as int,lastReceivedAt: freezed == lastReceivedAt ? _self.lastReceivedAt : lastReceivedAt // ignore: cast_nullable_to_non_nullable
+as DateTime?,
+  ));
+}
+
+}
+
+
+/// Adds pattern-matching-related methods to [AuthorProfile].
+extension AuthorProfilePatterns on AuthorProfile {
+/// A variant of `map` that fallback to returning `orElse`.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case _:
+///     return orElse();
+/// }
+/// ```
+
+@optionalTypeArgs TResult maybeMap<TResult extends Object?>(TResult Function( _AuthorProfile value)?  $default,{required TResult orElse(),}){
+final _that = this;
+switch (_that) {
+case _AuthorProfile() when $default != null:
+return $default(_that);case _:
+  return orElse();
+
+}
+}
+/// A `switch`-like method, using callbacks.
+///
+/// Callbacks receives the raw object, upcasted.
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case final Subclass2 value:
+///     return ...;
+/// }
+/// ```
+
+@optionalTypeArgs TResult map<TResult extends Object?>(TResult Function( _AuthorProfile value)  $default,){
+final _that = this;
+switch (_that) {
+case _AuthorProfile():
+return $default(_that);case _:
+  throw StateError('Unexpected subclass');
+
+}
+}
+/// A variant of `map` that fallback to returning `null`.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case _:
+///     return null;
+/// }
+/// ```
+
+@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>(TResult? Function( _AuthorProfile value)?  $default,){
+final _that = this;
+switch (_that) {
+case _AuthorProfile() when $default != null:
+return $default(_that);case _:
+  return null;
+
+}
+}
+/// A variant of `when` that fallback to an `orElse` callback.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case _:
+///     return orElse();
+/// }
+/// ```
+
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String id,  String name,  String emoji, @JsonKey(name: 'schema_version')  int schemaVersion, @JsonKey(includeFromJson: false, includeToJson: false)  DateTime? lastReceivedAt)?  $default,{required TResult orElse(),}) {final _that = this;
+switch (_that) {
+case _AuthorProfile() when $default != null:
+return $default(_that.id,_that.name,_that.emoji,_that.schemaVersion,_that.lastReceivedAt);case _:
+  return orElse();
+
+}
+}
+/// A `switch`-like method, using callbacks.
+///
+/// As opposed to `map`, this offers destructuring.
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case Subclass2(:final field2):
+///     return ...;
+/// }
+/// ```
+
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String id,  String name,  String emoji, @JsonKey(name: 'schema_version')  int schemaVersion, @JsonKey(includeFromJson: false, includeToJson: false)  DateTime? lastReceivedAt)  $default,) {final _that = this;
+switch (_that) {
+case _AuthorProfile():
+return $default(_that.id,_that.name,_that.emoji,_that.schemaVersion,_that.lastReceivedAt);case _:
+  throw StateError('Unexpected subclass');
+
+}
+}
+/// A variant of `when` that fallback to returning `null`
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case _:
+///     return null;
+/// }
+/// ```
+
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String id,  String name,  String emoji, @JsonKey(name: 'schema_version')  int schemaVersion, @JsonKey(includeFromJson: false, includeToJson: false)  DateTime? lastReceivedAt)?  $default,) {final _that = this;
+switch (_that) {
+case _AuthorProfile() when $default != null:
+return $default(_that.id,_that.name,_that.emoji,_that.schemaVersion,_that.lastReceivedAt);case _:
+  return null;
+
+}
+}
+
+}
+
+/// @nodoc
+@JsonSerializable()
+
+class _AuthorProfile implements AuthorProfile {
+  const _AuthorProfile({required this.id, required this.name, this.emoji = '🙂', @JsonKey(name: 'schema_version') this.schemaVersion = kSchemaVersion, @JsonKey(includeFromJson: false, includeToJson: false) this.lastReceivedAt});
+  factory _AuthorProfile.fromJson(Map<String, dynamic> json) => _$AuthorProfileFromJson(json);
+
+@override final  String id;
+@override final  String name;
+@override@JsonKey() final  String emoji;
+@override@JsonKey(name: 'schema_version') final  int schemaVersion;
+/// Local-only: when data from this author last arrived (import/sync).
+/// Drives the "> 24 h" freshness line; never written to files.
+@override@JsonKey(includeFromJson: false, includeToJson: false) final  DateTime? lastReceivedAt;
+
+/// Create a copy of AuthorProfile
+/// with the given fields replaced by the non-null parameter values.
+@override @JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+_$AuthorProfileCopyWith<_AuthorProfile> get copyWith => __$AuthorProfileCopyWithImpl<_AuthorProfile>(this, _$identity);
+
+@override
+Map<String, dynamic> toJson() {
+  return _$AuthorProfileToJson(this, );
+}
+
+@override
+bool operator ==(Object other) {
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _AuthorProfile&&(identical(other.id, id) || other.id == id)&&(identical(other.name, name) || other.name == name)&&(identical(other.emoji, emoji) || other.emoji == emoji)&&(identical(other.schemaVersion, schemaVersion) || other.schemaVersion == schemaVersion)&&(identical(other.lastReceivedAt, lastReceivedAt) || other.lastReceivedAt == lastReceivedAt));
+}
+
+@JsonKey(includeFromJson: false, includeToJson: false)
+@override
+int get hashCode {
+    return Object.hash(runtimeType,id,name,emoji,schemaVersion,lastReceivedAt);
+}
+
+@override
+String toString() {
+    return 'AuthorProfile(id: $id, name: $name, emoji: $emoji, schemaVersion: $schemaVersion, lastReceivedAt: $lastReceivedAt)';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class _$AuthorProfileCopyWith<$Res> implements $AuthorProfileCopyWith<$Res> {
+  factory _$AuthorProfileCopyWith(_AuthorProfile value, $Res Function(_AuthorProfile) _then) = __$AuthorProfileCopyWithImpl;
+@override @useResult
+$Res call({
+ String id, String name, String emoji,@JsonKey(name: 'schema_version') int schemaVersion,@JsonKey(includeFromJson: false, includeToJson: false) DateTime? lastReceivedAt
+});
+
+
+
+
+}
+/// @nodoc
+class __$AuthorProfileCopyWithImpl<$Res>
+    implements _$AuthorProfileCopyWith<$Res> {
+  __$AuthorProfileCopyWithImpl(this._self, this._then);
+
+  final _AuthorProfile _self;
+  final $Res Function(_AuthorProfile) _then;
+
+/// Create a copy of AuthorProfile
+/// with the given fields replaced by the non-null parameter values.
+@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? name = null,Object? emoji = null,Object? schemaVersion = null,Object? lastReceivedAt = freezed,}) {
+  return _then(_AuthorProfile(
+id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
+as String,name: null == name ? _self.name : name // ignore: cast_nullable_to_non_nullable
+as String,emoji: null == emoji ? _self.emoji : emoji // ignore: cast_nullable_to_non_nullable
+as String,schemaVersion: null == schemaVersion ? _self.schemaVersion : schemaVersion // ignore: cast_nullable_to_non_nullable
+as int,lastReceivedAt: freezed == lastReceivedAt ? _self.lastReceivedAt : lastReceivedAt // ignore: cast_nullable_to_non_nullable
+as DateTime?,
+  ));
+}
+
+
+}
+
+
+/// @nodoc
+mixin _$GroupMember {
+
+ String get id; String get name; String get emoji; MemberRole get role;@JsonKey(name: 'joined_at') DateTime get joinedAt;@JsonKey(name: 'left_at') DateTime? get leftAt;
+/// Create a copy of GroupMember
+/// with the given fields replaced by the non-null parameter values.
+@JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+$GroupMemberCopyWith<GroupMember> get copyWith => _$GroupMemberCopyWithImpl<GroupMember>(this as GroupMember, _$identity);
+
+  /// Serializes this GroupMember to a JSON map.
+  Map<String, dynamic> toJson();
+
+
+@override
+bool operator ==(Object other) {
+  final _this = this as GroupMember;
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is GroupMember&&(identical(other.id, _this.id) || other.id == _this.id)&&(identical(other.name, _this.name) || other.name == _this.name)&&(identical(other.emoji, _this.emoji) || other.emoji == _this.emoji)&&(identical(other.role, _this.role) || other.role == _this.role)&&(identical(other.joinedAt, _this.joinedAt) || other.joinedAt == _this.joinedAt)&&(identical(other.leftAt, _this.leftAt) || other.leftAt == _this.leftAt));
+}
+
+@JsonKey(includeFromJson: false, includeToJson: false)
+@override
+int get hashCode {
+  final _this = this as GroupMember;
+  return Object.hash(runtimeType,_this.id,_this.name,_this.emoji,_this.role,_this.joinedAt,_this.leftAt);
+}
+
+@override
+String toString() {
+  final _this = this as GroupMember;
+  return 'GroupMember(id: ${_this.id}, name: ${_this.name}, emoji: ${_this.emoji}, role: ${_this.role}, joinedAt: ${_this.joinedAt}, leftAt: ${_this.leftAt})';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class $GroupMemberCopyWith<$Res>  {
+  factory $GroupMemberCopyWith(GroupMember value, $Res Function(GroupMember) _then) = _$GroupMemberCopyWithImpl;
+@useResult
+$Res call({
+ String id, String name, String emoji, MemberRole role,@JsonKey(name: 'joined_at') DateTime joinedAt,@JsonKey(name: 'left_at') DateTime? leftAt
+});
+
+
+
+
+}
+/// @nodoc
+class _$GroupMemberCopyWithImpl<$Res>
+    implements $GroupMemberCopyWith<$Res> {
+  _$GroupMemberCopyWithImpl(this._self, this._then);
+
+  final GroupMember _self;
+  final $Res Function(GroupMember) _then;
+
+/// Create a copy of GroupMember
+/// with the given fields replaced by the non-null parameter values.
+@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? name = null,Object? emoji = null,Object? role = null,Object? joinedAt = null,Object? leftAt = freezed,}) {
+  return _then(GroupMember(
+id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
+as String,name: null == name ? _self.name : name // ignore: cast_nullable_to_non_nullable
+as String,emoji: null == emoji ? _self.emoji : emoji // ignore: cast_nullable_to_non_nullable
+as String,role: null == role ? _self.role : role // ignore: cast_nullable_to_non_nullable
+as MemberRole,joinedAt: null == joinedAt ? _self.joinedAt : joinedAt // ignore: cast_nullable_to_non_nullable
+as DateTime,leftAt: freezed == leftAt ? _self.leftAt : leftAt // ignore: cast_nullable_to_non_nullable
+as DateTime?,
+  ));
+}
+
+}
+
+
+/// Adds pattern-matching-related methods to [GroupMember].
+extension GroupMemberPatterns on GroupMember {
+/// A variant of `map` that fallback to returning `orElse`.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case _:
+///     return orElse();
+/// }
+/// ```
+
+@optionalTypeArgs TResult maybeMap<TResult extends Object?>(TResult Function( _GroupMember value)?  $default,{required TResult orElse(),}){
+final _that = this;
+switch (_that) {
+case _GroupMember() when $default != null:
+return $default(_that);case _:
+  return orElse();
+
+}
+}
+/// A `switch`-like method, using callbacks.
+///
+/// Callbacks receives the raw object, upcasted.
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case final Subclass2 value:
+///     return ...;
+/// }
+/// ```
+
+@optionalTypeArgs TResult map<TResult extends Object?>(TResult Function( _GroupMember value)  $default,){
+final _that = this;
+switch (_that) {
+case _GroupMember():
+return $default(_that);case _:
+  throw StateError('Unexpected subclass');
+
+}
+}
+/// A variant of `map` that fallback to returning `null`.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case _:
+///     return null;
+/// }
+/// ```
+
+@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>(TResult? Function( _GroupMember value)?  $default,){
+final _that = this;
+switch (_that) {
+case _GroupMember() when $default != null:
+return $default(_that);case _:
+  return null;
+
+}
+}
+/// A variant of `when` that fallback to an `orElse` callback.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case _:
+///     return orElse();
+/// }
+/// ```
+
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String id,  String name,  String emoji,  MemberRole role, @JsonKey(name: 'joined_at')  DateTime joinedAt, @JsonKey(name: 'left_at')  DateTime? leftAt)?  $default,{required TResult orElse(),}) {final _that = this;
+switch (_that) {
+case _GroupMember() when $default != null:
+return $default(_that.id,_that.name,_that.emoji,_that.role,_that.joinedAt,_that.leftAt);case _:
+  return orElse();
+
+}
+}
+/// A `switch`-like method, using callbacks.
+///
+/// As opposed to `map`, this offers destructuring.
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case Subclass2(:final field2):
+///     return ...;
+/// }
+/// ```
+
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String id,  String name,  String emoji,  MemberRole role, @JsonKey(name: 'joined_at')  DateTime joinedAt, @JsonKey(name: 'left_at')  DateTime? leftAt)  $default,) {final _that = this;
+switch (_that) {
+case _GroupMember():
+return $default(_that.id,_that.name,_that.emoji,_that.role,_that.joinedAt,_that.leftAt);case _:
+  throw StateError('Unexpected subclass');
+
+}
+}
+/// A variant of `when` that fallback to returning `null`
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case _:
+///     return null;
+/// }
+/// ```
+
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String id,  String name,  String emoji,  MemberRole role, @JsonKey(name: 'joined_at')  DateTime joinedAt, @JsonKey(name: 'left_at')  DateTime? leftAt)?  $default,) {final _that = this;
+switch (_that) {
+case _GroupMember() when $default != null:
+return $default(_that.id,_that.name,_that.emoji,_that.role,_that.joinedAt,_that.leftAt);case _:
+  return null;
+
+}
+}
+
+}
+
+/// @nodoc
+@JsonSerializable()
+
+class _GroupMember implements GroupMember {
+  const _GroupMember({required this.id, required this.name, this.emoji = '🙂', required this.role, @JsonKey(name: 'joined_at') required this.joinedAt, @JsonKey(name: 'left_at') this.leftAt});
+  factory _GroupMember.fromJson(Map<String, dynamic> json) => _$GroupMemberFromJson(json);
+
+@override final  String id;
+@override final  String name;
+@override@JsonKey() final  String emoji;
+@override final  MemberRole role;
+@override@JsonKey(name: 'joined_at') final  DateTime joinedAt;
+@override@JsonKey(name: 'left_at') final  DateTime? leftAt;
+
+/// Create a copy of GroupMember
+/// with the given fields replaced by the non-null parameter values.
+@override @JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+_$GroupMemberCopyWith<_GroupMember> get copyWith => __$GroupMemberCopyWithImpl<_GroupMember>(this, _$identity);
+
+@override
+Map<String, dynamic> toJson() {
+  return _$GroupMemberToJson(this, );
+}
+
+@override
+bool operator ==(Object other) {
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _GroupMember&&(identical(other.id, id) || other.id == id)&&(identical(other.name, name) || other.name == name)&&(identical(other.emoji, emoji) || other.emoji == emoji)&&(identical(other.role, role) || other.role == role)&&(identical(other.joinedAt, joinedAt) || other.joinedAt == joinedAt)&&(identical(other.leftAt, leftAt) || other.leftAt == leftAt));
+}
+
+@JsonKey(includeFromJson: false, includeToJson: false)
+@override
+int get hashCode {
+    return Object.hash(runtimeType,id,name,emoji,role,joinedAt,leftAt);
+}
+
+@override
+String toString() {
+    return 'GroupMember(id: $id, name: $name, emoji: $emoji, role: $role, joinedAt: $joinedAt, leftAt: $leftAt)';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class _$GroupMemberCopyWith<$Res> implements $GroupMemberCopyWith<$Res> {
+  factory _$GroupMemberCopyWith(_GroupMember value, $Res Function(_GroupMember) _then) = __$GroupMemberCopyWithImpl;
+@override @useResult
+$Res call({
+ String id, String name, String emoji, MemberRole role,@JsonKey(name: 'joined_at') DateTime joinedAt,@JsonKey(name: 'left_at') DateTime? leftAt
+});
+
+
+
+
+}
+/// @nodoc
+class __$GroupMemberCopyWithImpl<$Res>
+    implements _$GroupMemberCopyWith<$Res> {
+  __$GroupMemberCopyWithImpl(this._self, this._then);
+
+  final _GroupMember _self;
+  final $Res Function(_GroupMember) _then;
+
+/// Create a copy of GroupMember
+/// with the given fields replaced by the non-null parameter values.
+@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? name = null,Object? emoji = null,Object? role = null,Object? joinedAt = null,Object? leftAt = freezed,}) {
+  return _then(_GroupMember(
+id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
+as String,name: null == name ? _self.name : name // ignore: cast_nullable_to_non_nullable
+as String,emoji: null == emoji ? _self.emoji : emoji // ignore: cast_nullable_to_non_nullable
+as String,role: null == role ? _self.role : role // ignore: cast_nullable_to_non_nullable
+as MemberRole,joinedAt: null == joinedAt ? _self.joinedAt : joinedAt // ignore: cast_nullable_to_non_nullable
+as DateTime,leftAt: freezed == leftAt ? _self.leftAt : leftAt // ignore: cast_nullable_to_non_nullable
+as DateTime?,
+  ));
+}
+
+
+}
+
+
+/// @nodoc
+mixin _$GroupManifest {
+
+@JsonKey(name: 'group_id') String get groupId; String get name; String get key; List<GroupMember> get members;@JsonKey(name: 'schema_version') int get schemaVersion;
+/// Create a copy of GroupManifest
+/// with the given fields replaced by the non-null parameter values.
+@JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+$GroupManifestCopyWith<GroupManifest> get copyWith => _$GroupManifestCopyWithImpl<GroupManifest>(this as GroupManifest, _$identity);
+
+  /// Serializes this GroupManifest to a JSON map.
+  Map<String, dynamic> toJson();
+
+
+@override
+bool operator ==(Object other) {
+  final _this = this as GroupManifest;
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is GroupManifest&&(identical(other.groupId, _this.groupId) || other.groupId == _this.groupId)&&(identical(other.name, _this.name) || other.name == _this.name)&&(identical(other.key, _this.key) || other.key == _this.key)&&const DeepCollectionEquality().equals(other.members, _this.members)&&(identical(other.schemaVersion, _this.schemaVersion) || other.schemaVersion == _this.schemaVersion));
+}
+
+@JsonKey(includeFromJson: false, includeToJson: false)
+@override
+int get hashCode {
+  final _this = this as GroupManifest;
+  return Object.hash(runtimeType,_this.groupId,_this.name,_this.key,const DeepCollectionEquality().hash(_this.members),_this.schemaVersion);
+}
+
+@override
+String toString() {
+  final _this = this as GroupManifest;
+  return 'GroupManifest(groupId: ${_this.groupId}, name: ${_this.name}, key: ${_this.key}, members: ${_this.members}, schemaVersion: ${_this.schemaVersion})';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class $GroupManifestCopyWith<$Res>  {
+  factory $GroupManifestCopyWith(GroupManifest value, $Res Function(GroupManifest) _then) = _$GroupManifestCopyWithImpl;
+@useResult
+$Res call({
+@JsonKey(name: 'group_id') String groupId, String name, String key, List<GroupMember> members,@JsonKey(name: 'schema_version') int schemaVersion
+});
+
+
+
+
+}
+/// @nodoc
+class _$GroupManifestCopyWithImpl<$Res>
+    implements $GroupManifestCopyWith<$Res> {
+  _$GroupManifestCopyWithImpl(this._self, this._then);
+
+  final GroupManifest _self;
+  final $Res Function(GroupManifest) _then;
+
+/// Create a copy of GroupManifest
+/// with the given fields replaced by the non-null parameter values.
+@pragma('vm:prefer-inline') @override $Res call({Object? groupId = null,Object? name = null,Object? key = null,Object? members = null,Object? schemaVersion = null,}) {
+  return _then(GroupManifest(
+groupId: null == groupId ? _self.groupId : groupId // ignore: cast_nullable_to_non_nullable
+as String,name: null == name ? _self.name : name // ignore: cast_nullable_to_non_nullable
+as String,key: null == key ? _self.key : key // ignore: cast_nullable_to_non_nullable
+as String,members: null == members ? _self.members : members // ignore: cast_nullable_to_non_nullable
+as List<GroupMember>,schemaVersion: null == schemaVersion ? _self.schemaVersion : schemaVersion // ignore: cast_nullable_to_non_nullable
+as int,
+  ));
+}
+
+}
+
+
+/// Adds pattern-matching-related methods to [GroupManifest].
+extension GroupManifestPatterns on GroupManifest {
+/// A variant of `map` that fallback to returning `orElse`.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case _:
+///     return orElse();
+/// }
+/// ```
+
+@optionalTypeArgs TResult maybeMap<TResult extends Object?>(TResult Function( _GroupManifest value)?  $default,{required TResult orElse(),}){
+final _that = this;
+switch (_that) {
+case _GroupManifest() when $default != null:
+return $default(_that);case _:
+  return orElse();
+
+}
+}
+/// A `switch`-like method, using callbacks.
+///
+/// Callbacks receives the raw object, upcasted.
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case final Subclass2 value:
+///     return ...;
+/// }
+/// ```
+
+@optionalTypeArgs TResult map<TResult extends Object?>(TResult Function( _GroupManifest value)  $default,){
+final _that = this;
+switch (_that) {
+case _GroupManifest():
+return $default(_that);case _:
+  throw StateError('Unexpected subclass');
+
+}
+}
+/// A variant of `map` that fallback to returning `null`.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case _:
+///     return null;
+/// }
+/// ```
+
+@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>(TResult? Function( _GroupManifest value)?  $default,){
+final _that = this;
+switch (_that) {
+case _GroupManifest() when $default != null:
+return $default(_that);case _:
+  return null;
+
+}
+}
+/// A variant of `when` that fallback to an `orElse` callback.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case _:
+///     return orElse();
+/// }
+/// ```
+
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function(@JsonKey(name: 'group_id')  String groupId,  String name,  String key,  List<GroupMember> members, @JsonKey(name: 'schema_version')  int schemaVersion)?  $default,{required TResult orElse(),}) {final _that = this;
+switch (_that) {
+case _GroupManifest() when $default != null:
+return $default(_that.groupId,_that.name,_that.key,_that.members,_that.schemaVersion);case _:
+  return orElse();
+
+}
+}
+/// A `switch`-like method, using callbacks.
+///
+/// As opposed to `map`, this offers destructuring.
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case Subclass2(:final field2):
+///     return ...;
+/// }
+/// ```
+
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function(@JsonKey(name: 'group_id')  String groupId,  String name,  String key,  List<GroupMember> members, @JsonKey(name: 'schema_version')  int schemaVersion)  $default,) {final _that = this;
+switch (_that) {
+case _GroupManifest():
+return $default(_that.groupId,_that.name,_that.key,_that.members,_that.schemaVersion);case _:
+  throw StateError('Unexpected subclass');
+
+}
+}
+/// A variant of `when` that fallback to returning `null`
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case _:
+///     return null;
+/// }
+/// ```
+
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function(@JsonKey(name: 'group_id')  String groupId,  String name,  String key,  List<GroupMember> members, @JsonKey(name: 'schema_version')  int schemaVersion)?  $default,) {final _that = this;
+switch (_that) {
+case _GroupManifest() when $default != null:
+return $default(_that.groupId,_that.name,_that.key,_that.members,_that.schemaVersion);case _:
+  return null;
+
+}
+}
+
+}
+
+/// @nodoc
+@JsonSerializable()
+
+class _GroupManifest implements GroupManifest {
+  const _GroupManifest({@JsonKey(name: 'group_id') required this.groupId, required this.name, required this.key, required  List<GroupMember> members, @JsonKey(name: 'schema_version') this.schemaVersion = kSchemaVersion}): _members = members;
+  factory _GroupManifest.fromJson(Map<String, dynamic> json) => _$GroupManifestFromJson(json);
+
+@override@JsonKey(name: 'group_id') final  String groupId;
+@override final  String name;
+@override final  String key;
+ final  List<GroupMember> _members;
+@override List<GroupMember> get members {
+  if (_members is EqualUnmodifiableListView) return _members;
+  // ignore: implicit_dynamic_type
+  return EqualUnmodifiableListView(_members);
+}
+
+@override@JsonKey(name: 'schema_version') final  int schemaVersion;
+
+/// Create a copy of GroupManifest
+/// with the given fields replaced by the non-null parameter values.
+@override @JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+_$GroupManifestCopyWith<_GroupManifest> get copyWith => __$GroupManifestCopyWithImpl<_GroupManifest>(this, _$identity);
+
+@override
+Map<String, dynamic> toJson() {
+  return _$GroupManifestToJson(this, );
+}
+
+@override
+bool operator ==(Object other) {
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _GroupManifest&&(identical(other.groupId, groupId) || other.groupId == groupId)&&(identical(other.name, name) || other.name == name)&&(identical(other.key, key) || other.key == key)&&const DeepCollectionEquality().equals(other.members, _members)&&(identical(other.schemaVersion, schemaVersion) || other.schemaVersion == schemaVersion));
+}
+
+@JsonKey(includeFromJson: false, includeToJson: false)
+@override
+int get hashCode {
+    return Object.hash(runtimeType,groupId,name,key,const DeepCollectionEquality().hash(_members),schemaVersion);
+}
+
+@override
+String toString() {
+    return 'GroupManifest(groupId: $groupId, name: $name, key: $key, members: $members, schemaVersion: $schemaVersion)';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class _$GroupManifestCopyWith<$Res> implements $GroupManifestCopyWith<$Res> {
+  factory _$GroupManifestCopyWith(_GroupManifest value, $Res Function(_GroupManifest) _then) = __$GroupManifestCopyWithImpl;
+@override @useResult
+$Res call({
+@JsonKey(name: 'group_id') String groupId, String name, String key, List<GroupMember> members,@JsonKey(name: 'schema_version') int schemaVersion
+});
+
+
+
+
+}
+/// @nodoc
+class __$GroupManifestCopyWithImpl<$Res>
+    implements _$GroupManifestCopyWith<$Res> {
+  __$GroupManifestCopyWithImpl(this._self, this._then);
+
+  final _GroupManifest _self;
+  final $Res Function(_GroupManifest) _then;
+
+/// Create a copy of GroupManifest
+/// with the given fields replaced by the non-null parameter values.
+@override @pragma('vm:prefer-inline') $Res call({Object? groupId = null,Object? name = null,Object? key = null,Object? members = null,Object? schemaVersion = null,}) {
+  return _then(_GroupManifest(
+groupId: null == groupId ? _self.groupId : groupId // ignore: cast_nullable_to_non_nullable
+as String,name: null == name ? _self.name : name // ignore: cast_nullable_to_non_nullable
+as String,key: null == key ? _self.key : key // ignore: cast_nullable_to_non_nullable
+as String,members: null == members ? _self._members : members // ignore: cast_nullable_to_non_nullable
+as List<GroupMember>,schemaVersion: null == schemaVersion ? _self.schemaVersion : schemaVersion // ignore: cast_nullable_to_non_nullable
+as int,
+  ));
+}
+
+
+}
+
+
+/// @nodoc
+mixin _$CodeAlias {
+
+ String get code;@JsonKey(name: 'product_ref') String get productRef; CodeKind get kind;@JsonKey(name: 'created_at') DateTime get createdAt;@JsonKey(name: 'schema_version') int get schemaVersion;
+/// Create a copy of CodeAlias
+/// with the given fields replaced by the non-null parameter values.
+@JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+$CodeAliasCopyWith<CodeAlias> get copyWith => _$CodeAliasCopyWithImpl<CodeAlias>(this as CodeAlias, _$identity);
+
+  /// Serializes this CodeAlias to a JSON map.
+  Map<String, dynamic> toJson();
+
+
+@override
+bool operator ==(Object other) {
+  final _this = this as CodeAlias;
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is CodeAlias&&(identical(other.code, _this.code) || other.code == _this.code)&&(identical(other.productRef, _this.productRef) || other.productRef == _this.productRef)&&(identical(other.kind, _this.kind) || other.kind == _this.kind)&&(identical(other.createdAt, _this.createdAt) || other.createdAt == _this.createdAt)&&(identical(other.schemaVersion, _this.schemaVersion) || other.schemaVersion == _this.schemaVersion));
+}
+
+@JsonKey(includeFromJson: false, includeToJson: false)
+@override
+int get hashCode {
+  final _this = this as CodeAlias;
+  return Object.hash(runtimeType,_this.code,_this.productRef,_this.kind,_this.createdAt,_this.schemaVersion);
+}
+
+@override
+String toString() {
+  final _this = this as CodeAlias;
+  return 'CodeAlias(code: ${_this.code}, productRef: ${_this.productRef}, kind: ${_this.kind}, createdAt: ${_this.createdAt}, schemaVersion: ${_this.schemaVersion})';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class $CodeAliasCopyWith<$Res>  {
+  factory $CodeAliasCopyWith(CodeAlias value, $Res Function(CodeAlias) _then) = _$CodeAliasCopyWithImpl;
+@useResult
+$Res call({
+ String code,@JsonKey(name: 'product_ref') String productRef, CodeKind kind,@JsonKey(name: 'created_at') DateTime createdAt,@JsonKey(name: 'schema_version') int schemaVersion
+});
+
+
+
+
+}
+/// @nodoc
+class _$CodeAliasCopyWithImpl<$Res>
+    implements $CodeAliasCopyWith<$Res> {
+  _$CodeAliasCopyWithImpl(this._self, this._then);
+
+  final CodeAlias _self;
+  final $Res Function(CodeAlias) _then;
+
+/// Create a copy of CodeAlias
+/// with the given fields replaced by the non-null parameter values.
+@pragma('vm:prefer-inline') @override $Res call({Object? code = null,Object? productRef = null,Object? kind = null,Object? createdAt = null,Object? schemaVersion = null,}) {
+  return _then(CodeAlias(
+code: null == code ? _self.code : code // ignore: cast_nullable_to_non_nullable
+as String,productRef: null == productRef ? _self.productRef : productRef // ignore: cast_nullable_to_non_nullable
+as String,kind: null == kind ? _self.kind : kind // ignore: cast_nullable_to_non_nullable
+as CodeKind,createdAt: null == createdAt ? _self.createdAt : createdAt // ignore: cast_nullable_to_non_nullable
+as DateTime,schemaVersion: null == schemaVersion ? _self.schemaVersion : schemaVersion // ignore: cast_nullable_to_non_nullable
+as int,
+  ));
+}
+
+}
+
+
+/// Adds pattern-matching-related methods to [CodeAlias].
+extension CodeAliasPatterns on CodeAlias {
+/// A variant of `map` that fallback to returning `orElse`.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case _:
+///     return orElse();
+/// }
+/// ```
+
+@optionalTypeArgs TResult maybeMap<TResult extends Object?>(TResult Function( _CodeAlias value)?  $default,{required TResult orElse(),}){
+final _that = this;
+switch (_that) {
+case _CodeAlias() when $default != null:
+return $default(_that);case _:
+  return orElse();
+
+}
+}
+/// A `switch`-like method, using callbacks.
+///
+/// Callbacks receives the raw object, upcasted.
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case final Subclass2 value:
+///     return ...;
+/// }
+/// ```
+
+@optionalTypeArgs TResult map<TResult extends Object?>(TResult Function( _CodeAlias value)  $default,){
+final _that = this;
+switch (_that) {
+case _CodeAlias():
+return $default(_that);case _:
+  throw StateError('Unexpected subclass');
+
+}
+}
+/// A variant of `map` that fallback to returning `null`.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case _:
+///     return null;
+/// }
+/// ```
+
+@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>(TResult? Function( _CodeAlias value)?  $default,){
+final _that = this;
+switch (_that) {
+case _CodeAlias() when $default != null:
+return $default(_that);case _:
+  return null;
+
+}
+}
+/// A variant of `when` that fallback to an `orElse` callback.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case _:
+///     return orElse();
+/// }
+/// ```
+
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String code, @JsonKey(name: 'product_ref')  String productRef,  CodeKind kind, @JsonKey(name: 'created_at')  DateTime createdAt, @JsonKey(name: 'schema_version')  int schemaVersion)?  $default,{required TResult orElse(),}) {final _that = this;
+switch (_that) {
+case _CodeAlias() when $default != null:
+return $default(_that.code,_that.productRef,_that.kind,_that.createdAt,_that.schemaVersion);case _:
+  return orElse();
+
+}
+}
+/// A `switch`-like method, using callbacks.
+///
+/// As opposed to `map`, this offers destructuring.
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case Subclass2(:final field2):
+///     return ...;
+/// }
+/// ```
+
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String code, @JsonKey(name: 'product_ref')  String productRef,  CodeKind kind, @JsonKey(name: 'created_at')  DateTime createdAt, @JsonKey(name: 'schema_version')  int schemaVersion)  $default,) {final _that = this;
+switch (_that) {
+case _CodeAlias():
+return $default(_that.code,_that.productRef,_that.kind,_that.createdAt,_that.schemaVersion);case _:
+  throw StateError('Unexpected subclass');
+
+}
+}
+/// A variant of `when` that fallback to returning `null`
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case _:
+///     return null;
+/// }
+/// ```
+
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String code, @JsonKey(name: 'product_ref')  String productRef,  CodeKind kind, @JsonKey(name: 'created_at')  DateTime createdAt, @JsonKey(name: 'schema_version')  int schemaVersion)?  $default,) {final _that = this;
+switch (_that) {
+case _CodeAlias() when $default != null:
+return $default(_that.code,_that.productRef,_that.kind,_that.createdAt,_that.schemaVersion);case _:
+  return null;
+
+}
+}
+
+}
+
+/// @nodoc
+@JsonSerializable()
+
+class _CodeAlias implements CodeAlias {
+  const _CodeAlias({required this.code, @JsonKey(name: 'product_ref') required this.productRef, required this.kind, @JsonKey(name: 'created_at') required this.createdAt, @JsonKey(name: 'schema_version') this.schemaVersion = kSchemaVersion});
+  factory _CodeAlias.fromJson(Map<String, dynamic> json) => _$CodeAliasFromJson(json);
+
+@override final  String code;
+@override@JsonKey(name: 'product_ref') final  String productRef;
+@override final  CodeKind kind;
+@override@JsonKey(name: 'created_at') final  DateTime createdAt;
+@override@JsonKey(name: 'schema_version') final  int schemaVersion;
+
+/// Create a copy of CodeAlias
+/// with the given fields replaced by the non-null parameter values.
+@override @JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+_$CodeAliasCopyWith<_CodeAlias> get copyWith => __$CodeAliasCopyWithImpl<_CodeAlias>(this, _$identity);
+
+@override
+Map<String, dynamic> toJson() {
+  return _$CodeAliasToJson(this, );
+}
+
+@override
+bool operator ==(Object other) {
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _CodeAlias&&(identical(other.code, code) || other.code == code)&&(identical(other.productRef, productRef) || other.productRef == productRef)&&(identical(other.kind, kind) || other.kind == kind)&&(identical(other.createdAt, createdAt) || other.createdAt == createdAt)&&(identical(other.schemaVersion, schemaVersion) || other.schemaVersion == schemaVersion));
+}
+
+@JsonKey(includeFromJson: false, includeToJson: false)
+@override
+int get hashCode {
+    return Object.hash(runtimeType,code,productRef,kind,createdAt,schemaVersion);
+}
+
+@override
+String toString() {
+    return 'CodeAlias(code: $code, productRef: $productRef, kind: $kind, createdAt: $createdAt, schemaVersion: $schemaVersion)';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class _$CodeAliasCopyWith<$Res> implements $CodeAliasCopyWith<$Res> {
+  factory _$CodeAliasCopyWith(_CodeAlias value, $Res Function(_CodeAlias) _then) = __$CodeAliasCopyWithImpl;
+@override @useResult
+$Res call({
+ String code,@JsonKey(name: 'product_ref') String productRef, CodeKind kind,@JsonKey(name: 'created_at') DateTime createdAt,@JsonKey(name: 'schema_version') int schemaVersion
+});
+
+
+
+
+}
+/// @nodoc
+class __$CodeAliasCopyWithImpl<$Res>
+    implements _$CodeAliasCopyWith<$Res> {
+  __$CodeAliasCopyWithImpl(this._self, this._then);
+
+  final _CodeAlias _self;
+  final $Res Function(_CodeAlias) _then;
+
+/// Create a copy of CodeAlias
+/// with the given fields replaced by the non-null parameter values.
+@override @pragma('vm:prefer-inline') $Res call({Object? code = null,Object? productRef = null,Object? kind = null,Object? createdAt = null,Object? schemaVersion = null,}) {
+  return _then(_CodeAlias(
+code: null == code ? _self.code : code // ignore: cast_nullable_to_non_nullable
+as String,productRef: null == productRef ? _self.productRef : productRef // ignore: cast_nullable_to_non_nullable
+as String,kind: null == kind ? _self.kind : kind // ignore: cast_nullable_to_non_nullable
+as CodeKind,createdAt: null == createdAt ? _self.createdAt : createdAt // ignore: cast_nullable_to_non_nullable
+as DateTime,schemaVersion: null == schemaVersion ? _self.schemaVersion : schemaVersion // ignore: cast_nullable_to_non_nullable
+as int,
+  ));
+}
+
+
+}
+
+
+/// @nodoc
+mixin _$ExportBundle {
+
+ String get format;@JsonKey(name: 'schema_version') int get schemaVersion;@JsonKey(name: 'exported_at') DateTime get exportedAt;@JsonKey(name: 'export_kind') ExportKind get exportKind; GroupManifest? get manifest; List<AuthorProfile> get authors; List<Product> get products; List<CodeAlias> get aliases; List<Verdict> get verdicts;
+/// Create a copy of ExportBundle
+/// with the given fields replaced by the non-null parameter values.
+@JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+$ExportBundleCopyWith<ExportBundle> get copyWith => _$ExportBundleCopyWithImpl<ExportBundle>(this as ExportBundle, _$identity);
+
+  /// Serializes this ExportBundle to a JSON map.
+  Map<String, dynamic> toJson();
+
+
+@override
+bool operator ==(Object other) {
+  final _this = this as ExportBundle;
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is ExportBundle&&(identical(other.format, _this.format) || other.format == _this.format)&&(identical(other.schemaVersion, _this.schemaVersion) || other.schemaVersion == _this.schemaVersion)&&(identical(other.exportedAt, _this.exportedAt) || other.exportedAt == _this.exportedAt)&&(identical(other.exportKind, _this.exportKind) || other.exportKind == _this.exportKind)&&(identical(other.manifest, _this.manifest) || other.manifest == _this.manifest)&&const DeepCollectionEquality().equals(other.authors, _this.authors)&&const DeepCollectionEquality().equals(other.products, _this.products)&&const DeepCollectionEquality().equals(other.aliases, _this.aliases)&&const DeepCollectionEquality().equals(other.verdicts, _this.verdicts));
+}
+
+@JsonKey(includeFromJson: false, includeToJson: false)
+@override
+int get hashCode {
+  final _this = this as ExportBundle;
+  return Object.hash(runtimeType,_this.format,_this.schemaVersion,_this.exportedAt,_this.exportKind,_this.manifest,const DeepCollectionEquality().hash(_this.authors),const DeepCollectionEquality().hash(_this.products),const DeepCollectionEquality().hash(_this.aliases),const DeepCollectionEquality().hash(_this.verdicts));
+}
+
+@override
+String toString() {
+  final _this = this as ExportBundle;
+  return 'ExportBundle(format: ${_this.format}, schemaVersion: ${_this.schemaVersion}, exportedAt: ${_this.exportedAt}, exportKind: ${_this.exportKind}, manifest: ${_this.manifest}, authors: ${_this.authors}, products: ${_this.products}, aliases: ${_this.aliases}, verdicts: ${_this.verdicts})';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class $ExportBundleCopyWith<$Res>  {
+  factory $ExportBundleCopyWith(ExportBundle value, $Res Function(ExportBundle) _then) = _$ExportBundleCopyWithImpl;
+@useResult
+$Res call({
+ String format,@JsonKey(name: 'schema_version') int schemaVersion,@JsonKey(name: 'exported_at') DateTime exportedAt,@JsonKey(name: 'export_kind') ExportKind exportKind, GroupManifest? manifest, List<AuthorProfile> authors, List<Product> products, List<CodeAlias> aliases, List<Verdict> verdicts
+});
+
+
+$GroupManifestCopyWith<$Res>? get manifest;
+
+}
+/// @nodoc
+class _$ExportBundleCopyWithImpl<$Res>
+    implements $ExportBundleCopyWith<$Res> {
+  _$ExportBundleCopyWithImpl(this._self, this._then);
+
+  final ExportBundle _self;
+  final $Res Function(ExportBundle) _then;
+
+/// Create a copy of ExportBundle
+/// with the given fields replaced by the non-null parameter values.
+@pragma('vm:prefer-inline') @override $Res call({Object? format = null,Object? schemaVersion = null,Object? exportedAt = null,Object? exportKind = null,Object? manifest = freezed,Object? authors = null,Object? products = null,Object? aliases = null,Object? verdicts = null,}) {
+  return _then(ExportBundle(
+format: null == format ? _self.format : format // ignore: cast_nullable_to_non_nullable
+as String,schemaVersion: null == schemaVersion ? _self.schemaVersion : schemaVersion // ignore: cast_nullable_to_non_nullable
+as int,exportedAt: null == exportedAt ? _self.exportedAt : exportedAt // ignore: cast_nullable_to_non_nullable
+as DateTime,exportKind: null == exportKind ? _self.exportKind : exportKind // ignore: cast_nullable_to_non_nullable
+as ExportKind,manifest: freezed == manifest ? _self.manifest : manifest // ignore: cast_nullable_to_non_nullable
+as GroupManifest?,authors: null == authors ? _self.authors : authors // ignore: cast_nullable_to_non_nullable
+as List<AuthorProfile>,products: null == products ? _self.products : products // ignore: cast_nullable_to_non_nullable
+as List<Product>,aliases: null == aliases ? _self.aliases : aliases // ignore: cast_nullable_to_non_nullable
+as List<CodeAlias>,verdicts: null == verdicts ? _self.verdicts : verdicts // ignore: cast_nullable_to_non_nullable
+as List<Verdict>,
+  ));
+}
+/// Create a copy of ExportBundle
+/// with the given fields replaced by the non-null parameter values.
+@override
+@pragma('vm:prefer-inline')
+$GroupManifestCopyWith<$Res>? get manifest {
+    if (_self.manifest == null) {
+    return null;
+  }
+
+  return $GroupManifestCopyWith<$Res>(_self.manifest!, (value) {
+    return _then(_self.copyWith(manifest: value));
+  });
+}
+}
+
+
+/// Adds pattern-matching-related methods to [ExportBundle].
+extension ExportBundlePatterns on ExportBundle {
+/// A variant of `map` that fallback to returning `orElse`.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case _:
+///     return orElse();
+/// }
+/// ```
+
+@optionalTypeArgs TResult maybeMap<TResult extends Object?>(TResult Function( _ExportBundle value)?  $default,{required TResult orElse(),}){
+final _that = this;
+switch (_that) {
+case _ExportBundle() when $default != null:
+return $default(_that);case _:
+  return orElse();
+
+}
+}
+/// A `switch`-like method, using callbacks.
+///
+/// Callbacks receives the raw object, upcasted.
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case final Subclass2 value:
+///     return ...;
+/// }
+/// ```
+
+@optionalTypeArgs TResult map<TResult extends Object?>(TResult Function( _ExportBundle value)  $default,){
+final _that = this;
+switch (_that) {
+case _ExportBundle():
+return $default(_that);case _:
+  throw StateError('Unexpected subclass');
+
+}
+}
+/// A variant of `map` that fallback to returning `null`.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case _:
+///     return null;
+/// }
+/// ```
+
+@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>(TResult? Function( _ExportBundle value)?  $default,){
+final _that = this;
+switch (_that) {
+case _ExportBundle() when $default != null:
+return $default(_that);case _:
+  return null;
+
+}
+}
+/// A variant of `when` that fallback to an `orElse` callback.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case _:
+///     return orElse();
+/// }
+/// ```
+
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String format, @JsonKey(name: 'schema_version')  int schemaVersion, @JsonKey(name: 'exported_at')  DateTime exportedAt, @JsonKey(name: 'export_kind')  ExportKind exportKind,  GroupManifest? manifest,  List<AuthorProfile> authors,  List<Product> products,  List<CodeAlias> aliases,  List<Verdict> verdicts)?  $default,{required TResult orElse(),}) {final _that = this;
+switch (_that) {
+case _ExportBundle() when $default != null:
+return $default(_that.format,_that.schemaVersion,_that.exportedAt,_that.exportKind,_that.manifest,_that.authors,_that.products,_that.aliases,_that.verdicts);case _:
+  return orElse();
+
+}
+}
+/// A `switch`-like method, using callbacks.
+///
+/// As opposed to `map`, this offers destructuring.
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case Subclass2(:final field2):
+///     return ...;
+/// }
+/// ```
+
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String format, @JsonKey(name: 'schema_version')  int schemaVersion, @JsonKey(name: 'exported_at')  DateTime exportedAt, @JsonKey(name: 'export_kind')  ExportKind exportKind,  GroupManifest? manifest,  List<AuthorProfile> authors,  List<Product> products,  List<CodeAlias> aliases,  List<Verdict> verdicts)  $default,) {final _that = this;
+switch (_that) {
+case _ExportBundle():
+return $default(_that.format,_that.schemaVersion,_that.exportedAt,_that.exportKind,_that.manifest,_that.authors,_that.products,_that.aliases,_that.verdicts);case _:
+  throw StateError('Unexpected subclass');
+
+}
+}
+/// A variant of `when` that fallback to returning `null`
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case _:
+///     return null;
+/// }
+/// ```
+
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String format, @JsonKey(name: 'schema_version')  int schemaVersion, @JsonKey(name: 'exported_at')  DateTime exportedAt, @JsonKey(name: 'export_kind')  ExportKind exportKind,  GroupManifest? manifest,  List<AuthorProfile> authors,  List<Product> products,  List<CodeAlias> aliases,  List<Verdict> verdicts)?  $default,) {final _that = this;
+switch (_that) {
+case _ExportBundle() when $default != null:
+return $default(_that.format,_that.schemaVersion,_that.exportedAt,_that.exportKind,_that.manifest,_that.authors,_that.products,_that.aliases,_that.verdicts);case _:
+  return null;
+
+}
+}
+
+}
+
+/// @nodoc
+@JsonSerializable()
+
+class _ExportBundle implements ExportBundle {
+  const _ExportBundle({this.format = kExportFormat, @JsonKey(name: 'schema_version') this.schemaVersion = kSchemaVersion, @JsonKey(name: 'exported_at') required this.exportedAt, @JsonKey(name: 'export_kind') required this.exportKind, this.manifest,  List<AuthorProfile> authors = const <AuthorProfile>[],  List<Product> products = const <Product>[],  List<CodeAlias> aliases = const <CodeAlias>[],  List<Verdict> verdicts = const <Verdict>[]}): _authors = authors,_products = products,_aliases = aliases,_verdicts = verdicts;
+  factory _ExportBundle.fromJson(Map<String, dynamic> json) => _$ExportBundleFromJson(json);
+
+@override@JsonKey() final  String format;
+@override@JsonKey(name: 'schema_version') final  int schemaVersion;
+@override@JsonKey(name: 'exported_at') final  DateTime exportedAt;
+@override@JsonKey(name: 'export_kind') final  ExportKind exportKind;
+@override final  GroupManifest? manifest;
+ final  List<AuthorProfile> _authors;
+@override@JsonKey() List<AuthorProfile> get authors {
+  if (_authors is EqualUnmodifiableListView) return _authors;
+  // ignore: implicit_dynamic_type
+  return EqualUnmodifiableListView(_authors);
+}
+
+ final  List<Product> _products;
+@override@JsonKey() List<Product> get products {
+  if (_products is EqualUnmodifiableListView) return _products;
+  // ignore: implicit_dynamic_type
+  return EqualUnmodifiableListView(_products);
+}
+
+ final  List<CodeAlias> _aliases;
+@override@JsonKey() List<CodeAlias> get aliases {
+  if (_aliases is EqualUnmodifiableListView) return _aliases;
+  // ignore: implicit_dynamic_type
+  return EqualUnmodifiableListView(_aliases);
+}
+
+ final  List<Verdict> _verdicts;
+@override@JsonKey() List<Verdict> get verdicts {
+  if (_verdicts is EqualUnmodifiableListView) return _verdicts;
+  // ignore: implicit_dynamic_type
+  return EqualUnmodifiableListView(_verdicts);
+}
+
+
+/// Create a copy of ExportBundle
+/// with the given fields replaced by the non-null parameter values.
+@override @JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+_$ExportBundleCopyWith<_ExportBundle> get copyWith => __$ExportBundleCopyWithImpl<_ExportBundle>(this, _$identity);
+
+@override
+Map<String, dynamic> toJson() {
+  return _$ExportBundleToJson(this, );
+}
+
+@override
+bool operator ==(Object other) {
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _ExportBundle&&(identical(other.format, format) || other.format == format)&&(identical(other.schemaVersion, schemaVersion) || other.schemaVersion == schemaVersion)&&(identical(other.exportedAt, exportedAt) || other.exportedAt == exportedAt)&&(identical(other.exportKind, exportKind) || other.exportKind == exportKind)&&(identical(other.manifest, manifest) || other.manifest == manifest)&&const DeepCollectionEquality().equals(other.authors, _authors)&&const DeepCollectionEquality().equals(other.products, _products)&&const DeepCollectionEquality().equals(other.aliases, _aliases)&&const DeepCollectionEquality().equals(other.verdicts, _verdicts));
+}
+
+@JsonKey(includeFromJson: false, includeToJson: false)
+@override
+int get hashCode {
+    return Object.hash(runtimeType,format,schemaVersion,exportedAt,exportKind,manifest,const DeepCollectionEquality().hash(_authors),const DeepCollectionEquality().hash(_products),const DeepCollectionEquality().hash(_aliases),const DeepCollectionEquality().hash(_verdicts));
+}
+
+@override
+String toString() {
+    return 'ExportBundle(format: $format, schemaVersion: $schemaVersion, exportedAt: $exportedAt, exportKind: $exportKind, manifest: $manifest, authors: $authors, products: $products, aliases: $aliases, verdicts: $verdicts)';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class _$ExportBundleCopyWith<$Res> implements $ExportBundleCopyWith<$Res> {
+  factory _$ExportBundleCopyWith(_ExportBundle value, $Res Function(_ExportBundle) _then) = __$ExportBundleCopyWithImpl;
+@override @useResult
+$Res call({
+ String format,@JsonKey(name: 'schema_version') int schemaVersion,@JsonKey(name: 'exported_at') DateTime exportedAt,@JsonKey(name: 'export_kind') ExportKind exportKind, GroupManifest? manifest, List<AuthorProfile> authors, List<Product> products, List<CodeAlias> aliases, List<Verdict> verdicts
+});
+
+
+@override $GroupManifestCopyWith<$Res>? get manifest;
+
+}
+/// @nodoc
+class __$ExportBundleCopyWithImpl<$Res>
+    implements _$ExportBundleCopyWith<$Res> {
+  __$ExportBundleCopyWithImpl(this._self, this._then);
+
+  final _ExportBundle _self;
+  final $Res Function(_ExportBundle) _then;
+
+/// Create a copy of ExportBundle
+/// with the given fields replaced by the non-null parameter values.
+@override @pragma('vm:prefer-inline') $Res call({Object? format = null,Object? schemaVersion = null,Object? exportedAt = null,Object? exportKind = null,Object? manifest = freezed,Object? authors = null,Object? products = null,Object? aliases = null,Object? verdicts = null,}) {
+  return _then(_ExportBundle(
+format: null == format ? _self.format : format // ignore: cast_nullable_to_non_nullable
+as String,schemaVersion: null == schemaVersion ? _self.schemaVersion : schemaVersion // ignore: cast_nullable_to_non_nullable
+as int,exportedAt: null == exportedAt ? _self.exportedAt : exportedAt // ignore: cast_nullable_to_non_nullable
+as DateTime,exportKind: null == exportKind ? _self.exportKind : exportKind // ignore: cast_nullable_to_non_nullable
+as ExportKind,manifest: freezed == manifest ? _self.manifest : manifest // ignore: cast_nullable_to_non_nullable
+as GroupManifest?,authors: null == authors ? _self._authors : authors // ignore: cast_nullable_to_non_nullable
+as List<AuthorProfile>,products: null == products ? _self._products : products // ignore: cast_nullable_to_non_nullable
+as List<Product>,aliases: null == aliases ? _self._aliases : aliases // ignore: cast_nullable_to_non_nullable
+as List<CodeAlias>,verdicts: null == verdicts ? _self._verdicts : verdicts // ignore: cast_nullable_to_non_nullable
+as List<Verdict>,
+  ));
+}
+
+/// Create a copy of ExportBundle
+/// with the given fields replaced by the non-null parameter values.
+@override
+@pragma('vm:prefer-inline')
+$GroupManifestCopyWith<$Res>? get manifest {
+    if (_self.manifest == null) {
+    return null;
+  }
+
+  return $GroupManifestCopyWith<$Res>(_self.manifest!, (value) {
+    return _then(_self.copyWith(manifest: value));
+  });
+}
+}
+
+// dart format on

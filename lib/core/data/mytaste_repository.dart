@@ -1,0 +1,1075 @@
+﻿import 'dart:convert';
+import 'dart:math';
+
+import 'package:drift/drift.dart';
+import 'package:uuid/uuid.dart';
+
+import '../db/app_database.dart';
+import '../gtin/gtin.dart';
+import '../models/models.dart';
+import '../sync_core/export_format.dart';
+import '../sync_core/merge.dart';
+import 'setting_keys.dart';
+
+/// Result of a dry-run import preview (nothing is written to the database).
+class ImportPreview {
+  const ImportPreview({
+    required this.bundle,
+    required this.newProducts,
+    required this.updatedProducts,
+    required this.newVerdicts,
+    required this.updatedVerdicts,
+    required this.unchangedVerdicts,
+    required this.newAuthors,
+    required this.changedAliases,
+    required this.createsGroup,
+    required this.mergesForeignGroup,
+  });
+
+  final ExportBundle bundle;
+  final int newProducts;
+  final int updatedProducts;
+  final int newVerdicts;
+  final int updatedVerdicts;
+  final int unchangedVerdicts;
+  final int newAuthors;
+  final int changedAliases;
+
+  /// No local group yet: the imported manifest will be adopted (me → owner).
+  final bool createsGroup;
+
+  /// A group manifest exists locally and the bundle belongs to another group.
+  final bool mergesForeignGroup;
+
+  int get totalVerdicts => newVerdicts + updatedVerdicts + unchangedVerdicts;
+
+  bool get isGroup => bundle.exportKind == ExportKind.group;
+}
+
+/// Counts of what an import actually changed.
+class ImportResult {
+  const ImportResult({
+    required this.productsAdded,
+    required this.productsUpdated,
+    required this.verdictsAdded,
+    required this.verdictsUpdated,
+    required this.authorsAdded,
+    required this.aliasesChanged,
+    required this.groupCreated,
+    required this.groupMerged,
+  });
+
+  final int productsAdded;
+  final int productsUpdated;
+  final int verdictsAdded;
+  final int verdictsUpdated;
+  final int authorsAdded;
+  final int aliasesChanged;
+  final bool groupCreated;
+  final bool groupMerged;
+}
+
+/// Single gateway to local data. Everything is local and offline; sync is not
+/// implemented in Phase 1 — imports/exports of open JSON bundles are.
+///
+/// Ownership invariant (§3.1): methods that write verdicts never take an
+/// author id — they always write as the current profile ("me"). Other authors'
+/// verdicts can only enter through [importBundle].
+class MytasteRepository {
+  MytasteRepository(this.db, {DateTime Function()? clock})
+    : _clock = clock ?? DateTime.now;
+
+  final AppDatabase db;
+  final DateTime Function() _clock;
+  final Uuid _uuid = const Uuid();
+
+  DateTime _now() => _clock().toUtc();
+
+  // ---------------------------------------------------------------------------
+  // Row <-> model mappers
+  // ---------------------------------------------------------------------------
+
+  Product _product(ProductRow r) => Product(
+    localId: r.localId,
+    gtin: r.gtin,
+    name: r.name,
+    brand: r.brand,
+    photoPath: r.photoPath,
+    imageUrl: r.imageUrl,
+    source: r.source,
+    schemaVersion: r.schemaVersion,
+    createdAt: r.createdAt.toUtc(),
+    updatedAt: r.updatedAt?.toUtc(),
+  );
+
+  Verdict _verdict(VerdictRow r) => Verdict(
+    authorId: r.authorId,
+    productRef: r.productRef,
+    space: r.space,
+    value: r.value,
+    stars: r.stars,
+    note: r.note,
+    updatedAt: r.updatedAt.toUtc(),
+    version: r.version,
+    deleted: r.deleted,
+    schemaVersion: r.schemaVersion,
+  );
+
+  CodeAlias _alias(CodeRow r) => CodeAlias(
+    code: r.code,
+    productRef: r.productRef,
+    kind: r.kind,
+    createdAt: r.createdAt.toUtc(),
+    schemaVersion: r.schemaVersion,
+  );
+
+  AuthorProfile _author(AuthorRow r) => AuthorProfile(
+    id: r.id,
+    name: r.name,
+    emoji: r.emoji,
+    lastReceivedAt: r.lastReceivedAt?.toUtc(),
+  );
+
+  ProductsCompanion _productCompanion(Product p) => ProductsCompanion.insert(
+    ref: p.ref,
+    localId: p.localId,
+    gtin: Value<String?>(p.gtin),
+    name: p.name,
+    brand: Value<String?>(p.brand),
+    photoPath: Value<String?>(p.photoPath),
+    imageUrl: Value<String?>(p.imageUrl),
+    source: p.source,
+    schemaVersion: Value<int>(p.schemaVersion),
+    createdAt: p.createdAt,
+    updatedAt: Value<DateTime?>(p.updatedAt),
+  );
+
+  VerdictsCompanion _verdictCompanion(Verdict v) => VerdictsCompanion.insert(
+    authorId: v.authorId,
+    productRef: v.productRef,
+    space: v.space,
+    value: v.value,
+    stars: Value<int?>(v.stars),
+    note: Value<String?>(v.note),
+    updatedAt: v.updatedAt,
+    version: v.version,
+    deleted: Value<bool>(v.deleted),
+    schemaVersion: Value<int>(v.schemaVersion),
+  );
+
+  CodeAlias? _aliasOrNull(CodeRow? r) => r == null ? null : _alias(r);
+
+  // ---------------------------------------------------------------------------
+  // Watch streams (whole-table streams; the data set is personal-scale and the
+  // UI derives filtered views in memory — a 1000-product search stays far
+  // below the 200 ms budget).
+  // ---------------------------------------------------------------------------
+
+  Stream<List<Product>> watchProducts() =>
+      db.select(db.products).watch().map((List<ProductRow> rows) => rows.map(_product).toList());
+
+  Stream<List<Verdict>> watchVerdicts() =>
+      db.select(db.verdicts).watch().map((List<VerdictRow> rows) => rows.map(_verdict).toList());
+
+  Stream<List<CodeAlias>> watchAliases() =>
+      db.select(db.productCodes).watch().map((List<CodeRow> rows) => rows.map(_alias).toList());
+
+  Stream<List<TryEntry>> watchTryItems() => db.select(db.tryItems).watch().map(
+    (List<TryRow> rows) => rows
+        .map(
+          (TryRow r) => TryEntry(productRef: r.productRef, addedAt: r.addedAt, status: r.status),
+        )
+        .toList(),
+  );
+
+  Stream<List<AuthorProfile>> watchAuthors() =>
+      db.select(db.knownAuthors).watch().map((List<AuthorRow> rows) => rows.map(_author).toList());
+
+  Stream<Map<String, String>> watchSettings() => db.select(db.settings).watch().map(
+    (List<SettingRow> rows) => <String, String>{
+      for (final SettingRow row in rows) row.key: row.value,
+    },
+  );
+
+  Stream<GroupManifest?> watchManifest() =>
+      watchSettings().map((Map<String, String> s) => _manifestFromSettings(s));
+
+  GroupManifest? _manifestFromSettings(Map<String, String> s) {
+    final String? raw = s[SettingKeys.groupManifest];
+    if (raw == null) {
+      return null;
+    }
+    try {
+      return GroupManifest.fromJson(jsonDecode(raw) as Map<String, dynamic>);
+    } on Object {
+      return null;
+    }
+  }
+
+  // ---------------------------------------------------------------------------
+  // Settings & profile
+  // ---------------------------------------------------------------------------
+
+  Future<String?> getSetting(String key) async {
+    final SettingRow? row = await (db.select(db.settings)..where((t) => t.key.equals(key)))
+        .getSingleOrNull();
+    return row?.value;
+  }
+
+  Future<void> setSetting(String key, String value) async {
+    await db
+        .into(db.settings)
+        .insertOnConflictUpdate(SettingsCompanion.insert(key: key, value: value));
+  }
+
+  Future<bool> isOnboarded() async =>
+      await getSetting(SettingKeys.onboardingDone) == '1' &&
+      await getSetting(SettingKeys.profileId) != null;
+
+  /// Creates "me" (if missing) and stores onboarding choices.
+  Future<AuthorProfile> completeOnboarding({
+    required String name,
+    required String emoji,
+    required bool withFamily,
+  }) async {
+    return db.transaction(() async {
+      final DateTime now = _now();
+      String? id = await getSetting(SettingKeys.profileId);
+      final String cleanName = name.trim().isEmpty ? 'Я' : name.trim();
+      if (id == null) {
+        id = _uuid.v4();
+        await db.into(db.knownAuthors).insert(
+          KnownAuthorsCompanion.insert(
+            id: id,
+            name: cleanName,
+            emoji: Value<String>(emoji),
+            updatedAt: now,
+          ),
+        );
+        await setSetting(SettingKeys.profileId, id);
+      }
+      await setSetting(SettingKeys.onboardingDone, '1');
+      await setSetting(
+        SettingKeys.defaultSpace,
+        (withFamily ? Space.group : Space.personal).name,
+      );
+      await _setDefault(SettingKeys.reminderEnabled, '1');
+      await _setDefault(SettingKeys.reminderStartHour, '19');
+      await _setDefault(SettingKeys.reminderEndHour, '21');
+      return AuthorProfile(id: id, name: cleanName, emoji: emoji);
+    });
+  }
+
+  Future<void> _setDefault(String key, String value) async {
+    if (await getSetting(key) == null) {
+      await setSetting(key, value);
+    }
+  }
+
+  Future<AuthorProfile?> myProfile() async {
+    final String? id = await getSetting(SettingKeys.profileId);
+    if (id == null) {
+      return null;
+    }
+    final AuthorRow? row =
+        await (db.select(db.knownAuthors)..where((t) => t.id.equals(id))).getSingleOrNull();
+    return row == null ? null : _author(row);
+  }
+
+  Future<AuthorProfile> _requireProfile() async {
+    final AuthorProfile? me = await myProfile();
+    if (me == null) {
+      throw StateError('Profile is not created yet (onboarding not finished)');
+    }
+    return me;
+  }
+
+  Future<void> updateProfile({required String name, required String emoji}) async {
+    await db.transaction(() async {
+      final AuthorProfile me = await _requireProfile();
+      final DateTime now = _now();
+      final String cleanName = name.trim().isEmpty ? me.name : name.trim();
+      await (db.update(db.knownAuthors)..where((t) => t.id.equals(me.id))).write(
+        KnownAuthorsCompanion(name: Value<String>(cleanName), emoji: Value<String>(emoji), updatedAt: Value<DateTime>(now)),
+      );
+      final GroupManifest? m = await readManifest();
+      if (m != null) {
+        final List<GroupMember> members = m.members
+            .map(
+              (GroupMember x) => x.id == me.id
+                  ? x.copyWith(name: cleanName, emoji: emoji)
+                  : x,
+            )
+            .toList();
+        await _saveManifest(m.copyWith(members: members));
+      }
+    });
+  }
+
+  // ---------------------------------------------------------------------------
+  // Group manifest (the single "Семья" group; local in Phase 1)
+  // ---------------------------------------------------------------------------
+
+  Future<GroupManifest?> readManifest() async => _manifestFromSettings(await _settingsMap());
+
+  Future<Map<String, String>> _settingsMap() async {
+    final List<SettingRow> rows = await db.select(db.settings).get();
+    return <String, String>{for (final SettingRow row in rows) row.key: row.value};
+  }
+
+  Future<void> _saveManifest(GroupManifest manifest) async {
+    await setSetting(SettingKeys.groupManifest, jsonEncode(manifest.toJson()));
+  }
+
+  Future<GroupManifest> createGroup({required String name}) async {
+    return db.transaction(() async {
+      final GroupManifest? existing = await readManifest();
+      if (existing != null) {
+        return existing;
+      }
+      final AuthorProfile me = await _requireProfile();
+      final GroupManifest manifest = GroupManifest(
+        groupId: _uuid.v4(),
+        name: name.trim().isEmpty ? 'Семья' : name.trim(),
+        key: _randomKey(),
+        members: <GroupMember>[
+          GroupMember(
+            id: me.id,
+            name: me.name,
+            emoji: me.emoji,
+            role: MemberRole.owner,
+            joinedAt: _now(),
+          ),
+        ],
+      );
+      await _saveManifest(manifest);
+      return manifest;
+    });
+  }
+
+  String _randomKey() {
+    final Random rnd = Random.secure();
+    return List<String>.generate(
+      16,
+      (int _) => rnd.nextInt(256).toRadixString(16).padLeft(2, '0'),
+    ).join();
+  }
+
+  // ---------------------------------------------------------------------------
+  // Catalog products & aliases
+  // ---------------------------------------------------------------------------
+
+  Future<Product?> productByRef(String ref) async {
+    final ProductRow? row =
+        await (db.select(db.products)..where((t) => t.ref.equals(ref))).getSingleOrNull();
+    return row == null ? null : _product(row);
+  }
+
+  /// Resolves a GTIN-14 or alias code (weighted / extra barcode) to a product.
+  Future<String?> lookupProductRef(String code) async {
+    final CodeRow? alias =
+        await (db.select(db.productCodes)..where((t) => t.code.equals(code))).getSingleOrNull();
+    if (alias != null) {
+      return alias.productRef;
+    }
+    final Product? product = await productByRef(code);
+    return product?.ref;
+  }
+
+  Future<CodeAlias?> aliasByCode(String code) async {
+    final CodeRow? row =
+        await (db.select(db.productCodes)..where((t) => t.code.equals(code))).getSingleOrNull();
+    return _aliasOrNull(row);
+  }
+
+  /// Quick add of an unknown product from the scanner (S3c).
+  ///
+  /// For barcoded goods [gtin14] becomes the product key; for manual goods the
+  /// generated UUID is both the key and the local id. Returns the existing
+  /// product when the key is already known.
+  Future<Product> quickAddProduct({
+    String? gtin14,
+    required String name,
+    String? photoPath,
+  }) async {
+    final DateTime now = _now();
+    String? gtin;
+    if (gtin14 != null) {
+      if (!isValidGtin(gtin14) || gtin14.length != 14) {
+        throw ArgumentError.value(gtin14, 'gtin14', 'not a valid GTIN-14');
+      }
+      gtin = gtin14;
+      final Product? existing = await productByRef(gtin);
+      if (existing != null) {
+        return existing;
+      }
+    }
+    final String localId = _uuid.v4();
+    final Product product = Product(
+      localId: localId,
+      gtin: gtin,
+      name: name.trim().isEmpty ? 'Товар' : name.trim(),
+      photoPath: photoPath,
+      source: gtin != null ? ProductSource.off : ProductSource.manual,
+      createdAt: now,
+      updatedAt: now,
+    );
+    await db.into(db.products).insert(_productCompanion(product));
+    return product;
+  }
+
+  /// Creates a manual product (S8) and optionally binds its first extra code.
+  Future<Product> createManualProduct({
+    required String name,
+    String? photoPath,
+    String? bindCode,
+    CodeKind bindKind = CodeKind.extra,
+  }) async {
+    final String cleanName = name.trim();
+    if (cleanName.isEmpty) {
+      throw ArgumentError.value(name, 'name', 'empty product name');
+    }
+    return db.transaction(() async {
+      final DateTime now = _now();
+      final String id = _uuid.v4();
+      final Product product = Product(
+        localId: id,
+        name: cleanName,
+        photoPath: photoPath,
+        source: ProductSource.manual,
+        createdAt: now,
+        updatedAt: now,
+      );
+      await db.into(db.products).insert(_productCompanion(product));
+      if (bindCode != null && bindCode.trim().isNotEmpty) {
+        await _upsertAlias(
+          CodeAlias(
+            code: bindCode.trim(),
+            productRef: product.ref,
+            kind: bindKind,
+            createdAt: now,
+          ),
+        );
+      }
+      return product;
+    });
+  }
+
+  Future<void> bindCode({
+    required String code,
+    required String productRef,
+    required CodeKind kind,
+  }) async {
+    final Product? product = await productByRef(productRef);
+    if (product == null) {
+      throw ArgumentError.value(productRef, 'productRef', 'unknown product');
+    }
+    await _upsertAlias(
+      CodeAlias(code: code, productRef: productRef, kind: kind, createdAt: _now()),
+    );
+  }
+
+  Future<void> _upsertAlias(CodeAlias alias) async {
+    await db
+        .into(db.productCodes)
+        .insertOnConflictUpdate(
+          ProductCodesCompanion.insert(
+            code: alias.code,
+            productRef: alias.productRef,
+            kind: alias.kind,
+            createdAt: alias.createdAt,
+            schemaVersion: Value<int>(alias.schemaVersion),
+          ),
+        );
+  }
+
+  /// Applies OFF enrichment without clobbering user data (async, never blocks UI).
+  Future<void> applyOffEnrichment({
+    required String ref,
+    String? name,
+    String? brand,
+    String? imageUrl,
+    required bool overwriteName,
+  }) async {
+    final Product? existing = await productByRef(ref);
+    if (existing == null) {
+      return;
+    }
+    final String nextName =
+        overwriteName && name != null && name.trim().isNotEmpty ? name.trim() : existing.name;
+    final String? nextBrand = (brand != null && brand.trim().isNotEmpty) ? brand.trim() : existing.brand;
+    final String? nextImage = (imageUrl != null && imageUrl.trim().isNotEmpty) ? imageUrl.trim() : existing.imageUrl;
+    if (nextName == existing.name && nextBrand == existing.brand && nextImage == existing.imageUrl) {
+      return;
+    }
+    final Product updated = existing.copyWith(
+      name: nextName,
+      brand: nextBrand,
+      imageUrl: nextImage,
+      updatedAt: _now(),
+    );
+    await db.into(db.products).insertOnConflictUpdate(_productCompanion(updated));
+  }
+
+  /// Explicit merge of two manual duplicates (D4, S8).
+  ///
+  /// All verdicts of all authors, aliases and the try-queue entry are moved to
+  /// [keepRef]. If the same author has verdicts on both products in the same
+  /// space, the one with the higher version wins (versions stay per author).
+  Future<Product> mergeProducts({required String keepRef, required String dropRef}) async {
+    if (keepRef == dropRef) {
+      throw ArgumentError('Cannot merge a product into itself');
+    }
+    return db.transaction(() async {
+      final Product? keep = await productByRef(keepRef);
+      final Product? drop = await productByRef(dropRef);
+      if (keep == null || drop == null) {
+        throw ArgumentError('Both products must exist to merge');
+      }
+      if (keep.gtin != null || drop.gtin != null) {
+        throw ArgumentError('Only manual duplicates (without GTIN) can be merged');
+      }
+
+      // Verdicts: remap or resolve per (author, space).
+      final List<VerdictRow> dropVerdicts =
+          await (db.select(db.verdicts)..where((t) => t.productRef.equals(dropRef))).get();
+      for (final VerdictRow row in dropVerdicts) {
+        final Verdict moving = _verdict(row);
+        final Verdict? existing = await _verdictByKey(moving.authorId, keepRef, moving.space);
+        if (existing == null) {
+          await (db.update(db.verdicts)..where(
+                (t) =>
+                    t.authorId.equals(moving.authorId) &
+                    t.productRef.equals(dropRef) &
+                    t.space.equalsValue(moving.space),
+              ))
+              .write(VerdictsCompanion(productRef: Value<String>(keepRef)));
+        } else {
+          // Same author, space and (after the merge) product: the higher
+          // version wins, exactly like a sync merge of one author's history.
+          final Verdict winner = mergeVerdict(
+            existing,
+            moving.copyWith(productRef: keepRef),
+          )!;
+          await db.into(db.verdicts).insertOnConflictUpdate(_verdictCompanion(winner));
+          await (db.delete(db.verdicts)..where(
+                (t) =>
+                    t.authorId.equals(moving.authorId) &
+                    t.productRef.equals(dropRef) &
+                    t.space.equalsValue(moving.space),
+              ))
+              .go();
+        }
+      }
+
+      // Aliases (extra / weighted codes) follow the kept product.
+      await (db.update(db.productCodes)..where((t) => t.productRef.equals(dropRef)))
+          .write(ProductCodesCompanion(productRef: Value<String>(keepRef)));
+
+      // Try queue: merge, preferring a pending entry and the earliest date.
+      final TryRow? keepTry =
+          await (db.select(db.tryItems)..where((t) => t.productRef.equals(keepRef))).getSingleOrNull();
+      final TryRow? dropTry =
+          await (db.select(db.tryItems)..where((t) => t.productRef.equals(dropRef))).getSingleOrNull();
+      if (dropTry != null && keepTry == null) {
+        await (db.update(db.tryItems)..where((t) => t.productRef.equals(dropRef)))
+            .write(TryItemsCompanion(productRef: Value<String>(keepRef)));
+      } else if (dropTry != null && keepTry != null) {
+        final bool dropPending = dropTry.status == TryStatus.pending;
+        final bool keepPending = keepTry.status == TryStatus.pending;
+        await (db.delete(db.tryItems)..where((t) => t.productRef.equals(dropRef))).go();
+        if (dropPending && !keepPending) {
+          await (db.update(db.tryItems)..where((t) => t.productRef.equals(keepRef))).write(
+            TryItemsCompanion(
+              status: const Value<TryStatus>(TryStatus.pending),
+              addedAt: Value<DateTime>(
+                dropTry.addedAt.isBefore(keepTry.addedAt) ? dropTry.addedAt : keepTry.addedAt,
+              ),
+            ),
+          );
+        }
+      }
+
+      await (db.delete(db.products)..where((t) => t.ref.equals(dropRef))).go();
+      return (await productByRef(keepRef))!;
+    });
+  }
+
+  // ---------------------------------------------------------------------------
+  // Verdicts (always written as the current profile)
+  // ---------------------------------------------------------------------------
+
+  Future<VerdictRow?> _verdictRow(String authorId, String productRef, Space space) {
+    return (db.select(db.verdicts)
+          ..where(
+            (t) =>
+                t.authorId.equals(authorId) &
+                t.productRef.equals(productRef) &
+                t.space.equalsValue(space),
+          ))
+        .getSingleOrNull();
+  }
+
+  Future<Verdict?> _verdictByKey(String authorId, String productRef, Space space) async {
+    final VerdictRow? row = await _verdictRow(authorId, productRef, space);
+    return row == null ? null : _verdict(row);
+  }
+
+  /// One tap writes the verdict offline. Removes the product from "На пробу".
+  Future<Verdict> putVerdict({
+    required String productRef,
+    required Space space,
+    required VerdictValue value,
+    int? stars,
+    String? note,
+  }) async {
+    if (stars != null && (stars < 1 || stars > 5)) {
+      throw ArgumentError.value(stars, 'stars', 'must be 1..5');
+    }
+    return db.transaction(() async {
+      final AuthorProfile me = await _requireProfile();
+      final VerdictRow? prev = await _verdictRow(me.id, productRef, space);
+      final DateTime now = _now();
+      final Verdict next = Verdict(
+        authorId: me.id,
+        productRef: productRef,
+        space: space,
+        value: value,
+        stars: stars,
+        note: note,
+        updatedAt: now,
+        version: (prev?.version ?? 0) + 1,
+        deleted: false,
+      );
+      await db.into(db.verdicts).insertOnConflictUpdate(_verdictCompanion(next));
+
+      // A verdict removes the product from the try queue (S4).
+      await (db.update(db.tryItems)
+            ..where(
+              (t) => t.productRef.equals(productRef) & t.status.equalsValue(TryStatus.pending),
+            ))
+          .write(const TryItemsCompanion(status: Value<TryStatus>(TryStatus.done)));
+      return next;
+    });
+  }
+
+  /// Tombstone (D3): the row stays with `deleted = true` and a higher version.
+  Future<void> deleteVerdict({required String productRef, required Space space}) async {
+    await db.transaction(() async {
+      final AuthorProfile me = await _requireProfile();
+      final VerdictRow? prev = await _verdictRow(me.id, productRef, space);
+      if (prev == null || prev.deleted) {
+        return;
+      }
+      await (db.update(db.verdicts)..where(
+            (t) =>
+                t.authorId.equals(me.id) & t.productRef.equals(productRef) & t.space.equalsValue(space),
+          ))
+          .write(
+            VerdictsCompanion(
+              deleted: const Value<bool>(true),
+              version: Value<int>(prev.version + 1),
+              updatedAt: Value<DateTime>(_now()),
+            ),
+          );
+    });
+  }
+
+  /// Lock (D2): copies my group verdict into "Личное" and leaves a tombstone
+  /// in the group. Returns false when there is no active group verdict to lock.
+  Future<bool> lockVerdictToPersonal({required String productRef}) async {
+    return db.transaction(() async {
+      final AuthorProfile me = await _requireProfile();
+      final VerdictRow? group = await _verdictRow(me.id, productRef, Space.group);
+      if (group == null || group.deleted) {
+        return false;
+      }
+      final DateTime now = _now();
+      final VerdictRow? personalPrev = await _verdictRow(me.id, productRef, Space.personal);
+      final Verdict personal = Verdict(
+        authorId: me.id,
+        productRef: productRef,
+        space: Space.personal,
+        value: group.value,
+        stars: group.stars,
+        note: group.note,
+        updatedAt: now,
+        version: (personalPrev?.version ?? 0) + 1,
+      );
+      await db.into(db.verdicts).insertOnConflictUpdate(_verdictCompanion(personal));
+      await (db.update(db.verdicts)..where(
+            (t) =>
+                t.authorId.equals(me.id) & t.productRef.equals(productRef) & t.space.equalsValue(Space.group),
+          ))
+          .write(
+            VerdictsCompanion(
+              deleted: const Value<bool>(true),
+              version: Value<int>(group.version + 1),
+              updatedAt: Value<DateTime>(now),
+            ),
+          );
+      await setSetting(SettingKeys.lockWarned, '1');
+      return true;
+    });
+  }
+
+  // ---------------------------------------------------------------------------
+  // Try queue ("На пробу")
+  // ---------------------------------------------------------------------------
+
+  Future<void> addTryItem(String productRef) async {
+    final TryRow? existing =
+        await (db.select(db.tryItems)..where((t) => t.productRef.equals(productRef))).getSingleOrNull();
+    if (existing != null && existing.status == TryStatus.pending) {
+      return;
+    }
+    await db.into(db.tryItems).insertOnConflictUpdate(
+      TryItemsCompanion.insert(
+        productRef: productRef,
+        addedAt: existing?.addedAt.toUtc() ?? _now(),
+        status: TryStatus.pending,
+      ),
+    );
+  }
+
+  /// Swipe "убрать": the product leaves the queue without a verdict.
+  Future<void> removeTryItem(String productRef) async {
+    await (db.delete(db.tryItems)..where((t) => t.productRef.equals(productRef))).go();
+  }
+
+  // ---------------------------------------------------------------------------
+  // Export bundles (pure read; never mutates)
+  // ---------------------------------------------------------------------------
+
+  Future<ExportBundle> buildGroupExportBundle() async {
+    final GroupManifest? manifest = await readManifest();
+    if (manifest == null) {
+      throw StateError('No family group yet');
+    }
+    final List<VerdictRow> rows = await (db.select(db.verdicts)
+          ..where((t) => t.space.equalsValue(Space.group)))
+        .get();
+    final List<Verdict> verdicts = rows.map(_verdict).toList();
+    final Set<String> refs = verdicts.map((Verdict v) => v.productRef).toSet();
+    final List<Product> products =
+        (await db.select(db.products).get()).map(_product).where((Product p) => refs.contains(p.ref)).toList();
+    final List<CodeRow> aliasRows = await db.select(db.productCodes).get();
+    final List<CodeAlias> aliases =
+        aliasRows.map(_alias).where((CodeAlias a) => refs.contains(a.productRef)).toList();
+
+    // Invariant 2 (physical privacy): a group bundle is built ONLY from rows
+    // with space == group. Personal verdicts are never even read here.
+    final ExportBundle bundle = ExportBundle(
+      exportedAt: _now(),
+      exportKind: ExportKind.group,
+      manifest: manifest,
+      authors: manifest.members
+          .map((GroupMember m) => AuthorProfile(id: m.id, name: m.name, emoji: m.emoji))
+          .toList(),
+      products: products,
+      aliases: aliases,
+      verdicts: verdicts,
+    );
+    validateExportMap(bundle.toJson());
+    return bundle;
+  }
+
+  Future<ExportBundle> buildPersonalBackupBundle() async {
+    final List<VerdictRow> rows = await (db.select(db.verdicts)
+          ..where((t) => t.space.equalsValue(Space.personal)))
+        .get();
+    final List<Verdict> verdicts = rows.map(_verdict).toList();
+    final Set<String> refs = verdicts.map((Verdict v) => v.productRef).toSet();
+    final List<Product> products =
+        (await db.select(db.products).get()).map(_product).where((Product p) => refs.contains(p.ref)).toList();
+    final List<CodeAlias> aliases =
+        (await db.select(db.productCodes).get()).map(_alias).where((CodeAlias a) => refs.contains(a.productRef)).toList();
+    final Set<String> verdictAuthors = verdicts.map((Verdict v) => v.authorId).toSet();
+    final Map<String, AuthorProfile> authors = <String, AuthorProfile>{
+      for (final String id in verdictAuthors) id: AuthorProfile(id: id, name: id, emoji: '🙂'),
+    };
+    final List<AuthorRow> known = await db.select(db.knownAuthors).get();
+    for (final AuthorRow a in known) {
+      if (authors.containsKey(a.id)) {
+        authors[a.id] = AuthorProfile(id: a.id, name: a.name, emoji: a.emoji);
+      }
+    }
+    final ExportBundle bundle = ExportBundle(
+      exportedAt: _now(),
+      exportKind: ExportKind.personalBackup,
+      authors: authors.values.toList(),
+      products: products,
+      aliases: aliases,
+      verdicts: verdicts,
+    );
+    validateExportMap(bundle.toJson());
+    return bundle;
+  }
+
+  // ---------------------------------------------------------------------------
+  // Import: preview (dry run) and atomic merge
+  // ---------------------------------------------------------------------------
+
+  Future<ImportPreview> previewImportSource(String source) async =>
+      previewImportBundle(decodeExportBundle(source));
+
+  Future<ImportPreview> previewImportBundle(ExportBundle bundle) async {
+    final List<Product> localProducts = (await db.select(db.products).get()).map(_product).toList();
+    final Map<String, Product> productsByRef = <String, Product>{
+      for (final Product p in localProducts) p.ref: p,
+    };
+    final List<Verdict> localVerdicts = (await db.select(db.verdicts).get()).map(_verdict).toList();
+    final Map<String, Verdict> verdictsByKey = <String, Verdict>{
+      for (final Verdict v in localVerdicts) verdictKey(v.authorId, v.productRef, v.space): v,
+    };
+    final Map<String, CodeRow> localAliases = <String, CodeRow>{
+      for (final CodeRow a in await db.select(db.productCodes).get()) a.code: a,
+    };
+    final Set<String> localAuthors = (await db.select(db.knownAuthors).get()).map((AuthorRow a) => a.id).toSet();
+    final GroupManifest? localManifest = await readManifest();
+
+    int newProducts = 0, updatedProducts = 0;
+    for (final Product incoming in bundle.products) {
+      final Product? existing = productsByRef[incoming.ref];
+      if (existing == null) {
+        newProducts++;
+      } else if (mergeProduct(existing, incoming) != existing) {
+        updatedProducts++;
+      }
+    }
+
+    int newVerdicts = 0, updatedVerdicts = 0, unchanged = 0;
+    for (final Verdict incoming in bundle.verdicts) {
+      final Verdict? existing =
+          verdictsByKey[verdictKey(incoming.authorId, incoming.productRef, incoming.space)];
+      if (existing == null) {
+        newVerdicts++;
+      } else if (mergeVerdict(existing, incoming) != existing) {
+        updatedVerdicts++;
+      } else {
+        unchanged++;
+      }
+    }
+
+    int newAuthors = 0;
+    for (final AuthorProfile a in bundle.authors) {
+      if (!localAuthors.contains(a.id)) {
+        newAuthors++;
+      }
+    }
+
+    int changedAliases = 0;
+    for (final CodeAlias a in bundle.aliases) {
+      final CodeRow? existing = localAliases[a.code];
+      if (existing == null || existing.productRef != a.productRef || existing.kind != a.kind) {
+        changedAliases++;
+      }
+    }
+
+    final bool hasManifest = bundle.manifest != null;
+    final bool createsGroup = hasManifest && localManifest == null;
+    final bool mergesForeignGroup =
+        hasManifest && localManifest != null && localManifest.groupId != bundle.manifest!.groupId;
+
+    return ImportPreview(
+      bundle: bundle,
+      newProducts: newProducts,
+      updatedProducts: updatedProducts,
+      newVerdicts: newVerdicts,
+      updatedVerdicts: updatedVerdicts,
+      unchangedVerdicts: unchanged,
+      newAuthors: newAuthors,
+      changedAliases: changedAliases,
+      createsGroup: createsGroup,
+      mergesForeignGroup: mergesForeignGroup,
+    );
+  }
+
+  Future<ImportResult> importFromSource(String source) async =>
+      importBundle(decodeExportBundle(source));
+
+  /// Applies the whole bundle in ONE transaction. Any failure rolls everything
+  /// back — there is no partial import (invariant 5, test 16).
+  Future<ImportResult> importBundle(ExportBundle bundle) async {
+    // Re-validate even if the caller already decoded the bundle.
+    validateExportMap(bundle.toJson());
+
+    return db.transaction(() async {
+      final DateTime now = _now();
+      final AuthorProfile me = await _requireProfile();
+
+      // --- Products ---------------------------------------------------------
+      final Map<String, Product> existingProducts = <String, Product>{
+        for (final ProductRow r in await db.select(db.products).get()) r.ref: _product(r),
+      };
+      int productsAdded = 0, productsUpdated = 0;
+      for (final Product incoming in bundle.products) {
+        final Product? existing = existingProducts[incoming.ref];
+        if (existing == null) {
+          await db.into(db.products).insert(_productCompanion(incoming));
+          existingProducts[incoming.ref] = incoming;
+          productsAdded++;
+        } else {
+          final Product merged = mergeProduct(existing, incoming);
+          if (merged != existing) {
+            await db.into(db.products).insertOnConflictUpdate(_productCompanion(merged));
+            existingProducts[incoming.ref] = merged;
+            productsUpdated++;
+          }
+        }
+      }
+
+      // --- Aliases ----------------------------------------------------------
+      final Map<String, CodeRow> existingAliases = <String, CodeRow>{
+        for (final CodeRow r in await db.select(db.productCodes).get()) r.code: r,
+      };
+      int aliasesChanged = 0;
+      for (final CodeAlias incoming in bundle.aliases) {
+        final CodeRow? existing = existingAliases[incoming.code];
+        if (existing == null) {
+          await _upsertAlias(incoming);
+          existingAliases[incoming.code] = CodeRow(
+            code: incoming.code,
+            productRef: incoming.productRef,
+            kind: incoming.kind,
+            createdAt: incoming.createdAt,
+            schemaVersion: incoming.schemaVersion,
+          );
+          aliasesChanged++;
+        } else {
+          // Commutative conflict resolution: smaller product ref wins; weighted
+          // kind wins over extra; the earlier creation date is kept.
+          final String ref = existing.productRef.compareTo(incoming.productRef) <= 0
+              ? existing.productRef
+              : incoming.productRef;
+          final CodeKind kind = existing.kind == CodeKind.weight || incoming.kind == CodeKind.weight
+              ? CodeKind.weight
+              : CodeKind.extra;
+          final DateTime createdAt =
+              existing.createdAt.isBefore(incoming.createdAt) ? existing.createdAt : incoming.createdAt;
+          if (ref != existing.productRef || kind != existing.kind || createdAt != existing.createdAt) {
+            await _upsertAlias(CodeAlias(code: incoming.code, productRef: ref, kind: kind, createdAt: createdAt));
+            aliasesChanged++;
+          }
+        }
+      }
+
+      // --- Authors ----------------------------------------------------------
+      final Map<String, AuthorRow> existingAuthors = <String, AuthorRow>{
+        for (final AuthorRow r in await db.select(db.knownAuthors).get()) r.id: r,
+      };
+      final Set<String> bundleAuthorIds = bundle.authors.map((AuthorProfile a) => a.id).toSet();
+      int authorsAdded = 0;
+      for (final AuthorProfile incoming in bundle.authors) {
+        final AuthorRow? existing = existingAuthors[incoming.id];
+        if (existing == null) {
+          await db.into(db.knownAuthors).insert(
+            KnownAuthorsCompanion.insert(
+              id: incoming.id,
+              name: incoming.name,
+              emoji: Value<String>(incoming.emoji),
+              lastReceivedAt: Value<DateTime?>(incoming.id == me.id ? null : now),
+              updatedAt: now,
+            ),
+          );
+          authorsAdded++;
+        } else if (incoming.id != me.id) {
+          // My own profile is never overwritten by an import. For other authors
+          // the incoming name/emoji is the latest knowledge we have.
+          await (db.update(db.knownAuthors)..where((t) => t.id.equals(incoming.id))).write(
+            KnownAuthorsCompanion(
+              name: incoming.name.trim().isEmpty ? const Value<String>.absent() : Value<String>(incoming.name),
+              emoji: incoming.emoji.isEmpty ? const Value<String>.absent() : Value<String>(incoming.emoji),
+              lastReceivedAt: Value<DateTime?>(now),
+              updatedAt: Value<DateTime>(now),
+            ),
+          );
+        }
+      }
+      // --- Manifest ---------------------------------------------------------
+      bool groupCreated = false, groupMerged = false;
+      final GroupManifest? incomingManifest = bundle.manifest;
+      if (incomingManifest != null) {
+        final GroupManifest? local = _manifestFromSettings(await _settingsMap());
+        final GroupManifest merged = mergeManifest(
+          local,
+          incomingManifest,
+          meId: me.id,
+          meName: me.name,
+          meEmoji: me.emoji,
+        );
+        if (local == null) {
+          groupCreated = true;
+        } else if (jsonEncode(local.toJson()) != jsonEncode(merged.toJson())) {
+          groupMerged = true;
+        }
+        if (local == null || groupMerged) {
+          await _saveManifest(merged);
+        }
+        // Every manifest member gets a known-author profile so the UI can show
+        // names/emojis of imported family members.
+        for (final GroupMember member in merged.members) {
+          if (!existingAuthors.containsKey(member.id) && member.id != me.id) {
+            await db.into(db.knownAuthors).insertOnConflictUpdate(
+              KnownAuthorsCompanion.insert(
+                id: member.id,
+                name: member.name,
+                emoji: Value<String>(member.emoji),
+                lastReceivedAt: Value<DateTime?>(member.id == me.id ? null : now),
+                updatedAt: now,
+              ),
+            );
+            existingAuthors[member.id] = AuthorRow(
+              id: member.id,
+              name: member.name,
+              emoji: member.emoji,
+              lastReceivedAt: member.id == me.id ? null : now,
+              updatedAt: now,
+            );
+            if (!bundleAuthorIds.contains(member.id)) {
+              authorsAdded++;
+            }
+          }
+        }
+      }
+
+      // --- Verdicts ---------------------------------------------------------
+      final Map<String, Verdict> existingVerdicts = <String, Verdict>{
+        for (final VerdictRow r in await db.select(db.verdicts).get())
+          verdictKey(r.authorId, r.productRef, r.space): _verdict(r),
+      };
+      int verdictsAdded = 0, verdictsUpdated = 0;
+      for (final Verdict incoming in bundle.verdicts) {
+        final String key = verdictKey(incoming.authorId, incoming.productRef, incoming.space);
+        final Verdict? existing = existingVerdicts[key];
+        final Verdict winner = mergeVerdict(existing, incoming)!;
+        if (existing == null) {
+          await db.into(db.verdicts).insert(_verdictCompanion(winner));
+          verdictsAdded++;
+        } else if (winner != existing) {
+          await db.into(db.verdicts).insertOnConflictUpdate(_verdictCompanion(winner));
+          verdictsUpdated++;
+        }
+        existingVerdicts[key] = winner;
+      }
+
+      await setSetting(SettingKeys.lastImportAt, now.toIso8601String());
+
+      return ImportResult(
+        productsAdded: productsAdded,
+        productsUpdated: productsUpdated,
+        verdictsAdded: verdictsAdded,
+        verdictsUpdated: verdictsUpdated,
+        authorsAdded: authorsAdded,
+        aliasesChanged: aliasesChanged,
+        groupCreated: groupCreated,
+        groupMerged: groupMerged,
+      );
+    });
+  }
+
+  /// Convenience used by tests and debug tools: current local state as a
+  /// bundle of the given kind (validates invariants).
+  Future<ExportBundle> exportBundle(ExportKind kind) =>
+      kind == ExportKind.group ? buildGroupExportBundle() : buildPersonalBackupBundle();
+}

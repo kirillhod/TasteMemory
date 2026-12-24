@@ -1,0 +1,216 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:mobile_scanner/mobile_scanner.dart';
+import 'package:mytaste/core/barcode/code_resolver.dart';
+import 'package:mytaste/core/sync_core/invite.dart';
+
+void main() {
+  group('resolveBarcode — linear codes', () {
+    test('EAN-13 becomes a normalized GTIN-14', () {
+      final ResolvedCode code =
+          resolveBarcode(rawValue: '5449000000996', format: BarcodeFormat.ean13);
+      expect(code, isA<GtinProductCode>());
+      expect((code as GtinProductCode).gtin14, '05449000000996');
+      expect(code.sourceFormat, BarcodeFormat.ean13);
+    });
+
+    test('EAN-8 and UPC-A are left-padded to GTIN-14', () {
+      expect(
+        (resolveBarcode(rawValue: '96385074', format: BarcodeFormat.ean8)
+                as GtinProductCode)
+            .gtin14,
+        '00000096385074',
+      );
+      expect(
+        (resolveBarcode(rawValue: '036000291452', format: BarcodeFormat.upcA)
+                as GtinProductCode)
+            .gtin14,
+        '00036000291452',
+      );
+    });
+
+    test('UPC-E is expanded to UPC-A and normalized (all four branches)', () {
+      // Branch d6 in 0..2 → 01234505 → 012000003455
+      expect(expandUpcEToUpcA('01234505'), '012000003455');
+      // Branch d6 == 3 → 01234531 → 012300000451
+      expect(expandUpcEToUpcA('01234531'), '012300000451');
+      // Branch d6 == 4 → 01234543 → 012340000053
+      expect(expandUpcEToUpcA('01234543'), '012340000053');
+      // Branch d6 in 5..9 → classic 01234565 → 012345000065
+      expect(expandUpcEToUpcA('01234565'), '012345000065');
+      for (final String upcE in <String>['01234505', '01234531', '01234543', '01234565']) {
+        final String upcA = expandUpcEToUpcA(upcE)!;
+        expect(upcA, hasLength(12));
+        expect(
+          resolveBarcode(rawValue: upcA, format: BarcodeFormat.upcA),
+          isA<GtinProductCode>(),
+          reason: 'expanded $upcE → $upcA must pass the GS1 check digit',
+        );
+      }
+
+      final ResolvedCode code =
+          resolveBarcode(rawValue: '01234565', format: BarcodeFormat.upcE);
+      expect(code, isA<GtinProductCode>());
+      expect((code as GtinProductCode).gtin14, '00012345000065');
+      expect(code.sourceFormat, BarcodeFormat.upcE);
+    });
+
+    test('UPC-E with another number system or bad length is rejected', () {
+      expect(expandUpcEToUpcA('21234569'), isNull);
+      expect(expandUpcEToUpcA('1234569'), isNull);
+      final ResolvedCode code =
+          resolveBarcode(rawValue: '21234569', format: BarcodeFormat.upcE);
+      expect(code, isA<UnknownCode>());
+      expect((code as UnknownCode).reason, UnknownReason.notDigits);
+    });
+
+    test('a broken check digit is reported as such, not silently accepted', () {
+      final ResolvedCode code =
+          resolveBarcode(rawValue: '5449000000995', format: BarcodeFormat.ean13);
+      expect(code, isA<UnknownCode>());
+      expect((code as UnknownCode).reason, UnknownReason.badCheckDigit);
+    });
+
+    test('non-digit EAN is rejected', () {
+      final ResolvedCode code =
+          resolveBarcode(rawValue: '54490000009O6', format: BarcodeFormat.ean13);
+      expect(code, isA<UnknownCode>());
+      expect((code as UnknownCode).reason, UnknownReason.notDigits);
+    });
+  });
+
+  group('resolveBarcode — weighted codes (prefix 2)', () {
+    test('EAN-13 starting with 2 is a weight code, not a GTIN', () {
+      final ResolvedCode code = resolveBarcode(
+        rawValue: '2010003007911',
+        format: BarcodeFormat.ean13,
+      );
+      expect(code, isA<WeightProductCode>());
+      expect((code as WeightProductCode).code, '2010003007911');
+      expect(code.lookupKey, '2010003007911');
+    });
+
+    test('another weight code from the Phase 0 basket', () {
+      expect(
+        resolveBarcode(rawValue: '2010001896913', format: BarcodeFormat.ean13),
+        isA<WeightProductCode>(),
+      );
+    });
+
+    test('weight code with a broken check digit is still rejected', () {
+      expect(
+        resolveBarcode(rawValue: '2010003007912', format: BarcodeFormat.ean13),
+        isA<UnknownCode>(),
+      );
+    });
+
+    test('GS1 GTIN-14 with indicator 2 is a weight code too', () {
+      final ResolvedCode code = resolveBarcode(
+        rawValue: '25449000000990',
+        format: null,
+      );
+      expect(code, isA<WeightProductCode>());
+      expect((code as WeightProductCode).code, '25449000000990');
+    });
+  });
+
+  group('resolveBarcode — DataMatrix "Честный ЗНАК"', () {
+    test('maps any serial to the same GTIN product code', () {
+      final ResolvedCode a = resolveBarcode(
+        rawValue: '0104605825007430215AAAA\u001D91EE12',
+        format: BarcodeFormat.dataMatrix,
+      );
+      final ResolvedCode b = resolveBarcode(
+        rawValue: '0104605825007430215ZZZZ\u001D91FF34',
+        format: BarcodeFormat.dataMatrix,
+      );
+      expect(a, isA<GtinProductCode>());
+      expect((a as GtinProductCode).gtin14, '04605825007430');
+      expect((b as GtinProductCode).gtin14, '04605825007430');
+      expect(a.sourceFormat, BarcodeFormat.dataMatrix);
+    });
+
+    test('plain GTIN digits inside a DataMatrix are accepted', () {
+      final ResolvedCode code = resolveBarcode(
+        rawValue: '04605825007430',
+        format: BarcodeFormat.dataMatrix,
+      );
+      expect((code as GtinProductCode).gtin14, '04605825007430');
+    });
+
+    test('DataMatrix without AI 01 is not a product code', () {
+      final ResolvedCode code = resolveBarcode(
+        rawValue: '10LOT42\u001D21SERIAL',
+        format: BarcodeFormat.dataMatrix,
+      );
+      expect(code, isA<UnknownCode>());
+      expect((code as UnknownCode).reason, UnknownReason.unsupportedPayload);
+      expect(code.rawValue, '10LOT42\u001D21SERIAL');
+    });
+  });
+
+  group('resolveBarcode — QR', () {
+    test('group invite QR resolves to InviteQrCode, never to a product', () {
+      const Invite invite = Invite(
+        groupId: 'g-123',
+        groupName: 'Наша семья',
+        key: 'k-secret',
+      );
+      final String payload = invite.toUri().toString();
+      expect(payload, startsWith('mytaste://invite?'));
+
+      final ResolvedCode code =
+          resolveBarcode(rawValue: payload, format: BarcodeFormat.qrCode);
+      expect(code, isA<InviteQrCode>());
+      final Invite parsed = (code as InviteQrCode).invite;
+      expect(parsed.groupId, 'g-123');
+      expect(parsed.groupName, 'Наша семья');
+      expect(parsed.key, 'k-secret');
+    });
+
+    test('URL QR from a package (team-clean.ru) is not a product code', () {
+      final ResolvedCode code = resolveBarcode(
+        rawValue: 'https://team-clean.ru/products/vernel',
+        format: BarcodeFormat.qrCode,
+      );
+      expect(code, isA<UnknownCode>());
+      expect((code as UnknownCode).reason, UnknownReason.unsupportedPayload);
+    });
+
+    test('numeric QR with a valid GTIN resolves to the product', () {
+      final ResolvedCode code = resolveBarcode(
+        rawValue: '5449000000996',
+        format: BarcodeFormat.qrCode,
+      );
+      expect((code as GtinProductCode).gtin14, '05449000000996');
+    });
+
+    test('invite parser rejects other schemes and incomplete links', () {
+      expect(Invite.tryParse('https://mytaste.example/invite?group_id=g&key=k'), isNull);
+      expect(Invite.tryParse('mytaste://invite?group_id=g'), isNull);
+      expect(Invite.tryParse('mytaste://invite?key=k'), isNull);
+      expect(Invite.tryParse('mytaste://other?group_id=g&key=k'), isNull);
+      expect(Invite.tryParse('just text'), isNull);
+    });
+  });
+
+  group('resolveBarcode — manual entry', () {
+    test('a validated GTIN-14 becomes a product code', () {
+      final ResolvedCode code =
+          resolveBarcode(rawValue: '05449000000996', format: null);
+      expect((code as GtinProductCode).gtin14, '05449000000996');
+      expect(code.sourceFormat, isNull);
+    });
+
+    test('invalid manual input is rejected', () {
+      final ResolvedCode code = resolveBarcode(rawValue: '123', format: null);
+      expect(code, isA<UnknownCode>());
+      expect((code as UnknownCode).reason, UnknownReason.notDigits);
+      expect(
+        (resolveBarcode(rawValue: '05449000000995', format: null)
+                as UnknownCode)
+            .reason,
+        UnknownReason.badCheckDigit,
+      );
+    });
+  });
+}

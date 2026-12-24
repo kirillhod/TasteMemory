@@ -1,0 +1,204 @@
+import '../models/models.dart';
+import 'export_format.dart' show canonicalJson;
+
+/// Merge rules of the sync-agnostic core (SPEC §3, invariants 3, 6, 7).
+///
+/// Everything here is pure and deterministic:
+/// * a verdict is identified by (author, product, space);
+/// * versions are compared only WITHIN one author — there is no cross-author
+///   last-write-wins;
+/// * equal versions with different content (a hand-edited file) are resolved
+///   by a total order on canonical JSON, so merging stays commutative and
+///   idempotent: import(A, B) == import(B, A) == import(A, A, B).
+
+/// Merges two versions of the same verdict. `null` means "absent".
+///
+/// Throws [ArgumentError] when the verdicts belong to different keys.
+Verdict? mergeVerdict(Verdict? local, Verdict? incoming) {
+  if (local == null) {
+    return incoming;
+  }
+  if (incoming == null) {
+    return local;
+  }
+  if (local.authorId != incoming.authorId ||
+      local.productRef != incoming.productRef ||
+      local.space != incoming.space) {
+    throw ArgumentError('mergeVerdict called for different verdict keys');
+  }
+  if (local.version != incoming.version) {
+    return incoming.version > local.version ? incoming : local;
+  }
+  final String a = canonicalJson(local.toJson());
+  final String b = canonicalJson(incoming.toJson());
+  return b.compareTo(a) > 0 ? incoming : local;
+}
+
+/// Merges any number of verdict collections into one map keyed by [verdictKey].
+Map<String, Verdict> mergeVerdicts(Iterable<Verdict> local, Iterable<Verdict> incoming) {
+  final Map<String, Verdict> result = <String, Verdict>{
+    for (final Verdict verdict in local)
+      verdictKey(verdict.authorId, verdict.productRef, verdict.space): verdict,
+  };
+  for (final Verdict verdict in incoming) {
+    final String key = verdictKey(verdict.authorId, verdict.productRef, verdict.space);
+    result[key] = mergeVerdict(result[key], verdict)!;
+  }
+  return result;
+}
+
+bool _isBlank(String? value) => value == null || value.trim().isEmpty;
+
+int _compareDates(DateTime? a, DateTime? b) {
+  if (a == null && b == null) {
+    return 0;
+  }
+  if (a == null) {
+    return -1;
+  }
+  if (b == null) {
+    return 1;
+  }
+  return a.compareTo(b);
+}
+
+/// Merges two records of the same product (same `ref`).
+///
+/// Scalar metadata is taken from the record with the later `updatedAt`; blank
+/// fields are filled from the other record. The result does not depend on
+/// argument order.
+Product mergeProduct(Product local, Product incoming) {
+  if (local.ref != incoming.ref) {
+    throw ArgumentError('mergeProduct called for different product refs');
+  }
+  if (local == incoming) {
+    return local;
+  }
+  // Pick the "base" record by updatedAt, with a deterministic tie-break.
+  final int byDate = _compareDates(local.updatedAt, incoming.updatedAt);
+  final bool localIsBase = byDate != 0
+      ? byDate > 0
+      : canonicalJson(local.toJson()).compareTo(canonicalJson(incoming.toJson())) >= 0;
+  final Product base = localIsBase ? local : incoming;
+  final Product other = localIsBase ? incoming : local;
+
+  String? pick(String? baseValue, String? otherValue) =>
+      _isBlank(baseValue) ? otherValue : baseValue;
+
+  return base.copyWith(
+    localId: base.localId,
+    gtin: base.gtin ?? other.gtin,
+    name: _isBlank(base.name) ? other.name : base.name,
+    brand: pick(base.brand, other.brand),
+    photoPath: pick(base.photoPath, other.photoPath),
+    imageUrl: pick(base.imageUrl, other.imageUrl),
+    createdAt: _compareDates(local.createdAt, incoming.createdAt) <= 0
+        ? local.createdAt
+        : incoming.createdAt,
+    updatedAt: _compareDates(local.updatedAt, incoming.updatedAt) >= 0
+        ? local.updatedAt
+        : incoming.updatedAt,
+  );
+}
+
+/// Merges two members of the same group (same id) symmetrically.
+///
+/// * rejoin clears the "left" badge: an active record (leftAt == null) wins;
+/// * if both records say "left", the later leave date is kept;
+/// * the owner role is sticky: a member who is an owner in either record stays
+///   an owner (role demotion is an explicit local action, not an import).
+GroupMember mergeMember(GroupMember local, GroupMember incoming) {
+  if (local.id != incoming.id) {
+    throw ArgumentError('mergeMember called for different member ids');
+  }
+  final DateTime? leftAt;
+  if (local.leftAt == null || incoming.leftAt == null) {
+    leftAt = null;
+  } else {
+    leftAt = local.leftAt!.isAfter(incoming.leftAt!) ? local.leftAt : incoming.leftAt;
+  }
+  final MemberRole role;
+  if (local.role == MemberRole.owner || incoming.role == MemberRole.owner) {
+    role = MemberRole.owner;
+  } else if (local.role == MemberRole.viewer && incoming.role == MemberRole.viewer) {
+    role = MemberRole.viewer;
+  } else {
+    role = MemberRole.editor;
+  }
+  return GroupMember(
+    id: local.id,
+    name: _isBlank(local.name) ? incoming.name : local.name,
+    emoji: local.emoji.isNotEmpty ? local.emoji : incoming.emoji,
+    role: role,
+    joinedAt: local.joinedAt.isBefore(incoming.joinedAt)
+        ? local.joinedAt
+        : incoming.joinedAt,
+    leftAt: leftAt,
+  );
+}
+
+/// Merges the incoming manifest into the local one.
+///
+/// The local group keeps its id, name and key: a foreign group is merged INTO
+/// my group, its authors become members with preserved authorship, and only
+/// the local owner stays owner (an imported owner is demoted to editor).
+///
+/// When [local] is `null`, the incoming manifest is adopted as-is; if [meId]
+/// is given and is not a member yet, it is added as owner.
+GroupManifest mergeManifest(
+  GroupManifest? local,
+  GroupManifest incoming, {
+  String? meId,
+  String? meName,
+  String? meEmoji,
+}) {
+  if (local == null) {
+    final List<GroupMember> members = List<GroupMember>.of(incoming.members);
+    if (meId != null && !members.any((GroupMember m) => m.id == meId)) {
+      members.add(
+        GroupMember(
+          id: meId,
+          name: meName ?? 'Я',
+          emoji: meEmoji ?? '🙂',
+          role: MemberRole.owner,
+          joinedAt: incoming.members.isEmpty
+              ? DateTime.fromMillisecondsSinceEpoch(0)
+              : incoming.members.first.joinedAt,
+        ),
+      );
+    }
+    return incoming.copyWith(members: members);
+  }
+
+  final String? localOwnerId = () {
+    for (final GroupMember member in local.members) {
+      if (member.role == MemberRole.owner) {
+        return member.id;
+      }
+    }
+    return meId;
+  }();
+
+  final Map<String, GroupMember> merged = <String, GroupMember>{
+    for (final GroupMember member in local.members) member.id: member,
+  };
+  for (final GroupMember incomingMember in incoming.members) {
+    final GroupMember? existing = merged[incomingMember.id];
+    final GroupMember adjusted;
+    if (incomingMember.role == MemberRole.owner &&
+        localOwnerId != null &&
+        incomingMember.id != localOwnerId) {
+      // Only the owner of MY group stays an owner after a foreign import.
+      adjusted = incomingMember.copyWith(role: MemberRole.editor);
+    } else {
+      adjusted = incomingMember;
+    }
+    merged[incomingMember.id] = existing == null
+        ? adjusted
+        : mergeMember(existing, adjusted);
+  }
+
+  return local.copyWith(
+    members: List<GroupMember>.unmodifiable(merged.values),
+  );
+}

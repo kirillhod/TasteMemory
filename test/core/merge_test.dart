@@ -1,0 +1,306 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:mytaste/core/models/models.dart';
+import 'package:mytaste/core/sync_core/export_format.dart';
+import 'package:mytaste/core/sync_core/merge.dart';
+
+import '../support/fixtures.dart';
+
+void main() {
+  group('mergeVerdict (invariants 3, 6, 7)', () {
+    test('null handling', () {
+      final Verdict v = verdict(author: 'a', productRef: 'p');
+      expect(mergeVerdict(null, null), isNull);
+      expect(mergeVerdict(null, v), v);
+      expect(mergeVerdict(v, null), v);
+    });
+
+    test('higher version wins even with an older timestamp (no clock trust)', () {
+      final Verdict newerVersion = verdict(
+        author: 'a',
+        productRef: 'p',
+        value: VerdictValue.never,
+        version: 2,
+        updatedAt: at(-100),
+      );
+      final Verdict olderVersion = verdict(
+        author: 'a',
+        productRef: 'p',
+        value: VerdictValue.buy,
+        version: 1,
+        updatedAt: at(100),
+      );
+      expect(mergeVerdict(olderVersion, newerVersion), newerVersion);
+      expect(mergeVerdict(newerVersion, olderVersion), newerVersion);
+    });
+
+    test('tombstone with a higher version wins; resurrection with higher version wins back', () {
+      final Verdict alive = verdict(author: 'a', productRef: 'p', version: 1);
+      final Verdict tombstone = verdict(
+        author: 'a',
+        productRef: 'p',
+        version: 2,
+        deleted: true,
+      );
+      final Verdict resurrected = verdict(
+        author: 'a',
+        productRef: 'p',
+        version: 3,
+        value: VerdictValue.neutral,
+      );
+
+      expect(mergeVerdict(alive, tombstone)!.deleted, isTrue);
+      final Verdict back = mergeVerdict(tombstone, resurrected)!;
+      expect(back.version, 3);
+      expect(back.deleted, isFalse);
+      expect(back.value, VerdictValue.neutral);
+    });
+
+    test('same version and same content is a no-op', () {
+      final Verdict a = verdict(author: 'a', productRef: 'p', version: 4);
+      final Verdict b = verdict(author: 'a', productRef: 'p', version: 4);
+      expect(mergeVerdict(a, b), a);
+    });
+
+    test('same version with conflicting content is resolved commutatively', () {
+      final Verdict buy = verdict(
+        author: 'a',
+        productRef: 'p',
+        value: VerdictValue.buy,
+        version: 4,
+      );
+      final Verdict never = verdict(
+        author: 'a',
+        productRef: 'p',
+        value: VerdictValue.never,
+        version: 4,
+      );
+      final Verdict ab = mergeVerdict(buy, never)!;
+      final Verdict ba = mergeVerdict(never, buy)!;
+      expect(canonicalJson(ab.toJson()), canonicalJson(ba.toJson()));
+      expect(ab, ba);
+    });
+
+    test('refuses to merge verdicts of different keys', () {
+      final Verdict a = verdict(author: 'a', productRef: 'p');
+      final Verdict otherAuthor = verdict(author: 'b', productRef: 'p');
+      final Verdict otherProduct = verdict(author: 'a', productRef: 'q');
+      final Verdict personal = verdict(
+        author: 'a',
+        productRef: 'p',
+        space: Space.personal,
+      );
+      expect(() => mergeVerdict(a, otherAuthor), throwsArgumentError);
+      expect(() => mergeVerdict(a, otherProduct), throwsArgumentError);
+      expect(() => mergeVerdict(a, personal), throwsArgumentError);
+    });
+
+    test('no cross-author LWW: both authors survive regardless of clocks', () {
+      final List<Verdict> a = <Verdict>[
+        verdict(
+          author: 'alice',
+          productRef: 'p',
+          value: VerdictValue.buy,
+          version: 9,
+          updatedAt: at(-500),
+        ),
+        verdict(author: 'alice', productRef: 'q', version: 1),
+      ];
+      final List<Verdict> b = <Verdict>[
+        verdict(
+          author: 'bob',
+          productRef: 'p',
+          value: VerdictValue.never,
+          version: 1,
+          updatedAt: at(500),
+        ),
+      ];
+
+      final Map<String, Verdict> merged = mergeVerdicts(a, b);
+      expect(merged, hasLength(3));
+      expect(merged[verdictKey('alice', 'p', Space.group)]!.value, VerdictValue.buy);
+      expect(merged[verdictKey('bob', 'p', Space.group)]!.value, VerdictValue.never);
+    });
+  });
+
+  group('mergeVerdicts is commutative and idempotent (invariant 6)', () {
+    List<Verdict> snapshotA() => <Verdict>[
+      verdict(author: 'alice', productRef: 'p1', version: 3, value: VerdictValue.buy),
+      verdict(author: 'alice', productRef: 'p2', version: 1, deleted: true),
+      verdict(author: 'bob', productRef: 'p1', version: 2, value: VerdictValue.never),
+      verdict(
+        author: 'alice',
+        productRef: 'p3',
+        space: Space.personal,
+        version: 1,
+      ),
+    ];
+
+    List<Verdict> snapshotB() => <Verdict>[
+      verdict(author: 'alice', productRef: 'p1', version: 2, value: VerdictValue.neutral),
+      verdict(author: 'alice', productRef: 'p2', version: 2, value: VerdictValue.buy),
+      verdict(author: 'bob', productRef: 'p1', version: 3, value: VerdictValue.buy),
+      verdict(author: 'bob', productRef: 'p2', version: 1, deleted: true),
+    ];
+
+    String canonical(Map<String, Verdict> map) {
+      final List<String> lines = map.entries
+          .map((MapEntry<String, Verdict> e) => '${e.key}=${canonicalJson(e.value.toJson())}')
+          .toList()
+        ..sort();
+      return lines.join('\n');
+    }
+
+    test('order of imports does not change the result', () {
+      final Map<String, Verdict> ab = mergeVerdicts(snapshotA(), snapshotB());
+      final Map<String, Verdict> ba = mergeVerdicts(snapshotB(), snapshotA());
+      expect(canonical(ab), canonical(ba));
+    });
+
+    test('re-importing the same bundle changes nothing', () {
+      final Map<String, Verdict> once = mergeVerdicts(snapshotA(), snapshotB());
+      final Map<String, Verdict> twice = mergeVerdicts(once.values, snapshotB());
+      expect(canonical(twice), canonical(once));
+    });
+
+    test('merged content is the expected winner per key', () {
+      final Map<String, Verdict> merged = mergeVerdicts(snapshotA(), snapshotB());
+      expect(merged[verdictKey('alice', 'p1', Space.group)]!.value, VerdictValue.buy);
+      expect(merged[verdictKey('bob', 'p1', Space.group)]!.value, VerdictValue.buy);
+      expect(merged[verdictKey('alice', 'p2', Space.group)]!.deleted, isFalse);
+      expect(merged[verdictKey('bob', 'p2', Space.group)]!.deleted, isTrue);
+      expect(merged[verdictKey('alice', 'p3', Space.personal)]!.version, 1);
+    });
+  });
+
+  group('mergeProduct', () {
+    test('later updatedAt wins for scalar fields, blanks are filled', () {
+      final Product local = gtinProduct('04605825007430', name: 'Старое имя')
+          .copyWith(brand: null, imageUrl: 'https://img/old.jpg');
+      final Product incoming = gtinProduct('04605825007430', name: 'Новое имя')
+          .copyWith(
+            brand: 'Бренд',
+            imageUrl: 'https://img/new.jpg',
+            updatedAt: at(10),
+          );
+      final Product localUpdated = local.copyWith(updatedAt: at(5));
+
+      final Product merged = mergeProduct(localUpdated, incoming);
+      expect(merged.name, 'Новое имя');
+      expect(merged.brand, 'Бренд');
+      expect(merged.imageUrl, 'https://img/new.jpg');
+      expect(merged.updatedAt, at(10));
+      expect(mergeProduct(incoming, localUpdated), merged);
+    });
+
+    test('blank fields of the base are filled from the other record', () {
+      final Product a = gtinProduct('04605825007430', name: 'Имя')
+          .copyWith(brand: 'Бренд', updatedAt: at(10));
+      final Product b = gtinProduct('04605825007430', name: 'Имя')
+          .copyWith(imageUrl: 'https://img/x.jpg', updatedAt: at(1));
+      final Product merged = mergeProduct(a, b);
+      expect(merged.brand, 'Бренд');
+      expect(merged.imageUrl, 'https://img/x.jpg');
+      expect(merged.createdAt, t0);
+    });
+
+    test('is commutative with equal timestamps', () {
+      final Product a = gtinProduct('04605825007430', name: 'Альфа');
+      final Product b = gtinProduct('04605825007430', name: 'Бета')
+          .copyWith(brand: 'Бренд', photoPath: '/p.jpg');
+      expect(
+        canonicalJson(mergeProduct(a, b).toJson()),
+        canonicalJson(mergeProduct(b, a).toJson()),
+      );
+    });
+
+    test('refuses different products', () {
+      expect(
+        () => mergeProduct(gtinProduct('04605825007430'), gtinProduct('05449000000996')),
+        throwsArgumentError,
+      );
+    });
+  });
+
+  group('mergeMember & mergeManifest', () {
+    final GroupMember me = member('me', name: 'Я', role: MemberRole.owner);
+
+    test('rejoin clears the left badge (active record wins)', () {
+      final GroupMember left = member('mom', name: 'Мама', leftAt: at(100));
+      final GroupMember active = member('mom', name: 'Мама');
+      expect(mergeMember(left, active).leftAt, isNull);
+      expect(mergeMember(active, left).leftAt, isNull);
+    });
+
+    test('if both records say left, the later leave date is kept', () {
+      final GroupMember a = member('mom', leftAt: at(100));
+      final GroupMember b = member('mom', leftAt: at(200));
+      expect(mergeMember(a, b).leftAt, at(200));
+      expect(mergeMember(b, a).leftAt, at(200));
+    });
+
+    test('roles merge symmetrically', () {
+      expect(
+        mergeMember(member('x', role: MemberRole.owner), member('x', role: MemberRole.viewer)).role,
+        MemberRole.owner,
+      );
+      expect(
+        mergeMember(member('x', role: MemberRole.editor), member('x', role: MemberRole.viewer)).role,
+        MemberRole.editor,
+      );
+      expect(
+        mergeMember(member('x', role: MemberRole.viewer), member('x', role: MemberRole.viewer)).role,
+        MemberRole.viewer,
+      );
+    });
+
+    test('adopting a foreign group without a local one adds me as owner', () {
+      final GroupManifest foreign = manifest(
+        groupId: 'foreign',
+        name: 'Чужая семья',
+        members: <GroupMember>[
+          member('other', name: 'Другой', role: MemberRole.owner),
+        ],
+      );
+      final GroupManifest adopted = mergeManifest(
+        null,
+        foreign,
+        meId: 'me',
+        meName: 'Я',
+      );
+      expect(adopted.groupId, 'foreign');
+      expect(adopted.members.map((GroupMember m) => m.id), containsAll(<String>['other', 'me']));
+      expect(adopted.memberById('me')!.role, MemberRole.owner);
+      expect(adopted.memberById('other')!.role, MemberRole.owner);
+    });
+
+    test('foreign group merged into mine: my id/name/key stay, authors are preserved, foreign owner is demoted', () {
+      final GroupManifest local = manifest(
+        groupId: 'mine',
+        name: 'Моя семья',
+        key: 'my-key',
+        members: <GroupMember>[
+          me,
+          member('wife', name: 'Жена', emoji: '👩', role: MemberRole.editor),
+        ],
+      );
+      final GroupManifest foreign = manifest(
+        groupId: 'foreign',
+        name: 'Другая',
+        key: 'other-key',
+        members: <GroupMember>[
+          member('stranger', name: 'Чужой', emoji: '🧔', role: MemberRole.owner),
+          member('wife', name: 'Жена', emoji: '👩', role: MemberRole.viewer),
+        ],
+      );
+      final GroupManifest merged = mergeManifest(local, foreign, meId: 'me');
+
+      expect(merged.groupId, 'mine');
+      expect(merged.name, 'Моя семья');
+      expect(merged.key, 'my-key');
+      expect(merged.members.map((GroupMember m) => m.id), <String>['me', 'wife', 'stranger']);
+      expect(merged.memberById('me')!.role, MemberRole.owner);
+      expect(merged.memberById('wife')!.role, MemberRole.editor);
+      expect(merged.memberById('stranger')!.role, MemberRole.editor);
+    });
+  });
+}
