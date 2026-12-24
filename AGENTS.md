@@ -28,17 +28,17 @@ SPEC wins. Decisions in SPEC §2 are fixed; new or disputed points go to
 - `v0.6.x` (ADR-028–030): LAN sync + hotspot + roles, discovery/port fixes, vector verdict
   dots/icons. `v0.7.0` (ADR-031) multi-group stage 1: Personal + N groups, persisted active
   context, DB v4 `verdicts.group_id`, context switcher, scanner/card target badges,
-  share-product-to-group (my verdict only), note guard, honest no-change sync wording.
-  218 tests green, `flutter analyze` clean; APK 0.7.0 (29.5 MB, versionCode 2012) built
-  (devices disconnected during install); tag `v0.7.0`.
-- Remaining: SAF folder S6.6 (postponed 2026-12-24), live two-phone LAN/hotspot/Patrol/workmanager checks.
+  share-to-group (my verdict), note guard. 218 tests green, `flutter analyze` clean;
+  0.7.1 (versionCode 2013, ADR-032): sync skips stored photos → honest no-change;
+  installed on both phones; tags `v0.7.0`, `v0.7.1`.
+- Remaining: SAF S6.6 (postponed 2026-12-24), live two-phone LAN/hotspot/Patrol/workmanager checks.
 - Branch `main`, no remote (local repo); do not push without the owner.
 
 ## 3. Scope guard (SPEC §1, §11)
 
 Deliberately NOT doing: stock/expiry tracking, calories/health, public reviews, price
 comparison, full shopping lists. Without owner approval do NOT add: backend, accounts,
-analytics, ads, paid SDKs, cloud sync, OCR, multiple groups, encryption, dependencies
+analytics, ads, paid SDKs, cloud sync, OCR, encryption, dependencies
 outside SPEC §7. Approved deviations: `sqlite3` instead of EOL `sqlite3_flutter_libs`
 and `path_provider` (ADR-015, Q6); `archive`, `crypto` for Q7 (ADR-026).
 Offline-first: core and all core scenarios work without network; network is only

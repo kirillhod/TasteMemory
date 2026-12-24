@@ -777,6 +777,18 @@ working assumptions were accepted. Disputed items go to "Open questions" for the
   multi_group_ui_test added); APK 0.7.0 (versionCode 2012) built; devices were
   disconnected during install.
 
+## ADR-032. LAN sync: stored photos are not re-fetched or counted as changes
+
+- **Date:** 2026-12-24
+- **Status:** implemented (v0.7.1)
+- **Decision:** before downloading a photo from a peer, `exchangeWithPeer` checks
+  `storedPhotoBytes(hash)`; photos already stored locally (hash verified) are skipped and
+  not counted in `photosReceived`, so a repeat sync reports "no changes".
+- **Why:** live two-phone check showed every sync reported "фото 2" even with no new data,
+  breaking the honest no-change result.
+- **Consequences:** `lan_sync_test` asserts `photosReceived == 0` and `hasChanges == false`
+  on the second exchange; no protocol/manifest changes.
+
 ## Open questions to the maintainer
 
 | # | Question | When an answer is needed | What the agent does until then |
