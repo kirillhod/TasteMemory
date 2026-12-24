@@ -70,8 +70,8 @@ class _CatalogPageState extends ConsumerState<CatalogPage> {
                   ),
                   ButtonSegment<Space>(
                     value: Space.group,
-                    icon: const Icon(Icons.family_restroom_outlined, size: 18),
-                    label: Text(l10n.spaceFamily),
+                    icon: const Icon(Icons.group_outlined, size: 18),
+                    label: Text(l10n.spaceGroup),
                   ),
                 ],
                 selected: <Space>{space},

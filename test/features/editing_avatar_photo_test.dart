@@ -1,0 +1,245 @@
+import 'dart:convert';
+import 'dart:io';
+
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:mytaste/core/files/photo_picker.dart';
+import 'package:mytaste/core/models/models.dart';
+import 'package:mytaste/core/ui/profile_avatar.dart';
+import 'package:mytaste/features/group/create_family_screen.dart';
+import 'package:mytaste/features/group/family_page.dart';
+import 'package:mytaste/features/manual/manual_add_screen.dart';
+import 'package:mytaste/features/manual/product_edit_screen.dart';
+import 'package:mytaste/features/settings/settings_screen.dart';
+import 'package:mytaste/features/verdict/presentation/product_card_screen.dart';
+
+import '../support/test_harness.dart';
+
+const String pngBase64 =
+    'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=';
+const String avatarPng = 'data:image/png;base64,$pngBase64';
+const String gtinYogurt = '04605825007430';
+
+File writeTempPng() {
+  final Directory dir = Directory.systemTemp.createTempSync('mytaste_widget_photo_');
+  addTearDown(() {
+    try {
+      dir.deleteSync(recursive: true);
+    } on Object {
+      // Best-effort temp cleanup.
+    }
+  });
+  final File file = File('${dir.path}${Platform.pathSeparator}product.png');
+  file.writeAsBytesSync(base64Decode(pngBase64));
+  return file;
+}
+
+void main() {
+  setUpAll(setUpTestHarness);
+
+  group('product photo source', () {
+    testWidgets('manual add offers camera and gallery; a camera photo is attached', (
+      WidgetTester tester,
+    ) async {
+      useTallViewport(tester);
+      final TestHarness h = TestHarness();
+      addTearDown(h.close);
+      await h.onboard(withFamily: false);
+      final File photo = writeTempPng();
+      h.photos.nextPath = photo.path;
+
+      await tester.pumpWidget(wrapApp(h, const ManualAddScreen()));
+      await tester.pumpAndSettle();
+      await tester.enterText(find.byType(TextField).first, 'Йогурт домашний');
+      await tester.pump();
+
+      await tester.tap(find.text('Выбрать фото'));
+      await tester.pumpAndSettle();
+      expect(find.text('Откуда взять фото?'), findsOneWidget);
+      expect(find.text('Сделать фото'), findsOneWidget);
+      expect(find.text('Выбрать из галереи'), findsOneWidget);
+
+      await tester.tap(find.text('Сделать фото'));
+      await tester.pumpAndSettle();
+      expect(h.photos.calls, 1);
+      expect(h.photos.lastSource, PhotoSource.camera);
+      expect(find.text('Заменить фото'), findsOneWidget);
+      expect(find.text('Убрать фото'), findsOneWidget);
+
+      await tester.tap(find.text('Добавить товар'));
+      await tester.pumpAndSettle();
+      await settleDatabase(tester);
+      final List<Product> products = await repoProducts(tester, h);
+      expect(products.single.name, 'Йогурт домашний');
+      expect(products.single.photoPath, photo.path);
+      await drainSnackBars(tester);
+      await unmountApp(tester);
+    });
+  });
+
+  group('product editing', () {
+    testWidgets('edit product: change name, brand and photo (gallery); verdicts stay', (
+      WidgetTester tester,
+    ) async {
+      useTallViewport(tester);
+      final TestHarness h = TestHarness();
+      addTearDown(h.close);
+      await h.onboard(withFamily: false);
+      final Product product = await h.repo.quickAddProduct(
+        gtin14: gtinYogurt,
+        name: 'Товар 7430',
+      );
+      await h.repo.putVerdict(
+        productRef: product.ref,
+        space: Space.personal,
+        value: VerdictValue.buy,
+        note: 'любимый',
+      );
+      final File photo = writeTempPng();
+      h.photos.nextPath = photo.path;
+
+      await tester.pumpWidget(wrapApp(h, ProductCardScreen(productRef: product.ref)));
+      await settleDatabase(tester);
+      expect(find.text('Товар 7430'), findsOneWidget);
+
+      await tester.tap(find.byTooltip('Редактировать товар'));
+      await tester.pumpAndSettle();
+      await settleDatabase(tester);
+      expect(find.byType(ProductEditScreen), findsOneWidget);
+      expect(find.text('Редактировать товар'), findsOneWidget);
+      final List<TextField> fields = tester.widgetList<TextField>(find.byType(TextField)).toList();
+      expect(fields, hasLength(2));
+      expect(fields[0].controller!.text, 'Товар 7430');
+      expect(fields[1].controller!.text, isEmpty);
+
+      await tester.enterText(find.byType(TextField).at(0), 'Йогурт клубничный');
+      await tester.enterText(find.byType(TextField).at(1), 'Молочная ферма');
+      await tester.pump();
+
+      await tester.tap(find.text('Выбрать фото'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Выбрать из галереи'));
+      await tester.pumpAndSettle();
+      expect(h.photos.lastSource, PhotoSource.gallery);
+      expect(find.text('Заменить фото'), findsOneWidget);
+
+      await tester.tap(find.text('Сохранить изменения'));
+      await tester.pumpAndSettle();
+      await settleDatabase(tester);
+
+      expect(find.byType(ProductEditScreen), findsNothing);
+      expect(find.byType(ProductCardScreen), findsOneWidget);
+      expect(find.text('Йогурт клубничный'), findsOneWidget);
+      expect(find.text('Молочная ферма'), findsOneWidget);
+      expect(find.text('Мой вердикт'), findsOneWidget);
+
+      final Product saved = (await h.repo.productByRef(product.ref))!;
+      expect(saved.name, 'Йогурт клубничный');
+      expect(saved.brand, 'Молочная ферма');
+      expect(saved.photoPath, photo.path);
+      final List<Verdict> verdicts = await repoVerdicts(tester, h);
+      expect(verdicts.single.note, 'любимый');
+      expect(find.text('Товар сохранён'), findsOneWidget);
+
+      await drainSnackBars(tester);
+      await unmountApp(tester);
+    });
+  });
+
+  group('avatar from gallery / camera', () {
+    testWidgets('settings profile: take a photo as avatar, save, then remove it', (
+      WidgetTester tester,
+    ) async {
+      useTallViewport(tester);
+      final TestHarness h = TestHarness();
+      addTearDown(h.close);
+      await h.onboard(withFamily: true, name: 'Я', emoji: '🙂');
+      await h.repo.createGroup(name: 'Друзья');
+      h.photos.nextAvatar = avatarPng;
+
+      await tester.pumpWidget(wrapApp(h, const SettingsScreen()));
+      await settleDatabase(tester);
+      expect(find.text('Аватар'), findsOneWidget);
+      expect(find.byType(ProfileAvatar), findsOneWidget);
+
+      await tester.tap(find.text('Выбрать фото'));
+      await tester.pumpAndSettle();
+      expect(find.text('Откуда взять фото?'), findsOneWidget);
+      await tester.tap(find.text('Сделать фото'));
+      await tester.pumpAndSettle();
+      expect(h.photos.avatarCalls, 1);
+      expect(h.photos.lastAvatarSource, PhotoSource.camera);
+      expect(find.text('Убрать фото'), findsOneWidget);
+      expect(tester.widget<ProfileAvatar>(find.byType(ProfileAvatar)).avatar, avatarPng);
+
+      await tester.tap(find.widgetWithText(FilledButton, 'Сохранить профиль'));
+      await tester.pumpAndSettle();
+      await settleDatabase(tester);
+      expect((await h.repo.myProfile())!.avatar, avatarPng);
+      expect((await h.repo.readManifest())!.members.single.avatar, avatarPng);
+
+      await tester.tap(find.text('Убрать фото'));
+      await tester.pumpAndSettle();
+      expect(tester.widget<ProfileAvatar>(find.byType(ProfileAvatar)).avatar, isNull);
+      await tester.tap(find.widgetWithText(FilledButton, 'Сохранить профиль'));
+      await tester.pumpAndSettle();
+      await settleDatabase(tester);
+      expect((await h.repo.myProfile())!.avatar, isNull);
+      expect((await h.repo.readManifest())!.members.single.avatar, isNull);
+
+      await drainSnackBars(tester);
+      await unmountApp(tester);
+    });
+
+    testWidgets('create group: pick an avatar from the gallery and store it in the manifest', (
+      WidgetTester tester,
+    ) async {
+      useTallViewport(tester);
+      final TestHarness h = TestHarness();
+      addTearDown(h.close);
+      await h.onboard(withFamily: true, name: 'Я', emoji: '🙂');
+      h.photos.nextAvatar = avatarPng;
+
+      await tester.pumpWidget(wrapApp(h, const CreateFamilyScreen()));
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.text('Выбрать фото'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Выбрать из галереи'));
+      await tester.pumpAndSettle();
+      expect(h.photos.lastAvatarSource, PhotoSource.gallery);
+      expect(find.text('Заменить фото'), findsOneWidget);
+
+      await tester.tap(find.text('Создать и показать приглашение'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Я понимаю, что эти данные станут доступны участникам группы'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.widgetWithText(FilledButton, 'Продолжить'));
+      await tester.pumpAndSettle();
+
+      final GroupManifest manifest = (await h.repo.readManifest())!;
+      expect(manifest.members.single.avatar, avatarPng);
+      expect((await h.repo.myProfile())!.avatar, avatarPng);
+      await unmountApp(tester);
+    });
+
+    testWidgets('group page renders a custom avatar photo for a member', (
+      WidgetTester tester,
+    ) async {
+      useTallViewport(tester);
+      final TestHarness h = TestHarness();
+      addTearDown(h.close);
+      await h.onboard(withFamily: true, name: 'Я', emoji: '🙂');
+      await h.repo.createGroup(name: 'Группа');
+      await h.repo.updateProfile(name: 'Я', emoji: '🙂', avatar: avatarPng);
+
+      await tester.pumpWidget(wrapApp(h, const FamilyPage()));
+      await settleDatabase(tester);
+      expect(find.text('Группа'), findsWidgets);
+      final ProfileAvatar avatar = tester.widget<ProfileAvatar>(find.byType(ProfileAvatar).first);
+      expect(avatar.avatar, avatarPng);
+      expect(find.byType(Image), findsWidgets);
+      await unmountApp(tester);
+    });
+  });
+}

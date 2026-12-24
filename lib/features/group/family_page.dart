@@ -6,6 +6,7 @@ import '../../core/models/models.dart';
 import '../../core/providers.dart';
 import '../../core/sync_core/invite.dart';
 import '../../core/ui/freshness.dart';
+import '../../core/ui/profile_avatar.dart';
 import '../../core/ui/verdict_style.dart';
 import '../../l10n/generated/app_localizations.dart';
 import '../settings/settings_screen.dart';
@@ -26,7 +27,7 @@ class FamilyPage extends ConsumerWidget {
 
     if (manifest == null) {
       return Scaffold(
-        appBar: AppBar(title: Text(l10n.familyTitle)),
+        appBar: AppBar(title: Text(l10n.groupTitle)),
         body: const FamilyEmptyState(),
       );
     }
@@ -42,7 +43,7 @@ class FamilyPage extends ConsumerWidget {
 
     return Scaffold(
       appBar: AppBar(
-        title: Text(l10n.familyTitle),
+        title: Text(l10n.groupTitle),
         actions: <Widget>[
           IconButton(
             tooltip: l10n.settingsTitle,
@@ -167,7 +168,7 @@ class FamilyPage extends ConsumerWidget {
                       OutlinedButton.icon(
                         onPressed: () => startImportFlow(context, ref),
                         icon: const Icon(Icons.download_outlined),
-                        label: Text(l10n.familyImportAction),
+                        label: Text(l10n.groupImportAction),
                       ),
                     ],
                   ),
@@ -234,9 +235,11 @@ class _MemberTile extends StatelessWidget {
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: <Widget>[
-          CircleAvatar(
-            backgroundColor: left ? theme.colorScheme.surfaceContainerHighest : theme.colorScheme.primaryContainer,
-            child: Text(member.emoji, style: const TextStyle(fontSize: 18)),
+          ProfileAvatar(
+            emoji: member.emoji,
+            avatar: member.avatar ?? author?.avatar,
+            size: 40,
+            backgroundColor: left ? theme.colorScheme.surfaceContainerHighest : null,
           ),
           const SizedBox(width: 12),
           Expanded(

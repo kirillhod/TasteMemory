@@ -170,9 +170,9 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
             ),
             const SizedBox(height: 12),
             _ChoiceCard(
-              icon: Icons.family_restroom_outlined,
-              title: l10n.onboardingWithFamily,
-              subtitle: l10n.onboardingFamilyHint,
+              icon: Icons.group_outlined,
+              title: l10n.onboardingWithGroup,
+              subtitle: l10n.onboardingGroupHint,
               onTap: _busy ? null : () => _finish(withFamily: true),
             ),
             const Spacer(),

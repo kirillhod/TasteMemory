@@ -610,7 +610,9 @@ as int,
 /// @nodoc
 mixin _$AuthorProfile {
 
- String get id; String get name; String get emoji;@JsonKey(name: 'schema_version') int get schemaVersion;/// Local-only: when data from this author last arrived (import/sync).
+ String get id; String get name; String get emoji;/// Optional custom avatar: a small JPEG as a data URI (base64), so it is
+/// self-contained in open JSON exports/manifests.
+ String? get avatar;@JsonKey(name: 'schema_version') int get schemaVersion;/// Local-only: when data from this author last arrived (import/sync).
 /// Drives the "> 24 h" freshness line; never written to files.
 @JsonKey(includeFromJson: false, includeToJson: false) DateTime? get lastReceivedAt;
 /// Create a copy of AuthorProfile
@@ -626,20 +628,20 @@ $AuthorProfileCopyWith<AuthorProfile> get copyWith => _$AuthorProfileCopyWithImp
 @override
 bool operator ==(Object other) {
   final _this = this as AuthorProfile;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is AuthorProfile&&(identical(other.id, _this.id) || other.id == _this.id)&&(identical(other.name, _this.name) || other.name == _this.name)&&(identical(other.emoji, _this.emoji) || other.emoji == _this.emoji)&&(identical(other.schemaVersion, _this.schemaVersion) || other.schemaVersion == _this.schemaVersion)&&(identical(other.lastReceivedAt, _this.lastReceivedAt) || other.lastReceivedAt == _this.lastReceivedAt));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is AuthorProfile&&(identical(other.id, _this.id) || other.id == _this.id)&&(identical(other.name, _this.name) || other.name == _this.name)&&(identical(other.emoji, _this.emoji) || other.emoji == _this.emoji)&&(identical(other.avatar, _this.avatar) || other.avatar == _this.avatar)&&(identical(other.schemaVersion, _this.schemaVersion) || other.schemaVersion == _this.schemaVersion)&&(identical(other.lastReceivedAt, _this.lastReceivedAt) || other.lastReceivedAt == _this.lastReceivedAt));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
   final _this = this as AuthorProfile;
-  return Object.hash(runtimeType,_this.id,_this.name,_this.emoji,_this.schemaVersion,_this.lastReceivedAt);
+  return Object.hash(runtimeType,_this.id,_this.name,_this.emoji,_this.avatar,_this.schemaVersion,_this.lastReceivedAt);
 }
 
 @override
 String toString() {
   final _this = this as AuthorProfile;
-  return 'AuthorProfile(id: ${_this.id}, name: ${_this.name}, emoji: ${_this.emoji}, schemaVersion: ${_this.schemaVersion}, lastReceivedAt: ${_this.lastReceivedAt})';
+  return 'AuthorProfile(id: ${_this.id}, name: ${_this.name}, emoji: ${_this.emoji}, avatar: ${_this.avatar}, schemaVersion: ${_this.schemaVersion}, lastReceivedAt: ${_this.lastReceivedAt})';
 }
 
 
@@ -650,7 +652,7 @@ abstract mixin class $AuthorProfileCopyWith<$Res>  {
   factory $AuthorProfileCopyWith(AuthorProfile value, $Res Function(AuthorProfile) _then) = _$AuthorProfileCopyWithImpl;
 @useResult
 $Res call({
- String id, String name, String emoji,@JsonKey(name: 'schema_version') int schemaVersion,@JsonKey(includeFromJson: false, includeToJson: false) DateTime? lastReceivedAt
+ String id, String name, String emoji, String? avatar,@JsonKey(name: 'schema_version') int schemaVersion,@JsonKey(includeFromJson: false, includeToJson: false) DateTime? lastReceivedAt
 });
 
 
@@ -667,12 +669,13 @@ class _$AuthorProfileCopyWithImpl<$Res>
 
 /// Create a copy of AuthorProfile
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? name = null,Object? emoji = null,Object? schemaVersion = null,Object? lastReceivedAt = freezed,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? name = null,Object? emoji = null,Object? avatar = freezed,Object? schemaVersion = null,Object? lastReceivedAt = freezed,}) {
   return _then(AuthorProfile(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as String,name: null == name ? _self.name : name // ignore: cast_nullable_to_non_nullable
 as String,emoji: null == emoji ? _self.emoji : emoji // ignore: cast_nullable_to_non_nullable
-as String,schemaVersion: null == schemaVersion ? _self.schemaVersion : schemaVersion // ignore: cast_nullable_to_non_nullable
+as String,avatar: freezed == avatar ? _self.avatar : avatar // ignore: cast_nullable_to_non_nullable
+as String?,schemaVersion: null == schemaVersion ? _self.schemaVersion : schemaVersion // ignore: cast_nullable_to_non_nullable
 as int,lastReceivedAt: freezed == lastReceivedAt ? _self.lastReceivedAt : lastReceivedAt // ignore: cast_nullable_to_non_nullable
 as DateTime?,
   ));
@@ -759,10 +762,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String id,  String name,  String emoji, @JsonKey(name: 'schema_version')  int schemaVersion, @JsonKey(includeFromJson: false, includeToJson: false)  DateTime? lastReceivedAt)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String id,  String name,  String emoji,  String? avatar, @JsonKey(name: 'schema_version')  int schemaVersion, @JsonKey(includeFromJson: false, includeToJson: false)  DateTime? lastReceivedAt)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _AuthorProfile() when $default != null:
-return $default(_that.id,_that.name,_that.emoji,_that.schemaVersion,_that.lastReceivedAt);case _:
+return $default(_that.id,_that.name,_that.emoji,_that.avatar,_that.schemaVersion,_that.lastReceivedAt);case _:
   return orElse();
 
 }
@@ -780,10 +783,10 @@ return $default(_that.id,_that.name,_that.emoji,_that.schemaVersion,_that.lastRe
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String id,  String name,  String emoji, @JsonKey(name: 'schema_version')  int schemaVersion, @JsonKey(includeFromJson: false, includeToJson: false)  DateTime? lastReceivedAt)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String id,  String name,  String emoji,  String? avatar, @JsonKey(name: 'schema_version')  int schemaVersion, @JsonKey(includeFromJson: false, includeToJson: false)  DateTime? lastReceivedAt)  $default,) {final _that = this;
 switch (_that) {
 case _AuthorProfile():
-return $default(_that.id,_that.name,_that.emoji,_that.schemaVersion,_that.lastReceivedAt);case _:
+return $default(_that.id,_that.name,_that.emoji,_that.avatar,_that.schemaVersion,_that.lastReceivedAt);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -800,10 +803,10 @@ return $default(_that.id,_that.name,_that.emoji,_that.schemaVersion,_that.lastRe
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String id,  String name,  String emoji, @JsonKey(name: 'schema_version')  int schemaVersion, @JsonKey(includeFromJson: false, includeToJson: false)  DateTime? lastReceivedAt)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String id,  String name,  String emoji,  String? avatar, @JsonKey(name: 'schema_version')  int schemaVersion, @JsonKey(includeFromJson: false, includeToJson: false)  DateTime? lastReceivedAt)?  $default,) {final _that = this;
 switch (_that) {
 case _AuthorProfile() when $default != null:
-return $default(_that.id,_that.name,_that.emoji,_that.schemaVersion,_that.lastReceivedAt);case _:
+return $default(_that.id,_that.name,_that.emoji,_that.avatar,_that.schemaVersion,_that.lastReceivedAt);case _:
   return null;
 
 }
@@ -815,12 +818,15 @@ return $default(_that.id,_that.name,_that.emoji,_that.schemaVersion,_that.lastRe
 @JsonSerializable()
 
 class _AuthorProfile implements AuthorProfile {
-  const _AuthorProfile({required this.id, required this.name, this.emoji = '🙂', @JsonKey(name: 'schema_version') this.schemaVersion = kSchemaVersion, @JsonKey(includeFromJson: false, includeToJson: false) this.lastReceivedAt});
+  const _AuthorProfile({required this.id, required this.name, this.emoji = '🙂', this.avatar, @JsonKey(name: 'schema_version') this.schemaVersion = kSchemaVersion, @JsonKey(includeFromJson: false, includeToJson: false) this.lastReceivedAt});
   factory _AuthorProfile.fromJson(Map<String, dynamic> json) => _$AuthorProfileFromJson(json);
 
 @override final  String id;
 @override final  String name;
 @override@JsonKey() final  String emoji;
+/// Optional custom avatar: a small JPEG as a data URI (base64), so it is
+/// self-contained in open JSON exports/manifests.
+@override final  String? avatar;
 @override@JsonKey(name: 'schema_version') final  int schemaVersion;
 /// Local-only: when data from this author last arrived (import/sync).
 /// Drives the "> 24 h" freshness line; never written to files.
@@ -839,18 +845,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _AuthorProfile&&(identical(other.id, id) || other.id == id)&&(identical(other.name, name) || other.name == name)&&(identical(other.emoji, emoji) || other.emoji == emoji)&&(identical(other.schemaVersion, schemaVersion) || other.schemaVersion == schemaVersion)&&(identical(other.lastReceivedAt, lastReceivedAt) || other.lastReceivedAt == lastReceivedAt));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _AuthorProfile&&(identical(other.id, id) || other.id == id)&&(identical(other.name, name) || other.name == name)&&(identical(other.emoji, emoji) || other.emoji == emoji)&&(identical(other.avatar, avatar) || other.avatar == avatar)&&(identical(other.schemaVersion, schemaVersion) || other.schemaVersion == schemaVersion)&&(identical(other.lastReceivedAt, lastReceivedAt) || other.lastReceivedAt == lastReceivedAt));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
-    return Object.hash(runtimeType,id,name,emoji,schemaVersion,lastReceivedAt);
+    return Object.hash(runtimeType,id,name,emoji,avatar,schemaVersion,lastReceivedAt);
 }
 
 @override
 String toString() {
-    return 'AuthorProfile(id: $id, name: $name, emoji: $emoji, schemaVersion: $schemaVersion, lastReceivedAt: $lastReceivedAt)';
+    return 'AuthorProfile(id: $id, name: $name, emoji: $emoji, avatar: $avatar, schemaVersion: $schemaVersion, lastReceivedAt: $lastReceivedAt)';
 }
 
 
@@ -861,7 +867,7 @@ abstract mixin class _$AuthorProfileCopyWith<$Res> implements $AuthorProfileCopy
   factory _$AuthorProfileCopyWith(_AuthorProfile value, $Res Function(_AuthorProfile) _then) = __$AuthorProfileCopyWithImpl;
 @override @useResult
 $Res call({
- String id, String name, String emoji,@JsonKey(name: 'schema_version') int schemaVersion,@JsonKey(includeFromJson: false, includeToJson: false) DateTime? lastReceivedAt
+ String id, String name, String emoji, String? avatar,@JsonKey(name: 'schema_version') int schemaVersion,@JsonKey(includeFromJson: false, includeToJson: false) DateTime? lastReceivedAt
 });
 
 
@@ -878,12 +884,13 @@ class __$AuthorProfileCopyWithImpl<$Res>
 
 /// Create a copy of AuthorProfile
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? name = null,Object? emoji = null,Object? schemaVersion = null,Object? lastReceivedAt = freezed,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? name = null,Object? emoji = null,Object? avatar = freezed,Object? schemaVersion = null,Object? lastReceivedAt = freezed,}) {
   return _then(_AuthorProfile(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as String,name: null == name ? _self.name : name // ignore: cast_nullable_to_non_nullable
 as String,emoji: null == emoji ? _self.emoji : emoji // ignore: cast_nullable_to_non_nullable
-as String,schemaVersion: null == schemaVersion ? _self.schemaVersion : schemaVersion // ignore: cast_nullable_to_non_nullable
+as String,avatar: freezed == avatar ? _self.avatar : avatar // ignore: cast_nullable_to_non_nullable
+as String?,schemaVersion: null == schemaVersion ? _self.schemaVersion : schemaVersion // ignore: cast_nullable_to_non_nullable
 as int,lastReceivedAt: freezed == lastReceivedAt ? _self.lastReceivedAt : lastReceivedAt // ignore: cast_nullable_to_non_nullable
 as DateTime?,
   ));
@@ -896,7 +903,8 @@ as DateTime?,
 /// @nodoc
 mixin _$GroupMember {
 
- String get id; String get name; String get emoji; MemberRole get role;@JsonKey(name: 'joined_at') DateTime get joinedAt;@JsonKey(name: 'left_at') DateTime? get leftAt;
+ String get id; String get name; String get emoji;/// Optional custom avatar (small JPEG data URI), shared via the manifest.
+ String? get avatar; MemberRole get role;@JsonKey(name: 'joined_at') DateTime get joinedAt;@JsonKey(name: 'left_at') DateTime? get leftAt;
 /// Create a copy of GroupMember
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -910,20 +918,20 @@ $GroupMemberCopyWith<GroupMember> get copyWith => _$GroupMemberCopyWithImpl<Grou
 @override
 bool operator ==(Object other) {
   final _this = this as GroupMember;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is GroupMember&&(identical(other.id, _this.id) || other.id == _this.id)&&(identical(other.name, _this.name) || other.name == _this.name)&&(identical(other.emoji, _this.emoji) || other.emoji == _this.emoji)&&(identical(other.role, _this.role) || other.role == _this.role)&&(identical(other.joinedAt, _this.joinedAt) || other.joinedAt == _this.joinedAt)&&(identical(other.leftAt, _this.leftAt) || other.leftAt == _this.leftAt));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is GroupMember&&(identical(other.id, _this.id) || other.id == _this.id)&&(identical(other.name, _this.name) || other.name == _this.name)&&(identical(other.emoji, _this.emoji) || other.emoji == _this.emoji)&&(identical(other.avatar, _this.avatar) || other.avatar == _this.avatar)&&(identical(other.role, _this.role) || other.role == _this.role)&&(identical(other.joinedAt, _this.joinedAt) || other.joinedAt == _this.joinedAt)&&(identical(other.leftAt, _this.leftAt) || other.leftAt == _this.leftAt));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
   final _this = this as GroupMember;
-  return Object.hash(runtimeType,_this.id,_this.name,_this.emoji,_this.role,_this.joinedAt,_this.leftAt);
+  return Object.hash(runtimeType,_this.id,_this.name,_this.emoji,_this.avatar,_this.role,_this.joinedAt,_this.leftAt);
 }
 
 @override
 String toString() {
   final _this = this as GroupMember;
-  return 'GroupMember(id: ${_this.id}, name: ${_this.name}, emoji: ${_this.emoji}, role: ${_this.role}, joinedAt: ${_this.joinedAt}, leftAt: ${_this.leftAt})';
+  return 'GroupMember(id: ${_this.id}, name: ${_this.name}, emoji: ${_this.emoji}, avatar: ${_this.avatar}, role: ${_this.role}, joinedAt: ${_this.joinedAt}, leftAt: ${_this.leftAt})';
 }
 
 
@@ -934,7 +942,7 @@ abstract mixin class $GroupMemberCopyWith<$Res>  {
   factory $GroupMemberCopyWith(GroupMember value, $Res Function(GroupMember) _then) = _$GroupMemberCopyWithImpl;
 @useResult
 $Res call({
- String id, String name, String emoji, MemberRole role,@JsonKey(name: 'joined_at') DateTime joinedAt,@JsonKey(name: 'left_at') DateTime? leftAt
+ String id, String name, String emoji, String? avatar, MemberRole role,@JsonKey(name: 'joined_at') DateTime joinedAt,@JsonKey(name: 'left_at') DateTime? leftAt
 });
 
 
@@ -951,12 +959,13 @@ class _$GroupMemberCopyWithImpl<$Res>
 
 /// Create a copy of GroupMember
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? name = null,Object? emoji = null,Object? role = null,Object? joinedAt = null,Object? leftAt = freezed,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? name = null,Object? emoji = null,Object? avatar = freezed,Object? role = null,Object? joinedAt = null,Object? leftAt = freezed,}) {
   return _then(GroupMember(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as String,name: null == name ? _self.name : name // ignore: cast_nullable_to_non_nullable
 as String,emoji: null == emoji ? _self.emoji : emoji // ignore: cast_nullable_to_non_nullable
-as String,role: null == role ? _self.role : role // ignore: cast_nullable_to_non_nullable
+as String,avatar: freezed == avatar ? _self.avatar : avatar // ignore: cast_nullable_to_non_nullable
+as String?,role: null == role ? _self.role : role // ignore: cast_nullable_to_non_nullable
 as MemberRole,joinedAt: null == joinedAt ? _self.joinedAt : joinedAt // ignore: cast_nullable_to_non_nullable
 as DateTime,leftAt: freezed == leftAt ? _self.leftAt : leftAt // ignore: cast_nullable_to_non_nullable
 as DateTime?,
@@ -1044,10 +1053,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String id,  String name,  String emoji,  MemberRole role, @JsonKey(name: 'joined_at')  DateTime joinedAt, @JsonKey(name: 'left_at')  DateTime? leftAt)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String id,  String name,  String emoji,  String? avatar,  MemberRole role, @JsonKey(name: 'joined_at')  DateTime joinedAt, @JsonKey(name: 'left_at')  DateTime? leftAt)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _GroupMember() when $default != null:
-return $default(_that.id,_that.name,_that.emoji,_that.role,_that.joinedAt,_that.leftAt);case _:
+return $default(_that.id,_that.name,_that.emoji,_that.avatar,_that.role,_that.joinedAt,_that.leftAt);case _:
   return orElse();
 
 }
@@ -1065,10 +1074,10 @@ return $default(_that.id,_that.name,_that.emoji,_that.role,_that.joinedAt,_that.
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String id,  String name,  String emoji,  MemberRole role, @JsonKey(name: 'joined_at')  DateTime joinedAt, @JsonKey(name: 'left_at')  DateTime? leftAt)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String id,  String name,  String emoji,  String? avatar,  MemberRole role, @JsonKey(name: 'joined_at')  DateTime joinedAt, @JsonKey(name: 'left_at')  DateTime? leftAt)  $default,) {final _that = this;
 switch (_that) {
 case _GroupMember():
-return $default(_that.id,_that.name,_that.emoji,_that.role,_that.joinedAt,_that.leftAt);case _:
+return $default(_that.id,_that.name,_that.emoji,_that.avatar,_that.role,_that.joinedAt,_that.leftAt);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -1085,10 +1094,10 @@ return $default(_that.id,_that.name,_that.emoji,_that.role,_that.joinedAt,_that.
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String id,  String name,  String emoji,  MemberRole role, @JsonKey(name: 'joined_at')  DateTime joinedAt, @JsonKey(name: 'left_at')  DateTime? leftAt)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String id,  String name,  String emoji,  String? avatar,  MemberRole role, @JsonKey(name: 'joined_at')  DateTime joinedAt, @JsonKey(name: 'left_at')  DateTime? leftAt)?  $default,) {final _that = this;
 switch (_that) {
 case _GroupMember() when $default != null:
-return $default(_that.id,_that.name,_that.emoji,_that.role,_that.joinedAt,_that.leftAt);case _:
+return $default(_that.id,_that.name,_that.emoji,_that.avatar,_that.role,_that.joinedAt,_that.leftAt);case _:
   return null;
 
 }
@@ -1100,12 +1109,14 @@ return $default(_that.id,_that.name,_that.emoji,_that.role,_that.joinedAt,_that.
 @JsonSerializable()
 
 class _GroupMember implements GroupMember {
-  const _GroupMember({required this.id, required this.name, this.emoji = '🙂', required this.role, @JsonKey(name: 'joined_at') required this.joinedAt, @JsonKey(name: 'left_at') this.leftAt});
+  const _GroupMember({required this.id, required this.name, this.emoji = '🙂', this.avatar, required this.role, @JsonKey(name: 'joined_at') required this.joinedAt, @JsonKey(name: 'left_at') this.leftAt});
   factory _GroupMember.fromJson(Map<String, dynamic> json) => _$GroupMemberFromJson(json);
 
 @override final  String id;
 @override final  String name;
 @override@JsonKey() final  String emoji;
+/// Optional custom avatar (small JPEG data URI), shared via the manifest.
+@override final  String? avatar;
 @override final  MemberRole role;
 @override@JsonKey(name: 'joined_at') final  DateTime joinedAt;
 @override@JsonKey(name: 'left_at') final  DateTime? leftAt;
@@ -1123,18 +1134,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _GroupMember&&(identical(other.id, id) || other.id == id)&&(identical(other.name, name) || other.name == name)&&(identical(other.emoji, emoji) || other.emoji == emoji)&&(identical(other.role, role) || other.role == role)&&(identical(other.joinedAt, joinedAt) || other.joinedAt == joinedAt)&&(identical(other.leftAt, leftAt) || other.leftAt == leftAt));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _GroupMember&&(identical(other.id, id) || other.id == id)&&(identical(other.name, name) || other.name == name)&&(identical(other.emoji, emoji) || other.emoji == emoji)&&(identical(other.avatar, avatar) || other.avatar == avatar)&&(identical(other.role, role) || other.role == role)&&(identical(other.joinedAt, joinedAt) || other.joinedAt == joinedAt)&&(identical(other.leftAt, leftAt) || other.leftAt == leftAt));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
-    return Object.hash(runtimeType,id,name,emoji,role,joinedAt,leftAt);
+    return Object.hash(runtimeType,id,name,emoji,avatar,role,joinedAt,leftAt);
 }
 
 @override
 String toString() {
-    return 'GroupMember(id: $id, name: $name, emoji: $emoji, role: $role, joinedAt: $joinedAt, leftAt: $leftAt)';
+    return 'GroupMember(id: $id, name: $name, emoji: $emoji, avatar: $avatar, role: $role, joinedAt: $joinedAt, leftAt: $leftAt)';
 }
 
 
@@ -1145,7 +1156,7 @@ abstract mixin class _$GroupMemberCopyWith<$Res> implements $GroupMemberCopyWith
   factory _$GroupMemberCopyWith(_GroupMember value, $Res Function(_GroupMember) _then) = __$GroupMemberCopyWithImpl;
 @override @useResult
 $Res call({
- String id, String name, String emoji, MemberRole role,@JsonKey(name: 'joined_at') DateTime joinedAt,@JsonKey(name: 'left_at') DateTime? leftAt
+ String id, String name, String emoji, String? avatar, MemberRole role,@JsonKey(name: 'joined_at') DateTime joinedAt,@JsonKey(name: 'left_at') DateTime? leftAt
 });
 
 
@@ -1162,12 +1173,13 @@ class __$GroupMemberCopyWithImpl<$Res>
 
 /// Create a copy of GroupMember
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? name = null,Object? emoji = null,Object? role = null,Object? joinedAt = null,Object? leftAt = freezed,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? name = null,Object? emoji = null,Object? avatar = freezed,Object? role = null,Object? joinedAt = null,Object? leftAt = freezed,}) {
   return _then(_GroupMember(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as String,name: null == name ? _self.name : name // ignore: cast_nullable_to_non_nullable
 as String,emoji: null == emoji ? _self.emoji : emoji // ignore: cast_nullable_to_non_nullable
-as String,role: null == role ? _self.role : role // ignore: cast_nullable_to_non_nullable
+as String,avatar: freezed == avatar ? _self.avatar : avatar // ignore: cast_nullable_to_non_nullable
+as String?,role: null == role ? _self.role : role // ignore: cast_nullable_to_non_nullable
 as MemberRole,joinedAt: null == joinedAt ? _self.joinedAt : joinedAt // ignore: cast_nullable_to_non_nullable
 as DateTime,leftAt: freezed == leftAt ? _self.leftAt : leftAt // ignore: cast_nullable_to_non_nullable
 as DateTime?,

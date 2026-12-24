@@ -69,6 +69,9 @@ class ImportResult {
   final bool groupMerged;
 }
 
+/// Sentinel for optional nullable parameters: omitted means "keep existing".
+const Object _unsetValue = Object();
+
 /// Single gateway to local data. Everything is local and offline; sync is not
 /// implemented in Phase 1 — imports/exports of open JSON bundles are.
 ///
@@ -127,6 +130,7 @@ class MytasteRepository {
     id: r.id,
     name: r.name,
     emoji: r.emoji,
+    avatar: r.avatar,
     lastReceivedAt: r.lastReceivedAt?.toUtc(),
   );
 
@@ -284,20 +288,32 @@ class MytasteRepository {
     return me;
   }
 
-  Future<void> updateProfile({required String name, required String emoji}) async {
+  /// Updates my profile. [avatar] is a small JPEG data URI or `null` to
+  /// remove the photo; omit it to keep the current avatar.
+  Future<void> updateProfile({
+    required String name,
+    required String emoji,
+    Object? avatar = _unsetValue,
+  }) async {
     await db.transaction(() async {
       final AuthorProfile me = await _requireProfile();
       final DateTime now = _now();
       final String cleanName = name.trim().isEmpty ? me.name : name.trim();
+      final String? nextAvatar = identical(avatar, _unsetValue) ? me.avatar : avatar as String?;
       await (db.update(db.knownAuthors)..where((t) => t.id.equals(me.id))).write(
-        KnownAuthorsCompanion(name: Value<String>(cleanName), emoji: Value<String>(emoji), updatedAt: Value<DateTime>(now)),
+        KnownAuthorsCompanion(
+          name: Value<String>(cleanName),
+          emoji: Value<String>(emoji),
+          avatar: Value<String?>(nextAvatar),
+          updatedAt: Value<DateTime>(now),
+        ),
       );
       final GroupManifest? m = await readManifest();
       if (m != null) {
         final List<GroupMember> members = m.members
             .map(
               (GroupMember x) => x.id == me.id
-                  ? x.copyWith(name: cleanName, emoji: emoji)
+                  ? x.copyWith(name: cleanName, emoji: emoji, avatar: nextAvatar)
                   : x,
             )
             .toList();
@@ -330,13 +346,14 @@ class MytasteRepository {
       final AuthorProfile me = await _requireProfile();
       final GroupManifest manifest = GroupManifest(
         groupId: _uuid.v4(),
-        name: name.trim().isEmpty ? 'Семья' : name.trim(),
+        name: name.trim().isEmpty ? 'Группа' : name.trim(),
         key: _randomKey(),
         members: <GroupMember>[
           GroupMember(
             id: me.id,
             name: me.name,
             emoji: me.emoji,
+            avatar: me.avatar,
             role: MemberRole.owner,
             joinedAt: _now(),
           ),
@@ -509,6 +526,35 @@ class MytasteRepository {
       updatedAt: _now(),
     );
     await db.into(db.products).insertOnConflictUpdate(_productCompanion(updated));
+  }
+
+  /// Edits product info (name, brand, photo). Never changes the product key.
+  /// Omitted optional fields keep their current values; pass `null` to clear.
+  Future<Product> updateProduct({
+    required String ref,
+    required String name,
+    Object? brand = _unsetValue,
+    Object? photoPath = _unsetValue,
+  }) async {
+    final Product? existing = await productByRef(ref);
+    if (existing == null) {
+      throw ArgumentError.value(ref, 'ref', 'unknown product');
+    }
+    final String cleanName = name.trim();
+    if (cleanName.isEmpty) {
+      throw ArgumentError.value(name, 'name', 'empty product name');
+    }
+    final String? rawBrand = identical(brand, _unsetValue) ? existing.brand : brand as String?;
+    final String? cleanBrand = rawBrand == null || rawBrand.trim().isEmpty ? null : rawBrand.trim();
+    final String? nextPhoto = identical(photoPath, _unsetValue) ? existing.photoPath : photoPath as String?;
+    final Product updated = existing.copyWith(
+      name: cleanName,
+      brand: cleanBrand,
+      photoPath: nextPhoto,
+      updatedAt: _now(),
+    );
+    await db.into(db.products).insertOnConflictUpdate(_productCompanion(updated));
+    return updated;
   }
 
   /// Explicit merge of two manual duplicates (D4, S8).
@@ -744,7 +790,7 @@ class MytasteRepository {
   Future<ExportBundle> buildGroupExportBundle() async {
     final GroupManifest? manifest = await readManifest();
     if (manifest == null) {
-      throw StateError('No family group yet');
+      throw StateError('No group yet');
     }
     final List<VerdictRow> rows = await (db.select(db.verdicts)
           ..where((t) => t.space.equalsValue(Space.group)))
@@ -764,7 +810,7 @@ class MytasteRepository {
       exportKind: ExportKind.group,
       manifest: manifest,
       authors: manifest.members
-          .map((GroupMember m) => AuthorProfile(id: m.id, name: m.name, emoji: m.emoji))
+          .map((GroupMember m) => AuthorProfile(id: m.id, name: m.name, emoji: m.emoji, avatar: m.avatar))
           .toList(),
       products: products,
       aliases: aliases,
@@ -791,7 +837,7 @@ class MytasteRepository {
     final List<AuthorRow> known = await db.select(db.knownAuthors).get();
     for (final AuthorRow a in known) {
       if (authors.containsKey(a.id)) {
-        authors[a.id] = AuthorProfile(id: a.id, name: a.name, emoji: a.emoji);
+        authors[a.id] = AuthorProfile(id: a.id, name: a.name, emoji: a.emoji, avatar: a.avatar);
       }
     }
     final ExportBundle bundle = ExportBundle(
@@ -968,6 +1014,7 @@ class MytasteRepository {
               id: incoming.id,
               name: incoming.name,
               emoji: Value<String>(incoming.emoji),
+              avatar: Value<String?>(incoming.avatar),
               lastReceivedAt: Value<DateTime?>(incoming.id == me.id ? null : now),
               updatedAt: now,
             ),
@@ -980,6 +1027,7 @@ class MytasteRepository {
             KnownAuthorsCompanion(
               name: incoming.name.trim().isEmpty ? const Value<String>.absent() : Value<String>(incoming.name),
               emoji: incoming.emoji.isEmpty ? const Value<String>.absent() : Value<String>(incoming.emoji),
+              avatar: incoming.avatar == null ? const Value<String?>.absent() : Value<String?>(incoming.avatar),
               lastReceivedAt: Value<DateTime?>(now),
               updatedAt: Value<DateTime>(now),
             ),
@@ -997,6 +1045,7 @@ class MytasteRepository {
           meId: me.id,
           meName: me.name,
           meEmoji: me.emoji,
+          meAvatar: me.avatar,
         );
         if (local == null) {
           groupCreated = true;
@@ -1015,6 +1064,7 @@ class MytasteRepository {
                 id: member.id,
                 name: member.name,
                 emoji: Value<String>(member.emoji),
+                avatar: Value<String?>(member.avatar),
                 lastReceivedAt: Value<DateTime?>(member.id == me.id ? null : now),
                 updatedAt: now,
               ),
@@ -1023,6 +1073,7 @@ class MytasteRepository {
               id: member.id,
               name: member.name,
               emoji: member.emoji,
+              avatar: member.avatar,
               lastReceivedAt: member.id == me.id ? null : now,
               updatedAt: now,
             );

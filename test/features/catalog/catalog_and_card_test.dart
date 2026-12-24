@@ -95,11 +95,11 @@ void main() {
       await tester.pumpWidget(wrapApp(h, const CatalogPage()));
       await settleDatabase(tester);
 
-      await tester.tap(find.text('Семья'));
+      await tester.tap(find.text('Группа'));
       await tester.pumpAndSettle();
 
-      expect(find.text('Семейная база'), findsOneWidget);
-      expect(find.text('Создать семью'), findsOneWidget);
+      expect(find.text('Групповая база'), findsOneWidget);
+      expect(find.text('Создать группу'), findsOneWidget);
       expect(find.text('Импорт файла'), findsOneWidget);
       expect(find.text('Войти по QR'), findsOneWidget);
       // Personal verdicts are not shown in the family space, and the banner is gone.
@@ -250,8 +250,8 @@ void main() {
       await tester.pumpWidget(wrapApp(h, ProductCardScreen(productRef: p.ref)));
       await settleDatabase(tester);
       expect(find.text('Беру — понравилось'), findsOneWidget);
-      expect(find.text('Мнения семьи'), findsOneWidget);
-      expect(find.text('Других мнений пока нет — поделитесь базой с семьёй.'), findsOneWidget);
+      expect(find.text('Мнения группы'), findsOneWidget);
+      expect(find.text('Других мнений пока нет — пригласите участников в группу.'), findsOneWidget);
 
       // First lock: D2 is shown; cancel changes nothing.
       await tester.tap(find.text('Только для меня'));
@@ -313,7 +313,7 @@ void main() {
       await tester.pumpWidget(wrapApp(h, ProductCardScreen(productRef: p.ref)));
       await settleDatabase(tester);
 
-      expect(find.text('Мнения семьи'), findsOneWidget);
+      expect(find.text('Мнения группы'), findsOneWidget);
       expect(find.text('Мама'), findsOneWidget);
       expect(find.text('вышел'), findsOneWidget);
       expect(find.text('★★★★☆'), findsOneWidget);

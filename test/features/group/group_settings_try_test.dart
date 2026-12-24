@@ -23,7 +23,7 @@ ExportBundle foreignGroupBundle() => ExportBundle(
   exportKind: ExportKind.group,
   manifest: GroupManifest(
     groupId: 'foreign',
-    name: 'Чужая семья',
+    name: 'Чужая группа',
     key: 'foreign-key',
     members: <GroupMember>[
       GroupMember(
@@ -73,9 +73,9 @@ void main() {
       await tester.pumpWidget(wrapApp(h, const CreateFamilyScreen()));
       await tester.pumpAndSettle();
 
-      expect(find.text('Новая семья'), findsOneWidget);
+      expect(find.text('Новая группа'), findsOneWidget);
       final List<TextField> fields = tester.widgetList<TextField>(find.byType(TextField)).toList();
-      expect(fields[0].controller!.text, 'Семья');
+      expect(fields[0].controller!.text, 'Группа');
       expect(fields[1].controller!.text, 'Я');
 
       await tester.enterText(find.byType(TextField).at(0), 'Наша семья');
@@ -107,7 +107,7 @@ void main() {
       expect((await h.repo.myProfile())!.name, 'Кирилл');
 
       // S6.2: big QR invite.
-      expect(find.text('Приглашение в семью'), findsOneWidget);
+      expect(find.text('Приглашение в группу'), findsOneWidget);
       expect(find.byType(QrImageView), findsOneWidget);
 
       await tester.tap(find.text('Сохранить файл-приглашение'));
@@ -198,15 +198,15 @@ void main() {
 
       await tester.pumpWidget(wrapApp(h, const FamilyPage()));
       await settleDatabase(tester);
-      expect(find.text('Семейная база'), findsOneWidget);
+      expect(find.text('Групповая база'), findsOneWidget);
 
       await tester.tap(find.text('Импорт файла'));
       await tester.pumpAndSettle();
 
       // Preview screen: nothing has been written yet.
       expect(find.text('Проверка импорта'), findsOneWidget);
-      expect(find.text('Экспорт семейной группы «Чужая семья»'), findsOneWidget);
-      expect(find.textContaining('Семья «Чужая семья» будет создана'), findsOneWidget);
+      expect(find.text('Экспорт группы «Чужая группа»'), findsOneWidget);
+      expect(find.textContaining('Группа «Чужая группа» будет создана'), findsOneWidget);
       expect(find.textContaining('Новых товаров: 1 · новых вердиктов: 1'), findsOneWidget);
       expect(await h.repo.readManifest(), isNull);
 

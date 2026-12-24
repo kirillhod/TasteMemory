@@ -106,7 +106,7 @@ class _ImportPreviewScreenState extends ConsumerState<ImportPreviewScreen> {
                   Row(
                     children: <Widget>[
                       Icon(
-                        preview.isGroup ? Icons.family_restroom_outlined : Icons.lock_outline,
+                        preview.isGroup ? Icons.group_outlined : Icons.lock_outline,
                         color: theme.colorScheme.primary,
                       ),
                       const SizedBox(width: 10),

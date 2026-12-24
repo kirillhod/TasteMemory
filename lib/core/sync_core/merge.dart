@@ -129,6 +129,7 @@ GroupMember mergeMember(GroupMember local, GroupMember incoming) {
     id: local.id,
     name: _isBlank(local.name) ? incoming.name : local.name,
     emoji: local.emoji.isNotEmpty ? local.emoji : incoming.emoji,
+    avatar: _isBlank(incoming.avatar) ? local.avatar : incoming.avatar,
     role: role,
     joinedAt: local.joinedAt.isBefore(incoming.joinedAt)
         ? local.joinedAt
@@ -151,6 +152,7 @@ GroupManifest mergeManifest(
   String? meId,
   String? meName,
   String? meEmoji,
+  String? meAvatar,
 }) {
   if (local == null) {
     final List<GroupMember> members = List<GroupMember>.of(incoming.members);
@@ -160,6 +162,7 @@ GroupManifest mergeManifest(
           id: meId,
           name: meName ?? 'Я',
           emoji: meEmoji ?? '🙂',
+          avatar: meAvatar,
           role: MemberRole.owner,
           joinedAt: incoming.members.isEmpty
               ? DateTime.fromMillisecondsSinceEpoch(0)

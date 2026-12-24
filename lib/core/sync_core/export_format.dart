@@ -139,7 +139,7 @@ void _validateBundle(ExportBundle bundle) {
         fail('Личный бэкап не должен содержать данные группы.');
       }
       if (bundle.verdicts.any((Verdict v) => v.space != Space.personal)) {
-        fail('Личный бэкап не может содержать семейные вердикты.');
+        fail('Личный бэкап не может содержать групповые вердикты.');
       }
   }
 

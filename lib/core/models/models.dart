@@ -135,6 +135,10 @@ abstract class AuthorProfile with _$AuthorProfile {
     required String id,
     required String name,
     @Default('🙂') String emoji,
+
+    /// Optional custom avatar: a small JPEG as a data URI (base64), so it is
+    /// self-contained in open JSON exports/manifests.
+    String? avatar,
     @JsonKey(name: 'schema_version') @Default(kSchemaVersion) int schemaVersion,
 
     /// Local-only: when data from this author last arrived (import/sync).
@@ -154,6 +158,9 @@ abstract class GroupMember with _$GroupMember {
     required String id,
     required String name,
     @Default('🙂') String emoji,
+
+    /// Optional custom avatar (small JPEG data URI), shared via the manifest.
+    String? avatar,
     required MemberRole role,
     @JsonKey(name: 'joined_at') required DateTime joinedAt,
     @JsonKey(name: 'left_at') DateTime? leftAt,

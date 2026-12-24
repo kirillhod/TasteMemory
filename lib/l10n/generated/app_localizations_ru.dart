@@ -89,7 +89,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get spacePersonal => 'Личное';
 
   @override
-  String get spaceFamily => 'Семья';
+  String get spaceGroup => 'Группа';
 
   @override
   String get verdictBuy => 'Беру';
@@ -114,7 +114,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get onboardingBody1 =>
-      'Сканируйте штрихкод в магазине и сразу видьте, что вы и ваша семья думаете о товаре. Даже без интернета.';
+      'Сканируйте штрихкод в магазине и сразу видьте, что вы и другие участники группы думаете о товаре. Даже без интернета.';
 
   @override
   String get onboardingNext => 'Далее';
@@ -157,19 +157,19 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get onboardingChoiceBody =>
-      '«Только я» — личные вердикты останутся только на этом телефоне. «С семьёй» — создадим семейную группу и пригласим близких.';
+      '«Только я» — личные вердикты останутся только на этом телефоне. «С группой» — создадим группу и пригласим участников.';
 
   @override
   String get onboardingSolo => 'Только я';
 
   @override
-  String get onboardingWithFamily => 'С семьёй';
+  String get onboardingWithGroup => 'С группой';
 
   @override
   String get onboardingSoloHint => 'Без группы и лишних шагов';
 
   @override
-  String get onboardingFamilyHint => 'Создадим семью на следующем шаге';
+  String get onboardingGroupHint => 'Создадим группу на следующем шаге';
 
   @override
   String get navProducts => 'Товары';
@@ -181,7 +181,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get navTry => 'На пробу';
 
   @override
-  String get navFamily => 'Семья';
+  String get navGroup => 'Группа';
 
   @override
   String get catalogTitle => 'Товары';
@@ -216,23 +216,23 @@ class AppLocalizationsRu extends AppLocalizations {
   String get catalogNoMatches => 'Ничего не найдено';
 
   @override
-  String get catalogEmptyFamilyTitle => 'Семейной базы ещё нет';
+  String get catalogEmptyGroupTitle => 'Групповой базы ещё нет';
 
   @override
-  String get catalogEmptyFamilyBody =>
-      'Создайте семью или импортируйте файл, чтобы вести общую базу. Личные вердикты остаются только на этом телефоне.';
+  String get catalogEmptyGroupBody =>
+      'Создайте группу или импортируйте файл, чтобы вести общую базу. Личные вердикты остаются только на этом телефоне.';
 
   @override
-  String get familyCreateAction => 'Создать семью';
+  String get groupCreateAction => 'Создать группу';
 
   @override
-  String get familyImportAction => 'Импорт файла';
+  String get groupImportAction => 'Импорт файла';
 
   @override
-  String get familyJoinQrAction => 'Войти по QR';
+  String get groupJoinQrAction => 'Войти по QR';
 
   @override
-  String get familyJoinSoon =>
+  String get groupJoinSoon =>
       'Присоединение по QR-приглашению появится в следующей версии.';
 
   @override
@@ -250,7 +250,7 @@ class AppLocalizationsRu extends AppLocalizations {
   }
 
   @override
-  String get scanInviteTitle => 'Приглашение в семью';
+  String get scanInviteTitle => 'Приглашение в группу';
 
   @override
   String scanInviteBody(String name) {
@@ -374,14 +374,14 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get cardLockedMessage =>
-      'Вердикт перенесён в «Личное» и скрыт из семейной базы';
+      'Вердикт перенесён в «Личное» и скрыт из групповой базы';
 
   @override
-  String get cardFamilyTitle => 'Мнения семьи';
+  String get cardGroupTitle => 'Мнения группы';
 
   @override
-  String get cardFamilyEmpty =>
-      'Других мнений пока нет — поделитесь базой с семьёй.';
+  String get cardGroupEmpty =>
+      'Других мнений пока нет — пригласите участников в группу.';
 
   @override
   String cardFreshnessStale(String name) {
@@ -432,7 +432,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get d2Body =>
-      'Вердикт уже мог попасть в копии у других участников. Мы удалим его из семейной базы, и при синхронизации он исчезнет у них, но гарантировать, что он нигде не остался, нельзя.\n\nВердикт останется только в «Личном» на этом телефоне.';
+      'Вердикт уже мог попасть в копии у других участников. Мы удалим его из групповой базы, и при синхронизации он исчезнет у них, но гарантировать, что он нигде не остался, нельзя.\n\nВердикт останется только в «Личном» на этом телефоне.';
 
   @override
   String get d2Confirm => 'Всё равно скрыть';
@@ -455,6 +455,15 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get manualPhotoFailed => 'Не удалось выбрать фото';
+
+  @override
+  String get photoSourceTitle => 'Откуда взять фото?';
+
+  @override
+  String get photoSourceCamera => 'Сделать фото';
+
+  @override
+  String get photoSourceGallery => 'Выбрать из галереи';
 
   @override
   String get manualNameLabel => 'Название товара';
@@ -491,6 +500,18 @@ class AppLocalizationsRu extends AppLocalizations {
   }
 
   @override
+  String get productEditTitle => 'Редактировать товар';
+
+  @override
+  String get productEditBrandLabel => 'Бренд (необязательно)';
+
+  @override
+  String get productEditSave => 'Сохранить изменения';
+
+  @override
+  String get productEditSaved => 'Товар сохранён';
+
+  @override
   String get tryTitle => 'На пробу';
 
   @override
@@ -523,46 +544,46 @@ class AppLocalizationsRu extends AppLocalizations {
   String get tryReminderSettings => 'Настройки напоминаний';
 
   @override
-  String get familyTitle => 'Семья';
+  String get groupTitle => 'Группа';
 
   @override
-  String get familyIntroTitle => 'Семейная база';
+  String get groupIntroTitle => 'Групповая база';
 
   @override
-  String get familyIntroBody =>
-      'Создайте одну семейную группу и делитесь вердиктами с близкими. Личные вердикты в группу не попадают никогда.';
+  String get groupIntroBody =>
+      'Создайте одну группу — семью, друзей или одноклассников — и делитесь вердиктами. Личные вердикты в группу не попадают никогда.';
 
   @override
-  String get familyImportHint =>
-      'Файл экспорта MyTaste (JSON) — «подарок базы» от близких или ваш личный бэкап.';
+  String get groupImportHint =>
+      'Файл экспорта MyTaste (JSON) — «подарок базы» от участников группы или ваш личный бэкап.';
 
   @override
-  String get createFamilyTitle => 'Новая семья';
+  String get createGroupTitle => 'Новая группа';
 
   @override
-  String get createFamilyNameLabel => 'Название группы';
+  String get createGroupNameLabel => 'Название группы';
 
   @override
-  String get createFamilyNameDefault => 'Семья';
+  String get createGroupNameDefault => 'Группа';
 
   @override
-  String get createFamilyProfileLabel => 'Ваше имя в группе';
+  String get createGroupProfileLabel => 'Ваше имя в группе';
 
   @override
-  String get createFamilyEmojiLabel => 'Эмодзи';
+  String get createGroupEmojiLabel => 'Эмодзи';
 
   @override
-  String get createFamilySubmit => 'Создать и показать приглашение';
+  String get createGroupSubmit => 'Создать и показать приглашение';
 
   @override
-  String get createFamilyNameRequired => 'Введите название группы и ваше имя';
+  String get createGroupNameRequired => 'Введите название группы и ваше имя';
 
   @override
   String get d1Title => 'Что увидят другие';
 
   @override
   String get d1Body =>
-      'В семейной группе участники увидят:\n• ваше имя и эмодзи;\n• ваши вердикты «Беру / Нейтрально / Не беру», звёзды и заметки в пространстве «Семья»;\n• названия, бренды и фото товаров из семейной базы.\n\nОни НЕ увидят ваши личные вердикты, личные заметки и очередь «На пробу».\n\nФайлы — открытый JSON без шифрования: любой, у кого есть файл или доступ к папке синхронизации, прочитает семейные данные.';
+      'В группе участники увидят:\n• ваше имя и аватар (эмодзи или фото);\n• ваши вердикты «Беру / Нейтрально / Не беру», звёзды и заметки в пространстве «Группа»;\n• названия, бренды и фото товаров из групповой базы.\n\nОни НЕ увидят ваши личные вердикты, личные заметки и очередь «На пробу».\n\nФайлы — открытый JSON без шифрования: любой, у кого есть файл или доступ к папке синхронизации, прочитает данные группы (включая ваш аватар).';
 
   @override
   String get d1Check =>
@@ -575,7 +596,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get d1HintCheck => 'Отметьте подтверждение, чтобы продолжить';
 
   @override
-  String get inviteTitle => 'Приглашение в семью';
+  String get inviteTitle => 'Приглашение в группу';
 
   @override
   String get inviteBody =>
@@ -590,7 +611,7 @@ class AppLocalizationsRu extends AppLocalizations {
   }
 
   @override
-  String get inviteFileTitle => 'Приглашение в семью MyTaste';
+  String get inviteFileTitle => 'Приглашение в группу MyTaste';
 
   @override
   String get groupMembersTitle => 'Участники';
@@ -635,7 +656,7 @@ class AppLocalizationsRu extends AppLocalizations {
   }
 
   @override
-  String get groupInviteTitle => 'Пригласить близких';
+  String get groupInviteTitle => 'Пригласить участников';
 
   @override
   String get groupSyncAction => 'Синк сейчас';
@@ -645,14 +666,14 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get syncSoonBody =>
-      'В этой версии семейная база передаётся файлом: «Экспорт группы» → «Импорт файла». LAN-синхронизация, QR-парование и hotspot появятся в фазе 2.';
+      'В этой версии групповая база передаётся файлом: «Экспорт группы» → «Импорт файла». LAN-синхронизация, QR-парование и hotspot появятся в фазе 2.';
 
   @override
   String get groupExportAction => 'Экспорт группы';
 
   @override
   String get groupExportHint =>
-      'Экспортирует семейные вердикты всех участников. Личное в файл не попадёт.';
+      'Экспортирует групповые вердикты всех участников. Личное в файл не попадёт.';
 
   @override
   String exportSaved(String name) {
@@ -677,7 +698,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String importPreviewKindGroup(String name) {
-    return 'Экспорт семейной группы «$name»';
+    return 'Экспорт группы «$name»';
   }
 
   @override
@@ -686,12 +707,12 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String importPreviewForeign(String name) {
-    return 'Группа «$name» чужая — её авторы и вердикты вольются в вашу семью, а ваша группа останется вашей.';
+    return 'Группа «$name» чужая — её авторы и вердикты вольются в вашу группу, а ваша группа сохранит своё название и ключ.';
   }
 
   @override
   String importPreviewNewGroup(String name) {
-    return 'Семья «$name» будет создана, вы станете её владельцем.';
+    return 'Группа «$name» будет создана, вы станете её владельцем.';
   }
 
   @override
@@ -770,6 +791,25 @@ class AppLocalizationsRu extends AppLocalizations {
   String get settingsProfileSaved => 'Профиль сохранён';
 
   @override
+  String get avatarLabel => 'Аватар';
+
+  @override
+  String get avatarPick => 'Выбрать фото';
+
+  @override
+  String get avatarChange => 'Заменить фото';
+
+  @override
+  String get avatarRemove => 'Убрать фото';
+
+  @override
+  String get avatarPickFailed => 'Не удалось выбрать фото';
+
+  @override
+  String get avatarNote =>
+      'Фото сжимается в маленький аватар и попадает в экспорт группы. Без фото показывается эмодзи.';
+
+  @override
   String get settingsRemindersSection => 'Напоминания';
 
   @override
@@ -842,7 +882,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get trustOpenBody =>
-      'База — это JSON-файлы с версией схемы. Любой, у кого есть файл или доступ к папке, может прочитать семейные данные. Личное не покидает телефон физически: оно не попадает ни в экспорт группы, ни в синхронизацию.';
+      'База — это JSON-файлы с версией схемы. Любой, у кого есть файл или доступ к папке, может прочитать данные группы. Личное не покидает телефон физически: оно не попадает ни в экспорт группы, ни в синхронизацию.';
 
   @override
   String get trustWhatTitle => 'Что видят другие';

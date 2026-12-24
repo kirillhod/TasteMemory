@@ -97,12 +97,24 @@ class FakeOffClient implements OffClient {
 
 class FakePhotoPicker implements PhotoPicker {
   String? nextPath;
+  String? nextAvatar;
+  PhotoSource? lastSource;
+  PhotoSource? lastAvatarSource;
   int calls = 0;
+  int avatarCalls = 0;
 
   @override
-  Future<String?> pickAndCompress() async {
+  Future<String?> pickAndCompress({PhotoSource source = PhotoSource.gallery}) async {
     calls++;
+    lastSource = source;
     return nextPath;
+  }
+
+  @override
+  Future<String?> pickAvatar({PhotoSource source = PhotoSource.gallery}) async {
+    avatarCalls++;
+    lastAvatarSource = source;
+    return nextAvatar;
   }
 }
 

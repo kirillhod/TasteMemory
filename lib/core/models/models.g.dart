@@ -78,6 +78,7 @@ _AuthorProfile _$AuthorProfileFromJson(Map<String, dynamic> json) =>
       id: json['id'] as String,
       name: json['name'] as String,
       emoji: json['emoji'] as String? ?? '🙂',
+      avatar: json['avatar'] as String?,
       schemaVersion:
           (json['schema_version'] as num?)?.toInt() ?? kSchemaVersion,
     );
@@ -87,6 +88,7 @@ Map<String, dynamic> _$AuthorProfileToJson(_AuthorProfile instance) =>
       'id': instance.id,
       'name': instance.name,
       'emoji': instance.emoji,
+      'avatar': instance.avatar,
       'schema_version': instance.schemaVersion,
     };
 
@@ -94,6 +96,7 @@ _GroupMember _$GroupMemberFromJson(Map<String, dynamic> json) => _GroupMember(
   id: json['id'] as String,
   name: json['name'] as String,
   emoji: json['emoji'] as String? ?? '🙂',
+  avatar: json['avatar'] as String?,
   role: $enumDecode(_$MemberRoleEnumMap, json['role']),
   joinedAt: DateTime.parse(json['joined_at'] as String),
   leftAt: json['left_at'] == null
@@ -106,6 +109,7 @@ Map<String, dynamic> _$GroupMemberToJson(_GroupMember instance) =>
       'id': instance.id,
       'name': instance.name,
       'emoji': instance.emoji,
+      'avatar': instance.avatar,
       'role': _$MemberRoleEnumMap[instance.role]!,
       'joined_at': instance.joinedAt.toIso8601String(),
       'left_at': instance.leftAt?.toIso8601String(),

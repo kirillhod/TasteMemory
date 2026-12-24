@@ -89,7 +89,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get spacePersonal => 'Personal';
 
   @override
-  String get spaceFamily => 'Family';
+  String get spaceGroup => 'Group';
 
   @override
   String get verdictBuy => 'Buy';
@@ -114,7 +114,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get onboardingBody1 =>
-      'Scan a barcode in a store and instantly see what you and your family think about the product. Even offline.';
+      'Scan a barcode in a store and instantly see what you and other group members think about the product. Even offline.';
 
   @override
   String get onboardingNext => 'Next';
@@ -157,19 +157,19 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get onboardingChoiceBody =>
-      '“Just me” — personal verdicts stay on this phone only. “With family” — we will create a family group and invite your loved ones.';
+      '“Just me” — personal verdicts stay on this phone only. “With a group” — we will create a group and invite members.';
 
   @override
   String get onboardingSolo => 'Just me';
 
   @override
-  String get onboardingWithFamily => 'With family';
+  String get onboardingWithGroup => 'With a group';
 
   @override
   String get onboardingSoloHint => 'No group, no extra steps';
 
   @override
-  String get onboardingFamilyHint => 'We will create a family on the next step';
+  String get onboardingGroupHint => 'We will create a group on the next step';
 
   @override
   String get navProducts => 'Products';
@@ -181,7 +181,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get navTry => 'To try';
 
   @override
-  String get navFamily => 'Family';
+  String get navGroup => 'Group';
 
   @override
   String get catalogTitle => 'Products';
@@ -216,23 +216,23 @@ class AppLocalizationsEn extends AppLocalizations {
   String get catalogNoMatches => 'Nothing found';
 
   @override
-  String get catalogEmptyFamilyTitle => 'No family base yet';
+  String get catalogEmptyGroupTitle => 'No group base yet';
 
   @override
-  String get catalogEmptyFamilyBody =>
-      'Create a family or import a file to keep a shared base. Personal verdicts stay on this phone only.';
+  String get catalogEmptyGroupBody =>
+      'Create a group or import a file to keep a shared base. Personal verdicts stay on this phone only.';
 
   @override
-  String get familyCreateAction => 'Create family';
+  String get groupCreateAction => 'Create group';
 
   @override
-  String get familyImportAction => 'Import file';
+  String get groupImportAction => 'Import file';
 
   @override
-  String get familyJoinQrAction => 'Join by QR';
+  String get groupJoinQrAction => 'Join by QR';
 
   @override
-  String get familyJoinSoon =>
+  String get groupJoinSoon =>
       'Joining by QR invite is coming in the next version.';
 
   @override
@@ -250,7 +250,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get scanInviteTitle => 'Family invite';
+  String get scanInviteTitle => 'Group invite';
 
   @override
   String scanInviteBody(String name) {
@@ -374,14 +374,14 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get cardLockedMessage =>
-      'Verdict moved to “Personal” and hidden from the family base';
+      'Verdict moved to “Personal” and hidden from the group base';
 
   @override
-  String get cardFamilyTitle => 'Family opinions';
+  String get cardGroupTitle => 'Group opinions';
 
   @override
-  String get cardFamilyEmpty =>
-      'No other opinions yet — share the base with your family.';
+  String get cardGroupEmpty =>
+      'No other opinions yet — invite people to the group.';
 
   @override
   String cardFreshnessStale(String name) {
@@ -432,7 +432,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get d2Body =>
-      'The verdict may already be in copies held by other members. We will delete it from the family base and it will disappear on sync, but we cannot guarantee it is gone everywhere.\n\nThe verdict will stay only in “Personal” on this phone.';
+      'The verdict may already be in copies held by other members. We will delete it from the group base and it will disappear on sync, but we cannot guarantee it is gone everywhere.\n\nThe verdict will stay only in “Personal” on this phone.';
 
   @override
   String get d2Confirm => 'Hide anyway';
@@ -455,6 +455,15 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get manualPhotoFailed => 'Could not pick a photo';
+
+  @override
+  String get photoSourceTitle => 'Where should the photo come from?';
+
+  @override
+  String get photoSourceCamera => 'Take a photo';
+
+  @override
+  String get photoSourceGallery => 'Choose from gallery';
 
   @override
   String get manualNameLabel => 'Product name';
@@ -491,6 +500,18 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get productEditTitle => 'Edit product';
+
+  @override
+  String get productEditBrandLabel => 'Brand (optional)';
+
+  @override
+  String get productEditSave => 'Save changes';
+
+  @override
+  String get productEditSaved => 'Product saved';
+
+  @override
   String get tryTitle => 'To try';
 
   @override
@@ -523,46 +544,46 @@ class AppLocalizationsEn extends AppLocalizations {
   String get tryReminderSettings => 'Reminder settings';
 
   @override
-  String get familyTitle => 'Family';
+  String get groupTitle => 'Group';
 
   @override
-  String get familyIntroTitle => 'Family base';
+  String get groupIntroTitle => 'Group base';
 
   @override
-  String get familyIntroBody =>
-      'Create one family group and share verdicts with your loved ones. Personal verdicts never get into the group.';
+  String get groupIntroBody =>
+      'Create one group — family, friends or classmates — and share verdicts. Personal verdicts never get into the group.';
 
   @override
-  String get familyImportHint =>
-      'A MyTaste export file (JSON) — a “base gift” from your family or your personal backup.';
+  String get groupImportHint =>
+      'A MyTaste export file (JSON) — a “base gift” from group members or your personal backup.';
 
   @override
-  String get createFamilyTitle => 'New family';
+  String get createGroupTitle => 'New group';
 
   @override
-  String get createFamilyNameLabel => 'Group name';
+  String get createGroupNameLabel => 'Group name';
 
   @override
-  String get createFamilyNameDefault => 'Family';
+  String get createGroupNameDefault => 'Group';
 
   @override
-  String get createFamilyProfileLabel => 'Your name in the group';
+  String get createGroupProfileLabel => 'Your name in the group';
 
   @override
-  String get createFamilyEmojiLabel => 'Emoji';
+  String get createGroupEmojiLabel => 'Emoji';
 
   @override
-  String get createFamilySubmit => 'Create and show invite';
+  String get createGroupSubmit => 'Create and show invite';
 
   @override
-  String get createFamilyNameRequired => 'Enter the group name and your name';
+  String get createGroupNameRequired => 'Enter the group name and your name';
 
   @override
   String get d1Title => 'What others will see';
 
   @override
   String get d1Body =>
-      'In the family group members will see:\n• your name and emoji;\n• your verdicts “Buy / Neutral / Never”, stars and notes in the “Family” space;\n• names, brands and photos of products from the family base.\n\nThey will NOT see your personal verdicts, personal notes or the “To try” queue.\n\nFiles are open JSON without encryption: anyone who has the file or access to the sync folder can read the family data.';
+      'In the group members will see:\n• your name and avatar (emoji or photo);\n• your verdicts “Buy / Neutral / Never”, stars and notes in the “Group” space;\n• names, brands and photos of products from the group base.\n\nThey will NOT see your personal verdicts, personal notes or the “To try” queue.\n\nFiles are open JSON without encryption: anyone who has the file or access to the sync folder can read the group data (including your avatar).';
 
   @override
   String get d1Check =>
@@ -575,7 +596,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get d1HintCheck => 'Tick the confirmation to continue';
 
   @override
-  String get inviteTitle => 'Family invite';
+  String get inviteTitle => 'Group invite';
 
   @override
   String get inviteBody =>
@@ -590,7 +611,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get inviteFileTitle => 'MyTaste family invite';
+  String get inviteFileTitle => 'MyTaste group invite';
 
   @override
   String get groupMembersTitle => 'Members';
@@ -635,7 +656,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get groupInviteTitle => 'Invite loved ones';
+  String get groupInviteTitle => 'Invite members';
 
   @override
   String get groupSyncAction => 'Sync now';
@@ -645,14 +666,14 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get syncSoonBody =>
-      'In this version the family base is transferred by file: “Export group” → “Import file”. LAN sync, QR pairing and hotspot arrive in Phase 2.';
+      'In this version the group base is transferred by file: “Export group” → “Import file”. LAN sync, QR pairing and hotspot arrive in Phase 2.';
 
   @override
   String get groupExportAction => 'Export group';
 
   @override
   String get groupExportHint =>
-      'Exports family verdicts of all members. Personal data never gets into the file.';
+      'Exports group verdicts of all members. Personal data never gets into the file.';
 
   @override
   String exportSaved(String name) {
@@ -677,7 +698,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String importPreviewKindGroup(String name) {
-    return 'Family group export “$name”';
+    return 'Group export “$name”';
   }
 
   @override
@@ -686,12 +707,12 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String importPreviewForeign(String name) {
-    return 'The group “$name” is foreign — its authors and verdicts will merge into your family, and your group stays yours.';
+    return 'The group “$name” is foreign — its authors and verdicts will merge into your group, while your group keeps its name and key.';
   }
 
   @override
   String importPreviewNewGroup(String name) {
-    return 'The family “$name” will be created and you will become its owner.';
+    return 'The group “$name” will be created and you will become its owner.';
   }
 
   @override
@@ -771,6 +792,25 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settingsProfileSaved => 'Profile saved';
 
   @override
+  String get avatarLabel => 'Avatar';
+
+  @override
+  String get avatarPick => 'Choose photo';
+
+  @override
+  String get avatarChange => 'Replace photo';
+
+  @override
+  String get avatarRemove => 'Remove photo';
+
+  @override
+  String get avatarPickFailed => 'Could not pick a photo';
+
+  @override
+  String get avatarNote =>
+      'The photo is compressed into a small avatar and included in group exports. Without a photo the emoji is shown.';
+
+  @override
   String get settingsRemindersSection => 'Reminders';
 
   @override
@@ -843,7 +883,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get trustOpenBody =>
-      'The base is JSON files with a schema version. Anyone who has the file or access to the folder can read the family data. Personal data physically never leaves the phone: it is not part of group exports or sync.';
+      'The base is JSON files with a schema version. Anyone who has the file or access to the folder can read the group data. Personal data physically never leaves the phone: it is not part of group exports or sync.';
 
   @override
   String get trustWhatTitle => 'What others see';

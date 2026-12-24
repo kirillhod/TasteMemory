@@ -1,0 +1,211 @@
+import 'package:drift/drift.dart' show driftRuntimeOptions;
+import 'package:flutter_test/flutter_test.dart';
+import 'package:mytaste/core/data/mytaste_repository.dart';
+import 'package:mytaste/core/db/app_database.dart';
+import 'package:mytaste/core/models/models.dart';
+import 'package:mytaste/core/sync_core/export_format.dart';
+import 'package:mytaste/core/sync_core/merge.dart';
+
+const String avatarPng =
+    'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=';
+
+const String gtinA = '04605825007430';
+
+class _RepoHarness {
+  _RepoHarness() {
+    db = AppDatabase.memory();
+    repo = MytasteRepository(db, clock: () => now);
+  }
+
+  late final AppDatabase db;
+  late final MytasteRepository repo;
+  DateTime now = DateTime.utc(2026, 12, 24, 12);
+
+  Future<void> start({String name = 'Я', bool withFamily = false}) async {
+    await repo.completeOnboarding(name: name, emoji: '🙂', withFamily: withFamily);
+  }
+
+  Future<void> close() => db.close();
+}
+
+void main() {
+  setUpAll(() {
+    driftRuntimeOptions.dontWarnAboutMultipleDatabases = true;
+  });
+
+  group('product editing', () {
+    test('updateProduct changes name, brand and photo; keeps ref, verdicts and codes', () async {
+      final _RepoHarness h = _RepoHarness();
+      addTearDown(h.close);
+      await h.start();
+
+      final Product created = await h.repo.createManualProduct(
+        name: 'Товар',
+        bindCode: '2010003007911',
+        bindKind: CodeKind.weight,
+      );
+      await h.repo.putVerdict(
+        productRef: created.ref,
+        space: Space.personal,
+        value: VerdictValue.buy,
+        stars: 4,
+        note: 'вкусно',
+      );
+
+      final DateTime later = h.now.add(const Duration(minutes: 5));
+      h.now = later;
+      final Product updated = await h.repo.updateProduct(
+        ref: created.ref,
+        name: '  Кефир домашний ',
+        brand: '  Фермер ',
+        photoPath: '/sandbox/photos/keffir.jpg',
+      );
+
+      expect(updated.ref, created.ref);
+      expect(updated.localId, created.localId);
+      expect(updated.name, 'Кефир домашний');
+      expect(updated.brand, 'Фермер');
+      expect(updated.photoPath, '/sandbox/photos/keffir.jpg');
+      expect(updated.updatedAt, later);
+      expect(updated.createdAt, created.createdAt);
+      expect(await h.repo.lookupProductRef('2010003007911'), created.ref);
+      final List<Verdict> verdicts = await h.repo.watchVerdicts().first;
+      expect(verdicts.single.note, 'вкусно');
+      expect(verdicts.single.stars, 4);
+
+      // Clearing brand and photo with null; empty strings become null.
+      final Product cleared = await h.repo.updateProduct(
+        ref: created.ref,
+        name: 'Кефир',
+        brand: '',
+        photoPath: null,
+      );
+      expect(cleared.brand, isNull);
+      expect(cleared.photoPath, isNull);
+      expect(cleared.name, 'Кефир');
+
+      // Omitted optional fields are kept.
+      final Product renamed = await h.repo.updateProduct(ref: created.ref, name: 'Кефир 3%');
+      expect(renamed.name, 'Кефир 3%');
+      expect(renamed.brand, isNull);
+      expect(renamed.photoPath, isNull);
+    });
+
+    test('updateProduct rejects empty names and unknown products', () async {
+      final _RepoHarness h = _RepoHarness();
+      addTearDown(h.close);
+      await h.start();
+      final Product p = await h.repo.createManualProduct(name: 'Сыр');
+
+      await expectLater(
+        h.repo.updateProduct(ref: p.ref, name: '   '),
+        throwsArgumentError,
+      );
+      await expectLater(
+        h.repo.updateProduct(ref: 'missing-ref', name: 'Нечто'),
+        throwsArgumentError,
+      );
+    });
+
+    test('product edits win over a later OFF arrival only when the name is custom', () async {
+      final _RepoHarness h = _RepoHarness();
+      addTearDown(h.close);
+      await h.start();
+      final Product p = await h.repo.quickAddProduct(gtin14: gtinA, name: 'Товар 7430');
+      final Product edited = await h.repo.updateProduct(ref: p.ref, name: 'Йогурт из магазина');
+      expect(edited.name, 'Йогурт из магазина');
+
+      h.now = h.now.add(const Duration(minutes: 1));
+      await h.repo.applyOffEnrichment(
+        ref: p.ref,
+        name: 'OFF name',
+        brand: 'OFF brand',
+        overwriteName: false,
+      );
+      final Product after = (await h.repo.productByRef(p.ref))!;
+      expect(after.name, 'Йогурт из магазина');
+      expect(after.brand, 'OFF brand');
+    });
+  });
+
+  group('custom avatar', () {
+    test('updateProfile stores avatar and keeps it in profile + group manifest; omitted keeps, null removes', () async {
+      final _RepoHarness h = _RepoHarness();
+      addTearDown(h.close);
+      await h.start(withFamily: true);
+      await h.repo.createGroup(name: 'Друзья');
+
+      await h.repo.updateProfile(name: 'Кирилл', emoji: '🧑', avatar: avatarPng);
+      AuthorProfile me = (await h.repo.myProfile())!;
+      expect(me.avatar, avatarPng);
+      expect((await h.repo.readManifest())!.members.single.avatar, avatarPng);
+
+      // Emoji / name change without the avatar parameter keeps the photo.
+      await h.repo.updateProfile(name: 'Кирилл', emoji: '😀');
+      me = (await h.repo.myProfile())!;
+      expect(me.emoji, '😀');
+      expect(me.avatar, avatarPng);
+      expect((await h.repo.readManifest())!.members.single.avatar, avatarPng);
+
+      // Explicit null removes the photo, emoji becomes the avatar again.
+      await h.repo.updateProfile(name: 'Кирилл', emoji: '😀', avatar: null);
+      me = (await h.repo.myProfile())!;
+      expect(me.avatar, isNull);
+      expect((await h.repo.readManifest())!.members.single.avatar, isNull);
+    });
+
+    test('avatar travels in group export and personal backup and is adopted on import', () async {
+      final _RepoHarness alice = _RepoHarness();
+      addTearDown(alice.close);
+      await alice.start(name: 'Алиса', withFamily: true);
+      await alice.repo.createGroup(name: 'Одноклассники');
+      await alice.repo.updateProfile(name: 'Алиса', emoji: '👩', avatar: avatarPng);
+      final Product p = await alice.repo.quickAddProduct(gtin14: gtinA, name: 'Йогурт');
+      await alice.repo.putVerdict(
+        productRef: p.ref,
+        space: Space.group,
+        value: VerdictValue.buy,
+      );
+
+      final ExportBundle groupBundle = await alice.repo.buildGroupExportBundle();
+      expect(groupBundle.manifest!.members.single.avatar, avatarPng);
+      expect(groupBundle.authors.single.avatar, avatarPng);
+      // Round-trips through open JSON and passes validation.
+      final ExportBundle decoded = decodeExportBundle(encodeExportBundle(groupBundle));
+      expect(decoded.manifest!.members.single.avatar, avatarPng);
+      expect(decoded.authors.single.avatar, avatarPng);
+
+      await alice.repo.putVerdict(
+        productRef: p.ref,
+        space: Space.personal,
+        value: VerdictValue.neutral,
+      );
+      final ExportBundle backup = await alice.repo.buildPersonalBackupBundle();
+      expect(backup.authors.single.avatar, avatarPng);
+
+      final _RepoHarness bob = _RepoHarness();
+      addTearDown(bob.close);
+      await bob.start(name: 'Боб', withFamily: false);
+      await bob.repo.importBundle(groupBundle);
+
+      final GroupManifest adopted = (await bob.repo.readManifest())!;
+      final GroupMember aliceMember = adopted.members.singleWhere((GroupMember m) => m.name == 'Алиса');
+      expect(aliceMember.avatar, avatarPng);
+      final List<AuthorProfile> authors = await bob.repo.watchAuthors().first;
+      final AuthorProfile aliceAuthor = authors.singleWhere((AuthorProfile a) => a.name == 'Алиса');
+      expect(aliceAuthor.avatar, avatarPng);
+
+      // An incoming avatar update replaces the old one on merge.
+      final GroupMember oldMember = GroupMember(
+        id: aliceMember.id,
+        name: aliceMember.name,
+        emoji: aliceMember.emoji,
+        avatar: 'data:image/png;base64,OLD',
+        role: MemberRole.editor,
+        joinedAt: aliceMember.joinedAt,
+      );
+      expect(mergeMember(oldMember, aliceMember).avatar, avatarPng);
+      expect(mergeMember(oldMember, oldMember.copyWith(avatar: null)).avatar, 'data:image/png;base64,OLD');
+    });
+  });
+}

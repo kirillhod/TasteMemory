@@ -58,7 +58,7 @@ class Invite {
     }
     return Invite(
       groupId: groupId,
-      groupName: (q['name'] == null || q['name']!.isEmpty) ? 'Семья' : q['name']!,
+      groupName: (q['name'] == null || q['name']!.isEmpty) ? 'Группа' : q['name']!,
       key: key,
       version: int.tryParse(q['v'] ?? '1') ?? 1,
     );

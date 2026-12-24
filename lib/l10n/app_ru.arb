@@ -34,7 +34,7 @@
   "clear": "Очистить",
 
   "spacePersonal": "Личное",
-  "spaceFamily": "Семья",
+  "spaceGroup": "Группа",
   "verdictBuy": "Беру",
   "verdictNeutral": "Нейтрально",
   "verdictNever": "Не беру",
@@ -43,7 +43,7 @@
   "verdictNeverTitle": "Не беру",
 
   "onboardingTitle1": "Ваша память о вкусе",
-  "onboardingBody1": "Сканируйте штрихкод в магазине и сразу видьте, что вы и ваша семья думаете о товаре. Даже без интернета.",
+  "onboardingBody1": "Сканируйте штрихкод в магазине и сразу видьте, что вы и другие участники группы думаете о товаре. Даже без интернета.",
   "onboardingNext": "Далее",
   "onboardingSkip": "Пропустить",
   "onboardingPermissionsTitle": "Что нужно приложению",
@@ -56,16 +56,16 @@
   "onboardingNotificationsDenied": "Уведомления не разрешены — можно включить позже в настройках",
   "onboardingContinue": "Продолжить",
   "onboardingChoiceTitle": "С кем вести базу?",
-  "onboardingChoiceBody": "«Только я» — личные вердикты останутся только на этом телефоне. «С семьёй» — создадим семейную группу и пригласим близких.",
+  "onboardingChoiceBody": "«Только я» — личные вердикты останутся только на этом телефоне. «С группой» — создадим группу и пригласим участников.",
   "onboardingSolo": "Только я",
-  "onboardingWithFamily": "С семьёй",
+  "onboardingWithGroup": "С группой",
   "onboardingSoloHint": "Без группы и лишних шагов",
-  "onboardingFamilyHint": "Создадим семью на следующем шаге",
+  "onboardingGroupHint": "Создадим группу на следующем шаге",
 
   "navProducts": "Товары",
   "navScan": "Скан",
   "navTry": "На пробу",
-  "navFamily": "Семья",
+  "navGroup": "Группа",
 
   "catalogTitle": "Товары",
   "personalBanner": "🔒 Личное: эти вердикты никогда не покидают телефон",
@@ -77,12 +77,12 @@
   "catalogEmptyTitle": "Пока пусто",
   "catalogEmptyBody": "Отсканируйте первый товар или добавьте его вручную — вердикт появится здесь.",
   "catalogNoMatches": "Ничего не найдено",
-  "catalogEmptyFamilyTitle": "Семейной базы ещё нет",
-  "catalogEmptyFamilyBody": "Создайте семью или импортируйте файл, чтобы вести общую базу. Личные вердикты остаются только на этом телефоне.",
-  "familyCreateAction": "Создать семью",
-  "familyImportAction": "Импорт файла",
-  "familyJoinQrAction": "Войти по QR",
-  "familyJoinSoon": "Присоединение по QR-приглашению появится в следующей версии.",
+  "catalogEmptyGroupTitle": "Групповой базы ещё нет",
+  "catalogEmptyGroupBody": "Создайте группу или импортируйте файл, чтобы вести общую базу. Личные вердикты остаются только на этом телефоне.",
+  "groupCreateAction": "Создать группу",
+  "groupImportAction": "Импорт файла",
+  "groupJoinQrAction": "Войти по QR",
+  "groupJoinSoon": "Присоединение по QR-приглашению появится в следующей версии.",
 
   "scanOrManual": "Не сканируется? Введите код или вручную",
   "scanManualAction": "Вручную",
@@ -91,7 +91,7 @@
   "@scanUnknownBody": {
     "placeholders": { "value": { "type": "String" } }
   },
-  "scanInviteTitle": "Приглашение в семью",
+  "scanInviteTitle": "Приглашение в группу",
   "scanInviteBody": "Это QR-приглашение в группу «{name}». Присоединение по QR появится в следующей версии — попросите файл-приглашение или экспорт базы.",
   "@scanInviteBody": {
     "placeholders": { "name": { "type": "String" } }
@@ -150,9 +150,9 @@
   "cardDeleteConfirm": "Удалить",
   "cardVerdictDeleted": "Вердикт удалён",
   "cardLock": "Только для меня",
-  "cardLockedMessage": "Вердикт перенесён в «Личное» и скрыт из семейной базы",
-  "cardFamilyTitle": "Мнения семьи",
-  "cardFamilyEmpty": "Других мнений пока нет — поделитесь базой с семьёй.",
+  "cardLockedMessage": "Вердикт перенесён в «Личное» и скрыт из групповой базы",
+  "cardGroupTitle": "Мнения группы",
+  "cardGroupEmpty": "Других мнений пока нет — пригласите участников в группу.",
   "cardFreshnessStale": "Данные от {name} получены больше 24 часов назад",
   "@cardFreshnessStale": {
     "placeholders": { "name": { "type": "String" } }
@@ -177,7 +177,7 @@
   "cardOffAttribution": "Бренд и фото: Open Food Facts (ODbL)",
 
   "d2Title": "Нельзя развидеть",
-  "d2Body": "Вердикт уже мог попасть в копии у других участников. Мы удалим его из семейной базы, и при синхронизации он исчезнет у них, но гарантировать, что он нигде не остался, нельзя.\n\nВердикт останется только в «Личном» на этом телефоне.",
+  "d2Body": "Вердикт уже мог попасть в копии у других участников. Мы удалим его из групповой базы, и при синхронизации он исчезнет у них, но гарантировать, что он нигде не остался, нельзя.\n\nВердикт останется только в «Личном» на этом телефоне.",
   "d2Confirm": "Всё равно скрыть",
 
   "manualTitle": "Добавить вручную",
@@ -186,6 +186,9 @@
   "manualPhotoRemove": "Убрать фото",
   "manualPhotoNote": "Фото сжимается и хранится только на этом телефоне",
   "manualPhotoFailed": "Не удалось выбрать фото",
+  "photoSourceTitle": "Откуда взять фото?",
+  "photoSourceCamera": "Сделать фото",
+  "photoSourceGallery": "Выбрать из галереи",
   "manualNameLabel": "Название товара",
   "manualNameRequired": "Введите название",
   "manualCodeLabel": "Доп. код (необязательно)",
@@ -199,6 +202,10 @@
     "placeholders": { "name": { "type": "String" } }
   },
   "manualBindExisting": "Привязать код к «{name}»",
+  "productEditTitle": "Редактировать товар",
+  "productEditBrandLabel": "Бренд (необязательно)",
+  "productEditSave": "Сохранить изменения",
+  "productEditSaved": "Товар сохранён",
   "@manualBindExisting": {
     "placeholders": { "name": { "type": "String" } }
   },
@@ -219,30 +226,30 @@
   "trySwipeRemove": "Убрать",
   "tryReminderSettings": "Настройки напоминаний",
 
-  "familyTitle": "Семья",
-  "familyIntroTitle": "Семейная база",
-  "familyIntroBody": "Создайте одну семейную группу и делитесь вердиктами с близкими. Личные вердикты в группу не попадают никогда.",
-  "familyImportHint": "Файл экспорта MyTaste (JSON) — «подарок базы» от близких или ваш личный бэкап.",
-  "createFamilyTitle": "Новая семья",
-  "createFamilyNameLabel": "Название группы",
-  "createFamilyNameDefault": "Семья",
-  "createFamilyProfileLabel": "Ваше имя в группе",
-  "createFamilyEmojiLabel": "Эмодзи",
-  "createFamilySubmit": "Создать и показать приглашение",
-  "createFamilyNameRequired": "Введите название группы и ваше имя",
+  "groupTitle": "Группа",
+  "groupIntroTitle": "Групповая база",
+  "groupIntroBody": "Создайте одну группу — семью, друзей или одноклассников — и делитесь вердиктами. Личные вердикты в группу не попадают никогда.",
+  "groupImportHint": "Файл экспорта MyTaste (JSON) — «подарок базы» от участников группы или ваш личный бэкап.",
+  "createGroupTitle": "Новая группа",
+  "createGroupNameLabel": "Название группы",
+  "createGroupNameDefault": "Группа",
+  "createGroupProfileLabel": "Ваше имя в группе",
+  "createGroupEmojiLabel": "Эмодзи",
+  "createGroupSubmit": "Создать и показать приглашение",
+  "createGroupNameRequired": "Введите название группы и ваше имя",
   "d1Title": "Что увидят другие",
-  "d1Body": "В семейной группе участники увидят:\n• ваше имя и эмодзи;\n• ваши вердикты «Беру / Нейтрально / Не беру», звёзды и заметки в пространстве «Семья»;\n• названия, бренды и фото товаров из семейной базы.\n\nОни НЕ увидят ваши личные вердикты, личные заметки и очередь «На пробу».\n\nФайлы — открытый JSON без шифрования: любой, у кого есть файл или доступ к папке синхронизации, прочитает семейные данные.",
+  "d1Body": "В группе участники увидят:\n• ваше имя и аватар (эмодзи или фото);\n• ваши вердикты «Беру / Нейтрально / Не беру», звёзды и заметки в пространстве «Группа»;\n• названия, бренды и фото товаров из групповой базы.\n\nОни НЕ увидят ваши личные вердикты, личные заметки и очередь «На пробу».\n\nФайлы — открытый JSON без шифрования: любой, у кого есть файл или доступ к папке синхронизации, прочитает данные группы (включая ваш аватар).",
   "d1Check": "Я понимаю, что эти данные станут доступны участникам группы",
   "d1Confirm": "Продолжить",
   "d1HintCheck": "Отметьте подтверждение, чтобы продолжить",
-  "inviteTitle": "Приглашение в семью",
+  "inviteTitle": "Приглашение в группу",
   "inviteBody": "Покажите этот QR тому, кого приглашаете. Он содержит ID группы и открытый ключ приглашения.",
   "inviteSaveFile": "Сохранить файл-приглашение",
   "inviteSaved": "Файл-приглашение сохранён: {name}",
   "@inviteSaved": {
     "placeholders": { "name": { "type": "String" } }
   },
-  "inviteFileTitle": "Приглашение в семью MyTaste",
+  "inviteFileTitle": "Приглашение в группу MyTaste",
   "groupMembersTitle": "Участники",
   "groupMeBadge": "это вы",
   "groupLeftBadge": "вышел",
@@ -264,12 +271,12 @@
   "@freshnessDays": {
     "placeholders": { "n": { "type": "int" } }
   },
-  "groupInviteTitle": "Пригласить близких",
+  "groupInviteTitle": "Пригласить участников",
   "groupSyncAction": "Синк сейчас",
   "syncSoonTitle": "Синхронизация — в следующей версии",
-  "syncSoonBody": "В этой версии семейная база передаётся файлом: «Экспорт группы» → «Импорт файла». LAN-синхронизация, QR-парование и hotspot появятся в фазе 2.",
+  "syncSoonBody": "В этой версии групповая база передаётся файлом: «Экспорт группы» → «Импорт файла». LAN-синхронизация, QR-парование и hotspot появятся в фазе 2.",
   "groupExportAction": "Экспорт группы",
-  "groupExportHint": "Экспортирует семейные вердикты всех участников. Личное в файл не попадёт.",
+  "groupExportHint": "Экспортирует групповые вердикты всех участников. Личное в файл не попадёт.",
   "exportSaved": "Файл сохранён: {name}",
   "@exportSaved": {
     "placeholders": { "name": { "type": "String" } }
@@ -284,16 +291,16 @@
   },
   "importFailedTitle": "Импорт невозможен",
   "importPreviewTitle": "Проверка импорта",
-  "importPreviewKindGroup": "Экспорт семейной группы «{name}»",
+  "importPreviewKindGroup": "Экспорт группы «{name}»",
   "@importPreviewKindGroup": {
     "placeholders": { "name": { "type": "String" } }
   },
   "importPreviewKindPersonal": "Личный бэкап (только личные вердикты)",
-  "importPreviewForeign": "Группа «{name}» чужая — её авторы и вердикты вольются в вашу семью, а ваша группа останется вашей.",
+  "importPreviewForeign": "Группа «{name}» чужая — её авторы и вердикты вольются в вашу группу, а ваша группа сохранит своё название и ключ.",
   "@importPreviewForeign": {
     "placeholders": { "name": { "type": "String" } }
   },
-  "importPreviewNewGroup": "Семья «{name}» будет создана, вы станете её владельцем.",
+  "importPreviewNewGroup": "Группа «{name}» будет создана, вы станете её владельцем.",
   "@importPreviewNewGroup": {
     "placeholders": { "name": { "type": "String" } }
   },
@@ -339,6 +346,12 @@
   "settingsEmojiLabel": "Эмодзи",
   "settingsSaveProfile": "Сохранить профиль",
   "settingsProfileSaved": "Профиль сохранён",
+  "avatarLabel": "Аватар",
+  "avatarPick": "Выбрать фото",
+  "avatarChange": "Заменить фото",
+  "avatarRemove": "Убрать фото",
+  "avatarPickFailed": "Не удалось выбрать фото",
+  "avatarNote": "Фото сжимается в маленький аватар и попадает в экспорт группы. Без фото показывается эмодзи.",
   "settingsRemindersSection": "Напоминания",
   "settingsRemindersEnabled": "Напоминать о очереди «На пробу»",
   "settingsReminderWindow": "Окно напоминания",
@@ -366,6 +379,6 @@
   "trustRolesTitle": "Роли (мягкие)",
   "trustRolesBody": "Владелец и редактор пишут вердикты. Читатель получает базу, но его правки не принимаются. Роли — договорённость, а не защита: файлы открытые.",
   "trustOpenTitle": "Открытый JSON",
-  "trustOpenBody": "База — это JSON-файлы с версией схемы. Любой, у кого есть файл или доступ к папке, может прочитать семейные данные. Личное не покидает телефон физически: оно не попадает ни в экспорт группы, ни в синхронизацию.",
+  "trustOpenBody": "База — это JSON-файлы с версией схемы. Любой, у кого есть файл или доступ к папке, может прочитать данные группы. Личное не покидает телефон физически: оно не попадает ни в экспорт группы, ни в синхронизацию.",
   "trustWhatTitle": "Что видят другие"
 }

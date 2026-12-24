@@ -25,7 +25,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('С кем вести базу?'), findsOneWidget);
     expect(find.text('Только я'), findsOneWidget);
-    expect(find.text('С семьёй'), findsOneWidget);
+    expect(find.text('С группой'), findsOneWidget);
   });
 
   testWidgets('"Только я" finishes onboarding in exactly 3 taps, without network or account', (
@@ -117,14 +117,14 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('Продолжить'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('С семьёй'));
+    await tester.tap(find.text('С группой'));
     await tester.pumpAndSettle();
 
     expect(await h.repo.isOnboarded(), isTrue);
     expect(await h.repo.getSetting(SettingKeys.defaultSpace), 'group');
     expect(await h.repo.readManifest(), isNull);
     expect(find.byType(CreateFamilyScreen), findsOneWidget);
-    expect(find.text('Новая семья'), findsOneWidget);
+    expect(find.text('Новая группа'), findsOneWidget);
     await unmountApp(tester);
   });
 }

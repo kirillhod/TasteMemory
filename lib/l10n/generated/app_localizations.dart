@@ -239,11 +239,11 @@ abstract class AppLocalizations {
   /// **'Личное'**
   String get spacePersonal;
 
-  /// No description provided for @spaceFamily.
+  /// No description provided for @spaceGroup.
   ///
   /// In ru, this message translates to:
-  /// **'Семья'**
-  String get spaceFamily;
+  /// **'Группа'**
+  String get spaceGroup;
 
   /// No description provided for @verdictBuy.
   ///
@@ -290,7 +290,7 @@ abstract class AppLocalizations {
   /// No description provided for @onboardingBody1.
   ///
   /// In ru, this message translates to:
-  /// **'Сканируйте штрихкод в магазине и сразу видьте, что вы и ваша семья думаете о товаре. Даже без интернета.'**
+  /// **'Сканируйте штрихкод в магазине и сразу видьте, что вы и другие участники группы думаете о товаре. Даже без интернета.'**
   String get onboardingBody1;
 
   /// No description provided for @onboardingNext.
@@ -368,7 +368,7 @@ abstract class AppLocalizations {
   /// No description provided for @onboardingChoiceBody.
   ///
   /// In ru, this message translates to:
-  /// **'«Только я» — личные вердикты останутся только на этом телефоне. «С семьёй» — создадим семейную группу и пригласим близких.'**
+  /// **'«Только я» — личные вердикты останутся только на этом телефоне. «С группой» — создадим группу и пригласим участников.'**
   String get onboardingChoiceBody;
 
   /// No description provided for @onboardingSolo.
@@ -377,11 +377,11 @@ abstract class AppLocalizations {
   /// **'Только я'**
   String get onboardingSolo;
 
-  /// No description provided for @onboardingWithFamily.
+  /// No description provided for @onboardingWithGroup.
   ///
   /// In ru, this message translates to:
-  /// **'С семьёй'**
-  String get onboardingWithFamily;
+  /// **'С группой'**
+  String get onboardingWithGroup;
 
   /// No description provided for @onboardingSoloHint.
   ///
@@ -389,11 +389,11 @@ abstract class AppLocalizations {
   /// **'Без группы и лишних шагов'**
   String get onboardingSoloHint;
 
-  /// No description provided for @onboardingFamilyHint.
+  /// No description provided for @onboardingGroupHint.
   ///
   /// In ru, this message translates to:
-  /// **'Создадим семью на следующем шаге'**
-  String get onboardingFamilyHint;
+  /// **'Создадим группу на следующем шаге'**
+  String get onboardingGroupHint;
 
   /// No description provided for @navProducts.
   ///
@@ -413,11 +413,11 @@ abstract class AppLocalizations {
   /// **'На пробу'**
   String get navTry;
 
-  /// No description provided for @navFamily.
+  /// No description provided for @navGroup.
   ///
   /// In ru, this message translates to:
-  /// **'Семья'**
-  String get navFamily;
+  /// **'Группа'**
+  String get navGroup;
 
   /// No description provided for @catalogTitle.
   ///
@@ -479,41 +479,41 @@ abstract class AppLocalizations {
   /// **'Ничего не найдено'**
   String get catalogNoMatches;
 
-  /// No description provided for @catalogEmptyFamilyTitle.
+  /// No description provided for @catalogEmptyGroupTitle.
   ///
   /// In ru, this message translates to:
-  /// **'Семейной базы ещё нет'**
-  String get catalogEmptyFamilyTitle;
+  /// **'Групповой базы ещё нет'**
+  String get catalogEmptyGroupTitle;
 
-  /// No description provided for @catalogEmptyFamilyBody.
+  /// No description provided for @catalogEmptyGroupBody.
   ///
   /// In ru, this message translates to:
-  /// **'Создайте семью или импортируйте файл, чтобы вести общую базу. Личные вердикты остаются только на этом телефоне.'**
-  String get catalogEmptyFamilyBody;
+  /// **'Создайте группу или импортируйте файл, чтобы вести общую базу. Личные вердикты остаются только на этом телефоне.'**
+  String get catalogEmptyGroupBody;
 
-  /// No description provided for @familyCreateAction.
+  /// No description provided for @groupCreateAction.
   ///
   /// In ru, this message translates to:
-  /// **'Создать семью'**
-  String get familyCreateAction;
+  /// **'Создать группу'**
+  String get groupCreateAction;
 
-  /// No description provided for @familyImportAction.
+  /// No description provided for @groupImportAction.
   ///
   /// In ru, this message translates to:
   /// **'Импорт файла'**
-  String get familyImportAction;
+  String get groupImportAction;
 
-  /// No description provided for @familyJoinQrAction.
+  /// No description provided for @groupJoinQrAction.
   ///
   /// In ru, this message translates to:
   /// **'Войти по QR'**
-  String get familyJoinQrAction;
+  String get groupJoinQrAction;
 
-  /// No description provided for @familyJoinSoon.
+  /// No description provided for @groupJoinSoon.
   ///
   /// In ru, this message translates to:
   /// **'Присоединение по QR-приглашению появится в следующей версии.'**
-  String get familyJoinSoon;
+  String get groupJoinSoon;
 
   /// No description provided for @scanOrManual.
   ///
@@ -542,7 +542,7 @@ abstract class AppLocalizations {
   /// No description provided for @scanInviteTitle.
   ///
   /// In ru, this message translates to:
-  /// **'Приглашение в семью'**
+  /// **'Приглашение в группу'**
   String get scanInviteTitle;
 
   /// No description provided for @scanInviteBody.
@@ -758,20 +758,20 @@ abstract class AppLocalizations {
   /// No description provided for @cardLockedMessage.
   ///
   /// In ru, this message translates to:
-  /// **'Вердикт перенесён в «Личное» и скрыт из семейной базы'**
+  /// **'Вердикт перенесён в «Личное» и скрыт из групповой базы'**
   String get cardLockedMessage;
 
-  /// No description provided for @cardFamilyTitle.
+  /// No description provided for @cardGroupTitle.
   ///
   /// In ru, this message translates to:
-  /// **'Мнения семьи'**
-  String get cardFamilyTitle;
+  /// **'Мнения группы'**
+  String get cardGroupTitle;
 
-  /// No description provided for @cardFamilyEmpty.
+  /// No description provided for @cardGroupEmpty.
   ///
   /// In ru, this message translates to:
-  /// **'Других мнений пока нет — поделитесь базой с семьёй.'**
-  String get cardFamilyEmpty;
+  /// **'Других мнений пока нет — пригласите участников в группу.'**
+  String get cardGroupEmpty;
 
   /// No description provided for @cardFreshnessStale.
   ///
@@ -860,7 +860,7 @@ abstract class AppLocalizations {
   /// No description provided for @d2Body.
   ///
   /// In ru, this message translates to:
-  /// **'Вердикт уже мог попасть в копии у других участников. Мы удалим его из семейной базы, и при синхронизации он исчезнет у них, но гарантировать, что он нигде не остался, нельзя.\n\nВердикт останется только в «Личном» на этом телефоне.'**
+  /// **'Вердикт уже мог попасть в копии у других участников. Мы удалим его из групповой базы, и при синхронизации он исчезнет у них, но гарантировать, что он нигде не остался, нельзя.\n\nВердикт останется только в «Личном» на этом телефоне.'**
   String get d2Body;
 
   /// No description provided for @d2Confirm.
@@ -904,6 +904,24 @@ abstract class AppLocalizations {
   /// In ru, this message translates to:
   /// **'Не удалось выбрать фото'**
   String get manualPhotoFailed;
+
+  /// No description provided for @photoSourceTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Откуда взять фото?'**
+  String get photoSourceTitle;
+
+  /// No description provided for @photoSourceCamera.
+  ///
+  /// In ru, this message translates to:
+  /// **'Сделать фото'**
+  String get photoSourceCamera;
+
+  /// No description provided for @photoSourceGallery.
+  ///
+  /// In ru, this message translates to:
+  /// **'Выбрать из галереи'**
+  String get photoSourceGallery;
 
   /// No description provided for @manualNameLabel.
   ///
@@ -965,6 +983,30 @@ abstract class AppLocalizations {
   /// **'Привязать код к «{name}»'**
   String manualBindExisting(String name);
 
+  /// No description provided for @productEditTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Редактировать товар'**
+  String get productEditTitle;
+
+  /// No description provided for @productEditBrandLabel.
+  ///
+  /// In ru, this message translates to:
+  /// **'Бренд (необязательно)'**
+  String get productEditBrandLabel;
+
+  /// No description provided for @productEditSave.
+  ///
+  /// In ru, this message translates to:
+  /// **'Сохранить изменения'**
+  String get productEditSave;
+
+  /// No description provided for @productEditSaved.
+  ///
+  /// In ru, this message translates to:
+  /// **'Товар сохранён'**
+  String get productEditSaved;
+
   /// No description provided for @tryTitle.
   ///
   /// In ru, this message translates to:
@@ -1019,71 +1061,71 @@ abstract class AppLocalizations {
   /// **'Настройки напоминаний'**
   String get tryReminderSettings;
 
-  /// No description provided for @familyTitle.
+  /// No description provided for @groupTitle.
   ///
   /// In ru, this message translates to:
-  /// **'Семья'**
-  String get familyTitle;
+  /// **'Группа'**
+  String get groupTitle;
 
-  /// No description provided for @familyIntroTitle.
+  /// No description provided for @groupIntroTitle.
   ///
   /// In ru, this message translates to:
-  /// **'Семейная база'**
-  String get familyIntroTitle;
+  /// **'Групповая база'**
+  String get groupIntroTitle;
 
-  /// No description provided for @familyIntroBody.
+  /// No description provided for @groupIntroBody.
   ///
   /// In ru, this message translates to:
-  /// **'Создайте одну семейную группу и делитесь вердиктами с близкими. Личные вердикты в группу не попадают никогда.'**
-  String get familyIntroBody;
+  /// **'Создайте одну группу — семью, друзей или одноклассников — и делитесь вердиктами. Личные вердикты в группу не попадают никогда.'**
+  String get groupIntroBody;
 
-  /// No description provided for @familyImportHint.
+  /// No description provided for @groupImportHint.
   ///
   /// In ru, this message translates to:
-  /// **'Файл экспорта MyTaste (JSON) — «подарок базы» от близких или ваш личный бэкап.'**
-  String get familyImportHint;
+  /// **'Файл экспорта MyTaste (JSON) — «подарок базы» от участников группы или ваш личный бэкап.'**
+  String get groupImportHint;
 
-  /// No description provided for @createFamilyTitle.
+  /// No description provided for @createGroupTitle.
   ///
   /// In ru, this message translates to:
-  /// **'Новая семья'**
-  String get createFamilyTitle;
+  /// **'Новая группа'**
+  String get createGroupTitle;
 
-  /// No description provided for @createFamilyNameLabel.
+  /// No description provided for @createGroupNameLabel.
   ///
   /// In ru, this message translates to:
   /// **'Название группы'**
-  String get createFamilyNameLabel;
+  String get createGroupNameLabel;
 
-  /// No description provided for @createFamilyNameDefault.
+  /// No description provided for @createGroupNameDefault.
   ///
   /// In ru, this message translates to:
-  /// **'Семья'**
-  String get createFamilyNameDefault;
+  /// **'Группа'**
+  String get createGroupNameDefault;
 
-  /// No description provided for @createFamilyProfileLabel.
+  /// No description provided for @createGroupProfileLabel.
   ///
   /// In ru, this message translates to:
   /// **'Ваше имя в группе'**
-  String get createFamilyProfileLabel;
+  String get createGroupProfileLabel;
 
-  /// No description provided for @createFamilyEmojiLabel.
+  /// No description provided for @createGroupEmojiLabel.
   ///
   /// In ru, this message translates to:
   /// **'Эмодзи'**
-  String get createFamilyEmojiLabel;
+  String get createGroupEmojiLabel;
 
-  /// No description provided for @createFamilySubmit.
+  /// No description provided for @createGroupSubmit.
   ///
   /// In ru, this message translates to:
   /// **'Создать и показать приглашение'**
-  String get createFamilySubmit;
+  String get createGroupSubmit;
 
-  /// No description provided for @createFamilyNameRequired.
+  /// No description provided for @createGroupNameRequired.
   ///
   /// In ru, this message translates to:
   /// **'Введите название группы и ваше имя'**
-  String get createFamilyNameRequired;
+  String get createGroupNameRequired;
 
   /// No description provided for @d1Title.
   ///
@@ -1094,7 +1136,7 @@ abstract class AppLocalizations {
   /// No description provided for @d1Body.
   ///
   /// In ru, this message translates to:
-  /// **'В семейной группе участники увидят:\n• ваше имя и эмодзи;\n• ваши вердикты «Беру / Нейтрально / Не беру», звёзды и заметки в пространстве «Семья»;\n• названия, бренды и фото товаров из семейной базы.\n\nОни НЕ увидят ваши личные вердикты, личные заметки и очередь «На пробу».\n\nФайлы — открытый JSON без шифрования: любой, у кого есть файл или доступ к папке синхронизации, прочитает семейные данные.'**
+  /// **'В группе участники увидят:\n• ваше имя и аватар (эмодзи или фото);\n• ваши вердикты «Беру / Нейтрально / Не беру», звёзды и заметки в пространстве «Группа»;\n• названия, бренды и фото товаров из групповой базы.\n\nОни НЕ увидят ваши личные вердикты, личные заметки и очередь «На пробу».\n\nФайлы — открытый JSON без шифрования: любой, у кого есть файл или доступ к папке синхронизации, прочитает данные группы (включая ваш аватар).'**
   String get d1Body;
 
   /// No description provided for @d1Check.
@@ -1118,7 +1160,7 @@ abstract class AppLocalizations {
   /// No description provided for @inviteTitle.
   ///
   /// In ru, this message translates to:
-  /// **'Приглашение в семью'**
+  /// **'Приглашение в группу'**
   String get inviteTitle;
 
   /// No description provided for @inviteBody.
@@ -1142,7 +1184,7 @@ abstract class AppLocalizations {
   /// No description provided for @inviteFileTitle.
   ///
   /// In ru, this message translates to:
-  /// **'Приглашение в семью MyTaste'**
+  /// **'Приглашение в группу MyTaste'**
   String get inviteFileTitle;
 
   /// No description provided for @groupMembersTitle.
@@ -1220,7 +1262,7 @@ abstract class AppLocalizations {
   /// No description provided for @groupInviteTitle.
   ///
   /// In ru, this message translates to:
-  /// **'Пригласить близких'**
+  /// **'Пригласить участников'**
   String get groupInviteTitle;
 
   /// No description provided for @groupSyncAction.
@@ -1238,7 +1280,7 @@ abstract class AppLocalizations {
   /// No description provided for @syncSoonBody.
   ///
   /// In ru, this message translates to:
-  /// **'В этой версии семейная база передаётся файлом: «Экспорт группы» → «Импорт файла». LAN-синхронизация, QR-парование и hotspot появятся в фазе 2.'**
+  /// **'В этой версии групповая база передаётся файлом: «Экспорт группы» → «Импорт файла». LAN-синхронизация, QR-парование и hotspot появятся в фазе 2.'**
   String get syncSoonBody;
 
   /// No description provided for @groupExportAction.
@@ -1250,7 +1292,7 @@ abstract class AppLocalizations {
   /// No description provided for @groupExportHint.
   ///
   /// In ru, this message translates to:
-  /// **'Экспортирует семейные вердикты всех участников. Личное в файл не попадёт.'**
+  /// **'Экспортирует групповые вердикты всех участников. Личное в файл не попадёт.'**
   String get groupExportHint;
 
   /// No description provided for @exportSaved.
@@ -1286,7 +1328,7 @@ abstract class AppLocalizations {
   /// No description provided for @importPreviewKindGroup.
   ///
   /// In ru, this message translates to:
-  /// **'Экспорт семейной группы «{name}»'**
+  /// **'Экспорт группы «{name}»'**
   String importPreviewKindGroup(String name);
 
   /// No description provided for @importPreviewKindPersonal.
@@ -1298,13 +1340,13 @@ abstract class AppLocalizations {
   /// No description provided for @importPreviewForeign.
   ///
   /// In ru, this message translates to:
-  /// **'Группа «{name}» чужая — её авторы и вердикты вольются в вашу семью, а ваша группа останется вашей.'**
+  /// **'Группа «{name}» чужая — её авторы и вердикты вольются в вашу группу, а ваша группа сохранит своё название и ключ.'**
   String importPreviewForeign(String name);
 
   /// No description provided for @importPreviewNewGroup.
   ///
   /// In ru, this message translates to:
-  /// **'Семья «{name}» будет создана, вы станете её владельцем.'**
+  /// **'Группа «{name}» будет создана, вы станете её владельцем.'**
   String importPreviewNewGroup(String name);
 
   /// No description provided for @importPreviewCounts.
@@ -1425,6 +1467,42 @@ abstract class AppLocalizations {
   /// In ru, this message translates to:
   /// **'Профиль сохранён'**
   String get settingsProfileSaved;
+
+  /// No description provided for @avatarLabel.
+  ///
+  /// In ru, this message translates to:
+  /// **'Аватар'**
+  String get avatarLabel;
+
+  /// No description provided for @avatarPick.
+  ///
+  /// In ru, this message translates to:
+  /// **'Выбрать фото'**
+  String get avatarPick;
+
+  /// No description provided for @avatarChange.
+  ///
+  /// In ru, this message translates to:
+  /// **'Заменить фото'**
+  String get avatarChange;
+
+  /// No description provided for @avatarRemove.
+  ///
+  /// In ru, this message translates to:
+  /// **'Убрать фото'**
+  String get avatarRemove;
+
+  /// No description provided for @avatarPickFailed.
+  ///
+  /// In ru, this message translates to:
+  /// **'Не удалось выбрать фото'**
+  String get avatarPickFailed;
+
+  /// No description provided for @avatarNote.
+  ///
+  /// In ru, this message translates to:
+  /// **'Фото сжимается в маленький аватар и попадает в экспорт группы. Без фото показывается эмодзи.'**
+  String get avatarNote;
 
   /// No description provided for @settingsRemindersSection.
   ///
@@ -1555,7 +1633,7 @@ abstract class AppLocalizations {
   /// No description provided for @trustOpenBody.
   ///
   /// In ru, this message translates to:
-  /// **'База — это JSON-файлы с версией схемы. Любой, у кого есть файл или доступ к папке, может прочитать семейные данные. Личное не покидает телефон физически: оно не попадает ни в экспорт группы, ни в синхронизацию.'**
+  /// **'База — это JSON-файлы с версией схемы. Любой, у кого есть файл или доступ к папке, может прочитать данные группы. Личное не покидает телефон физически: оно не попадает ни в экспорт группы, ни в синхронизацию.'**
   String get trustOpenBody;
 
   /// No description provided for @trustWhatTitle.

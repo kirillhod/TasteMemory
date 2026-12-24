@@ -8,9 +8,11 @@ import '../../../core/data/view_models.dart';
 import '../../../core/models/models.dart';
 import '../../../core/providers.dart';
 import '../../../core/ui/product_thumb.dart';
+import '../../../core/ui/profile_avatar.dart';
 import '../../../core/ui/verdict_style.dart';
 import '../../../l10n/generated/app_localizations.dart';
 import '../../catalog/domain/catalog_view.dart';
+import '../../manual/product_edit_screen.dart';
 
 /// S3 product card.
 ///
@@ -278,6 +280,15 @@ class _ProductCardScreenState extends ConsumerState<ProductCardScreen> {
       appBar: AppBar(
         title: Text(l10n.cardTitle),
         actions: <Widget>[
+          IconButton(
+            tooltip: l10n.productEditTitle,
+            icon: const Icon(Icons.edit_outlined),
+            onPressed: () => Navigator.of(context).push(
+              MaterialPageRoute<void>(
+                builder: (BuildContext _) => ProductEditScreen(productRef: product.ref),
+              ),
+            ),
+          ),
           if (product.gtin == null)
             PopupMenuButton<String>(
               onSelected: (String value) {
@@ -357,8 +368,8 @@ class _ProductCardScreenState extends ConsumerState<ProductCardScreen> {
                   ),
                   ButtonSegment<Space>(
                     value: Space.group,
-                    icon: const Icon(Icons.family_restroom_outlined, size: 18),
-                    label: Text(l10n.spaceFamily),
+                    icon: const Icon(Icons.group_outlined, size: 18),
+                    label: Text(l10n.spaceGroup),
                   ),
                 ],
                 selected: <Space>{space},
@@ -546,12 +557,12 @@ class _ProductCardScreenState extends ConsumerState<ProductCardScreen> {
           if (space == Space.group) ...<Widget>[
             const SizedBox(height: 20),
             Text(
-              l10n.cardFamilyTitle,
+              l10n.cardGroupTitle,
               style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700),
             ),
             const SizedBox(height: 8),
             if (familyOpinions.isEmpty)
-              Text(l10n.cardFamilyEmpty, style: theme.textTheme.bodyMedium)
+              Text(l10n.cardGroupEmpty, style: theme.textTheme.bodyMedium)
             else
               for (final Verdict opinion in familyOpinions)
                 _FamilyOpinion(
@@ -614,6 +625,7 @@ class _FamilyOpinion extends StatelessWidget {
     final ThemeData theme = Theme.of(context);
     final String name = author?.name ?? member?.name ?? verdict.authorId;
     final String emoji = author?.emoji ?? member?.emoji ?? '🙂';
+    final String? avatar = author?.avatar ?? member?.avatar;
     final bool left = member?.leftAt != null;
     final bool stale = isStaleAuthor(author, now);
 
@@ -629,7 +641,12 @@ class _FamilyOpinion extends StatelessWidget {
         children: <Widget>[
           Row(
             children: <Widget>[
-              Text(emoji, style: const TextStyle(fontSize: 20)),
+              ProfileAvatar(
+                emoji: emoji,
+                avatar: avatar,
+                size: 30,
+                backgroundColor: left ? theme.colorScheme.surfaceContainerHighest : null,
+              ),
               const SizedBox(width: 8),
               Expanded(
                 child: Wrap(

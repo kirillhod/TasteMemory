@@ -87,6 +87,9 @@ class KnownAuthors extends Table {
   TextColumn get id => text()();
   TextColumn get name => text()();
   TextColumn get emoji => text().withDefault(const Constant('🙂'))();
+
+  /// Optional custom avatar (small JPEG data URI), shared via exports.
+  TextColumn get avatar => text().nullable()();
   DateTimeColumn get lastReceivedAt => dateTime().nullable()();
   DateTimeColumn get updatedAt => dateTime()();
 
@@ -114,12 +117,18 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase.memory() : super(NativeDatabase.memory());
 
   @override
-  int get schemaVersion => 1;
+  int get schemaVersion => 2;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
     onCreate: (Migrator m) async {
       await m.createAll();
+    },
+    onUpgrade: (Migrator m, int from, int to) async {
+      if (from < 2) {
+        // v2: custom avatar (small JPEG data URI) for known authors.
+        await m.addColumn(knownAuthors, knownAuthors.avatar);
+      }
     },
     beforeOpen: (OpeningDetails details) async {
       await customStatement('PRAGMA foreign_keys = ON');

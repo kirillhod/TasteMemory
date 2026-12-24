@@ -29,7 +29,7 @@ Color verdictColor(VerdictValue value) => switch (value) {
 };
 
 String spaceLabel(AppLocalizations l10n, Space space) =>
-    space == Space.personal ? l10n.spacePersonal : l10n.spaceFamily;
+    space == Space.personal ? l10n.spacePersonal : l10n.spaceGroup;
 
 String roleLabel(AppLocalizations l10n, MemberRole role) => switch (role) {
   MemberRole.owner => l10n.roleOwner,

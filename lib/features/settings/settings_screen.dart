@@ -5,6 +5,7 @@ import '../../core/data/setting_keys.dart';
 import '../../core/models/models.dart';
 import '../../core/providers.dart';
 import '../../core/sync_core/export_format.dart';
+import '../../core/ui/avatar_picker.dart';
 import '../../l10n/generated/app_localizations.dart';
 import '../group/group_export.dart';
 import 'trust_info_screen.dart';
@@ -21,6 +22,7 @@ class SettingsScreen extends ConsumerStatefulWidget {
 class _SettingsScreenState extends ConsumerState<SettingsScreen> {
   final TextEditingController _name = TextEditingController();
   final TextEditingController _emoji = TextEditingController();
+  String? _avatar;
   bool _seeded = false;
   bool _busy = false;
 
@@ -50,6 +52,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
       await ref.read(repositoryProvider).updateProfile(
         name: _name.text,
         emoji: _emoji.text.trim().isEmpty ? me.emoji : _emoji.text.trim(),
+        avatar: _avatar,
       );
       _snack(l10n.settingsProfileSaved);
     } on Object catch (error) {
@@ -111,6 +114,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
       _seeded = true;
       _name.text = me.name;
       _emoji.text = me.emoji;
+      _avatar = me.avatar;
     }
     final Map<String, String> settings = ref.watch(settingsProvider).value ?? const <String, String>{};
     final bool remindersEnabled = settings[SettingKeys.reminderEnabled] != '0';
@@ -124,6 +128,16 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
         padding: const EdgeInsets.fromLTRB(16, 8, 16, 32),
         children: <Widget>[
           _SectionTitle(l10n.settingsProfileSection),
+          Text(l10n.avatarLabel, style: theme.textTheme.titleSmall),
+          const SizedBox(height: 8),
+          AvatarPicker(
+            emoji: _emoji.text.trim().isEmpty ? '🙂' : _emoji.text.trim(),
+            avatar: _avatar,
+            onChanged: (String? value) => setState(() => _avatar = value),
+          ),
+          const SizedBox(height: 4),
+          Text(l10n.avatarNote, style: theme.textTheme.bodySmall?.copyWith(height: 1.35)),
+          const SizedBox(height: 14),
           Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: <Widget>[
@@ -141,6 +155,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                 width: 88,
                 child: TextField(
                   controller: _emoji,
+                  onChanged: (_) => setState(() {}),
                   decoration: InputDecoration(
                     labelText: l10n.settingsEmojiLabel,
                     border: const OutlineInputBorder(),
@@ -283,7 +298,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
           const Divider(height: 32),
 
           _SectionTitle(l10n.settingsAbout),
-          Text(l10n.settingsVersion('0.2.0'), style: theme.textTheme.bodySmall),
+          Text(l10n.settingsVersion('0.3.0'), style: theme.textTheme.bodySmall),
         ],
       ),
     );

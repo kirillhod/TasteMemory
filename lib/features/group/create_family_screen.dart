@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../core/data/mytaste_repository.dart';
 import '../../core/models/models.dart';
 import '../../core/providers.dart';
+import '../../core/ui/avatar_picker.dart';
 import '../../l10n/generated/app_localizations.dart';
 import 'invite_screen.dart';
 import 'widgets/d1_dialog.dart';
@@ -22,6 +23,8 @@ class _CreateFamilyScreenState extends ConsumerState<CreateFamilyScreen> {
   late final TextEditingController _groupName;
   late final TextEditingController _profileName;
   late final TextEditingController _emoji;
+  String? _avatar;
+  bool _avatarChanged = false;
   bool _seeded = false;
   bool _error = false;
   bool _busy = false;
@@ -35,9 +38,10 @@ class _CreateFamilyScreenState extends ConsumerState<CreateFamilyScreen> {
     _seeded = true;
     final AppLocalizations l10n = AppLocalizations.of(context);
     final AuthorProfile? me = ref.read(myProfileProvider);
-    _groupName = TextEditingController(text: l10n.createFamilyNameDefault);
+    _groupName = TextEditingController(text: l10n.createGroupNameDefault);
     _profileName = TextEditingController(text: me?.name ?? 'Я');
     _emoji = TextEditingController(text: me?.emoji ?? '🙂');
+    _avatar = me?.avatar;
   }
 
   @override
@@ -72,7 +76,11 @@ class _CreateFamilyScreenState extends ConsumerState<CreateFamilyScreen> {
     setState(() => _busy = true);
     try {
       final MytasteRepository repo = ref.read(repositoryProvider);
-      await repo.updateProfile(name: profileName, emoji: emoji);
+      if (_avatarChanged) {
+        await repo.updateProfile(name: profileName, emoji: emoji, avatar: _avatar);
+      } else {
+        await repo.updateProfile(name: profileName, emoji: emoji);
+      }
       final GroupManifest manifest = await repo.createGroup(name: groupName);
       if (!mounted) {
         return;
@@ -95,7 +103,7 @@ class _CreateFamilyScreenState extends ConsumerState<CreateFamilyScreen> {
     final ThemeData theme = Theme.of(context);
 
     return Scaffold(
-      appBar: AppBar(title: Text(l10n.createFamilyTitle)),
+      appBar: AppBar(title: Text(l10n.createGroupTitle)),
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: <Widget>[
@@ -103,9 +111,9 @@ class _CreateFamilyScreenState extends ConsumerState<CreateFamilyScreen> {
             controller: _groupName,
             textCapitalization: TextCapitalization.sentences,
             decoration: InputDecoration(
-              labelText: l10n.createFamilyNameLabel,
+              labelText: l10n.createGroupNameLabel,
               border: const OutlineInputBorder(),
-              errorText: _error && _groupName.text.trim().isEmpty ? l10n.createFamilyNameRequired : null,
+              errorText: _error && _groupName.text.trim().isEmpty ? l10n.createGroupNameRequired : null,
             ),
             onChanged: (_) {
               if (_error) {
@@ -118,9 +126,9 @@ class _CreateFamilyScreenState extends ConsumerState<CreateFamilyScreen> {
             controller: _profileName,
             textCapitalization: TextCapitalization.words,
             decoration: InputDecoration(
-              labelText: l10n.createFamilyProfileLabel,
+              labelText: l10n.createGroupProfileLabel,
               border: const OutlineInputBorder(),
-              errorText: _error && _profileName.text.trim().isEmpty ? l10n.createFamilyNameRequired : null,
+              errorText: _error && _profileName.text.trim().isEmpty ? l10n.createGroupNameRequired : null,
             ),
             onChanged: (_) {
               if (_error) {
@@ -129,6 +137,19 @@ class _CreateFamilyScreenState extends ConsumerState<CreateFamilyScreen> {
             },
           ),
           const SizedBox(height: 16),
+          Text(l10n.avatarLabel, style: theme.textTheme.titleSmall),
+          const SizedBox(height: 8),
+          AvatarPicker(
+            emoji: _emoji.text.trim().isEmpty ? '🙂' : _emoji.text.trim(),
+            avatar: _avatar,
+            onChanged: (String? value) => setState(() {
+              _avatar = value;
+              _avatarChanged = true;
+            }),
+          ),
+          const SizedBox(height: 4),
+          Text(l10n.avatarNote, style: theme.textTheme.bodySmall?.copyWith(height: 1.35)),
+          const SizedBox(height: 14),
           Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: <Widget>[
@@ -136,8 +157,9 @@ class _CreateFamilyScreenState extends ConsumerState<CreateFamilyScreen> {
                 width: 96,
                 child: TextField(
                   controller: _emoji,
+                  onChanged: (_) => setState(() {}),
                   decoration: InputDecoration(
-                    labelText: l10n.createFamilyEmojiLabel,
+                    labelText: l10n.createGroupEmojiLabel,
                     border: const OutlineInputBorder(),
                   ),
                 ),
@@ -164,7 +186,7 @@ class _CreateFamilyScreenState extends ConsumerState<CreateFamilyScreen> {
           FilledButton.icon(
             onPressed: _busy ? null : _submit,
             icon: const Icon(Icons.lock_outline),
-            label: Text(l10n.createFamilySubmit),
+            label: Text(l10n.createGroupSubmit),
           ),
           const SizedBox(height: 12),
           Text(

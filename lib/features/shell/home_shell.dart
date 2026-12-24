@@ -65,9 +65,9 @@ class _HomeShellState extends ConsumerState<HomeShell> {
             label: l10n.navTry,
           ),
           NavigationDestination(
-            icon: const Icon(Icons.family_restroom_outlined),
-            selectedIcon: const Icon(Icons.family_restroom),
-            label: l10n.navFamily,
+            icon: const Icon(Icons.group_outlined),
+            selectedIcon: const Icon(Icons.group),
+            label: l10n.navGroup,
           ),
         ],
       ),
