@@ -130,6 +130,11 @@ void main() {
       name: 'Йогурт',
       photoPath: photoFile.path,
     );
+    await alice.repo.bindCode(
+      code: '2010003007911',
+      productRef: shared.ref,
+      kind: CodeKind.weight,
+    );
     await alice.repo.putVerdict(
       productRef: shared.ref,
       space: Space.group,
@@ -228,6 +233,9 @@ void main() {
     expect(again.productsAdded, 0);
     expect(again.productsUpdated, 0);
     expect(again.photosReceived, 0);
+    expect(again.authorsAdded, 0);
+    expect(again.aliasesChanged, 0);
+    expect(again.groupMerged, isFalse);
     expect(again.hasChanges, isFalse);
   });
 }

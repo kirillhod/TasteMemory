@@ -1614,9 +1614,15 @@ class TasteMemoryRepository {
           final CodeKind kind = existing.kind == CodeKind.weight || incoming.kind == CodeKind.weight
               ? CodeKind.weight
               : CodeKind.extra;
-          final DateTime createdAt =
-              existing.createdAt.isBefore(incoming.createdAt) ? existing.createdAt : incoming.createdAt;
-          if (ref != existing.productRef || kind != existing.kind || createdAt != existing.createdAt) {
+          // Compare moments, not DateTime objects: drift reads local DateTimes
+          // while bundle JSON parses as UTC, so `==` would see a phantom change
+          // on every import.
+          final DateTime createdAt = incoming.createdAt.isBefore(existing.createdAt)
+              ? incoming.createdAt
+              : existing.createdAt;
+          if (ref != existing.productRef ||
+              kind != existing.kind ||
+              !createdAt.isAtSameMomentAs(existing.createdAt)) {
             await _upsertAlias(CodeAlias(code: incoming.code, productRef: ref, kind: kind, createdAt: createdAt));
             aliasesChanged++;
           }
