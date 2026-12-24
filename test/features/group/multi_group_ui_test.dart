@@ -1,5 +1,3 @@
-import 'dart:async';
-
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -44,7 +42,7 @@ void main() {
     addTearDown(h.close);
     await h.onboard(withFamily: true);
     final GroupManifest family = await h.repo.createGroup(name: 'Семья');
-    final GroupManifest friends = await h.repo.createGroup(name: 'Друзья', createNew: true);
+    await h.repo.createGroup(name: 'Друзья', createNew: true);
 
     await tester.pumpWidget(wrapApp(h, const CatalogPage()));
     await settleDatabase(tester);

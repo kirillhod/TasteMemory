@@ -318,6 +318,11 @@ Future<LanSyncResult> exchangeWithPeer({
       if (hash == null || hash.isEmpty || receivedPhotos.containsKey(hash)) {
         continue;
       }
+      // Already stored locally (verified by hash): nothing new to fetch, and
+      // the exchange must not report it as a change on every sync.
+      if (await repo.storedPhotoBytes(hash) != null) {
+        continue;
+      }
       final Uri uri = peer.baseUri.replace(path: '/photos/$hash');
       final HttpClientRequest req = await client.getUrl(uri).timeout(timeout);
       headers.forEach(req.headers.set);

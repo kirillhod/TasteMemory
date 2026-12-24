@@ -220,11 +220,14 @@ void main() {
     final ExportBundle bobBundle = await bob.repo.buildAuthorExportBundle();
     expect(bobBundle.verdicts.every((Verdict v) => v.authorId == bobId), isTrue);
 
-    // Second exchange is idempotent.
+    // Second exchange is idempotent: already stored photos are not fetched and
+    // do not count as changes.
     final LanSyncResult again = await exchangeWithPeer(repo: bob.repo, peer: alicePeer);
     expect(again.verdictsAdded, 0);
     expect(again.verdictsUpdated, 0);
     expect(again.productsAdded, 0);
     expect(again.productsUpdated, 0);
+    expect(again.photosReceived, 0);
+    expect(again.hasChanges, isFalse);
   });
 }
