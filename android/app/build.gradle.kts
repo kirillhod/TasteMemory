@@ -11,6 +11,8 @@ android {
     ndkVersion = flutter.ndkVersion
 
     compileOptions {
+        // Required by flutter_local_notifications (scheduled notifications on API 24+).
+        isCoreLibraryDesugaringEnabled = true
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
     }
@@ -19,7 +21,7 @@ android {
         applicationId = "com.kirillhod.mytaste"
         // Android 7.0 (API 24) — confirmed by owner (SPEC §13).
         minSdk = 24
-        // Current stable Flutter defaults (compileSdk/targetSdk 36).
+        // targetSdk follows current stable Flutter defaults (36); compileSdk is 37.
         targetSdk = flutter.targetSdkVersion
         // Uses the version code from pubspec.yaml. When using split APKs, 1000 * ABI_VERSION
         // is added automatically by Flutter. (https://developer.android.com/studio/build/configure-apk-splits#configure-APK-versions)
@@ -36,6 +38,11 @@ android {
             signingConfig = signingConfigs.getByName("debug")
         }
     }
+}
+
+dependencies {
+    // flutter_local_notifications relies on core library desugaring (see its README).
+    coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.4")
 }
 
 kotlin {

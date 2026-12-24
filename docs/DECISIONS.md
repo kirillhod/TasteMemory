@@ -407,6 +407,48 @@
   удалялись без подтверждения владелец (Q9). Gradle-демоны, запущенные ранее, могут
   держать старые кэши — при необходимости останавливаются `gradlew --stop`.
 
+## ADR-020. Сборка фазы 1: compileSdk 37, desugaring, Android SDK на D:, размер APK
+
+- **Дата:** 2026-12-24
+- **Статус:** принято
+- **Решение:**
+  - `compileSdk = 37` в `android/app/build.gradle.kts` (требование
+    `flutter_local_notifications 23.2`; `targetSdk` остаётся 36 из Flutter);
+  - включён core library desugaring: `isCoreLibraryDesugaringEnabled = true` +
+    `coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.4")` — без него
+    сборка падает на `:app:checkReleaseAarMetadata` («requires core library
+    desugaring to be enabled for :app»);
+  - сборка идёт с отдельным Android SDK на `<cache>\android-sdk`
+    (platforms 34/35/36/37.0, build-tools 36.1.0/37.0.0, NDK 28.2.13676358,
+    cmake 3.22.1, platform-tools; `licenses/` скопированы с `C:`), `ANDROID_HOME` и
+    `ANDROID_SDK_ROOT` указывают туда; `cmdline-tools`/`adb` берутся из системного
+    SDK только на чтение. Без `ANDROID_HOME` на `D:` AGP тянет недостающие платформы
+    в `C:` (один раз успел создать `platforms/android-34` в `C:`-SDK до остановки
+    сборки; не удалялся без разрешения владелец — Q9);
+  - после сборки рядом с `app-<abi>-release.apk` кладутся копии
+    `MyTaste-<version>-<abi>.apk` (имя файла APK Flutter берёт из Gradle-модуля
+    `app`, а не из имени проекта; на устройстве приложение называется `MyTaste`).
+- **Результат (2026-12-24):** `arm64-v8a` **28.2 МБ** (versionCode 2002),
+  `armeabi-v7a` 24.5 МБ, `x86_64` 30.3 МБ. `aapt2`: package
+  `com.kirillhod.mytaste`, versionName `0.2.0`, minSdk 24, targetSdk 36,
+  compileSdk 37, label `MyTaste`, `native-code arm64-v8a`; разрешения: CAMERA,
+  INTERNET, ACCESS_NETWORK_STATE, ACCESS_WIFI_STATE, CHANGE_WIFI_MULTICAST_STATE,
+  NEARBY_WIFI_DEVICES (`neverForLocation`), POST_NOTIFICATIONS,
+  RECEIVE_BOOT_COMPLETED, VIBRATE (добавлен flutter_local_notifications),
+  служебное DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION; `SCHEDULE_EXACT_ALARM` и
+  storage-разрешений нет; receiver'ы напоминаний и boot-receiver в слитом
+  манифесте есть. APK установлен на телефон the test Android phone (обновление поверх
+  0.1.0, подпись debug-ключом совпала).
+- **Размер:** `arm64-v8a` 28.2 МБ — чуть выше цели SPEC §5 «≤ ~25 МБ» (в фазе 0
+  было 23.1 МБ). Прирост дали SQLite (`sqlite3`), `flutter_local_notifications`,
+  `image_picker`, `flutter_image_compress`, `saf_util`/`saf_stream`,
+  `cached_network_image`, `qr_flutter` и сам код фазы 1. Функционально не
+  блокирует; кандидаты оптимизации: R8/ресурс-shrink для release, ревизия
+  зависимостей/ресурсов, AAB для Play. Вопрос Q10.
+- **Последствия:** при обновлении зависимостей, требующих другой compileSdk, менять
+  `compileSdk` только вместе с установкой платформы в `D:`-SDK. `VIBRATE` —
+  обычное (normal) разрешение плагина уведомлений, не запрашивается у пользователя.
+
 ## Открытые вопросы к владелец
 
 | # | Вопрос | Когда нужен ответ | Что делает агент до ответа |
@@ -419,4 +461,5 @@
 | Q6 | `path_provider` добавлен сверх §7 (нужен drift для пути к БД/фото/экспорту). Ок? | Не блокирует | Используется |
 | Q7 | Фото ручных товаров не встраиваются в JSON-экспорт (переносятся имя/бренд/GTIN/URL фото OFF). Нужно ли встраивать или отдавать отдельным архивом? | Фаза 2 | Не встраиваются (ADR-016) |
 | Q8 | Текст локальных уведомлений пока только на русском | Фаза 2 | RU-строки в `LocalReminderGateway` |
-| Q9 | Удалить ли старые копии кэшей на C: (`Pub\Cache`, `.gradle`, `.android`), созданные до замечания? | Не блокирует | Не трогаю C: без подтверждения |
+| Q9 | Удалить ли артефакты на C:, созданные до переезда: копии кэшей (`Pub\Cache` ~707 МБ, `.gradle` ~2.6 ГБ, `.android` ~9 МБ), а также `platforms/android-34` и `.temp\PackageOperation01` в `C:`-SDK (создал AGP при первой попытке сборки)? | Не блокирует | Не трогаю C: без подтверждения |
+| Q10 | Размер APK `arm64-v8a` 28.2 МБ при цели «≤ ~25 МБ» (SPEC §5, фаза 0 — 23.1 МБ). Включать R8/ресурс-shrink и ревизию зависимостей (риск: отладка proguard-правил плагинов) или принять как есть? | Фаза 2 | Не оптимизирую; фиксирую факт |

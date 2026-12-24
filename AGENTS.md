@@ -24,8 +24,10 @@
   (test Android phone, Android 13): 41/43 = 95,3 %, median 151 мс,
   App → камера 643 мс, камера → первый декод 932 мс. Тег `v0.1.0` — spike-приложение
   фазы 0 (бенчмарк-UI остался в истории тега; из продукта удалён). См. ADR-014.
-- **Фаза 1 (локальный MVP + ручной файл) реализована**: S0–S8 в объёме без
+- **Фаза 1 (локальный MVP + ручной файл) реализована и собрана**: S0–S8 в объёме без
   LAN/QR-присоединения/SAF-синка. 169 автотестов зелёные, `flutter analyze` чист.
+  APK 0.2.0 (arm64-v8a 28.2 МБ, versionCode 2002) установлен на телефон; тег `v0.2.0`.
+  `compileSdk = 37` + core library desugaring (`desugar_jdk_libs:2.1.4`) — ADR-020.
 - **Фаза 2 (следующая, НЕ начата):** QR-парование/вход (S6.3), mDNS + HTTP-обмен
   (`bonsoir`, `shelf`), hotspot (нативный Kotlin `LocalOnlyHotspot`), SAF-папка (C),
   «Синк сейчас» и реальная свежесть по синку, роли/выход/возврат (S6.7), файлы
@@ -280,6 +282,11 @@ receiver'ы напоминаний + boot; gradle: minSdk 24, applicationId, н�
 - Выбор пространства (`spaceSelectionProvider`) не персистится между запусками
   (дефолт берётся из онбординга); при желании — сохранять в `settings`.
 - 5000+ товаров и фото на диске: JSON-экспорт читает таблицы целиком в память.
+- Размер APK `arm64-v8a` — 28.2 МБ при цели ~25 МБ (Q10, ADR-020): оптимизацию
+  (R8/ресурс-shrink, ревизию зависимостей) не делали; `VIBRATE` в манифесте — от
+  flutter_local_notifications (normal permission, не запрашивается).
+- Имена APK: Flutter кладёт `app-<abi>-release.apk` (модуль Gradle `:app`); копии
+  `MyTaste-<version>-<abi>.apk` лежат рядом в `build/app/outputs/flutter-apk/`.
 
 ## 10. Открытые вопросы owner (полностью — `docs/DECISIONS.md`)
 

@@ -56,7 +56,16 @@
 - `flutter test` — **169 тестов, все зелёные** (ядро, drift-БД и инварианты 1–7,
   OFF, виджет-тесты онбординга, каталога, карточки, семьи/импорта, настроек, очереди,
   инварианты манифеста);
-- `flutter build apk --release --split-per-abi` — см. раздел «Сборка» ниже.
+- `flutter build apk --release --split-per-abi` — **APK фазы 1:** `arm64-v8a` **28.2 МБ**,
+  `armeabi-v7a` 24.5 МБ, `x86_64` 30.3 МБ (versionName 0.2.0, versionCode 2002).
+  Проверено `aapt2`: `com.kirillhod.mytaste`, label `MyTaste`, minSdk 24, targetSdk 36,
+  compileSdk 37, разрешения без `SCHEDULE_EXACT_ALARM` и storage (добавилось `VIBRATE`
+  от flutter_local_notifications), receiver'ы напоминаний на месте. Установлено на
+  телефон the test Android phone обновлением поверх 0.1.0 (2026-12-24 19:47).
+- **Размер APK:** `arm64-v8a` 28.2 МБ — чуть выше цели ~25 МБ (в фазе 0 было 23.1 МБ).
+  Что добавило вес: SQLite (`sqlite3`), `flutter_local_notifications`, `image_picker`,
+  `flutter_image_compress`, `saf_util`/`saf_stream`, `cached_network_image`, `qr_flutter`.
+  Кандидаты на оптимизацию — R8/ресурс-shrink и ревизия зависимостей (Q10, ADR-020).
 
 ## Структура
 
@@ -133,8 +142,12 @@ adb install -r build\app\outputs\flutter-apk\app-arm64-v8a-release.apk
 - **SQLite:** `drift 2.36` + `sqlite3 3.9.4` (пакет `sqlite3_flutter_libs` помечен EOL и
   не используется); SQLite бандлится в APK и доступен в host-тестах.
 - **Уведомления:** `flutter_local_notifications 23.2` требует compileSdk 37 — в
-  `android/app/build.gradle.kts` стоит `compileSdk = 37` (targetSdk 36); exact-alarm
-  разрешения не используются.
+  `android/app/build.gradle.kts` стоит `compileSdk = 37` (targetSdk 36) и включён
+  core library desugaring (`desugar_jdk_libs:2.1.4`); exact-alarm разрешения не
+  используются.
+- **Имена APK:** Flutter называет артефакты по Gradle-модулю (`app-<abi>-release.apk`).
+  Рядом после сборки лежат копии `MyTaste-0.2.0-<abi>.apk`; на устройстве приложение
+  называется `MyTaste` (`android:label`), package id — `com.kirillhod.mytaste`.
 - **Android SDK для сборки:** используется отдельный SDK на `D:` (platforms 34/35/36/37.0,
   build-tools 36.1.0/37.0.0, NDK 28.2.13676358); системный SDK на `C:` не изменяется.
 - Release в фазе 1 подписан debug-ключом (как в шаблоне `flutter create`) — только для
