@@ -25,14 +25,12 @@ SPEC wins. Decisions in SPEC §2 are fixed; new or disputed points go to
 - Phase 0 gate closed on device 1 (ADR-014); phase 1 done; tags `v0.2.0`–`v0.5.1`
   (ADR-020…027). `v0.5.0` Q7: `Product.photoHash`, schema v3, `photos/<sha256>.webp`,
   ZIP with photos. `v0.5.1` ADR-027: scanner camera on demand (12 s grace, background stop).
-- `v0.6.0–0.6.1` (phase 2 D, ADR-028/029): QR join, LAN `bonsoir`+`shelf` (`/bundle`,
-  `/photos/<sha256>`, `x-tm-key`, `buildAuthorExportBundle` own verdicts only), real
-  `SyncNowScreen` + freshness, LocalOnlyHotspot fallback, soft roles (`role_updated_at`),
-  leave/rejoin, viewer/left write guard, workmanager background sync, Patrol smoke.
-  0.6.1 fixed discovery (resolve before group filter), refresh keeps HTTP port, friendly
-  unreachable + rediscovery. 0.6.2 replaced status emoji with `VerdictDot`/`verdictIcon`
-  (ADR-030; old Android lacks U+1F7E2). 214 tests green, `flutter analyze` clean; APK
-  0.6.2 (29.4 MB, versionCode 2011) installed on both phones; tag `v0.6.2`.
+- `v0.6.x` (ADR-028–030): LAN sync + hotspot + roles, discovery/port fixes, vector verdict
+  dots/icons. `v0.7.0` (ADR-031) multi-group stage 1: Personal + N groups, persisted active
+  context, DB v4 `verdicts.group_id`, context switcher, scanner/card target badges,
+  share-product-to-group (my verdict only), note guard, honest no-change sync wording.
+  218 tests green, `flutter analyze` clean; APK 0.7.0 (29.5 MB, versionCode 2012) built
+  (devices disconnected during install); tag `v0.7.0`.
 - Remaining: SAF folder S6.6 (postponed 2026-12-24), live two-phone LAN/hotspot/Patrol/workmanager checks.
 - Branch `main`, no remote (local repo); do not push without the owner.
 
@@ -108,12 +106,14 @@ manual, try_queue, group, settings); `lib/l10n/` (ARB + generated). Symbols and 
 
 - **Product key** `ref = gtin ?? localId`: GTIN-14 for barcoded items, UUID for manual.
   DB PK `products.ref`, `gtin` nullable unique.
-- **Verdict** PK `(authorId, productRef, space)`; `version` monotonic per author; delete
+- **Verdict** PK `(authorId, productRef, space, groupId)` (groupId '' for personal);
+  `version` monotonic per author; delete
   is a tombstone (`deleted=true`, `version+1`, value kept); re-add is `version+1`, never
   reset to 1. Verdict writers (`putVerdict`, `deleteVerdict`, `lockVerdictToPersonal`)
   **never take `authorId`** — they write as the current profile. Foreign verdicts enter
   the DB only via `importBundle`. Do not add "write as another author" APIs.
-- **Export:** `buildGroupExportBundle()` reads ONLY `space == group`; personal rows must
+- **Export:** `buildGroupExportBundle({groupId})` reads ONLY that group's `space == group`;
+  personal rows must
   never leak into group JSON. `buildPersonalBackupBundle()` reads only personal, no
   manifest. `validateExportMap` rejects violations (group without manifest, personal in
   group bundle, group in personal backup, broken refs, duplicates, bad stars/versions/
@@ -140,8 +140,8 @@ manual, try_queue, group, settings); `lib/l10n/` (ARB + generated). Symbols and 
   `name_updated_at`; `updateGroupName` changes only name + timestamp, id/key stable.
 - **Profile/avatar:** `AuthorProfile.avatar` / `GroupMember.avatar` is an optional data URI
   (compressed ≤256 px WebP, JPEG fallback), included in manifest and export; fallback
-  emoji. `updateProfile(avatar: ...)`: omitted = keep, `null` = remove. DB column
-  `known_authors.avatar` (schema v2; v3 adds `products.photo_hash`).
+  emoji. `updateProfile(avatar: ...)`: omitted = keep, `null` = remove. DB columns:
+  v2 avatar, v3 `products.photo_hash`, v4 `verdicts.group_id`.
 - **Product edit:** `updateProduct(ref, name, brand, photoPath)` changes metadata only;
   ref/verdicts/aliases untouched; `updatedAt` bumped (wins in merge); `OffEnricher` never
   overwrites a user-entered name (only fallback "Product NNNN"/"Товар NNNN").
@@ -157,9 +157,11 @@ manual, try_queue, group, settings); `lib/l10n/` (ARB + generated). Symbols and 
   verdicts + referenced data; `LanSyncServer`/`exchangeWithPeer` push then pull with
   `x-tm-key`, check group id/key and photo SHA-256; `LanSyncCoordinator` keeps node up
   in foreground, `background_sync.dart` schedules workmanager 15-min task. `joinGroup`
-  adopts invite (me editor, rejoin clears `left_at`, second group refused). Viewer or
-  left member cannot write/delete/lock group verdicts; owner changes roles via
-  `updateMemberRole` (`role_updated_at` merges later-wins); `leaveGroup`/`rejoinGroup`.
+  adds a group or rejoins (me editor, clears `left_at`); multiple groups live in
+  `group_manifests`, active context in `active_group_id`/`active_space`. Viewer or left
+  member cannot write/delete/lock group verdicts; `updateMemberRole`/leave/rejoin;
+  `transferProductToGroup` copies only my verdict; `removeGroupFromDevice` is local.
+  Foreign import still merges into the active group (SPEC S6.8 gift).
 - **Providers:** Riverpod 3 only — `NotifierProvider`/`Provider`/`StreamProvider`/
   `FutureProvider` (no legacy `StateProvider`). Whole-table drift streams + in-memory
   filtering are intentional at personal scale (1000 products < 200 ms).

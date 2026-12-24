@@ -748,6 +748,35 @@ working assumptions were accepted. Disputed items go to "Open questions" for the
   `flutter analyze` clean, 214 tests green; APK 0.6.2 (versionCode 2011) installed on
   both phones.
 
+## ADR-031. Multiple groups: active context, group-scoped verdicts, migration and staged plan
+
+- **Date:** 2026-12-24
+- **Status:** accepted ("зафиксируй это все в плане и начинай")
+- **Decision:** replace the single-group model with **Personal + N groups**. One
+  **active context** is persisted (`active_space` + `active_group_id`): either Personal
+  or one group. Group verdicts are keyed by `(authorId, productRef, space, group_id)`;
+  DB schema v4 adds `verdicts.group_id` (migration fills legacy group rows from the old
+  manifest and rebuilds the PK). Manifests live in `group_manifests` JSON map (legacy
+  `group_manifest` read for migration). Product metadata/photos stay a global local
+  catalog; opinions/roles/freshness are per group. UI has a global context switcher in
+  the app bar (Personal + group list + create/join/import), a target-group badge in the
+  scanner overlay and on the product card. Import of a foreign group file keeps the
+  SPEC S6.8 "gift" behavior: it merges authors into the active group; joining by QR
+  adds a separate group. Sharing a product card into another group copies only product
+  metadata + MY verdict (never foreign opinions); `removeGroupFromDevice` deletes only
+  the local group copy/verdicts.
+- **Plan (staged):** Stage 1 — model/DB/migration + context switcher + scanner/card
+  badges (done in 0.7.0). Stage 2 — group management/sync active group/background
+  per active group (LAN node restarts on group switch; live check pending). Stage 3 —
+  product sharing UI (basic share action done, verify live) + further polish.
+  Also included in 0.7.0: unsaved-note guard (save/discard/stay on leaving card or
+  switching space) and no-changes sync wording ("Всё уже актуально — изменений нет").
+- **Why:** family/friends/party groups must not leak opinions between audiences;
+  one visible active context prevents writing into the wrong group.
+- **Consequences:** `flutter analyze` clean; 218 tests green (multi_group_test,
+  multi_group_ui_test added); APK 0.7.0 (versionCode 2012) built; devices were
+  disconnected during install.
+
 ## Open questions to the maintainer
 
 | # | Question | When an answer is needed | What the agent does until then |
