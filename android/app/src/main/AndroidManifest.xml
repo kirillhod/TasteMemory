@@ -1,6 +1,38 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <!-- Scanner (S2). Camera is optional hardware: manual entry must work without it. -->
+    <uses-permission android:name="android.permission.CAMERA" />
+
+    <!-- OFF enrichment (Phase 1) and LAN sync (Phase 2). No network is required for core flows. -->
+    <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+
+    <!-- mDNS discovery for LAN sync (Phase 2). -->
+    <uses-permission android:name="android.permission.ACCESS_WIFI_STATE" />
+    <uses-permission android:name="android.permission.CHANGE_WIFI_MULTICAST_STATE" />
+    <!-- LocalOnlyHotspot fallback and LAN sync on Android 13+. Never used for location. -->
+    <uses-permission
+        android:name="android.permission.NEARBY_WIFI_DEVICES"
+        android:usesPermissionFlags="neverForLocation" />
+
+    <!-- Inexact evening reminder for the "try queue" (Phase 1). No SCHEDULE_EXACT_ALARM on purpose. -->
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+
+    <!-- No storage permissions: file export/import uses SAF (Phase 1/2). -->
+
+    <uses-feature
+        android:name="android.hardware.camera"
+        android:required="false" />
+    <uses-feature
+        android:name="android.hardware.camera.autofocus"
+        android:required="false" />
+    <uses-feature
+        android:name="android.hardware.camera.flash"
+        android:required="false" />
+
     <application
-        android:label="mytaste"
+        android:label="MyTaste"
         android:name="${applicationName}"
         android:icon="@mipmap/ic_launcher">
         <activity
