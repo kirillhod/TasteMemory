@@ -48,20 +48,29 @@
 
 - Flutter 3.50.4 (Dart 3.14.4) — `<flutter>` (в PATH не прописан).
 - JDK 21 — `<jdk>` (`JAVA_HOME`).
-- Android SDK — `%USERPROFILE%\AppData\Local\Android\Sdk` (platform 36, build-tools
-  36.1.0) — только чтение. `adb` в PATH. Подключённое устройство: `adb devices`
-  (the test Android phone, Android 13, arm64-v8a).
-- **Диск C: не использовать для записи** (требование owner, ADR-019). Все кэши и
-  временные файлы — на `D:`; прелюдия для КАЖДОЙ команды с flutter/dart/gradle:
+- Android SDK — **`<cache>\android-sdk`** (platforms 34/35/36/37.0,
+  build-tools 36.1.0/37.0.0, NDK 28.2.13676358, platform-tools). Исходный SDK на
+  `%USERPROFILE%\AppData\Local\Android\Sdk` — только чтение (оттуда взят
+  `cmdline-tools/latest/bin/sdkmanager.bat` и `licenses/`). `adb` в PATH.
+  Подключённое устройство: `adb devices` (the test Android phone, Android 13, arm64-v8a).
+- **Диск C: не использовать для записи** (требование owner, ADR-019). Все кэши, SDK
+  и временные файлы — на `D:`; прелюдия для КАЖДОЙ команды с flutter/dart/gradle:
 
 ```powershell
 $env:PUB_CACHE='<cache>\pub-cache'
 $env:GRADLE_USER_HOME='<cache>\gradle'
 $env:ANDROID_USER_HOME='<cache>\android-home'
+$env:ANDROID_HOME='<cache>\android-sdk'
+$env:ANDROID_SDK_ROOT=$env:ANDROID_HOME
 $env:TEMP=$env:TMP='<cache>\tmp'
 $env:JAVA_HOME='<jdk>'
 $env:Path="<flutter>\bin;$env:JAVA_HOME\bin;$env:Path"
 ```
+
+  Без `ANDROID_HOME` на `D:` AGP возьмёт SDK с `C:` и при отсутствии платформы
+  попытается доустановить её в `C:` (так один раз появился `platforms/android-34` —
+  не повторять). Недостающие пакеты SDK ставить только так:
+  `sdkmanager.bat --sdk_root=<cache>\android-sdk "<package>"`.
 
 - **Не копировать/не синхронизировать что-либо с `C:`** (robocopy старого `.gradle`
   зависал на 48 минут на заблокированных файлах). Старые копии `Pub\Cache`, `.gradle`,
@@ -75,10 +84,11 @@ $env:Path="<flutter>\bin;$env:JAVA_HOME\bin;$env:Path"
   «завершается»; повторить её заново отдельным вызовом.
 - `kotlin.incremental=false` в `android/gradle.properties` — иначе Kotlin-кэш падает
   на Windows, когда pub cache и проект на разных дисках.
-- `flutter_local_notifications 23.2` требует compileSdk 37 (предупреждение при сборке;
-  Flutter 3.50 по умолчанию даёт 36). Если сборка из-за этого падает — решать без
-  записи на `C:`: либо платформа android-37 в отдельный SDK на `D:`, либо версия
-  плагина под compileSdk 36 (согласовать с owner).
+- `flutter_local_notifications 23.2` требует compileSdk 37 → в
+  `android/app/build.gradle.kts` стоит `compileSdk = 37` (targetSdk остаётся 36 из
+  Flutter). Платформа `android-37.0` установлена в SDK на `D:`.
+- `flutter_image_compress_common` применяет KGP (предупреждение Flutter о будущей
+  несовместимости с Built-in Kotlin) — сейчас сборке не мешает.
 - Release подписан debug-ключом (шаблон Flutter) — только для внутренних сборок.
 
 ### Команды (каждая — с прелюдией выше)

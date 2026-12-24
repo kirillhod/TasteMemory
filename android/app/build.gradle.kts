@@ -6,7 +6,8 @@ plugins {
 
 android {
     namespace = "com.kirillhod.mytaste"
-    compileSdk = flutter.compileSdkVersion
+    // flutter_local_notifications 23.2 requires compileSdk 37 (Flutter 3.50 default is 36).
+    compileSdk = 37
     ndkVersion = flutter.ndkVersion
 
     compileOptions {

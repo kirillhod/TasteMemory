@@ -101,6 +101,8 @@ QR-присоединение.
 $env:PUB_CACHE='<cache>\pub-cache'
 $env:GRADLE_USER_HOME='<cache>\gradle'
 $env:ANDROID_USER_HOME='<cache>\android-home'
+$env:ANDROID_HOME='<cache>\android-sdk'
+$env:ANDROID_SDK_ROOT=$env:ANDROID_HOME
 $env:TEMP=$env:TMP='<cache>\tmp'
 $env:JAVA_HOME='<jdk>'
 $env:Path="<flutter>\bin;$env:JAVA_HOME\bin;$env:Path"
@@ -130,8 +132,11 @@ adb install -r build\app\outputs\flutter-apk\app-arm64-v8a-release.apk
   инкрементальный кэш Kotlin падает, если pub cache и проект на разных дисках.
 - **SQLite:** `drift 2.36` + `sqlite3 3.9.4` (пакет `sqlite3_flutter_libs` помечен EOL и
   не используется); SQLite бандлится в APK и доступен в host-тестах.
-- **Уведомления:** `flutter_local_notifications` требует compileSdk 37 — см. актуальный
-  статус сборки в отчёте/ADR; exact-alarm разрешения не используются.
+- **Уведомления:** `flutter_local_notifications 23.2` требует compileSdk 37 — в
+  `android/app/build.gradle.kts` стоит `compileSdk = 37` (targetSdk 36); exact-alarm
+  разрешения не используются.
+- **Android SDK для сборки:** используется отдельный SDK на `D:` (platforms 34/35/36/37.0,
+  build-tools 36.1.0/37.0.0, NDK 28.2.13676358); системный SDK на `C:` не изменяется.
 - Release в фазе 1 подписан debug-ключом (как в шаблоне `flutter create`) — только для
   внутренних сборок и тестирования; для RuStore/Play нужен upload-keystore (Q2).
 - Сгенерированные файлы (`lib/l10n/generated/`, `*.freezed.dart`, `*.g.dart`) коммитятся.
