@@ -2145,6 +2145,432 @@ abstract class AppLocalizations {
   /// In ru, this message translates to:
   /// **'Что видят другие'**
   String get trustWhatTitle;
+
+  /// No description provided for @navShopping.
+  ///
+  /// In ru, this message translates to:
+  /// **'Списки'**
+  String get navShopping;
+
+  /// No description provided for @shoppingTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Списки покупок'**
+  String get shoppingTitle;
+
+  /// No description provided for @shoppingPersonalBanner.
+  ///
+  /// In ru, this message translates to:
+  /// **'Личные списки и прогресс покупок остаются только на этом телефоне'**
+  String get shoppingPersonalBanner;
+
+  /// No description provided for @shoppingEmptyTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Списков пока нет'**
+  String get shoppingEmptyTitle;
+
+  /// No description provided for @shoppingEmptyBody.
+  ///
+  /// In ru, this message translates to:
+  /// **'Создайте список, добавьте товары из каталога или вручную — а в магазине отмечайте взятое сканированием.'**
+  String get shoppingEmptyBody;
+
+  /// No description provided for @shoppingCreateAction.
+  ///
+  /// In ru, this message translates to:
+  /// **'Создать список'**
+  String get shoppingCreateAction;
+
+  /// No description provided for @shoppingCreateTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Новый список покупок'**
+  String get shoppingCreateTitle;
+
+  /// No description provided for @shoppingRenameTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Переименовать список'**
+  String get shoppingRenameTitle;
+
+  /// No description provided for @shoppingRenameAction.
+  ///
+  /// In ru, this message translates to:
+  /// **'Переименовать'**
+  String get shoppingRenameAction;
+
+  /// No description provided for @shoppingNameLabel.
+  ///
+  /// In ru, this message translates to:
+  /// **'Название списка'**
+  String get shoppingNameLabel;
+
+  /// No description provided for @shoppingNameDefault.
+  ///
+  /// In ru, this message translates to:
+  /// **'Покупки'**
+  String get shoppingNameDefault;
+
+  /// No description provided for @shoppingNameRequired.
+  ///
+  /// In ru, this message translates to:
+  /// **'Введите название списка'**
+  String get shoppingNameRequired;
+
+  /// No description provided for @shoppingDeleteAction.
+  ///
+  /// In ru, this message translates to:
+  /// **'Удалить список'**
+  String get shoppingDeleteAction;
+
+  /// No description provided for @shoppingDeleteTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Удалить список?'**
+  String get shoppingDeleteTitle;
+
+  /// No description provided for @shoppingDeleteBody.
+  ///
+  /// In ru, this message translates to:
+  /// **'Список и все его позиции будут удалены с этого телефона. Прогресс покупок тоже.'**
+  String get shoppingDeleteBody;
+
+  /// No description provided for @shoppingDeleteConfirm.
+  ///
+  /// In ru, this message translates to:
+  /// **'Удалить'**
+  String get shoppingDeleteConfirm;
+
+  /// No description provided for @shoppingActiveBadge.
+  ///
+  /// In ru, this message translates to:
+  /// **'активен'**
+  String get shoppingActiveBadge;
+
+  /// No description provided for @shoppingStartAction.
+  ///
+  /// In ru, this message translates to:
+  /// **'Начать покупки'**
+  String get shoppingStartAction;
+
+  /// No description provided for @shoppingFinishAction.
+  ///
+  /// In ru, this message translates to:
+  /// **'Завершить покупки'**
+  String get shoppingFinishAction;
+
+  /// No description provided for @shoppingStartHint.
+  ///
+  /// In ru, this message translates to:
+  /// **'Сканируйте товары в режиме покупок: если осталось взять 1 — возьмётся сразу (с «Отменить»), иначе откроется подтверждение.'**
+  String get shoppingStartHint;
+
+  /// No description provided for @shoppingScannerBanner.
+  ///
+  /// In ru, this message translates to:
+  /// **'Покупки: {name}'**
+  String shoppingScannerBanner(String name);
+
+  /// No description provided for @shoppingProgressLabel.
+  ///
+  /// In ru, this message translates to:
+  /// **'Куплено {bought} из {total}'**
+  String shoppingProgressLabel(int bought, int total);
+
+  /// No description provided for @shoppingAddItemAction.
+  ///
+  /// In ru, this message translates to:
+  /// **'Добавить товар'**
+  String get shoppingAddItemAction;
+
+  /// No description provided for @shoppingAddTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Добавить в список'**
+  String get shoppingAddTitle;
+
+  /// No description provided for @shoppingSearchCatalog.
+  ///
+  /// In ru, this message translates to:
+  /// **'Поиск по каталогу'**
+  String get shoppingSearchCatalog;
+
+  /// No description provided for @shoppingNoProducts.
+  ///
+  /// In ru, this message translates to:
+  /// **'В каталоге пока нет товаров'**
+  String get shoppingNoProducts;
+
+  /// No description provided for @shoppingManualAddAction.
+  ///
+  /// In ru, this message translates to:
+  /// **'Создать товар без кода'**
+  String get shoppingManualAddAction;
+
+  /// No description provided for @shoppingManualCreateTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Товар без штрихкода'**
+  String get shoppingManualCreateTitle;
+
+  /// No description provided for @shoppingManualNameLabel.
+  ///
+  /// In ru, this message translates to:
+  /// **'Название (например, Яблоки Гала)'**
+  String get shoppingManualNameLabel;
+
+  /// No description provided for @shoppingQuantityLabel.
+  ///
+  /// In ru, this message translates to:
+  /// **'Количество'**
+  String get shoppingQuantityLabel;
+
+  /// No description provided for @shoppingUnitLabel.
+  ///
+  /// In ru, this message translates to:
+  /// **'Единица'**
+  String get shoppingUnitLabel;
+
+  /// No description provided for @shoppingUnitDefault.
+  ///
+  /// In ru, this message translates to:
+  /// **'шт'**
+  String get shoppingUnitDefault;
+
+  /// No description provided for @shoppingManualNameRequired.
+  ///
+  /// In ru, this message translates to:
+  /// **'Введите название товара'**
+  String get shoppingManualNameRequired;
+
+  /// No description provided for @shoppingAddToAction.
+  ///
+  /// In ru, this message translates to:
+  /// **'В список покупок'**
+  String get shoppingAddToAction;
+
+  /// No description provided for @shoppingChooseList.
+  ///
+  /// In ru, this message translates to:
+  /// **'В какой список добавить?'**
+  String get shoppingChooseList;
+
+  /// No description provided for @shoppingNoLists.
+  ///
+  /// In ru, this message translates to:
+  /// **'Списков пока нет — создайте первый.'**
+  String get shoppingNoLists;
+
+  /// No description provided for @shoppingNewListAction.
+  ///
+  /// In ru, this message translates to:
+  /// **'Новый список…'**
+  String get shoppingNewListAction;
+
+  /// No description provided for @shoppingAddedToList.
+  ///
+  /// In ru, this message translates to:
+  /// **'Добавлено в «{name}»'**
+  String shoppingAddedToList(String name);
+
+  /// No description provided for @shoppingQuantityIncreased.
+  ///
+  /// In ru, this message translates to:
+  /// **'Количество увеличено в «{name}»'**
+  String shoppingQuantityIncreased(String name);
+
+  /// No description provided for @shoppingNeedQty.
+  ///
+  /// In ru, this message translates to:
+  /// **'Нужно: {qty} {unit}'**
+  String shoppingNeedQty(int qty, String unit);
+
+  /// No description provided for @shoppingTakenQty.
+  ///
+  /// In ru, this message translates to:
+  /// **'Взято: {taken} из {needed}'**
+  String shoppingTakenQty(int taken, int needed);
+
+  /// No description provided for @shoppingBoughtSection.
+  ///
+  /// In ru, this message translates to:
+  /// **'Куплено ({count})'**
+  String shoppingBoughtSection(int count);
+
+  /// No description provided for @shoppingToBuySection.
+  ///
+  /// In ru, this message translates to:
+  /// **'Купить'**
+  String get shoppingToBuySection;
+
+  /// No description provided for @shoppingFilterToBuy.
+  ///
+  /// In ru, this message translates to:
+  /// **'Купить'**
+  String get shoppingFilterToBuy;
+
+  /// No description provided for @shoppingFilterBought.
+  ///
+  /// In ru, this message translates to:
+  /// **'Куплено'**
+  String get shoppingFilterBought;
+
+  /// No description provided for @shoppingFilterEmpty.
+  ///
+  /// In ru, this message translates to:
+  /// **'Здесь пока пусто'**
+  String get shoppingFilterEmpty;
+
+  /// No description provided for @shoppingSortAdded.
+  ///
+  /// In ru, this message translates to:
+  /// **'По порядку добавления'**
+  String get shoppingSortAdded;
+
+  /// No description provided for @shoppingSortAlpha.
+  ///
+  /// In ru, this message translates to:
+  /// **'По алфавиту'**
+  String get shoppingSortAlpha;
+
+  /// No description provided for @shoppingSortTooltip.
+  ///
+  /// In ru, this message translates to:
+  /// **'Сортировка'**
+  String get shoppingSortTooltip;
+
+  /// No description provided for @shoppingClearBoughtAction.
+  ///
+  /// In ru, this message translates to:
+  /// **'Очистить купленное'**
+  String get shoppingClearBoughtAction;
+
+  /// No description provided for @shoppingClearBoughtTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Очистить купленное?'**
+  String get shoppingClearBoughtTitle;
+
+  /// No description provided for @shoppingClearBoughtBody.
+  ///
+  /// In ru, this message translates to:
+  /// **'Купленные позиции будут удалены из списка.'**
+  String get shoppingClearBoughtBody;
+
+  /// No description provided for @shoppingClearBoughtConfirm.
+  ///
+  /// In ru, this message translates to:
+  /// **'Очистить'**
+  String get shoppingClearBoughtConfirm;
+
+  /// No description provided for @shoppingCleared.
+  ///
+  /// In ru, this message translates to:
+  /// **'Купленное очищено'**
+  String get shoppingCleared;
+
+  /// No description provided for @shoppingEditItemTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Позиция списка'**
+  String get shoppingEditItemTitle;
+
+  /// No description provided for @shoppingTakenLabel.
+  ///
+  /// In ru, this message translates to:
+  /// **'Взято'**
+  String get shoppingTakenLabel;
+
+  /// No description provided for @shoppingOpenProduct.
+  ///
+  /// In ru, this message translates to:
+  /// **'Открыть карточку'**
+  String get shoppingOpenProduct;
+
+  /// No description provided for @shoppingRemoveItem.
+  ///
+  /// In ru, this message translates to:
+  /// **'Удалить из списка'**
+  String get shoppingRemoveItem;
+
+  /// No description provided for @shoppingItemRemoved.
+  ///
+  /// In ru, this message translates to:
+  /// **'Позиция удалена'**
+  String get shoppingItemRemoved;
+
+  /// No description provided for @shoppingNoItemsTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Список пуст'**
+  String get shoppingNoItemsTitle;
+
+  /// No description provided for @shoppingNoItemsBody.
+  ///
+  /// In ru, this message translates to:
+  /// **'Добавьте товары из каталога или создайте товар без кода.'**
+  String get shoppingNoItemsBody;
+
+  /// No description provided for @shoppingScanSheetTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Товар из списка'**
+  String get shoppingScanSheetTitle;
+
+  /// No description provided for @shoppingScanNotInListTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Товара нет в списке'**
+  String get shoppingScanNotInListTitle;
+
+  /// No description provided for @shoppingScanNotInListBody.
+  ///
+  /// In ru, this message translates to:
+  /// **'«{name}» нет в активном списке.'**
+  String shoppingScanNotInListBody(String name);
+
+  /// No description provided for @shoppingScanTakenNow.
+  ///
+  /// In ru, this message translates to:
+  /// **'Взято: {name}'**
+  String shoppingScanTakenNow(String name);
+
+  /// No description provided for @shoppingScanUndo.
+  ///
+  /// In ru, this message translates to:
+  /// **'Отменить'**
+  String get shoppingScanUndo;
+
+  /// No description provided for @shoppingScanAlreadyTaken.
+  ///
+  /// In ru, this message translates to:
+  /// **'Уже взято: {name}'**
+  String shoppingScanAlreadyTaken(String name);
+
+  /// No description provided for @shoppingScanTakeCount.
+  ///
+  /// In ru, this message translates to:
+  /// **'Взял(а) {count}'**
+  String shoppingScanTakeCount(int count);
+
+  /// No description provided for @shoppingScanTakeAll.
+  ///
+  /// In ru, this message translates to:
+  /// **'Взял(а) всё ({remaining})'**
+  String shoppingScanTakeAll(int remaining);
+
+  /// No description provided for @shoppingScanAddOnly.
+  ///
+  /// In ru, this message translates to:
+  /// **'Добавить в список'**
+  String get shoppingScanAddOnly;
+
+  /// No description provided for @shoppingScanAddAndTake.
+  ///
+  /// In ru, this message translates to:
+  /// **'Добавить и взять 1'**
+  String get shoppingScanAddAndTake;
 }
 
 class _AppLocalizationsDelegate

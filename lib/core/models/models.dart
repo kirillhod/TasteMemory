@@ -238,6 +238,54 @@ abstract class CodeAlias with _$CodeAlias {
       _$CodeAliasFromJson(json);
 }
 
+/// A shopping list (S9/ADR-035). Personal lists have `space == personal` and
+/// empty `groupId` and never leave the device; group lists belong to one group.
+@freezed
+abstract class ShoppingList with _$ShoppingList {
+  const factory ShoppingList({
+    required String id,
+    required String name,
+    @Default(Space.personal) Space space,
+    @JsonKey(name: 'group_id') @Default('') String groupId,
+    @JsonKey(name: 'created_at') required DateTime createdAt,
+    @JsonKey(name: 'updated_at') required DateTime updatedAt,
+    @JsonKey(name: 'schema_version') @Default(kSchemaVersion) int schemaVersion,
+  }) = _ShoppingList;
+
+  factory ShoppingList.fromJson(Map<String, dynamic> json) =>
+      _$ShoppingListFromJson(json);
+}
+
+/// One line of a shopping list: a catalog product (barcoded or manual product
+/// without a barcode) with the quantity to buy. [takenQty] is local-only
+/// shopping progress and is never exported/synced (ADR-035).
+@freezed
+abstract class ShoppingItem with _$ShoppingItem {
+  const ShoppingItem._();
+
+  const factory ShoppingItem({
+    required String id,
+    @JsonKey(name: 'list_id') required String listId,
+    @JsonKey(name: 'product_ref') required String productRef,
+    @JsonKey(name: 'qty_needed') @Default(1) int qtyNeeded,
+    String? unit,
+    @JsonKey(name: 'assignee_id') String? assigneeId,
+    String? note,
+    @JsonKey(name: 'sort_order') @Default(0) int sortOrder,
+    @JsonKey(includeFromJson: false, includeToJson: false) @Default(0) int takenQty,
+    @JsonKey(name: 'created_at') required DateTime createdAt,
+    @JsonKey(name: 'updated_at') required DateTime updatedAt,
+    @Default(1) int version,
+    @JsonKey(name: 'schema_version') @Default(kSchemaVersion) int schemaVersion,
+  }) = _ShoppingItem;
+
+  factory ShoppingItem.fromJson(Map<String, dynamic> json) =>
+      _$ShoppingItemFromJson(json);
+
+  int get remaining => qtyNeeded > takenQty ? qtyNeeded - takenQty : 0;
+  bool get isBought => qtyNeeded > 0 && takenQty >= qtyNeeded;
+}
+
 /// Self-contained JSON bundle for "подарок базы" (export / import, S6.8).
 ///
 /// [ExportKind.group] bundles never contain personal-space verdicts or products

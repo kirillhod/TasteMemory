@@ -525,5 +525,122 @@
   "trustRolesBody": "Владелец и редактор пишут вердикты. Читатель получает базу, но его правки не принимаются. Роли — договорённость, а не защита: файлы открытые.",
   "trustOpenTitle": "Открытый JSON",
   "trustOpenBody": "База — это JSON-файлы с версией схемы. Любой, у кого есть файл или доступ к папке, может прочитать данные группы. Личное не покидает телефон физически: оно не попадает ни в экспорт группы, ни в синхронизацию.",
-  "trustWhatTitle": "Что видят другие"
+  "trustWhatTitle": "Что видят другие",
+
+  "navShopping": "Списки",
+  "shoppingTitle": "Списки покупок",
+  "shoppingPersonalBanner": "Личные списки и прогресс покупок остаются только на этом телефоне",
+  "shoppingEmptyTitle": "Списков пока нет",
+  "shoppingEmptyBody": "Создайте список, добавьте товары из каталога или вручную — а в магазине отмечайте взятое сканированием.",
+  "shoppingCreateAction": "Создать список",
+  "shoppingCreateTitle": "Новый список покупок",
+  "shoppingRenameTitle": "Переименовать список",
+  "shoppingRenameAction": "Переименовать",
+  "shoppingNameLabel": "Название списка",
+  "shoppingNameDefault": "Покупки",
+  "shoppingNameRequired": "Введите название списка",
+  "shoppingDeleteAction": "Удалить список",
+  "shoppingDeleteTitle": "Удалить список?",
+  "shoppingDeleteBody": "Список и все его позиции будут удалены с этого телефона. Прогресс покупок тоже.",
+  "shoppingDeleteConfirm": "Удалить",
+  "shoppingActiveBadge": "активен",
+  "shoppingStartAction": "Начать покупки",
+  "shoppingFinishAction": "Завершить покупки",
+  "shoppingStartHint": "Сканируйте товары в режиме покупок: если осталось взять 1 — возьмётся сразу (с «Отменить»), иначе откроется подтверждение.",
+  "shoppingScannerBanner": "Покупки: {name}",
+  "@shoppingScannerBanner": {
+    "placeholders": { "name": { "type": "String" } }
+  },
+  "shoppingProgressLabel": "Куплено {bought} из {total}",
+  "@shoppingProgressLabel": {
+    "placeholders": {
+      "bought": { "type": "int" },
+      "total": { "type": "int" }
+    }
+  },
+  "shoppingAddItemAction": "Добавить товар",
+  "shoppingAddTitle": "Добавить в список",
+  "shoppingSearchCatalog": "Поиск по каталогу",
+  "shoppingNoProducts": "В каталоге пока нет товаров",
+  "shoppingManualAddAction": "Создать товар без кода",
+  "shoppingManualCreateTitle": "Товар без штрихкода",
+  "shoppingManualNameLabel": "Название (например, Яблоки Гала)",
+  "shoppingQuantityLabel": "Количество",
+  "shoppingUnitLabel": "Единица",
+  "shoppingUnitDefault": "шт",
+  "shoppingManualNameRequired": "Введите название товара",
+  "shoppingAddToAction": "В список покупок",
+  "shoppingChooseList": "В какой список добавить?",
+  "shoppingNoLists": "Списков пока нет — создайте первый.",
+  "shoppingNewListAction": "Новый список…",
+  "shoppingAddedToList": "Добавлено в «{name}»",
+  "@shoppingAddedToList": {
+    "placeholders": { "name": { "type": "String" } }
+  },
+  "shoppingQuantityIncreased": "Количество увеличено в «{name}»",
+  "@shoppingQuantityIncreased": {
+    "placeholders": { "name": { "type": "String" } }
+  },
+  "shoppingNeedQty": "Нужно: {qty} {unit}",
+  "@shoppingNeedQty": {
+    "placeholders": {
+      "qty": { "type": "int" },
+      "unit": { "type": "String" }
+    }
+  },
+  "shoppingTakenQty": "Взято: {taken} из {needed}",
+  "@shoppingTakenQty": {
+    "placeholders": {
+      "taken": { "type": "int" },
+      "needed": { "type": "int" }
+    }
+  },
+  "shoppingBoughtSection": "Куплено ({count})",
+  "@shoppingBoughtSection": {
+    "placeholders": { "count": { "type": "int" } }
+  },
+  "shoppingToBuySection": "Купить",
+  "shoppingFilterToBuy": "Купить",
+  "shoppingFilterBought": "Куплено",
+  "shoppingFilterEmpty": "Здесь пока пусто",
+  "shoppingSortAdded": "По порядку добавления",
+  "shoppingSortAlpha": "По алфавиту",
+  "shoppingSortTooltip": "Сортировка",
+  "shoppingClearBoughtAction": "Очистить купленное",
+  "shoppingClearBoughtTitle": "Очистить купленное?",
+  "shoppingClearBoughtBody": "Купленные позиции будут удалены из списка.",
+  "shoppingClearBoughtConfirm": "Очистить",
+  "shoppingCleared": "Купленное очищено",
+  "shoppingEditItemTitle": "Позиция списка",
+  "shoppingTakenLabel": "Взято",
+  "shoppingOpenProduct": "Открыть карточку",
+  "shoppingRemoveItem": "Удалить из списка",
+  "shoppingItemRemoved": "Позиция удалена",
+  "shoppingNoItemsTitle": "Список пуст",
+  "shoppingNoItemsBody": "Добавьте товары из каталога или создайте товар без кода.",
+  "shoppingScanSheetTitle": "Товар из списка",
+  "shoppingScanNotInListTitle": "Товара нет в списке",
+  "shoppingScanNotInListBody": "«{name}» нет в активном списке.",
+  "@shoppingScanNotInListBody": {
+    "placeholders": { "name": { "type": "String" } }
+  },
+  "shoppingScanTakenNow": "Взято: {name}",
+  "@shoppingScanTakenNow": {
+    "placeholders": { "name": { "type": "String" } }
+  },
+  "shoppingScanUndo": "Отменить",
+  "shoppingScanAlreadyTaken": "Уже взято: {name}",
+  "@shoppingScanAlreadyTaken": {
+    "placeholders": { "name": { "type": "String" } }
+  },
+  "shoppingScanTakeCount": "Взял(а) {count}",
+  "@shoppingScanTakeCount": {
+    "placeholders": { "count": { "type": "int" } }
+  },
+  "shoppingScanTakeAll": "Взял(а) всё ({remaining})",
+  "@shoppingScanTakeAll": {
+    "placeholders": { "remaining": { "type": "int" } }
+  },
+  "shoppingScanAddOnly": "Добавить в список",
+  "shoppingScanAddAndTake": "Добавить и взять 1"
 }

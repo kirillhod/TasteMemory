@@ -124,8 +124,63 @@ class GroupFreshness extends Table {
   Set<Column<Object>> get primaryKey => <Column<Object>>{groupId, authorId};
 }
 
+/// Shopping lists (S9/ADR-035). Personal lists (`space == personal`,
+/// `group_id == ''`) never leave the device; group lists live per group.
+@DataClassName('ShoppingListRow')
+class ShoppingLists extends Table {
+  TextColumn get id => text()();
+  TextColumn get name => text()();
+  TextColumn get space => textEnum<Space>()();
+  TextColumn get groupId => text().withDefault(const Constant(''))();
+  DateTimeColumn get createdAt => dateTime()();
+  DateTimeColumn get updatedAt => dateTime()();
+  IntColumn get schemaVersion => integer().withDefault(const Constant(1))();
+
+  @override
+  Set<Column<Object>> get primaryKey => <Column<Object>>{id};
+}
+
+/// Lines of shopping lists: always a catalog product (`product_ref`) + quantity.
+/// [takenQty] is local-only shopping progress (never exported/synced).
+@DataClassName('ShoppingItemRow')
+class ShoppingListItems extends Table {
+  TextColumn get id => text()();
+  TextColumn get listId =>
+      text().references(ShoppingLists, #id, onDelete: KeyAction.cascade)();
+  TextColumn get productRef =>
+      text().references(Products, #ref, onDelete: KeyAction.restrict)();
+  IntColumn get qtyNeeded => integer().withDefault(const Constant(1))();
+  TextColumn get unit => text().nullable()();
+  TextColumn get assigneeId => text().nullable()();
+  TextColumn get note => text().nullable()();
+  IntColumn get sortOrder => integer().withDefault(const Constant(0))();
+  IntColumn get takenQty => integer().withDefault(const Constant(0))();
+  DateTimeColumn get createdAt => dateTime()();
+  DateTimeColumn get updatedAt => dateTime()();
+  IntColumn get version => integer().withDefault(const Constant(1))();
+  IntColumn get schemaVersion => integer().withDefault(const Constant(1))();
+
+  @override
+  Set<Column<Object>> get primaryKey => <Column<Object>>{id};
+
+  @override
+  List<Set<Column<Object>>> get uniqueKeys => <Set<Column<Object>>>[
+    <Column<Object>>{listId, productRef},
+  ];
+}
+
 @DriftDatabase(
-  tables: <Type>[Products, Verdicts, ProductCodes, TryItems, KnownAuthors, Settings, GroupFreshness],
+  tables: <Type>[
+    Products,
+    Verdicts,
+    ProductCodes,
+    TryItems,
+    KnownAuthors,
+    Settings,
+    GroupFreshness,
+    ShoppingLists,
+    ShoppingListItems,
+  ],
 )
 class AppDatabase extends _$AppDatabase {
   AppDatabase(super.e);
@@ -134,7 +189,7 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase.memory() : super(NativeDatabase.memory());
 
   @override
-  int get schemaVersion => 5;
+  int get schemaVersion => 6;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -208,6 +263,11 @@ class AppDatabase extends _$AppDatabase {
             <Object?>[groupId],
           );
         }
+      }
+      if (from < 6) {
+        // v6: shopping lists and their items (S9/ADR-035).
+        await m.createTable(shoppingLists);
+        await m.createTable(shoppingListItems);
       }
     },
     beforeOpen: (OpeningDetails details) async {

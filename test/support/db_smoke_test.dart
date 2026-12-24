@@ -65,4 +65,26 @@ void main() {
     expect(rows.single.authorId, 'mom');
     expect(rows.single.lastReceivedAt.toUtc(), DateTime.utc(2026, 12, 24, 12));
   });
+
+  test('v5 -> v6 migration creates shopping list tables', () async {
+    final Directory dir = Directory.systemTemp.createTempSync('tm_mig_v6_');
+    addTearDown(() {
+      try {
+        dir.deleteSync(recursive: true);
+      } on Object {
+        // best-effort cleanup
+      }
+    });
+    final File file = File('${dir.path}/tastememory.sqlite');
+    final AppDatabase setup = AppDatabase(openAppDatabaseFile(file));
+    await setup.customStatement('DROP TABLE shopping_list_items');
+    await setup.customStatement('DROP TABLE shopping_lists');
+    await setup.customStatement('PRAGMA user_version = 5');
+    await setup.close();
+
+    final AppDatabase reopened = AppDatabase(openAppDatabaseFile(file));
+    addTearDown(reopened.close);
+    expect(await reopened.select(reopened.shoppingLists).get(), isEmpty);
+    expect(await reopened.select(reopened.shoppingListItems).get(), isEmpty);
+  });
 }

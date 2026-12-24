@@ -14,6 +14,7 @@ import '../../../l10n/generated/app_localizations.dart';
 import '../../catalog/domain/catalog_view.dart';
 import '../../group/widgets/context_switcher.dart';
 import '../../manual/product_edit_screen.dart';
+import '../../shopping/presentation/shopping_actions.dart';
 
 /// S3 product card.
 ///
@@ -423,6 +424,13 @@ class _ProductCardScreenState extends ConsumerState<ProductCardScreen> {
       appBar: AppBar(
         title: Text(l10n.cardTitle),
         actions: <Widget>[
+          IconButton(
+            tooltip: l10n.shoppingAddToAction,
+            icon: const Icon(Icons.playlist_add),
+            onPressed: () => unawaited(
+              addProductToShoppingListFlow(context, ref, productRef: widget.productRef),
+            ),
+          ),
           IconButton(
             tooltip: l10n.productEditTitle,
             icon: const Icon(Icons.edit_outlined),

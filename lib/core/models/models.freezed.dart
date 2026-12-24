@@ -1780,6 +1780,600 @@ as int,
 
 
 /// @nodoc
+mixin _$ShoppingList {
+
+ String get id; String get name; Space get space;@JsonKey(name: 'group_id') String get groupId;@JsonKey(name: 'created_at') DateTime get createdAt;@JsonKey(name: 'updated_at') DateTime get updatedAt;@JsonKey(name: 'schema_version') int get schemaVersion;
+/// Create a copy of ShoppingList
+/// with the given fields replaced by the non-null parameter values.
+@JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+$ShoppingListCopyWith<ShoppingList> get copyWith => _$ShoppingListCopyWithImpl<ShoppingList>(this as ShoppingList, _$identity);
+
+  /// Serializes this ShoppingList to a JSON map.
+  Map<String, dynamic> toJson();
+
+
+@override
+bool operator ==(Object other) {
+  final _this = this as ShoppingList;
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is ShoppingList&&(identical(other.id, _this.id) || other.id == _this.id)&&(identical(other.name, _this.name) || other.name == _this.name)&&(identical(other.space, _this.space) || other.space == _this.space)&&(identical(other.groupId, _this.groupId) || other.groupId == _this.groupId)&&(identical(other.createdAt, _this.createdAt) || other.createdAt == _this.createdAt)&&(identical(other.updatedAt, _this.updatedAt) || other.updatedAt == _this.updatedAt)&&(identical(other.schemaVersion, _this.schemaVersion) || other.schemaVersion == _this.schemaVersion));
+}
+
+@JsonKey(includeFromJson: false, includeToJson: false)
+@override
+int get hashCode {
+  final _this = this as ShoppingList;
+  return Object.hash(runtimeType,_this.id,_this.name,_this.space,_this.groupId,_this.createdAt,_this.updatedAt,_this.schemaVersion);
+}
+
+@override
+String toString() {
+  final _this = this as ShoppingList;
+  return 'ShoppingList(id: ${_this.id}, name: ${_this.name}, space: ${_this.space}, groupId: ${_this.groupId}, createdAt: ${_this.createdAt}, updatedAt: ${_this.updatedAt}, schemaVersion: ${_this.schemaVersion})';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class $ShoppingListCopyWith<$Res>  {
+  factory $ShoppingListCopyWith(ShoppingList value, $Res Function(ShoppingList) _then) = _$ShoppingListCopyWithImpl;
+@useResult
+$Res call({
+ String id, String name, Space space,@JsonKey(name: 'group_id') String groupId,@JsonKey(name: 'created_at') DateTime createdAt,@JsonKey(name: 'updated_at') DateTime updatedAt,@JsonKey(name: 'schema_version') int schemaVersion
+});
+
+
+
+
+}
+/// @nodoc
+class _$ShoppingListCopyWithImpl<$Res>
+    implements $ShoppingListCopyWith<$Res> {
+  _$ShoppingListCopyWithImpl(this._self, this._then);
+
+  final ShoppingList _self;
+  final $Res Function(ShoppingList) _then;
+
+/// Create a copy of ShoppingList
+/// with the given fields replaced by the non-null parameter values.
+@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? name = null,Object? space = null,Object? groupId = null,Object? createdAt = null,Object? updatedAt = null,Object? schemaVersion = null,}) {
+  return _then(ShoppingList(
+id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
+as String,name: null == name ? _self.name : name // ignore: cast_nullable_to_non_nullable
+as String,space: null == space ? _self.space : space // ignore: cast_nullable_to_non_nullable
+as Space,groupId: null == groupId ? _self.groupId : groupId // ignore: cast_nullable_to_non_nullable
+as String,createdAt: null == createdAt ? _self.createdAt : createdAt // ignore: cast_nullable_to_non_nullable
+as DateTime,updatedAt: null == updatedAt ? _self.updatedAt : updatedAt // ignore: cast_nullable_to_non_nullable
+as DateTime,schemaVersion: null == schemaVersion ? _self.schemaVersion : schemaVersion // ignore: cast_nullable_to_non_nullable
+as int,
+  ));
+}
+
+}
+
+
+/// Adds pattern-matching-related methods to [ShoppingList].
+extension ShoppingListPatterns on ShoppingList {
+/// A variant of `map` that fallback to returning `orElse`.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case _:
+///     return orElse();
+/// }
+/// ```
+
+@optionalTypeArgs TResult maybeMap<TResult extends Object?>(TResult Function( _ShoppingList value)?  $default,{required TResult orElse(),}){
+final _that = this;
+switch (_that) {
+case _ShoppingList() when $default != null:
+return $default(_that);case _:
+  return orElse();
+
+}
+}
+/// A `switch`-like method, using callbacks.
+///
+/// Callbacks receives the raw object, upcasted.
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case final Subclass2 value:
+///     return ...;
+/// }
+/// ```
+
+@optionalTypeArgs TResult map<TResult extends Object?>(TResult Function( _ShoppingList value)  $default,){
+final _that = this;
+switch (_that) {
+case _ShoppingList():
+return $default(_that);case _:
+  throw StateError('Unexpected subclass');
+
+}
+}
+/// A variant of `map` that fallback to returning `null`.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case _:
+///     return null;
+/// }
+/// ```
+
+@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>(TResult? Function( _ShoppingList value)?  $default,){
+final _that = this;
+switch (_that) {
+case _ShoppingList() when $default != null:
+return $default(_that);case _:
+  return null;
+
+}
+}
+/// A variant of `when` that fallback to an `orElse` callback.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case _:
+///     return orElse();
+/// }
+/// ```
+
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String id,  String name,  Space space, @JsonKey(name: 'group_id')  String groupId, @JsonKey(name: 'created_at')  DateTime createdAt, @JsonKey(name: 'updated_at')  DateTime updatedAt, @JsonKey(name: 'schema_version')  int schemaVersion)?  $default,{required TResult orElse(),}) {final _that = this;
+switch (_that) {
+case _ShoppingList() when $default != null:
+return $default(_that.id,_that.name,_that.space,_that.groupId,_that.createdAt,_that.updatedAt,_that.schemaVersion);case _:
+  return orElse();
+
+}
+}
+/// A `switch`-like method, using callbacks.
+///
+/// As opposed to `map`, this offers destructuring.
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case Subclass2(:final field2):
+///     return ...;
+/// }
+/// ```
+
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String id,  String name,  Space space, @JsonKey(name: 'group_id')  String groupId, @JsonKey(name: 'created_at')  DateTime createdAt, @JsonKey(name: 'updated_at')  DateTime updatedAt, @JsonKey(name: 'schema_version')  int schemaVersion)  $default,) {final _that = this;
+switch (_that) {
+case _ShoppingList():
+return $default(_that.id,_that.name,_that.space,_that.groupId,_that.createdAt,_that.updatedAt,_that.schemaVersion);case _:
+  throw StateError('Unexpected subclass');
+
+}
+}
+/// A variant of `when` that fallback to returning `null`
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case _:
+///     return null;
+/// }
+/// ```
+
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String id,  String name,  Space space, @JsonKey(name: 'group_id')  String groupId, @JsonKey(name: 'created_at')  DateTime createdAt, @JsonKey(name: 'updated_at')  DateTime updatedAt, @JsonKey(name: 'schema_version')  int schemaVersion)?  $default,) {final _that = this;
+switch (_that) {
+case _ShoppingList() when $default != null:
+return $default(_that.id,_that.name,_that.space,_that.groupId,_that.createdAt,_that.updatedAt,_that.schemaVersion);case _:
+  return null;
+
+}
+}
+
+}
+
+/// @nodoc
+@JsonSerializable()
+
+class _ShoppingList implements ShoppingList {
+  const _ShoppingList({required this.id, required this.name, this.space = Space.personal, @JsonKey(name: 'group_id') this.groupId = '', @JsonKey(name: 'created_at') required this.createdAt, @JsonKey(name: 'updated_at') required this.updatedAt, @JsonKey(name: 'schema_version') this.schemaVersion = kSchemaVersion});
+  factory _ShoppingList.fromJson(Map<String, dynamic> json) => _$ShoppingListFromJson(json);
+
+@override final  String id;
+@override final  String name;
+@override@JsonKey() final  Space space;
+@override@JsonKey(name: 'group_id') final  String groupId;
+@override@JsonKey(name: 'created_at') final  DateTime createdAt;
+@override@JsonKey(name: 'updated_at') final  DateTime updatedAt;
+@override@JsonKey(name: 'schema_version') final  int schemaVersion;
+
+/// Create a copy of ShoppingList
+/// with the given fields replaced by the non-null parameter values.
+@override @JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+_$ShoppingListCopyWith<_ShoppingList> get copyWith => __$ShoppingListCopyWithImpl<_ShoppingList>(this, _$identity);
+
+@override
+Map<String, dynamic> toJson() {
+  return _$ShoppingListToJson(this, );
+}
+
+@override
+bool operator ==(Object other) {
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _ShoppingList&&(identical(other.id, id) || other.id == id)&&(identical(other.name, name) || other.name == name)&&(identical(other.space, space) || other.space == space)&&(identical(other.groupId, groupId) || other.groupId == groupId)&&(identical(other.createdAt, createdAt) || other.createdAt == createdAt)&&(identical(other.updatedAt, updatedAt) || other.updatedAt == updatedAt)&&(identical(other.schemaVersion, schemaVersion) || other.schemaVersion == schemaVersion));
+}
+
+@JsonKey(includeFromJson: false, includeToJson: false)
+@override
+int get hashCode {
+    return Object.hash(runtimeType,id,name,space,groupId,createdAt,updatedAt,schemaVersion);
+}
+
+@override
+String toString() {
+    return 'ShoppingList(id: $id, name: $name, space: $space, groupId: $groupId, createdAt: $createdAt, updatedAt: $updatedAt, schemaVersion: $schemaVersion)';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class _$ShoppingListCopyWith<$Res> implements $ShoppingListCopyWith<$Res> {
+  factory _$ShoppingListCopyWith(_ShoppingList value, $Res Function(_ShoppingList) _then) = __$ShoppingListCopyWithImpl;
+@override @useResult
+$Res call({
+ String id, String name, Space space,@JsonKey(name: 'group_id') String groupId,@JsonKey(name: 'created_at') DateTime createdAt,@JsonKey(name: 'updated_at') DateTime updatedAt,@JsonKey(name: 'schema_version') int schemaVersion
+});
+
+
+
+
+}
+/// @nodoc
+class __$ShoppingListCopyWithImpl<$Res>
+    implements _$ShoppingListCopyWith<$Res> {
+  __$ShoppingListCopyWithImpl(this._self, this._then);
+
+  final _ShoppingList _self;
+  final $Res Function(_ShoppingList) _then;
+
+/// Create a copy of ShoppingList
+/// with the given fields replaced by the non-null parameter values.
+@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? name = null,Object? space = null,Object? groupId = null,Object? createdAt = null,Object? updatedAt = null,Object? schemaVersion = null,}) {
+  return _then(_ShoppingList(
+id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
+as String,name: null == name ? _self.name : name // ignore: cast_nullable_to_non_nullable
+as String,space: null == space ? _self.space : space // ignore: cast_nullable_to_non_nullable
+as Space,groupId: null == groupId ? _self.groupId : groupId // ignore: cast_nullable_to_non_nullable
+as String,createdAt: null == createdAt ? _self.createdAt : createdAt // ignore: cast_nullable_to_non_nullable
+as DateTime,updatedAt: null == updatedAt ? _self.updatedAt : updatedAt // ignore: cast_nullable_to_non_nullable
+as DateTime,schemaVersion: null == schemaVersion ? _self.schemaVersion : schemaVersion // ignore: cast_nullable_to_non_nullable
+as int,
+  ));
+}
+
+
+}
+
+
+/// @nodoc
+mixin _$ShoppingItem {
+
+ String get id;@JsonKey(name: 'list_id') String get listId;@JsonKey(name: 'product_ref') String get productRef;@JsonKey(name: 'qty_needed') int get qtyNeeded; String? get unit;@JsonKey(name: 'assignee_id') String? get assigneeId; String? get note;@JsonKey(name: 'sort_order') int get sortOrder;@JsonKey(includeFromJson: false, includeToJson: false) int get takenQty;@JsonKey(name: 'created_at') DateTime get createdAt;@JsonKey(name: 'updated_at') DateTime get updatedAt; int get version;@JsonKey(name: 'schema_version') int get schemaVersion;
+/// Create a copy of ShoppingItem
+/// with the given fields replaced by the non-null parameter values.
+@JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+$ShoppingItemCopyWith<ShoppingItem> get copyWith => _$ShoppingItemCopyWithImpl<ShoppingItem>(this as ShoppingItem, _$identity);
+
+  /// Serializes this ShoppingItem to a JSON map.
+  Map<String, dynamic> toJson();
+
+
+@override
+bool operator ==(Object other) {
+  final _this = this as ShoppingItem;
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is ShoppingItem&&(identical(other.id, _this.id) || other.id == _this.id)&&(identical(other.listId, _this.listId) || other.listId == _this.listId)&&(identical(other.productRef, _this.productRef) || other.productRef == _this.productRef)&&(identical(other.qtyNeeded, _this.qtyNeeded) || other.qtyNeeded == _this.qtyNeeded)&&(identical(other.unit, _this.unit) || other.unit == _this.unit)&&(identical(other.assigneeId, _this.assigneeId) || other.assigneeId == _this.assigneeId)&&(identical(other.note, _this.note) || other.note == _this.note)&&(identical(other.sortOrder, _this.sortOrder) || other.sortOrder == _this.sortOrder)&&(identical(other.takenQty, _this.takenQty) || other.takenQty == _this.takenQty)&&(identical(other.createdAt, _this.createdAt) || other.createdAt == _this.createdAt)&&(identical(other.updatedAt, _this.updatedAt) || other.updatedAt == _this.updatedAt)&&(identical(other.version, _this.version) || other.version == _this.version)&&(identical(other.schemaVersion, _this.schemaVersion) || other.schemaVersion == _this.schemaVersion));
+}
+
+@JsonKey(includeFromJson: false, includeToJson: false)
+@override
+int get hashCode {
+  final _this = this as ShoppingItem;
+  return Object.hash(runtimeType,_this.id,_this.listId,_this.productRef,_this.qtyNeeded,_this.unit,_this.assigneeId,_this.note,_this.sortOrder,_this.takenQty,_this.createdAt,_this.updatedAt,_this.version,_this.schemaVersion);
+}
+
+@override
+String toString() {
+  final _this = this as ShoppingItem;
+  return 'ShoppingItem(id: ${_this.id}, listId: ${_this.listId}, productRef: ${_this.productRef}, qtyNeeded: ${_this.qtyNeeded}, unit: ${_this.unit}, assigneeId: ${_this.assigneeId}, note: ${_this.note}, sortOrder: ${_this.sortOrder}, takenQty: ${_this.takenQty}, createdAt: ${_this.createdAt}, updatedAt: ${_this.updatedAt}, version: ${_this.version}, schemaVersion: ${_this.schemaVersion})';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class $ShoppingItemCopyWith<$Res>  {
+  factory $ShoppingItemCopyWith(ShoppingItem value, $Res Function(ShoppingItem) _then) = _$ShoppingItemCopyWithImpl;
+@useResult
+$Res call({
+ String id,@JsonKey(name: 'list_id') String listId,@JsonKey(name: 'product_ref') String productRef,@JsonKey(name: 'qty_needed') int qtyNeeded, String? unit,@JsonKey(name: 'assignee_id') String? assigneeId, String? note,@JsonKey(name: 'sort_order') int sortOrder,@JsonKey(includeFromJson: false, includeToJson: false) int takenQty,@JsonKey(name: 'created_at') DateTime createdAt,@JsonKey(name: 'updated_at') DateTime updatedAt, int version,@JsonKey(name: 'schema_version') int schemaVersion
+});
+
+
+
+
+}
+/// @nodoc
+class _$ShoppingItemCopyWithImpl<$Res>
+    implements $ShoppingItemCopyWith<$Res> {
+  _$ShoppingItemCopyWithImpl(this._self, this._then);
+
+  final ShoppingItem _self;
+  final $Res Function(ShoppingItem) _then;
+
+/// Create a copy of ShoppingItem
+/// with the given fields replaced by the non-null parameter values.
+@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? listId = null,Object? productRef = null,Object? qtyNeeded = null,Object? unit = freezed,Object? assigneeId = freezed,Object? note = freezed,Object? sortOrder = null,Object? takenQty = null,Object? createdAt = null,Object? updatedAt = null,Object? version = null,Object? schemaVersion = null,}) {
+  return _then(ShoppingItem(
+id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
+as String,listId: null == listId ? _self.listId : listId // ignore: cast_nullable_to_non_nullable
+as String,productRef: null == productRef ? _self.productRef : productRef // ignore: cast_nullable_to_non_nullable
+as String,qtyNeeded: null == qtyNeeded ? _self.qtyNeeded : qtyNeeded // ignore: cast_nullable_to_non_nullable
+as int,unit: freezed == unit ? _self.unit : unit // ignore: cast_nullable_to_non_nullable
+as String?,assigneeId: freezed == assigneeId ? _self.assigneeId : assigneeId // ignore: cast_nullable_to_non_nullable
+as String?,note: freezed == note ? _self.note : note // ignore: cast_nullable_to_non_nullable
+as String?,sortOrder: null == sortOrder ? _self.sortOrder : sortOrder // ignore: cast_nullable_to_non_nullable
+as int,takenQty: null == takenQty ? _self.takenQty : takenQty // ignore: cast_nullable_to_non_nullable
+as int,createdAt: null == createdAt ? _self.createdAt : createdAt // ignore: cast_nullable_to_non_nullable
+as DateTime,updatedAt: null == updatedAt ? _self.updatedAt : updatedAt // ignore: cast_nullable_to_non_nullable
+as DateTime,version: null == version ? _self.version : version // ignore: cast_nullable_to_non_nullable
+as int,schemaVersion: null == schemaVersion ? _self.schemaVersion : schemaVersion // ignore: cast_nullable_to_non_nullable
+as int,
+  ));
+}
+
+}
+
+
+/// Adds pattern-matching-related methods to [ShoppingItem].
+extension ShoppingItemPatterns on ShoppingItem {
+/// A variant of `map` that fallback to returning `orElse`.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case _:
+///     return orElse();
+/// }
+/// ```
+
+@optionalTypeArgs TResult maybeMap<TResult extends Object?>(TResult Function( _ShoppingItem value)?  $default,{required TResult orElse(),}){
+final _that = this;
+switch (_that) {
+case _ShoppingItem() when $default != null:
+return $default(_that);case _:
+  return orElse();
+
+}
+}
+/// A `switch`-like method, using callbacks.
+///
+/// Callbacks receives the raw object, upcasted.
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case final Subclass2 value:
+///     return ...;
+/// }
+/// ```
+
+@optionalTypeArgs TResult map<TResult extends Object?>(TResult Function( _ShoppingItem value)  $default,){
+final _that = this;
+switch (_that) {
+case _ShoppingItem():
+return $default(_that);case _:
+  throw StateError('Unexpected subclass');
+
+}
+}
+/// A variant of `map` that fallback to returning `null`.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case _:
+///     return null;
+/// }
+/// ```
+
+@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>(TResult? Function( _ShoppingItem value)?  $default,){
+final _that = this;
+switch (_that) {
+case _ShoppingItem() when $default != null:
+return $default(_that);case _:
+  return null;
+
+}
+}
+/// A variant of `when` that fallback to an `orElse` callback.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case _:
+///     return orElse();
+/// }
+/// ```
+
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String id, @JsonKey(name: 'list_id')  String listId, @JsonKey(name: 'product_ref')  String productRef, @JsonKey(name: 'qty_needed')  int qtyNeeded,  String? unit, @JsonKey(name: 'assignee_id')  String? assigneeId,  String? note, @JsonKey(name: 'sort_order')  int sortOrder, @JsonKey(includeFromJson: false, includeToJson: false)  int takenQty, @JsonKey(name: 'created_at')  DateTime createdAt, @JsonKey(name: 'updated_at')  DateTime updatedAt,  int version, @JsonKey(name: 'schema_version')  int schemaVersion)?  $default,{required TResult orElse(),}) {final _that = this;
+switch (_that) {
+case _ShoppingItem() when $default != null:
+return $default(_that.id,_that.listId,_that.productRef,_that.qtyNeeded,_that.unit,_that.assigneeId,_that.note,_that.sortOrder,_that.takenQty,_that.createdAt,_that.updatedAt,_that.version,_that.schemaVersion);case _:
+  return orElse();
+
+}
+}
+/// A `switch`-like method, using callbacks.
+///
+/// As opposed to `map`, this offers destructuring.
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case Subclass2(:final field2):
+///     return ...;
+/// }
+/// ```
+
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String id, @JsonKey(name: 'list_id')  String listId, @JsonKey(name: 'product_ref')  String productRef, @JsonKey(name: 'qty_needed')  int qtyNeeded,  String? unit, @JsonKey(name: 'assignee_id')  String? assigneeId,  String? note, @JsonKey(name: 'sort_order')  int sortOrder, @JsonKey(includeFromJson: false, includeToJson: false)  int takenQty, @JsonKey(name: 'created_at')  DateTime createdAt, @JsonKey(name: 'updated_at')  DateTime updatedAt,  int version, @JsonKey(name: 'schema_version')  int schemaVersion)  $default,) {final _that = this;
+switch (_that) {
+case _ShoppingItem():
+return $default(_that.id,_that.listId,_that.productRef,_that.qtyNeeded,_that.unit,_that.assigneeId,_that.note,_that.sortOrder,_that.takenQty,_that.createdAt,_that.updatedAt,_that.version,_that.schemaVersion);case _:
+  throw StateError('Unexpected subclass');
+
+}
+}
+/// A variant of `when` that fallback to returning `null`
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case _:
+///     return null;
+/// }
+/// ```
+
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String id, @JsonKey(name: 'list_id')  String listId, @JsonKey(name: 'product_ref')  String productRef, @JsonKey(name: 'qty_needed')  int qtyNeeded,  String? unit, @JsonKey(name: 'assignee_id')  String? assigneeId,  String? note, @JsonKey(name: 'sort_order')  int sortOrder, @JsonKey(includeFromJson: false, includeToJson: false)  int takenQty, @JsonKey(name: 'created_at')  DateTime createdAt, @JsonKey(name: 'updated_at')  DateTime updatedAt,  int version, @JsonKey(name: 'schema_version')  int schemaVersion)?  $default,) {final _that = this;
+switch (_that) {
+case _ShoppingItem() when $default != null:
+return $default(_that.id,_that.listId,_that.productRef,_that.qtyNeeded,_that.unit,_that.assigneeId,_that.note,_that.sortOrder,_that.takenQty,_that.createdAt,_that.updatedAt,_that.version,_that.schemaVersion);case _:
+  return null;
+
+}
+}
+
+}
+
+/// @nodoc
+@JsonSerializable()
+
+class _ShoppingItem extends ShoppingItem {
+  const _ShoppingItem({required this.id, @JsonKey(name: 'list_id') required this.listId, @JsonKey(name: 'product_ref') required this.productRef, @JsonKey(name: 'qty_needed') this.qtyNeeded = 1, this.unit, @JsonKey(name: 'assignee_id') this.assigneeId, this.note, @JsonKey(name: 'sort_order') this.sortOrder = 0, @JsonKey(includeFromJson: false, includeToJson: false) this.takenQty = 0, @JsonKey(name: 'created_at') required this.createdAt, @JsonKey(name: 'updated_at') required this.updatedAt, this.version = 1, @JsonKey(name: 'schema_version') this.schemaVersion = kSchemaVersion}): super._();
+  factory _ShoppingItem.fromJson(Map<String, dynamic> json) => _$ShoppingItemFromJson(json);
+
+@override final  String id;
+@override@JsonKey(name: 'list_id') final  String listId;
+@override@JsonKey(name: 'product_ref') final  String productRef;
+@override@JsonKey(name: 'qty_needed') final  int qtyNeeded;
+@override final  String? unit;
+@override@JsonKey(name: 'assignee_id') final  String? assigneeId;
+@override final  String? note;
+@override@JsonKey(name: 'sort_order') final  int sortOrder;
+@override@JsonKey(includeFromJson: false, includeToJson: false) final  int takenQty;
+@override@JsonKey(name: 'created_at') final  DateTime createdAt;
+@override@JsonKey(name: 'updated_at') final  DateTime updatedAt;
+@override@JsonKey() final  int version;
+@override@JsonKey(name: 'schema_version') final  int schemaVersion;
+
+/// Create a copy of ShoppingItem
+/// with the given fields replaced by the non-null parameter values.
+@override @JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+_$ShoppingItemCopyWith<_ShoppingItem> get copyWith => __$ShoppingItemCopyWithImpl<_ShoppingItem>(this, _$identity);
+
+@override
+Map<String, dynamic> toJson() {
+  return _$ShoppingItemToJson(this, );
+}
+
+@override
+bool operator ==(Object other) {
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _ShoppingItem&&(identical(other.id, id) || other.id == id)&&(identical(other.listId, listId) || other.listId == listId)&&(identical(other.productRef, productRef) || other.productRef == productRef)&&(identical(other.qtyNeeded, qtyNeeded) || other.qtyNeeded == qtyNeeded)&&(identical(other.unit, unit) || other.unit == unit)&&(identical(other.assigneeId, assigneeId) || other.assigneeId == assigneeId)&&(identical(other.note, note) || other.note == note)&&(identical(other.sortOrder, sortOrder) || other.sortOrder == sortOrder)&&(identical(other.takenQty, takenQty) || other.takenQty == takenQty)&&(identical(other.createdAt, createdAt) || other.createdAt == createdAt)&&(identical(other.updatedAt, updatedAt) || other.updatedAt == updatedAt)&&(identical(other.version, version) || other.version == version)&&(identical(other.schemaVersion, schemaVersion) || other.schemaVersion == schemaVersion));
+}
+
+@JsonKey(includeFromJson: false, includeToJson: false)
+@override
+int get hashCode {
+    return Object.hash(runtimeType,id,listId,productRef,qtyNeeded,unit,assigneeId,note,sortOrder,takenQty,createdAt,updatedAt,version,schemaVersion);
+}
+
+@override
+String toString() {
+    return 'ShoppingItem(id: $id, listId: $listId, productRef: $productRef, qtyNeeded: $qtyNeeded, unit: $unit, assigneeId: $assigneeId, note: $note, sortOrder: $sortOrder, takenQty: $takenQty, createdAt: $createdAt, updatedAt: $updatedAt, version: $version, schemaVersion: $schemaVersion)';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class _$ShoppingItemCopyWith<$Res> implements $ShoppingItemCopyWith<$Res> {
+  factory _$ShoppingItemCopyWith(_ShoppingItem value, $Res Function(_ShoppingItem) _then) = __$ShoppingItemCopyWithImpl;
+@override @useResult
+$Res call({
+ String id,@JsonKey(name: 'list_id') String listId,@JsonKey(name: 'product_ref') String productRef,@JsonKey(name: 'qty_needed') int qtyNeeded, String? unit,@JsonKey(name: 'assignee_id') String? assigneeId, String? note,@JsonKey(name: 'sort_order') int sortOrder,@JsonKey(includeFromJson: false, includeToJson: false) int takenQty,@JsonKey(name: 'created_at') DateTime createdAt,@JsonKey(name: 'updated_at') DateTime updatedAt, int version,@JsonKey(name: 'schema_version') int schemaVersion
+});
+
+
+
+
+}
+/// @nodoc
+class __$ShoppingItemCopyWithImpl<$Res>
+    implements _$ShoppingItemCopyWith<$Res> {
+  __$ShoppingItemCopyWithImpl(this._self, this._then);
+
+  final _ShoppingItem _self;
+  final $Res Function(_ShoppingItem) _then;
+
+/// Create a copy of ShoppingItem
+/// with the given fields replaced by the non-null parameter values.
+@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? listId = null,Object? productRef = null,Object? qtyNeeded = null,Object? unit = freezed,Object? assigneeId = freezed,Object? note = freezed,Object? sortOrder = null,Object? takenQty = null,Object? createdAt = null,Object? updatedAt = null,Object? version = null,Object? schemaVersion = null,}) {
+  return _then(_ShoppingItem(
+id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
+as String,listId: null == listId ? _self.listId : listId // ignore: cast_nullable_to_non_nullable
+as String,productRef: null == productRef ? _self.productRef : productRef // ignore: cast_nullable_to_non_nullable
+as String,qtyNeeded: null == qtyNeeded ? _self.qtyNeeded : qtyNeeded // ignore: cast_nullable_to_non_nullable
+as int,unit: freezed == unit ? _self.unit : unit // ignore: cast_nullable_to_non_nullable
+as String?,assigneeId: freezed == assigneeId ? _self.assigneeId : assigneeId // ignore: cast_nullable_to_non_nullable
+as String?,note: freezed == note ? _self.note : note // ignore: cast_nullable_to_non_nullable
+as String?,sortOrder: null == sortOrder ? _self.sortOrder : sortOrder // ignore: cast_nullable_to_non_nullable
+as int,takenQty: null == takenQty ? _self.takenQty : takenQty // ignore: cast_nullable_to_non_nullable
+as int,createdAt: null == createdAt ? _self.createdAt : createdAt // ignore: cast_nullable_to_non_nullable
+as DateTime,updatedAt: null == updatedAt ? _self.updatedAt : updatedAt // ignore: cast_nullable_to_non_nullable
+as DateTime,version: null == version ? _self.version : version // ignore: cast_nullable_to_non_nullable
+as int,schemaVersion: null == schemaVersion ? _self.schemaVersion : schemaVersion // ignore: cast_nullable_to_non_nullable
+as int,
+  ));
+}
+
+
+}
+
+
+/// @nodoc
 mixin _$ExportBundle {
 
  String get format;@JsonKey(name: 'schema_version') int get schemaVersion;@JsonKey(name: 'exported_at') DateTime get exportedAt;@JsonKey(name: 'export_kind') ExportKind get exportKind; GroupManifest? get manifest; List<AuthorProfile> get authors; List<Product> get products; List<CodeAlias> get aliases; List<Verdict> get verdicts;

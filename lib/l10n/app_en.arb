@@ -413,5 +413,122 @@
   "trustRolesBody": "Owner and editor write verdicts. A viewer receives the base, but their edits are not accepted. Roles are an agreement, not protection: the files are open.",
   "trustOpenTitle": "Open JSON",
   "trustOpenBody": "The base is JSON files with a schema version. Anyone who has the file or access to the folder can read the group data. Personal data physically never leaves the phone: it is not part of group exports or sync.",
-  "trustWhatTitle": "What others see"
+  "trustWhatTitle": "What others see",
+
+  "navShopping": "Lists",
+  "shoppingTitle": "Shopping lists",
+  "shoppingPersonalBanner": "Personal lists and shopping progress stay on this phone only",
+  "shoppingEmptyTitle": "No lists yet",
+  "shoppingEmptyBody": "Create a list, add products from the catalog or manually — and mark what you take by scanning in the store.",
+  "shoppingCreateAction": "Create list",
+  "shoppingCreateTitle": "New shopping list",
+  "shoppingRenameTitle": "Rename list",
+  "shoppingRenameAction": "Rename",
+  "shoppingNameLabel": "List name",
+  "shoppingNameDefault": "Shopping",
+  "shoppingNameRequired": "Enter a list name",
+  "shoppingDeleteAction": "Delete list",
+  "shoppingDeleteTitle": "Delete list?",
+  "shoppingDeleteBody": "The list and all its items will be deleted from this phone, including shopping progress.",
+  "shoppingDeleteConfirm": "Delete",
+  "shoppingActiveBadge": "active",
+  "shoppingStartAction": "Start shopping",
+  "shoppingFinishAction": "Finish shopping",
+  "shoppingStartHint": "Scan products while shopping: when 1 remains it is taken immediately (with Undo), otherwise a confirmation opens.",
+  "shoppingScannerBanner": "Shopping: {name}",
+  "@shoppingScannerBanner": {
+    "placeholders": { "name": { "type": "String" } }
+  },
+  "shoppingProgressLabel": "Bought {bought} of {total}",
+  "@shoppingProgressLabel": {
+    "placeholders": {
+      "bought": { "type": "int" },
+      "total": { "type": "int" }
+    }
+  },
+  "shoppingAddItemAction": "Add item",
+  "shoppingAddTitle": "Add to list",
+  "shoppingSearchCatalog": "Search catalog",
+  "shoppingNoProducts": "No products in the catalog yet",
+  "shoppingManualAddAction": "Create product without code",
+  "shoppingManualCreateTitle": "Product without barcode",
+  "shoppingManualNameLabel": "Name (e.g. Gala apples)",
+  "shoppingQuantityLabel": "Quantity",
+  "shoppingUnitLabel": "Unit",
+  "shoppingUnitDefault": "pcs",
+  "shoppingManualNameRequired": "Enter a product name",
+  "shoppingAddToAction": "Add to shopping list",
+  "shoppingChooseList": "Which list to add to?",
+  "shoppingNoLists": "No lists yet — create one.",
+  "shoppingNewListAction": "New list…",
+  "shoppingAddedToList": "Added to “{name}”",
+  "@shoppingAddedToList": {
+    "placeholders": { "name": { "type": "String" } }
+  },
+  "shoppingQuantityIncreased": "Quantity increased in “{name}”",
+  "@shoppingQuantityIncreased": {
+    "placeholders": { "name": { "type": "String" } }
+  },
+  "shoppingNeedQty": "Need: {qty} {unit}",
+  "@shoppingNeedQty": {
+    "placeholders": {
+      "qty": { "type": "int" },
+      "unit": { "type": "String" }
+    }
+  },
+  "shoppingTakenQty": "Taken: {taken} of {needed}",
+  "@shoppingTakenQty": {
+    "placeholders": {
+      "taken": { "type": "int" },
+      "needed": { "type": "int" }
+    }
+  },
+  "shoppingBoughtSection": "Bought ({count})",
+  "@shoppingBoughtSection": {
+    "placeholders": { "count": { "type": "int" } }
+  },
+  "shoppingToBuySection": "To buy",
+  "shoppingFilterToBuy": "To buy",
+  "shoppingFilterBought": "Bought",
+  "shoppingFilterEmpty": "Nothing here yet",
+  "shoppingSortAdded": "By addition order",
+  "shoppingSortAlpha": "Alphabetically",
+  "shoppingSortTooltip": "Sort",
+  "shoppingClearBoughtAction": "Clear bought",
+  "shoppingClearBoughtTitle": "Clear bought items?",
+  "shoppingClearBoughtBody": "Bought items will be removed from the list.",
+  "shoppingClearBoughtConfirm": "Clear",
+  "shoppingCleared": "Bought items cleared",
+  "shoppingEditItemTitle": "List item",
+  "shoppingTakenLabel": "Taken",
+  "shoppingOpenProduct": "Open product card",
+  "shoppingRemoveItem": "Remove from list",
+  "shoppingItemRemoved": "Item removed",
+  "shoppingNoItemsTitle": "The list is empty",
+  "shoppingNoItemsBody": "Add products from the catalog or create a product without a code.",
+  "shoppingScanSheetTitle": "Product from the list",
+  "shoppingScanNotInListTitle": "Not in the list",
+  "shoppingScanNotInListBody": "“{name}” is not in the active list.",
+  "@shoppingScanNotInListBody": {
+    "placeholders": { "name": { "type": "String" } }
+  },
+  "shoppingScanTakenNow": "Taken: {name}",
+  "@shoppingScanTakenNow": {
+    "placeholders": { "name": { "type": "String" } }
+  },
+  "shoppingScanUndo": "Undo",
+  "shoppingScanAlreadyTaken": "Already taken: {name}",
+  "@shoppingScanAlreadyTaken": {
+    "placeholders": { "name": { "type": "String" } }
+  },
+  "shoppingScanTakeCount": "Took {count}",
+  "@shoppingScanTakeCount": {
+    "placeholders": { "count": { "type": "int" } }
+  },
+  "shoppingScanTakeAll": "Took all ({remaining})",
+  "@shoppingScanTakeAll": {
+    "placeholders": { "remaining": { "type": "int" } }
+  },
+  "shoppingScanAddOnly": "Add to list",
+  "shoppingScanAddAndTake": "Add and take 1"
 }

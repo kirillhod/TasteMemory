@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:mobile_scanner/mobile_scanner.dart';
 
 import '../../../core/barcode/code_resolver.dart';
+import '../../../core/models/models.dart';
 import '../../../core/providers.dart';
 import '../../../core/sync_core/invite.dart';
 import '../../../core/theme/app_theme.dart';
@@ -12,6 +13,7 @@ import '../../../l10n/generated/app_localizations.dart';
 import '../../group/join_group_screen.dart';
 import '../../group/widgets/context_switcher.dart';
 import '../../manual/manual_add_screen.dart';
+import '../../shopping/presentation/shopping_scan_flow.dart';
 import '../../verdict/presentation/product_card_screen.dart';
 import '../application/scanner_providers.dart';
 import '../domain/scan_code.dart';
@@ -216,6 +218,12 @@ class _ScannerTabState extends ConsumerState<ScannerTab> with WidgetsBindingObse
             builder: (BuildContext _) => UnknownProductScreen(code: code),
           ),
         );
+      } else if (ref.read(activeShoppingListProvider) != null) {
+        await handleShoppingScanProduct(
+          context: context,
+          ref: ref,
+          productRef: productRef,
+        );
       } else {
         await _openCard(productRef);
       }
@@ -250,9 +258,16 @@ class _ScannerTabState extends ConsumerState<ScannerTab> with WidgetsBindingObse
     }
     _busy = true;
     try {
-      await Navigator.of(context).push(
-        MaterialPageRoute<void>(builder: (BuildContext _) => const ManualAddScreen()),
+      final String? productRef = await Navigator.of(context).push<String?>(
+        MaterialPageRoute<String?>(builder: (BuildContext _) => const ManualAddScreen()),
       );
+      if (productRef != null && mounted && ref.read(activeShoppingListProvider) != null) {
+        await handleShoppingScanProduct(
+          context: context,
+          ref: ref,
+          productRef: productRef,
+        );
+      }
     } finally {
       _busy = false;
     }
@@ -294,6 +309,7 @@ class _ScannerTabState extends ConsumerState<ScannerTab> with WidgetsBindingObse
       ref.watch(activeSpaceProvider),
       ref.watch(manifestProvider),
     );
+    final ShoppingList? activeShoppingList = ref.watch(activeShoppingListProvider);
 
     return Theme(
       data: AppTheme.dark(),
@@ -336,12 +352,20 @@ class _ScannerTabState extends ConsumerState<ScannerTab> with WidgetsBindingObse
                             child: Row(
                               mainAxisSize: MainAxisSize.min,
                               children: <Widget>[
-                                const Icon(Icons.group_outlined, color: Colors.white, size: 16),
+                                Icon(
+                                  activeShoppingList != null
+                                      ? Icons.shopping_cart_checkout
+                                      : Icons.group_outlined,
+                                  color: Colors.white,
+                                  size: 16,
+                                ),
                                 const SizedBox(width: 6),
                                 ConstrainedBox(
-                                  constraints: const BoxConstraints(maxWidth: 220),
+                                  constraints: const BoxConstraints(maxWidth: 240),
                                   child: Text(
-                                    l10n.contextTargetLabel(contextName),
+                                    activeShoppingList != null
+                                        ? l10n.shoppingScannerBanner(activeShoppingList.name)
+                                        : l10n.contextTargetLabel(contextName),
                                     overflow: TextOverflow.ellipsis,
                                     style: const TextStyle(color: Colors.white, fontSize: 12),
                                   ),

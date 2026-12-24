@@ -1185,4 +1185,247 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get trustWhatTitle => 'Что видят другие';
+
+  @override
+  String get navShopping => 'Списки';
+
+  @override
+  String get shoppingTitle => 'Списки покупок';
+
+  @override
+  String get shoppingPersonalBanner =>
+      'Личные списки и прогресс покупок остаются только на этом телефоне';
+
+  @override
+  String get shoppingEmptyTitle => 'Списков пока нет';
+
+  @override
+  String get shoppingEmptyBody =>
+      'Создайте список, добавьте товары из каталога или вручную — а в магазине отмечайте взятое сканированием.';
+
+  @override
+  String get shoppingCreateAction => 'Создать список';
+
+  @override
+  String get shoppingCreateTitle => 'Новый список покупок';
+
+  @override
+  String get shoppingRenameTitle => 'Переименовать список';
+
+  @override
+  String get shoppingRenameAction => 'Переименовать';
+
+  @override
+  String get shoppingNameLabel => 'Название списка';
+
+  @override
+  String get shoppingNameDefault => 'Покупки';
+
+  @override
+  String get shoppingNameRequired => 'Введите название списка';
+
+  @override
+  String get shoppingDeleteAction => 'Удалить список';
+
+  @override
+  String get shoppingDeleteTitle => 'Удалить список?';
+
+  @override
+  String get shoppingDeleteBody =>
+      'Список и все его позиции будут удалены с этого телефона. Прогресс покупок тоже.';
+
+  @override
+  String get shoppingDeleteConfirm => 'Удалить';
+
+  @override
+  String get shoppingActiveBadge => 'активен';
+
+  @override
+  String get shoppingStartAction => 'Начать покупки';
+
+  @override
+  String get shoppingFinishAction => 'Завершить покупки';
+
+  @override
+  String get shoppingStartHint =>
+      'Сканируйте товары в режиме покупок: если осталось взять 1 — возьмётся сразу (с «Отменить»), иначе откроется подтверждение.';
+
+  @override
+  String shoppingScannerBanner(String name) {
+    return 'Покупки: $name';
+  }
+
+  @override
+  String shoppingProgressLabel(int bought, int total) {
+    return 'Куплено $bought из $total';
+  }
+
+  @override
+  String get shoppingAddItemAction => 'Добавить товар';
+
+  @override
+  String get shoppingAddTitle => 'Добавить в список';
+
+  @override
+  String get shoppingSearchCatalog => 'Поиск по каталогу';
+
+  @override
+  String get shoppingNoProducts => 'В каталоге пока нет товаров';
+
+  @override
+  String get shoppingManualAddAction => 'Создать товар без кода';
+
+  @override
+  String get shoppingManualCreateTitle => 'Товар без штрихкода';
+
+  @override
+  String get shoppingManualNameLabel => 'Название (например, Яблоки Гала)';
+
+  @override
+  String get shoppingQuantityLabel => 'Количество';
+
+  @override
+  String get shoppingUnitLabel => 'Единица';
+
+  @override
+  String get shoppingUnitDefault => 'шт';
+
+  @override
+  String get shoppingManualNameRequired => 'Введите название товара';
+
+  @override
+  String get shoppingAddToAction => 'В список покупок';
+
+  @override
+  String get shoppingChooseList => 'В какой список добавить?';
+
+  @override
+  String get shoppingNoLists => 'Списков пока нет — создайте первый.';
+
+  @override
+  String get shoppingNewListAction => 'Новый список…';
+
+  @override
+  String shoppingAddedToList(String name) {
+    return 'Добавлено в «$name»';
+  }
+
+  @override
+  String shoppingQuantityIncreased(String name) {
+    return 'Количество увеличено в «$name»';
+  }
+
+  @override
+  String shoppingNeedQty(int qty, String unit) {
+    return 'Нужно: $qty $unit';
+  }
+
+  @override
+  String shoppingTakenQty(int taken, int needed) {
+    return 'Взято: $taken из $needed';
+  }
+
+  @override
+  String shoppingBoughtSection(int count) {
+    return 'Куплено ($count)';
+  }
+
+  @override
+  String get shoppingToBuySection => 'Купить';
+
+  @override
+  String get shoppingFilterToBuy => 'Купить';
+
+  @override
+  String get shoppingFilterBought => 'Куплено';
+
+  @override
+  String get shoppingFilterEmpty => 'Здесь пока пусто';
+
+  @override
+  String get shoppingSortAdded => 'По порядку добавления';
+
+  @override
+  String get shoppingSortAlpha => 'По алфавиту';
+
+  @override
+  String get shoppingSortTooltip => 'Сортировка';
+
+  @override
+  String get shoppingClearBoughtAction => 'Очистить купленное';
+
+  @override
+  String get shoppingClearBoughtTitle => 'Очистить купленное?';
+
+  @override
+  String get shoppingClearBoughtBody =>
+      'Купленные позиции будут удалены из списка.';
+
+  @override
+  String get shoppingClearBoughtConfirm => 'Очистить';
+
+  @override
+  String get shoppingCleared => 'Купленное очищено';
+
+  @override
+  String get shoppingEditItemTitle => 'Позиция списка';
+
+  @override
+  String get shoppingTakenLabel => 'Взято';
+
+  @override
+  String get shoppingOpenProduct => 'Открыть карточку';
+
+  @override
+  String get shoppingRemoveItem => 'Удалить из списка';
+
+  @override
+  String get shoppingItemRemoved => 'Позиция удалена';
+
+  @override
+  String get shoppingNoItemsTitle => 'Список пуст';
+
+  @override
+  String get shoppingNoItemsBody =>
+      'Добавьте товары из каталога или создайте товар без кода.';
+
+  @override
+  String get shoppingScanSheetTitle => 'Товар из списка';
+
+  @override
+  String get shoppingScanNotInListTitle => 'Товара нет в списке';
+
+  @override
+  String shoppingScanNotInListBody(String name) {
+    return '«$name» нет в активном списке.';
+  }
+
+  @override
+  String shoppingScanTakenNow(String name) {
+    return 'Взято: $name';
+  }
+
+  @override
+  String get shoppingScanUndo => 'Отменить';
+
+  @override
+  String shoppingScanAlreadyTaken(String name) {
+    return 'Уже взято: $name';
+  }
+
+  @override
+  String shoppingScanTakeCount(int count) {
+    return 'Взял(а) $count';
+  }
+
+  @override
+  String shoppingScanTakeAll(int remaining) {
+    return 'Взял(а) всё ($remaining)';
+  }
+
+  @override
+  String get shoppingScanAddOnly => 'Добавить в список';
+
+  @override
+  String get shoppingScanAddAndTake => 'Добавить и взять 1';
 }

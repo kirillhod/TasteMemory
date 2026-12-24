@@ -171,6 +171,62 @@ Map<String, dynamic> _$CodeAliasToJson(_CodeAlias instance) =>
 
 const _$CodeKindEnumMap = {CodeKind.weight: 'weight', CodeKind.extra: 'extra'};
 
+_ShoppingList _$ShoppingListFromJson(
+  Map<String, dynamic> json,
+) => _ShoppingList(
+  id: json['id'] as String,
+  name: json['name'] as String,
+  space: $enumDecodeNullable(_$SpaceEnumMap, json['space']) ?? Space.personal,
+  groupId: json['group_id'] as String? ?? '',
+  createdAt: DateTime.parse(json['created_at'] as String),
+  updatedAt: DateTime.parse(json['updated_at'] as String),
+  schemaVersion: (json['schema_version'] as num?)?.toInt() ?? kSchemaVersion,
+);
+
+Map<String, dynamic> _$ShoppingListToJson(_ShoppingList instance) =>
+    <String, dynamic>{
+      'id': instance.id,
+      'name': instance.name,
+      'space': _$SpaceEnumMap[instance.space]!,
+      'group_id': instance.groupId,
+      'created_at': instance.createdAt.toIso8601String(),
+      'updated_at': instance.updatedAt.toIso8601String(),
+      'schema_version': instance.schemaVersion,
+    };
+
+_ShoppingItem _$ShoppingItemFromJson(Map<String, dynamic> json) =>
+    _ShoppingItem(
+      id: json['id'] as String,
+      listId: json['list_id'] as String,
+      productRef: json['product_ref'] as String,
+      qtyNeeded: (json['qty_needed'] as num?)?.toInt() ?? 1,
+      unit: json['unit'] as String?,
+      assigneeId: json['assignee_id'] as String?,
+      note: json['note'] as String?,
+      sortOrder: (json['sort_order'] as num?)?.toInt() ?? 0,
+      createdAt: DateTime.parse(json['created_at'] as String),
+      updatedAt: DateTime.parse(json['updated_at'] as String),
+      version: (json['version'] as num?)?.toInt() ?? 1,
+      schemaVersion:
+          (json['schema_version'] as num?)?.toInt() ?? kSchemaVersion,
+    );
+
+Map<String, dynamic> _$ShoppingItemToJson(_ShoppingItem instance) =>
+    <String, dynamic>{
+      'id': instance.id,
+      'list_id': instance.listId,
+      'product_ref': instance.productRef,
+      'qty_needed': instance.qtyNeeded,
+      'unit': instance.unit,
+      'assignee_id': instance.assigneeId,
+      'note': instance.note,
+      'sort_order': instance.sortOrder,
+      'created_at': instance.createdAt.toIso8601String(),
+      'updated_at': instance.updatedAt.toIso8601String(),
+      'version': instance.version,
+      'schema_version': instance.schemaVersion,
+    };
+
 _ExportBundle _$ExportBundleFromJson(Map<String, dynamic> json) =>
     _ExportBundle(
       format: json['format'] as String? ?? kExportFormat,

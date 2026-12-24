@@ -179,6 +179,43 @@ final StreamProvider<Map<String, Map<String, DateTime>>> freshnessProvider =
       (Ref ref) => ref.watch(repositoryProvider).watchGroupFreshness(),
     );
 
+/// Personal shopping lists (S9/ADR-035); group lists arrive in stage 2.
+final StreamProvider<List<ShoppingList>> shoppingListsProvider =
+    StreamProvider<List<ShoppingList>>(
+      (Ref ref) => ref.watch(repositoryProvider).watchShoppingLists(space: Space.personal),
+    );
+
+/// All local shopping-list lines (used for list summaries/progress).
+final StreamProvider<List<ShoppingItem>> shoppingItemsProvider =
+    StreamProvider<List<ShoppingItem>>(
+      (Ref ref) => ref.watch(repositoryProvider).watchShoppingItems(),
+    );
+
+/// Lines of one shopping list.
+final shoppingListItemsProvider = StreamProvider.family<List<ShoppingItem>, String>(
+  (Ref ref, String listId) =>
+      ref.watch(repositoryProvider).watchShoppingItems(listId: listId),
+);
+
+final Provider<String?> activeShoppingListIdProvider = Provider<String?>((Ref ref) {
+  final String? raw = ref.watch(settingsProvider).value?[SettingKeys.activeShoppingListId];
+  return raw == null || raw.isEmpty ? null : raw;
+});
+
+final Provider<ShoppingList?> activeShoppingListProvider = Provider<ShoppingList?>((Ref ref) {
+  final String? id = ref.watch(activeShoppingListIdProvider);
+  if (id == null) {
+    return null;
+  }
+  final List<ShoppingList> lists = ref.watch(shoppingListsProvider).value ?? const <ShoppingList>[];
+  for (final ShoppingList list in lists) {
+    if (list.id == id) {
+      return list;
+    }
+  }
+  return null;
+});
+
 final StreamProvider<Map<String, String>> settingsProvider = StreamProvider<Map<String, String>>(
   (Ref ref) => ref.watch(repositoryProvider).watchSettings(),
 );
@@ -191,6 +228,8 @@ final Provider<bool> dataReadyProvider = Provider<bool>((Ref ref) {
       ref.watch(tryItemsProvider).value != null &&
       ref.watch(authorsProvider).value != null &&
       ref.watch(freshnessProvider).value != null &&
+      ref.watch(shoppingListsProvider).value != null &&
+      ref.watch(shoppingItemsProvider).value != null &&
       ref.watch(settingsProvider).value != null;
 });
 

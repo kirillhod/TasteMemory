@@ -6,6 +6,7 @@ import '../../l10n/generated/app_localizations.dart';
 import '../catalog/presentation/catalog_page.dart';
 import '../group/family_page.dart';
 import '../scanner/presentation/scanner_tab.dart';
+import '../shopping/presentation/shopping_lists_page.dart';
 import '../try_queue/try_queue_page.dart';
 import 'home_tab.dart';
 
@@ -36,6 +37,7 @@ class _HomeShellState extends ConsumerState<HomeShell> {
           const CatalogPage(),
           ScannerTab(active: tab == HomeTab.scan),
           const TryQueuePage(),
+          const ShoppingListsPage(),
           const FamilyPage(),
         ],
       ),
@@ -66,6 +68,11 @@ class _HomeShellState extends ConsumerState<HomeShell> {
               child: const Icon(Icons.restaurant_menu),
             ),
             label: l10n.navTry,
+          ),
+          NavigationDestination(
+            icon: const Icon(Icons.shopping_basket_outlined),
+            selectedIcon: const Icon(Icons.shopping_basket),
+            label: l10n.navShopping,
           ),
           NavigationDestination(
             icon: const Icon(Icons.group_outlined),

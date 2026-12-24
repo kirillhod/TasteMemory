@@ -1185,4 +1185,247 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get trustWhatTitle => 'What others see';
+
+  @override
+  String get navShopping => 'Lists';
+
+  @override
+  String get shoppingTitle => 'Shopping lists';
+
+  @override
+  String get shoppingPersonalBanner =>
+      'Personal lists and shopping progress stay on this phone only';
+
+  @override
+  String get shoppingEmptyTitle => 'No lists yet';
+
+  @override
+  String get shoppingEmptyBody =>
+      'Create a list, add products from the catalog or manually — and mark what you take by scanning in the store.';
+
+  @override
+  String get shoppingCreateAction => 'Create list';
+
+  @override
+  String get shoppingCreateTitle => 'New shopping list';
+
+  @override
+  String get shoppingRenameTitle => 'Rename list';
+
+  @override
+  String get shoppingRenameAction => 'Rename';
+
+  @override
+  String get shoppingNameLabel => 'List name';
+
+  @override
+  String get shoppingNameDefault => 'Shopping';
+
+  @override
+  String get shoppingNameRequired => 'Enter a list name';
+
+  @override
+  String get shoppingDeleteAction => 'Delete list';
+
+  @override
+  String get shoppingDeleteTitle => 'Delete list?';
+
+  @override
+  String get shoppingDeleteBody =>
+      'The list and all its items will be deleted from this phone, including shopping progress.';
+
+  @override
+  String get shoppingDeleteConfirm => 'Delete';
+
+  @override
+  String get shoppingActiveBadge => 'active';
+
+  @override
+  String get shoppingStartAction => 'Start shopping';
+
+  @override
+  String get shoppingFinishAction => 'Finish shopping';
+
+  @override
+  String get shoppingStartHint =>
+      'Scan products while shopping: when 1 remains it is taken immediately (with Undo), otherwise a confirmation opens.';
+
+  @override
+  String shoppingScannerBanner(String name) {
+    return 'Shopping: $name';
+  }
+
+  @override
+  String shoppingProgressLabel(int bought, int total) {
+    return 'Bought $bought of $total';
+  }
+
+  @override
+  String get shoppingAddItemAction => 'Add item';
+
+  @override
+  String get shoppingAddTitle => 'Add to list';
+
+  @override
+  String get shoppingSearchCatalog => 'Search catalog';
+
+  @override
+  String get shoppingNoProducts => 'No products in the catalog yet';
+
+  @override
+  String get shoppingManualAddAction => 'Create product without code';
+
+  @override
+  String get shoppingManualCreateTitle => 'Product without barcode';
+
+  @override
+  String get shoppingManualNameLabel => 'Name (e.g. Gala apples)';
+
+  @override
+  String get shoppingQuantityLabel => 'Quantity';
+
+  @override
+  String get shoppingUnitLabel => 'Unit';
+
+  @override
+  String get shoppingUnitDefault => 'pcs';
+
+  @override
+  String get shoppingManualNameRequired => 'Enter a product name';
+
+  @override
+  String get shoppingAddToAction => 'Add to shopping list';
+
+  @override
+  String get shoppingChooseList => 'Which list to add to?';
+
+  @override
+  String get shoppingNoLists => 'No lists yet — create one.';
+
+  @override
+  String get shoppingNewListAction => 'New list…';
+
+  @override
+  String shoppingAddedToList(String name) {
+    return 'Added to “$name”';
+  }
+
+  @override
+  String shoppingQuantityIncreased(String name) {
+    return 'Quantity increased in “$name”';
+  }
+
+  @override
+  String shoppingNeedQty(int qty, String unit) {
+    return 'Need: $qty $unit';
+  }
+
+  @override
+  String shoppingTakenQty(int taken, int needed) {
+    return 'Taken: $taken of $needed';
+  }
+
+  @override
+  String shoppingBoughtSection(int count) {
+    return 'Bought ($count)';
+  }
+
+  @override
+  String get shoppingToBuySection => 'To buy';
+
+  @override
+  String get shoppingFilterToBuy => 'To buy';
+
+  @override
+  String get shoppingFilterBought => 'Bought';
+
+  @override
+  String get shoppingFilterEmpty => 'Nothing here yet';
+
+  @override
+  String get shoppingSortAdded => 'By addition order';
+
+  @override
+  String get shoppingSortAlpha => 'Alphabetically';
+
+  @override
+  String get shoppingSortTooltip => 'Sort';
+
+  @override
+  String get shoppingClearBoughtAction => 'Clear bought';
+
+  @override
+  String get shoppingClearBoughtTitle => 'Clear bought items?';
+
+  @override
+  String get shoppingClearBoughtBody =>
+      'Bought items will be removed from the list.';
+
+  @override
+  String get shoppingClearBoughtConfirm => 'Clear';
+
+  @override
+  String get shoppingCleared => 'Bought items cleared';
+
+  @override
+  String get shoppingEditItemTitle => 'List item';
+
+  @override
+  String get shoppingTakenLabel => 'Taken';
+
+  @override
+  String get shoppingOpenProduct => 'Open product card';
+
+  @override
+  String get shoppingRemoveItem => 'Remove from list';
+
+  @override
+  String get shoppingItemRemoved => 'Item removed';
+
+  @override
+  String get shoppingNoItemsTitle => 'The list is empty';
+
+  @override
+  String get shoppingNoItemsBody =>
+      'Add products from the catalog or create a product without a code.';
+
+  @override
+  String get shoppingScanSheetTitle => 'Product from the list';
+
+  @override
+  String get shoppingScanNotInListTitle => 'Not in the list';
+
+  @override
+  String shoppingScanNotInListBody(String name) {
+    return '“$name” is not in the active list.';
+  }
+
+  @override
+  String shoppingScanTakenNow(String name) {
+    return 'Taken: $name';
+  }
+
+  @override
+  String get shoppingScanUndo => 'Undo';
+
+  @override
+  String shoppingScanAlreadyTaken(String name) {
+    return 'Already taken: $name';
+  }
+
+  @override
+  String shoppingScanTakeCount(int count) {
+    return 'Took $count';
+  }
+
+  @override
+  String shoppingScanTakeAll(int remaining) {
+    return 'Took all ($remaining)';
+  }
+
+  @override
+  String get shoppingScanAddOnly => 'Add to list';
+
+  @override
+  String get shoppingScanAddAndTake => 'Add and take 1';
 }
