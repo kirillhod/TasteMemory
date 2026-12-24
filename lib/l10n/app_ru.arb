@@ -1,0 +1,168 @@
+{
+  "@@locale": "ru",
+  "appTitle": "MyTaste",
+  "scannerTitle": "Сканер",
+  "spikeBadge": "Spike · Фаза 0",
+  "cameraStarting": "Запуск камеры…",
+  "cameraReadyIn": "Приложение → камера: {ms} мс",
+  "@cameraReadyIn": {
+    "placeholders": {
+      "ms": { "type": "int" }
+    }
+  },
+  "cameraErrorTitle": "Камера недоступна",
+  "cameraPermissionDenied": "Нет доступа к камере. Разрешите камеру в настройках или введите код вручную.",
+  "cameraErrorGeneric": "Не удалось запустить камеру: {message}",
+  "@cameraErrorGeneric": {
+    "placeholders": {
+      "message": { "type": "String" }
+    }
+  },
+  "retry": "Повторить",
+  "enterCode": "Ввести код",
+  "scanHint": "Наведите камеру на штрихкод",
+  "tapToFocusHint": "Тап по кадру — фокус",
+  "lastScanTitle": "Последний скан",
+  "acceptedScans": "Принято сканов: {count}",
+  "@acceptedScans": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "duplicatesSuppressed": "Отсечено дублей: {count}",
+  "@duplicatesSuppressed": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "formatManual": "Ввод вручную",
+  "firstDecodePending": "Первый декод: ожидание…",
+  "cameraToFirstDecode": "Камера → первый декод: {ms} мс",
+  "@cameraToFirstDecode": {
+    "placeholders": {
+      "ms": { "type": "int" }
+    }
+  },
+  "processToFirstDecode": "Старт приложения → первый декод: {ms} мс",
+  "@processToFirstDecode": {
+    "placeholders": {
+      "ms": { "type": "int" }
+    }
+  },
+  "torchOn": "Фонарик",
+  "torchOff": "Выключить фонарик",
+  "zoomPercent": "Зум: {percent}%",
+  "@zoomPercent": {
+    "placeholders": {
+      "percent": { "type": "int" }
+    }
+  },
+  "manualEntryTitle": "Ввод кода вручную",
+  "manualEntryHint": "8–14 цифр штрихкода",
+  "manualEntryFormatError": "Нужно 8, 12, 13 или 14 цифр",
+  "manualEntryChecksumError": "Неверная контрольная цифра",
+  "manualEntryValid": "Контрольная цифра верна · GTIN-14: {gtin}",
+  "@manualEntryValid": {
+    "placeholders": {
+      "gtin": { "type": "String" }
+    }
+  },
+  "cancel": "Отмена",
+  "apply": "Применить",
+  "benchmarkOpen": "Замер корзины",
+  "benchmarkTitle": "Замер корзины · {target} позиций",
+  "@benchmarkTitle": {
+    "placeholders": {
+      "target": { "type": "int" }
+    }
+  },
+  "benchmarkProgress": "Оценено {done} из {target}",
+  "@benchmarkProgress": {
+    "placeholders": {
+      "done": { "type": "int" },
+      "target": { "type": "int" }
+    }
+  },
+  "benchmarkHintIdle": "Наведите камеру на штрихкод товара, затем нажмите «Начать позицию» и держите телефон неподвижно.",
+  "benchmarkStartPosition": "Начать позицию {position}",
+  "@benchmarkStartPosition": {
+    "placeholders": {
+      "position": { "type": "int" }
+    }
+  },
+  "benchmarkAiming": "Идёт позиция {position}…",
+  "@benchmarkAiming": {
+    "placeholders": {
+      "position": { "type": "int" }
+    }
+  },
+  "benchmarkAimElapsed": "Прошло: {ms} мс",
+  "@benchmarkAimElapsed": {
+    "placeholders": {
+      "ms": { "type": "int" }
+    }
+  },
+  "benchmarkHit": "✓ Позиция {position}: распознано за {ms} мс",
+  "@benchmarkHit": {
+    "placeholders": {
+      "position": { "type": "int" },
+      "ms": { "type": "int" }
+    }
+  },
+  "benchmarkMiss": "✗ Позиция {position}: не распознано",
+  "@benchmarkMiss": {
+    "placeholders": {
+      "position": { "type": "int" }
+    }
+  },
+  "benchmarkHintAiming": "Держите телефон неподвижно — идёт поиск кода.",
+  "benchmarkNotRecognized": "Не распознано",
+  "benchmarkMissedPositions": "Не распознаны позиции: {positions}",
+  "@benchmarkMissedPositions": {
+    "placeholders": {
+      "positions": { "type": "String" }
+    }
+  },
+  "benchmarkFinish": "Завершить",
+  "benchmarkReset": "Сбросить",
+  "benchmarkNewRun": "Новый замер",
+  "benchmarkSummaryTitle": "Итоги замера",
+  "benchmarkSummaryHitRate": "Распознано с первого наведения: {hits} из {total} ({percent})",
+  "@benchmarkSummaryHitRate": {
+    "placeholders": {
+      "hits": { "type": "int" },
+      "total": { "type": "int" },
+      "percent": { "type": "String" }
+    }
+  },
+  "benchmarkSummaryLatency": "Время до декода, мс: среднее {mean}, медиана {median}, p90 {p90}, мин {min}, макс {max}",
+  "@benchmarkSummaryLatency": {
+    "placeholders": {
+      "mean": { "type": "int" },
+      "median": { "type": "int" },
+      "p90": { "type": "int" },
+      "min": { "type": "int" },
+      "max": { "type": "int" }
+    }
+  },
+  "benchmarkSummaryNoHits": "Нет успешных распознаваний — статистика времени недоступна.",
+  "benchmarkSummaryEmpty": "Пока нет ни одной оценённой позиции.",
+  "benchmarkCopyReport": "Скопировать отчёт",
+  "benchmarkReportCopied": "Отчёт скопирован в буфер обмена",
+  "benchmarkReportHeader": "MyTaste · замер корзины",
+  "benchmarkReportHitLine": "{position}. ✓ {ms} мс · {format} · {code}",
+  "@benchmarkReportHitLine": {
+    "placeholders": {
+      "position": { "type": "int" },
+      "ms": { "type": "int" },
+      "format": { "type": "String" },
+      "code": { "type": "String" }
+    }
+  },
+  "benchmarkReportMissLine": "{position}. ✗ не распознано",
+  "@benchmarkReportMissLine": {
+    "placeholders": {
+      "position": { "type": "int" }
+    }
+  }
+}
