@@ -38,13 +38,14 @@
 | `gtin/gtin.dart` | `validateGtin`, `isValidGtin`, `normalizeToGtin14`, `GtinError` | контрольная цифра GS1 |
 | `gs1/gs1.dart` | `parseGs1Gtin`, `looksLikeGs1` | DataMatrix «Честный ЗНАК» (AI 01; AI 21 отбрасывается) |
 | `barcode/code_resolver.dart` | `resolveBarcode`, `ResolvedCode` → `GtinProductCode` / `WeightProductCode` / `InviteQrCode` / `UnknownCode`, `expandUpcEToUpcA` | классификация любого отсканированного/введённого кода |
-| `db/app_database.dart` | таблицы `Products`, `Verdicts`, `ProductCodes`, `TryItems`, `KnownAuthors`, `Settings`; `AppDatabase.memory()`, `openAppDatabaseFile()`; `schemaVersion = 2` (миграция v1→v2: `known_authors.avatar`) | схема БД; после правки — `build_runner` |
+| `db/app_database.dart` | таблицы `Products`, `Verdicts`, `ProductCodes`, `TryItems`, `KnownAuthors`, `Settings`; `AppDatabase.memory()`, `openAppDatabaseFile()`; `schemaVersion = 3` (v1→v2: `known_authors.avatar`; v2→v3: `products.photo_hash`) | схема БД; после правки — `build_runner` |
 | `data/tastememory_repository.dart` | `TasteMemoryRepository`: `watch*` (стримы таблиц), `completeOnboarding`, `updateProfile`, `createGroup`, `updateGroupName`, `readManifest`, `productByRef`, `lookupProductRef`, `quickAddProduct`, `createManualProduct`, `updateProduct`, `bindCode`, `applyOffEnrichment`, `mergeProducts`, `putVerdict`, `deleteVerdict`, `lockVerdictToPersonal`, `addTryItem`, `removeTryItem`, `buildGroupExportBundle`, `buildPersonalBackupBundle`, `previewImportSource/Bundle`, `importFromSource/Bundle`; `ImportPreview`, `ImportResult` | любые операции с данными; секции разделены `// ---- ... ----` |
 | `data/setting_keys.dart` | `SettingKeys.*` (`profileId`, `onboardingDone`, `defaultSpace`, `reminderEnabled`, `reminderStartHour`, `reminderEndHour`, `lockWarned`, `groupManifest`) | новые локальные настройки |
 | `data/view_models.dart` | `ProductCardData`, `TryQueueItem` | UI-модели, производные от стримов |
 | `sync_core/export_format.dart` | `encodeExportBundle`, `decodeExportBundle`, `validateExportMap`, `canonicalJson`, `ImportProblem`, `ImportFormatException` | экспорт/импорт, валидация, отказы |
 | `sync_core/merge.dart` | `mergeVerdict(s)`, `mergeProduct`, `mergeMember`, `mergeManifest` | правила слияния (версии в пределах автора, tie-break по `canonicalJson`) |
 | `sync_core/invite.dart` | `Invite` (`toUri`, `tryParse`, `toJson`, `fromManifest`) | QR/файл-приглашение `tastememory://invite?...` |
+| `sync_core/photo_archive.dart` | `photoHashHex`, `encodeExportZip`, `decodeExportZip`, `decodeExportBytes`, `DecodedExportArchive` | ZIP «JSON + photos/<sha256>.webp» (Q7/ADR-026) |
 | `off/off_client.dart`, `off/off_enricher.dart` | `OffClient.fetchByGtin/parseResponse/toOffCode`, `OffEnricher.enrich/isFallbackName` | обогащение OFF (асинхронное, ошибки глушатся) |
 | `files/photo_picker.dart`, `files/file_transfer.dart` | `PhotoSource` (`gallery`/`camera`), `PhotoPicker`/`DevicePhotoPicker` (`pickAndCompress`/`pickAvatar` — WebP, JPEG fallback, data URI), `FileTransfer`/`SafFileTransfer`/`PickedTextFile` | фото/аватар и SAF-файлы (интерфейсы — для фейков в тестах) |
 | `reminders/reminder_gateway.dart`, `reminder_coordinator.dart` | `ReminderGateway`/`LocalReminderGateway`, `ReminderCoordinator` (`start`, `requestPermission`, `syncNow`, `notificationsEnabled`) | неточные напоминания |
@@ -130,7 +131,7 @@
 | `reminderCoordinatorProvider` | `Provider<ReminderCoordinator>` | watch в `TasteMemoryApp`; `start()` слушает стримы |
 | `offClientProvider/offEnricherProvider/photoPickerProvider/fileTransferProvider/reminderGatewayProvider` | `Provider` | сервисы; в тестах подменяются фейками |
 
-## 6. Карта тестов (188 тестов, `flutter test --timeout 60s` ≈ 10 c)
+## 6. Карта тестов (198 тестов, `flutter test --timeout 60s` ≈ 10 c)
 
 | Файл | Покрытие |
 |---|---|

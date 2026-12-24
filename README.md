@@ -36,6 +36,18 @@ Dart-пакет `tastememory`, applicationId/namespace `com.kirillhod.tastememor
 приглашения не меняются; `name_updated_at` позволяет передать новое имя при импорте)
 и увидеть ID группы.
 
+В v0.5.0 (фаза 2, первый шаг, ADR-026): у товара появилось поле `photo_hash`
+(SHA-256, БД схема v3), фото адресуются по содержимому (`photos/<hash>.webp`);
+кнопка «Экспорт с фото» собирает один ZIP (`tastememory-export.json` +
+`photos/<hash>.webp`) для удалённой отправки, «Импорт файла» распознаёт ZIP и
+проверяет хеши перед атомарным импортом. Добавлены пакеты `archive` и `crypto`.
+SAF-папка/LAN-синк — следующие шаги фазы 2.
+
+Фаза 2 (синк) — план по Q7 (ADR-026): фото товаров остаются отдельными файлами
+`photos/<sha256>.webp` (поле `photo_hash` у товара), обычный экспорт — JSON с
+метаданными, «Экспорт с фото» — ZIP «JSON + фото» для удалённой отправки, SAF-папка
+`group/<author_id>.json` + `group/photos/` для постоянного синка, затем LAN/hotspot.
+
 Гейт фазы 0 принят владелец по устройству 1 (ADR-014), фаза 1 реализована:
 
 - **S0 Онбординг:** ценность → разрешения (камера запрашивается сканером, уведомления
@@ -71,19 +83,18 @@ Dart-пакет `tastememory`, applicationId/namespace `com.kirillhod.tastememor
 Что проверено (2026-12-24):
 
 - `flutter analyze` — чисто;
-- `flutter test` — **188 тестов, все зелёные** (ядро, drift-БД и инварианты 1–7,
+- `flutter test` — **198 тестов, все зелёные** (ядро, drift-БД и инварианты 1–7,
   OFF, виджет-тесты онбординга, каталога, карточки, группы/импорта, настроек, очереди,
   редактирования товара, аватара и выбора источника фото, инварианты манифеста);
-- `flutter build apk --release --split-per-abi` — **APK 0.4.0:** `arm64-v8a` **28.3 МБ**,
-  `armeabi-v7a` 24.7 МБ, `x86_64` 30.6 МБ (versionName 0.4.0, versionCode 2006).
+- `flutter build apk --release --split-per-abi` — **APK 0.5.0:** `arm64-v8a` **29.1 МБ**,
+  `armeabi-v7a` 25.8 МБ, `x86_64` 31.3 МБ (versionName 0.5.0, versionCode 2007).
   Проверено `aapt2`: `com.kirillhod.tastememory`, label `TasteMemory`, minSdk 24,
   targetSdk 36, compileSdk 37, разрешения без `SCHEDULE_EXACT_ALARM`, storage и
   `FOREGROUND_SERVICE*` (workmanager-разрешения foreground явно удалены через
   `tools:node="remove"`; остались `VIBRATE` от уведомлений и `WAKE_LOCK` от
   workmanager — normal permissions), receiver'ы напоминаний на месте. Установлено на
-  телефон the test Android phone как новый пакет `com.kirillhod.tastememory` (2026-12-24
-  20:37); старая тестовая установка `com.kirillhod.mytaste` удалена.
-- **Размер APK:** `arm64-v8a` 28.3 МБ — чуть выше цели ~25 МБ (в фазе 0 было 23.1 МБ).
+  телефон the test Android phone обновлением поверх 0.4.0 (2026-12-24 20:53).
+- **Размер APK:** `arm64-v8a` 29.1 МБ — выше цели ~25 МБ (в фазе 0 было 23.1 МБ; +0.8 МБ в 0.5.0 дали `archive`/`crypto` для ZIP-экспорта с фото).
   Что добавило вес: SQLite (`sqlite3`), `flutter_local_notifications`, `image_picker`,
   `flutter_image_compress`, `saf_util`/`saf_stream`, `cached_network_image`, `qr_flutter`.
   Кандидаты на оптимизацию — R8/ресурс-shrink и ревизия зависимостей (Q10, ADR-020).

@@ -37,8 +37,8 @@
   фото товаров и аватаров (JPEG fallback), в pubspec добавлены пакеты фазы 2
   (`bonsoir ^7.1.6`, `shelf ^1.4.3`, `workmanager ^0.10.11`, dev `patrol ^4.12.0`),
   184 теста зелёные, `flutter analyze` чист; версия pubspec `0.3.2+5`. Q3/Q8/Q9/Q10
-  закрыты (Q4 — выбран GPL-3.0-or-later, ADR-023), Q2 отложен owner, Q5/Q7
-  обсуждаются. APK 0.3.2 (arm64-v8a 28.3 МБ, versionCode 2005) установлен на телефон;
+  закрыты (Q4 — GPL-3.0-or-later, ADR-023; Q7 — A+ZIP, ADR-026), Q2 отложен owner,
+  Q5 ждёт фидбэк owner. APK 0.3.2 (arm64-v8a 28.3 МБ, versionCode 2005) установлен на телефон;
   теги `v0.3.0`, `v0.3.1`, `v0.3.2`.
 - **v0.4.0 — переименование в TasteMemory (ADR-024):** везде заменено имя
   (label/ARB/доки/APK), Dart-пакет `tastememory` (импорты `package:tastememory/...`),
@@ -49,12 +49,19 @@
   удалена с телефона; APK 0.4.0 (arm64-v8a 28.3 МБ, versionCode 2006) установлен как
   новый пакет; 188 тестов зелёные, `flutter analyze` чист; тег `v0.4.0`. В настройках —
   редактирование названия группы (`updateGroupName`, `name_updated_at` в манифесте).
-- **Фаза 2 (следующая, НЕ начата):** QR-парование/вход (S6.3), mDNS + HTTP-обмен
-  (`bonsoir`, `shelf`), hotspot (нативный Kotlin `LocalOnlyHotspot`), SAF-папка (C),
-  «Синк сейчас» и реальная свежесть по синку, роли/выход/возврат (S6.7), файлы
-  авторов `group/<author_id>.json` (инвариант 1 на диске), `workmanager`/`patrol`.
-  Пакеты `bonsoir`, `shelf`, `workmanager`, `patrol` уже добавлены в pubspec
-  (одобрены owner 2026-12-24), но код синка ещё не начат.
+- **v0.5.0 (фаза 2, шаг 1 — Q7/ADR-026):** `Product.photoHash` (JSON `photo_hash`,
+  БД схема v3, миграция `products.photo_hash`), фото по SHA-256
+  `photos/<hash>.webp`, «Экспорт с фото» — ZIP (`tastememory-export.json` + фото),
+  импорт ZIP с проверкой хешей и локальным сохранением в `docs/photos/<hash>.<ext>`;
+  добавлены `archive ^4.8.0` и `crypto ^3.0.8`. 198 тестов зелёные. SAF-папка и LAN
+  ещё не реализованы. APK 0.5.0 (arm64-v8a 29.1 МБ, versionCode 2007) установлен на
+  телефон; тег `v0.5.0`.
+- **Фаза 2 (в работе: v0.5.0 — шаг 1, фото/ZIP по Q7):** осталось: SAF-папка
+  `group/<author_id>.json` + `group/photos/` (C, инвариант 1 на диске), QR-вход (S6.3),
+  mDNS + HTTP-обмен (`bonsoir`, `shelf`), hotspot (нативный Kotlin
+  `LocalOnlyHotspot`), «Синк сейчас» и реальная свежесть по синку, роли/выход/возврат
+  (S6.7), `workmanager`/`patrol`. Пакеты `bonsoir`, `shelf`, `workmanager`,
+  `patrol`, `archive`, `crypto` уже добавлены в pubspec.
 - Ветка `main`, remote нет (локальный репозиторий), push не делать без owner.
 
 ## 3. Скоуп-страж (SPEC §1, §11)
@@ -201,6 +208,13 @@ test/              core/ data/ features/ app/ invariants/ support/
   побеждает при слиянии; `OffEnricher` не перезаписывает пользовательское имя.
 - **Фото**: `PhotoPicker.pickAndCompress({source})` и `pickAvatar({source})`;
   `PhotoSource.gallery | camera`; UI-выбор источника — `showPhotoSourceSheet`.
+- **Перенос фото товаров (Q7)**: `Product.photoHash` = SHA-256 локального файла;
+  JSON-экспорт — метаданные; ZIP «с фото» (`core/sync_core/photo_archive.dart`:
+  `encodeExportZip/decodeExportZip/decodeExportBytes`) содержит
+  `tastememory-export.json` + `photos/<sha256>.webp`; `importBundle(bundle, photos:)`
+  сохраняет файлы в `docs/photos/<hash>.<ext>` и обновляет `photoPath`, только если
+  `photoHash` победившего товара совпадает; более старое фото не перезаписывает новое.
+  `TasteMemoryRepository.collectPhotoBytes` собирает байты для экспорта.
 
 ### Провайдеры (`core/providers.dart`)
 
@@ -327,8 +341,9 @@ receiver'ы напоминаний + boot; gradle: minSdk 24, applicationId, н�
 ## 10. Открытые вопросы owner (полностью — `docs/DECISIONS.md`)
 
 Q2 upload-keystore для RuStore/Play (отложен owner) · Q5 машинный en-черновик
-(переключатель языка уже есть, ждём фидбэк owner) · Q6 `path_provider` сверх §7 ·
-Q7 фото товаров в экспорте (формат WebP выбран, открыт способ переноса: файлы/миниатюры).
-Закрыты: Q3 (OFF как есть), Q4 (GPL-3.0-or-later, ADR-023), Q8 (язык уведомлений = язык
-приложения), Q9 (чистка `C:`), Q10 (размер APK не оптимизируем).
+(переключатель языка уже есть, ждём фидбэк owner) · Q6 `path_provider` сверх §7.
+Закрыты: Q3 (OFF как есть), Q4 (GPL-3.0-or-later, ADR-023), Q7 (фото товаров:
+WebP + content-addressed `photos/<sha256>.webp` + ZIP «JSON + фото» + SAF-папка,
+ADR-026), Q8 (язык уведомлений = язык приложения), Q9 (чистка `C:`), Q10 (размер APK
+не оптимизируем).
 До ответа — поведение по умолчанию из ADR, ничего не менять самовольно.
