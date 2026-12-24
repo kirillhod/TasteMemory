@@ -25,11 +25,11 @@ SPEC wins. Decisions in SPEC §2 are fixed; new or disputed points go to
 - `v0.6.x`–`v0.8.0` (ADR-028–034): LAN sync/hotspot/roles/icons; multi-group stages 1–2
   (`GroupsScreen`, per-group freshness DB v5, context-scoped LAN/background, share-to-group,
   note guard, honest no-change sync; tags `v0.7.0`–`v0.8.0`).
-- `v0.9.0` (S9/ADR-035) shopping stage 1: `Lists` tab, personal lists, manual products,
-  qty/unit, local `takenQty`, bought section/sort/filter, scan auto-take/Undo/sheet; DB v6;
-  234 tests green, analyze clean; installed test phone (second phone disconnected); tag `v0.9.0`.
-  Group lists/sync — stage 2.
-- Remaining: shopping group sync/polish, SAF S6.6, live hotspot/Patrol/workmanager.
+- `v0.9.0`–`v0.9.1` (S9/ADR-035) shopping stage 1: `Lists` tab, personal lists, manual
+  products, qty/unit, compact `taken/needed` + quick +/-, reusable start/finish reset,
+  scan auto-take/Undo/sheet; DB v6; 234 tests green, analyze clean; built; tag `v0.9.1`.
+  Group lists — stage 2.
+- Remaining: shopping group sync, SAF S6.6, live hotspot/Patrol/workmanager.
 - Branch `main`, no remote; do not push without the owner.
 
 ## 3. Scope guard (SPEC §1, §11)
@@ -153,8 +153,9 @@ manual, try_queue, group, settings); `lib/l10n/` (ARB + generated). Symbols and 
 - **Photo picking:** `PhotoPicker.pickAndCompress({source})` / `pickAvatar({source})`;
   `PhotoSource.gallery | camera`; UI sheet `showPhotoSourceSheet`.
 - **Shopping lists (S9/ADR-035):** every item references a catalog product (manual product
-  for barcode-less goods); personal lists (`groupId=''`) never exported; `takenQty` is
-  local-only never exported/synced; D4 merge moves/merges list lines; no prices/recipes/stock.
+  for no barcode); personal lists (`groupId=''`) never exported; `takenQty` local-only
+  never exported/synced; start/finish resets progress, list stays reusable; D4 merge
+  moves/merges lines; no prices/recipes/stock.
 - **LAN/roles (ADR-028/029/034):** `buildAuthorExportBundle()` = my group verdicts only;
   `LanSyncServer`/`exchangeWithPeer` use `x-tm-key`, group/key + photo SHA-256 checks.
   `LanSyncCoordinator` runs only in Group context (restarts on switch, stops in Personal);
@@ -171,9 +172,9 @@ manual, try_queue, group, settings); `lib/l10n/` (ARB + generated). Symbols and 
   `flutter/material.dart`). All user strings via `AppLocalizations` (ARB ru template + en
   in sync; `flutter gen-l10n` after ARB edits). `HomeShell` keeps `IndexedStack` of 5 tabs
   (Products, Scan, Try, Lists, Group) driven by `homeTabProvider`; scanner stays mounted but its camera is on demand
-  (starts on the active Scan tab, sleeps 12 s after leaving, stops in background;
-  ADR-027), callbacks ignored unless the tab is active, route is current and `_busy` is
-  false; debounce via `ScanDebouncer`. Scanner is
+  (starts on active Scan tab, sleeps 12 s after leaving, stops in background; ADR-027),
+  callbacks ignored unless tab active, route current, `_busy` false; debounce
+  `ScanDebouncer`. Scanner is
   always dark (`AppTheme.dark()` + `ScannerColors`). S3 card: (a) my verdict, (b) 3 buttons,
   (c) unknown → `UnknownProductScreen`. Freshness > 24 h only for foreign data of active
   group; "left" from `manifest.member.leftAt`. `ManualAddScreen` pops `productRef`; caller
