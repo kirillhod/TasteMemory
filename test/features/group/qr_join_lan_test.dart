@@ -112,13 +112,13 @@ void main() {
 
     await tester.tap(find.widgetWithText(FilledButton, 'Обменяться'));
     await tester.pumpAndSettle();
-    expect(find.textContaining('С Мама: товаров 1, вердиктов 2, фото 0'), findsOneWidget);
+    expect(find.textContaining('Изменения с Мама: товаров 1, вердиктов 2, фото 0'), findsOneWidget);
     await drainSnackBars(tester);
 
     h.lan.onSync = (LanPeer p) => _result(p);
     await tester.tap(find.widgetWithText(FilledButton, 'Обменяться'));
     await tester.pumpAndSettle();
-    expect(find.text('С Мама: всё уже актуально'), findsOneWidget);
+    expect(find.text('С Мама: всё уже актуально — изменений нет'), findsOneWidget);
     await drainSnackBars(tester);
 
     h.lan.nextSyncError = const LanSyncException('boom');

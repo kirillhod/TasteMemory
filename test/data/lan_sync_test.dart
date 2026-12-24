@@ -52,7 +52,7 @@ void main() {
     driftRuntimeOptions.dontWarnAboutMultipleDatabases = true;
   });
 
-  test('joinGroup creates a same-key manifest with me as editor, refuses a foreign group, and rejoin clears leftAt',
+  test('joinGroup creates a new group with me as editor, supports multiple groups, and rejoin clears leftAt',
       () async {
     final _Peer alice = _Peer(tempDocs('tm_join_alice_'));
     addTearDown(alice.close);
@@ -72,19 +72,29 @@ void main() {
 
     // Rejoin after leaving clears the "left" badge.
     final String bobId = (await bob.repo.myProfile())!.id;
-    await bob.repo.setSetting('group_manifest', jsonEncode(
-      joined.copyWith(
-        members: <GroupMember>[
-          joined.memberById(bobId)!.copyWith(leftAt: DateTime.utc(2026, 12, 24, 13)),
-        ],
-      ).toJson(),
-    ));
+    await bob.repo.setSetting(
+      'group_manifests',
+      jsonEncode(<String, Object>{
+        joined.groupId: joined
+            .copyWith(
+              members: <GroupMember>[
+                joined.memberById(bobId)!.copyWith(leftAt: DateTime.utc(2026, 12, 24, 13)),
+              ],
+            )
+            .toJson(),
+      }),
+    );
     final GroupManifest rejoined = await bob.repo.joinGroup(invite);
     expect(rejoined.memberById(bobId)!.leftAt, isNull);
 
-    // A second, different group is refused.
-    final Invite other = Invite(groupId: 'other', groupName: 'Чужая', key: 'abcd');
-    expect(() => bob.repo.joinGroup(other), throwsStateError);
+    // A second, different group is added; both groups stay available and the
+    // joined group becomes active.
+    final Invite other = Invite(groupId: 'other', groupName: 'Друзья', key: 'abcd');
+    final GroupManifest second = await bob.repo.joinGroup(other);
+    expect(second.groupId, 'other');
+    expect(second.name, 'Друзья');
+    expect((await bob.repo.readManifests()).map((GroupManifest m) => m.groupId), containsAll(<String>['other', created.groupId]));
+    expect((await bob.repo.readManifest())!.groupId, 'other');
   });
 
   test('connection refused is reported as LanSyncUnreachableException', () async {

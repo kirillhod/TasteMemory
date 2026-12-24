@@ -10,6 +10,7 @@ import '../../../core/sync_core/invite.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../l10n/generated/app_localizations.dart';
 import '../../group/join_group_screen.dart';
+import '../../group/widgets/context_switcher.dart';
 import '../../manual/manual_add_screen.dart';
 import '../../verdict/presentation/product_card_screen.dart';
 import '../application/scanner_providers.dart';
@@ -288,6 +289,11 @@ class _ScannerTabState extends ConsumerState<ScannerTab> with WidgetsBindingObse
   Widget build(BuildContext context) {
     final AppLocalizations l10n = AppLocalizations.of(context);
     final MobileScannerController controller = _controller;
+    final String contextName = activeContextName(
+      context,
+      ref.watch(activeSpaceProvider),
+      ref.watch(manifestProvider),
+    );
 
     return Theme(
       data: AppTheme.dark(),
@@ -308,8 +314,46 @@ class _ScannerTabState extends ConsumerState<ScannerTab> with WidgetsBindingObse
                 onEnterCode: () => unawaited(_enterCode()),
                 onManual: () => unawaited(_addManually()),
               ),
-              overlayBuilder: (BuildContext context, BoxConstraints constraints) => IgnorePointer(
-                child: ScannerOverlay(hint: l10n.scanHint, subHint: l10n.tapToFocusHint),
+              overlayBuilder: (BuildContext context, BoxConstraints constraints) => Stack(
+                fit: StackFit.expand,
+                children: <Widget>[
+                  IgnorePointer(
+                    child: ScannerOverlay(hint: l10n.scanHint, subHint: l10n.tapToFocusHint),
+                  ),
+                  SafeArea(
+                    child: Align(
+                      alignment: Alignment.topLeft,
+                      child: Padding(
+                        padding: const EdgeInsets.all(12),
+                        child: IgnorePointer(
+                          child: Container(
+                            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                            decoration: BoxDecoration(
+                              color: Colors.black.withValues(alpha: 0.62),
+                              borderRadius: BorderRadius.circular(999),
+                              border: Border.all(color: Colors.white24),
+                            ),
+                            child: Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: <Widget>[
+                                const Icon(Icons.group_outlined, color: Colors.white, size: 16),
+                                const SizedBox(width: 6),
+                                ConstrainedBox(
+                                  constraints: const BoxConstraints(maxWidth: 220),
+                                  child: Text(
+                                    l10n.contextTargetLabel(contextName),
+                                    overflow: TextOverflow.ellipsis,
+                                    style: const TextStyle(color: Colors.white, fontSize: 12),
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                ],
               ),
             ),
             ValueListenableBuilder<MobileScannerState>(

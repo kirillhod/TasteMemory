@@ -7,6 +7,7 @@ import '../../../core/ui/product_thumb.dart';
 import '../../../core/ui/verdict_style.dart';
 import '../../../l10n/generated/app_localizations.dart';
 import '../../group/family_empty_state.dart';
+import '../../group/widgets/context_switcher.dart';
 import '../../settings/settings_screen.dart';
 import '../../verdict/presentation/product_card_screen.dart';
 import '../domain/catalog_view.dart';
@@ -44,7 +45,7 @@ class _CatalogPageState extends ConsumerState<CatalogPage> {
 
     return Scaffold(
       appBar: AppBar(
-        title: Text(l10n.catalogTitle),
+        title: const GroupContextSwitcher(),
         actions: <Widget>[
           IconButton(
             tooltip: l10n.settingsTitle,

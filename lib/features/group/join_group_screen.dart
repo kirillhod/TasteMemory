@@ -67,14 +67,6 @@ class _JoinGroupScreenState extends ConsumerState<JoinGroupScreen> {
     setState(() => _error = false);
 
     final TasteMemoryRepository repo = ref.read(repositoryProvider);
-    final GroupManifest? existing = await repo.readManifest();
-    if (!mounted) {
-      return;
-    }
-    if (existing != null && existing.groupId != widget.invite.groupId) {
-      messenger.showSnackBar(SnackBar(content: Text(l10n.joinGroupAlreadyIn)));
-      return;
-    }
 
     // D1 is shown to the joiner too, with an explicit confirmation.
     final bool? confirmed = await showD1Dialog(context);

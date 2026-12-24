@@ -120,18 +120,22 @@ class _JoinPairingScreenState extends ConsumerState<JoinPairingScreen> {
         return;
       }
       setState(() => _syncing = false);
+      final bool changed =
+          result.hasChanges || result.photosReceived > 0 || result.groupMerged;
       await showDialog<void>(
         context: context,
         barrierDismissible: false,
         builder: (BuildContext ctx) => AlertDialog(
           title: Text(l10n.syncDoneTitle),
           content: Text(
-            l10n.syncDoneBody(
-              result.productsAdded + result.productsUpdated,
-              result.verdictsAdded + result.verdictsUpdated,
-              result.photosReceived,
-              result.authorsAdded,
-            ),
+            changed
+                ? l10n.syncDoneBody(
+                    result.productsAdded + result.productsUpdated,
+                    result.verdictsAdded + result.verdictsUpdated,
+                    result.photosReceived,
+                    result.authorsAdded,
+                  )
+                : l10n.syncDoneNoChanges,
           ),
           actions: <Widget>[
             FilledButton(

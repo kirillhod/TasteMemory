@@ -156,7 +156,7 @@ void main() {
       await tester.pumpWidget(wrapApp(h, const FamilyPage()));
       await settleDatabase(tester);
 
-      expect(find.text('Моя семья'), findsOneWidget);
+      expect(find.text('Моя семья'), findsWidgets);
       expect(find.text('Участники'), findsOneWidget);
       expect(find.text('это вы'), findsOneWidget);
       expect(find.text('владелец'), findsOneWidget);

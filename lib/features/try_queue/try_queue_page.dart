@@ -8,6 +8,7 @@ import '../../core/providers.dart';
 import '../../core/ui/product_thumb.dart';
 import '../../core/ui/verdict_style.dart';
 import '../../l10n/generated/app_localizations.dart';
+import '../group/widgets/context_switcher.dart';
 import '../settings/settings_screen.dart';
 import '../verdict/presentation/product_card_screen.dart';
 
@@ -28,7 +29,7 @@ class TryQueuePage extends ConsumerWidget {
 
     return Scaffold(
       appBar: AppBar(
-        title: Text(l10n.tryTitle),
+        title: const GroupContextSwitcher(),
         actions: <Widget>[
           IconButton(
             tooltip: l10n.tryReminderSettings,

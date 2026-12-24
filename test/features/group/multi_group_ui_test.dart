@@ -1,0 +1,172 @@
+import 'dart:async';
+
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:tastememory/core/models/models.dart';
+import 'package:tastememory/core/providers.dart';
+import 'package:tastememory/features/catalog/presentation/catalog_page.dart';
+import 'package:tastememory/features/verdict/presentation/product_card_screen.dart';
+
+import '../../support/test_harness.dart';
+
+class _OpenCardHost extends StatelessWidget {
+  const _OpenCardHost(this.productRef);
+
+  final String productRef;
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      body: Builder(
+        builder: (BuildContext ctx) => Center(
+          child: FilledButton(
+            onPressed: () => Navigator.of(ctx).push(
+              MaterialPageRoute<void>(
+                builder: (BuildContext _) => ProductCardScreen(productRef: productRef),
+              ),
+            ),
+            child: const Text('open'),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+void main() {
+  setUpAll(setUpTestHarness);
+
+  testWidgets('header context switcher selects personal and any local group', (
+    WidgetTester tester,
+  ) async {
+    final TestHarness h = TestHarness();
+    addTearDown(h.close);
+    await h.onboard(withFamily: true);
+    final GroupManifest family = await h.repo.createGroup(name: 'Семья');
+    final GroupManifest friends = await h.repo.createGroup(name: 'Друзья', createNew: true);
+
+    await tester.pumpWidget(wrapApp(h, const CatalogPage()));
+    await settleDatabase(tester);
+
+    expect(find.text('Друзья'), findsOneWidget);
+    final ProviderContainer container = ProviderScope.containerOf(
+      tester.element(find.byType(CatalogPage)),
+    );
+    await tester.tap(find.text('Друзья'));
+    await tester.pumpAndSettle();
+    expect(find.text('Куда писать вердикты?'), findsOneWidget);
+    expect(find.text('Семья'), findsOneWidget);
+    expect(find.text('Личное'), findsWidgets);
+
+    await tester.tap(find.text('Семья').last);
+    await tester.pumpAndSettle();
+    expect(container.read(activeGroupIdProvider), family.groupId);
+    expect(container.read(activeSpaceProvider), Space.group);
+    expect(find.text('Семья'), findsOneWidget);
+
+    await tester.tap(find.text('Семья'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Личное').last);
+    await tester.pumpAndSettle();
+    expect(container.read(activeSpaceProvider), Space.personal);
+    expect(find.text('Личное'), findsWidgets);
+
+    await unmountApp(tester);
+  });
+
+  testWidgets('product card shows target context and shares card + my verdict to another group', (
+    WidgetTester tester,
+  ) async {
+    useTallViewport(tester);
+    final TestHarness h = TestHarness();
+    addTearDown(h.close);
+    await h.onboard(withFamily: true);
+    await h.repo.createGroup(name: 'Семья');
+    final GroupManifest friends = await h.repo.createGroup(name: 'Друзья', createNew: true);
+    final Product p = await h.repo.createManualProduct(name: 'Лимонад');
+    await h.repo.putVerdict(
+      productRef: p.ref,
+      space: Space.group,
+      value: VerdictValue.buy,
+      note: 'вкусный',
+    );
+
+    await tester.pumpWidget(wrapApp(h, ProductCardScreen(productRef: p.ref)));
+    await settleDatabase(tester);
+
+    expect(find.text('Пишу в: Друзья'), findsOneWidget);
+    await tester.tap(find.byType(PopupMenuButton<String>));
+    await tester.pumpAndSettle();
+    expect(find.text('Поделиться в другую группу…'), findsOneWidget);
+    await tester.tap(find.text('Поделиться в другую группу…'));
+    await tester.pumpAndSettle();
+    expect(find.text('Куда перенести карточку?'), findsOneWidget);
+    await tester.tap(find.text('Семья').last);
+    await tester.pumpAndSettle();
+    expect(find.textContaining('перенесены в «Семья»'), findsOneWidget);
+
+    final GroupManifest family = (await h.repo.readManifests())
+        .firstWhere((GroupManifest m) => m.name == 'Семья');
+    final List<Verdict> familyVerdicts = (await tester.runAsync(
+      () => h.repo.watchVerdictsFor(space: Space.group, groupId: family.groupId).first,
+    ))!;
+    expect(familyVerdicts.single.value, VerdictValue.buy);
+    expect(familyVerdicts.single.note, 'вкусный');
+    expect(friends.groupId, isNot(family.groupId));
+    await drainSnackBars(tester);
+    await unmountApp(tester);
+  });
+
+  testWidgets('unsaved note guard: stay, discard, or save before leaving the card', (
+    WidgetTester tester,
+  ) async {
+    useTallViewport(tester);
+    final TestHarness h = TestHarness();
+    addTearDown(h.close);
+    await h.onboard(withFamily: false);
+    final Product p = await h.repo.quickAddProduct(gtin14: '04605825007430', name: 'Йогурт');
+    await h.repo.putVerdict(
+      productRef: p.ref,
+      space: Space.personal,
+      value: VerdictValue.buy,
+      note: 'старая',
+    );
+
+    await tester.pumpWidget(wrapApp(h, _OpenCardHost(p.ref)));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('open'));
+    await settleDatabase(tester);
+
+    await tester.enterText(find.byType(TextField), 'новая заметка');
+    await tester.tap(find.byType(BackButton));
+    await tester.pumpAndSettle();
+    expect(find.text('Несохранённая заметка'), findsOneWidget);
+
+    // Stay keeps the card and the typed text.
+    await tester.tap(find.text('Остаться'));
+    await tester.pumpAndSettle();
+    expect(find.byType(ProductCardScreen), findsOneWidget);
+
+    // Discard leaves without changing the stored note.
+    await tester.tap(find.byType(BackButton));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Не сохранять'));
+    await tester.pumpAndSettle();
+    expect(find.byType(ProductCardScreen), findsNothing);
+    expect((await repoVerdicts(tester, h)).single.note, 'старая');
+
+    // Reopen, edit and save from the guard dialog.
+    await tester.tap(find.text('open'));
+    await settleDatabase(tester);
+    await tester.enterText(find.byType(TextField), 'сохранённая');
+    await tester.tap(find.byType(BackButton));
+    await tester.pumpAndSettle();
+    await tester.tap(find.widgetWithText(FilledButton, 'Сохранить заметку'));
+    await settleDatabase(tester);
+    expect(find.byType(ProductCardScreen), findsNothing);
+    expect((await repoVerdicts(tester, h)).single.note, 'сохранённая');
+    await drainSnackBars(tester);
+    await unmountApp(tester);
+  });
+}

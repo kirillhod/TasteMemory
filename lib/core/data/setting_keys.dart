@@ -13,7 +13,16 @@ abstract final class SettingKeys {
   /// Set once D2 ("Нельзя развидеть") has been confirmed.
   static const String lockWarned = 'lock_warned';
 
-  /// JSON of the local GroupManifest (the single "Семья" group).
+  /// Legacy single-group manifest JSON (read for migration only).
   static const String groupManifest = 'group_manifest';
+
+  /// JSON map groupId -> GroupManifest for all local groups (ADR-031).
+  static const String groupManifests = 'group_manifests';
+
+  /// Currently selected group id ('' means no/last personal context).
+  static const String activeGroupId = 'active_group_id';
+
+  /// Persisted Personal/Group pane ('personal' or 'group').
+  static const String activeSpace = 'active_space';
   static const String lastImportAt = 'last_import_at';
 }

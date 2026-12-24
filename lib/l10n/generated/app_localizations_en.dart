@@ -231,6 +231,43 @@ class AppLocalizationsEn extends AppLocalizations {
   String get groupJoinQrAction => 'Join by QR';
 
   @override
+  String get contextSwitchTitle => 'Where to save verdicts?';
+
+  @override
+  String contextTargetLabel(String name) {
+    return 'Saving to: $name';
+  }
+
+  @override
+  String get transferProductAction => 'Share to another group…';
+
+  @override
+  String get transferProductTitle => 'Where to share the product?';
+
+  @override
+  String transferProductDone(String group) {
+    return 'Product card and your verdict moved to “$group”';
+  }
+
+  @override
+  String transferProductFailed(String error) {
+    return 'Could not share the product: $error';
+  }
+
+  @override
+  String get groupRemoveAction => 'Remove from device';
+
+  @override
+  String get groupRemoveTitle => 'Remove group from device?';
+
+  @override
+  String get groupRemoveBody =>
+      'The local copy of this group and its verdicts will be removed from this phone. Other members keep their data.';
+
+  @override
+  String get groupRemoveDone => 'Group removed from device';
+
+  @override
   String get joinGroupTitle => 'Join group';
 
   @override
@@ -344,6 +381,22 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get cardSaveNote => 'Save note';
+
+  @override
+  String get cardUnsavedNoteTitle => 'Unsaved note';
+
+  @override
+  String get cardUnsavedNoteBody => 'Save the note before leaving?';
+
+  @override
+  String get cardUnsavedNoteNoVerdict =>
+      'A note is saved together with a verdict. Stay and pick a verdict or leave without saving?';
+
+  @override
+  String get cardUnsavedNoteDiscard => 'Discard';
+
+  @override
+  String get cardUnsavedNoteStay => 'Stay';
 
   @override
   String get cardNoteSaved => 'Note saved';
@@ -800,13 +853,17 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get syncDoneNoChanges =>
+      'Sync complete. Nothing new — everything is up to date.';
+
+  @override
   String syncPeerChanged(String name, int products, int verdicts, int photos) {
-    return 'With $name: $products products, $verdicts verdicts, $photos photos';
+    return 'Changes with $name: $products products, $verdicts verdicts, $photos photos';
   }
 
   @override
   String syncPeerNoChanges(String name) {
-    return 'With $name: everything is up to date';
+    return 'With $name: everything is up to date — no changes';
   }
 
   @override

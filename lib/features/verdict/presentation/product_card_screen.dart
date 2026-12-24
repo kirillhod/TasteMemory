@@ -12,6 +12,7 @@ import '../../../core/ui/profile_avatar.dart';
 import '../../../core/ui/verdict_style.dart';
 import '../../../l10n/generated/app_localizations.dart';
 import '../../catalog/domain/catalog_view.dart';
+import '../../group/widgets/context_switcher.dart';
 import '../../manual/product_edit_screen.dart';
 
 /// S3 product card.
@@ -33,7 +34,11 @@ class _ProductCardScreenState extends ConsumerState<ProductCardScreen> {
   final TextEditingController _note = TextEditingController();
   String? _noteSpace;
   bool _noteLoaded = false;
+  String _savedNote = '';
   bool _busy = false;
+
+  bool get _hasUnsavedNote =>
+      _noteLoaded && _note.text.trim() != _savedNote.trim();
 
   @override
   void dispose() {
@@ -53,6 +58,7 @@ class _ProductCardScreenState extends ConsumerState<ProductCardScreen> {
     final String text = mine?.note ?? '';
     _noteSpace = space.name;
     _noteLoaded = true;
+    _savedNote = text.trim();
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted || _note.text == text) {
         return;
@@ -91,6 +97,7 @@ class _ProductCardScreenState extends ConsumerState<ProductCardScreen> {
         stars: stars,
         note: _noteText,
       );
+      _savedNote = _noteText ?? '';
     } on Object catch (error) {
       _snack(error.toString());
     } finally {
@@ -102,6 +109,123 @@ class _ProductCardScreenState extends ConsumerState<ProductCardScreen> {
     final AppLocalizations l10n = AppLocalizations.of(context);
     await _put(mine.value, stars: mine.stars);
     _snack(l10n.cardNoteSaved);
+  }
+
+  Future<String?> _askUnsavedNote({required bool hasVerdict}) {
+    return showDialog<String>(
+      context: context,
+      barrierDismissible: false,
+      builder: (BuildContext ctx) {
+        final AppLocalizations l10n = AppLocalizations.of(ctx);
+        return AlertDialog(
+          title: Text(l10n.cardUnsavedNoteTitle),
+          content: Text(hasVerdict ? l10n.cardUnsavedNoteBody : l10n.cardUnsavedNoteNoVerdict),
+          actions: <Widget>[
+            TextButton(
+              onPressed: () => Navigator.of(ctx).pop('stay'),
+              child: Text(l10n.cardUnsavedNoteStay),
+            ),
+            TextButton(
+              onPressed: () => Navigator.of(ctx).pop('discard'),
+              child: Text(l10n.cardUnsavedNoteDiscard),
+            ),
+            if (hasVerdict)
+              FilledButton(
+                onPressed: () => Navigator.of(ctx).pop('save'),
+                child: Text(l10n.cardSaveNote),
+              ),
+          ],
+        );
+      },
+    );
+  }
+
+  Future<void> _confirmLeave(Verdict? mine) async {
+    final String? action = await _askUnsavedNote(hasVerdict: mine != null);
+    if (!mounted || action == null || action == 'stay') {
+      return;
+    }
+    if (action == 'save' && mine != null) {
+      await _saveNote(mine);
+      if (!mounted || _hasUnsavedNote) {
+        return;
+      }
+    }
+    if (mounted) {
+      Navigator.of(context).pop();
+    }
+  }
+
+  Future<void> _changeSpace(Space target, Space current, Verdict? mine) async {
+    if (target == current) {
+      return;
+    }
+    if (_hasUnsavedNote) {
+      final String? action = await _askUnsavedNote(hasVerdict: mine != null);
+      if (!mounted || action == null || action == 'stay') {
+        return;
+      }
+      if (action == 'save' && mine != null) {
+        await _saveNote(mine);
+        if (!mounted || _hasUnsavedNote) {
+          return;
+        }
+      }
+    }
+    if (mounted) {
+      ref.read(spaceSelectionProvider.notifier).select(target);
+    }
+  }
+
+  Future<void> _shareProduct(
+    Product product,
+    Space sourceSpace,
+    String? sourceGroupId,
+    List<GroupManifest> targets,
+  ) async {
+    final GroupManifest? target = await showModalBottomSheet<GroupManifest>(
+      context: context,
+      showDragHandle: true,
+      builder: (BuildContext sheetContext) {
+        final AppLocalizations l10n = AppLocalizations.of(sheetContext);
+        return SafeArea(
+          child: ListView(
+            shrinkWrap: true,
+            children: <Widget>[
+              Padding(
+                padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+                child: Text(l10n.transferProductTitle, style: Theme.of(sheetContext).textTheme.titleMedium),
+              ),
+              for (final GroupManifest g in targets)
+                ListTile(
+                  leading: const Icon(Icons.group_outlined),
+                  title: Text(g.name, overflow: TextOverflow.ellipsis),
+                  onTap: () => Navigator.of(sheetContext).pop(g),
+                ),
+            ],
+          ),
+        );
+      },
+    );
+    if (target == null || !mounted) {
+      return;
+    }
+    final AppLocalizations l10n = AppLocalizations.of(context);
+    try {
+      await ref.read(repositoryProvider).transferProductToGroup(
+        productRef: product.ref,
+        targetGroupId: target.groupId,
+        sourceSpace: sourceSpace,
+        sourceGroupId: sourceGroupId,
+      );
+      if (mounted) {
+        _snack(l10n.transferProductDone(target.name));
+      }
+    } on Object catch (error) {
+      if (mounted) {
+        _snack(l10n.transferProductFailed(error.toString()));
+      }
+    }
   }
 
   Future<void> _delete(Space space) async {
@@ -128,6 +252,8 @@ class _ProductCardScreenState extends ConsumerState<ProductCardScreen> {
       return;
     }
     await ref.read(repositoryProvider).deleteVerdict(productRef: widget.productRef, space: space);
+    _note.clear();
+    _savedNote = '';
     _snack(l10n.cardVerdictDeleted);
   }
 
@@ -255,6 +381,8 @@ class _ProductCardScreenState extends ConsumerState<ProductCardScreen> {
     final AuthorProfile? me = ref.watch(myProfileProvider);
     final Space space = ref.watch(writeSpaceProvider);
     final GroupManifest? manifest = ref.watch(manifestProvider);
+    final List<GroupManifest> allGroups = ref.watch(manifestsProvider);
+    final String? activeGroupId = ref.watch(activeGroupIdProvider);
     final bool canWriteGroup = ref.watch(canWriteGroupProvider);
     final GroupMember? myMember = me == null ? null : manifest?.memberById(me.id);
     final bool groupReadOnly = space == Space.group && !canWriteGroup;
@@ -278,8 +406,20 @@ class _ProductCardScreenState extends ConsumerState<ProductCardScreen> {
               .where((Verdict v) => !v.deleted && v.space == Space.group && v.authorId != me?.id)
               .toList()
         : const <Verdict>[];
+    final List<GroupManifest> transferTargets = allGroups
+        .where((GroupManifest g) => !(space == Space.group && g.groupId == activeGroupId))
+        .toList();
+    final bool canTransfer = mine != null && transferTargets.isNotEmpty;
+    final String contextName = activeContextName(context, space, manifest);
 
-    return Scaffold(
+    return PopScope(
+      canPop: !_hasUnsavedNote,
+      onPopInvokedWithResult: (bool didPop, Object? _) {
+        if (!didPop) {
+          unawaited(_confirmLeave(mine));
+        }
+      },
+      child: Scaffold(
       appBar: AppBar(
         title: Text(l10n.cardTitle),
         actions: <Widget>[
@@ -292,15 +432,27 @@ class _ProductCardScreenState extends ConsumerState<ProductCardScreen> {
               ),
             ),
           ),
-          if (product.gtin == null)
+          if (product.gtin == null || canTransfer)
             PopupMenuButton<String>(
               onSelected: (String value) {
                 if (value == 'merge') {
                   unawaited(_mergeInto(product));
+                } else if (value == 'transfer') {
+                  unawaited(
+                    _shareProduct(
+                      product,
+                      space,
+                      space == Space.group ? activeGroupId : null,
+                      transferTargets,
+                    ),
+                  );
                 }
               },
               itemBuilder: (BuildContext context) => <PopupMenuEntry<String>>[
-                PopupMenuItem<String>(value: 'merge', child: Text(l10n.cardMergeAction)),
+                if (product.gtin == null)
+                  PopupMenuItem<String>(value: 'merge', child: Text(l10n.cardMergeAction)),
+                if (canTransfer)
+                  PopupMenuItem<String>(value: 'transfer', child: Text(l10n.transferProductAction)),
               ],
             ),
         ],
@@ -376,11 +528,29 @@ class _ProductCardScreenState extends ConsumerState<ProductCardScreen> {
                   ),
                 ],
                 selected: <Space>{space},
-                onSelectionChanged: (Set<Space> selection) =>
-                    ref.read(spaceSelectionProvider.notifier).select(selection.first),
+                onSelectionChanged: (Set<Space> selection) {
+                  unawaited(_changeSpace(selection.first, space, mine));
+                },
               ),
             ),
           ],
+          const SizedBox(height: 8),
+          Row(
+            children: <Widget>[
+              Icon(
+                space == Space.personal ? Icons.lock_outline : Icons.group_outlined,
+                size: 16,
+                color: theme.colorScheme.outline,
+              ),
+              const SizedBox(width: 6),
+              Expanded(
+                child: Text(
+                  l10n.contextTargetLabel(contextName),
+                  style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.outline),
+                ),
+              ),
+            ],
+          ),
           if (groupReadOnly) ...<Widget>[
             const SizedBox(height: 12),
             Container(
@@ -602,6 +772,7 @@ class _ProductCardScreenState extends ConsumerState<ProductCardScreen> {
                 ),
           ],
         ],
+      ),
       ),
     );
   }

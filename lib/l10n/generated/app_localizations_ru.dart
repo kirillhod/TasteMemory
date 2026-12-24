@@ -232,6 +232,43 @@ class AppLocalizationsRu extends AppLocalizations {
   String get groupJoinQrAction => 'Войти по QR';
 
   @override
+  String get contextSwitchTitle => 'Куда писать вердикты?';
+
+  @override
+  String contextTargetLabel(String name) {
+    return 'Пишу в: $name';
+  }
+
+  @override
+  String get transferProductAction => 'Поделиться в другую группу…';
+
+  @override
+  String get transferProductTitle => 'Куда перенести карточку?';
+
+  @override
+  String transferProductDone(String group) {
+    return 'Карточка и ваш вердикт перенесены в «$group»';
+  }
+
+  @override
+  String transferProductFailed(String error) {
+    return 'Не удалось перенести карточку: $error';
+  }
+
+  @override
+  String get groupRemoveAction => 'Убрать с устройства';
+
+  @override
+  String get groupRemoveTitle => 'Убрать группу с устройства?';
+
+  @override
+  String get groupRemoveBody =>
+      'Локальная копия этой группы и её вердикты будут удалены с этого телефона. У других участников данные останутся.';
+
+  @override
+  String get groupRemoveDone => 'Группа убрана с устройства';
+
+  @override
   String get joinGroupTitle => 'Вход в группу';
 
   @override
@@ -345,6 +382,22 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get cardSaveNote => 'Сохранить заметку';
+
+  @override
+  String get cardUnsavedNoteTitle => 'Несохранённая заметка';
+
+  @override
+  String get cardUnsavedNoteBody => 'Сохранить заметку перед выходом?';
+
+  @override
+  String get cardUnsavedNoteNoVerdict =>
+      'Заметка сохраняется вместе с вердиктом. Остаться и выбрать вердикт или выйти без сохранения?';
+
+  @override
+  String get cardUnsavedNoteDiscard => 'Не сохранять';
+
+  @override
+  String get cardUnsavedNoteStay => 'Остаться';
 
   @override
   String get cardNoteSaved => 'Заметка сохранена';
@@ -801,13 +854,17 @@ class AppLocalizationsRu extends AppLocalizations {
   }
 
   @override
+  String get syncDoneNoChanges =>
+      'Синхронизация завершена. Новых данных нет — всё уже актуально.';
+
+  @override
   String syncPeerChanged(String name, int products, int verdicts, int photos) {
-    return 'С $name: товаров $products, вердиктов $verdicts, фото $photos';
+    return 'Изменения с $name: товаров $products, вердиктов $verdicts, фото $photos';
   }
 
   @override
   String syncPeerNoChanges(String name) {
-    return 'С $name: всё уже актуально';
+    return 'С $name: всё уже актуально — изменений нет';
   }
 
   @override

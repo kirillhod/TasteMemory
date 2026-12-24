@@ -380,7 +380,10 @@ void main() {
       final GroupManifest withBob = group.copyWith(
         members: <GroupMember>[...group.members, member('bob', name: 'Боб', role: MemberRole.editor)],
       );
-      await h.repo.setSetting(SettingKeys.groupManifest, jsonEncode(withBob.toJson()));
+      await h.repo.setSetting(
+        SettingKeys.groupManifests,
+        jsonEncode(<String, Object>{withBob.groupId: withBob.toJson()}),
+      );
       final ExportBundle bobBundle = bundle(
         manifest: withBob,
         authors: <AuthorProfile>[

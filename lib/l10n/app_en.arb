@@ -73,6 +73,25 @@
   "groupCreateAction": "Create group",
   "groupImportAction": "Import file",
   "groupJoinQrAction": "Join by QR",
+  "contextSwitchTitle": "Where to save verdicts?",
+  "contextTargetLabel": "Saving to: {name}",
+  "@contextTargetLabel": {
+    "placeholders": { "name": { "type": "String" } }
+  },
+  "transferProductAction": "Share to another group…",
+  "transferProductTitle": "Where to share the product?",
+  "transferProductDone": "Product card and your verdict moved to “{group}”",
+  "@transferProductDone": {
+    "placeholders": { "group": { "type": "String" } }
+  },
+  "transferProductFailed": "Could not share the product: {error}",
+  "@transferProductFailed": {
+    "placeholders": { "error": { "type": "String" } }
+  },
+  "groupRemoveAction": "Remove from device",
+  "groupRemoveTitle": "Remove group from device?",
+  "groupRemoveBody": "The local copy of this group and its verdicts will be removed from this phone. Other members keep their data.",
+  "groupRemoveDone": "Group removed from device",
   "joinGroupTitle": "Join group",
   "joinGroupSubmit": "Join group",
   "joinGroupAlreadyIn": "You are already in another group. Leave it before joining a new one.",
@@ -109,6 +128,11 @@
   "cardChangeVerdict": "Change verdict",
   "cardNoteHint": "Note (e.g. “too sweet”)",
   "cardSaveNote": "Save note",
+  "cardUnsavedNoteTitle": "Unsaved note",
+  "cardUnsavedNoteBody": "Save the note before leaving?",
+  "cardUnsavedNoteNoVerdict": "A note is saved together with a verdict. Stay and pick a verdict or leave without saving?",
+  "cardUnsavedNoteDiscard": "Discard",
+  "cardUnsavedNoteStay": "Stay",
   "cardNoteSaved": "Note saved",
   "cardTryAdd": "To try",
   "cardTryAdded": "Added to “To try”",
@@ -267,7 +291,8 @@
   "@syncFailed": {
     "placeholders": { "error": { "type": "String" } }
   },
-  "syncPeerChanged": "With {name}: {products} products, {verdicts} verdicts, {photos} photos",
+  "syncDoneNoChanges": "Sync complete. Nothing new — everything is up to date.",
+  "syncPeerChanged": "Changes with {name}: {products} products, {verdicts} verdicts, {photos} photos",
   "@syncPeerChanged": {
     "placeholders": {
       "name": { "type": "String" },
@@ -276,7 +301,7 @@
       "photos": { "type": "int" }
     }
   },
-  "syncPeerNoChanges": "With {name}: everything is up to date",
+  "syncPeerNoChanges": "With {name}: everything is up to date — no changes",
   "@syncPeerNoChanges": {
     "placeholders": { "name": { "type": "String" } }
   },

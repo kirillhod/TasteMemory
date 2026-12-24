@@ -114,7 +114,7 @@ class _SyncNowScreenState extends ConsumerState<SyncNowScreen> {
       setState(() => _syncing = false);
       final int products = result.productsAdded + result.productsUpdated;
       final int verdicts = result.verdictsAdded + result.verdictsUpdated;
-      final String message = result.hasChanges || result.photosReceived > 0
+      final String message = result.hasChanges || result.photosReceived > 0 || result.groupMerged
           ? l10n.syncPeerChanged(peer.authorName, products, verdicts, result.photosReceived)
           : l10n.syncPeerNoChanges(peer.authorName);
       messenger.showSnackBar(SnackBar(content: Text(message)));

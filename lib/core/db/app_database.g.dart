@@ -760,6 +760,18 @@ class $VerdictsTable extends Verdicts
         type: DriftSqlType.string,
         requiredDuringInsert: true,
       ).withConverter<Space>($VerdictsTable.$converterspace);
+  static const VerificationMeta _groupIdMeta = const VerificationMeta(
+    'groupId',
+  );
+  @override
+  late final GeneratedColumn<String> groupId = GeneratedColumn<String>(
+    'group_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(''),
+  );
   @override
   late final GeneratedColumnWithTypeConverter<VerdictValue, String> value =
       GeneratedColumn<String>(
@@ -841,6 +853,7 @@ class $VerdictsTable extends Verdicts
     authorId,
     productRef,
     space,
+    groupId,
     value,
     stars,
     note,
@@ -876,6 +889,12 @@ class $VerdictsTable extends Verdicts
       );
     } else if (isInserting) {
       context.missing(_productRefMeta);
+    }
+    if (data.containsKey('group_id')) {
+      context.handle(
+        _groupIdMeta,
+        groupId.isAcceptableOrUnknown(data['group_id']!, _groupIdMeta),
+      );
     }
     if (data.containsKey('stars')) {
       context.handle(
@@ -924,7 +943,12 @@ class $VerdictsTable extends Verdicts
   }
 
   @override
-  Set<GeneratedColumn> get $primaryKey => {authorId, productRef, space};
+  Set<GeneratedColumn> get $primaryKey => {
+    authorId,
+    productRef,
+    space,
+    groupId,
+  };
   @override
   VerdictRow map(Map<String, dynamic> data, {String? tablePrefix}) {
     final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
@@ -943,6 +967,10 @@ class $VerdictsTable extends Verdicts
           data['${effectivePrefix}space'],
         )!,
       ),
+      groupId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}group_id'],
+      )!,
       value: $VerdictsTable.$convertervalue.fromSql(
         attachedDatabase.typeMapping.read(
           DriftSqlType.string,
@@ -991,6 +1019,9 @@ class VerdictRow extends DataClass implements Insertable<VerdictRow> {
   final String authorId;
   final String productRef;
   final Space space;
+
+  /// Group id for group-space verdicts; '' for personal verdicts (ADR-031).
+  final String groupId;
   final VerdictValue value;
   final int? stars;
   final String? note;
@@ -1002,6 +1033,7 @@ class VerdictRow extends DataClass implements Insertable<VerdictRow> {
     required this.authorId,
     required this.productRef,
     required this.space,
+    required this.groupId,
     required this.value,
     this.stars,
     this.note,
@@ -1020,6 +1052,7 @@ class VerdictRow extends DataClass implements Insertable<VerdictRow> {
         $VerdictsTable.$converterspace.toSql(space),
       );
     }
+    map['group_id'] = Variable<String>(groupId);
     {
       map['value'] = Variable<String>(
         $VerdictsTable.$convertervalue.toSql(value),
@@ -1043,6 +1076,7 @@ class VerdictRow extends DataClass implements Insertable<VerdictRow> {
       authorId: Value(authorId),
       productRef: Value(productRef),
       space: Value(space),
+      groupId: Value(groupId),
       value: Value(value),
       stars: stars == null && nullToAbsent
           ? const Value.absent()
@@ -1066,6 +1100,7 @@ class VerdictRow extends DataClass implements Insertable<VerdictRow> {
       space: $VerdictsTable.$converterspace.fromJson(
         serializer.fromJson<String>(json['space']),
       ),
+      groupId: serializer.fromJson<String>(json['groupId']),
       value: $VerdictsTable.$convertervalue.fromJson(
         serializer.fromJson<String>(json['value']),
       ),
@@ -1086,6 +1121,7 @@ class VerdictRow extends DataClass implements Insertable<VerdictRow> {
       'space': serializer.toJson<String>(
         $VerdictsTable.$converterspace.toJson(space),
       ),
+      'groupId': serializer.toJson<String>(groupId),
       'value': serializer.toJson<String>(
         $VerdictsTable.$convertervalue.toJson(value),
       ),
@@ -1102,6 +1138,7 @@ class VerdictRow extends DataClass implements Insertable<VerdictRow> {
     String? authorId,
     String? productRef,
     Space? space,
+    String? groupId,
     VerdictValue? value,
     Value<int?> stars = const Value.absent(),
     Value<String?> note = const Value.absent(),
@@ -1113,6 +1150,7 @@ class VerdictRow extends DataClass implements Insertable<VerdictRow> {
     authorId: authorId ?? this.authorId,
     productRef: productRef ?? this.productRef,
     space: space ?? this.space,
+    groupId: groupId ?? this.groupId,
     value: value ?? this.value,
     stars: stars.present ? stars.value : this.stars,
     note: note.present ? note.value : this.note,
@@ -1128,6 +1166,7 @@ class VerdictRow extends DataClass implements Insertable<VerdictRow> {
           ? data.productRef.value
           : this.productRef,
       space: data.space.present ? data.space.value : this.space,
+      groupId: data.groupId.present ? data.groupId.value : this.groupId,
       value: data.value.present ? data.value.value : this.value,
       stars: data.stars.present ? data.stars.value : this.stars,
       note: data.note.present ? data.note.value : this.note,
@@ -1146,6 +1185,7 @@ class VerdictRow extends DataClass implements Insertable<VerdictRow> {
           ..write('authorId: $authorId, ')
           ..write('productRef: $productRef, ')
           ..write('space: $space, ')
+          ..write('groupId: $groupId, ')
           ..write('value: $value, ')
           ..write('stars: $stars, ')
           ..write('note: $note, ')
@@ -1162,6 +1202,7 @@ class VerdictRow extends DataClass implements Insertable<VerdictRow> {
     authorId,
     productRef,
     space,
+    groupId,
     value,
     stars,
     note,
@@ -1177,6 +1218,7 @@ class VerdictRow extends DataClass implements Insertable<VerdictRow> {
           other.authorId == this.authorId &&
           other.productRef == this.productRef &&
           other.space == this.space &&
+          other.groupId == this.groupId &&
           other.value == this.value &&
           other.stars == this.stars &&
           other.note == this.note &&
@@ -1190,6 +1232,7 @@ class VerdictsCompanion extends UpdateCompanion<VerdictRow> {
   final Value<String> authorId;
   final Value<String> productRef;
   final Value<Space> space;
+  final Value<String> groupId;
   final Value<VerdictValue> value;
   final Value<int?> stars;
   final Value<String?> note;
@@ -1202,6 +1245,7 @@ class VerdictsCompanion extends UpdateCompanion<VerdictRow> {
     this.authorId = const Value.absent(),
     this.productRef = const Value.absent(),
     this.space = const Value.absent(),
+    this.groupId = const Value.absent(),
     this.value = const Value.absent(),
     this.stars = const Value.absent(),
     this.note = const Value.absent(),
@@ -1215,6 +1259,7 @@ class VerdictsCompanion extends UpdateCompanion<VerdictRow> {
     required String authorId,
     required String productRef,
     required Space space,
+    this.groupId = const Value.absent(),
     required VerdictValue value,
     this.stars = const Value.absent(),
     this.note = const Value.absent(),
@@ -1233,6 +1278,7 @@ class VerdictsCompanion extends UpdateCompanion<VerdictRow> {
     Expression<String>? authorId,
     Expression<String>? productRef,
     Expression<String>? space,
+    Expression<String>? groupId,
     Expression<String>? value,
     Expression<int>? stars,
     Expression<String>? note,
@@ -1246,6 +1292,7 @@ class VerdictsCompanion extends UpdateCompanion<VerdictRow> {
       if (authorId != null) 'author_id': authorId,
       if (productRef != null) 'product_ref': productRef,
       if (space != null) 'space': space,
+      if (groupId != null) 'group_id': groupId,
       if (value != null) 'value': value,
       if (stars != null) 'stars': stars,
       if (note != null) 'note': note,
@@ -1261,6 +1308,7 @@ class VerdictsCompanion extends UpdateCompanion<VerdictRow> {
     Value<String>? authorId,
     Value<String>? productRef,
     Value<Space>? space,
+    Value<String>? groupId,
     Value<VerdictValue>? value,
     Value<int?>? stars,
     Value<String?>? note,
@@ -1274,6 +1322,7 @@ class VerdictsCompanion extends UpdateCompanion<VerdictRow> {
       authorId: authorId ?? this.authorId,
       productRef: productRef ?? this.productRef,
       space: space ?? this.space,
+      groupId: groupId ?? this.groupId,
       value: value ?? this.value,
       stars: stars ?? this.stars,
       note: note ?? this.note,
@@ -1298,6 +1347,9 @@ class VerdictsCompanion extends UpdateCompanion<VerdictRow> {
       map['space'] = Variable<String>(
         $VerdictsTable.$converterspace.toSql(space.value),
       );
+    }
+    if (groupId.present) {
+      map['group_id'] = Variable<String>(groupId.value);
     }
     if (value.present) {
       map['value'] = Variable<String>(
@@ -1334,6 +1386,7 @@ class VerdictsCompanion extends UpdateCompanion<VerdictRow> {
           ..write('authorId: $authorId, ')
           ..write('productRef: $productRef, ')
           ..write('space: $space, ')
+          ..write('groupId: $groupId, ')
           ..write('value: $value, ')
           ..write('stars: $stars, ')
           ..write('note: $note, ')
@@ -3304,6 +3357,7 @@ typedef $$VerdictsTableCreateCompanionBuilder = VerdictsCompanion Function({
   required String authorId,
   required String productRef,
   required Space space,
+  Value<String> groupId,
   required VerdictValue value,
   Value<int?> stars,
   Value<String?> note,
@@ -3317,6 +3371,7 @@ typedef $$VerdictsTableUpdateCompanionBuilder = VerdictsCompanion Function({
   Value<String> authorId,
   Value<String> productRef,
   Value<Space> space,
+  Value<String> groupId,
   Value<VerdictValue> value,
   Value<int?> stars,
   Value<String?> note,
@@ -3368,6 +3423,11 @@ class $$VerdictsTableFilterComposer
         column: $table.space,
         builder: (column) => ColumnWithTypeConverterFilters(column),
       );
+
+  ColumnFilters<String> get groupId => $composableBuilder(
+    column: $table.groupId,
+    builder: (column) => ColumnFilters(column),
+  );
 
   ColumnWithTypeConverterFilters<VerdictValue, VerdictValue, String>
   get value => $composableBuilder(
@@ -3448,6 +3508,11 @@ class $$VerdictsTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<String> get groupId => $composableBuilder(
+    column: $table.groupId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<String> get value => $composableBuilder(
     column: $table.value,
     builder: (column) => ColumnOrderings(column),
@@ -3521,6 +3586,9 @@ class $$VerdictsTableAnnotationComposer
 
   GeneratedColumnWithTypeConverter<Space, String> get space =>
       $composableBuilder(column: $table.space, builder: (column) => column);
+
+  GeneratedColumn<String> get groupId =>
+      $composableBuilder(column: $table.groupId, builder: (column) => column);
 
   GeneratedColumnWithTypeConverter<VerdictValue, String> get value =>
       $composableBuilder(column: $table.value, builder: (column) => column);
@@ -3600,6 +3668,7 @@ class $$VerdictsTableTableManager
                 Value<String> authorId = const Value.absent(),
                 Value<String> productRef = const Value.absent(),
                 Value<Space> space = const Value.absent(),
+                Value<String> groupId = const Value.absent(),
                 Value<VerdictValue> value = const Value.absent(),
                 Value<int?> stars = const Value.absent(),
                 Value<String?> note = const Value.absent(),
@@ -3612,6 +3681,7 @@ class $$VerdictsTableTableManager
                 authorId: authorId,
                 productRef: productRef,
                 space: space,
+                groupId: groupId,
                 value: value,
                 stars: stars,
                 note: note,
@@ -3626,6 +3696,7 @@ class $$VerdictsTableTableManager
                 required String authorId,
                 required String productRef,
                 required Space space,
+                Value<String> groupId = const Value.absent(),
                 required VerdictValue value,
                 Value<int?> stars = const Value.absent(),
                 Value<String?> note = const Value.absent(),
@@ -3638,6 +3709,7 @@ class $$VerdictsTableTableManager
                 authorId: authorId,
                 productRef: productRef,
                 space: space,
+                groupId: groupId,
                 value: value,
                 stars: stars,
                 note: note,

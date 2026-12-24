@@ -1,5 +1,4 @@
 import 'dart:async';
-import 'dart:convert';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -87,14 +86,22 @@ class LanSyncCoordinator {
   LanSyncCoordinator(this._ref);
 
   final Ref _ref;
+  String? _startedGroupId;
 
   void start() {
     _ref.listen<GroupManifest?>(manifestProvider, (GroupManifest? _, GroupManifest? next) {
       final LanSyncService lan = _ref.read(lanSyncProvider);
       if (next == null) {
+        _startedGroupId = null;
         unawaited(lan.stop().catchError((Object _) {}));
-      } else {
-        unawaited(lan.start().catchError((Object _) {}));
+      } else if (_startedGroupId != next.groupId) {
+        _startedGroupId = next.groupId;
+        unawaited(
+          lan
+              .stop()
+              .then((void _) => lan.start())
+              .catchError((Object _) {}),
+        );
       }
     }, fireImmediately: true);
   }
@@ -125,9 +132,12 @@ final StreamProvider<List<Product>> productsProvider = StreamProvider<List<Produ
   (Ref ref) => ref.watch(repositoryProvider).watchProducts(),
 );
 
-final StreamProvider<List<Verdict>> verdictsProvider = StreamProvider<List<Verdict>>(
-  (Ref ref) => ref.watch(repositoryProvider).watchVerdicts(),
-);
+final StreamProvider<List<Verdict>> verdictsProvider = StreamProvider<List<Verdict>>((Ref ref) {
+  return ref.watch(repositoryProvider).watchVerdictsFor(
+    space: ref.watch(writeSpaceProvider),
+    groupId: ref.watch(activeGroupIdProvider),
+  );
+});
 
 final StreamProvider<List<CodeAlias>> aliasesProvider = StreamProvider<List<CodeAlias>>(
   (Ref ref) => ref.watch(repositoryProvider).watchAliases(),
@@ -183,16 +193,34 @@ final Provider<String?> appLanguageProvider = Provider<String?>((Ref ref) {
   return ref.watch(settingsProvider).value?[SettingKeys.appLanguage];
 });
 
+final Provider<List<GroupManifest>> manifestsProvider = Provider<List<GroupManifest>>((Ref ref) {
+  final Map<String, String>? settings = ref.watch(settingsProvider).value;
+  if (settings == null) {
+    return const <GroupManifest>[];
+  }
+  return TasteMemoryRepository.manifestsFromSettings(settings);
+});
+
+final Provider<String?> activeGroupIdProvider = Provider<String?>((Ref ref) {
+  final Map<String, String>? settings = ref.watch(settingsProvider).value;
+  if (settings == null) {
+    return null;
+  }
+  return TasteMemoryRepository.activeGroupIdFromSettings(settings);
+});
+
 final Provider<GroupManifest?> manifestProvider = Provider<GroupManifest?>((Ref ref) {
-  final String? raw = ref.watch(settingsProvider).value?[SettingKeys.groupManifest];
-  if (raw == null) {
+  final List<GroupManifest> all = ref.watch(manifestsProvider);
+  if (all.isEmpty) {
     return null;
   }
-  try {
-    return GroupManifest.fromJson(jsonDecode(raw) as Map<String, dynamic>);
-  } on Object {
-    return null;
+  final String? id = ref.watch(activeGroupIdProvider);
+  for (final GroupManifest m in all) {
+    if (m.groupId == id) {
+      return m;
+    }
   }
+  return all.first;
 });
 
 /// Whether I may write group verdicts: active member with editor/owner role
@@ -216,9 +244,24 @@ final NotifierProvider<SpaceSelectionNotifier, Space?> spaceSelectionProvider =
 
 class SpaceSelectionNotifier extends Notifier<Space?> {
   @override
-  Space? build() => null;
+  Space? build() {
+    final Map<String, String>? settings = ref.watch(settingsProvider).value;
+    final String? saved = settings?[SettingKeys.activeSpace];
+    if (saved == Space.group.name) {
+      return Space.group;
+    }
+    if (saved == Space.personal.name) {
+      return Space.personal;
+    }
+    return null;
+  }
 
-  void select(Space? space) => state = space;
+  void select(Space? space) {
+    state = space;
+    if (space != null) {
+      unawaited(ref.read(repositoryProvider).setActiveSpace(space));
+    }
+  }
 }
 
 /// The space shown in the UI: explicit user choice, otherwise the onboarding
@@ -232,12 +275,17 @@ final Provider<Space> activeSpaceProvider = Provider<Space>((Ref ref) {
   return def == Space.group.name ? Space.group : Space.personal;
 });
 
-/// Where verdicts are actually written: "Семья" without a group falls back to
-/// "Личное" so no verdict is ever stranded in a group space that does not exist.
+/// Where verdicts are actually written: "Группа" without a group falls back
+/// to "Личное" so no verdict is ever stranded in a group space that does not exist.
 final Provider<Space> writeSpaceProvider = Provider<Space>((Ref ref) {
   final Space active = ref.watch(activeSpaceProvider);
   final GroupManifest? manifest = ref.watch(manifestProvider);
   return active == Space.group && manifest == null ? Space.personal : active;
+});
+
+/// Group id used for reading/writing verdicts (null in Personal or no group).
+final Provider<String?> activeVerdictGroupIdProvider = Provider<String?>((Ref ref) {
+  return ref.watch(writeSpaceProvider) == Space.group ? ref.watch(activeGroupIdProvider) : null;
 });
 
 // -----------------------------------------------------------------------------

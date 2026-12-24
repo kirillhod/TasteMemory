@@ -300,10 +300,11 @@ class TasteMemoryRepository {
     updatedAt: Value<DateTime?>(p.updatedAt),
   );
 
-  VerdictsCompanion _verdictCompanion(Verdict v) => VerdictsCompanion.insert(
+  VerdictsCompanion _verdictCompanion(Verdict v, {String groupId = ''}) => VerdictsCompanion.insert(
     authorId: v.authorId,
     productRef: v.productRef,
     space: v.space,
+    groupId: Value<String>(groupId),
     value: v.value,
     stars: Value<int?>(v.stars),
     note: Value<String?>(v.note),
@@ -327,6 +328,18 @@ class TasteMemoryRepository {
   Stream<List<Verdict>> watchVerdicts() =>
       db.select(db.verdicts).watch().map((List<VerdictRow> rows) => rows.map(_verdict).toList());
 
+  /// Stream of verdicts for the active context only: personal rows, or group
+  /// rows of [groupId] (empty/null groupId with Space.group -> none).
+  Stream<List<Verdict>> watchVerdictsFor({required Space space, String? groupId}) {
+    final query = db.select(db.verdicts)
+      ..where(
+        (t) => space == Space.personal
+            ? t.space.equalsValue(Space.personal)
+            : t.space.equalsValue(Space.group) & t.groupId.equals(groupId ?? ''),
+      );
+    return query.watch().map((List<VerdictRow> rows) => rows.map(_verdict).toList());
+  }
+
   Stream<List<CodeAlias>> watchAliases() =>
       db.select(db.productCodes).watch().map((List<CodeRow> rows) => rows.map(_alias).toList());
 
@@ -347,19 +360,69 @@ class TasteMemoryRepository {
     },
   );
 
+  /// Parses all local group manifests from settings (ADR-031). Falls back to
+  /// the legacy single manifest key for databases upgraded from v3.
+  static List<GroupManifest> manifestsFromSettings(Map<String, String> s) {
+    final String? raw = s[SettingKeys.groupManifests];
+    final List<GroupManifest> result = <GroupManifest>[];
+    if (raw != null) {
+      try {
+        final Object? decoded = jsonDecode(raw);
+        if (decoded is Map) {
+          for (final Object? value in decoded.values) {
+            if (value is Map) {
+              result.add(GroupManifest.fromJson(Map<String, dynamic>.from(value)));
+            }
+          }
+        }
+      } on Object {
+        // Ignore broken map; legacy fallback below still tries.
+      }
+    }
+    if (result.isEmpty) {
+      final String? legacy = s[SettingKeys.groupManifest];
+      if (legacy != null) {
+        try {
+          result.add(GroupManifest.fromJson(jsonDecode(legacy) as Map<String, dynamic>));
+        } on Object {
+          // Broken legacy manifest -> no groups.
+        }
+      }
+    }
+    return result;
+  }
+
+  static String? activeGroupIdFromSettings(Map<String, String> s) {
+    final List<GroupManifest> manifests = manifestsFromSettings(s);
+    if (manifests.isEmpty) {
+      return null;
+    }
+    final String? saved = s[SettingKeys.activeGroupId];
+    if (saved != null && saved.isNotEmpty) {
+      for (final GroupManifest m in manifests) {
+        if (m.groupId == saved) {
+          return saved;
+        }
+      }
+    }
+    return manifests.first.groupId;
+  }
+
   Stream<GroupManifest?> watchManifest() =>
       watchSettings().map((Map<String, String> s) => _manifestFromSettings(s));
 
   GroupManifest? _manifestFromSettings(Map<String, String> s) {
-    final String? raw = s[SettingKeys.groupManifest];
-    if (raw == null) {
+    final List<GroupManifest> all = manifestsFromSettings(s);
+    if (all.isEmpty) {
       return null;
     }
-    try {
-      return GroupManifest.fromJson(jsonDecode(raw) as Map<String, dynamic>);
-    } on Object {
-      return null;
+    final String? active = activeGroupIdFromSettings(s);
+    for (final GroupManifest m in all) {
+      if (m.groupId == active) {
+        return m;
+      }
     }
+    return all.first;
   }
 
   // ---------------------------------------------------------------------------
@@ -460,8 +523,11 @@ class TasteMemoryRepository {
           updatedAt: Value<DateTime>(now),
         ),
       );
-      final GroupManifest? m = await readManifest();
-      if (m != null) {
+      final List<GroupManifest> manifests = manifestsFromSettings(await _settingsMap());
+      for (final GroupManifest m in manifests) {
+        if (m.memberById(me.id) == null) {
+          continue;
+        }
         final List<GroupMember> members = m.members
             .map(
               (GroupMember x) => x.id == me.id
@@ -475,25 +541,72 @@ class TasteMemoryRepository {
   }
 
   // ---------------------------------------------------------------------------
-  // Group manifest (the single "Семья" group; local in Phase 1)
+  // Group manifests (multiple groups, ADR-031)
   // ---------------------------------------------------------------------------
-
-  Future<GroupManifest?> readManifest() async => _manifestFromSettings(await _settingsMap());
 
   Future<Map<String, String>> _settingsMap() async {
     final List<SettingRow> rows = await db.select(db.settings).get();
     return <String, String>{for (final SettingRow row in rows) row.key: row.value};
   }
 
-  Future<void> _saveManifest(GroupManifest manifest) async {
-    await setSetting(SettingKeys.groupManifest, jsonEncode(manifest.toJson()));
+  Future<List<GroupManifest>> readManifests() async =>
+      manifestsFromSettings(await _settingsMap());
+
+  Future<GroupManifest?> readManifest({String? groupId}) async {
+    final Map<String, String> s = await _settingsMap();
+    final List<GroupManifest> all = manifestsFromSettings(s);
+    if (all.isEmpty) {
+      return null;
+    }
+    final String? wanted = groupId ?? activeGroupIdFromSettings(s);
+    for (final GroupManifest m in all) {
+      if (m.groupId == wanted) {
+        return m;
+      }
+    }
+    return all.first;
   }
 
-  Future<GroupManifest> createGroup({required String name}) async {
+  Future<void> _saveManifest(GroupManifest manifest) async {
+    final Map<String, String> s = await _settingsMap();
+    final List<GroupManifest> all = manifestsFromSettings(s);
+    final Map<String, Object?> map = <String, Object?>{
+      for (final GroupManifest m in all) m.groupId: m.toJson(),
+    };
+    map[manifest.groupId] = manifest.toJson();
+    await setSetting(SettingKeys.groupManifests, jsonEncode(map));
+  }
+
+  Future<void> _saveManifests(List<GroupManifest> manifests) async {
+    final Map<String, Object?> map = <String, Object?>{
+      for (final GroupManifest m in manifests) m.groupId: m.toJson(),
+    };
+    await setSetting(SettingKeys.groupManifests, jsonEncode(map));
+  }
+
+  Future<void> setActiveGroup(String? groupId) async {
+    if (groupId == null || groupId.isEmpty) {
+      await setSetting(SettingKeys.activeGroupId, '');
+      return;
+    }
+    final List<GroupManifest> all = await readManifests();
+    if (!all.any((GroupManifest m) => m.groupId == groupId)) {
+      throw ArgumentError.value(groupId, 'groupId', 'unknown group');
+    }
+    await setSetting(SettingKeys.activeGroupId, groupId);
+  }
+
+  Future<void> setActiveSpace(Space space) async {
+    await setSetting(SettingKeys.activeSpace, space.name);
+  }
+
+  Future<GroupManifest> createGroup({required String name, bool createNew = false}) async {
     return db.transaction(() async {
-      final GroupManifest? existing = await readManifest();
-      if (existing != null) {
-        return existing;
+      if (!createNew) {
+        final GroupManifest? existing = await readManifest();
+        if (existing != null) {
+          return existing;
+        }
       }
       final AuthorProfile me = await _requireProfile();
       final DateTime now = _now();
@@ -514,17 +627,17 @@ class TasteMemoryRepository {
         nameUpdatedAt: now,
       );
       await _saveManifest(manifest);
+      await setSetting(SettingKeys.activeGroupId, manifest.groupId);
+      await setActiveSpace(Space.group);
       return manifest;
     });
   }
 
-  /// Joins a group from a QR/file [invite] (S6.3).
+  /// Joins a group from a QR/file [invite] (S6.3/S6.7, ADR-031).
   ///
-  /// Creates a local manifest with the invite's group id/name/key and adds me
-  /// as an editor (the creator stays owner after the first sync). If I am
-  /// already in the same group this acts as a rejoin: my `left_at` badge is
-  /// cleared and my profile name/emoji/avatar are refreshed. Joining a second,
-  /// different group is refused (SPEC: one group).
+  /// Adds a new group (me as editor) or, if this group is already known,
+  /// rejoins it (clears `left_at` and refreshes my profile fields). The joined
+  /// group becomes the active context.
   Future<GroupManifest> joinGroup(Invite invite) async {
     final String groupId = invite.groupId.trim();
     final String key = invite.key.trim();
@@ -535,13 +648,17 @@ class TasteMemoryRepository {
     return db.transaction(() async {
       final AuthorProfile me = await _requireProfile();
       final DateTime now = _now();
-      final GroupManifest? existing = await readManifest();
-      if (existing != null) {
-        if (existing.groupId != groupId) {
-          throw StateError('Already in another group');
+      final List<GroupManifest> all = await readManifests();
+      GroupManifest? existing;
+      for (final GroupManifest m in all) {
+        if (m.groupId == groupId) {
+          existing = m;
+          break;
         }
+      }
+      if (existing != null) {
         if (existing.key != key) {
-          throw ArgumentError('Invite key does not match the current group');
+          throw ArgumentError('Invite key does not match the group');
         }
         final GroupMember? mine = existing.memberById(me.id);
         final List<GroupMember> members = existing.members
@@ -567,6 +684,8 @@ class TasteMemoryRepository {
         if (jsonEncode(updated.toJson()) != jsonEncode(existing.toJson())) {
           await _saveManifest(updated);
         }
+        await setSetting(SettingKeys.activeGroupId, groupId);
+        await setActiveSpace(Space.group);
         return updated;
       }
       final GroupManifest manifest = GroupManifest(
@@ -586,6 +705,8 @@ class TasteMemoryRepository {
         nameUpdatedAt: now,
       );
       await _saveManifest(manifest);
+      await setSetting(SettingKeys.activeGroupId, groupId);
+      await setActiveSpace(Space.group);
       return manifest;
     });
   }
@@ -692,8 +813,8 @@ class TasteMemoryRepository {
     });
   }
 
-  Future<void> _ensureCanWriteGroup(AuthorProfile me) async {
-    final GroupManifest? manifest = await readManifest();
+  Future<void> _ensureCanWriteGroup(AuthorProfile me, [String? groupId]) async {
+    final GroupManifest? manifest = await readManifest(groupId: groupId);
     if (manifest == null) {
       return;
     }
@@ -945,33 +1066,38 @@ class TasteMemoryRepository {
         throw ArgumentError('Only manual duplicates (without GTIN) can be merged');
       }
 
-      // Verdicts: remap or resolve per (author, space).
+      // Verdicts: remap or resolve per (author, space, group).
       final List<VerdictRow> dropVerdicts =
           await (db.select(db.verdicts)..where((t) => t.productRef.equals(dropRef))).get();
       for (final VerdictRow row in dropVerdicts) {
         final Verdict moving = _verdict(row);
-        final Verdict? existing = await _verdictByKey(moving.authorId, keepRef, moving.space);
+        final String gid = row.groupId;
+        final Verdict? existing = await _verdictByKey(moving.authorId, keepRef, moving.space, gid);
         if (existing == null) {
           await (db.update(db.verdicts)..where(
                 (t) =>
                     t.authorId.equals(moving.authorId) &
                     t.productRef.equals(dropRef) &
-                    t.space.equalsValue(moving.space),
+                    t.space.equalsValue(moving.space) &
+                    t.groupId.equals(gid),
               ))
               .write(VerdictsCompanion(productRef: Value<String>(keepRef)));
         } else {
-          // Same author, space and (after the merge) product: the higher
-          // version wins, exactly like a sync merge of one author's history.
+          // Same author, space, group and (after the merge) product: the
+          // higher version wins, exactly like a sync merge of one author.
           final Verdict winner = mergeVerdict(
             existing,
             moving.copyWith(productRef: keepRef),
           )!;
-          await db.into(db.verdicts).insertOnConflictUpdate(_verdictCompanion(winner));
+          await db.into(db.verdicts).insertOnConflictUpdate(
+            _verdictCompanion(winner, groupId: gid),
+          );
           await (db.delete(db.verdicts)..where(
                 (t) =>
                     t.authorId.equals(moving.authorId) &
                     t.productRef.equals(dropRef) &
-                    t.space.equalsValue(moving.space),
+                    t.space.equalsValue(moving.space) &
+                    t.groupId.equals(gid),
               ))
               .go();
         }
@@ -1014,20 +1140,46 @@ class TasteMemoryRepository {
   // Verdicts (always written as the current profile)
   // ---------------------------------------------------------------------------
 
-  Future<VerdictRow?> _verdictRow(String authorId, String productRef, Space space) {
+  Future<VerdictRow?> _verdictRow(
+    String authorId,
+    String productRef,
+    Space space, [
+    String groupId = '',
+  ]) {
+    final String gid = space == Space.personal ? '' : groupId;
     return (db.select(db.verdicts)
           ..where(
             (t) =>
                 t.authorId.equals(authorId) &
                 t.productRef.equals(productRef) &
-                t.space.equalsValue(space),
+                t.space.equalsValue(space) &
+                t.groupId.equals(gid),
           ))
         .getSingleOrNull();
   }
 
-  Future<Verdict?> _verdictByKey(String authorId, String productRef, Space space) async {
-    final VerdictRow? row = await _verdictRow(authorId, productRef, space);
+  Future<Verdict?> _verdictByKey(
+    String authorId,
+    String productRef,
+    Space space, [
+    String groupId = '',
+  ]) async {
+    final VerdictRow? row = await _verdictRow(authorId, productRef, space, groupId);
     return row == null ? null : _verdict(row);
+  }
+
+  Future<String> _resolveGroupId(Space space, String? groupId) async {
+    if (space == Space.personal) {
+      return '';
+    }
+    if (groupId != null && groupId.isNotEmpty) {
+      return groupId;
+    }
+    final GroupManifest? manifest = await readManifest();
+    if (manifest == null) {
+      throw StateError('No group yet');
+    }
+    return manifest.groupId;
   }
 
   /// One tap writes the verdict offline. Removes the product from "На пробу".
@@ -1037,16 +1189,18 @@ class TasteMemoryRepository {
     required VerdictValue value,
     int? stars,
     String? note,
+    String? groupId,
   }) async {
     if (stars != null && (stars < 1 || stars > 5)) {
       throw ArgumentError.value(stars, 'stars', 'must be 1..5');
     }
     return db.transaction(() async {
       final AuthorProfile me = await _requireProfile();
+      final String gid = await _resolveGroupId(space, groupId);
       if (space == Space.group) {
-        await _ensureCanWriteGroup(me);
+        await _ensureCanWriteGroup(me, gid);
       }
-      final VerdictRow? prev = await _verdictRow(me.id, productRef, space);
+      final VerdictRow? prev = await _verdictRow(me.id, productRef, space, gid);
       final DateTime now = _now();
       final Verdict next = Verdict(
         authorId: me.id,
@@ -1059,7 +1213,7 @@ class TasteMemoryRepository {
         version: (prev?.version ?? 0) + 1,
         deleted: false,
       );
-      await db.into(db.verdicts).insertOnConflictUpdate(_verdictCompanion(next));
+      await db.into(db.verdicts).insertOnConflictUpdate(_verdictCompanion(next, groupId: gid));
 
       // A verdict removes the product from the try queue (S4).
       await (db.update(db.tryItems)
@@ -1072,19 +1226,27 @@ class TasteMemoryRepository {
   }
 
   /// Tombstone (D3): the row stays with `deleted = true` and a higher version.
-  Future<void> deleteVerdict({required String productRef, required Space space}) async {
+  Future<void> deleteVerdict({
+    required String productRef,
+    required Space space,
+    String? groupId,
+  }) async {
     await db.transaction(() async {
       final AuthorProfile me = await _requireProfile();
+      final String gid = await _resolveGroupId(space, groupId);
       if (space == Space.group) {
-        await _ensureCanWriteGroup(me);
+        await _ensureCanWriteGroup(me, gid);
       }
-      final VerdictRow? prev = await _verdictRow(me.id, productRef, space);
+      final VerdictRow? prev = await _verdictRow(me.id, productRef, space, gid);
       if (prev == null || prev.deleted) {
         return;
       }
       await (db.update(db.verdicts)..where(
             (t) =>
-                t.authorId.equals(me.id) & t.productRef.equals(productRef) & t.space.equalsValue(space),
+                t.authorId.equals(me.id) &
+                t.productRef.equals(productRef) &
+                t.space.equalsValue(space) &
+                t.groupId.equals(gid),
           ))
           .write(
             VerdictsCompanion(
@@ -1098,11 +1260,16 @@ class TasteMemoryRepository {
 
   /// Lock (D2): copies my group verdict into "Личное" and leaves a tombstone
   /// in the group. Returns false when there is no active group verdict to lock.
-  Future<bool> lockVerdictToPersonal({required String productRef}) async {
+  Future<bool> lockVerdictToPersonal({required String productRef, String? groupId}) async {
     return db.transaction(() async {
       final AuthorProfile me = await _requireProfile();
-      await _ensureCanWriteGroup(me);
-      final VerdictRow? group = await _verdictRow(me.id, productRef, Space.group);
+      final GroupManifest? manifest = await readManifest(groupId: groupId);
+      if (manifest == null) {
+        return false;
+      }
+      final String gid = manifest.groupId;
+      await _ensureCanWriteGroup(me, gid);
+      final VerdictRow? group = await _verdictRow(me.id, productRef, Space.group, gid);
       if (group == null || group.deleted) {
         return false;
       }
@@ -1121,7 +1288,10 @@ class TasteMemoryRepository {
       await db.into(db.verdicts).insertOnConflictUpdate(_verdictCompanion(personal));
       await (db.update(db.verdicts)..where(
             (t) =>
-                t.authorId.equals(me.id) & t.productRef.equals(productRef) & t.space.equalsValue(Space.group),
+                t.authorId.equals(me.id) &
+                t.productRef.equals(productRef) &
+                t.space.equalsValue(Space.group) &
+                t.groupId.equals(gid),
           ))
           .write(
             VerdictsCompanion(
@@ -1163,13 +1333,16 @@ class TasteMemoryRepository {
   // Export bundles (pure read; never mutates)
   // ---------------------------------------------------------------------------
 
-  Future<ExportBundle> buildGroupExportBundle() async {
-    final GroupManifest? manifest = await readManifest();
+  Future<ExportBundle> buildGroupExportBundle({String? groupId}) async {
+    final GroupManifest? manifest = await readManifest(groupId: groupId);
     if (manifest == null) {
       throw StateError('No group yet');
     }
     final List<VerdictRow> rows = await (db.select(db.verdicts)
-          ..where((t) => t.space.equalsValue(Space.group)))
+          ..where(
+            (t) =>
+                t.space.equalsValue(Space.group) & t.groupId.equals(manifest.groupId),
+          ))
         .get();
     final List<Verdict> verdicts = rows.map(_verdict).toList();
     final Set<String> refs = verdicts.map((Verdict v) => v.productRef).toSet();
@@ -1200,15 +1373,18 @@ class TasteMemoryRepository {
   /// contains the manifest and only MY group verdicts, plus the products and
   /// aliases those verdicts reference. Foreign verdicts and personal rows are
   /// never included.
-  Future<ExportBundle> buildAuthorExportBundle() async {
-    final GroupManifest? manifest = await readManifest();
+  Future<ExportBundle> buildAuthorExportBundle({String? groupId}) async {
+    final GroupManifest? manifest = await readManifest(groupId: groupId);
     if (manifest == null) {
       throw StateError('No group yet');
     }
     final AuthorProfile me = await _requireProfile();
     final List<VerdictRow> rows = await (db.select(db.verdicts)
           ..where(
-            (t) => t.space.equalsValue(Space.group) & t.authorId.equals(me.id),
+            (t) =>
+                t.space.equalsValue(Space.group) &
+                t.authorId.equals(me.id) &
+                t.groupId.equals(manifest.groupId),
           ))
         .get();
     final List<Verdict> verdicts = rows.map(_verdict).toList();
@@ -1272,20 +1448,30 @@ class TasteMemoryRepository {
   Future<ImportPreview> previewImportSource(String source) async =>
       previewImportBundle(decodeExportBundle(source));
 
+  String _bundleVerdictKey(Verdict v, String groupId) =>
+      '${verdictKey(v.authorId, v.productRef, v.space)}|$groupId';
+
   Future<ImportPreview> previewImportBundle(ExportBundle bundle) async {
     final List<Product> localProducts = (await db.select(db.products).get()).map(_product).toList();
     final Map<String, Product> productsByRef = <String, Product>{
       for (final Product p in localProducts) p.ref: p,
     };
-    final List<Verdict> localVerdicts = (await db.select(db.verdicts).get()).map(_verdict).toList();
+    final GroupManifest? localManifest = await readManifest();
+    final bool hasManifest = bundle.manifest != null;
+    final bool createsGroup = hasManifest && localManifest == null;
+    final bool mergesForeignGroup =
+        hasManifest && localManifest != null && localManifest.groupId != bundle.manifest!.groupId;
+    final String targetGroupId = hasManifest
+        ? (localManifest?.groupId ?? bundle.manifest!.groupId)
+        : '';
     final Map<String, Verdict> verdictsByKey = <String, Verdict>{
-      for (final Verdict v in localVerdicts) verdictKey(v.authorId, v.productRef, v.space): v,
+      for (final VerdictRow r in await db.select(db.verdicts).get())
+        _bundleVerdictKey(_verdict(r), r.groupId): _verdict(r),
     };
     final Map<String, CodeRow> localAliases = <String, CodeRow>{
       for (final CodeRow a in await db.select(db.productCodes).get()) a.code: a,
     };
     final Set<String> localAuthors = (await db.select(db.knownAuthors).get()).map((AuthorRow a) => a.id).toSet();
-    final GroupManifest? localManifest = await readManifest();
 
     int newProducts = 0, updatedProducts = 0;
     for (final Product incoming in bundle.products) {
@@ -1299,8 +1485,8 @@ class TasteMemoryRepository {
 
     int newVerdicts = 0, updatedVerdicts = 0, unchanged = 0;
     for (final Verdict incoming in bundle.verdicts) {
-      final Verdict? existing =
-          verdictsByKey[verdictKey(incoming.authorId, incoming.productRef, incoming.space)];
+      final String gid = incoming.space == Space.personal ? '' : targetGroupId;
+      final Verdict? existing = verdictsByKey[_bundleVerdictKey(incoming, gid)];
       if (existing == null) {
         newVerdicts++;
       } else if (mergeVerdict(existing, incoming) != existing) {
@@ -1324,11 +1510,6 @@ class TasteMemoryRepository {
         changedAliases++;
       }
     }
-
-    final bool hasManifest = bundle.manifest != null;
-    final bool createsGroup = hasManifest && localManifest == null;
-    final bool mergesForeignGroup =
-        hasManifest && localManifest != null && localManifest.groupId != bundle.manifest!.groupId;
 
     return ImportPreview(
       bundle: bundle,
@@ -1476,26 +1657,40 @@ class TasteMemoryRepository {
           );
         }
       }
-      // --- Manifest ---------------------------------------------------------
+      // --- Manifest (same group or "gift" merged into the active group) ------
       bool groupCreated = false, groupMerged = false;
       final GroupManifest? incomingManifest = bundle.manifest;
+      String targetGroupId = '';
       if (incomingManifest != null) {
-        final GroupManifest? local = _manifestFromSettings(await _settingsMap());
+        final GroupManifest? activeLocal = await readManifest();
+        GroupManifest? sameLocal;
+        for (final GroupManifest m in await readManifests()) {
+          if (m.groupId == incomingManifest.groupId) {
+            sameLocal = m;
+            break;
+          }
+        }
+        final GroupManifest? base = sameLocal ?? activeLocal;
         final GroupManifest merged = mergeManifest(
-          local,
+          base,
           incomingManifest,
           meId: me.id,
           meName: me.name,
           meEmoji: me.emoji,
           meAvatar: me.avatar,
         );
-        if (local == null) {
+        targetGroupId = merged.groupId;
+        if (base == null) {
           groupCreated = true;
-        } else if (jsonEncode(local.toJson()) != jsonEncode(merged.toJson())) {
+        } else if (jsonEncode(base.toJson()) != jsonEncode(merged.toJson())) {
           groupMerged = true;
         }
-        if (local == null || groupMerged) {
+        if (base == null || groupMerged) {
           await _saveManifest(merged);
+        }
+        if (base == null) {
+          await setActiveGroup(merged.groupId);
+          await setActiveSpace(Space.group);
         }
         // Every manifest member gets a known-author profile so the UI can show
         // names/emojis of imported family members.
@@ -1529,18 +1724,21 @@ class TasteMemoryRepository {
       // --- Verdicts ---------------------------------------------------------
       final Map<String, Verdict> existingVerdicts = <String, Verdict>{
         for (final VerdictRow r in await db.select(db.verdicts).get())
-          verdictKey(r.authorId, r.productRef, r.space): _verdict(r),
+          _bundleVerdictKey(_verdict(r), r.groupId): _verdict(r),
       };
       int verdictsAdded = 0, verdictsUpdated = 0;
       for (final Verdict incoming in bundle.verdicts) {
-        final String key = verdictKey(incoming.authorId, incoming.productRef, incoming.space);
+        final String gid = incoming.space == Space.personal ? '' : targetGroupId;
+        final String key = _bundleVerdictKey(incoming, gid);
         final Verdict? existing = existingVerdicts[key];
         final Verdict winner = mergeVerdict(existing, incoming)!;
         if (existing == null) {
-          await db.into(db.verdicts).insert(_verdictCompanion(winner));
+          await db.into(db.verdicts).insert(_verdictCompanion(winner, groupId: gid));
           verdictsAdded++;
         } else if (winner != existing) {
-          await db.into(db.verdicts).insertOnConflictUpdate(_verdictCompanion(winner));
+          await db.into(db.verdicts).insertOnConflictUpdate(
+            _verdictCompanion(winner, groupId: gid),
+          );
           verdictsUpdated++;
         }
         existingVerdicts[key] = winner;
@@ -1563,6 +1761,76 @@ class TasteMemoryRepository {
 
   /// Convenience used by tests and debug tools: current local state as a
   /// bundle of the given kind (validates invariants).
+  /// S6.7/ADR-031: shares one product card into another group.
+  ///
+  /// Only the product metadata already in the global catalog and MY active
+  /// verdict from [sourceSpace]/[sourceGroupId] are copied. Foreign authors'
+  /// verdicts are never copied (privacy between groups). The target group gets
+  /// a new version of my verdict with the same value/stars/note.
+  Future<Verdict> transferProductToGroup({
+    required String productRef,
+    required String targetGroupId,
+    required Space sourceSpace,
+    String? sourceGroupId,
+  }) async {
+    return db.transaction(() async {
+      final AuthorProfile me = await _requireProfile();
+      final GroupManifest? target = await readManifest(groupId: targetGroupId);
+      if (target == null) {
+        throw ArgumentError.value(targetGroupId, 'targetGroupId', 'unknown group');
+      }
+      await _ensureCanWriteGroup(me, targetGroupId);
+      final String sourceGid = sourceSpace == Space.personal
+          ? ''
+          : (sourceGroupId ?? (await readManifest())?.groupId ?? '');
+      if (sourceSpace == Space.group && sourceGid == targetGroupId) {
+        throw ArgumentError('Source and target groups are the same');
+      }
+      final VerdictRow? source = await _verdictRow(me.id, productRef, sourceSpace, sourceGid);
+      if (source == null || source.deleted) {
+        throw StateError('No active verdict to share');
+      }
+      final VerdictRow? prev = await _verdictRow(me.id, productRef, Space.group, targetGroupId);
+      final DateTime now = _now();
+      final Verdict next = Verdict(
+        authorId: me.id,
+        productRef: productRef,
+        space: Space.group,
+        value: source.value,
+        stars: source.stars,
+        note: source.note,
+        updatedAt: now,
+        version: (prev?.version ?? 0) + 1,
+        deleted: false,
+      );
+      await db.into(db.verdicts).insertOnConflictUpdate(
+        _verdictCompanion(next, groupId: targetGroupId),
+      );
+      return next;
+    });
+  }
+
+  /// Removes a group and its group verdicts from this device only (never
+  /// affects other participants). Personal verdicts are untouched.
+  Future<void> removeGroupFromDevice(String groupId) async {
+    await db.transaction(() async {
+      final List<GroupManifest> all = await readManifests();
+      final List<GroupManifest> remaining =
+          all.where((GroupManifest m) => m.groupId != groupId).toList();
+      await _saveManifests(remaining);
+      await (db.delete(db.verdicts)
+            ..where((t) => t.space.equalsValue(Space.group) & t.groupId.equals(groupId)))
+          .go();
+      final Map<String, String> s = await _settingsMap();
+      if ((s[SettingKeys.activeGroupId] ?? '') == groupId) {
+        await setSetting(
+          SettingKeys.activeGroupId,
+          remaining.isEmpty ? '' : remaining.first.groupId,
+        );
+      }
+    });
+  }
+
   Future<ExportBundle> exportBundle(ExportKind kind) =>
       kind == ExportKind.group ? buildGroupExportBundle() : buildPersonalBackupBundle();
 }

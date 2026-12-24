@@ -15,6 +15,7 @@ import 'group_export.dart';
 import 'import_flow.dart';
 import 'invite_screen.dart';
 import 'sync_now_screen.dart';
+import 'widgets/context_switcher.dart';
 
 /// S6 (Phase 1 part): S6.0 when there is no group; otherwise the group panel
 /// with invite QR, file export/import, members, roles and per-author freshness.
@@ -47,7 +48,7 @@ class FamilyPage extends ConsumerWidget {
 
     return Scaffold(
       appBar: AppBar(
-        title: Text(l10n.groupTitle),
+        title: const GroupContextSwitcher(),
         actions: <Widget>[
           IconButton(
             tooltip: l10n.settingsTitle,
@@ -214,14 +215,48 @@ class FamilyPage extends ConsumerWidget {
                     ),
                   const SizedBox(height: 4),
                   if (iLeft)
-                    FilledButton.icon(
-                      onPressed: () async {
-                        final ScaffoldMessengerState messenger = ScaffoldMessenger.of(context);
-                        await ref.read(repositoryProvider).rejoinGroup();
-                        messenger.showSnackBar(SnackBar(content: Text(l10n.groupRejoined)));
-                      },
-                      icon: const Icon(Icons.login_outlined),
-                      label: Text(l10n.groupRejoinAction),
+                    Wrap(
+                      spacing: 8,
+                      runSpacing: 8,
+                      children: <Widget>[
+                        FilledButton.icon(
+                          onPressed: () async {
+                            final ScaffoldMessengerState messenger = ScaffoldMessenger.of(context);
+                            await ref.read(repositoryProvider).rejoinGroup();
+                            messenger.showSnackBar(SnackBar(content: Text(l10n.groupRejoined)));
+                          },
+                          icon: const Icon(Icons.login_outlined),
+                          label: Text(l10n.groupRejoinAction),
+                        ),
+                        OutlinedButton.icon(
+                          onPressed: () async {
+                            final bool? confirmed = await showDialog<bool>(
+                              context: context,
+                              builder: (BuildContext ctx) => AlertDialog(
+                                title: Text(l10n.groupRemoveTitle),
+                                content: Text(l10n.groupRemoveBody),
+                                actions: <Widget>[
+                                  TextButton(
+                                    onPressed: () => Navigator.of(ctx).pop(false),
+                                    child: Text(l10n.cancel),
+                                  ),
+                                  FilledButton(
+                                    onPressed: () => Navigator.of(ctx).pop(true),
+                                    child: Text(l10n.groupRemoveAction),
+                                  ),
+                                ],
+                              ),
+                            );
+                            if (confirmed == true && context.mounted) {
+                              final ScaffoldMessengerState messenger = ScaffoldMessenger.of(context);
+                              await ref.read(repositoryProvider).removeGroupFromDevice(manifest.groupId);
+                              messenger.showSnackBar(SnackBar(content: Text(l10n.groupRemoveDone)));
+                            }
+                          },
+                          icon: const Icon(Icons.delete_outline),
+                          label: Text(l10n.groupRemoveAction),
+                        ),
+                      ],
                     )
                   else if (myMember != null)
                     OutlinedButton.icon(

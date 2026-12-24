@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'dart:io';
 
 import 'package:drift/drift.dart';
@@ -43,6 +44,9 @@ class Verdicts extends Table {
   TextColumn get productRef =>
       text().references(Products, #ref, onDelete: KeyAction.cascade)();
   TextColumn get space => textEnum<Space>()();
+
+  /// Group id for group-space verdicts; '' for personal verdicts (ADR-031).
+  TextColumn get groupId => text().withDefault(const Constant(''))();
   TextColumn get value => textEnum<VerdictValue>()();
   IntColumn get stars => integer().nullable()();
   TextColumn get note => text().nullable()();
@@ -52,7 +56,7 @@ class Verdicts extends Table {
   IntColumn get schemaVersion => integer().withDefault(const Constant(1))();
 
   @override
-  Set<Column<Object>> get primaryKey => <Column<Object>>{authorId, productRef, space};
+  Set<Column<Object>> get primaryKey => <Column<Object>>{authorId, productRef, space, groupId};
 }
 
 /// Auxiliary barcodes bound to a product: weighted codes (prefix 2) and extras.
@@ -118,7 +122,7 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase.memory() : super(NativeDatabase.memory());
 
   @override
-  int get schemaVersion => 3;
+  int get schemaVersion => 4;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -133,6 +137,31 @@ class AppDatabase extends _$AppDatabase {
       if (from < 3) {
         // v3: content-addressed product photo hash (ADR-026).
         await m.addColumn(products, products.photoHash);
+      }
+      if (from < 4) {
+        // v4: multiple groups — group_id becomes part of the verdict key.
+        await m.addColumn(verdicts, verdicts.groupId);
+        final rows = await customSelect(
+          "SELECT value FROM settings WHERE key = 'group_manifest'",
+        ).get();
+        String groupId = '';
+        if (rows.isNotEmpty) {
+          try {
+            final Object? decoded = jsonDecode(rows.first.data['value'] as String);
+            if (decoded is Map) {
+              groupId = (decoded['group_id'] as String?) ?? '';
+            }
+          } on Object {
+            // A broken manifest leaves legacy group verdicts in the first group.
+          }
+        }
+        if (groupId.isNotEmpty) {
+          await customStatement(
+            'UPDATE verdicts SET group_id = ? WHERE space = ?',
+            <Object?>[groupId, 'group'],
+          );
+        }
+        await m.alterTable(TableMigration(verdicts));
       }
     },
     beforeOpen: (OpeningDetails details) async {

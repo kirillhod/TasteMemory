@@ -509,6 +509,66 @@ abstract class AppLocalizations {
   /// **'Войти по QR'**
   String get groupJoinQrAction;
 
+  /// No description provided for @contextSwitchTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Куда писать вердикты?'**
+  String get contextSwitchTitle;
+
+  /// No description provided for @contextTargetLabel.
+  ///
+  /// In ru, this message translates to:
+  /// **'Пишу в: {name}'**
+  String contextTargetLabel(String name);
+
+  /// No description provided for @transferProductAction.
+  ///
+  /// In ru, this message translates to:
+  /// **'Поделиться в другую группу…'**
+  String get transferProductAction;
+
+  /// No description provided for @transferProductTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Куда перенести карточку?'**
+  String get transferProductTitle;
+
+  /// No description provided for @transferProductDone.
+  ///
+  /// In ru, this message translates to:
+  /// **'Карточка и ваш вердикт перенесены в «{group}»'**
+  String transferProductDone(String group);
+
+  /// No description provided for @transferProductFailed.
+  ///
+  /// In ru, this message translates to:
+  /// **'Не удалось перенести карточку: {error}'**
+  String transferProductFailed(String error);
+
+  /// No description provided for @groupRemoveAction.
+  ///
+  /// In ru, this message translates to:
+  /// **'Убрать с устройства'**
+  String get groupRemoveAction;
+
+  /// No description provided for @groupRemoveTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Убрать группу с устройства?'**
+  String get groupRemoveTitle;
+
+  /// No description provided for @groupRemoveBody.
+  ///
+  /// In ru, this message translates to:
+  /// **'Локальная копия этой группы и её вердикты будут удалены с этого телефона. У других участников данные останутся.'**
+  String get groupRemoveBody;
+
+  /// No description provided for @groupRemoveDone.
+  ///
+  /// In ru, this message translates to:
+  /// **'Группа убрана с устройства'**
+  String get groupRemoveDone;
+
   /// No description provided for @joinGroupTitle.
   ///
   /// In ru, this message translates to:
@@ -706,6 +766,36 @@ abstract class AppLocalizations {
   /// In ru, this message translates to:
   /// **'Сохранить заметку'**
   String get cardSaveNote;
+
+  /// No description provided for @cardUnsavedNoteTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Несохранённая заметка'**
+  String get cardUnsavedNoteTitle;
+
+  /// No description provided for @cardUnsavedNoteBody.
+  ///
+  /// In ru, this message translates to:
+  /// **'Сохранить заметку перед выходом?'**
+  String get cardUnsavedNoteBody;
+
+  /// No description provided for @cardUnsavedNoteNoVerdict.
+  ///
+  /// In ru, this message translates to:
+  /// **'Заметка сохраняется вместе с вердиктом. Остаться и выбрать вердикт или выйти без сохранения?'**
+  String get cardUnsavedNoteNoVerdict;
+
+  /// No description provided for @cardUnsavedNoteDiscard.
+  ///
+  /// In ru, this message translates to:
+  /// **'Не сохранять'**
+  String get cardUnsavedNoteDiscard;
+
+  /// No description provided for @cardUnsavedNoteStay.
+  ///
+  /// In ru, this message translates to:
+  /// **'Остаться'**
+  String get cardUnsavedNoteStay;
 
   /// No description provided for @cardNoteSaved.
   ///
@@ -1505,16 +1595,22 @@ abstract class AppLocalizations {
   /// **'Не удалось синхронизироваться: {error}'**
   String syncFailed(String error);
 
+  /// No description provided for @syncDoneNoChanges.
+  ///
+  /// In ru, this message translates to:
+  /// **'Синхронизация завершена. Новых данных нет — всё уже актуально.'**
+  String get syncDoneNoChanges;
+
   /// No description provided for @syncPeerChanged.
   ///
   /// In ru, this message translates to:
-  /// **'С {name}: товаров {products}, вердиктов {verdicts}, фото {photos}'**
+  /// **'Изменения с {name}: товаров {products}, вердиктов {verdicts}, фото {photos}'**
   String syncPeerChanged(String name, int products, int verdicts, int photos);
 
   /// No description provided for @syncPeerNoChanges.
   ///
   /// In ru, this message translates to:
-  /// **'С {name}: всё уже актуально'**
+  /// **'С {name}: всё уже актуально — изменений нет'**
   String syncPeerNoChanges(String name);
 
   /// No description provided for @syncPeerUnreachable.

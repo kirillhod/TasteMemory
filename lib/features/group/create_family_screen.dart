@@ -81,7 +81,7 @@ class _CreateFamilyScreenState extends ConsumerState<CreateFamilyScreen> {
       } else {
         await repo.updateProfile(name: profileName, emoji: emoji);
       }
-      final GroupManifest manifest = await repo.createGroup(name: groupName);
+      final GroupManifest manifest = await repo.createGroup(name: groupName, createNew: true);
       if (!mounted) {
         return;
       }

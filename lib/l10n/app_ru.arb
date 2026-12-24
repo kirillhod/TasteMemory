@@ -82,6 +82,25 @@
   "groupCreateAction": "Создать группу",
   "groupImportAction": "Импорт файла",
   "groupJoinQrAction": "Войти по QR",
+  "contextSwitchTitle": "Куда писать вердикты?",
+  "contextTargetLabel": "Пишу в: {name}",
+  "@contextTargetLabel": {
+    "placeholders": { "name": { "type": "String" } }
+  },
+  "transferProductAction": "Поделиться в другую группу…",
+  "transferProductTitle": "Куда перенести карточку?",
+  "transferProductDone": "Карточка и ваш вердикт перенесены в «{group}»",
+  "@transferProductDone": {
+    "placeholders": { "group": { "type": "String" } }
+  },
+  "transferProductFailed": "Не удалось перенести карточку: {error}",
+  "@transferProductFailed": {
+    "placeholders": { "error": { "type": "String" } }
+  },
+  "groupRemoveAction": "Убрать с устройства",
+  "groupRemoveTitle": "Убрать группу с устройства?",
+  "groupRemoveBody": "Локальная копия этой группы и её вердикты будут удалены с этого телефона. У других участников данные останутся.",
+  "groupRemoveDone": "Группа убрана с устройства",
   "joinGroupTitle": "Вход в группу",
   "joinGroupSubmit": "Войти в группу",
   "joinGroupAlreadyIn": "Вы уже в другой группе. Выйдите из текущей, чтобы войти в новую.",
@@ -139,6 +158,11 @@
   "cardChangeVerdict": "Изменить вердикт",
   "cardNoteHint": "Заметка (например: «приторный»)",
   "cardSaveNote": "Сохранить заметку",
+  "cardUnsavedNoteTitle": "Несохранённая заметка",
+  "cardUnsavedNoteBody": "Сохранить заметку перед выходом?",
+  "cardUnsavedNoteNoVerdict": "Заметка сохраняется вместе с вердиктом. Остаться и выбрать вердикт или выйти без сохранения?",
+  "cardUnsavedNoteDiscard": "Не сохранять",
+  "cardUnsavedNoteStay": "Остаться",
   "cardNoteSaved": "Заметка сохранена",
   "cardTryAdd": "На пробу",
   "cardTryAdded": "Добавлено в «На пробу»",
@@ -333,7 +357,8 @@
   "@syncFailed": {
     "placeholders": { "error": { "type": "String" } }
   },
-  "syncPeerChanged": "С {name}: товаров {products}, вердиктов {verdicts}, фото {photos}",
+  "syncDoneNoChanges": "Синхронизация завершена. Новых данных нет — всё уже актуально.",
+  "syncPeerChanged": "Изменения с {name}: товаров {products}, вердиктов {verdicts}, фото {photos}",
   "@syncPeerChanged": {
     "placeholders": {
       "name": { "type": "String" },
@@ -342,7 +367,7 @@
       "photos": { "type": "int" }
     }
   },
-  "syncPeerNoChanges": "С {name}: всё уже актуально",
+  "syncPeerNoChanges": "С {name}: всё уже актуально — изменений нет",
   "@syncPeerNoChanges": {
     "placeholders": { "name": { "type": "String" } }
   },
