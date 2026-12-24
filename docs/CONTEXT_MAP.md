@@ -38,32 +38,32 @@
 | `gtin/gtin.dart` | `validateGtin`, `isValidGtin`, `normalizeToGtin14`, `GtinError` | контрольная цифра GS1 |
 | `gs1/gs1.dart` | `parseGs1Gtin`, `looksLikeGs1` | DataMatrix «Честный ЗНАК» (AI 01; AI 21 отбрасывается) |
 | `barcode/code_resolver.dart` | `resolveBarcode`, `ResolvedCode` → `GtinProductCode` / `WeightProductCode` / `InviteQrCode` / `UnknownCode`, `expandUpcEToUpcA` | классификация любого отсканированного/введённого кода |
-| `db/app_database.dart` | таблицы `Products`, `Verdicts`, `ProductCodes`, `TryItems`, `KnownAuthors`, `Settings`; `AppDatabase.memory()`, `openAppDatabaseFile()`; `schemaVersion = 1` | схема БД; после правки — `build_runner` |
-| `data/mytaste_repository.dart` | `MytasteRepository`: `watch*` (стримы таблиц), `completeOnboarding`, `updateProfile`, `createGroup`, `readManifest`, `productByRef`, `lookupProductRef`, `quickAddProduct`, `createManualProduct`, `bindCode`, `applyOffEnrichment`, `mergeProducts`, `putVerdict`, `deleteVerdict`, `lockVerdictToPersonal`, `addTryItem`, `removeTryItem`, `buildGroupExportBundle`, `buildPersonalBackupBundle`, `previewImportSource/Bundle`, `importFromSource/Bundle`; `ImportPreview`, `ImportResult` | любые операции с данными; секции разделены `// ---- ... ----` |
+| `db/app_database.dart` | таблицы `Products`, `Verdicts`, `ProductCodes`, `TryItems`, `KnownAuthors`, `Settings`; `AppDatabase.memory()`, `openAppDatabaseFile()`; `schemaVersion = 2` (миграция v1→v2: `known_authors.avatar`) | схема БД; после правки — `build_runner` |
+| `data/mytaste_repository.dart` | `MytasteRepository`: `watch*` (стримы таблиц), `completeOnboarding`, `updateProfile`, `createGroup`, `readManifest`, `productByRef`, `lookupProductRef`, `quickAddProduct`, `createManualProduct`, `updateProduct`, `bindCode`, `applyOffEnrichment`, `mergeProducts`, `putVerdict`, `deleteVerdict`, `lockVerdictToPersonal`, `addTryItem`, `removeTryItem`, `buildGroupExportBundle`, `buildPersonalBackupBundle`, `previewImportSource/Bundle`, `importFromSource/Bundle`; `ImportPreview`, `ImportResult` | любые операции с данными; секции разделены `// ---- ... ----` |
 | `data/setting_keys.dart` | `SettingKeys.*` (`profileId`, `onboardingDone`, `defaultSpace`, `reminderEnabled`, `reminderStartHour`, `reminderEndHour`, `lockWarned`, `groupManifest`) | новые локальные настройки |
 | `data/view_models.dart` | `ProductCardData`, `TryQueueItem` | UI-модели, производные от стримов |
 | `sync_core/export_format.dart` | `encodeExportBundle`, `decodeExportBundle`, `validateExportMap`, `canonicalJson`, `ImportProblem`, `ImportFormatException` | экспорт/импорт, валидация, отказы |
 | `sync_core/merge.dart` | `mergeVerdict(s)`, `mergeProduct`, `mergeMember`, `mergeManifest` | правила слияния (версии в пределах автора, tie-break по `canonicalJson`) |
 | `sync_core/invite.dart` | `Invite` (`toUri`, `tryParse`, `toJson`, `fromManifest`) | QR/файл-приглашение `mytaste://invite?...` |
 | `off/off_client.dart`, `off/off_enricher.dart` | `OffClient.fetchByGtin/parseResponse/toOffCode`, `OffEnricher.enrich/isFallbackName` | обогащение OFF (асинхронное, ошибки глушатся) |
-| `files/photo_picker.dart`, `files/file_transfer.dart` | `PhotoPicker`/`DevicePhotoPicker`, `FileTransfer`/`SafFileTransfer`/`PickedTextFile` | фото и SAF-файлы (интерфейсы — для фейков в тестах) |
+| `files/photo_picker.dart`, `files/file_transfer.dart` | `PhotoSource` (`gallery`/`camera`), `PhotoPicker`/`DevicePhotoPicker` (`pickAndCompress`, `pickAvatar` — data URI), `FileTransfer`/`SafFileTransfer`/`PickedTextFile` | фото/аватар и SAF-файлы (интерфейсы — для фейков в тестах) |
 | `reminders/reminder_gateway.dart`, `reminder_coordinator.dart` | `ReminderGateway`/`LocalReminderGateway`, `ReminderCoordinator` (`start`, `requestPermission`, `syncNow`, `notificationsEnabled`) | неточные напоминания |
 | `core/providers.dart` | все Riverpod-провайдеры (см. §5) | связать UI с данными/сервисами |
-| `ui/verdict_style.dart`, `ui/product_thumb.dart`, `ui/freshness.dart` | `verdictEmoji/Short/Title/Color`, `roleLabel`, `spaceLabel`, `ProductThumb`, `formatFreshness` | визуальные хелперы |
+| `ui/verdict_style.dart`, `ui/product_thumb.dart`, `ui/freshness.dart`, `ui/profile_avatar.dart`, `ui/avatar_picker.dart`, `ui/photo_source_sheet.dart` | `verdictEmoji/Short/Title/Color`, `roleLabel`, `spaceLabel`, `ProductThumb`, `formatFreshness`, `ProfileAvatar`/`decodeAvatarBytes`, `AvatarPicker`, `showPhotoSourceSheet` | визуальные хелперы, аватар, выбор источника фото |
 | `theme/app_theme.dart` | `AppTheme.light()/dark()`, `seedColor` | тема |
 
 ### Фичи (`lib/features/`)
 
 | Экран / поток | Файл(ы) | Заметки |
 |---|---|---|
-| Корень, навигация | `lib/main.dart`, `lib/app.dart`, `shell/home_shell.dart` | Splash → Onboarding → HomeShell; `IndexedStack` вкладок (Товары, Скан, На пробу, Семья); сканер смонтирован всегда |
-| S0 Онбординг | `onboarding/onboarding_screen.dart` | 3 тапа до «Только я»; «С семьёй» → `CreateFamilyScreen` |
+| Корень, навигация | `lib/main.dart`, `lib/app.dart`, `shell/home_shell.dart` | Splash → Onboarding → HomeShell; `IndexedStack` вкладок (Товары, Скан, На пробу, Группа); сканер смонтирован всегда |
+| S0 Онбординг | `onboarding/onboarding_screen.dart` | 3 тапа до «Только я»; «С группой» → `CreateFamilyScreen` |
 | S1/S5 Товары/Личное | `catalog/presentation/catalog_page.dart`, `catalog/domain/catalog_view.dart` | `buildCatalog`, `CatalogRow`, `CatalogFilter`, `isStaleAuthor` (> 24 ч) |
 | S2 Сканер | `scanner/presentation/scanner_tab.dart`, `unknown_product_screen.dart`, `widgets/manual_code_dialog.dart`, `widgets/scanner_overlay.dart`; `scanner/domain/{scan_formats,scan_debounce,scan_code}.dart`; `scanner/application/{scanner_providers,startup_channel}.dart` | `_onDetect` → `pickScannedCode` → `ScanDebouncer` → `resolveBarcode`; `UnknownProductScreen` — S3c/D5 |
-| S3 Карточка | `verdict/presentation/product_card_screen.dart` | `_put`, `_delete` (D3), `_lock` (D2), `_toggleTry`, `_mergeInto` (D4), `_VerdictButton`, `_FamilyOpinion`; состояние (a)/(b) |
-| S8 Ручное добавление | `manual/manual_add_screen.dart` | возвращает `productRef` через `pop`; фото опционально; подсказка дубля |
+| S3 Карточка | `verdict/presentation/product_card_screen.dart`, `manual/product_edit_screen.dart` | `_put`, `_delete` (D3), `_lock` (D2), `_toggleTry`, `_mergeInto` (D4), кнопка «Редактировать товар» → `ProductEditScreen`; состояние (a)/(b) |
+| S8 Ручное добавление / редактирование | `manual/manual_add_screen.dart`, `manual/product_edit_screen.dart` | возвращает `productRef` через `pop`; фото опционально (галерея/камера через `showPhotoSourceSheet`); подсказка дубля; правка имени/бренда/фото |
 | S4 На пробу | `try_queue/try_queue_page.dart` | Dismissible (`confirmDismiss` всегда `false`, список ведёт стрим), баннеры напоминаний |
-| S6 Семья | `group/family_page.dart`, `family_empty_state.dart`, `create_family_screen.dart`, `invite_screen.dart`, `widgets/d1_dialog.dart`, `import_flow.dart`, `import_preview_screen.dart`, `group_export.dart` | S6.0/6.1/6.2/6.4(без синка)/6.8; `startImportFlow`, `exportGroupFlow`, `exportInviteFlow`, `showD1Dialog` |
+| S6 Группа | `group/family_page.dart`, `family_empty_state.dart`, `create_family_screen.dart`, `invite_screen.dart`, `widgets/d1_dialog.dart`, `import_flow.dart`, `import_preview_screen.dart`, `group_export.dart` | S6.0/6.1/6.2/6.4(без синка)/6.8; `startImportFlow`, `exportGroupFlow`, `exportInviteFlow`, `showD1Dialog`; в UI слово «группа», имена файлов исторические `family_*` |
 | S7 Настройки | `settings/settings_screen.dart`, `settings/trust_info_screen.dart` | профиль, окно 19–21, уведомления, OFF/ODbL, бэкап личного |
 
 ## 3. Потоки данных
@@ -100,7 +100,7 @@
 | Сканер, форматы, коды | `scan_formats.dart` (`kScanFormats`), `scanner_tab.dart`, `code_resolver.dart` | `scan_formats_test`, `code_resolver_test`, `scan_debounce_test` | фиксированный набор из 6 форматов (SPEC §2) |
 | Карточка товара (S3) | `product_card_screen.dart` (по методам), `verdict_style.dart`, `freshness.dart` | `catalog_and_card_test` | D2 один раз (`lock_warned`); удаление — только tombstone (D3) |
 | Ручное добавление / D4 / D5 | `manual_add_screen.dart`, `unknown_product_screen.dart`, `repository.mergeProducts/bindCode` | `catalog_and_card_test` (D5), `repository_invariants_test` (D4) | D4 — только ручные товары (`gtin == null`) |
-| Семья: создание, D1, QR, экспорт/импорт | `family_page.dart`, `create_family_screen.dart`, `invite_screen.dart`, `d1_dialog.dart`, `import_flow.dart`, `import_preview_screen.dart`, `group_export.dart` | `group_settings_try_test` | D1 — с явным подтверждением; экспорт группы без personal |
+| Группа: создание, D1, QR, экспорт/импорт | `family_page.dart`, `create_family_screen.dart`, `invite_screen.dart`, `d1_dialog.dart`, `import_flow.dart`, `import_preview_screen.dart`, `group_export.dart` | `group_settings_try_test` | D1 — с явным подтверждением; экспорт группы без personal |
 | Настройки, OFF, бэкап | `settings_screen.dart`, `providers.dart`, `off_client.dart` | `group_settings_try_test` (S7), `off_test` | атрибуция OFF/ODbL всегда присутствует |
 | Очередь «На пробу», напоминания | `try_queue_page.dart`, `reminder_gateway.dart`, `reminder_coordinator.dart`, `settings_screen.dart` | `group_settings_try_test` (S4), `platform_invariants_test` | только неточные будильники; boot receiver; честные баннеры |
 | Тексты/локализация | `lib/l10n/app_ru.arb`, `app_en.arb` | `locale_test`, widget-тесты по текстам | ru — шаблон; ключи с placeholder'ами имеют `@key.placeholders` |
@@ -118,7 +118,7 @@
 | `onboardedProvider` | `Provider<bool>` | `onboarding_done == '1'` и есть профиль |
 | `myProfileProvider` | `Provider<AuthorProfile?>` | «я» |
 | `manifestProvider` | `Provider<GroupManifest?>` | манифест группы из settings |
-| `spaceSelectionProvider` | `NotifierProvider<Space?>` | явный выбор пользователя (Личное/Семья) |
+| `spaceSelectionProvider` | `NotifierProvider<Space?>` | явный выбор пользователя (Личное/Группа) |
 | `activeSpaceProvider` | `Provider<Space>` | что показываем (выбор ?? дефолт из онбординга; может быть group без группы) |
 | `writeSpaceProvider` | `Provider<Space>` | куда пишем: group без манифеста → personal |
 | `catalogQueryProvider`, `catalogFilterProvider` | `NotifierProvider` | поиск/фильтр каталога |
@@ -130,7 +130,7 @@
 | `reminderCoordinatorProvider` | `Provider<ReminderCoordinator>` | watch в `MyTasteApp`; `start()` слушает стримы |
 | `offClientProvider/offEnricherProvider/photoPickerProvider/fileTransferProvider/reminderGatewayProvider` | `Provider` | сервисы; в тестах подменяются фейками |
 
-## 6. Карта тестов (169 тестов, `flutter test --timeout 60s` ≈ 7 c)
+## 6. Карта тестов (179 тестов, `flutter test --timeout 60s` ≈ 10 c)
 
 | Файл | Покрытие |
 |---|---|
