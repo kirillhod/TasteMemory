@@ -706,6 +706,13 @@ working assumptions were accepted. Disputed items go to "Open questions" for the
 - **Implemented in 0.6.0:** `test/data/lan_sync_test.dart` (loopback HTTP exchange,
   idempotency, privacy, photo hash, freshness), widget tests `qr_join_lan_test.dart`;
   `flutter analyze` clean, 213 tests green; APK 0.6.0 (versionCode 2009).
+- **Fixed in 0.6.1 (live two-phone test):** Bonsoir Found events carry no TXT attributes
+  yet, so discovery now resolves every found service before filtering by group (peers no
+  longer appear/disappear randomly); "Refresh" restarts only mDNS discovery and keeps the
+  same HTTP port (no stale-port Connection refused); `LanSyncUnreachableException` + UI
+  snackbar + automatic rediscovery when a stale peer refuses the connection; concurrent
+  `start()` calls share one future; UI hint says to keep both apps open. 214 tests green;
+  APK 0.6.1 (versionCode 2010) installed on both phones.
 
 ## ADR-029. Soft roles, leave/rejoin: `role_updated_at` + viewer/left write guard
 

@@ -17,7 +17,7 @@ Full specification — [docs/SPEC.md](docs/SPEC.md). Decision registry —
 For agents and new contributors: [AGENTS.md](AGENTS.md) and
 [docs/CONTEXT_MAP.md](docs/CONTEXT_MAP.md). All project documentation is in English.
 
-## Current status: phase 2 in progress; v0.6.0
+## Current status: phase 2 in progress; v0.6.1
 
 Phase 0 gate accepted on device 1 (ADR-014); phase 1 (local MVP + manual
 file exchange) is complete; tags `v0.2.0`–`v0.5.1`.
@@ -28,6 +28,10 @@ content-addressed photo transfer, real "Sync now" with honest results and freshn
 LocalOnlyHotspot fallback (native Kotlin), soft roles (owner changes editor/viewer),
 leave/rejoin with badge, viewer/left write guard, workmanager periodic background sync,
 Patrol cold-launch smoke skeleton. SAF folder (S6.6) was postponed by the maintainer for now.
+
+**v0.6.1 — LAN discovery fix (ADR-028):** resolve Bonsoir services before TXT/group
+filtering (stable peer list), refresh discovery without changing the HTTP port, friendly
+"peer unreachable" message with automatic rediscovery, both-apps-open hint.
 
 **v0.5.0 — phase 2, step 1 (Q7/ADR-026):** `Product.photoHash` (JSON `photo_hash`, DB
 schema v3), content-addressed photos (`photos/<sha256>.webp`); "Export with photos"
@@ -46,7 +50,7 @@ photo canon, app renamed to TasteMemory (`tastememory` package, `com.kirillhod.t
 DB `tastememory.sqlite`, formats `tastememory.export` / `tastememory.invite`, QR scheme
 `tastememory://invite`), group name editing in settings (`name_updated_at`, id/key stable).
 
-Modern features (phase 1 + 0.6.0):
+Modern features (phase 1 + 0.6.1):
 
 - **S0 Onboarding:** value → permissions (camera requested by the scanner, notifications
   optional) → "Just me" (3 taps) / "With group" → group creation.
@@ -83,19 +87,19 @@ Modern features (phase 1 + 0.6.0):
 Verified (2026-12-24):
 
 - `flutter analyze` — clean;
-- `flutter test` — 213 tests, all green (core, drift DB and invariants 1–7, OFF, LAN
+- `flutter test` — 214 tests, all green (core, drift DB and invariants 1–7, OFF, LAN
   loopback exchange, roles/leave, widget tests for onboarding, catalog, card,
   group/import/QR-join/sync/hotspot, settings, try queue, product editing, avatar and
   photo source, manifest invariants);
-- `flutter build apk --release --split-per-abi` — APK 0.6.0: `arm64-v8a` 29.4 MB,
-  `armeabi-v7a` 26.1 MB, `x86_64` 31.6 MB (versionName 0.6.0, versionCode 2009). `aapt2`:
+- `flutter build apk --release --split-per-abi` — APK 0.6.1: `arm64-v8a` 29.4 MB,
+  `armeabi-v7a` 26.1 MB, `x86_64` 31.6 MB (versionName 0.6.1, versionCode 2010). `aapt2`:
   `com.kirillhod.tastememory`, label `TasteMemory`, minSdk 24, targetSdk 36, compileSdk
   37, permissions without `SCHEDULE_EXACT_ALARM`, storage, location or
   `FOREGROUND_SERVICE*` (workmanager foreground permissions explicitly removed via
   `tools:node="remove"`; `VIBRATE`, `WAKE_LOCK` and `CHANGE_WIFI_STATE` remain normal
   permissions; `NEARBY_WIFI_DEVICES` has `neverForLocation`), reminder receivers in
-  place. Installed on the test Android phone over 0.5.1 (2026-12-24 21:52); copies
-  `TasteMemory-0.6.0-<abi>.apk` are next to the build output.
+  place. Installed on both phones (the test Android phone, second test phone) over 0.6.0; copies
+  `TasteMemory-0.6.1-<abi>.apk` are next to the build output.
 - APK size: `arm64-v8a` 29.4 MB is above the ~25 MB target (23.1 MB in phase 0; +0.8 MB
   in 0.5.0 from `archive`/`crypto`). Weight added by SQLite (`sqlite3`),
   `flutter_local_notifications`, `image_picker`, `flutter_image_compress`,

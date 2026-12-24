@@ -25,13 +25,13 @@ SPEC wins. Decisions in SPEC §2 are fixed; new or disputed points go to
 - Phase 0 gate closed on device 1 (ADR-014); phase 1 done; tags `v0.2.0`–`v0.5.1`
   (ADR-020…027). `v0.5.0` Q7: `Product.photoHash`, schema v3, `photos/<sha256>.webp`,
   ZIP with photos. `v0.5.1` ADR-027: scanner camera on demand (12 s grace, background stop).
-- `v0.6.0` (phase 2 D, ADR-028/029): QR join (`JoinGroupScreen` → D1 → manifest →
-  `JoinPairingScreen`), LAN `bonsoir`+`shelf` (`/bundle`, `/photos/<sha256>`, `x-tm-key`,
-  `buildAuthorExportBundle` own verdicts only), real `SyncNowScreen` + freshness,
-  LocalOnlyHotspot fallback, soft roles (`role_updated_at`), leave/rejoin, viewer/left
-  write guard, workmanager background LAN sync, `patrol_test/smoke_test.dart`.
-  213 tests green, `flutter analyze` clean; APK 0.6.0 (29.4 MB, versionCode 2009)
-  installed on phone; tag `v0.6.0`.
+- `v0.6.0–0.6.1` (phase 2 D, ADR-028/029): QR join, LAN `bonsoir`+`shelf` (`/bundle`,
+  `/photos/<sha256>`, `x-tm-key`, `buildAuthorExportBundle` own verdicts only), real
+  `SyncNowScreen` + freshness, LocalOnlyHotspot fallback, soft roles (`role_updated_at`),
+  leave/rejoin, viewer/left write guard, workmanager background sync, Patrol smoke.
+  0.6.1 fixed discovery (resolve before group filter), refresh keeps HTTP port, friendly
+  unreachable + rediscovery. 214 tests green, `flutter analyze` clean; APK 0.6.1
+  (29.4 MB, versionCode 2010) installed on both phones; tag `v0.6.1`.
 - Phase 2 remaining: SAF folder S6.6 (postponed by owner 2026-12-24), live two-phone
   LAN/hotspot/Patrol verification, workmanager live check.
 - Branch `main`, no remote (local repo); do not push without the owner.
