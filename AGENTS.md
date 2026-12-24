@@ -22,17 +22,15 @@ SPEC wins. Decisions in SPEC §2 are fixed; new or disputed points go to
 
 ## 2. Current state (2026-12-24)
 
-- Phase 0 gate closed on device 1 (ADR-014); phase 1 done; tags `v0.2.0`–`v0.5.1`
-  (ADR-020…027). `v0.5.0` Q7: `Product.photoHash`, schema v3, `photos/<sha256>.webp`,
-  ZIP with photos. `v0.5.1` ADR-027: scanner camera on demand (12 s grace, background stop).
-- `v0.6.x` (ADR-028–030): LAN sync + hotspot + roles, discovery/port fixes, vector verdict
-  dots/icons. `v0.7.0` (ADR-031) multi-group stage 1: Personal + N groups, persisted active
-  context, DB v4 `verdicts.group_id`, context switcher, scanner/card target badges,
-  share-to-group (my verdict), note guard. 218 tests green, `flutter analyze` clean;
-  0.7.1–0.7.2 (ADR-032/033): honest no-change sync (skip stored photos, alias dates);
-  installed on both phones; tags `v0.7.0`–`v0.7.2`.
-- Remaining: SAF S6.6 (postponed 2026-12-24), live two-phone LAN/hotspot/Patrol/workmanager checks.
-- Branch `main`, no remote (local repo); do not push without the owner.
+- Phase 0 gate closed (ADR-014); phase 1 done; tags `v0.2.0`–`v0.5.1` (ADR-020…027).
+- `v0.6.x` (ADR-028–030): LAN sync + hotspot + roles, discovery/port fixes, vector icons.
+  `v0.7.x` (ADR-031–033): multi-group stage 1 (Personal + N groups, context switcher,
+  share-to-group, note guard, honest no-change sync; tags `v0.7.0`–`0.7.2`). `v0.8.0`
+  (ADR-034) stage 2: `GroupsScreen`, per-group freshness (DB v5 `group_freshness`),
+  LAN/background sync follow active group, stop in Personal; 225 tests green, analyze
+  clean; installed both phones; tag `v0.8.0`.
+- Remaining: stage 3 sharing polish, SAF S6.6 (postponed), live hotspot/Patrol/workmanager checks.
+- Branch `main`, no remote; do not push without the owner.
 
 ## 3. Scope guard (SPEC §1, §11)
 
@@ -141,7 +139,7 @@ manual, try_queue, group, settings); `lib/l10n/` (ARB + generated). Symbols and 
 - **Profile/avatar:** `AuthorProfile.avatar` / `GroupMember.avatar` is an optional data URI
   (compressed ≤256 px WebP, JPEG fallback), included in manifest and export; fallback
   emoji. `updateProfile(avatar: ...)`: omitted = keep, `null` = remove. DB columns:
-  v2 avatar, v3 `products.photo_hash`, v4 `verdicts.group_id`.
+  v2 avatar, v3 `products.photo_hash`, v4 `verdicts.group_id`, v5 `group_freshness`.
 - **Product edit:** `updateProduct(ref, name, brand, photoPath)` changes metadata only;
   ref/verdicts/aliases untouched; `updatedAt` bumped (wins in merge); `OffEnricher` never
   overwrites a user-entered name (only fallback "Product NNNN"/"Товар NNNN").
@@ -153,15 +151,15 @@ manual, try_queue, group, settings); `lib/l10n/` (ARB + generated). Symbols and 
   `TasteMemoryRepository.collectPhotoBytes` collects bytes for export.
 - **Photo picking:** `PhotoPicker.pickAndCompress({source})` / `pickAvatar({source})`;
   `PhotoSource.gallery | camera`; UI sheet `showPhotoSourceSheet`.
-- **LAN/roles (ADR-028/029):** `buildAuthorExportBundle()` exports only my group
-  verdicts + referenced data; `LanSyncServer`/`exchangeWithPeer` push then pull with
-  `x-tm-key`, check group id/key and photo SHA-256; `LanSyncCoordinator` keeps node up
-  in foreground, `background_sync.dart` schedules workmanager 15-min task. `joinGroup`
-  adds a group or rejoins (me editor, clears `left_at`); multiple groups live in
-  `group_manifests`, active context in `active_group_id`/`active_space`. Viewer or left
-  member cannot write/delete/lock group verdicts; `updateMemberRole`/leave/rejoin;
-  `transferProductToGroup` copies only my verdict; `removeGroupFromDevice` is local.
-  Foreign import still merges into the active group (SPEC S6.8 gift).
+- **LAN/roles (ADR-028/029/034):** `buildAuthorExportBundle()` = my group verdicts only;
+  `LanSyncServer`/`exchangeWithPeer` use `x-tm-key`, group/key + photo SHA-256 checks.
+  `LanSyncCoordinator` runs only in Group context (restarts on switch, stops in Personal);
+  workmanager 15-min task only then, worker checks `activeSyncGroupId()`. `joinGroup` adds
+  or rejoins; `group_manifests`, active `active_group_id`/`active_space`; `GroupsScreen`
+  selects/renames/leaves/rejoins/removes (`updateGroupName/leaveGroup/rejoinGroup({groupId})`).
+  Viewer/left cannot write/delete/lock; `updateMemberRole`; `transferProductToGroup` copies
+  only my verdict; `removeGroupFromDevice` local (also freshness); foreign import merges
+  into active group (S6.8); freshness per group (`group_freshness`, v5 backfill).
 - **Providers:** Riverpod 3 only — `NotifierProvider`/`Provider`/`StreamProvider`/
   `FutureProvider` (no legacy `StateProvider`). Whole-table drift streams + in-memory
   filtering are intentional at personal scale (1000 products < 200 ms).
@@ -174,8 +172,8 @@ manual, try_queue, group, settings); `lib/l10n/` (ARB + generated). Symbols and 
   false; debounce via `ScanDebouncer`. Scanner is
   always dark (`AppTheme.dark()` + `ScannerColors`). S3 card: (a) my verdict in active
   space, (b) no verdict → 3 buttons, (c) unknown → `UnknownProductScreen`. Freshness
-  > 24 h is shown only for foreign data (`lastReceivedAt`); "left" badge from
-  `manifest.member.leftAt`. `ManualAddScreen` pops `productRef`; caller opens the card.
+  > 24 h is shown only for foreign data using the active group's freshness timestamp;
+  "left" badge from `manifest.member.leftAt`. `ManualAddScreen` pops `productRef`; caller opens the card.
   OFF enrichment is fire-and-forget; UI never waits for network. Photos:
   `image_picker` → `flutter_image_compress` (quality 80, ≤1024 px) → `docs/photos/`.
   Reminders: only `AndroidScheduleMode.inexactAllowWhileIdle`, one daily repeat at

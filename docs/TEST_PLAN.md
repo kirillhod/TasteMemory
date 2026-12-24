@@ -19,7 +19,7 @@ SPEC §11).
 | 8 | Import of a foreign group → authors merged, authorship kept, no duplicates | Auto: repo (foreign group → mine keeps id/name/key, foreign owner → editor, products by GTIN without duplicates, verdicts stay with their authors) + full "Import file" → preview → import → group adoption widget test | 1–2 | Auto ✓ (file). LAN — phase 2 |
 | 9 | Phone lost → re-pairing → group restored, personal honestly not | Auto: personal backup (settings widget + repo) exports only personal and imports into personal without group; re-pairing — phase 2 | 2 | Partial ✓ (personal backup); pairing — phase 2 |
 | 10 | Router isolates clients → hotspot fallback works | Device: 2 phones, isolating router | 2 | Planned |
-| 11 | Data > 24 h → yellow freshness + line on the card | Auto: `isStaleAuthor` (exactly 24 h — not stale, 24 h + 1 min — stale), widget test: line "Data from Mom received more than 24 hours ago"; fresh (<24 h) — no line; group panel: "2 h ago" | 1–2 | Auto ✓ |
+| 11 | Data > 24 h → yellow freshness + line on the card | Auto: `isStaleAuthor` (exactly 24 h — not stale, 24 h + 1 min — stale), widget test: line "Data from Mom received more than 24 hours ago"; fresh (<24 h) — no line; group panel: "2 h ago"; v0.8.0: freshness is per group (old opinion in one group does not affect another) | 1–2 | Auto ✓ |
 | 12 | Camera denied → manual path works | Auto: `manual_code_dialog_test` (check digit, GTIN-14), `unknown_product_screen` (quick add), manual add in repo; scanner has errorBuilder with "Retry / Enter code / Manually". **Device:** deny camera permission | 0–1 | Auto ✓; device — awaiting verification |
 | 13 | Notifications denied → queue works, no reminders, honest notice | Auto: `onboarding_test` (denial does not block), S4 widget test: `notificationsEnabled=false` → banner "Notifications are off…", scheduler not called; `reminderEnabled=0` → "off" banner, cancel | 1 | Auto ✓ (logic); device — pending |
 | 14 | Android 14: inexact alarm in the 19–21 window, no exact permission requested | Auto: `platform_invariants_test` — no `SCHEDULE_EXACT_ALARM`/`USE_EXACT_ALARM`/full-screen/foreground; `ScheduledNotificationReceiver` + boot receiver present; default window 19–21 (`onboarding_test`, settings widget test); code uses only `AndroidScheduleMode.inexactAllowWhileIdle` | 0–1 | Manifest/defaults ✓; Android 14 delivery — verify on device |
@@ -34,7 +34,7 @@ SPEC §11).
 
 ## 2. Automated tests (actually in the repository)
 
-`flutter test` — **218 tests, all green** (2026-12-24; after v0.3.0–v0.7.2 changes):
+`flutter test` — **225 tests, all green** (2026-12-24; after v0.3.0–v0.8.0 changes):
 
 | File | What it verifies |
 |---|---|
@@ -49,6 +49,9 @@ SPEC §11).
 | `test/data/group_roles_test.dart` | v0.6.0: owner role changes sync via `role_updated_at`, viewer/left verdict guard, owner-only role changes, leave keeps data + badge, rejoin clears badge |
 | `test/data/multi_group_test.dart` | v0.7.0: two groups isolate verdicts/exports, active group switch, transfer copies my verdict only (never foreign opinion), remove group is local, personal untouched |
 | `test/features/group/multi_group_ui_test.dart` | v0.7.0: header context switcher (Personal/groups), product card context label + share-to-group sheet, unsaved-note guard stay/discard/save |
+| `test/data/group_management_test.dart` | v0.8.0: per-group freshness isolation, rename/leave/rejoin by explicit group id without switching active group, `activeSyncGroupId` follows active space, remove group deletes only its freshness |
+| `test/features/group/groups_screen_test.dart` | v0.8.0: groups management list/select/rename/leave/rejoin/remove, switcher opens management screen, product card per-group freshness, LAN coordinator starts for active group, restarts on group switch and stops in Personal |
+| `test/support/db_smoke_test.dart` | host drift DB smoke; v0.8.0: v4→v5 migration creates `group_freshness` and backfills known authors |
 | `test/features/group/qr_join_lan_test.dart` | v0.6.0: QR join profile → D1 → manifest → LAN pairing result; Sync now result / no-changes / error snackbars; hotspot start/stop UI |
 | `test/core/off_test.dart` | OFF parser, code normalization, enrichment (fallback name, user name untouched, errors swallowed, manual products not queried) |
 | `test/data/repository_invariants_test.dart` | drift DB: onboarding/profile, verdicts (tombstone, resurrection, queue), lock (D2), aliases/D5, OFF update, D4 merge, export privacy (invariant 2), import/idempotency/commutativity, rejections (invariant 5), foreign group, personal backup, freshness > 24 h, catalog 1000 products < 200 ms |
@@ -74,7 +77,7 @@ SPEC §11).
 | Basket recognition of 50 items from first aim | > 90 % on 3 budget Android phones | Phase 0: 41/43 = 95.3 %; misses — inverted 2D codes (ML Kit does not read them by default) | Gate accepted on device 1 (ADR-014); devices 2–3 not tested |
 | App → scan readiness | < 2 s | Phase 0: cold start 643 ms (App → camera), 932 ms (camera → 1st decode) | Gate accepted (ADR-014) |
 | Card render from local DB | < 200 ms | Local drift streams; catalog search over 1000 products — auto test < 200 ms | Catalog ✓; separate on-device card measurement — not done |
-| APK | ≤ ~25 MB | `flutter build apk --release --split-per-abi` + `aapt2 dump badging` | Phase 0: 23.1 / 19.3 / 25.2 MB. **v0.7.2:** `arm64-v8a` **29.5 MB** (above target by ~4 MB — Q10 closed by maintainer: do not optimize, ADR-020), `armeabi-v7a` 26.2 MB, `x86_64` 31.7 MB (`com.kirillhod.tastememory`, label `TasteMemory`, 0.7.2, versionCode 2014, minSdk 24, targetSdk 36, compileSdk 37, no exact-alarm/storage/`FOREGROUND_SERVICE*`); installed on both phones; live checks: migration v3→v4 preserved group/verdicts, context switch, create/leave/remove group, scanner badge, LAN discovery + exchange with photos, repeat sync shows "изменений нет" |
+| APK | ≤ ~25 MB | `flutter build apk --release --split-per-abi` + `aapt2 dump badging` | Phase 0: 23.1 / 19.3 / 25.2 MB. **v0.8.0:** `arm64-v8a` **29.5 MB** (above target by ~4 MB — Q10 closed by maintainer: do not optimize, ADR-020), `armeabi-v7a` 26.2 MB, `x86_64` 31.7 MB (`com.kirillhod.tastememory`, label `TasteMemory`, 0.8.0, versionCode 2015, minSdk 24, targetSdk 36, compileSdk 37, no exact-alarm/storage/`FOREGROUND_SERVICE*`); installed on both phones; live checks: v3→v4 and v4→v5 migrations preserved data, groups screen create/rename/leave/rejoin/remove, context switch, scanner badge, LAN discovery + exchange, repeat sync shows "изменений нет" |
 | Mandatory network/accounts | 0; core in airplane mode | No network calls in core; network only in `OffEnricher` (errors swallowed) | ✓ (auto — `off_test`); airplane mode on device — verify |
 | Privacy invariant | auto test always green | `repository_invariants_test` (group export without personal), `platform_invariants_test` | ✓ |
 | Crash-free in pilot | ≥ 99 % | — | Pilot (after MVP) |

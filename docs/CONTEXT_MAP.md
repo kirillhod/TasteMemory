@@ -36,8 +36,8 @@ tables → targeted grep by symbol**. Read `AGENTS.md` first; canon is `docs/SPE
 | `gtin/gtin.dart` | `validateGtin`, `isValidGtin`, `normalizeToGtin14`, `GtinError` | GS1 check digit |
 | `gs1/gs1.dart` | `parseGs1Gtin`, `looksLikeGs1` | DataMatrix "Chestny ZNAK" (AI 01; AI 21 dropped) |
 | `barcode/code_resolver.dart` | `resolveBarcode`, `ResolvedCode` → `GtinProductCode` / `WeightProductCode` / `InviteQrCode` / `UnknownCode`, `expandUpcEToUpcA` | classification of any scanned/entered code |
-| `db/app_database.dart` | tables `Products`, `Verdicts` (+`group_id` in PK), `ProductCodes`, `TryItems`, `KnownAuthors`, `Settings`; `AppDatabase.memory()`, `openAppDatabaseFile()`; `schemaVersion = 4` (v3 photo_hash, v4 multi-group) | DB schema; `build_runner` after edits |
-| `data/tastememory_repository.dart` | `TasteMemoryRepository`: `watch*`, `completeOnboarding`, `updateProfile`, `createGroup`, `joinGroup`, `updateGroupName`, `updateMemberRole`, `leaveGroup`, `rejoinGroup`, `readManifest`, `productByRef`, `lookupProductRef`, `quickAddProduct`, `createManualProduct`, `updateProduct`, `bindCode`, `applyOffEnrichment`, `mergeProducts`, `putVerdict`, `deleteVerdict`, `lockVerdictToPersonal`, `addTryItem`, `removeTryItem`, `collectPhotoBytes`, `storedPhotoBytes`, `storePhotoBytes`, `buildAuthorExportBundle`, `buildGroupExportBundle`, `buildPersonalBackupBundle`, `previewImportSource/Bundle`, `importFromSource/Bundle`; `ImportPreview`, `ImportResult` | any data operation; sections marked `// ---- ... ----` |
+| `db/app_database.dart` | tables `Products`, `Verdicts` (+`group_id` PK), `ProductCodes`, `TryItems`, `KnownAuthors`, `Settings`, `GroupFreshness`; `memory()`, `openAppDatabaseFile()`; `schemaVersion = 5` (v4 multi-group, v5 freshness) | DB schema; `build_runner` after edits |
+| `data/tastememory_repository.dart` | `TasteMemoryRepository`: `watch*` (+`watchGroupFreshness`), onboarding/profile, groups (`createGroup`, `joinGroup`, `updateGroupName/leaveGroup/rejoinGroup({groupId})`, `updateMemberRole`, `readManifest(s)`, `setActiveGroup/Space`, `activeSyncGroupId`), products/verdicts (`productByRef`, `lookupProductRef`, `quickAddProduct`, `createManualProduct`, `updateProduct`, `bindCode`, `applyOffEnrichment`, `mergeProducts`, `putVerdict`, `deleteVerdict`, `lockVerdictToPersonal`, `addTryItem`, `removeTryItem`), photos, export/import (`build*ExportBundle`, `previewImport*`, `import*`, `transferProductToGroup`, `removeGroupFromDevice`) | any data operation |
 | `data/setting_keys.dart` | `SettingKeys.*` (`profileId`, `onboardingDone`, `defaultSpace`, `appLanguage`, `reminder*`, `lockWarned`, `groupManifests`, `activeGroupId`, `activeSpace`) | new local settings |
 | `data/view_models.dart` | `ProductCardData`, `TryQueueItem` | UI models derived from streams |
 | `sync_core/export_format.dart` | `encodeExportBundle`, `decodeExportBundle`, `validateExportMap`, `canonicalJson`, `ImportProblem`, `ImportFormatException` | export/import, validation, rejections |
@@ -49,7 +49,7 @@ tables → targeted grep by symbol**. Read `AGENTS.md` first; canon is `docs/SPE
 | `files/photo_picker.dart`, `files/file_transfer.dart` | `PhotoSource` (`gallery`/`camera`), `PhotoPicker`/`DevicePhotoPicker` (`pickAndCompress`/`pickAvatar` — WebP, JPEG fallback, data URI), `FileTransfer`/`SafFileTransfer`/`PickedTextFile` | photos/avatar and SAF files (interfaces exist for test fakes) |
 | `reminders/reminder_gateway.dart`, `reminder_coordinator.dart` | `ReminderGateway`/`LocalReminderGateway`, `ReminderCoordinator` (`start`, `requestPermission`, `syncNow`, `notificationsEnabled`) | inexact reminders |
 | `providers.dart` | all Riverpod providers (see §4) | wiring UI to data/services |
-| `ui/verdict_style.dart`, `ui/product_thumb.dart`, `ui/freshness.dart`, `ui/profile_avatar.dart`, `ui/avatar_picker.dart`, `ui/photo_source_sheet.dart` | `verdictIcon`/`VerdictDot`/`verdictShort/Title/Color`, `roleLabel`, `spaceLabel`, `ProductThumb`, `formatFreshness`, `ProfileAvatar`/`decodeAvatarBytes`, `AvatarPicker`, `showPhotoSourceSheet` | visual helpers, avatar, photo source |
+| `ui/verdict_style.dart`, `product_thumb.dart`, `freshness.dart`, `profile_avatar.dart`, `avatar_picker.dart`, `photo_source_sheet.dart` | `verdictIcon`/`VerdictDot`/`verdictShort/Title/Color`, `roleLabel`, `spaceLabel`, `ProductThumb`, `formatFreshness`, `ProfileAvatar`/`decodeAvatarBytes`, `AvatarPicker`, `showPhotoSourceSheet` | visual helpers, avatar, photo source |
 | `theme/app_theme.dart` | `AppTheme.light()/dark()`, `seedColor` | theme |
 
 ### Features (`lib/features/`)
@@ -63,7 +63,7 @@ tables → targeted grep by symbol**. Read `AGENTS.md` first; canon is `docs/SPE
 | S3 Product card | `verdict/presentation/product_card_screen.dart`, `manual/product_edit_screen.dart` | `_put`, `_delete` (D3), `_lock` (D2), `_toggleTry`, `_mergeInto` (D4), "Edit product" → `ProductEditScreen`; states (a)/(b) |
 | S8 Manual add / edit | `manual/manual_add_screen.dart`, `manual/product_edit_screen.dart` | pops `productRef`; optional photo (gallery/camera via `showPhotoSourceSheet`); duplicate hint; edit name/brand/photo |
 | S4 Try queue | `try_queue/try_queue_page.dart` | `Dismissible` (`confirmDismiss` always `false`, list driven by stream), reminder banners |
-| S6 Group | `group/family_page.dart`, `family_empty_state.dart`, `create_family_screen.dart`, `invite_screen.dart`, `join_group_screen.dart`, `join_pairing_screen.dart`, `sync_now_screen.dart`, `widgets/{d1_dialog,hotspot_section,context_switcher}.dart`, `import_flow.dart`, `import_preview_screen.dart`, `group_export.dart` | S6.0–6.5/6.7/6.8; multi-group context switcher; roles/leave/sync; `family_*` names |
+| S6 Group | `group/{family_page,family_empty_state,create_family_screen,invite_screen,join_group_screen,join_pairing_screen,sync_now_screen,groups_screen,import_flow,import_preview_screen,group_export}.dart`, `widgets/{d1_dialog,hotspot_section,context_switcher}.dart` | S6.0–6.5/6.7/6.8; context switcher + `GroupsScreen`; roles/leave/sync; `family_*` names |
 | S7 Settings | `settings/settings_screen.dart`, `settings/trust_info_screen.dart` | profile, window 19–21, notifications, language, OFF/ODbL, personal backup, group name/ID |
 
 ## 3. Key flows (one line each)
@@ -84,16 +84,14 @@ tables → targeted grep by symbol**. Read `AGENTS.md` first; canon is `docs/SPE
 
 ## 4. Providers (`lib/core/providers.dart`)
 
-`databaseProvider` (must be overridden in `main()` and tests), `repositoryProvider`,
-table streams `products/verdicts/aliases/tryItems/authors/settingsProvider`,
-`dataReadyProvider`, `onboardedProvider`, `myProfileProvider`, `manifestProvider`,
-`spaceSelectionProvider` → `activeSpaceProvider` (what is shown) and `writeSpaceProvider`
-(where we write; group without manifest → personal), `catalogQueryProvider`,
-`catalogFilterProvider`, `catalogRowsProvider` (`buildCatalog`),
-`catalogHasAnyRowsProvider`, `productCardProvider(ref)`, `tryQueueProvider`,
-`notificationsEnabledProvider`, `reminderCoordinatorProvider`, `canWriteGroupProvider`,
-`lanSyncProvider`/`lanSyncCoordinatorProvider`, `hotspotProvider`,
-`backgroundSyncCoordinatorProvider`; service providers
+`databaseProvider` (override in `main()`/tests), `repositoryProvider`, streams
+`products/verdicts/aliases/tryItems/authors/freshness/settingsProvider`, `dataReadyProvider`,
+`onboardedProvider`, `myProfileProvider`, `manifestProvider`, `spaceSelectionProvider` →
+`activeSpaceProvider`/`writeSpaceProvider` (group without manifest → personal), catalog
+providers, `productCardProvider(ref)`, `tryQueueProvider`, `notificationsEnabledProvider`,
+`reminderCoordinatorProvider`, `canWriteGroupProvider`, `lanSyncProvider`/
+`lanSyncCoordinatorProvider` (active group only; restarts on switch; stops in Personal),
+`hotspotProvider`, `backgroundSyncCoordinatorProvider` (only in group context); services
 `offClient/offEnricher/photoPicker/fileTransfer/reminderGatewayProvider`.
 
 ## 5. Task → minimal context
@@ -102,12 +100,12 @@ table streams `products/verdicts/aliases/tryItems/authors/settingsProvider`,
 |---|---|---|---|
 | Add/change a model or JSON field | `models.dart`, `export_format.dart` (`_validateBundle`), `merge.dart`, `repository` mappers/companions | `export_format_test`, `merge_test`, `repository_invariants_test` | do not change `schema_version` without maintainer; `build_runner` after edits |
 | Merge/import rules | `merge.dart`, `export_format.dart`, `repository.importBundle` | `merge_test`, `repository_invariants_test` (import sections) | no cross-author LWW; keep idempotent/commutative |
-| New drift table/column | `db/app_database.dart` → `build_runner` → `repository` (streams/mappers) | `db_smoke_test`, `repository_invariants_test` | `schemaVersion=4`, migration in `onUpgrade` |
+| New drift table/column | `db/app_database.dart` → `build_runner` → `repository` (streams/mappers) | `db_smoke_test`, `repository_invariants_test` | `schemaVersion=5`, migration in `onUpgrade` |
 | UI screen/flow | the `features/…` file + `providers.dart` + ARB | widget test under `test/features/…` using `test_harness` | all strings in ARB (ru template + en), `gen-l10n`; not `flutter/material.dart` |
 | Scanner, formats, codes | `scan_formats.dart` (`kScanFormats`), `scanner_tab.dart`, `scanner_wake_policy.dart`, `code_resolver.dart` | `scan_formats_test`, `code_resolver_test`, `scan_debounce_test`, `scanner_wake_policy_test` | fixed 6 formats; camera on demand + 12 s grace (ADR-027) |
 | Product card (S3) | `product_card_screen.dart` (by method), `verdict_style.dart`, `freshness.dart` | `catalog_and_card_test` | D2 once (`lock_warned`); deletion = tombstone only (D3) |
 | Manual add / D4 / D5 | `manual_add_screen.dart`, `unknown_product_screen.dart`, `repository.mergeProducts/bindCode` | `catalog_and_card_test` (D5), `repository_invariants_test` (D4) | D4 manual products only (`gtin == null`) |
-| Group: create, D1, QR, join, LAN, roles | `family_page.dart`, `join_group_screen.dart`, `join_pairing_screen.dart`, `sync_now_screen.dart`, `lan_sync.dart`, `background_sync.dart`, `hotspot.dart` | `group_settings_try_test`, `qr_join_lan_test`, `lan_sync_test`, `group_roles_*` | D1 both sides; author bundle only own verdicts; key header; viewer/left read-only |
+| Group: create, D1, QR, join, LAN, roles | `family_page.dart`, `groups_screen.dart`, `join_*screen.dart`, `sync_now_screen.dart`, `lan_sync.dart`, `background_sync.dart`, `hotspot.dart` | `group_settings_try_test`, `qr_join_lan_test`, `lan_sync_test`, `group_roles_*`, `groups_screen_test`, `group_management_test` | D1 both sides; own verdicts only; key header; viewer/left read-only; LAN/background active group only (stop in Personal); per-group freshness |
 | Settings, OFF, backup | `settings_screen.dart`, `providers.dart`, `off_client.dart` | `group_settings_try_test` (S7), `off_test` | OFF/ODbL attribution always present |
 | Try queue, reminders | `try_queue_page.dart`, `reminder_gateway.dart`, `reminder_coordinator.dart`, `settings_screen.dart` | `group_settings_try_test` (S4), `platform_invariants_test` | inexact alarms only; boot receiver; honest banners |
 | Texts/localization | `lib/l10n/app_ru.arb`, `app_en.arb` | `locale_test`, widget tests by text | ru is template; keys with placeholders have `@key.placeholders` |

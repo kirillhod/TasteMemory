@@ -7,7 +7,7 @@ family, friends or classmates.
 
 - **Offline-first:** zero servers, zero accounts, zero mandatory network.
 - **Privacy by default:** "Personal" data physically never leaves the phone.
-- **Spaces:** "Personal" + one shared group (the name is set on creation).
+- **Spaces:** "Personal" + several groups (family, friends…) with one active context.
 - **Platform:** Android-first on Flutter; iOS/web later from the same code.
 - **License:** GPL-3.0-or-later (see `LICENSE` and "License" below).
 
@@ -17,7 +17,7 @@ Full specification — [docs/SPEC.md](docs/SPEC.md). Decision registry —
 For agents and new contributors: [AGENTS.md](AGENTS.md) and
 [docs/CONTEXT_MAP.md](docs/CONTEXT_MAP.md). All project documentation is in English.
 
-## Current status: phase 2 + multi-group stage 1; v0.7.2
+## Current status: phase 2 + multi-group stage 2; v0.8.0
 
 Phase 0 gate accepted on device 1 (ADR-014); phase 1 (local MVP + manual
 file exchange) is complete; tags `v0.2.0`–`v0.5.1`.
@@ -36,6 +36,11 @@ filtering (stable peer list), refresh discovery without changing the HTTP port, 
 **v0.6.2 — verdict indicators without emoji (ADR-030):** buy/never/neutral statuses and
 filters use app-drawn `VerdictDot` / Material icons, reliable on old Android fonts;
 user avatar emoji remain.
+
+**v0.8.0 — multi-group stage 2 (ADR-034):** group management screen (all local groups,
+active badge, select, rename, leave/rejoin, remove local copy; create/QR/import), per-group
+freshness (`group_freshness`, DB schema v5 with backfill), LAN node and background
+workmanager sync follow the active context (stop in Personal, restart on group switch).
 
 **v0.7.1–v0.7.2 — honest no-change sync (ADR-032/033):** LAN exchange skips photos already
 stored locally (verified by hash) and compares alias dates by moment (drift local vs JSON
@@ -64,7 +69,7 @@ photo canon, app renamed to TasteMemory (`tastememory` package, `com.kirillhod.t
 DB `tastememory.sqlite`, formats `tastememory.export` / `tastememory.invite`, QR scheme
 `tastememory://invite`), group name editing in settings (`name_updated_at`, id/key stable).
 
-Modern features (phase 1 + 0.7.0):
+Modern features (phase 1 + 0.8.0):
 
 - **S0 Onboarding:** value → permissions (camera requested by the scanner, notifications
   optional) → "Just me" (3 taps) / "With group" → group creation.
@@ -86,7 +91,8 @@ Modern features (phase 1 + 0.7.0):
 - **S6 Group (phase 2 D):** S6.0 (no group), group creation + D1 "What others will
   see" with explicit consent, local manifest, QR invite (S6.2) + invite file, QR join
   (S6.3: profile → D1 → pairing), LAN sync with found devices/exchange (S6.5), hotspot
-  fallback, "Sync now" with real freshness, member panel with roles, owner role menu,
+  fallback, "Sync now" with real per-group freshness, multi-group management screen
+  (select/rename/leave/rejoin/remove), member panel with roles, owner role menu,
   leave/rejoin badge (S6.7), viewer/left read-only guard, group export (never personal)
   and "base gift" file import with preview and atomic merge. SAF folder (S6.6) is
   postponed; manual files remain the fallback.
@@ -101,20 +107,22 @@ Modern features (phase 1 + 0.7.0):
 Verified (2026-12-24):
 
 - `flutter analyze` — clean;
-- `flutter test` — 218 tests, all green (core, drift DB and invariants 1–7, OFF, LAN
-  loopback exchange, roles/leave, multi-group isolation/context switcher/transfer,
+- `flutter test` — 225 tests, all green (core, drift DB + v4→v5 migration and invariants
+  1–7, OFF, LAN loopback exchange, roles/leave, multi-group isolation/context switcher/
+  transfer, group management/per-group freshness/active-context LAN coordinator,
   unsaved-note guard, widget tests for onboarding, catalog, card, group/import/
   QR-join/sync/hotspot, settings, try queue, product editing, avatar and photo source,
   manifest invariants);
-- `flutter build apk --release --split-per-abi` — APK 0.7.2: `arm64-v8a` 29.5 MB,
-  `armeabi-v7a` 26.2 MB, `x86_64` 31.7 MB (versionName 0.7.2, versionCode 2014). `aapt2`:
+- `flutter build apk --release --split-per-abi` — APK 0.8.0: `arm64-v8a` 29.5 MB,
+  `armeabi-v7a` 26.2 MB, `x86_64` 31.7 MB (versionName 0.8.0, versionCode 2015). `aapt2`:
   `com.kirillhod.tastememory`, label `TasteMemory`, minSdk 24, targetSdk 36, compileSdk
   37, permissions without `SCHEDULE_EXACT_ALARM`, storage, location or
   `FOREGROUND_SERVICE*` (workmanager foreground permissions explicitly removed via
   `tools:node="remove"`; `VIBRATE`, `WAKE_LOCK` and `CHANGE_WIFI_STATE` remain normal
   permissions; `NEARBY_WIFI_DEVICES` has `neverForLocation`), reminder receivers in
-  place. Installed on both phones (the test Android phone, second test phone); live repeat sync shows
-  "изменений нет"; copies `TasteMemory-0.7.2-<abi>.apk` are next to the build output.
+  place. Installed on both phones (the test Android phone, second test phone); live checks: v4→v5
+  migration preserved data, groups screen create/rename/leave/rejoin/remove, repeat sync
+  shows "изменений нет"; copies `TasteMemory-0.8.0-<abi>.apk` are next to the build output.
 - APK size: `arm64-v8a` 29.4 MB is above the ~25 MB target (23.1 MB in phase 0; +0.8 MB
   in 0.5.0 from `archive`/`crypto`). Weight added by SQLite (`sqlite3`),
   `flutter_local_notifications`, `image_picker`, `flutter_image_compress`,
@@ -130,8 +138,8 @@ lib/
   core/
     models/                 freezed models + JSON (Product, Verdict, GroupManifest, ExportBundle…)
     gtin/ gs1/ barcode/     GTIN-14, GS1 AI 01, code resolver (EAN/UPC-E/weight/QR invite)
-    db/                     drift schema v4 (products+photo_hash, verdicts+group_id, product_codes,
-                            try_items, authors+avatar, settings)
+    db/                     drift schema v5 (products+photo_hash, verdicts+group_id, product_codes,
+                            try_items, authors+avatar, settings, group_freshness)
     data/                   TasteMemoryRepository, setting keys, view models
     sync_core/              export format, merge, Invite, photo_archive (ZIP with photos)
     off/                    Open Food Facts (dio) + async OffEnricher

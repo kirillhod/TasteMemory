@@ -801,6 +801,35 @@ working assumptions were accepted. Disputed items go to "Open questions" for the
 - **Consequences:** `lan_sync_test` binds a weight alias and asserts `aliasesChanged == 0`
   on the second exchange; live 0.7.2 repeat sync shows "всё уже актуально — изменений нет".
 
+## ADR-034. Multi-group stage 2: group management screen, active-group LAN sync, per-group freshness
+
+- **Date:** 2026-12-24
+- **Status:** accepted/implemented (v0.8.0)
+- **Decision:**
+  - **GroupsScreen** (`lib/features/group/groups_screen.dart`) lists every local group
+    with active badge, my role, member count and "left" status; actions: select (sets
+    active group + Group space), rename, leave, rejoin, remove local copy; bottom actions
+    create / join by QR / import file. Opened from the context switcher ("Управление
+    группами") and the group page app bar. Repository `updateGroupName`, `leaveGroup`,
+    `rejoinGroup` accept optional `groupId` so management does not change the active group.
+  - **LAN sync follows the active context:** `LanSyncCoordinator` listens to
+    `activeVerdictGroupIdProvider` (active group while Group space is active, null in
+    Personal), serializes stop→start transitions, restarts on group switch and stops in
+    Personal. Background workmanager task is scheduled only when the active context is a
+    group; the worker checks `repo.activeSyncGroupId()`.
+  - **Per-group freshness:** new table `group_freshness(group_id, author_id,
+    last_received_at)`, DB schema v5. `importBundle` writes freshness only for the group
+    the bundle was merged into; `removeGroupFromDevice` deletes its rows; `watchGroupFreshness`
+    feeds `freshnessProvider`. Product card and family page read the active group's
+    timestamps; `known_authors.last_received_at` is kept as a global fallback and used to
+    backfill existing groups during the v4→v5 migration.
+- **Why:** multiple groups need one clear management place; switching groups must not
+  leak opinions/timestamps between audiences, and Personal must not serve group data.
+- **Consequences:** DB v5 (migration tested), new tests `group_management_test`,
+  `groups_screen_test`; 225 tests green, `flutter analyze` clean; APK 0.8.0 (versionCode
+  2015) installed on both phones; live checks: v4→v5 migration preserved data, groups
+  screen create/rename/leave/rejoin/remove on device, repeat sync still "изменений нет".
+
 ## Open questions to the maintainer
 
 | # | Question | When an answer is needed | What the agent does until then |
