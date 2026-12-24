@@ -33,12 +33,12 @@
 использовать split-per-abi или AAB.
 
 Проверка собранного `app-arm64-v8a-release.apk` через `aapt2 dump badging`:
-`package com.kirillhod.mytaste`, `versionName 0.1.0`, `minSdkVersion 24`,
+`package com.kirillhod.tastememory`, `versionName 0.1.0`, `minSdkVersion 24`,
 `targetSdkVersion 36`, `native-code arm64-v8a`. Разрешения в слитом манифесте:
 CAMERA, INTERNET, ACCESS_NETWORK_STATE, ACCESS_WIFI_STATE,
 CHANGE_WIFI_MULTICAST_STATE, NEARBY_WIFI_DEVICES (`neverForLocation`),
 POST_NOTIFICATIONS, RECEIVE_BOOT_COMPLETED, плюс служебное
-`com.kirillhod.mytaste.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION` от библиотек
+`com.kirillhod.tastememory.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION` от библиотек
 (не запрашивается у пользователя). `SCHEDULE_EXACT_ALARM` и storage-разрешений нет.
 
 ## 2. Что и как измеряет приложение
@@ -99,7 +99,7 @@ POST_NOTIFICATIONS, RECEIVE_BOOT_COMPLETED, плюс служебное
 
 ### Замер холодного старта
 
-1. Полностью закрыть приложение (свайп из недавних / `adb shell am force-stop com.kirillhod.mytaste`).
+1. Полностью закрыть приложение (свайп из недавних / `adb shell am force-stop com.kirillhod.tastememory`).
 2. Запустить, сразу навести на любой товар.
 3. Записать из шапки и карточки: «Приложение → камера», «Камера → первый декод»,
    «Старт приложения → первый декод».

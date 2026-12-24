@@ -1,4 +1,4 @@
-# AGENTS.md — памятка агенту-разработчику MyTaste
+# AGENTS.md — памятка агенту-разработчику TasteMemory
 
 Файл для агентов (и людей), которые продолжат работу над репозиторием. Описывает
 текущее состояние, правила, окружение и грабли. Читать целиком перед первым изменением.
@@ -40,6 +40,15 @@
   закрыты (Q4 — выбран GPL-3.0-or-later, ADR-023), Q2 отложен owner, Q5/Q7
   обсуждаются. APK 0.3.2 (arm64-v8a 28.3 МБ, versionCode 2005) установлен на телефон;
   теги `v0.3.0`, `v0.3.1`, `v0.3.2`.
+- **v0.4.0 — переименование в TasteMemory (ADR-024):** везде заменено имя
+  (label/ARB/доки/APK), Dart-пакет `tastememory` (импорты `package:tastememory/...`),
+  классы `TasteMemoryApp`/`TasteMemoryRepository`, applicationId/namespace
+  `com.kirillhod.tastememory`, БД `tastememory.sqlite`, форматы `tastememory.export`/
+  `tastememory.invite`, QR-схема `tastememory://invite`; совместимость со старыми
+  данными не поддерживается (pre-release). Старую установку `com.kirillhod.mytaste`
+  удалена с телефона; APK 0.4.0 (arm64-v8a 28.3 МБ, versionCode 2006) установлен как
+  новый пакет; 188 тестов зелёные, `flutter analyze` чист; тег `v0.4.0`. В настройках —
+  редактирование названия группы (`updateGroupName`, `name_updated_at` в манифесте).
 - **Фаза 2 (следующая, НЕ начата):** QR-парование/вход (S6.3), mDNS + HTTP-обмен
   (`bonsoir`, `shelf`), hotspot (нативный Kotlin `LocalOnlyHotspot`), SAF-папка (C),
   «Синк сейчас» и реальная свежесть по синку, роли/выход/возврат (S6.7), файлы
@@ -126,13 +135,13 @@ adb install -r build\app\outputs\flutter-apk\app-arm64-v8a-release.apk
 
 ```
 lib/
-  main.dart        path_provider → docs/mytaste.sqlite → ProviderScope(overrides: databaseProvider)
+  main.dart        path_provider → docs/tastememory.sqlite → ProviderScope(overrides: databaseProvider)
   app.dart         MaterialApp; home: Splash → OnboardingScreen → HomeShell; watch reminderCoordinatorProvider
   core/
     models/        freezed + json: Product, Verdict, GroupManifest, ExportBundle, Invite… (snake_case JSON)
     gtin/ gs1/ barcode/   GTIN-14, GS1 AI 01, code_resolver (ResolvedCode)
     db/            drift: products, verdicts, product_codes, try_items, known_authors, settings
-    data/          MytasteRepository (единственный шлюз к БД), setting_keys, view_models
+    data/          TasteMemoryRepository (единственный шлюз к БД), setting_keys, view_models
     sync_core/     export_format, merge, invite
     off/ files/ reminders/ ui/ theme/ providers.dart
   features/
@@ -174,10 +183,15 @@ test/              core/ data/ features/ app/ invariants/ support/
 - **Резолв кодов** (`core/barcode/code_resolver.dart`): EAN-13/8, UPC-A, UPC-E
   (свёртка в UPC-A), DataMatrix → AI 01 → GTIN-14 (серийник AI 21 отбрасывается);
   EAN-13 с префиксом `2` и GTIN-14 с индикатором `2` → `WeightProductCode` (алиас,
-  привязка D5); QR `mytaste://invite?...` → `InviteQrCode` (никогда не карточка
+  привязка D5); QR `tastememory://invite?...` → `InviteQrCode` (никогда не карточка
   товара); остальное → `UnknownCode`. Не принимает непроверенную контрольную цифру.
 - **Настройки** — таблица `settings` (ключи в `core/data/setting_keys.dart`): профиль,
-  окно напоминаний (19–21), флаги, JSON манифеста. Не экспортируются.
+  язык (`app_language`: system/ru/en), окно напоминаний (19–21), флаги, JSON манифеста.
+  Не экспортируются.
+- **Группа**: `GroupManifest` (`group_id` UUID v4, `name`, `key` 128-bit hex, `members`,
+  `name_updated_at`); `updateGroupName` меняет только имя + метку времени, id/ключ
+  стабильны; `mergeManifest` для своей `group_id` берёт более позднее имя, для чужой
+  сохраняет локальные id/имя/ключ.
 - **Профиль и аватар**: `AuthorProfile.avatar` / `GroupMember.avatar` — необязательный
   `data:image/...;base64,...` (сжатый до 256 px WebP, JPEG fallback), попадает в манифест и экспорт;
   без аватара используется `emoji`. `updateProfile(avatar: ...)`: не передан — сохранить,
@@ -247,7 +261,7 @@ receiver'ы напоминаний + boot; gradle: minSdk 24, applicationId, н�
 ## 7. Тесты: практика и грабли
 
 - `test/support/test_harness.dart` — `TestHarness` (in-memory `AppDatabase`, реальный
-  `MytasteRepository` с управляемыми часами, фейки `FakeReminderGateway`,
+  `TasteMemoryRepository` с управляемыми часами, фейки `FakeReminderGateway`,
   `FakeFileTransfer`, `FakeOffClient`, `FakePhotoPicker`), `wrapApp(h, home)`,
   `seedPersonalVerdict`, `seedFamilyOpinion`, `onboard`, `useTallViewport(tester)`,
   `unmountApp(tester)`, `drainSnackBars(tester)`, `settleDatabase(tester)`.
@@ -308,7 +322,7 @@ receiver'ы напоминаний + boot; gradle: minSdk 24, applicationId, н�
   оптимизировать; ADR-020): `VIBRATE` в манифесте — от flutter_local_notifications
   (normal permission, не запрашивается).
 - Имена APK: Flutter кладёт `app-<abi>-release.apk` (модуль Gradle `:app`); копии
-  `MyTaste-<version>-<abi>.apk` лежат рядом в `build/app/outputs/flutter-apk/`.
+  `TasteMemory-<version>-<abi>.apk` лежат рядом в `build/app/outputs/flutter-apk/`.
 
 ## 10. Открытые вопросы owner (полностью — `docs/DECISIONS.md`)
 

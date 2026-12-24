@@ -24,7 +24,7 @@
   (`grep "test(" ...` / `-Pattern "offline edits"`), не читать подряд;
 - `lib/features/verdict/presentation/product_card_screen.dart` (≈670 строк),
   `lib/features/scanner/presentation/scanner_tab.dart` (≈440),
-  `lib/features/group/family_page.dart` (≈280), `lib/core/data/mytaste_repository.dart`
+  `lib/features/group/family_page.dart` (≈280), `lib/core/data/tastememory_repository.dart`
   (≈980) — читать секциями по маркерам `// ----` и именам методов;
 - `build/`, `.dart_tool/`, `android/.gradle/`, `pubspec.lock` — никогда (lock — только grep версии).
 
@@ -39,12 +39,12 @@
 | `gs1/gs1.dart` | `parseGs1Gtin`, `looksLikeGs1` | DataMatrix «Честный ЗНАК» (AI 01; AI 21 отбрасывается) |
 | `barcode/code_resolver.dart` | `resolveBarcode`, `ResolvedCode` → `GtinProductCode` / `WeightProductCode` / `InviteQrCode` / `UnknownCode`, `expandUpcEToUpcA` | классификация любого отсканированного/введённого кода |
 | `db/app_database.dart` | таблицы `Products`, `Verdicts`, `ProductCodes`, `TryItems`, `KnownAuthors`, `Settings`; `AppDatabase.memory()`, `openAppDatabaseFile()`; `schemaVersion = 2` (миграция v1→v2: `known_authors.avatar`) | схема БД; после правки — `build_runner` |
-| `data/mytaste_repository.dart` | `MytasteRepository`: `watch*` (стримы таблиц), `completeOnboarding`, `updateProfile`, `createGroup`, `readManifest`, `productByRef`, `lookupProductRef`, `quickAddProduct`, `createManualProduct`, `updateProduct`, `bindCode`, `applyOffEnrichment`, `mergeProducts`, `putVerdict`, `deleteVerdict`, `lockVerdictToPersonal`, `addTryItem`, `removeTryItem`, `buildGroupExportBundle`, `buildPersonalBackupBundle`, `previewImportSource/Bundle`, `importFromSource/Bundle`; `ImportPreview`, `ImportResult` | любые операции с данными; секции разделены `// ---- ... ----` |
+| `data/tastememory_repository.dart` | `TasteMemoryRepository`: `watch*` (стримы таблиц), `completeOnboarding`, `updateProfile`, `createGroup`, `updateGroupName`, `readManifest`, `productByRef`, `lookupProductRef`, `quickAddProduct`, `createManualProduct`, `updateProduct`, `bindCode`, `applyOffEnrichment`, `mergeProducts`, `putVerdict`, `deleteVerdict`, `lockVerdictToPersonal`, `addTryItem`, `removeTryItem`, `buildGroupExportBundle`, `buildPersonalBackupBundle`, `previewImportSource/Bundle`, `importFromSource/Bundle`; `ImportPreview`, `ImportResult` | любые операции с данными; секции разделены `// ---- ... ----` |
 | `data/setting_keys.dart` | `SettingKeys.*` (`profileId`, `onboardingDone`, `defaultSpace`, `reminderEnabled`, `reminderStartHour`, `reminderEndHour`, `lockWarned`, `groupManifest`) | новые локальные настройки |
 | `data/view_models.dart` | `ProductCardData`, `TryQueueItem` | UI-модели, производные от стримов |
 | `sync_core/export_format.dart` | `encodeExportBundle`, `decodeExportBundle`, `validateExportMap`, `canonicalJson`, `ImportProblem`, `ImportFormatException` | экспорт/импорт, валидация, отказы |
 | `sync_core/merge.dart` | `mergeVerdict(s)`, `mergeProduct`, `mergeMember`, `mergeManifest` | правила слияния (версии в пределах автора, tie-break по `canonicalJson`) |
-| `sync_core/invite.dart` | `Invite` (`toUri`, `tryParse`, `toJson`, `fromManifest`) | QR/файл-приглашение `mytaste://invite?...` |
+| `sync_core/invite.dart` | `Invite` (`toUri`, `tryParse`, `toJson`, `fromManifest`) | QR/файл-приглашение `tastememory://invite?...` |
 | `off/off_client.dart`, `off/off_enricher.dart` | `OffClient.fetchByGtin/parseResponse/toOffCode`, `OffEnricher.enrich/isFallbackName` | обогащение OFF (асинхронное, ошибки глушатся) |
 | `files/photo_picker.dart`, `files/file_transfer.dart` | `PhotoSource` (`gallery`/`camera`), `PhotoPicker`/`DevicePhotoPicker` (`pickAndCompress`/`pickAvatar` — WebP, JPEG fallback, data URI), `FileTransfer`/`SafFileTransfer`/`PickedTextFile` | фото/аватар и SAF-файлы (интерфейсы — для фейков в тестах) |
 | `reminders/reminder_gateway.dart`, `reminder_coordinator.dart` | `ReminderGateway`/`LocalReminderGateway`, `ReminderCoordinator` (`start`, `requestPermission`, `syncNow`, `notificationsEnabled`) | неточные напоминания |
@@ -112,7 +112,7 @@
 | Провайдер | Тип | Назначение |
 |---|---|---|
 | `databaseProvider` | `Provider<AppDatabase>` | override в `main()` и тестах (обязательно) |
-| `repositoryProvider` | `Provider<MytasteRepository>` | шлюз к БД |
+| `repositoryProvider` | `Provider<TasteMemoryRepository>` | шлюз к БД |
 | `products/verdicts/aliases/tryItems/authors/settingsProvider` | `StreamProvider` | drift-стримы целых таблиц |
 | `dataReadyProvider` | `Provider<bool>` | все стримы сделали первую эмиссию |
 | `onboardedProvider` | `Provider<bool>` | `onboarding_done == '1'` и есть профиль |
@@ -127,10 +127,10 @@
 | `productCardProvider(ref)` | `Provider.family<ProductCardData?, String>` | всё для карточки товара |
 | `tryQueueProvider` | `Provider<List<TryQueueItem>>` | очередь «На пробу» (pending) |
 | `notificationsEnabledProvider` | `FutureProvider.autoDispose<bool>` | разрешены ли уведомления (инвалидировать после запроса) |
-| `reminderCoordinatorProvider` | `Provider<ReminderCoordinator>` | watch в `MyTasteApp`; `start()` слушает стримы |
+| `reminderCoordinatorProvider` | `Provider<ReminderCoordinator>` | watch в `TasteMemoryApp`; `start()` слушает стримы |
 | `offClientProvider/offEnricherProvider/photoPickerProvider/fileTransferProvider/reminderGatewayProvider` | `Provider` | сервисы; в тестах подменяются фейками |
 
-## 6. Карта тестов (184 теста, `flutter test --timeout 60s` ≈ 10 c)
+## 6. Карта тестов (188 тестов, `flutter test --timeout 60s` ≈ 10 c)
 
 | Файл | Покрытие |
 |---|---|
@@ -172,7 +172,7 @@
 
 ## 8. Быстрый поиск (вместо чтения больших файлов)
 
-- Символ/класс: grep по `lib/` (например, `class MytasteRepository`, `mergeVerdict(`).
+- Символ/класс: grep по `lib/` (например, `class TasteMemoryRepository`, `mergeVerdict(`).
 - Тест по смыслу: grep по `test/` («group bundle», «offline edits»).
 - L10n-ключ: grep в `lib/l10n/app_ru.arb` → getter в `lib/l10n/generated/`.
 - Провайдер: grep в `lib/core/providers.dart` → использования в `lib/features/`.

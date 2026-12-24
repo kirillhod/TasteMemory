@@ -154,7 +154,7 @@
 - **Решение:**
   - `app → камера готова`: нативный вызов
     `SystemClock.elapsedRealtime() - Process.getStartElapsedRealtime()` через канал
-    `com.kirillhod.mytaste/startup` (метод `warmupLatencyMs`), вызывается в момент
+    `com.kirillhod.tastememory/startup` (метод `warmupLatencyMs`), вызывается в момент
     перехода контроллера в `isRunning`. Это время от старта процесса Android, а не
     только от `main()`. Фолбэк (нет канала) — секундомер Dart от начала `main()`.
   - `камера → первый декод`: Dart-секундомер, разница между `isRunning` и первым
@@ -305,7 +305,7 @@
   - **Внутренние методы записи вердиктов не принимают `author_id`** — всегда пишут от
     текущего профиля. Чужие вердикты попадают в БД только через `importBundle`.
     Это структурно закрывает инвариант 1 на фазе 1 (файлов авторов в LAN ещё нет).
-  - Экспорт — `ExportBundle` (`format: mytaste.export`, `schema_version`,
+  - Экспорт — `ExportBundle` (`format: tastememory.export`, `schema_version`,
     `exported_at`, `export_kind: group|personal_backup`, `manifest?`, `authors`,
     `products`, `aliases`, `verdicts`). Групповой экспорт читает из БД **только**
     `space == group`; `validateExportMap` отвергает `group`-бандл с личными
@@ -323,8 +323,8 @@
   - **Ограничение:** локальные фото (`photo_path`) в JSON не встраиваются (это
     локальные пути; 5000 товаров с base64 раздули бы файл). Переносятся имя, бренд,
     GTIN, `image_url` (OFF). См. открытый вопрос Q7.
-  - Приглашение: QR и файл `mytaste://invite?v=1&group_id=…&name=…&key=…` /
-    `{"format":"mytaste.invite", ...}`. Присоединение по нему — фаза 2.
+  - Приглашение: QR и файл `tastememory://invite?v=1&group_id=…&name=…&key=…` /
+    `{"format":"tastememory.invite", ...}`. Присоединение по нему — фаза 2.
 - **Последствия:** инварианты 1–7 покрыты автотестами (ядро + реальная in-memory БД,
   `test/core/*`, `test/data/repository_invariants_test.dart`).
 
@@ -426,12 +426,12 @@
     в `C:` (один раз успел создать `platforms/android-34` в `C:`-SDK до остановки
     сборки; не удалялся без разрешения владелец — Q9);
   - после сборки рядом с `app-<abi>-release.apk` кладутся копии
-    `MyTaste-<version>-<abi>.apk` (имя файла APK Flutter берёт из Gradle-модуля
-    `app`, а не из имени проекта; на устройстве приложение называется `MyTaste`).
+    `TasteMemory-<version>-<abi>.apk` (имя файла APK Flutter берёт из Gradle-модуля
+    `app`, а не из имени проекта; на устройстве приложение называется `TasteMemory`).
 - **Результат (2026-12-24):** `arm64-v8a` **28.2 МБ** (versionCode 2002),
   `armeabi-v7a` 24.5 МБ, `x86_64` 30.3 МБ. `aapt2`: package
-  `com.kirillhod.mytaste`, versionName `0.2.0`, minSdk 24, targetSdk 36,
-  compileSdk 37, label `MyTaste`, `native-code arm64-v8a`; разрешения: CAMERA,
+  `com.kirillhod.tastememory`, versionName `0.2.0`, minSdk 24, targetSdk 36,
+  compileSdk 37, label `TasteMemory`, `native-code arm64-v8a`; разрешения: CAMERA,
   INTERNET, ACCESS_NETWORK_STATE, ACCESS_WIFI_STATE, CHANGE_WIFI_MULTICAST_STATE,
   NEARBY_WIFI_DEVICES (`neverForLocation`), POST_NOTIFICATIONS,
   RECEIVE_BOOT_COMPLETED, VIBRATE (добавлен flutter_local_notifications),
@@ -475,7 +475,7 @@
     сканера. Сжатие — прежнее (`flutter_image_compress`, ≤ 1024 px, quality 80).
   - **Редактирование товара:** экран `ProductEditScreen` открывается с карточки
     (иконка «Редактировать товар»): имя (обязательно), бренд, фото (камера/галерея/
-    убрать). `MytasteRepository.updateProduct` меняет метаданные и `updatedAt`, не
+    убрать). `TasteMemoryRepository.updateProduct` меняет метаданные и `updatedAt`, не
     трогая `ref`, вердикты, алиасы и очередь; пустое имя/неизвестный `ref` →
     `ArgumentError`. `OffEnricher` перезаписывает имя только если оно
     fallback-шаблон («Товар …» / «Product …»).
@@ -493,7 +493,7 @@
   встраиваются в JSON.
 - **Результат (2026-12-24):** `flutter analyze` чисто, `flutter test` — 179 зелёных;
   APK 0.3.0: `arm64-v8a` 28.2 МБ, `armeabi-v7a` 24.6 МБ, `x86_64` 30.4 МБ
-  (versionCode 2003); `aapt2`: `com.kirillhod.mytaste`, label `MyTaste`, minSdk 24,
+  (versionCode 2003); `aapt2`: `com.kirillhod.tastememory`, label `TasteMemory`, minSdk 24,
   targetSdk 36, compileSdk 37; установлен на the test Android phone обновлением поверх 0.2.0
   (2026-12-24 20:04).
 
@@ -504,7 +504,7 @@
 - **Решение:**
   - **Язык интерфейса:** новый ключ settings `app_language` (`system` по умолчанию,
     `ru`, `en`). В настройках — сегмент «Язык: Как в системе / Русский / English»;
-    `MyTasteApp` при явном выборе задаёт `MaterialApp.locale`, иначе работает
+    `TasteMemoryApp` при явном выборе задаёт `MaterialApp.locale`, иначе работает
     `resolveAppLocale` (язык устройства → ru fallback). Уведомления используют то же
     решение через `resolveEffectiveLocale` (Q8), поэтому смена языка сразу влияет и на
     текст напоминаний (при следующем `syncNow`).
@@ -528,7 +528,7 @@
   (инвариант-тест проверяет). `WAKE_LOCK` от workmanager — normal permission.
 - **Результат сборки (2026-12-24):** `flutter analyze` чисто, 184 теста зелёные;
   APK 0.3.2: `arm64-v8a` 28.3 МБ, `armeabi-v7a` 24.7 МБ, `x86_64` 30.5 МБ
-  (versionCode 2005); `aapt2`: `com.kirillhod.mytaste`, label `MyTaste`, minSdk 24,
+  (versionCode 2005); `aapt2`: `com.kirillhod.tastememory`, label `TasteMemory`, minSdk 24,
   targetSdk 36, compileSdk 37, без `FOREGROUND_SERVICE*`/`SCHEDULE_EXACT_ALARM`/storage;
   установлен на the test Android phone поверх 0.3.1 (2026-12-24 20:26).
 
@@ -536,10 +536,10 @@
 
 - **Дата:** 2026-12-24
 - **Статус:** принято владелец
-- **Решение:** код MyTaste лицензируется под **GNU General Public License v3.0 or
+- **Решение:** код TasteMemory лицензируется под **GNU General Public License v3.0 or
   later** (GPL-3.0-or-later). `LICENSE` содержит полный текст GPLv3; в README добавлен
   раздел «Лицензия» с уведомлением о копирайте (`Copyright (C) 2026 Khodyrev Kirill`),
-  условиями распространения и оговоркой, что название и логотип MyTaste не входят в
+  условиями распространения и оговоркой, что название и логотип TasteMemory не входят в
   лицензию на код. `docs/SPEC.md` (там указан MIT в §13) не редактировался — это
   решение владелец, зафиксированное в ADR.
 - **Почему:** владелец планирует бесплатно публиковать приложение в Google Play/RuStore
@@ -551,14 +551,68 @@
   GPL не ограничивает цену (приложение может быть бесплатным) и не запрещает
   использование кода в личных/учебных целях.
 
+## ADR-024. Переименование приложения в TasteMemory (v0.4.0)
+
+- **Дата:** 2026-12-24
+- **Статус:** принято владелец
+- **Решение:** приложение переименовано в **TasteMemory** везде; обратная совместимость
+  со старыми данными/экспортами не сохраняется (владелец: приложение ещё не в релизе,
+  данных нет — лучший момент для изменения).
+  - **Видимое имя:** `android:label` / `appTitle` / `settingsVersion` / ARB-строки /
+    README / docs — «TasteMemory»; копии APK — `TasteMemory-<version>-<abi>.apk`.
+  - **Код и пакеты:** Dart-пакет `name: tastememory` (все импорты
+    `package:tastememory/...`), классы `TasteMemoryApp`, `TasteMemoryRepository`
+    (`lib/core/data/tastememory_repository.dart`), Gradle namespace/applicationId
+    `com.kirillhod.tastememory`, `MainActivity` в
+    `android/app/src/main/kotlin/com/kirillhod/tastememory/`, MethodChannel
+    `com.kirillhod.tastememory/startup`.
+  - **Данные и обмен:** файл БД `docs/tastememory.sqlite`; формат экспорта
+    `tastememory.export`, приглашение `tastememory.invite`, QR-схема
+    `tastememory://invite?...`; имена файлов `tastememory-group-*.json`,
+    `tastememory-personal-backup-*.json`, `tastememory-invite-*.json`.
+  - **Версия:** `0.4.0+6` (новый package id ставится как отдельное приложение;
+    старую тестовую установку `com.kirillhod.mytaste` нужно удалить с телефона).
+  - В `docs/SPEC.md` по прямому указанию владелец («название поменяем везде») заменены
+    только вхождения названия/схемы; остальной текст ТЗ не менялся.
+- **Почему:** владелец выбрал имя TasteMemory (единый формат «память вкуса» лучше отражает
+  суть прежнего названия); до релиза смена package id, форматов и схемы QR безопасна.
+- **Последствия:** старые экспорты/приглашения с прежним именем и старая БД не
+  читаются — не требуются; теги `v0.1.0`–`v0.3.2` остаются в истории как есть.
+  Локальная папка репозитория на диске может сохранить старое имя — на приложение не
+  влияет.
+- **Результат (2026-12-24):** `flutter analyze` чисто, 188 тестов зелёные; APK 0.4.0
+  (`com.kirillhod.tastememory`, label `TasteMemory`): `arm64-v8a` 28.3 МБ,
+  `armeabi-v7a` 24.7 МБ, `x86_64` 30.6 МБ, versionCode 2006; установлен на телефон
+  как новый пакет, старая тестовая установка удалена (2026-12-24 20:37).
+
+## ADR-025. Редактирование информации о группе в настройках (v0.4.0)
+
+- **Дата:** 2026-12-24
+- **Статус:** принято по запросу владелец
+- **Решение:** в настройках появился раздел «Группа» (если группа создана): поле
+  «Название группы», кнопка «Сохранить название» и read-only «ID группы» (UUID).
+  `TasteMemoryRepository.updateGroupName(name)` валидирует непустое имя, обновляет
+  `GroupManifest.name` и метку `name_updated_at`; `groupId` и `key` никогда не
+  меняются. В `GroupManifest` добавлено необязательное поле `name_updated_at`
+  (JSON snake_case, схема остаётся 1, старые файлы без поля читаются как null).
+  `mergeManifest` для той же `group_id` выбирает имя с более поздним
+  `name_updated_at` (при равенстве — детерминированный tie-break по строке), а для
+  чужой группы по-прежнему сохраняет id/имя/ключ локальной группы.
+- **Почему:** владелец заметил, что информацию о группе нельзя изменить; также важно,
+  чтобы переименование доезжало до других устройств той же группы при импорте.
+- **Последствия:** переименование не ломает приглашения и синхронизацию (id/ключ
+  стабильны); для группы без манифеста раздел показывает подсказку создать группу.
+  Покрыто repo-тестами (`updateGroupName`, слияние имён своей/чужой группы, экспорт)
+  и widget-тестом настроек.
+
 ## Открытые вопросы к владелец
 
 | # | Вопрос | Когда нужен ответ | Что делает агент до ответа |
 |---|---|---|---|
 | Q1 | ~~Прогон бенчмарка на 3 устройствах и решение по гейту~~ — **закрыт 2026-12-24:** гейт принят по устройству 1 (ADR-014) | — | — |
 | Q2 | Upload-keystore и владелец подписи для RuStore/Play | **Отложено владелец (2026-12-24)** — вернуться перед сборками в сторы | Debug-подпись только для внутренних сборок |
-| Q3 | ~~OFF: подтвердить параметры~~ — **закрыт 2026-12-24:** владелец сказал «пока ставь так» — оставляем `world.openfoodfacts.org` API v2, поля `product_name, brands, image_front_small_url, image_front_url, status`, таймауты 4/6 с, User-Agent `MyTaste/0.3.2 (Android; personal taste memory)`. Вернуться к контакту/домену при необходимости | — | Текущие значения; сеть только для обогащения |
-| Q4 | ~~Копирайт и лицензия~~ — **закрыт 2026-12-24:** владелец выбрал **GPL-3.0-or-later** (бесплатное приложение в Google Play/RuStore + открытый GitHub-репо; запрет закрытых форков). Copyright: `2026 Khodyrev Kirill`. `LICENSE` заменён полным текстом GPLv3, README дополнен разделом «Лицензия» (включая оговорку про название/логотип MyTaste) — ADR-023 | — | Реализовано |
+| Q3 | ~~OFF: подтвердить параметры~~ — **закрыт 2026-12-24:** владелец сказал «пока ставь так» — оставляем `world.openfoodfacts.org` API v2, поля `product_name, brands, image_front_small_url, image_front_url, status`, таймауты 4/6 с, User-Agent `TasteMemory/0.3.2 (Android; personal taste memory)`. Вернуться к контакту/домену при необходимости | — | Текущие значения; сеть только для обогащения |
+| Q4 | ~~Копирайт и лицензия~~ — **закрыт 2026-12-24:** владелец выбрал **GPL-3.0-or-later** (бесплатное приложение в Google Play/RuStore + открытый GitHub-репо; запрет закрытых форков). Copyright: `2026 Khodyrev Kirill`. `LICENSE` заменён полным текстом GPLv3, README дополнен разделом «Лицензия» (включая оговорку про название/логотип TasteMemory) — ADR-023 | — | Реализовано |
 | Q5 | ~~Английский черновик~~ — **в работе:** владелец (2026-12-24) попросил добавить смену языка в настройках, чтобы самому посмотреть en-текст и дать фидбэк. В 0.3.2 добавлен выбор языка «Как в системе / Русский / English» (`app_language`), уведомления следуют ему. en-текст остаётся черновиком до вычитки владелец | После осмотра владелец | en-заготовка используется только при выбранном en/английской системе |
 | Q6 | `path_provider` добавлен сверх §7 (нужен drift для пути к БД/фото/экспорту). Ок? | Не блокирует | Используется |
 | Q7 | Фото ручных товаров не встраиваются в JSON-экспорт (переносятся имя/бренд/GTIN/URL фото OFF); исключение — аватар профиля (data URI, ADR-021). Владелец (2026-12-24): единый эффективный формат — решено перейти на **WebP** (lossy, quality 80, фото товара ≤~1024 px, аватар ≤256 px, fallback JPEG; реализовано в 0.3.2, ADR-022). Открыт только способ переноса фото товаров между устройствами: A) отдельные файлы в папке/LAN-синке (рекомендация), B) миниатюры в JSON, C) ZIP-экспорт | Фаза 2 | Формат новых фото — WebP; в JSON фото товаров не встраиваются, аватар встраивается |
