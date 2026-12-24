@@ -10,8 +10,10 @@ import '../try_queue/try_queue_page.dart';
 
 /// Bottom navigation: [Товары] (● СКАН ●) [На пробу③] [Семья•].
 ///
-/// All four pages live in an [IndexedStack], so the scanner stays mounted (and
-/// the camera stays warm) from launch, whatever tab is visible (SPEC §3, S1/S2).
+/// All four pages live in an [IndexedStack], so widget state survives tab
+/// switches. The scanner tab is told whether it is the selected tab: the camera
+/// stays off at launch and sleeps after a short grace period once the user
+/// leaves the scan tab (ADR-027).
 class HomeShell extends ConsumerStatefulWidget {
   const HomeShell({super.key});
 
@@ -20,6 +22,8 @@ class HomeShell extends ConsumerStatefulWidget {
 }
 
 class _HomeShellState extends ConsumerState<HomeShell> {
+  static const int _scanTabIndex = 1;
+
   int _index = 0;
 
   @override
@@ -30,11 +34,11 @@ class _HomeShellState extends ConsumerState<HomeShell> {
     return Scaffold(
       body: IndexedStack(
         index: _index,
-        children: const <Widget>[
-          CatalogPage(),
-          ScannerTab(),
-          TryQueuePage(),
-          FamilyPage(),
+        children: <Widget>[
+          const CatalogPage(),
+          ScannerTab(active: _index == _scanTabIndex),
+          const TryQueuePage(),
+          const FamilyPage(),
         ],
       ),
       bottomNavigationBar: NavigationBar(

@@ -5,6 +5,7 @@ import 'dart:typed_data';
 
 import 'package:drift/drift.dart' show driftRuntimeOptions;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:tastememory/core/data/tastememory_repository.dart';
@@ -215,7 +216,7 @@ void setUpTestHarness() {
   driftRuntimeOptions.dontWarnAboutMultipleDatabases = true;
 }
 
-Widget wrapApp(TestHarness h, Widget home) {
+Widget wrapApp(TestHarness h, Widget home, {List<Override> overrides = const <Override>[]}) {
   return ProviderScope(
     overrides: [
       databaseProvider.overrideWithValue(h.db),
@@ -224,6 +225,7 @@ Widget wrapApp(TestHarness h, Widget home) {
       fileTransferProvider.overrideWithValue(h.files),
       offClientProvider.overrideWithValue(h.off),
       photoPickerProvider.overrideWithValue(h.photos),
+      ...overrides,
     ],
     child: MaterialApp(
       debugShowCheckedModeBanner: false,

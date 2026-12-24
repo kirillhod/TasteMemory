@@ -10,9 +10,9 @@ import '../domain/scan_formats.dart';
 /// * `formats` is the fixed TasteMemory set: EAN-13/8, UPC-A/E, DataMatrix, QR.
 /// * ML Kit bundled model is the mobile_scanner default on Android (no
 ///   `useUnbundled`), so scanning works without Google Play Services / network.
-/// * `autoStart: true`: the camera starts as soon as the scanner widget is
-///   mounted. The shell keeps that widget mounted from launch (IndexedStack),
-///   which is what makes the camera warm when the owner opens the scanner.
+/// * `autoStart: false`: mounting the scanner widget does not turn the camera
+///   on. `ScannerTab` wakes it when the scan tab becomes active and releases it
+///   after the post-leave grace period (ADR-027).
 ///
 /// Known limitation (ADR-014): inverted 2D codes (white on black) are not read
 /// by ML Kit by default; `invertImage: true` is the candidate fix to evaluate
@@ -20,7 +20,7 @@ import '../domain/scan_formats.dart';
 final Provider<MobileScannerController> scannerControllerProvider =
     Provider<MobileScannerController>((Ref ref) {
       final MobileScannerController controller = MobileScannerController(
-        autoStart: true,
+        autoStart: false,
         formats: kScanFormats,
         detectionSpeed: DetectionSpeed.normal,
         detectionTimeoutMs: 250,

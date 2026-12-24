@@ -15,31 +15,103 @@ import '../application/scanner_providers.dart';
 import '../domain/scan_code.dart';
 import '../domain/scan_debounce.dart';
 import '../domain/scan_formats.dart';
+import '../domain/scanner_wake_policy.dart';
 import 'scanner_colors.dart';
 import 'unknown_product_screen.dart';
 import 'widgets/manual_code_dialog.dart';
 import 'widgets/scanner_overlay.dart';
 
-/// S2 scanner, living permanently in the shell's IndexedStack (warm camera).
+/// S2 scanner, living permanently in the shell's IndexedStack.
+///
+/// The camera is off at launch and wakes only when [active] becomes true.
+/// After leaving the scan tab it stays warm for [idleGrace] and then sleeps
+/// (ADR-027); backgrounding the app sleeps immediately.
 ///
 /// Decoded codes are resolved locally: product GTIN/weight codes open the
 /// product card (or the quick-add screen for unknown goods), group invite QRs
 /// never open a product card, and anything else gets an honest message.
 class ScannerTab extends ConsumerStatefulWidget {
-  const ScannerTab({super.key});
+  const ScannerTab({
+    super.key,
+    required this.active,
+    this.idleGrace = kScannerWakeGrace,
+  });
+
+  /// Whether the scanner tab is currently selected in the shell.
+  final bool active;
+
+  /// Time the camera stays warm after the tab becomes inactive.
+  final Duration idleGrace;
 
   @override
   ConsumerState<ScannerTab> createState() => _ScannerTabState();
 }
 
-class _ScannerTabState extends ConsumerState<ScannerTab> {
+class _ScannerTabState extends ConsumerState<ScannerTab> with WidgetsBindingObserver {
   final ScanDebouncer _debouncer = ScanDebouncer();
+  late final MobileScannerController _controller;
+  late final ScannerWakePolicy _wakePolicy;
   bool _busy = false;
   String? _lastUnknownValue;
   DateTime? _lastUnknownAt;
 
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+    _controller = ref.read(scannerControllerProvider);
+    _wakePolicy = ScannerWakePolicy(
+      grace: widget.idleGrace,
+      onWake: () => unawaited(_startCamera()),
+      onSleep: () => unawaited(_stopCamera()),
+    );
+    final AppLifecycleState? lifecycle = WidgetsBinding.instance.lifecycleState;
+    _wakePolicy.setBackgrounded(lifecycle != null && lifecycle != AppLifecycleState.resumed);
+    _wakePolicy.setActive(widget.active);
+  }
+
+  @override
+  void didUpdateWidget(covariant ScannerTab oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.active != widget.active) {
+      _wakePolicy.setActive(widget.active);
+    }
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    _wakePolicy.setBackgrounded(state != AppLifecycleState.resumed);
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    _wakePolicy.dispose();
+    unawaited(_stopCamera());
+    super.dispose();
+  }
+
+  Future<void> _startCamera() async {
+    if (_controller.value.isRunning || _controller.value.isStarting) {
+      return;
+    }
+    try {
+      await _controller.start();
+    } on Object {
+      // Errors are rendered from controller.value.error via errorBuilder.
+    }
+  }
+
+  Future<void> _stopCamera() async {
+    try {
+      await _controller.stop();
+    } on Object {
+      // Camera already stopped or controller disposed.
+    }
+  }
+
   void _onDetect(BarcodeCapture capture) {
-    if (_busy) {
+    if (!widget.active || _busy) {
       return;
     }
     final ModalRoute<dynamic>? route = ModalRoute.of(context);
@@ -205,7 +277,7 @@ class _ScannerTabState extends ConsumerState<ScannerTab> {
   @override
   Widget build(BuildContext context) {
     final AppLocalizations l10n = AppLocalizations.of(context);
-    final MobileScannerController controller = ref.watch(scannerControllerProvider);
+    final MobileScannerController controller = _controller;
 
     return Theme(
       data: AppTheme.dark(),
