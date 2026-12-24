@@ -2,7 +2,7 @@ import 'package:flutter/foundation.dart';
 
 import '../../../core/models/models.dart';
 
-/// Filter chips of the catalog (SPEC S1: 🟢 / 🔴 / ⚪ / все).
+/// Filter chips of the catalog (SPEC S1: buy / never / neutral / all).
 enum CatalogFilter { all, buy, never, neutral }
 
 /// One row of the catalog list: product + my verdict in the active space +

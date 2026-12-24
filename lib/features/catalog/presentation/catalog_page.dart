@@ -90,13 +90,21 @@ class _CatalogPageState extends ConsumerState<CatalogPage> {
                   color: scheme.secondaryContainer,
                   borderRadius: BorderRadius.circular(12),
                 ),
-                child: Text(
-                  l10n.personalBanner,
-                  style: TextStyle(
-                    color: scheme.onSecondaryContainer,
-                    fontSize: 13,
-                    fontWeight: FontWeight.w600,
-                  ),
+                child: Row(
+                  children: <Widget>[
+                    Icon(Icons.lock_outline, size: 18, color: scheme.onSecondaryContainer),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: Text(
+                        l10n.personalBanner,
+                        style: TextStyle(
+                          color: scheme.onSecondaryContainer,
+                          fontSize: 13,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                    ),
+                  ],
                 ),
               ),
             ),
@@ -136,14 +144,7 @@ class _CatalogPageState extends ConsumerState<CatalogPage> {
                     Padding(
                       padding: const EdgeInsets.only(right: 8),
                       child: ChoiceChip(
-                        label: Text(
-                          switch (option) {
-                            CatalogFilter.all => l10n.filterAll,
-                            CatalogFilter.buy => l10n.filterBuy,
-                            CatalogFilter.never => l10n.filterNever,
-                            CatalogFilter.neutral => l10n.filterNeutral,
-                          },
-                        ),
+                        label: _filterChipLabel(l10n, option),
                         selected: filter == option,
                         onSelected: (_) => ref.read(catalogFilterProvider.notifier).set(option),
                       ),
@@ -170,6 +171,32 @@ class _CatalogPageState extends ConsumerState<CatalogPage> {
       ),
     );
   }
+}
+
+Widget _filterChipLabel(AppLocalizations l10n, CatalogFilter option) {
+  if (option == CatalogFilter.all) {
+    return Text(l10n.filterAll);
+  }
+  final VerdictValue value = switch (option) {
+    CatalogFilter.buy => VerdictValue.buy,
+    CatalogFilter.never => VerdictValue.never,
+    CatalogFilter.neutral => VerdictValue.neutral,
+    CatalogFilter.all => VerdictValue.neutral,
+  };
+  final String label = switch (option) {
+    CatalogFilter.buy => l10n.filterBuy,
+    CatalogFilter.never => l10n.filterNever,
+    CatalogFilter.neutral => l10n.filterNeutral,
+    CatalogFilter.all => l10n.filterAll,
+  };
+  return Row(
+    mainAxisSize: MainAxisSize.min,
+    children: <Widget>[
+      VerdictDot(value: value, size: 10),
+      const SizedBox(width: 6),
+      Text(label),
+    ],
+  );
 }
 
 class _CatalogTile extends StatelessWidget {
@@ -211,16 +238,23 @@ class _CatalogTile extends StatelessWidget {
                     if (row.familyCount(value) > 0)
                       Padding(
                         padding: const EdgeInsets.only(left: 4),
-                        child: Text(
-                          '${verdictEmoji(value)}${row.familyCount(value)}',
-                          style: const TextStyle(fontSize: 12),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: <Widget>[
+                            VerdictDot(value: value, size: 10),
+                            const SizedBox(width: 2),
+                            Text(
+                              '${row.familyCount(value)}',
+                              style: const TextStyle(fontSize: 12),
+                            ),
+                          ],
                         ),
                       ),
                 ],
               ),
             ),
           if (row.myValue != null)
-            Text(verdictEmoji(row.myValue!), style: const TextStyle(fontSize: 18))
+            VerdictDot(value: row.myValue!, size: 16)
           else
             Text('—', style: TextStyle(fontSize: 16, color: theme.colorScheme.outline)),
         ],

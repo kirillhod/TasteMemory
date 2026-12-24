@@ -187,8 +187,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get catalogTitle => 'Products';
 
   @override
-  String get personalBanner =>
-      '🔒 Personal: these verdicts never leave the phone';
+  String get personalBanner => 'Personal: these verdicts never leave the phone';
 
   @override
   String get searchHint => 'Search by name, brand or code';
@@ -197,13 +196,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get filterAll => 'All';
 
   @override
-  String get filterBuy => '🟢 Buy';
+  String get filterBuy => 'Buy';
 
   @override
-  String get filterNever => '🔴 Never';
+  String get filterNever => 'Never';
 
   @override
-  String get filterNeutral => '⚪ Neutral';
+  String get filterNeutral => 'Neutral';
 
   @override
   String get catalogEmptyTitle => 'Nothing here yet';

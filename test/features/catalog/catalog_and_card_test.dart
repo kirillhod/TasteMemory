@@ -6,6 +6,7 @@ import 'package:tastememory/core/barcode/code_resolver.dart';
 import 'package:tastememory/core/data/setting_keys.dart';
 import 'package:tastememory/core/models/models.dart';
 import 'package:tastememory/core/off/off_client.dart';
+import 'package:tastememory/core/ui/verdict_style.dart';
 import 'package:tastememory/features/catalog/presentation/catalog_page.dart';
 import 'package:tastememory/features/scanner/presentation/unknown_product_screen.dart';
 import 'package:tastememory/features/shell/home_tab.dart';
@@ -15,6 +16,11 @@ import '../../support/test_harness.dart';
 
 const String gtinYogurt = '04605825007430'; // EAN-13 4605825007430
 const String gtinKefir = '04607003121549'; // EAN-13 4607003121549
+
+Finder _rowDot(VerdictValue value) => find.descendant(
+  of: find.byType(ListTile),
+  matching: find.byWidgetPredicate((Widget w) => w is VerdictDot && w.value == value),
+);
 
 void main() {
   setUpAll(setUpTestHarness);
@@ -40,14 +46,14 @@ void main() {
       await settleDatabase(tester);
 
       // S5: personal banner + rows with my dots.
-      expect(find.text('🔒 Личное: эти вердикты никогда не покидают телефон'), findsOneWidget);
+      expect(find.text('Личное: эти вердикты никогда не покидают телефон'), findsOneWidget);
       expect(find.text('Йогурт клубничный'), findsOneWidget);
       expect(find.text('Кефир'), findsOneWidget);
-      expect(find.text('🟢'), findsOneWidget);
-      expect(find.text('🔴'), findsOneWidget);
+      expect(_rowDot(VerdictValue.buy), findsOneWidget);
+      expect(_rowDot(VerdictValue.never), findsOneWidget);
 
-      // Filter 🔴: only "Кефир" remains.
-      await tester.tap(find.text('🔴 Не беру'));
+      // Filter "Не беру": only "Кефир" remains.
+      await tester.tap(find.text('Не беру'));
       await tester.pumpAndSettle();
       expect(find.text('Кефир'), findsOneWidget);
       expect(find.text('Йогурт клубничный'), findsNothing);
@@ -142,14 +148,14 @@ void main() {
       // Default space is "Семья" after onboarding "С семьёй" + created group.
       expect(find.textContaining('никогда не покидают телефон'), findsNothing);
       expect(find.text('Йогурт'), findsOneWidget);
-      expect(find.text('🟢'), findsOneWidget); // my dot
-      expect(find.text('🔴1'), findsOneWidget); // mom's aggregate
-      expect(find.text('🟢1'), findsNothing); // aggregate counts others only
+      expect(_rowDot(VerdictValue.buy), findsOneWidget); // my dot only
+      expect(_rowDot(VerdictValue.never), findsOneWidget); // mom's aggregate
+      expect(find.descendant(of: find.byType(ListTile), matching: find.text('1')), findsOneWidget);
 
       // Switching to "Личное" shows the banner and only personal rows (none).
       await tester.tap(find.text('Личное'));
       await tester.pumpAndSettle();
-      expect(find.text('🔒 Личное: эти вердикты никогда не покидают телефон'), findsOneWidget);
+      expect(find.text('Личное: эти вердикты никогда не покидают телефон'), findsOneWidget);
       expect(find.text('Йогурт'), findsNothing);
       expect(find.text('Пока пусто'), findsOneWidget);
 
@@ -175,7 +181,7 @@ void main() {
       expect(find.text('Оцените товар — один тап, работает офлайн'), findsOneWidget);
 
       // One tap → verdict written instantly, offline.
-      await tester.tap(find.text('🟢 Беру'));
+      await tester.tap(find.text('Беру'));
       await settleDatabase(tester);
       Verdict verdict = (await repoVerdicts(tester, h)).single;
       expect(verdict.value, VerdictValue.buy);
@@ -186,12 +192,12 @@ void main() {
       expect(find.text('Беру — понравилось'), findsOneWidget);
 
       // Change verdict value.
-      await tester.tap(find.text('🔴 Не беру'));
+      await tester.tap(find.text('Не беру'));
       await settleDatabase(tester);
       verdict = (await repoVerdicts(tester, h)).single;
       expect(verdict.value, VerdictValue.never);
       expect(verdict.version, 2);
-      expect(find.text('Не беру'), findsOneWidget);
+      expect(find.text('Не беру'), findsWidgets);
 
       // Stars: tap the 4th star.
       await tester.tap(find.byIcon(Icons.star_border_rounded).at(3));

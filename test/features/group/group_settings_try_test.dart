@@ -487,7 +487,7 @@ void main() {
       expect(find.byType(ProductCardScreen), findsOneWidget);
 
       // One-tap verdict removes the product from the queue.
-      await tester.tap(find.text('🟢 Беру'));
+      await tester.tap(find.text('Беру'));
       await settleDatabase(tester);
       final List<TryEntry> items = await repoTryItems(tester, h);
       expect(items.single.productRef, yogurt.ref);

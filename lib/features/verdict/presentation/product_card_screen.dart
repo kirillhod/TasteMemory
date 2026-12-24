@@ -413,7 +413,7 @@ class _ProductCardScreenState extends ConsumerState<ProductCardScreen> {
               ),
               child: Row(
                 children: <Widget>[
-                  Text(verdictEmoji(mine.value), style: const TextStyle(fontSize: 30)),
+                  Icon(verdictIcon(mine.value), color: Colors.white, size: 30),
                   const SizedBox(width: 12),
                   Expanded(
                     child: Column(
@@ -619,7 +619,7 @@ class _VerdictButton extends StatelessWidget {
     final AppLocalizations l10n = AppLocalizations.of(context);
     final bool dark = Theme.of(context).brightness == Brightness.dark;
     final Color color = verdictColor(value);
-    return FilledButton(
+    return FilledButton.icon(
       onPressed: onTap,
       style: FilledButton.styleFrom(
         backgroundColor: selected ? color : color.withValues(alpha: 0.14),
@@ -627,8 +627,9 @@ class _VerdictButton extends StatelessWidget {
         side: BorderSide(color: color.withValues(alpha: 0.5)),
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
       ),
-      child: Text(
-        '${verdictEmoji(value)} ${verdictShort(l10n, value)}',
+      icon: Icon(verdictIcon(value), size: 18),
+      label: Text(
+        verdictShort(l10n, value),
         style: const TextStyle(fontWeight: FontWeight.w700),
       ),
     );
@@ -706,9 +707,16 @@ class _FamilyOpinion extends StatelessWidget {
                   ],
                 ),
               ),
-              Text(
-                '${verdictEmoji(verdict.value)} ${verdictShort(l10n, verdict.value)}',
-                style: const TextStyle(fontWeight: FontWeight.w700),
+              Row(
+                mainAxisSize: MainAxisSize.min,
+                children: <Widget>[
+                  VerdictDot(value: verdict.value, size: 10),
+                  const SizedBox(width: 5),
+                  Text(
+                    verdictShort(l10n, verdict.value),
+                    style: const TextStyle(fontWeight: FontWeight.w700),
+                  ),
+                ],
               ),
             ],
           ),

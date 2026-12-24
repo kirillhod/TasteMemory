@@ -428,7 +428,7 @@ abstract class AppLocalizations {
   /// No description provided for @personalBanner.
   ///
   /// In ru, this message translates to:
-  /// **'🔒 Личное: эти вердикты никогда не покидают телефон'**
+  /// **'Личное: эти вердикты никогда не покидают телефон'**
   String get personalBanner;
 
   /// No description provided for @searchHint.
@@ -446,19 +446,19 @@ abstract class AppLocalizations {
   /// No description provided for @filterBuy.
   ///
   /// In ru, this message translates to:
-  /// **'🟢 Беру'**
+  /// **'Беру'**
   String get filterBuy;
 
   /// No description provided for @filterNever.
   ///
   /// In ru, this message translates to:
-  /// **'🔴 Не беру'**
+  /// **'Не беру'**
   String get filterNever;
 
   /// No description provided for @filterNeutral.
   ///
   /// In ru, this message translates to:
-  /// **'⚪ Нейтрально'**
+  /// **'Нейтрально'**
   String get filterNeutral;
 
   /// No description provided for @catalogEmptyTitle.

@@ -188,7 +188,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get personalBanner =>
-      '🔒 Личное: эти вердикты никогда не покидают телефон';
+      'Личное: эти вердикты никогда не покидают телефон';
 
   @override
   String get searchHint => 'Поиск по названию, бренду или коду';
@@ -197,13 +197,13 @@ class AppLocalizationsRu extends AppLocalizations {
   String get filterAll => 'Все';
 
   @override
-  String get filterBuy => '🟢 Беру';
+  String get filterBuy => 'Беру';
 
   @override
-  String get filterNever => '🔴 Не беру';
+  String get filterNever => 'Не беру';
 
   @override
-  String get filterNeutral => '⚪ Нейтрально';
+  String get filterNeutral => 'Нейтрально';
 
   @override
   String get catalogEmptyTitle => 'Пока пусто';
