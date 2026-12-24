@@ -10,8 +10,8 @@ import 'l10n/generated/app_localizations.dart';
 
 export 'core/l10n/app_locale.dart';
 
-class MyTasteApp extends ConsumerWidget {
-  const MyTasteApp({super.key});
+class TasteMemoryApp extends ConsumerWidget {
+  const TasteMemoryApp({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {

@@ -1,7 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../../core/data/mytaste_repository.dart';
+import '../../core/data/tastememory_repository.dart';
 import '../../core/models/models.dart';
 import '../../core/providers.dart';
 import '../../core/sync_core/export_format.dart';

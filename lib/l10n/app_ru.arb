@@ -1,6 +1,6 @@
 {
   "@@locale": "ru",
-  "appTitle": "MyTaste",
+  "appTitle": "TasteMemory",
   "scannerTitle": "Сканер",
   "cameraStarting": "Запуск камеры…",
   "cameraErrorTitle": "Камера недоступна",
@@ -233,7 +233,7 @@
   "groupTitle": "Группа",
   "groupIntroTitle": "Групповая база",
   "groupIntroBody": "Создайте одну группу — семью, друзей или одноклассников — и делитесь вердиктами. Личные вердикты в группу не попадают никогда.",
-  "groupImportHint": "Файл экспорта MyTaste (JSON) — «подарок базы» от участников группы или ваш личный бэкап.",
+  "groupImportHint": "Файл экспорта TasteMemory (JSON) — «подарок базы» от участников группы или ваш личный бэкап.",
   "createGroupTitle": "Новая группа",
   "createGroupNameLabel": "Название группы",
   "createGroupNameDefault": "Группа",
@@ -253,7 +253,7 @@
   "@inviteSaved": {
     "placeholders": { "name": { "type": "String" } }
   },
-  "inviteFileTitle": "Приглашение в группу MyTaste",
+  "inviteFileTitle": "Приглашение в группу TasteMemory",
   "groupMembersTitle": "Участники",
   "groupMeBadge": "это вы",
   "groupLeftBadge": "вышел",
@@ -335,10 +335,10 @@
   },
   "importOk": "Готово",
   "importNoChanges": "Всё уже актуально — импортировать нечего.",
-  "importNewer": "Файл создан более новой версией MyTaste. Обновите приложение — импорт отменён, данные не изменены.",
+  "importNewer": "Файл создан более новой версией TasteMemory. Обновите приложение — импорт отменён, данные не изменены.",
   "importOlder": "Файл использует неподдерживаемую старую схему. Импорт отменён, данные не изменены.",
-  "importUnsupported": "Это не файл экспорта MyTaste. Импорт отменён, данные не изменены.",
-  "importBroken": "Файл повреждён или не является экспортом MyTaste. Импорт отменён, данные не изменены.",
+  "importUnsupported": "Это не файл экспорта TasteMemory. Импорт отменён, данные не изменены.",
+  "importBroken": "Файл повреждён или не является экспортом TasteMemory. Импорт отменён, данные не изменены.",
   "importInvalid": "Файл не прошёл проверку: {reason}\nИмпорт отменён, данные не изменены.",
   "@importInvalid": {
     "placeholders": { "reason": { "type": "String" } }
@@ -350,6 +350,16 @@
   "settingsEmojiLabel": "Эмодзи",
   "settingsSaveProfile": "Сохранить профиль",
   "settingsProfileSaved": "Профиль сохранён",
+  "settingsGroupSection": "Группа",
+  "settingsGroupNameLabel": "Название группы",
+  "settingsGroupId": "ID группы: {id}",
+  "@settingsGroupId": {
+    "placeholders": { "id": { "type": "String" } }
+  },
+  "settingsSaveGroup": "Сохранить название",
+  "settingsGroupSaved": "Название группы сохранено",
+  "settingsGroupNameRequired": "Введите название группы",
+  "settingsGroupEmpty": "Группы пока нет — создайте её на вкладке «Группа».",
   "settingsLanguageSection": "Язык",
   "languageSystem": "Как в системе",
   "languageRussian": "Русский",
@@ -380,7 +390,7 @@
     "placeholders": { "name": { "type": "String" } }
   },
   "settingsAbout": "О приложении",
-  "settingsVersion": "MyTaste {version} · офлайн-first, без аккаунтов и серверов",
+  "settingsVersion": "TasteMemory {version} · офлайн-first, без аккаунтов и серверов",
   "@settingsVersion": {
     "placeholders": { "version": { "type": "String" } }
   },

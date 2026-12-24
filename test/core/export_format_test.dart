@@ -1,8 +1,8 @@
 import 'dart:convert';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:mytaste/core/models/models.dart';
-import 'package:mytaste/core/sync_core/export_format.dart';
+import 'package:tastememory/core/models/models.dart';
+import 'package:tastememory/core/sync_core/export_format.dart';
 
 import '../support/fixtures.dart';
 
@@ -87,7 +87,7 @@ void main() {
 
     test('uses snake_case keys and schema_version in files (invariant 5)', () {
       final Map<String, dynamic> json = mapOf(groupBundle());
-      expect(json['format'], 'mytaste.export');
+      expect(json['format'], 'tastememory.export');
       expect(json['schema_version'], 1);
       expect(json['export_kind'], 'group');
       final Map<String, dynamic> manifestJson =

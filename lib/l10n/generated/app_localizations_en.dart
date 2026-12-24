@@ -10,7 +10,7 @@ class AppLocalizationsEn extends AppLocalizations {
   AppLocalizationsEn([String locale = 'en']) : super(locale);
 
   @override
-  String get appTitle => 'MyTaste';
+  String get appTitle => 'TasteMemory';
 
   @override
   String get scannerTitle => 'Scanner';
@@ -569,7 +569,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get groupImportHint =>
-      'A MyTaste export file (JSON) — a “base gift” from group members or your personal backup.';
+      'A TasteMemory export file (JSON) — a “base gift” from group members or your personal backup.';
 
   @override
   String get createGroupTitle => 'New group';
@@ -625,7 +625,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get inviteFileTitle => 'MyTaste group invite';
+  String get inviteFileTitle => 'TasteMemory group invite';
 
   @override
   String get groupMembersTitle => 'Members';
@@ -768,7 +768,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get importNewer =>
-      'The file was created by a newer version of MyTaste. Update the app — import cancelled, nothing changed.';
+      'The file was created by a newer version of TasteMemory. Update the app — import cancelled, nothing changed.';
 
   @override
   String get importOlder =>
@@ -776,11 +776,11 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get importUnsupported =>
-      'This is not a MyTaste export file. Import cancelled, nothing changed.';
+      'This is not a TasteMemory export file. Import cancelled, nothing changed.';
 
   @override
   String get importBroken =>
-      'The file is damaged or is not a MyTaste export. Import cancelled, nothing changed.';
+      'The file is damaged or is not a TasteMemory export. Import cancelled, nothing changed.';
 
   @override
   String importInvalid(String reason) {
@@ -804,6 +804,30 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get settingsProfileSaved => 'Profile saved';
+
+  @override
+  String get settingsGroupSection => 'Group';
+
+  @override
+  String get settingsGroupNameLabel => 'Group name';
+
+  @override
+  String settingsGroupId(String id) {
+    return 'Group ID: $id';
+  }
+
+  @override
+  String get settingsSaveGroup => 'Save name';
+
+  @override
+  String get settingsGroupSaved => 'Group name saved';
+
+  @override
+  String get settingsGroupNameRequired => 'Enter a group name';
+
+  @override
+  String get settingsGroupEmpty =>
+      'No group yet — create one on the Group tab.';
 
   @override
   String get settingsLanguageSection => 'Language';
@@ -894,7 +918,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String settingsVersion(String version) {
-    return 'MyTaste $version · offline-first, no accounts, no servers';
+    return 'TasteMemory $version · offline-first, no accounts, no servers';
   }
 
   @override

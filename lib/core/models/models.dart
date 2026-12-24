@@ -6,8 +6,8 @@ part 'models.g.dart';
 /// Version of every open-JSON file / entity schema (SPEC §3, invariant 5).
 const int kSchemaVersion = 1;
 
-/// Marker of MyTaste export bundles (files, "подарок базы").
-const String kExportFormat = 'mytaste.export';
+/// Marker of TasteMemory export bundles (files, "подарок базы").
+const String kExportFormat = 'tastememory.export';
 
 @JsonEnum()
 enum VerdictValue {
@@ -178,6 +178,10 @@ abstract class GroupManifest with _$GroupManifest {
     required String name,
     required String key,
     required List<GroupMember> members,
+
+    /// When the group name was last changed (for deterministic name sync
+    /// between devices of the same group; absent in older files).
+    @JsonKey(name: 'name_updated_at') DateTime? nameUpdatedAt,
     @JsonKey(name: 'schema_version') @Default(kSchemaVersion) int schemaVersion,
   }) = _GroupManifest;
 

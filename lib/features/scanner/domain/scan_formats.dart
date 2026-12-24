@@ -2,7 +2,7 @@ import 'package:mobile_scanner/mobile_scanner.dart';
 
 import 'scan_code.dart';
 
-/// The fixed set of formats MyTaste decodes (SPEC §2 / S2).
+/// The fixed set of formats TasteMemory decodes (SPEC §2 / S2).
 ///
 /// Everything else (Code 128, ITF, Aztec, PDF417, …) is ignored by the scanner
 /// plugin itself: the formats list is passed to ML Kit, so unsupported codes do
@@ -16,7 +16,7 @@ const List<BarcodeFormat> kScanFormats = <BarcodeFormat>[
   BarcodeFormat.qrCode,
 ];
 
-/// Whether [format] belongs to the fixed MyTaste format set.
+/// Whether [format] belongs to the fixed TasteMemory format set.
 bool isSupportedScanFormat(BarcodeFormat format) =>
     kScanFormats.contains(format);
 
@@ -31,7 +31,7 @@ String scanFormatLabel(BarcodeFormat format) => switch (format) {
   _ => format.name,
 };
 
-/// Picks the first camera barcode that MyTaste supports and that carries a
+/// Picks the first camera barcode that TasteMemory supports and that carries a
 /// non-empty payload. Returns `null` when a frame contains nothing usable.
 ScannedCode? pickScannedCode(Iterable<Barcode> barcodes, DateTime capturedAt) {
   for (final Barcode barcode in barcodes) {

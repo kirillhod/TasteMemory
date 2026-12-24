@@ -2,7 +2,7 @@ import 'package:flutter/services.dart';
 
 /// Native bridge implemented in `MainActivity.kt`.
 const MethodChannel startupChannel = MethodChannel(
-  'com.kirillhod.mytaste/startup',
+  'com.kirillhod.tastememory/startup',
 );
 
 /// Milliseconds from Android process start to "now" (the moment the camera

@@ -1,10 +1,10 @@
 import 'package:drift/drift.dart' show driftRuntimeOptions;
 import 'package:flutter_test/flutter_test.dart';
-import 'package:mytaste/core/data/mytaste_repository.dart';
-import 'package:mytaste/core/db/app_database.dart';
-import 'package:mytaste/core/models/models.dart';
-import 'package:mytaste/core/sync_core/export_format.dart';
-import 'package:mytaste/core/sync_core/merge.dart';
+import 'package:tastememory/core/data/tastememory_repository.dart';
+import 'package:tastememory/core/db/app_database.dart';
+import 'package:tastememory/core/models/models.dart';
+import 'package:tastememory/core/sync_core/export_format.dart';
+import 'package:tastememory/core/sync_core/merge.dart';
 
 const String avatarPng =
     'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=';
@@ -14,11 +14,11 @@ const String gtinA = '04605825007430';
 class _RepoHarness {
   _RepoHarness() {
     db = AppDatabase.memory();
-    repo = MytasteRepository(db, clock: () => now);
+    repo = TasteMemoryRepository(db, clock: () => now);
   }
 
   late final AppDatabase db;
-  late final MytasteRepository repo;
+  late final TasteMemoryRepository repo;
   DateTime now = DateTime.utc(2026, 12, 24, 12);
 
   Future<void> start({String name = 'Я', bool withFamily = false}) async {
@@ -125,6 +125,84 @@ void main() {
       final Product after = (await h.repo.productByRef(p.ref))!;
       expect(after.name, 'Йогурт из магазина');
       expect(after.brand, 'OFF brand');
+    });
+  });
+
+  group('group rename', () {
+    test('updateGroupName trims, bumps nameUpdatedAt and keeps group id/key', () async {
+      final _RepoHarness h = _RepoHarness();
+      addTearDown(h.close);
+      await h.start(withFamily: true);
+      final GroupManifest created = await h.repo.createGroup(name: 'Друзья');
+      final DateTime later = h.now.add(const Duration(minutes: 10));
+      h.now = later;
+
+      final GroupManifest renamed = await h.repo.updateGroupName('  Одноклассники 11А ');
+      expect(renamed.name, 'Одноклассники 11А');
+      expect(renamed.groupId, created.groupId);
+      expect(renamed.key, created.key);
+      expect(renamed.nameUpdatedAt, later);
+      expect((await h.repo.readManifest())!.name, 'Одноклассники 11А');
+
+      await expectLater(h.repo.updateGroupName('   '), throwsArgumentError);
+
+      final _RepoHarness solo = _RepoHarness();
+      addTearDown(solo.close);
+      await solo.start();
+      await expectLater(solo.repo.updateGroupName('Группа'), throwsStateError);
+    });
+
+    test('group rename propagates to the same group id; foreign group keeps my name', () async {
+      final DateTime t0 = DateTime.utc(2026, 12, 24, 10);
+      GroupMember me(String name) => GroupMember(
+        id: 'me',
+        name: name,
+        emoji: '🙂',
+        role: MemberRole.owner,
+        joinedAt: t0,
+      );
+      final GroupManifest local = GroupManifest(
+        groupId: 'same-group',
+        name: 'Старое имя',
+        key: 'k',
+        members: <GroupMember>[me('Я')],
+        nameUpdatedAt: t0,
+      );
+      final GroupManifest incomingSame = local.copyWith(
+        name: 'Новое имя',
+        nameUpdatedAt: t0.add(const Duration(minutes: 5)),
+      );
+      final GroupManifest mergedSame = mergeManifest(local, incomingSame, meId: 'me');
+      expect(mergedSame.name, 'Новое имя');
+      expect(mergedSame.nameUpdatedAt, incomingSame.nameUpdatedAt);
+
+      // An older incoming name never overrides a newer local rename.
+      final GroupManifest kept = mergeManifest(incomingSame, local, meId: 'me');
+      expect(kept.name, 'Новое имя');
+
+      // A foreign group merged into mine keeps my id/name/key.
+      final GroupManifest foreign = GroupManifest(
+        groupId: 'other-group',
+        name: 'Чужая',
+        key: 'other-key',
+        members: <GroupMember>[me('Другой')],
+        nameUpdatedAt: t0.add(const Duration(hours: 1)),
+      );
+      final GroupManifest mergedForeign = mergeManifest(local, foreign, meId: 'me');
+      expect(mergedForeign.groupId, 'same-group');
+      expect(mergedForeign.name, 'Старое имя');
+    });
+
+    test('group export carries the renamed group name', () async {
+      final _RepoHarness h = _RepoHarness();
+      addTearDown(h.close);
+      await h.start(withFamily: true);
+      await h.repo.createGroup(name: 'Друзья');
+      await h.repo.updateGroupName('Класс');
+      final ExportBundle bundle = await h.repo.buildGroupExportBundle();
+      expect(bundle.manifest!.name, 'Класс');
+      expect(bundle.manifest!.nameUpdatedAt, isNotNull);
+      expect(decodeExportBundle(encodeExportBundle(bundle)).manifest!.name, 'Класс');
     });
   });
 

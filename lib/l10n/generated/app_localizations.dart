@@ -98,7 +98,7 @@ abstract class AppLocalizations {
   /// No description provided for @appTitle.
   ///
   /// In ru, this message translates to:
-  /// **'MyTaste'**
+  /// **'TasteMemory'**
   String get appTitle;
 
   /// No description provided for @scannerTitle.
@@ -1106,7 +1106,7 @@ abstract class AppLocalizations {
   /// No description provided for @groupImportHint.
   ///
   /// In ru, this message translates to:
-  /// **'Файл экспорта MyTaste (JSON) — «подарок базы» от участников группы или ваш личный бэкап.'**
+  /// **'Файл экспорта TasteMemory (JSON) — «подарок базы» от участников группы или ваш личный бэкап.'**
   String get groupImportHint;
 
   /// No description provided for @createGroupTitle.
@@ -1208,7 +1208,7 @@ abstract class AppLocalizations {
   /// No description provided for @inviteFileTitle.
   ///
   /// In ru, this message translates to:
-  /// **'Приглашение в группу MyTaste'**
+  /// **'Приглашение в группу TasteMemory'**
   String get inviteFileTitle;
 
   /// No description provided for @groupMembersTitle.
@@ -1429,7 +1429,7 @@ abstract class AppLocalizations {
   /// No description provided for @importNewer.
   ///
   /// In ru, this message translates to:
-  /// **'Файл создан более новой версией MyTaste. Обновите приложение — импорт отменён, данные не изменены.'**
+  /// **'Файл создан более новой версией TasteMemory. Обновите приложение — импорт отменён, данные не изменены.'**
   String get importNewer;
 
   /// No description provided for @importOlder.
@@ -1441,13 +1441,13 @@ abstract class AppLocalizations {
   /// No description provided for @importUnsupported.
   ///
   /// In ru, this message translates to:
-  /// **'Это не файл экспорта MyTaste. Импорт отменён, данные не изменены.'**
+  /// **'Это не файл экспорта TasteMemory. Импорт отменён, данные не изменены.'**
   String get importUnsupported;
 
   /// No description provided for @importBroken.
   ///
   /// In ru, this message translates to:
-  /// **'Файл повреждён или не является экспортом MyTaste. Импорт отменён, данные не изменены.'**
+  /// **'Файл повреждён или не является экспортом TasteMemory. Импорт отменён, данные не изменены.'**
   String get importBroken;
 
   /// No description provided for @importInvalid.
@@ -1491,6 +1491,48 @@ abstract class AppLocalizations {
   /// In ru, this message translates to:
   /// **'Профиль сохранён'**
   String get settingsProfileSaved;
+
+  /// No description provided for @settingsGroupSection.
+  ///
+  /// In ru, this message translates to:
+  /// **'Группа'**
+  String get settingsGroupSection;
+
+  /// No description provided for @settingsGroupNameLabel.
+  ///
+  /// In ru, this message translates to:
+  /// **'Название группы'**
+  String get settingsGroupNameLabel;
+
+  /// No description provided for @settingsGroupId.
+  ///
+  /// In ru, this message translates to:
+  /// **'ID группы: {id}'**
+  String settingsGroupId(String id);
+
+  /// No description provided for @settingsSaveGroup.
+  ///
+  /// In ru, this message translates to:
+  /// **'Сохранить название'**
+  String get settingsSaveGroup;
+
+  /// No description provided for @settingsGroupSaved.
+  ///
+  /// In ru, this message translates to:
+  /// **'Название группы сохранено'**
+  String get settingsGroupSaved;
+
+  /// No description provided for @settingsGroupNameRequired.
+  ///
+  /// In ru, this message translates to:
+  /// **'Введите название группы'**
+  String get settingsGroupNameRequired;
+
+  /// No description provided for @settingsGroupEmpty.
+  ///
+  /// In ru, this message translates to:
+  /// **'Группы пока нет — создайте её на вкладке «Группа».'**
+  String get settingsGroupEmpty;
 
   /// No description provided for @settingsLanguageSection.
   ///
@@ -1657,7 +1699,7 @@ abstract class AppLocalizations {
   /// No description provided for @settingsVersion.
   ///
   /// In ru, this message translates to:
-  /// **'MyTaste {version} · офлайн-first, без аккаунтов и серверов'**
+  /// **'TasteMemory {version} · офлайн-first, без аккаунтов и серверов'**
   String settingsVersion(String version);
 
   /// No description provided for @trustRolesTitle.

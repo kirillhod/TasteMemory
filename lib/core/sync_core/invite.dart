@@ -2,7 +2,7 @@ import '../models/models.dart';
 
 /// QR / file invite of a family group: group id + open key (SPEC S6.2).
 ///
-/// Payload: `mytaste://invite?v=1&group_id=<id>&name=<name>&key=<key>`.
+/// Payload: `tastememory://invite?v=1&group_id=<id>&name=<name>&key=<key>`.
 /// In Phase 1 invites are generated and shown as QR; joining arrives in Phase 2.
 class Invite {
   const Invite({
@@ -24,7 +24,7 @@ class Invite {
   final int version;
 
   Uri toUri() => Uri(
-    scheme: 'mytaste',
+    scheme: 'tastememory',
     host: 'invite',
     queryParameters: <String, String>{
       'v': '$version',
@@ -35,7 +35,7 @@ class Invite {
   );
 
   Map<String, Object?> toJson() => <String, Object?>{
-    'format': 'mytaste.invite',
+    'format': 'tastememory.invite',
     'schema_version': kSchemaVersion,
     'version': version,
     'group_id': groupId,
@@ -44,10 +44,10 @@ class Invite {
   };
 
   /// Parses a scanned QR / text payload. Returns `null` for anything that is
-  /// not a MyTaste invite, so ordinary QR codes never open the join flow.
+  /// not a TasteMemory invite, so ordinary QR codes never open the join flow.
   static Invite? tryParse(String raw) {
     final Uri? uri = Uri.tryParse(raw.trim());
-    if (uri == null || uri.scheme != 'mytaste' || uri.host != 'invite') {
+    if (uri == null || uri.scheme != 'tastememory' || uri.host != 'invite') {
       return null;
     }
     final Map<String, String> q = uri.queryParameters;

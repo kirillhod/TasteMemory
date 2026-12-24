@@ -1,6 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
-/// Material 3 theme for MyTaste.
+/// Material 3 theme for TasteMemory.
 abstract final class AppTheme {
   /// Deep green: calm, "food / fresh" association, high contrast with white.
   static const Color seedColor = Color(0xFF006D4E);

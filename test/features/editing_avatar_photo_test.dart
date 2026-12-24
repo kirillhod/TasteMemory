@@ -3,15 +3,15 @@ import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:mytaste/core/files/photo_picker.dart';
-import 'package:mytaste/core/models/models.dart';
-import 'package:mytaste/core/ui/profile_avatar.dart';
-import 'package:mytaste/features/group/create_family_screen.dart';
-import 'package:mytaste/features/group/family_page.dart';
-import 'package:mytaste/features/manual/manual_add_screen.dart';
-import 'package:mytaste/features/manual/product_edit_screen.dart';
-import 'package:mytaste/features/settings/settings_screen.dart';
-import 'package:mytaste/features/verdict/presentation/product_card_screen.dart';
+import 'package:tastememory/core/files/photo_picker.dart';
+import 'package:tastememory/core/models/models.dart';
+import 'package:tastememory/core/ui/profile_avatar.dart';
+import 'package:tastememory/features/group/create_family_screen.dart';
+import 'package:tastememory/features/group/family_page.dart';
+import 'package:tastememory/features/manual/manual_add_screen.dart';
+import 'package:tastememory/features/manual/product_edit_screen.dart';
+import 'package:tastememory/features/settings/settings_screen.dart';
+import 'package:tastememory/features/verdict/presentation/product_card_screen.dart';
 
 import '../support/test_harness.dart';
 
@@ -21,7 +21,7 @@ const String avatarPng = 'data:image/png;base64,$pngBase64';
 const String gtinYogurt = '04605825007430';
 
 File writeTempPng() {
-  final Directory dir = Directory.systemTemp.createTempSync('mytaste_widget_photo_');
+  final Directory dir = Directory.systemTemp.createTempSync('tastememory_widget_photo_');
   addTearDown(() {
     try {
       dir.deleteSync(recursive: true);

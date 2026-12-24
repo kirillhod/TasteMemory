@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:mytaste/core/gs1/gs1.dart';
+import 'package:tastememory/core/gs1/gs1.dart';
 
 void main() {
   group('parseGs1Gtin — real "Честный ЗНАК" payloads from the Phase 0 basket', () {

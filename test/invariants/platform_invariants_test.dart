@@ -115,8 +115,8 @@ void main() {
     });
 
     test('application id matches owner-confirmed package', () {
-      expect(appGradle, contains('applicationId = "com.kirillhod.mytaste"'));
-      expect(appGradle, contains('namespace = "com.kirillhod.mytaste"'));
+      expect(appGradle, contains('applicationId = "com.kirillhod.tastememory"'));
+      expect(appGradle, contains('namespace = "com.kirillhod.tastememory"'));
     });
   });
 }

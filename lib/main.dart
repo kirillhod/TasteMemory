@@ -13,12 +13,12 @@ Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   final Directory docs = await getApplicationDocumentsDirectory();
   final AppDatabase db = AppDatabase(
-    openAppDatabaseFile(File(p.join(docs.path, 'mytaste.sqlite'))),
+    openAppDatabaseFile(File(p.join(docs.path, 'tastememory.sqlite'))),
   );
   runApp(
     ProviderScope(
       overrides: [databaseProvider.overrideWithValue(db)],
-      child: const MyTasteApp(),
+      child: const TasteMemoryApp(),
     ),
   );
 }

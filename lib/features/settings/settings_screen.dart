@@ -23,7 +23,11 @@ class SettingsScreen extends ConsumerStatefulWidget {
 class _SettingsScreenState extends ConsumerState<SettingsScreen> {
   final TextEditingController _name = TextEditingController();
   final TextEditingController _emoji = TextEditingController();
+  final TextEditingController _groupName = TextEditingController();
   String? _avatar;
+  String? _seededGroupId;
+  bool _groupError = false;
+  bool _groupBusy = false;
   bool _seeded = false;
   bool _busy = false;
 
@@ -31,6 +35,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
   void dispose() {
     _name.dispose();
     _emoji.dispose();
+    _groupName.dispose();
     super.dispose();
   }
 
@@ -94,12 +99,37 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     await ref.read(repositoryProvider).setSetting(SettingKeys.appLanguage, value);
   }
 
+  Future<void> _saveGroupName() async {
+    if (_groupBusy) {
+      return;
+    }
+    final AppLocalizations l10n = AppLocalizations.of(context);
+    if (_groupName.text.trim().isEmpty) {
+      setState(() => _groupError = true);
+      return;
+    }
+    setState(() {
+      _groupError = false;
+      _groupBusy = true;
+    });
+    try {
+      await ref.read(repositoryProvider).updateGroupName(_groupName.text);
+      _snack(l10n.settingsGroupSaved);
+    } on Object catch (error) {
+      _snack(error.toString());
+    } finally {
+      if (mounted) {
+        setState(() => _groupBusy = false);
+      }
+    }
+  }
+
   Future<void> _backupPersonal() async {
     final AppLocalizations l10n = AppLocalizations.of(context);
     try {
       final ExportBundle bundle = await ref.read(repositoryProvider).buildPersonalBackupBundle();
       final String? saved = await ref.read(fileTransferProvider).exportText(
-        fileName: 'mytaste-personal-backup-${fileStamp(DateTime.now())}.json',
+        fileName: 'tastememory-personal-backup-${fileStamp(DateTime.now())}.json',
         content: encodeExportBundle(bundle),
       );
       if (saved != null) {
@@ -115,6 +145,11 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     final AppLocalizations l10n = AppLocalizations.of(context);
     final ThemeData theme = Theme.of(context);
     final AuthorProfile? me = ref.watch(myProfileProvider);
+    final GroupManifest? manifest = ref.watch(manifestProvider);
+    if (manifest != null && _seededGroupId != manifest.groupId) {
+      _seededGroupId = manifest.groupId;
+      _groupName.text = manifest.name;
+    }
     if (!_seeded && me != null) {
       _seeded = true;
       _name.text = me.name;
@@ -179,6 +214,43 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
               child: Text(l10n.settingsSaveProfile),
             ),
           ),
+          const Divider(height: 32),
+
+          _SectionTitle(l10n.settingsGroupSection),
+          if (manifest == null)
+            Text(l10n.settingsGroupEmpty, style: theme.textTheme.bodySmall)
+          else ...<Widget>[
+            TextField(
+              controller: _groupName,
+              textCapitalization: TextCapitalization.sentences,
+              decoration: InputDecoration(
+                labelText: l10n.settingsGroupNameLabel,
+                errorText: _groupError ? l10n.settingsGroupNameRequired : null,
+                border: const OutlineInputBorder(),
+              ),
+              onChanged: (_) {
+                if (_groupError) {
+                  setState(() => _groupError = false);
+                }
+              },
+            ),
+            const SizedBox(height: 6),
+            Text(
+              l10n.settingsGroupId(manifest.groupId),
+              style: theme.textTheme.bodySmall?.copyWith(
+                color: theme.colorScheme.outline,
+                fontFamily: 'monospace',
+              ),
+            ),
+            const SizedBox(height: 8),
+            Align(
+              alignment: Alignment.centerRight,
+              child: FilledButton.tonal(
+                onPressed: _groupBusy ? null : _saveGroupName,
+                child: Text(l10n.settingsSaveGroup),
+              ),
+            ),
+          ],
           const Divider(height: 32),
 
           _SectionTitle(l10n.settingsLanguageSection),
@@ -326,7 +398,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
           const Divider(height: 32),
 
           _SectionTitle(l10n.settingsAbout),
-          Text(l10n.settingsVersion('0.3.2'), style: theme.textTheme.bodySmall),
+          Text(l10n.settingsVersion('0.4.0'), style: theme.textTheme.bodySmall),
         ],
       ),
     );

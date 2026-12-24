@@ -1,4 +1,4 @@
-package com.kirillhod.mytaste
+package com.kirillhod.tastememory
 
 import android.os.Process
 import android.os.SystemClock
@@ -27,6 +27,6 @@ class MainActivity : FlutterActivity() {
     }
 
     private companion object {
-        const val STARTUP_CHANNEL = "com.kirillhod.mytaste/startup"
+        const val STARTUP_CHANNEL = "com.kirillhod.tastememory/startup"
     }
 }

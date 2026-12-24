@@ -73,7 +73,7 @@ ExportBundle validateExportMap(Map<String, dynamic> json) {
   if (json['format'] != kExportFormat) {
     throw const ImportFormatException(
       ImportProblem.unsupportedFormat,
-      'Это не файл MyTaste.',
+      'Это не файл TasteMemory.',
     );
   }
   final Object? schema = json['schema_version'];
@@ -86,7 +86,7 @@ ExportBundle validateExportMap(Map<String, dynamic> json) {
   if (schema > kSchemaVersion) {
     throw ImportFormatException(
       ImportProblem.newerSchema,
-      'Файл создан более новой версией MyTaste (схема $schema, поддерживается $kSchemaVersion). Обновите приложение.',
+      'Файл создан более новой версией TasteMemory (схема $schema, поддерживается $kSchemaVersion). Обновите приложение.',
     );
   }
   if (schema < 1) {

@@ -1,7 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mobile_scanner/mobile_scanner.dart';
-import 'package:mytaste/features/scanner/domain/scan_code.dart';
-import 'package:mytaste/features/scanner/domain/scan_debounce.dart';
+import 'package:tastememory/features/scanner/domain/scan_code.dart';
+import 'package:tastememory/features/scanner/domain/scan_debounce.dart';
 
 void main() {
   final DateTime t0 = DateTime(2026, 12, 24, 12);

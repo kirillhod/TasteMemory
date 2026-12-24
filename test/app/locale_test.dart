@@ -1,6 +1,6 @@
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:mytaste/app.dart';
+import 'package:tastememory/app.dart';
 
 void main() {
   const List<Locale> supported = <Locale>[Locale('en'), Locale('ru')];

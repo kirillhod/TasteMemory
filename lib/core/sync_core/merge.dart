@@ -201,7 +201,26 @@ GroupManifest mergeManifest(
         : mergeMember(existing, adjusted);
   }
 
-  return local.copyWith(
+  GroupManifest result = local.copyWith(
     members: List<GroupMember>.unmodifiable(merged.values),
   );
+
+  // Same group on another device: the newer explicit name change wins. A
+  // foreign group merged into mine keeps MY group id/name/key (above).
+  if (local.groupId == incoming.groupId && incoming.name.trim().isNotEmpty) {
+    final DateTime? localAt = local.nameUpdatedAt;
+    final DateTime? incomingAt = incoming.nameUpdatedAt;
+    bool takeIncoming = false;
+    if (incomingAt != null && localAt == null) {
+      takeIncoming = true;
+    } else if (incomingAt != null && localAt != null) {
+      final int byDate = incomingAt.compareTo(localAt);
+      takeIncoming = byDate > 0 ||
+          (byDate == 0 && incoming.name.compareTo(local.name) > 0);
+    }
+    if (takeIncoming) {
+      result = result.copyWith(name: incoming.name, nameUpdatedAt: incomingAt);
+    }
+  }
+  return result;
 }

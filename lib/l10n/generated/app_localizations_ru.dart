@@ -10,7 +10,7 @@ class AppLocalizationsRu extends AppLocalizations {
   AppLocalizationsRu([String locale = 'ru']) : super(locale);
 
   @override
-  String get appTitle => 'MyTaste';
+  String get appTitle => 'TasteMemory';
 
   @override
   String get scannerTitle => 'Сканер';
@@ -569,7 +569,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get groupImportHint =>
-      'Файл экспорта MyTaste (JSON) — «подарок базы» от участников группы или ваш личный бэкап.';
+      'Файл экспорта TasteMemory (JSON) — «подарок базы» от участников группы или ваш личный бэкап.';
 
   @override
   String get createGroupTitle => 'Новая группа';
@@ -625,7 +625,7 @@ class AppLocalizationsRu extends AppLocalizations {
   }
 
   @override
-  String get inviteFileTitle => 'Приглашение в группу MyTaste';
+  String get inviteFileTitle => 'Приглашение в группу TasteMemory';
 
   @override
   String get groupMembersTitle => 'Участники';
@@ -767,7 +767,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get importNewer =>
-      'Файл создан более новой версией MyTaste. Обновите приложение — импорт отменён, данные не изменены.';
+      'Файл создан более новой версией TasteMemory. Обновите приложение — импорт отменён, данные не изменены.';
 
   @override
   String get importOlder =>
@@ -775,11 +775,11 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get importUnsupported =>
-      'Это не файл экспорта MyTaste. Импорт отменён, данные не изменены.';
+      'Это не файл экспорта TasteMemory. Импорт отменён, данные не изменены.';
 
   @override
   String get importBroken =>
-      'Файл повреждён или не является экспортом MyTaste. Импорт отменён, данные не изменены.';
+      'Файл повреждён или не является экспортом TasteMemory. Импорт отменён, данные не изменены.';
 
   @override
   String importInvalid(String reason) {
@@ -803,6 +803,30 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get settingsProfileSaved => 'Профиль сохранён';
+
+  @override
+  String get settingsGroupSection => 'Группа';
+
+  @override
+  String get settingsGroupNameLabel => 'Название группы';
+
+  @override
+  String settingsGroupId(String id) {
+    return 'ID группы: $id';
+  }
+
+  @override
+  String get settingsSaveGroup => 'Сохранить название';
+
+  @override
+  String get settingsGroupSaved => 'Название группы сохранено';
+
+  @override
+  String get settingsGroupNameRequired => 'Введите название группы';
+
+  @override
+  String get settingsGroupEmpty =>
+      'Группы пока нет — создайте её на вкладке «Группа».';
 
   @override
   String get settingsLanguageSection => 'Язык';
@@ -893,7 +917,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String settingsVersion(String version) {
-    return 'MyTaste $version · офлайн-first, без аккаунтов и серверов';
+    return 'TasteMemory $version · офлайн-first, без аккаунтов и серверов';
   }
 
   @override

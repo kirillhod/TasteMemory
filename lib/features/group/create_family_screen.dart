@@ -1,7 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../../core/data/mytaste_repository.dart';
+import '../../core/data/tastememory_repository.dart';
 import '../../core/models/models.dart';
 import '../../core/providers.dart';
 import '../../core/ui/avatar_picker.dart';
@@ -75,7 +75,7 @@ class _CreateFamilyScreenState extends ConsumerState<CreateFamilyScreen> {
     }
     setState(() => _busy = true);
     try {
-      final MytasteRepository repo = ref.read(repositoryProvider);
+      final TasteMemoryRepository repo = ref.read(repositoryProvider);
       if (_avatarChanged) {
         await repo.updateProfile(name: profileName, emoji: emoji, avatar: _avatar);
       } else {

@@ -1,4 +1,4 @@
-﻿import 'dart:convert';
+import 'dart:convert';
 import 'dart:math';
 
 import 'package:drift/drift.dart';
@@ -78,8 +78,8 @@ const Object _unsetValue = Object();
 /// Ownership invariant (§3.1): methods that write verdicts never take an
 /// author id — they always write as the current profile ("me"). Other authors'
 /// verdicts can only enter through [importBundle].
-class MytasteRepository {
-  MytasteRepository(this.db, {DateTime Function()? clock})
+class TasteMemoryRepository {
+  TasteMemoryRepository(this.db, {DateTime Function()? clock})
     : _clock = clock ?? DateTime.now;
 
   final AppDatabase db;
@@ -344,6 +344,7 @@ class MytasteRepository {
         return existing;
       }
       final AuthorProfile me = await _requireProfile();
+      final DateTime now = _now();
       final GroupManifest manifest = GroupManifest(
         groupId: _uuid.v4(),
         name: name.trim().isEmpty ? 'Группа' : name.trim(),
@@ -355,12 +356,31 @@ class MytasteRepository {
             emoji: me.emoji,
             avatar: me.avatar,
             role: MemberRole.owner,
-            joinedAt: _now(),
+            joinedAt: now,
           ),
         ],
+        nameUpdatedAt: now,
       );
       await _saveManifest(manifest);
       return manifest;
+    });
+  }
+
+  /// Renames the local group. The group id and invite key never change; a
+  /// timestamp lets other devices of the same group pick the newer name on sync.
+  Future<GroupManifest> updateGroupName(String name) async {
+    final String clean = name.trim();
+    if (clean.isEmpty) {
+      throw ArgumentError.value(name, 'name', 'empty group name');
+    }
+    return db.transaction(() async {
+      final GroupManifest? manifest = await readManifest();
+      if (manifest == null) {
+        throw StateError('No group yet');
+      }
+      final GroupManifest updated = manifest.copyWith(name: clean, nameUpdatedAt: _now());
+      await _saveManifest(updated);
+      return updated;
     });
   }
 

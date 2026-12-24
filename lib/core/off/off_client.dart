@@ -21,7 +21,7 @@ class OffClient {
               receiveTimeout: const Duration(seconds: 6),
               responseType: ResponseType.json,
               headers: const <String, String>{
-                'User-Agent': 'MyTaste/0.3.2 (Android; personal taste memory)',
+                'User-Agent': 'TasteMemory/0.4.0 (Android; personal taste memory)',
               },
             ),
           );

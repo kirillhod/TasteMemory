@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:mytaste/core/gtin/gtin.dart';
+import 'package:tastememory/core/gtin/gtin.dart';
 
 void main() {
   group('validateGtin', () {

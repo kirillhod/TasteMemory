@@ -1,4 +1,4 @@
-import 'package:mytaste/core/models/models.dart';
+import 'package:tastememory/core/models/models.dart';
 
 /// Shared builders for pure-core tests (merge, export format, sync invariants).
 final DateTime t0 = DateTime.utc(2026, 12, 24, 12);

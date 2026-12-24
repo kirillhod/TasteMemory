@@ -1,7 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:mytaste/features/scanner/presentation/widgets/manual_code_dialog.dart';
-import 'package:mytaste/l10n/generated/app_localizations.dart';
+import 'package:tastememory/features/scanner/presentation/widgets/manual_code_dialog.dart';
+import 'package:tastememory/l10n/generated/app_localizations.dart';
 
 void main() {
   Future<void> pumpHost(WidgetTester tester) async {

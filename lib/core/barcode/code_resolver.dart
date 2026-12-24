@@ -4,7 +4,7 @@ import '../gs1/gs1.dart';
 import '../gtin/gtin.dart';
 import '../sync_core/invite.dart';
 
-/// Result of turning a raw barcode / manual entry into something MyTaste can
+/// Result of turning a raw barcode / manual entry into something TasteMemory can
 /// act on: a product key, a group invite, or an honest "not a product code".
 sealed class ResolvedCode {
   const ResolvedCode();
@@ -42,7 +42,7 @@ final class WeightProductCode extends ProductCode {
   String get lookupKey => code;
 }
 
-/// QR payload of a MyTaste family invite. Never opens a product card.
+/// QR payload of a TasteMemory family invite. Never opens a product card.
 final class InviteQrCode extends ResolvedCode {
   const InviteQrCode(this.invite);
 

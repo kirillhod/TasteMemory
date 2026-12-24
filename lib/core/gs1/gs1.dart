@@ -2,7 +2,7 @@
 ///
 /// Russia's "Честный ЗНАК" DataMatrix payloads are GS1 element strings that
 /// start with AI 01 (GTIN, fixed 14 digits), followed by AI 21 (serial) and
-/// other AIs separated by FNC1 (ASCII GS, 0x1D). MyTaste only needs the GTIN:
+/// other AIs separated by FNC1 (ASCII GS, 0x1D). TasteMemory only needs the GTIN:
 /// serials and other AIs are dropped, so different packs of the same product
 /// resolve to one product card (test case 5).
 library;

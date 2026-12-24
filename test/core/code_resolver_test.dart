@@ -1,7 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mobile_scanner/mobile_scanner.dart';
-import 'package:mytaste/core/barcode/code_resolver.dart';
-import 'package:mytaste/core/sync_core/invite.dart';
+import 'package:tastememory/core/barcode/code_resolver.dart';
+import 'package:tastememory/core/sync_core/invite.dart';
 
 void main() {
   group('resolveBarcode — linear codes', () {
@@ -156,7 +156,7 @@ void main() {
         key: 'k-secret',
       );
       final String payload = invite.toUri().toString();
-      expect(payload, startsWith('mytaste://invite?'));
+      expect(payload, startsWith('tastememory://invite?'));
 
       final ResolvedCode code =
           resolveBarcode(rawValue: payload, format: BarcodeFormat.qrCode);
@@ -185,10 +185,10 @@ void main() {
     });
 
     test('invite parser rejects other schemes and incomplete links', () {
-      expect(Invite.tryParse('https://mytaste.example/invite?group_id=g&key=k'), isNull);
-      expect(Invite.tryParse('mytaste://invite?group_id=g'), isNull);
-      expect(Invite.tryParse('mytaste://invite?key=k'), isNull);
-      expect(Invite.tryParse('mytaste://other?group_id=g&key=k'), isNull);
+      expect(Invite.tryParse('https://tastememory.example/invite?group_id=g&key=k'), isNull);
+      expect(Invite.tryParse('tastememory://invite?group_id=g'), isNull);
+      expect(Invite.tryParse('tastememory://invite?key=k'), isNull);
+      expect(Invite.tryParse('tastememory://other?group_id=g&key=k'), isNull);
       expect(Invite.tryParse('just text'), isNull);
     });
   });

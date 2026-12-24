@@ -1,6 +1,6 @@
 import 'dart:ui' show Locale;
 
-/// Picks the UI language: the device language when MyTaste supports it
+/// Picks the UI language: the device language when TasteMemory supports it
 /// (ru, en), otherwise Russian - the default locale of the product.
 ///
 /// Shared by the widget tree ([MaterialApp.localeResolutionCallback]) and

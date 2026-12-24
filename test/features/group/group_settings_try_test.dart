@@ -2,15 +2,15 @@ import 'dart:convert';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:mytaste/core/data/setting_keys.dart';
-import 'package:mytaste/core/models/models.dart';
-import 'package:mytaste/core/sync_core/export_format.dart';
-import 'package:mytaste/features/group/create_family_screen.dart';
-import 'package:mytaste/features/group/family_page.dart';
-import 'package:mytaste/features/group/import_preview_screen.dart';
-import 'package:mytaste/features/settings/settings_screen.dart';
-import 'package:mytaste/features/try_queue/try_queue_page.dart';
-import 'package:mytaste/features/verdict/presentation/product_card_screen.dart';
+import 'package:tastememory/core/data/setting_keys.dart';
+import 'package:tastememory/core/models/models.dart';
+import 'package:tastememory/core/sync_core/export_format.dart';
+import 'package:tastememory/features/group/create_family_screen.dart';
+import 'package:tastememory/features/group/family_page.dart';
+import 'package:tastememory/features/group/import_preview_screen.dart';
+import 'package:tastememory/features/settings/settings_screen.dart';
+import 'package:tastememory/features/try_queue/try_queue_page.dart';
+import 'package:tastememory/features/verdict/presentation/product_card_screen.dart';
 import 'package:qr_flutter/qr_flutter.dart';
 
 import '../../support/test_harness.dart';
@@ -112,10 +112,10 @@ void main() {
 
       await tester.tap(find.text('Сохранить файл-приглашение'));
       await tester.pumpAndSettle();
-      expect(h.files.lastExportedName, startsWith('mytaste-invite-'));
+      expect(h.files.lastExportedName, startsWith('tastememory-invite-'));
       final Map<String, dynamic> inviteJson =
           jsonDecode(h.files.lastExportedContent!) as Map<String, dynamic>;
-      expect(inviteJson['format'], 'mytaste.invite');
+      expect(inviteJson['format'], 'tastememory.invite');
       expect(inviteJson['group_id'], manifest.groupId);
       expect(inviteJson['key'], manifest.key);
 
@@ -166,7 +166,7 @@ void main() {
       // Export group → only group-space data, never personal notes/products.
       await tester.tap(find.text('Экспорт группы'));
       await tester.pumpAndSettle();
-      expect(h.files.lastExportedName, startsWith('mytaste-group-'));
+      expect(h.files.lastExportedName, startsWith('tastememory-group-'));
       final String groupJson = h.files.lastExportedContent!;
       expect(groupJson, contains('семейное'));
       expect(groupJson, isNot(contains('ЛИЧНОЕ-СЕКРЕТ')));
@@ -243,7 +243,7 @@ void main() {
       addTearDown(h.close);
       await h.onboard(withFamily: false);
       h.files.nextImportContent = jsonEncode(<String, Object?>{
-        'format': 'mytaste.export',
+        'format': 'tastememory.export',
         'schema_version': 99,
         'export_kind': 'group',
         'exported_at': '2026-12-24T12:00:00.000Z',
@@ -255,7 +255,7 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.text('Импорт невозможен'), findsOneWidget);
-      expect(find.textContaining('Файл создан более новой версией MyTaste'), findsOneWidget);
+      expect(find.textContaining('Файл создан более новой версией TasteMemory'), findsOneWidget);
       await tester.tap(find.text('Готово'));
       await tester.pumpAndSettle();
 
@@ -276,7 +276,7 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.text('Импорт невозможен'), findsOneWidget);
-      expect(find.textContaining('Файл повреждён или не является экспортом MyTaste'), findsOneWidget);
+      expect(find.textContaining('Файл повреждён или не является экспортом TasteMemory'), findsOneWidget);
       await tester.tap(find.text('Готово'));
       await tester.pumpAndSettle();
       expect(await h.repo.readManifest(), isNull);
@@ -348,12 +348,45 @@ void main() {
       await tester.tap(find.widgetWithText(OutlinedButton, 'Бэкап личного'));
       await tester.pumpAndSettle();
       await settleDatabase(tester);
-      expect(h.files.lastExportedName, startsWith('mytaste-personal-backup-'));
+      expect(h.files.lastExportedName, startsWith('tastememory-personal-backup-'));
       final String backupJson = h.files.lastExportedContent!;
       final ExportBundle backup = decodeExportBundle(backupJson);
       expect(backup.exportKind, ExportKind.personalBackup);
       expect(backup.verdicts.single.note, 'ЛИЧНОЕ-СЕКРЕТ');
       expect(backupJson, isNot(contains('групповое')));
+
+      await drainSnackBars(tester);
+      await unmountApp(tester);
+    });
+
+    testWidgets('group name can be edited in settings; group id stays stable', (
+      WidgetTester tester,
+    ) async {
+      useTallViewport(tester);
+      final TestHarness h = TestHarness();
+      addTearDown(h.close);
+      await h.onboard(withFamily: true, name: 'Я');
+      final GroupManifest created = await h.repo.createGroup(name: 'Друзья');
+
+      await tester.pumpWidget(wrapApp(h, const SettingsScreen()));
+      await settleDatabase(tester);
+      expect(find.text('Группа'), findsWidgets);
+      expect(find.textContaining('ID группы: ${created.groupId}'), findsOneWidget);
+      final List<TextField> fields = tester.widgetList<TextField>(find.byType(TextField)).toList();
+      expect(fields, hasLength(3));
+      expect(fields[2].controller!.text, 'Друзья');
+
+      await tester.enterText(find.byType(TextField).at(2), 'Одноклассники 11А');
+      await tester.tap(find.widgetWithText(FilledButton, 'Сохранить название'));
+      await tester.pumpAndSettle();
+      await settleDatabase(tester);
+
+      final GroupManifest renamed = (await h.repo.readManifest())!;
+      expect(renamed.name, 'Одноклассники 11А');
+      expect(renamed.groupId, created.groupId);
+      expect(renamed.key, created.key);
+      expect(renamed.nameUpdatedAt, isNotNull);
+      expect(find.text('Название группы сохранено'), findsOneWidget);
 
       await drainSnackBars(tester);
       await unmountApp(tester);

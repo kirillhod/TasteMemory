@@ -1,8 +1,8 @@
-﻿import 'dart:convert';
+import 'dart:convert';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import 'data/mytaste_repository.dart';
+import 'data/tastememory_repository.dart';
 import 'data/setting_keys.dart';
 import 'data/view_models.dart';
 import 'db/app_database.dart';
@@ -24,8 +24,8 @@ final Provider<AppDatabase> databaseProvider = Provider<AppDatabase>((Ref ref) {
   throw StateError('databaseProvider must be overridden');
 });
 
-final Provider<MytasteRepository> repositoryProvider = Provider<MytasteRepository>(
-  (Ref ref) => MytasteRepository(ref.watch(databaseProvider)),
+final Provider<TasteMemoryRepository> repositoryProvider = Provider<TasteMemoryRepository>(
+  (Ref ref) => TasteMemoryRepository(ref.watch(databaseProvider)),
 );
 
 final Provider<OffClient> offClientProvider = Provider<OffClient>(

@@ -1,10 +1,10 @@
 import 'package:drift/drift.dart' show driftRuntimeOptions;
 import 'package:flutter_test/flutter_test.dart';
-import 'package:mytaste/core/data/mytaste_repository.dart';
-import 'package:mytaste/core/db/app_database.dart';
-import 'package:mytaste/core/models/models.dart';
-import 'package:mytaste/core/off/off_client.dart';
-import 'package:mytaste/core/off/off_enricher.dart';
+import 'package:tastememory/core/data/tastememory_repository.dart';
+import 'package:tastememory/core/db/app_database.dart';
+import 'package:tastememory/core/models/models.dart';
+import 'package:tastememory/core/off/off_client.dart';
+import 'package:tastememory/core/off/off_enricher.dart';
 
 class _StubOff implements OffClient {
   _StubOff(this.result, {this.error = false});
@@ -81,11 +81,11 @@ void main() {
 
   group('OffEnricher (async, never blocks, never breaks the card — test 20)', () {
     late AppDatabase db;
-    late MytasteRepository repo;
+    late TasteMemoryRepository repo;
 
     setUp(() async {
       db = AppDatabase.memory();
-      repo = MytasteRepository(db, clock: () => DateTime.utc(2026, 12, 24, 12));
+      repo = TasteMemoryRepository(db, clock: () => DateTime.utc(2026, 12, 24, 12));
       await repo.completeOnboarding(name: 'Я', emoji: '🙂', withFamily: false);
     });
 

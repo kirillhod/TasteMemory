@@ -1,20 +1,20 @@
-﻿import 'dart:async';
+import 'dart:async';
 
 import 'package:drift/drift.dart' show driftRuntimeOptions;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:mytaste/core/data/mytaste_repository.dart';
-import 'package:mytaste/core/data/setting_keys.dart';
-import 'package:mytaste/core/db/app_database.dart';
-import 'package:mytaste/core/files/file_transfer.dart';
-import 'package:mytaste/core/files/photo_picker.dart';
-import 'package:mytaste/core/models/models.dart';
-import 'package:mytaste/core/off/off_client.dart';
-import 'package:mytaste/core/providers.dart';
-import 'package:mytaste/core/reminders/reminder_gateway.dart';
-import 'package:mytaste/core/theme/app_theme.dart';
-import 'package:mytaste/l10n/generated/app_localizations.dart';
+import 'package:tastememory/core/data/tastememory_repository.dart';
+import 'package:tastememory/core/data/setting_keys.dart';
+import 'package:tastememory/core/db/app_database.dart';
+import 'package:tastememory/core/files/file_transfer.dart';
+import 'package:tastememory/core/files/photo_picker.dart';
+import 'package:tastememory/core/models/models.dart';
+import 'package:tastememory/core/off/off_client.dart';
+import 'package:tastememory/core/providers.dart';
+import 'package:tastememory/core/reminders/reminder_gateway.dart';
+import 'package:tastememory/core/theme/app_theme.dart';
+import 'package:tastememory/l10n/generated/app_localizations.dart';
 
 class FakeReminderGateway implements ReminderGateway {
   bool enabled = true;
@@ -139,11 +139,11 @@ class TestHarness {
   TestHarness({DateTime Function()? clock})
     : clock = clock ?? (() => DateTime.now().toUtc()) {
     db = AppDatabase.memory();
-    repo = MytasteRepository(db, clock: () => this.clock());
+    repo = TasteMemoryRepository(db, clock: () => this.clock());
   }
 
   late final AppDatabase db;
-  late final MytasteRepository repo;
+  late final TasteMemoryRepository repo;
   DateTime Function() clock;
   FakeReminderGateway reminders = FakeReminderGateway();
   FakeFileTransfer files = FakeFileTransfer();
@@ -323,7 +323,7 @@ Future<void> seedFamilyOpinion(
 /// A valid group invite payload for import tests.
 Future<String> currentInviteFile(TestHarness h) async {
   final GroupManifest? manifest = await h.repo.readManifest();
-  return '{"format":"mytaste.invite","schema_version":1,"group_id":"${manifest?.groupId ?? 'g'}","name":"${manifest?.name ?? 'Семья'}","key":"${manifest?.key ?? 'k'}"}';
+  return '{"format":"tastememory.invite","schema_version":1,"group_id":"${manifest?.groupId ?? 'g'}","name":"${manifest?.name ?? 'Семья'}","key":"${manifest?.key ?? 'k'}"}';
 }
 
 /// Default reminder settings seeded by onboarding.

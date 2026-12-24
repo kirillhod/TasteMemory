@@ -7,7 +7,7 @@ import '../domain/scan_formats.dart';
 
 /// Single scanner controller for the whole app (S2).
 ///
-/// * `formats` is the fixed MyTaste set: EAN-13/8, UPC-A/E, DataMatrix, QR.
+/// * `formats` is the fixed TasteMemory set: EAN-13/8, UPC-A/E, DataMatrix, QR.
 /// * ML Kit bundled model is the mobile_scanner default on Android (no
 ///   `useUnbundled`), so scanning works without Google Play Services / network.
 /// * `autoStart: true`: the camera starts as soon as the scanner widget is

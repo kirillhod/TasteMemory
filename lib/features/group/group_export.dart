@@ -21,7 +21,7 @@ Future<void> exportGroupFlow(BuildContext context, WidgetRef ref) async {
   try {
     final ExportBundle bundle = await ref.read(repositoryProvider).buildGroupExportBundle();
     final String? saved = await ref.read(fileTransferProvider).exportText(
-      fileName: 'mytaste-group-${fileStamp(DateTime.now())}.json',
+      fileName: 'tastememory-group-${fileStamp(DateTime.now())}.json',
       content: encodeExportBundle(bundle),
     );
     if (saved != null) {
@@ -39,7 +39,7 @@ Future<void> exportInviteFlow(BuildContext context, WidgetRef ref, GroupManifest
   try {
     final Invite invite = Invite.fromManifest(manifest);
     final String? saved = await ref.read(fileTransferProvider).exportText(
-      fileName: 'mytaste-invite-${fileStamp(DateTime.now())}.json',
+      fileName: 'tastememory-invite-${fileStamp(DateTime.now())}.json',
       content: const JsonEncoder.withIndent('  ').convert(invite.toJson()),
     );
     if (saved != null) {

@@ -1,7 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mobile_scanner/mobile_scanner.dart';
-import 'package:mytaste/features/scanner/domain/scan_code.dart';
-import 'package:mytaste/features/scanner/domain/scan_formats.dart';
+import 'package:tastememory/features/scanner/domain/scan_code.dart';
+import 'package:tastememory/features/scanner/domain/scan_formats.dart';
 
 void main() {
   group('fixed format set (SPEC §2 / S2)', () {
@@ -77,7 +77,7 @@ void main() {
     test('passes QR payloads through (group invites are routed later)', () {
       final ScannedCode? code = pickScannedCode(
         const <Barcode>[
-          Barcode(format: BarcodeFormat.qrCode, rawValue: 'mytaste://invite?x=1'),
+          Barcode(format: BarcodeFormat.qrCode, rawValue: 'tastememory://invite?x=1'),
         ],
         at,
       );

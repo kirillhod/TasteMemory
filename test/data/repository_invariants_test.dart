@@ -2,23 +2,23 @@ import 'dart:convert';
 
 import 'package:drift/drift.dart' hide isNotNull, isNull;
 import 'package:flutter_test/flutter_test.dart';
-import 'package:mytaste/core/data/mytaste_repository.dart';
-import 'package:mytaste/core/data/setting_keys.dart';
-import 'package:mytaste/core/db/app_database.dart';
-import 'package:mytaste/core/models/models.dart';
-import 'package:mytaste/core/sync_core/export_format.dart';
-import 'package:mytaste/features/catalog/domain/catalog_view.dart';
+import 'package:tastememory/core/data/tastememory_repository.dart';
+import 'package:tastememory/core/data/setting_keys.dart';
+import 'package:tastememory/core/db/app_database.dart';
+import 'package:tastememory/core/models/models.dart';
+import 'package:tastememory/core/sync_core/export_format.dart';
+import 'package:tastememory/features/catalog/domain/catalog_view.dart';
 
 import '../support/fixtures.dart';
 
 class Harness {
   Harness() {
     db = AppDatabase.memory();
-    repo = MytasteRepository(db, clock: () => now);
+    repo = TasteMemoryRepository(db, clock: () => now);
   }
 
   late final AppDatabase db;
-  late final MytasteRepository repo;
+  late final TasteMemoryRepository repo;
   DateTime now = DateTime.utc(2026, 12, 24, 12);
 
   void advance(Duration d) => now = now.add(d);
@@ -56,7 +56,7 @@ ExportBundle bundle({
   verdicts: verdicts,
 );
 
-Future<String> dumpVerdicts(MytasteRepository repo) async {
+Future<String> dumpVerdicts(TasteMemoryRepository repo) async {
   final List<Verdict> list = await repo.watchVerdicts().first;
   final List<String> lines = list
       .map((Verdict v) => '${verdictKey(v.authorId, v.productRef, v.space)}=${canonicalJson(v.toJson())}')
@@ -65,7 +65,7 @@ Future<String> dumpVerdicts(MytasteRepository repo) async {
   return lines.join('\n');
 }
 
-Future<String> dumpProductsAndAliases(MytasteRepository repo) async {
+Future<String> dumpProductsAndAliases(TasteMemoryRepository repo) async {
   final List<Product> products = await repo.watchProducts().first;
   final List<CodeAlias> aliases = await repo.watchAliases().first;
   final List<String> p = products.map((Product x) => '${x.ref}=${canonicalJson(x.toJson())}').toList()..sort();

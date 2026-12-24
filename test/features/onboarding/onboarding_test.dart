@@ -1,7 +1,7 @@
-﻿import 'package:flutter_test/flutter_test.dart';
-import 'package:mytaste/core/data/setting_keys.dart';
-import 'package:mytaste/features/group/create_family_screen.dart';
-import 'package:mytaste/features/onboarding/onboarding_screen.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:tastememory/core/data/setting_keys.dart';
+import 'package:tastememory/features/group/create_family_screen.dart';
+import 'package:tastememory/features/onboarding/onboarding_screen.dart';
 
 import '../../support/test_harness.dart';
 

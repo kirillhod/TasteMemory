@@ -1,4 +1,4 @@
-import '../data/mytaste_repository.dart';
+import '../data/tastememory_repository.dart';
 import 'off_client.dart';
 
 /// Fire-and-forget Open Food Facts enrichment (S3c).
@@ -8,7 +8,7 @@ import 'off_client.dart';
 class OffEnricher {
   OffEnricher(this._repository, this._client);
 
-  final MytasteRepository _repository;
+  final TasteMemoryRepository _repository;
   final OffClient _client;
 
   Future<void> enrich(String productRef) async {

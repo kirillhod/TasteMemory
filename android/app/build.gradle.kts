@@ -5,7 +5,7 @@ plugins {
 }
 
 android {
-    namespace = "com.kirillhod.mytaste"
+    namespace = "com.kirillhod.tastememory"
     // flutter_local_notifications 23.2 requires compileSdk 37 (Flutter 3.50 default is 36).
     compileSdk = 37
     ndkVersion = flutter.ndkVersion
@@ -18,7 +18,7 @@ android {
     }
 
     defaultConfig {
-        applicationId = "com.kirillhod.mytaste"
+        applicationId = "com.kirillhod.tastememory"
         // Android 7.0 (API 24) — confirmed by owner (SPEC §13).
         minSdk = 24
         // targetSdk follows current stable Flutter defaults (36); compileSdk is 37.

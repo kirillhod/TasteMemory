@@ -1,13 +1,13 @@
-﻿import 'package:flutter_test/flutter_test.dart';
+import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mobile_scanner/mobile_scanner.dart';
-import 'package:mytaste/core/barcode/code_resolver.dart';
-import 'package:mytaste/core/data/setting_keys.dart';
-import 'package:mytaste/core/models/models.dart';
-import 'package:mytaste/core/off/off_client.dart';
-import 'package:mytaste/features/catalog/presentation/catalog_page.dart';
-import 'package:mytaste/features/scanner/presentation/unknown_product_screen.dart';
-import 'package:mytaste/features/verdict/presentation/product_card_screen.dart';
+import 'package:tastememory/core/barcode/code_resolver.dart';
+import 'package:tastememory/core/data/setting_keys.dart';
+import 'package:tastememory/core/models/models.dart';
+import 'package:tastememory/core/off/off_client.dart';
+import 'package:tastememory/features/catalog/presentation/catalog_page.dart';
+import 'package:tastememory/features/scanner/presentation/unknown_product_screen.dart';
+import 'package:tastememory/features/verdict/presentation/product_card_screen.dart';
 
 import '../../support/test_harness.dart';
 
