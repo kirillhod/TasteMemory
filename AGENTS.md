@@ -22,14 +22,14 @@ SPEC wins. Decisions in SPEC §2 are fixed; new or disputed points go to
 
 ## 2. Current state (2026-12-24)
 
-- Phase 0 gate closed (ADR-014); phase 1 done; tags `v0.2.0`–`v0.5.1` (ADR-020…027).
-- `v0.6.x` (ADR-028–030): LAN sync + hotspot + roles, discovery/port fixes, vector icons.
-  `v0.7.x` (ADR-031–033): multi-group stage 1 (Personal + N groups, context switcher,
-  share-to-group, note guard, honest no-change sync; tags `v0.7.0`–`0.7.2`). `v0.8.0`
-  (ADR-034) stage 2: `GroupsScreen`, per-group freshness (DB v5 `group_freshness`),
-  LAN/background sync follow active group, stop in Personal; 225 tests green, analyze
-  clean; installed both phones; tag `v0.8.0`.
-- Remaining: stage 3 sharing polish, SAF S6.6 (postponed), live hotspot/Patrol/workmanager checks.
+- `v0.6.x`–`v0.8.0` (ADR-028–034): LAN sync/hotspot/roles/icons; multi-group stages 1–2
+  (`GroupsScreen`, per-group freshness DB v5, context-scoped LAN/background, share-to-group,
+  note guard, honest no-change sync; tags `v0.7.0`–`v0.8.0`).
+- `v0.9.0` (S9/ADR-035) shopping stage 1: `Lists` tab, personal lists, manual products,
+  qty/unit, local `takenQty`, bought section/sort/filter, scan auto-take/Undo/sheet; DB v6;
+  234 tests green, analyze clean; installed test phone (second phone disconnected); tag `v0.9.0`.
+  Group lists/sync — stage 2.
+- Remaining: shopping group sync/polish, SAF S6.6, live hotspot/Patrol/workmanager.
 - Branch `main`, no remote; do not push without the owner.
 
 ## 3. Scope guard (SPEC §1, §11)
@@ -40,8 +40,7 @@ Without owner approval do NOT add: backend, accounts,
 analytics, ads, paid SDKs, cloud sync, OCR, encryption, dependencies
 outside SPEC §7. Approved deviations: `sqlite3` instead of EOL `sqlite3_flutter_libs`
 and `path_provider` (ADR-015, Q6); `archive`, `crypto` for Q7 (ADR-026).
-Offline-first: core and all core scenarios work without network; network is only
-`OffEnricher` (Open Food Facts), errors are swallowed.
+Offline-first: core works without network; network only `OffEnricher`, errors swallowed.
 
 ## 4. Environment and build (Windows + PowerShell)
 
@@ -140,7 +139,8 @@ manual, try_queue, group, settings); `lib/l10n/` (ARB + generated). Symbols and 
 - **Profile/avatar:** `AuthorProfile.avatar` / `GroupMember.avatar` is an optional data URI
   (compressed ≤256 px WebP, JPEG fallback), included in manifest and export; fallback
   emoji. `updateProfile(avatar: ...)`: omitted = keep, `null` = remove. DB columns:
-  v2 avatar, v3 `products.photo_hash`, v4 `verdicts.group_id`, v5 `group_freshness`.
+  v2 avatar, v3 `products.photo_hash`, v4 `verdicts.group_id`, v5 `group_freshness`,
+  v6 `shopping_lists`/`shopping_list_items`.
 - **Product edit:** `updateProduct(ref, name, brand, photoPath)` changes metadata only;
   ref/verdicts/aliases untouched; `updatedAt` bumped (wins in merge); `OffEnricher` never
   overwrites a user-entered name (only fallback "Product NNNN"/"Товар NNNN").
@@ -152,6 +152,9 @@ manual, try_queue, group, settings); `lib/l10n/` (ARB + generated). Symbols and 
   `TasteMemoryRepository.collectPhotoBytes` collects bytes for export.
 - **Photo picking:** `PhotoPicker.pickAndCompress({source})` / `pickAvatar({source})`;
   `PhotoSource.gallery | camera`; UI sheet `showPhotoSourceSheet`.
+- **Shopping lists (S9/ADR-035):** every item references a catalog product (manual product
+  for barcode-less goods); personal lists (`groupId=''`) never exported; `takenQty` is
+  local-only never exported/synced; D4 merge moves/merges list lines; no prices/recipes/stock.
 - **LAN/roles (ADR-028/029/034):** `buildAuthorExportBundle()` = my group verdicts only;
   `LanSyncServer`/`exchangeWithPeer` use `x-tm-key`, group/key + photo SHA-256 checks.
   `LanSyncCoordinator` runs only in Group context (restarts on switch, stops in Personal);
@@ -166,21 +169,19 @@ manual, try_queue, group, settings); `lib/l10n/` (ARB + generated). Symbols and 
   filtering are intentional at personal scale (1000 products < 200 ms).
 - **UI:** Material import is `package:material_ui/material_ui.dart` (not
   `flutter/material.dart`). All user strings via `AppLocalizations` (ARB ru template + en
-  in sync; `flutter gen-l10n` after ARB edits). `HomeShell` keeps `IndexedStack` of 4 tabs
-  (Products, Scan, Try, Group) driven by `homeTabProvider`; scanner stays mounted but its camera is on demand
+  in sync; `flutter gen-l10n` after ARB edits). `HomeShell` keeps `IndexedStack` of 5 tabs
+  (Products, Scan, Try, Lists, Group) driven by `homeTabProvider`; scanner stays mounted but its camera is on demand
   (starts on the active Scan tab, sleeps 12 s after leaving, stops in background;
   ADR-027), callbacks ignored unless the tab is active, route is current and `_busy` is
   false; debounce via `ScanDebouncer`. Scanner is
-  always dark (`AppTheme.dark()` + `ScannerColors`). S3 card: (a) my verdict in active
-  space, (b) no verdict → 3 buttons, (c) unknown → `UnknownProductScreen`. Freshness
-  > 24 h is shown only for foreign data using the active group's freshness timestamp;
-  "left" badge from `manifest.member.leftAt`. `ManualAddScreen` pops `productRef`; caller opens the card.
-  OFF enrichment is fire-and-forget; UI never waits for network. Photos:
-  `image_picker` → `flutter_image_compress` (quality 80, ≤1024 px) → `docs/photos/`.
-  Reminders: only `AndroidScheduleMode.inexactAllowWhileIdle`, one daily repeat at
-  `startHour` of the window; `SCHEDULE_EXACT_ALARM`/`USE_EXACT_ALARM`/full-screen/
-  foreground service are forbidden in the manifest (invariant test). Notification texts
-  follow `app_language` (ru/en).
+  always dark (`AppTheme.dark()` + `ScannerColors`). S3 card: (a) my verdict, (b) 3 buttons,
+  (c) unknown → `UnknownProductScreen`. Freshness > 24 h only for foreign data of active
+  group; "left" from `manifest.member.leftAt`. `ManualAddScreen` pops `productRef`; caller
+  opens card. OFF is fire-and-forget; photos `image_picker` → `flutter_image_compress`
+  (quality 80, ≤1024 px) → `docs/photos/`. Reminders: only
+  `AndroidScheduleMode.inexactAllowWhileIdle`, one daily repeat at `startHour`;
+  `SCHEDULE_EXACT_ALARM`/`USE_EXACT_ALARM`/full-screen/foreground forbidden (invariant test);
+  texts follow `app_language` (ru/en).
 
 Invariant tests: `test/data/repository_invariants_test.dart`, `test/core/merge_test.dart`,
 `test/core/export_format_test.dart`, `test/invariants/platform_invariants_test.dart` (see

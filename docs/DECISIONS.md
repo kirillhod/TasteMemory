@@ -882,6 +882,15 @@ working assumptions were accepted. Disputed items go to "Open questions" for the
     with confirmation.
 - **Defaults unless maintainer objects:** quantity is an integer plus optional unit label
   ("шт" default, "кг"/"упак" editable).
+- **Stage 1 implemented (v0.9.0):** DB v6 `shopping_lists` + `shopping_list_items`
+  (migration v5→v6), new bottom tab `Lists` (`ShoppingListsPage`), personal list CRUD,
+  catalog search + manual products without barcode, quantities/units, item edit sheet,
+  local taken progress, bought bottom section, sort/filter, explicit "Clear bought",
+  start/finish shopping (switches to Scan; shopping banner in scanner overlay), scan
+  handler with last-unit auto-take + Undo, confirmation sheet, already-taken notice and
+  not-in-list sheet; product card "В список покупок"; D4 merge moves/merges list lines.
+  `takenQty` is local-only and never exported. Tests: 234 green; stage 2 (group lists and
+  sync) is next.
 
 ## Open questions to the maintainer
 

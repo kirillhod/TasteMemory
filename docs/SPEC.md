@@ -105,7 +105,7 @@ lands in the sync folder, LAN exchange or group export. Not a flag in a shared f
 
 ## 4. SCREENS AND FLOWS
 
-Navigation: bottom bar [Products] (● SCAN ●) [Try③] [Family•].
+Navigation: bottom bar [Products] (● SCAN ●) [Try③] [Lists] [Group•].
 Scan in the center, the camera warms up when the app opens. Settings — gear in the
 header. The space switch [Personal|Family] on the Products screen decides where a
 verdict is written.

@@ -17,7 +17,7 @@ Full specification — [docs/SPEC.md](docs/SPEC.md). Decision registry —
 For agents and new contributors: [AGENTS.md](AGENTS.md) and
 [docs/CONTEXT_MAP.md](docs/CONTEXT_MAP.md). All project documentation is in English.
 
-## Current status: phase 2 + multi-group stage 2; v0.8.0
+## Current status: phase 2 + multi-group + shopping lists stage 1; v0.9.0
 
 Phase 0 gate accepted on device 1 (ADR-014); phase 1 (local MVP + manual
 file exchange) is complete; tags `v0.2.0`–`v0.5.1`.
@@ -36,6 +36,13 @@ filtering (stable peer list), refresh discovery without changing the HTTP port, 
 **v0.6.2 — verdict indicators without emoji (ADR-030):** buy/never/neutral statuses and
 filters use app-drawn `VerdictDot` / Material icons, reliable on old Android fonts;
 user avatar emoji remain.
+
+**v0.9.0 — shopping lists stage 1 (S9/ADR-035):** new `Lists` tab with personal shopping
+lists, catalog search + manual products without a barcode, quantities/units, local taken
+progress, bought bottom section, sort/filter, explicit "Clear bought"; "Start shopping"
+switches to the scanner with a shopping banner; scanning auto-takes when 1 remains (Undo)
+or opens a confirmation sheet, prevents silent double add, offers already-taken notice and
+a not-in-list sheet; product card "В список покупок"; DB schema v6; progress stays local.
 
 **v0.8.0 — multi-group stage 2 (ADR-034):** group management screen (all local groups,
 active badge, select, rename, leave/rejoin, remove local copy; create/QR/import), per-group
@@ -69,7 +76,7 @@ photo canon, app renamed to TasteMemory (`tastememory` package, `com.kirillhod.t
 DB `tastememory.sqlite`, formats `tastememory.export` / `tastememory.invite`, QR scheme
 `tastememory://invite`), group name editing in settings (`name_updated_at`, id/key stable).
 
-Modern features (phase 1 + 0.8.0):
+Modern features (phase 1 + 0.9.0):
 
 - **S0 Onboarding:** value → permissions (camera requested by the scanner, notifications
   optional) → "Just me" (3 taps) / "With group" → group creation.
@@ -103,26 +110,32 @@ Modern features (phase 1 + 0.8.0):
 - **S8 Manual add:** photo from gallery or camera (`flutter_image_compress`, stored only
   on the device) + name, extra code, duplicate suggestion, D4 merge preserving all
   authors' verdicts, aliases and try queue.
+- **S9 Shopping lists (narrow, no prices/recipes/stock):** personal lists in the `Lists`
+  tab; items are catalog products (barcoded or manual products without a code, e.g.
+  "Яблоки Гала"); quantities with optional unit; local "taken" progress; unbought on top,
+  bought at the bottom; sorting/filtering; explicit clear bought; "Start shopping" scanner
+  mode with last-unit auto-take + Undo and confirmation sheet for partial quantities;
+  group lists/sync are the next stage.
 
 Verified (2026-12-24):
 
 - `flutter analyze` — clean;
-- `flutter test` — 225 tests, all green (core, drift DB + v4→v5 migration and invariants
-  1–7, OFF, LAN loopback exchange, roles/leave, multi-group isolation/context switcher/
-  transfer, group management/per-group freshness/active-context LAN coordinator,
-  unsaved-note guard, widget tests for onboarding, catalog, card, group/import/
-  QR-join/sync/hotspot, settings, try queue, product editing, avatar and photo source,
-  manifest invariants);
-- `flutter build apk --release --split-per-abi` — APK 0.8.0: `arm64-v8a` 29.5 MB,
-  `armeabi-v7a` 26.2 MB, `x86_64` 31.7 MB (versionName 0.8.0, versionCode 2015). `aapt2`:
+- `flutter test` — 234 tests, all green (core, drift DB + v4→v5/v5→v6 migrations and
+  invariants 1–7, OFF, LAN loopback exchange, roles/leave, multi-group isolation/context
+  switcher/transfer, group management/per-group freshness/active-context LAN coordinator,
+  shopping lists/personal progress/manual products/scan flow, unsaved-note guard, widget
+  tests for onboarding, catalog, card, group/import/QR-join/sync/hotspot, settings, try
+  queue, product editing, avatar and photo source, manifest invariants);
+- `flutter build apk --release --split-per-abi` — APK 0.9.0: `arm64-v8a` 29.6 MB,
+  `armeabi-v7a` 26.4 MB, `x86_64` 31.9 MB (versionName 0.9.0, versionCode 2016). `aapt2`:
   `com.kirillhod.tastememory`, label `TasteMemory`, minSdk 24, targetSdk 36, compileSdk
   37, permissions without `SCHEDULE_EXACT_ALARM`, storage, location or
   `FOREGROUND_SERVICE*` (workmanager foreground permissions explicitly removed via
   `tools:node="remove"`; `VIBRATE`, `WAKE_LOCK` and `CHANGE_WIFI_STATE` remain normal
   permissions; `NEARBY_WIFI_DEVICES` has `neverForLocation`), reminder receivers in
-  place. Installed on both phones (the test Android phone, second test phone); live checks: v4→v5
-  migration preserved data, groups screen create/rename/leave/rejoin/remove, repeat sync
-  shows "изменений нет"; copies `TasteMemory-0.8.0-<abi>.apk` are next to the build output.
+  place. 0.9.0 installed on the test phone (the second phone was disconnected during install; live UI check
+  pending); launch after v5→v6 migration has no errors and the `Lists` tab is visible;
+  copies `TasteMemory-0.9.0-<abi>.apk` are next to the build output.
 - APK size: `arm64-v8a` 29.4 MB is above the ~25 MB target (23.1 MB in phase 0; +0.8 MB
   in 0.5.0 from `archive`/`crypto`). Weight added by SQLite (`sqlite3`),
   `flutter_local_notifications`, `image_picker`, `flutter_image_compress`,
@@ -138,8 +151,9 @@ lib/
   core/
     models/                 freezed models + JSON (Product, Verdict, GroupManifest, ExportBundle…)
     gtin/ gs1/ barcode/     GTIN-14, GS1 AI 01, code resolver (EAN/UPC-E/weight/QR invite)
-    db/                     drift schema v5 (products+photo_hash, verdicts+group_id, product_codes,
-                            try_items, authors+avatar, settings, group_freshness)
+    db/                     drift schema v6 (products+photo_hash, verdicts+group_id, product_codes,
+                            try_items, authors+avatar, settings, group_freshness,
+                            shopping_lists, shopping_list_items)
     data/                   TasteMemoryRepository, setting keys, view models
     sync_core/              export format, merge, Invite, photo_archive (ZIP with photos)
     off/                    Open Food Facts (dio) + async OffEnricher
