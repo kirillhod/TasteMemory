@@ -34,8 +34,9 @@ SPEC wins. Decisions in SPEC §2 are fixed; new or disputed points go to
 
 ## 3. Scope guard (SPEC §1, §11)
 
-Deliberately NOT doing: stock/expiry tracking, calories/health, public reviews, price
-comparison, full shopping lists. Without owner approval do NOT add: backend, accounts,
+Deliberately NOT doing: stock/expiry, calories/health, public reviews, price comparison,
+general-purpose shopping lists (S9 narrow lists in scope, ADR-035: no prices/recipes/stock).
+Without owner approval do NOT add: backend, accounts,
 analytics, ads, paid SDKs, cloud sync, OCR, encryption, dependencies
 outside SPEC §7. Approved deviations: `sqlite3` instead of EOL `sqlite3_flutter_libs`
 and `path_provider` (ADR-015, Q6); `archive`, `crypto` for Q7 (ADR-026).

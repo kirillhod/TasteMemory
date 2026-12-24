@@ -28,8 +28,11 @@ with close ones.
 ("Chestny ZNAK" marking, RuStore). Mass users, not geeks.
 
 **Anti-scenarios (deliberately NOT doing):** stock and expiry tracking, calories and
-health, public reviews, price comparison, full shopping lists. Spreading into these
-directions kills focus. If you feel like adding something — ask the owner.
+health, public reviews, price comparison, general-purpose shopping lists (prices, budgets,
+discounts, recipes, meal planning, receipts, delivery). Spreading into these directions
+kills focus. If you feel like adding something — ask the owner. A narrow "shopping by your
+own base" feature (S9) is in scope: lists of products/manual items with quantities, an
+in-store shopping mode with scan confirmation, and group opinions / "for whom" hints.
 
 **Philosophy:** offline-first, zero servers, zero accounts, zero mandatory network,
 privacy by default, honesty instead of an illusion of control.
@@ -126,6 +129,7 @@ verdict is written.
 | S6.8 | Export/import | JSON (group/my opinions) → share; import → preview → merge with dedup; foreign group → authors into mine |
 | S7 | Settings | Profile, reminder window (default 19–21), personal backup, trust model, OFF attribution (ODbL) |
 | S8 | Manual add | Photo+name, compression, extra code binding, duplicate merge suggestion |
+| S9 | Shopping lists | Personal/group lists; items from catalog or manual (name + qty/unit, e.g. "Яблоки — 10 шт"); qty needed/bought; "Start shopping" active session; scan opens a confirmation sheet ("Took 1 / Took all / Undo", no automatic +1, duplicate-scan guard); group opinions and optional "for whom" on items; share list to group; finish removes bought items, keeps unbought. No prices, calories, recipes, stock or general list-app features |
 
 **Dialogs:** D1 "What others will see" (on creation AND on join, explicit confirmation);
 D2 "Can't unsee" (first lock: copies are already on others' devices, they will be
@@ -159,6 +163,11 @@ shop and sees "Dad 🟢 buy the strawberry one". Fully offline.
   broken/old-schema file → atomic rejection without partial import.
 - S7: window is configurable, default 19–21; OFF attribution present.
 - S8: photo is compressed; merge preserves verdicts of all authors.
+- S9: scanning never increments without explicit confirmation; a repeated scan/debounce
+  cannot add the same pack twice; manual items without a barcode work; personal lists
+  never leave the device; group lists sync only within their group; shopping mode shows
+  group opinions (and the target person's verdict when "for whom" is set); finishing
+  removes bought items only.
 
 **Non-functional gates:**
 | Metric | Threshold |

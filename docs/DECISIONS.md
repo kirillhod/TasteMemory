@@ -830,6 +830,34 @@ working assumptions were accepted. Disputed items go to "Open questions" for the
   2015) installed on both phones; live checks: v4→v5 migration preserved data, groups
   screen create/rename/leave/rejoin/remove on device, repeat sync still "изменений нет".
 
+## ADR-035. Narrow shopping lists tied to the taste base (SPEC S9)
+
+- **Date:** 2026-12-24
+- **Status:** accepted ("Да, именно такое я и имею в виду"; no prices, calories,
+  reviews, stock/recipes)
+- **Decision:** add a narrow shopping-list feature (SPEC S9) and narrow the SPEC §1
+  anti-scenario from "full shopping lists" to general-purpose list apps (prices, budgets,
+  discounts, recipes, meal planning, receipts, delivery).
+- **In scope:** personal and group lists; catalog products (scan/card) and manual items
+  without a barcode (name + quantity/optional unit); quantity needed / taken; an active
+  "Start shopping" session on one device; scanner confirmation sheet with "Took 1 / Took
+  all / Cancel" and accidental-rescan protection; group opinions shown while shopping and
+  optional "for whom" per item; sharing lists into a group via existing group sync;
+  finish shopping removes bought items and keeps unbought; optional post-purchase link to
+  verdicts/"Try".
+- **Out of scope (never):** prices/discounts/budgets, calories/health, public reviews,
+  stock/expiry, recipes/meal planning, receipts, delivery, general-purpose list app
+  features.
+- **Why:** once the product base and groups exist, turning "what to buy" into a shopping
+  list is a natural loop ("chose → bought → rated"), and group opinions prevent buying
+  something another member dislikes; focus is preserved by keeping the scope narrow.
+- **Plan (staged):** Stage 1 — local personal lists, items from catalog/manual, quantities,
+  active shopping mode + scan confirmation + finish, DB v6 + tests. Stage 2 — group lists,
+  "for whom"/group opinion hints, sync through group bundles/LAN with per-item merge,
+  privacy invariants, live two-phone check. Stage 3 — polish, verdict/queue linkage.
+- **Open details to confirm with maintainer:** "for whom" assignee per item (recommended),
+  whether bought progress syncs between group members, and optional unit labels.
+
 ## Open questions to the maintainer
 
 | # | Question | When an answer is needed | What the agent does until then |
