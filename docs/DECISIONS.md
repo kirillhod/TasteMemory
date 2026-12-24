@@ -862,15 +862,21 @@ working assumptions were accepted. Disputed items go to "Open questions" for the
     confirmation sheet with `− 1 +` opens.
   - **Manual item identity:** manual items (apples) are not matched by barcode; each list
     item has a stable UUID `itemId` and nullable `productRef` (catalog link when the item
-    comes from a product). Sync/merge works by `itemId`; adding a manual item with the same
-    normalized name + unit in the same list offers to increase the existing item; two
-    duplicates added independently on different devices can be merged (quantities summed).
+    comes from a product). Manual items are flat free-text rows (variants are separate
+    rows, e.g. "Яблоки Гала" and "Яблоки зелёные"); no product taxonomy. Sync/merge works
+    by `itemId`; adding a manual item with the same normalized name + unit in the same
+    list offers to increase the existing item; two duplicates added independently on
+    different devices can be merged explicitly (quantities summed).
+  - **Group opinions and "for whom":** in shopping mode all active group members' verdicts
+    are shown by default (so it is clear if nobody wants the product or someone does);
+    "for whom" is an optional extra per item (pins the target member's verdict/warning).
   - **Finish keeps bought items:** "Finish shopping" never deletes items; unbought stay at
     the top, bought move to a bottom "Bought" section. Sort: manual/added order (default),
     alphabetically; filter: All / To buy / Bought. "Clear bought" is an explicit action
     with confirmation.
-- **Open details to confirm with maintainer:** `for whom` assignee per item (recommended),
-  whether bought progress syncs between group members, and optional unit labels.
+- **Open details to confirm with maintainer:** whether bought/taken progress syncs between
+  group members (only eventual sync via existing LAN/file, no real-time) and optional unit
+  labels.
 
 ## Open questions to the maintainer
 
