@@ -29,8 +29,8 @@ SPEC wins. Decisions in SPEC §2 are fixed; new or disputed points go to
   dots/icons. `v0.7.0` (ADR-031) multi-group stage 1: Personal + N groups, persisted active
   context, DB v4 `verdicts.group_id`, context switcher, scanner/card target badges,
   share-to-group (my verdict), note guard. 218 tests green, `flutter analyze` clean;
-  0.7.1 (versionCode 2013, ADR-032): sync skips stored photos → honest no-change;
-  installed on both phones; tags `v0.7.0`, `v0.7.1`.
+  0.7.1–0.7.2 (ADR-032/033): honest no-change sync (skip stored photos, alias dates);
+  installed on both phones; tags `v0.7.0`–`v0.7.2`.
 - Remaining: SAF S6.6 (postponed 2026-12-24), live two-phone LAN/hotspot/Patrol/workmanager checks.
 - Branch `main`, no remote (local repo); do not push without the owner.
 

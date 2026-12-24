@@ -17,7 +17,7 @@ Full specification — [docs/SPEC.md](docs/SPEC.md). Decision registry —
 For agents and new contributors: [AGENTS.md](AGENTS.md) and
 [docs/CONTEXT_MAP.md](docs/CONTEXT_MAP.md). All project documentation is in English.
 
-## Current status: phase 2 + multi-group stage 1; v0.7.1
+## Current status: phase 2 + multi-group stage 1; v0.7.2
 
 Phase 0 gate accepted on device 1 (ADR-014); phase 1 (local MVP + manual
 file exchange) is complete; tags `v0.2.0`–`v0.5.1`.
@@ -37,8 +37,9 @@ filtering (stable peer list), refresh discovery without changing the HTTP port, 
 filters use app-drawn `VerdictDot` / Material icons, reliable on old Android fonts;
 user avatar emoji remain.
 
-**v0.7.1 — honest no-change sync (ADR-032):** LAN exchange skips photos already stored
-locally (verified by hash), so a repeat sync reports "no changes" instead of "фото 2".
+**v0.7.1–v0.7.2 — honest no-change sync (ADR-032/033):** LAN exchange skips photos already
+stored locally (verified by hash) and compares alias dates by moment (drift local vs JSON
+UTC), so a repeat sync reports "всё уже актуально — изменений нет" instead of zeros.
 
 **v0.7.0 — multi-group stage 1 (ADR-031):** Personal + N groups with persisted active
 context, DB schema v4 (`verdicts.group_id`), per-group verdicts/exports/merge, context
@@ -105,15 +106,15 @@ Verified (2026-12-24):
   unsaved-note guard, widget tests for onboarding, catalog, card, group/import/
   QR-join/sync/hotspot, settings, try queue, product editing, avatar and photo source,
   manifest invariants);
-- `flutter build apk --release --split-per-abi` — APK 0.7.1: `arm64-v8a` 29.5 MB,
-  `armeabi-v7a` 26.2 MB, `x86_64` 31.7 MB (versionName 0.7.1, versionCode 2013). `aapt2`:
+- `flutter build apk --release --split-per-abi` — APK 0.7.2: `arm64-v8a` 29.5 MB,
+  `armeabi-v7a` 26.2 MB, `x86_64` 31.7 MB (versionName 0.7.2, versionCode 2014). `aapt2`:
   `com.kirillhod.tastememory`, label `TasteMemory`, minSdk 24, targetSdk 36, compileSdk
   37, permissions without `SCHEDULE_EXACT_ALARM`, storage, location or
   `FOREGROUND_SERVICE*` (workmanager foreground permissions explicitly removed via
   `tools:node="remove"`; `VIBRATE`, `WAKE_LOCK` and `CHANGE_WIFI_STATE` remain normal
   permissions; `NEARBY_WIFI_DEVICES` has `neverForLocation`), reminder receivers in
-  place. Installed on both phones (the test Android phone, second test phone) over 0.7.0; copies
-  `TasteMemory-0.7.1-<abi>.apk` are next to the build output.
+  place. Installed on both phones (the test Android phone, second test phone); live repeat sync shows
+  "изменений нет"; copies `TasteMemory-0.7.2-<abi>.apk` are next to the build output.
 - APK size: `arm64-v8a` 29.4 MB is above the ~25 MB target (23.1 MB in phase 0; +0.8 MB
   in 0.5.0 from `archive`/`crypto`). Weight added by SQLite (`sqlite3`),
   `flutter_local_notifications`, `image_picker`, `flutter_image_compress`,

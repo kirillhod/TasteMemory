@@ -789,6 +789,18 @@ working assumptions were accepted. Disputed items go to "Open questions" for the
 - **Consequences:** `lan_sync_test` asserts `photosReceived == 0` and `hasChanges == false`
   on the second exchange; no protocol/manifest changes.
 
+## ADR-033. LAN sync: alias dates compared by moment, not Dart DateTime equality
+
+- **Date:** 2026-12-24
+- **Status:** implemented (v0.7.2)
+- **Decision:** in `importBundle` alias merge, `createdAt` is chosen by
+  `isBefore`/`isAtSameMomentAs` instead of `==`/`!=`.
+- **Why:** drift reads local `DateTime` while bundle JSON parses UTC; `DateTime ==`
+  also compares `isUtc`, so every import saw a phantom alias change and the sync
+  reported "Изменения … 0/0/0" instead of "изменений нет". Found by live repeat sync.
+- **Consequences:** `lan_sync_test` binds a weight alias and asserts `aliasesChanged == 0`
+  on the second exchange; live 0.7.2 repeat sync shows "всё уже актуально — изменений нет".
+
 ## Open questions to the maintainer
 
 | # | Question | When an answer is needed | What the agent does until then |

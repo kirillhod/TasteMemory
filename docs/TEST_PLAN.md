@@ -34,7 +34,7 @@ SPEC §11).
 
 ## 2. Automated tests (actually in the repository)
 
-`flutter test` — **218 tests, all green** (2026-12-24; after v0.3.0–v0.7.1 changes):
+`flutter test` — **218 tests, all green** (2026-12-24; after v0.3.0–v0.7.2 changes):
 
 | File | What it verifies |
 |---|---|
@@ -74,7 +74,7 @@ SPEC §11).
 | Basket recognition of 50 items from first aim | > 90 % on 3 budget Android phones | Phase 0: 41/43 = 95.3 %; misses — inverted 2D codes (ML Kit does not read them by default) | Gate accepted on device 1 (ADR-014); devices 2–3 not tested |
 | App → scan readiness | < 2 s | Phase 0: cold start 643 ms (App → camera), 932 ms (camera → 1st decode) | Gate accepted (ADR-014) |
 | Card render from local DB | < 200 ms | Local drift streams; catalog search over 1000 products — auto test < 200 ms | Catalog ✓; separate on-device card measurement — not done |
-| APK | ≤ ~25 MB | `flutter build apk --release --split-per-abi` + `aapt2 dump badging` | Phase 0: 23.1 / 19.3 / 25.2 MB. **v0.7.1:** `arm64-v8a` **29.5 MB** (above target by ~4 MB — Q10 closed by maintainer: do not optimize, ADR-020), `armeabi-v7a` 26.2 MB, `x86_64` 31.7 MB (`com.kirillhod.tastememory`, label `TasteMemory`, 0.7.1, versionCode 2013, minSdk 24, targetSdk 36, compileSdk 37, no exact-alarm/storage/`FOREGROUND_SERVICE*`); installed on both phones over 0.7.0; live multi-group checks on 0.7.0/0.7.1: migration v3→v4 preserved group/verdicts, context switch, create/leave/remove group, scanner badge, LAN discovery + exchange with photos |
+| APK | ≤ ~25 MB | `flutter build apk --release --split-per-abi` + `aapt2 dump badging` | Phase 0: 23.1 / 19.3 / 25.2 MB. **v0.7.2:** `arm64-v8a` **29.5 MB** (above target by ~4 MB — Q10 closed by maintainer: do not optimize, ADR-020), `armeabi-v7a` 26.2 MB, `x86_64` 31.7 MB (`com.kirillhod.tastememory`, label `TasteMemory`, 0.7.2, versionCode 2014, minSdk 24, targetSdk 36, compileSdk 37, no exact-alarm/storage/`FOREGROUND_SERVICE*`); installed on both phones; live checks: migration v3→v4 preserved group/verdicts, context switch, create/leave/remove group, scanner badge, LAN discovery + exchange with photos, repeat sync shows "изменений нет" |
 | Mandatory network/accounts | 0; core in airplane mode | No network calls in core; network only in `OffEnricher` (errors swallowed) | ✓ (auto — `off_test`); airplane mode on device — verify |
 | Privacy invariant | auto test always green | `repository_invariants_test` (group export without personal), `platform_invariants_test` | ✓ |
 | Crash-free in pilot | ≥ 99 % | — | Pilot (after MVP) |
