@@ -159,8 +159,8 @@ tests green.
 **v0.11.0 — group shopping lists (ADR-040):** DB v9 list/line tombstones, group lists
 and referenced products in group/author bundles, per-line merge by version +
 `canonicalJson`, local-only `takenQty`; Lists tab group context, "для кого" assignee,
-group opinion hints in shopping mode, viewer/left read-only. 263 tests green. Verified
-(2026-12-25): `flutter analyze` clean; `flutter test --timeout 60s` 263 green; APK 0.11.0
+group opinion hints in shopping mode, viewer/left read-only. 264 tests green. Verified
+(2026-12-25): `flutter analyze` clean; `flutter test --timeout 60s` 264 green; APK 0.11.0
 `arm64-v8a` 29.8 MB / `armeabi-v7a` 26.5 MB / `x86_64` 32.0 MB (versionCode 2025),
 installed over 0.10.2 on the test phone — launch clean, existing data preserved across the live
 v8→v9 migration, no app errors in logcat; copies `TasteMemory-0.11.0-<abi>.apk` are next

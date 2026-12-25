@@ -189,12 +189,10 @@ New invariant or edge case → test first.
 
 ## 6. Tests
 
-Test rules/pitfalls (fake async + drift, `unmountApp`, `--timeout`, helpers) live in
-`test/AGENTS.md` (auto-loads under `test/`). Summary: `test/support/test_harness.dart`
-has `TestHarness`, `wrapApp`, fakes, `repo*` stream helpers, `settleDatabase`,
-`unmountApp`, `drainSnackBars`, `seed*`, `useTallViewport`.
-Full run: `flutter test --timeout 60s`; camera, notifications, SAF, LAN are live-device
-only (SPEC §11), fakes in tests.
+Rules/pitfalls/helpers live in `test/AGENTS.md` (auto-loads under `test/`):
+`TestHarness`, `wrapApp`, fakes, `repo*` stream helpers, `settleDatabase`, `unmountApp`,
+`drainSnackBars`, `seed*`, `useTallViewport`. Full run: `flutter test --timeout 60s`;
+camera, notifications, SAF, LAN are live-device only (SPEC §11), fakes in tests.
 
 ## 7. Context discipline (cheap sessions)
 
@@ -209,10 +207,9 @@ only (SPEC §11), fakes in tests.
   only the tail/failures. One invocation per analyze or test.
 - **One task = one session:** knowledge lives in repo docs (readme/ADR/tests), not in chat
   history. Commit after each logical step. Compaction is not a plan.
-- **Numbers that drift** (file sizes, test counts, line counts) are not hardcoded in
-  instruction files: run `powershell -File tool/context_report.ps1` to get them and check
-  instruction budgets (AGENTS.md ≤ 16 KB, docs/CONTEXT_MAP.md ≤ 14 KB,
-  test/AGENTS.md ≤ 3 KB). If you change docs or add files, keep budgets green.
+- **Numbers that drift** are not hardcoded: run `tool/context_report.ps1` for counts
+  and budgets (AGENTS.md ≤ 16 KB, CONTEXT_MAP.md ≤ 14 KB, test/AGENTS.md ≤ 3 KB);
+  keep them green when editing docs/files.
 
 ## 8. Git and documentation
 
@@ -222,6 +219,10 @@ only (SPEC §11), fakes in tests.
   and push only by owner decision (currently no remote). Tags `v0.x` on milestones.
 - Never commit: keys, keystore/jks, `key.properties`, `local.properties`, build artifacts,
   secrets, personal data. Group keys are app data on the device.
+- **Deliver to phone:** user-visible changes end with a version bump (`pubspec.yaml`
+  version+build and `kAppVersion` in `lib/core/app_info.dart`), analyze/test, build
+  split-per-abi, copy `TasteMemory-<ver>-<abi>.apk`, `adb install -r` on the connected
+  phone, launch/logcat check, commit + tag `v<ver>`.
 - Decision made → ADR-lite in `docs/DECISIONS.md` (date, status, decision, why,
   consequences) + open-questions row if needed. Capabilities/tests changed → update
   `docs/TEST_PLAN.md` and `README.md`. `docs/SPEC.md` only by owner. New records use the
@@ -232,8 +233,7 @@ only (SPEC §11), fakes in tests.
 - Inverted 2D codes (white-on-black) are not decoded by ML Kit by default; candidate
   `invertImage: true` on `mobile_scanner`, test on a live device (CPU cost). ADR-014.
 - SAF folder (S6.6) postponed; LAN/hotspot/workmanager/Patrol need live two-phone checks.
-- Import of 5000 products is not benchmarked (search over 1000 has an automated test
-  < 200 ms). JSON export reads whole tables into memory.
+- Import of 5000 products is not benchmarked; JSON export reads whole tables into memory.
 - `spaceSelectionProvider` is not persisted between launches (default from onboarding).
 - APK size (`arm64-v8a` ~29 MB vs ~25 MB target) is not optimized — owner decision Q10,
   ADR-020. APK files are `app-<abi>-release.apk` with copies

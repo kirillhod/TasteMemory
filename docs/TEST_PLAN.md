@@ -35,7 +35,7 @@ SPEC §11).
 
 ## 2. Automated tests (actually in the repository)
 
-`flutter test` — **263 tests, all green** (2026-12-25; after v0.3.0–v0.10.2 + ADR-040):
+`flutter test` — **264 tests, all green** (2026-12-25; after v0.3.0–v0.10.2 + ADR-040):
 
 | File | What it verifies |
 |---|---|
@@ -70,6 +70,7 @@ SPEC §11).
 | `test/data/editing_avatar_test.dart` | v0.3.0: `updateProduct` (name/brand/photo, null clearing, ref/verdicts/aliases/queue preserved, errors), OFF does not overwrite user name; profile avatar (known authors + manifest, omitted/null), avatar transfer in group/personal export and import, `mergeMember` (incoming avatar updates local); v0.4.0: `updateGroupName` (trim/errors/id-key stable), same-group name merge by `name_updated_at`, foreign group keeps my name, new name exported |
 | `test/features/editing_avatar_photo_test.dart` | v0.3.0: photo source sheet (camera/gallery) in manual add and product edit; `ProductEditScreen` (name, brand, photo, verdict kept); avatar in settings (camera → save → remove) and on group creation (gallery → manifest); photo avatar on the group page; v0.5.0: "Export with photos" → ZIP with JSON + photos, ZIP import → "Photo in archive" preview → local photo attached |
 | `test/app/locale_test.dart` | ru by default, en for en devices, fallback to ru; `resolveEffectiveLocale`: system follows device, explicit ru/en overrides device |
+| `test/app/version_test.dart` | `kAppVersion` in `lib/core/app_info.dart` stays in sync with `version: X.Y.Z+N` in `pubspec.yaml` |
 | `test/invariants/platform_invariants_test.dart` | manifest: required permissions, `neverForLocation`, no exact-alarm, no storage permissions, camera not required, reminder receivers and boot receiver; gradle: minSdk 24, applicationId, no `useUnbundled`; workmanager `FOREGROUND_SERVICE*` permissions explicitly removed from the merged manifest |
 
 ## 3. Non-functional gates (SPEC §5)
