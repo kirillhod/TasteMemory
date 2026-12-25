@@ -159,6 +159,41 @@ void main() {
 
       await unmountApp(tester);
     });
+
+    testWidgets('a product added without a verdict stays in the catalog (all filter)', (
+      WidgetTester tester,
+    ) async {
+      final TestHarness h = TestHarness();
+      addTearDown(h.close);
+      await h.onboard(withFamily: false);
+      await h.repo.quickAddProduct(gtin14: gtinYogurt, name: 'Йогурт без вердикта');
+
+      await tester.pumpWidget(wrapApp(h, const CatalogPage()));
+      await settleDatabase(tester);
+      expect(find.text('Йогурт без вердикта'), findsOneWidget);
+
+      // Verdict filters exclude it, "Все" shows it again.
+      await tester.tap(find.text('Не беру'));
+      await tester.pumpAndSettle();
+      expect(find.text('Йогурт без вердикта'), findsNothing);
+      await tester.tap(find.text('Все'));
+      await tester.pumpAndSettle();
+      expect(find.text('Йогурт без вердикта'), findsOneWidget);
+
+      // Opening the row shows the no-verdict card; back without a verdict keeps
+      // the product in the list.
+      await tester.tap(find.text('Йогурт без вердикта'));
+      await tester.pumpAndSettle();
+      await settleDatabase(tester);
+      expect(find.byType(ProductCardScreen), findsOneWidget);
+      expect(find.text('Вашего вердикта пока нет'), findsOneWidget);
+      await tester.tap(find.byType(BackButton));
+      await tester.pumpAndSettle();
+      await settleDatabase(tester);
+      expect(find.text('Йогурт без вердикта'), findsOneWidget);
+
+      await unmountApp(tester);
+    });
   });
 
   group('product card (S3)', () {

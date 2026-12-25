@@ -165,6 +165,15 @@ entries win, legacy key removed), and import validation errors use structured
 `ImportIssue` codes mapped to ru/en ARB texts instead of Russian strings in core. 246
 tests green.
 
+**v0.16.1 - catalog shows products without a verdict (bugfix):** a product added by scanning
+an unknown code (or manually / via a shopping list) but left without a verdict now appears in
+the Products list under "Все" in both Personal and Group spaces, with no verdict dot; verdict
+filters (Беру / Не беру / Нейтрально) still exclude it, and opening the card then going back
+keeps it in the list. Products that have opinions only in another space stay out of that space's
+list as before (new `allVerdictsProvider` feeds catalog visibility). Verified: `flutter analyze`
+clean; 298 tests green; APK 0.16.1 built and installed over 0.16.0 on the test phone — launch clean;
+copies `TasteMemory-0.16.1-<abi>.apk`.
+
 **v0.16.0 - stable identity + onboarding backup import (ADR-048):** fresh onboarding derives
 `authorId` from a domain-separated SHA-256 hash of Android `ANDROID_ID` (raw id never stored;
 UUID fallback); verdict versions start from a stored epoch-ms floor so a reinstall never

@@ -169,6 +169,12 @@ final StreamProvider<List<Verdict>> verdictsProvider = StreamProvider<List<Verdi
   );
 });
 
+/// Every verdict row across spaces/groups (catalog visibility needs to know
+/// whether a product has opinions in another space).
+final StreamProvider<List<Verdict>> allVerdictsProvider = StreamProvider<List<Verdict>>(
+  (Ref ref) => ref.watch(repositoryProvider).watchVerdicts(),
+);
+
 final StreamProvider<List<CodeAlias>> aliasesProvider = StreamProvider<List<CodeAlias>>(
   (Ref ref) => ref.watch(repositoryProvider).watchAliases(),
 );
@@ -263,6 +269,7 @@ final StreamProvider<Map<String, String>> settingsProvider = StreamProvider<Map<
 final Provider<bool> dataReadyProvider = Provider<bool>((Ref ref) {
   return ref.watch(productsProvider).value != null &&
       ref.watch(verdictsProvider).value != null &&
+      ref.watch(allVerdictsProvider).value != null &&
       ref.watch(aliasesProvider).value != null &&
       ref.watch(tryItemsProvider).value != null &&
       ref.watch(authorsProvider).value != null &&
@@ -449,7 +456,7 @@ class CatalogFilterNotifier extends Notifier<CatalogFilter> {
 
 final Provider<List<CatalogRow>> catalogRowsProvider = Provider<List<CatalogRow>>((Ref ref) {
   final List<Product>? products = ref.watch(productsProvider).value;
-  final List<Verdict>? verdicts = ref.watch(verdictsProvider).value;
+  final List<Verdict>? verdicts = ref.watch(allVerdictsProvider).value;
   final AuthorProfile? me = ref.watch(myProfileProvider);
   if (products == null || verdicts == null || me == null) {
     return const <CatalogRow>[];
@@ -474,7 +481,7 @@ final Provider<List<CatalogRow>> catalogRowsProvider = Provider<List<CatalogRow>
 /// state decisions ("Пока пусто" vs "Ничего не найдено").
 final Provider<bool> catalogHasAnyRowsProvider = Provider<bool>((Ref ref) {
   final List<Product>? products = ref.watch(productsProvider).value;
-  final List<Verdict>? verdicts = ref.watch(verdictsProvider).value;
+  final List<Verdict>? verdicts = ref.watch(allVerdictsProvider).value;
   final AuthorProfile? me = ref.watch(myProfileProvider);
   if (products == null || verdicts == null || me == null) {
     return false;

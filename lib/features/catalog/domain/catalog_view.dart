@@ -46,7 +46,9 @@ List<CatalogRow> buildCatalog({
 }) {
   final Map<String, List<Verdict>> byProduct = <String, List<Verdict>>{};
   final Set<String> knownRefs = <String>{};
+  final Set<String> anyVerdictRefs = <String>{};
   for (final Verdict v in verdicts) {
+    anyVerdictRefs.add(v.productRef);
     if (v.space != space) {
       continue;
     }
@@ -64,7 +66,10 @@ List<CatalogRow> buildCatalog({
   final List<CatalogRow> rows = <CatalogRow>[];
 
   for (final Product product in products) {
-    if (!knownRefs.contains(product.ref)) {
+    // Products with opinions in another space stay out of this space; products
+    // with no verdict at all (fresh scan/manual add, shopping-list product)
+    // remain visible in "All" so adding a product never hides it.
+    if (!knownRefs.contains(product.ref) && anyVerdictRefs.contains(product.ref)) {
       continue;
     }
     final List<Verdict> list = byProduct[product.ref] ?? const <Verdict>[];
