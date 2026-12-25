@@ -26,7 +26,7 @@ SPEC wins. Decisions in SPEC §2 are fixed; new or disputed points go to
 - `v0.9.0`–`v0.10.2` (ADR-035–039): inline Lists, OFF details, verdict/product delete
   (keeps product), DB v8 legacy cleanup + localized import issues; ADR-040 group lists
   (DB v9 + UI, assignee, hints); ADR-041–044 product edit/appearance/photo/emoji/shopping
-  review (DB v10); ADR-045 open-with exports. Tags to `v0.14.0`.
+  review (DB v10); ADR-045 open-with; ADR-046 personal ZIP+reminder. Tags to `v0.15.0`.
 - Remaining: live two-phone LAN, SAF S6.6, hotspot/Patrol/workmanager.
 - Branch `main`; push only by owner.
 

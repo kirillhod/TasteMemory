@@ -123,7 +123,8 @@ Modern features (phase 1 + 0.9.0):
   window (default 19–21), language (system / ru / en), appearance (system/light/dark
   theme mode + 5 accent palettes: forest, ocean, plum, terracotta, graphite; ADR-042),
   notification permission, trust model (what others see, soft roles, open JSON), Open
-  Food Facts attribution (ODbL), personal backup (JSON/ZIP via SAF), group name and ID.
+  Food Facts attribution (ODbL), personal backup (ZIP with photos via SAF, or JSON only;
+  a reminder appears after 14 days without a backup; ADR-046), group name and ID.
   TasteMemory exports (ZIP/JSON) can also be opened from a file manager/messenger via
   Android "Open with": filename structure is checked before reading, then the normal
   preview/confirm import opens (ADR-045).
@@ -164,6 +165,18 @@ entries win, legacy key removed), and import validation errors use structured
 `ImportIssue` codes mapped to ru/en ARB texts instead of Russian strings in core. 246
 tests green.
 
+**v0.15.0 — personal backup with photos + reminder (ADR-046):** Settings saves a complete
+personal backup ZIP (`tastememory-personal-backup-…-with-photos.zip`, personal verdicts,
+products, profile and product photos; JSON-only remains available); the date of the last
+successful backup is stored locally. After 14 days without a backup (or since onboarding/
+baseline), the Catalog page shows a reminder card with "Сохранить бэкап" and "Позже"
+(7-day snooze); Settings shows last-backup status and overdue warning. Personal-with-photos
+ZIP is accepted by "Open with". Verified (2026-12-25): `flutter analyze` clean; 294 tests
+green; APK 0.15.0 (versionCode 2031; `arm64-v8a` 29.8 MB, `armeabi-v7a` 26.6 MB,
+`x86_64` 32.1 MB) installed over 0.12.1 on the test phone - launch clean, no app errors in logcat;
+copies `TasteMemory-0.15.0-<abi>.apk`. 0.13.0/0.14.0 APKs were built but superseded by
+0.15.0 before device installation.
+
 **v0.14.0 — "Open with" for exports (ADR-045):** Android offers TasteMemory for
 ZIP/JSON exports opened from a file manager or messenger. The filename structure is
 validated before reading (group JSON, group-with-photos ZIP, personal backup JSON;
@@ -171,14 +184,14 @@ copy suffix ` (n)` allowed); invalid/foreign names are refused with the standard
 dialog; valid files go through the usual preview → confirm → atomic import, including
 when the app was already running. No storage permissions, no size cap. Verified
 (2026-12-25): `flutter analyze` clean; 287 tests green; APK 0.14.0 (versionCode 2030)
-built; installation/device check over 0.13.0 — see below (supersedes 0.13.0).
+built; superseded by 0.15.0 before device installation (see below).
 
 **v0.13.0 — S9 stage 3: post-purchase review (ADR-044):** after "Finish shopping" with
 fully taken items, a review sheet lists them with quick verdict buttons (written into the
 list's space, preserving existing stars/note) and "В «Попробовать»" (rate → Try entry
 done). Group lists write into their group; viewer/left stay read-only. Verified
 (2026-12-25): `flutter analyze` clean; 282 tests green; APK 0.13.0 (versionCode 2029)
-built; installation over 0.12.1 on the test phone — pending phone connection; copies
+built; superseded by 0.14.0/0.15.0 before device installation; copies
 `TasteMemory-0.13.0-<abi>.apk`.
 
 **v0.12.1 — readable verdict button colors:** unselected "Беру / Не беру / Нейтрально"
