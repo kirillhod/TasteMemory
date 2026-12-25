@@ -35,7 +35,7 @@ SPEC §11).
 
 ## 2. Automated tests (actually in the repository)
 
-`flutter test` — **237 tests, all green** (2026-12-25; after v0.3.0–v0.9.4 changes):
+`flutter test` — **238 tests, all green** (2026-12-25; after v0.3.0–v0.9.5 changes):
 
 | File | What it verifies |
 |---|---|
@@ -64,7 +64,7 @@ SPEC §11).
 | `test/features/scanner/scan_formats_test.dart` | fixed format set, labels, code picking, DataMatrix/QR pass-through |
 | `test/features/scanner/manual_code_dialog_test.dart` | manual code dialog: length/check digit errors, valid GTIN-14, non-digit filtering, cancel |
 | `test/features/onboarding/onboarding_test.dart` | S0: value, 3 taps to "Just me", "Skip", notification denial/permission, "With group" → group creation |
-| `test/features/catalog/catalog_and_card_test.dart` | S1/S5: "Personal" banner, group dots/aggregate, search, filters, S6.0 when "Group" is selected without a group; S3: one tap → verdict, change, stars, note, "Try", D3; D2 lock; group opinions, "left", freshness > 24 h; S3c: quick add + background OFF, fallback name; D5: weight code binding |
+| `test/features/catalog/catalog_and_card_test.dart` | S1/S5: "Personal" banner, group dots/aggregate, search, filters, S6.0 when "Group" is selected without a group; S3: one tap → verdict, change, stars, note, "Try", D3; D2 lock; group opinions, "left", freshness > 24 h; S3c: quick add + background OFF, fallback name, add-with-photo picks source immediately and opens the form with photo attached; D5: weight code binding |
 | `test/features/group/group_settings_try_test.dart` | S6: group creation + D1 (explicit consent) + QR + invite file; group panel, roles, freshness, export without personal; "base gift" import (preview → import → group adoption), rejections (new schema, broken JSON); S7: profile, group name editing (ID/key stable, `name_updated_at`), window 19–21, language choice (system/ru/en, stored in `app_language`), notification permission, OFF/ODbL, personal backup; S4: banner, swipe delete, rating → queue empty, notifications denied/reminders off, reminder text follows app language (ru/en and `app_language` setting) |
 | `test/features/group/group_roles_ui_test.dart` | v0.6.0: owner changes member role via menu, leaves group (badge, data stays) and rejoins (badge cleared) |
 | `test/data/editing_avatar_test.dart` | v0.3.0: `updateProduct` (name/brand/photo, null clearing, ref/verdicts/aliases/queue preserved, errors), OFF does not overwrite user name; profile avatar (known authors + manifest, omitted/null), avatar transfer in group/personal export and import, `mergeMember` (incoming avatar updates local); v0.4.0: `updateGroupName` (trim/errors/id-key stable), same-group name merge by `name_updated_at`, foreign group keeps my name, new name exported |
@@ -80,7 +80,7 @@ SPEC §11).
 | Basket recognition of 50 items from first aim | > 90 % on 3 budget Android phones | Phase 0: 41/43 = 95.3 %; misses — inverted 2D codes (ML Kit does not read them by default) | Gate accepted on device 1 (ADR-014); devices 2–3 not tested |
 | App → scan readiness | < 2 s | Phase 0: cold start 643 ms (App → camera), 932 ms (camera → 1st decode) | Gate accepted (ADR-014) |
 | Card render from local DB | < 200 ms | Local drift streams; catalog search over 1000 products — auto test < 200 ms | Catalog ✓; separate on-device card measurement — not done |
-| APK | ≤ ~25 MB | `flutter build apk --release --split-per-abi` + `aapt2 dump badging` | Phase 0: 23.1 / 19.3 / 25.2 MB. **v0.9.4:** `arm64-v8a` **29.6 MB** (above target by ~4 MB — Q10 closed by maintainer: do not optimize, ADR-020), `armeabi-v7a` 26.4 MB, `x86_64` 31.9 MB (`com.kirillhod.tastememory`, label `TasteMemory`, 0.9.4, versionCode 2020, minSdk 24, targetSdk 36, compileSdk 37, no exact-alarm/storage/`FOREGROUND_SERVICE*`); installed on the test phone, launch clean; interactive UI check manual (the device blocks adb input) |
+| APK | ≤ ~25 MB | `flutter build apk --release --split-per-abi` + `aapt2 dump badging` | Phase 0: 23.1 / 19.3 / 25.2 MB. **v0.9.5:** `arm64-v8a` **29.6 MB** (above target by ~4 MB — Q10 closed by maintainer: do not optimize, ADR-020), `armeabi-v7a` 26.4 MB, `x86_64` 31.9 MB (`com.kirillhod.tastememory`, label `TasteMemory`, 0.9.5, versionCode 2021, minSdk 24, targetSdk 36, compileSdk 37, no exact-alarm/storage/`FOREGROUND_SERVICE*`); installed on the test phone, launch clean; interactive UI check manual (the device blocks adb input) |
 | Mandatory network/accounts | 0; core in airplane mode | No network calls in core; network only in `OffEnricher` (errors swallowed) | ✓ (auto — `off_test`); airplane mode on device — verify |
 | Privacy invariant | auto test always green | `repository_invariants_test` (group export without personal), `platform_invariants_test` | ✓ |
 | Crash-free in pilot | ≥ 99 % | — | Pilot (after MVP) |

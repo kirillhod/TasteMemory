@@ -25,10 +25,10 @@ SPEC wins. Decisions in SPEC §2 are fixed; new or disputed points go to
 - `v0.6.x`–`v0.8.0` (ADR-028–034): LAN sync/hotspot/roles/icons; multi-group stages 1–2
   (`GroupsScreen`, per-group freshness DB v5, context-scoped LAN/background, share-to-group,
   note guard, honest no-change sync; tags `v0.7.0`–`v0.8.0`).
-- `v0.9.0`–`v0.9.4` (S9/ADR-035) shopping: inline `Lists` tab (bottom nav; active list
-  replaces overview; context), plan `N unit` vs `taken/needed` + +/-, confirmed finish,
-  scan auto-add/take; v0.9.4 card back guard fix; DB v6; 237 tests green; tags
-  `v0.9.3`–`v0.9.4`. Group lists — stage 2.
+- `v0.9.0`–`v0.9.5` (S9/ADR-035) shopping: inline `Lists` tab (bottom nav; active
+  replaces overview; context), plan `N unit` vs `taken/needed` +/-, finish confirm,
+  scan auto-add/take; v0.9.4 card back, v0.9.5 scan photo; DB v6; 238 tests; tags
+  `v0.9.3`–`v0.9.5`. Group lists — stage 2.
 - Remaining: shopping group sync, SAF S6.6, live hotspot/Patrol/workmanager.
 - Branch `main`; push only by owner.
 

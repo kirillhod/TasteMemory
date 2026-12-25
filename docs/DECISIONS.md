@@ -916,6 +916,19 @@ working assumptions were accepted. Disputed items go to "Open questions" for the
     skips the dialog when the note matches the saved text.
   - Tests: 237 green; stage 2 (group lists and sync) is next.
 
+## ADR-036. Unknown product "add with photo" picks the photo first (v0.9.5)
+
+- **Date:** 2026-12-25
+- **Status:** accepted
+- **Decision:** tapping "Add with photo…" on `UnknownProductScreen` opens the photo
+  source sheet immediately, picks/compresses the photo, then opens `ManualAddScreen`
+  with `initialPhotoPath` (preview shown, action becomes "Replace photo", name/code
+  prefilled). Cancelling the source sheet or picker stays on the unknown-product screen.
+- **Why:** report — the manual form opened with a second "Choose photo" button,
+  duplicating a step and adding extra taps.
+- **Consequences:** one fewer step in scan → photo → product; direct `ManualAddScreen`
+  keeps the same photo flow; test added in `catalog_and_card_test.dart`. 238 tests green.
+
 ## Open questions to the maintainer
 
 | # | Question | When an answer is needed | What the agent does until then |
