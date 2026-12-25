@@ -1,15 +1,33 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:mobile_scanner/mobile_scanner.dart';
 import 'package:tastememory/core/data/setting_keys.dart';
 import 'package:tastememory/core/models/models.dart';
 import 'package:tastememory/core/providers.dart';
+import 'package:tastememory/features/scanner/application/scanner_providers.dart';
+import 'package:tastememory/features/scanner/presentation/scanner_tab.dart';
+import 'package:tastememory/features/shell/home_shell.dart';
 import 'package:tastememory/features/shopping/presentation/shopping_list_screen.dart';
 import 'package:tastememory/features/shopping/presentation/shopping_lists_page.dart';
 import 'package:tastememory/features/shopping/presentation/shopping_scan_flow.dart';
 import 'package:tastememory/features/verdict/presentation/product_card_screen.dart';
 
 import '../../support/test_harness.dart';
+
+class _FakeScannerController extends MobileScannerController {
+  _FakeScannerController() : super(autoStart: false);
+
+  int startCalls = 0;
+
+  @override
+  Future<void> start({CameraFacing? cameraDirection, CameraLensType? cameraLensType}) async {
+    startCalls++;
+  }
+
+  @override
+  Future<void> stop() async {}
+}
 
 class _ScanHost extends ConsumerWidget {
   const _ScanHost(this.products);
@@ -53,6 +71,9 @@ void main() {
     await tester.pumpWidget(wrapApp(h, const ShoppingListsPage()));
     await settleDatabase(tester);
     expect(find.text('Списков пока нет'), findsOneWidget);
+    // Active context is shown like other tabs; the privacy banner is gone.
+    expect(find.text('Личное'), findsOneWidget);
+    expect(find.textContaining('остаются только на этом телефоне'), findsNothing);
 
     await tester.tap(find.text('Создать список'));
     await tester.pumpAndSettle();
@@ -70,6 +91,7 @@ void main() {
     await tester.tap(find.byType(BackButton));
     await tester.pumpAndSettle();
     await settleDatabase(tester);
+    expect(find.byType(ShoppingListScreen), findsNothing);
     expect(find.text('На неделю'), findsOneWidget);
 
     await tester.tap(find.byIcon(Icons.more_vert));
@@ -198,6 +220,9 @@ void main() {
     expect(find.text('Бананы'), findsOneWidget);
     expect(find.text('Апельсины'), findsOneWidget);
     // Outside shopping the row shows planned quantity, not taken/needed.
+    expect(find.text('Покупки не начаты'), findsOneWidget);
+    expect(find.text('Покупки начаты'), findsNothing);
+    expect(find.text('Добавить товар'), findsOneWidget);
     expect(find.text('1 шт'), findsOneWidget);
     expect(find.text('2 шт'), findsOneWidget);
     expect(find.text('0/1'), findsNothing);
@@ -246,6 +271,9 @@ void main() {
     expect(container.read(activeShoppingListIdProvider), list.id);
     expect(find.byType(ShoppingListScreen), findsOneWidget);
     expect(find.byTooltip('Завершить покупки'), findsOneWidget);
+    expect(find.text('Покупки начаты'), findsOneWidget);
+    expect(find.text('Покупки не начаты'), findsNothing);
+    expect(find.text('Добавить товар'), findsNothing);
     expect(find.text('0/3'), findsOneWidget);
     expect(find.text('0/1'), findsOneWidget);
     expect(find.text('Куплено (1)'), findsNothing);
@@ -274,11 +302,27 @@ void main() {
     expect(find.text('2/3'), findsOneWidget);
     expect(find.text('Куплено (1)'), findsNothing);
 
-    // Finish resets taken progress, keeps planned quantities and items.
+    // Finish asks for confirmation; cancel keeps the active trip and progress.
     await tester.tap(find.byTooltip('Завершить покупки'));
+    await tester.pumpAndSettle();
+    expect(find.text('Завершить покупки?'), findsOneWidget);
+    await tester.tap(find.widgetWithText(TextButton, 'Отмена'));
+    await tester.pumpAndSettle();
+    expect(container.read(activeShoppingListIdProvider), list.id);
+    expect(find.text('Покупки начаты'), findsOneWidget);
+    expect(find.text('2/3'), findsOneWidget);
+
+    // Confirmed finish resets taken progress, keeps planned quantities and items.
+    await tester.tap(find.byTooltip('Завершить покупки'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.widgetWithText(FilledButton, 'Завершить'));
+    await tester.pumpAndSettle();
     await settleDatabase(tester);
     expect(container.read(activeShoppingListIdProvider), isNull);
     expect(find.byTooltip('Начать покупки'), findsOneWidget);
+    expect(find.text('Покупки не начаты'), findsOneWidget);
+    expect(find.text('Покупки начаты'), findsNothing);
+    expect(find.text('Добавить товар'), findsOneWidget);
     expect(find.text('Куплено (1)'), findsNothing);
     expect(find.text('1 шт'), findsOneWidget);
     expect(find.text('3 шт'), findsOneWidget);
@@ -306,7 +350,7 @@ void main() {
     await unmountApp(tester);
   });
 
-  testWidgets('shopping scan flow: last unit auto-takes with Undo, partial asks, already taken, not in list', (
+  testWidgets('shopping scan flow: last unit auto-takes with Undo, partial asks, already taken, not in list auto-adds as taken', (
     WidgetTester tester,
   ) async {
     useTallViewport(tester);
@@ -366,12 +410,12 @@ void main() {
     expect(item.takenQty, 2);
     await drainSnackBars(tester);
 
-    // Not in list: add and take 1, Undo removes the new line.
+    // Not in list: scanning adds the product (needed 1) and takes it at once;
+    // Undo removes the newly added line.
     await tester.tap(find.text('scan:Вода'));
     await tester.pumpAndSettle();
-    expect(find.text('Товара нет в списке'), findsOneWidget);
-    await tester.tap(find.widgetWithText(FilledButton, 'Добавить и взять 1'));
-    await tester.pumpAndSettle();
+    expect(find.text('Взято: Вода'), findsOneWidget);
+    expect(find.text('Отменить'), findsOneWidget);
     item = (await tester.runAsync<ShoppingItem?>(() => h.repo.shoppingItemForProduct(list.id, water.ref)))!;
     expect(item.qtyNeeded, 1);
     expect(item.takenQty, 1);
@@ -383,15 +427,13 @@ void main() {
     );
     await drainSnackBars(tester);
 
-    // Not in list: add only (stays unbought).
+    // Another unlisted product is also auto-added as taken (no add-only sheet).
     await tester.tap(find.text('scan:Сок'));
-    await tester.pumpAndSettle();
-    await tester.tap(find.widgetWithText(OutlinedButton, 'Добавить в список'));
     await tester.pumpAndSettle();
     item = (await tester.runAsync<ShoppingItem?>(() => h.repo.shoppingItemForProduct(list.id, juice.ref)))!;
     expect(item.qtyNeeded, 1);
-    expect(item.takenQty, 0);
-    expect(find.text('Добавлено в «Дом»'), findsOneWidget);
+    expect(item.takenQty, 1);
+    expect(find.text('Взято: Сок'), findsOneWidget);
     await drainSnackBars(tester);
     await unmountApp(tester);
   });
@@ -440,6 +482,86 @@ void main() {
     expect((await h.repo.shoppingItemsForList(lists.single.id)).single.qtyNeeded, 2);
     expect(await h.repo.getSetting(SettingKeys.activeShoppingListId), isNot(lists.single.id));
     await drainSnackBars(tester);
+    await unmountApp(tester);
+  });
+
+  testWidgets('active list replaces the lists overview inside the tab; back returns to overview', (
+    WidgetTester tester,
+  ) async {
+    useTallViewport(tester);
+    final TestHarness h = TestHarness();
+    addTearDown(h.close);
+    await h.onboard(withFamily: false);
+    final Product bread = await h.repo.createManualProduct(name: 'Хлеб');
+    final ShoppingList list = await h.repo.createShoppingList(name: 'Дом');
+    await h.repo.addShoppingItem(listId: list.id, productRef: bread.ref, qtyNeeded: 1, unit: 'шт');
+    await h.repo.startShoppingList(list.id);
+
+    await tester.pumpWidget(wrapApp(h, const ShoppingListsPage()));
+    await settleDatabase(tester);
+    // Active list replaces the overview without extra taps.
+    expect(find.byType(ShoppingListScreen), findsOneWidget);
+    expect(find.text('Покупки начаты'), findsOneWidget);
+    expect(find.text('Создать список'), findsNothing);
+    expect(find.text('Добавить товар'), findsNothing);
+
+    // Back returns to the overview with the active badge; the card reopens it.
+    await tester.tap(find.byType(BackButton));
+    await tester.pumpAndSettle();
+    await settleDatabase(tester);
+    expect(find.byType(ShoppingListScreen), findsNothing);
+    expect(find.text('Создать список'), findsOneWidget);
+    expect(find.text('покупки начаты'), findsOneWidget);
+    await tester.tap(find.text('Дом'));
+    await tester.pumpAndSettle();
+    await settleDatabase(tester);
+    expect(find.byType(ShoppingListScreen), findsOneWidget);
+    expect(find.text('Покупки начаты'), findsOneWidget);
+    await unmountApp(tester);
+  });
+
+  testWidgets('shopping list opens inside the Lists tab keeping bottom navigation for quick scan', (
+    WidgetTester tester,
+  ) async {
+    useTallViewport(tester);
+    final TestHarness h = TestHarness();
+    addTearDown(h.close);
+    await h.onboard(withFamily: false);
+    final Product milk = await h.repo.createManualProduct(name: 'Молоко');
+    final ShoppingList list = await h.repo.createShoppingList(name: 'Дом');
+    await h.repo.addShoppingItem(listId: list.id, productRef: milk.ref, qtyNeeded: 1, unit: 'шт');
+    final _FakeScannerController camera = _FakeScannerController();
+
+    await tester.pumpWidget(
+      wrapApp(
+        h,
+        const HomeShell(),
+        overrides: [scannerControllerProvider.overrideWithValue(camera)],
+      ),
+    );
+    // Scanner animations keep repeating, so pump fixed frames (no settle).
+    Future<void> pumpShell() async {
+      for (int i = 0; i < 8; i++) {
+        await tester.pump(const Duration(milliseconds: 50));
+      }
+    }
+
+    await pumpShell();
+    await tester.tap(find.text('Списки'));
+    await pumpShell();
+
+    await tester.tap(find.text('Дом'));
+    await pumpShell();
+    expect(find.byType(ShoppingListsPage), findsOneWidget);
+    expect(find.byType(ShoppingListScreen), findsOneWidget);
+    expect(find.text('Покупки не начаты'), findsOneWidget);
+    // The bottom navigation is still visible; one tap jumps to Scan.
+    expect(find.byType(NavigationBar), findsOneWidget);
+    await tester.tap(find.text('Скан'));
+    await tester.pump();
+    final Finder scannerTab = find.byType(ScannerTab, skipOffstage: false);
+    expect(tester.widget<ScannerTab>(scannerTab).active, isTrue);
+    expect(camera.startCalls, 1);
     await unmountApp(tester);
   });
 }

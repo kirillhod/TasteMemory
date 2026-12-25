@@ -187,9 +187,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get catalogTitle => 'Products';
 
   @override
-  String get personalBanner => 'Personal: these verdicts never leave the phone';
-
-  @override
   String get searchHint => 'Search by name, brand or code';
 
   @override
@@ -1193,10 +1190,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get shoppingTitle => 'Shopping lists';
 
   @override
-  String get shoppingPersonalBanner =>
-      'Personal lists and shopping progress stay on this phone only';
-
-  @override
   String get shoppingEmptyTitle => 'No lists yet';
 
   @override
@@ -1238,13 +1231,29 @@ class AppLocalizationsEn extends AppLocalizations {
   String get shoppingDeleteConfirm => 'Delete';
 
   @override
-  String get shoppingActiveBadge => 'active';
+  String get shoppingActiveBadge => 'shopping started';
+
+  @override
+  String get shoppingStatusActive => 'Shopping started';
+
+  @override
+  String get shoppingStatusPlanned => 'Shopping not started';
 
   @override
   String get shoppingStartAction => 'Start shopping';
 
   @override
   String get shoppingFinishAction => 'Finish shopping';
+
+  @override
+  String get shoppingFinishConfirmTitle => 'Finish shopping?';
+
+  @override
+  String get shoppingFinishConfirmBody =>
+      'Taken progress will be reset; the list and its products stay for next time.';
+
+  @override
+  String get shoppingFinishConfirm => 'Finish';
 
   @override
   String get shoppingStartHint =>
@@ -1388,6 +1397,10 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get shoppingNoItemsBody =>
       'Add products from the catalog or create a product without a code.';
+
+  @override
+  String get shoppingActiveEmptyBody =>
+      'Scan products — they will be added to the list and marked as taken.';
 
   @override
   String get shoppingScanSheetTitle => 'Product from the list';

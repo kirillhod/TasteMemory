@@ -33,7 +33,6 @@ class _CatalogPageState extends ConsumerState<CatalogPage> {
   @override
   Widget build(BuildContext context) {
     final AppLocalizations l10n = AppLocalizations.of(context);
-    final ColorScheme scheme = Theme.of(context).colorScheme;
     final Space space = ref.watch(activeSpaceProvider);
     final GroupManifest? manifest = ref.watch(manifestProvider);
     final List<CatalogRow> rows = ref.watch(catalogRowsProvider);
@@ -81,34 +80,6 @@ class _CatalogPageState extends ConsumerState<CatalogPage> {
               ),
             ),
           ),
-          if (space == Space.personal)
-            Padding(
-              padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
-              child: Container(
-                width: double.infinity,
-                padding: const EdgeInsets.all(12),
-                decoration: BoxDecoration(
-                  color: scheme.secondaryContainer,
-                  borderRadius: BorderRadius.circular(12),
-                ),
-                child: Row(
-                  children: <Widget>[
-                    Icon(Icons.lock_outline, size: 18, color: scheme.onSecondaryContainer),
-                    const SizedBox(width: 8),
-                    Expanded(
-                      child: Text(
-                        l10n.personalBanner,
-                        style: TextStyle(
-                          color: scheme.onSecondaryContainer,
-                          fontSize: 13,
-                          fontWeight: FontWeight.w600,
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ),
           if (familyWithoutGroup)
             const Expanded(child: FamilyEmptyState())
           else ...<Widget>[

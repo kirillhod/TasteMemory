@@ -4,62 +4,78 @@ import 'package:material_ui/material_ui.dart';
 import '../../../core/models/models.dart';
 import '../../../core/providers.dart';
 import '../../../l10n/generated/app_localizations.dart';
+import '../../group/widgets/context_switcher.dart';
 import 'shopping_actions.dart';
 import 'shopping_list_screen.dart';
 
 /// S9 tab: personal shopping lists (local-only in stage 1).
-class ShoppingListsPage extends ConsumerWidget {
+///
+/// Lists open inside the tab so the bottom navigation stays visible (quick
+/// switch to Scan). While a shopping trip is active, the tab shows that list
+/// directly instead of the list overview.
+class ShoppingListsPage extends ConsumerStatefulWidget {
   const ShoppingListsPage({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<ShoppingListsPage> createState() => _ShoppingListsPageState();
+}
+
+class _ShoppingListsPageState extends ConsumerState<ShoppingListsPage> {
+  String? _selectedListId;
+  bool _browsingWhileActive = false;
+
+  void _openList(ShoppingList list) {
+    setState(() {
+      _selectedListId = list.id;
+      _browsingWhileActive = false;
+    });
+  }
+
+  void _backToOverview() {
+    setState(() {
+      _selectedListId = null;
+      _browsingWhileActive = ref.read(activeShoppingListIdProvider) != null;
+    });
+  }
+
+  void _onListFinished(String listId) {
+    setState(() {
+      _selectedListId = listId;
+      _browsingWhileActive = false;
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
     final AppLocalizations l10n = AppLocalizations.of(context);
-    final ThemeData theme = Theme.of(context);
-    final ColorScheme scheme = theme.colorScheme;
-    final List<ShoppingList> lists = ref.watch(shoppingListsProvider).value ?? const <ShoppingList>[];
-    final List<ShoppingItem> items = ref.watch(shoppingItemsProvider).value ?? const <ShoppingItem>[];
+    final List<ShoppingList> lists =
+        ref.watch(shoppingListsProvider).value ?? const <ShoppingList>[];
     final String? activeId = ref.watch(activeShoppingListIdProvider);
+    final String? shownId =
+        _selectedListId ?? (activeId != null && !_browsingWhileActive ? activeId : null);
+    if (shownId != null && lists.any((ShoppingList list) => list.id == shownId)) {
+      return ShoppingListScreen(
+        key: ValueKey<String>('shoppingListScreen-$shownId'),
+        listId: shownId,
+        onBack: _backToOverview,
+        onFinished: () => _onListFinished(shownId),
+      );
+    }
+
+    final List<ShoppingItem> items =
+        ref.watch(shoppingItemsProvider).value ?? const <ShoppingItem>[];
     final Map<String, List<ShoppingItem>> byList = <String, List<ShoppingItem>>{};
     for (final ShoppingItem item in items) {
       (byList[item.listId] ??= <ShoppingItem>[]).add(item);
     }
 
     return Scaffold(
-      appBar: AppBar(title: Text(l10n.shoppingTitle)),
+      appBar: AppBar(title: const GroupContextSwitcher()),
       body: Column(
         children: <Widget>[
-          Padding(
-            padding: const EdgeInsets.fromLTRB(16, 8, 16, 4),
-            child: Container(
-              width: double.infinity,
-              padding: const EdgeInsets.all(12),
-              decoration: BoxDecoration(
-                color: scheme.secondaryContainer,
-                borderRadius: BorderRadius.circular(12),
-              ),
-              child: Row(
-                children: <Widget>[
-                  Icon(Icons.lock_outline, size: 18, color: scheme.onSecondaryContainer),
-                  const SizedBox(width: 8),
-                  Expanded(
-                    child: Text(
-                      l10n.shoppingPersonalBanner,
-                      style: TextStyle(
-                        color: scheme.onSecondaryContainer,
-                        fontSize: 13,
-                        fontWeight: FontWeight.w600,
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ),
           Expanded(
             child: lists.isEmpty
-                ? _EmptyShoppingLists(
-                    onCreate: () => _create(context, ref),
-                  )
+                ? _EmptyShoppingLists(onCreate: _create)
                 : ListView(
                     padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
                     children: <Widget>[
@@ -68,9 +84,9 @@ class ShoppingListsPage extends ConsumerWidget {
                           list: list,
                           items: byList[list.id] ?? const <ShoppingItem>[],
                           isActive: activeId == list.id,
-                          onOpen: () => _open(context, list),
-                          onRename: () => _rename(context, ref, list),
-                          onDelete: () => _delete(context, ref, list),
+                          onOpen: () => _openList(list),
+                          onRename: () => _rename(list),
+                          onDelete: () => _delete(list),
                         ),
                     ],
                   ),
@@ -83,7 +99,7 @@ class ShoppingListsPage extends ConsumerWidget {
                 child: SizedBox(
                   width: double.infinity,
                   child: FilledButton.icon(
-                    onPressed: () => _create(context, ref),
+                    onPressed: _create,
                     icon: const Icon(Icons.playlist_add),
                     label: Text(l10n.shoppingCreateAction),
                   ),
@@ -95,23 +111,15 @@ class ShoppingListsPage extends ConsumerWidget {
     );
   }
 
-  Future<void> _open(BuildContext context, ShoppingList list) {
-    return Navigator.of(context).push(
-      MaterialPageRoute<void>(
-        builder: (BuildContext _) => ShoppingListScreen(listId: list.id),
-      ),
-    );
-  }
-
-  Future<void> _create(BuildContext context, WidgetRef ref) async {
+  Future<void> _create() async {
     final ShoppingList? created = await createPersonalShoppingList(context, ref);
-    if (created == null || !context.mounted) {
+    if (created == null || !mounted) {
       return;
     }
-    await _open(context, created);
+    _openList(created);
   }
 
-  Future<void> _rename(BuildContext context, WidgetRef ref, ShoppingList list) async {
+  Future<void> _rename(ShoppingList list) async {
     final AppLocalizations l10n = AppLocalizations.of(context);
     final ScaffoldMessengerState messenger = ScaffoldMessenger.of(context);
     final String? name = await showShoppingListNameDialog(
@@ -130,7 +138,7 @@ class ShoppingListsPage extends ConsumerWidget {
     }
   }
 
-  Future<void> _delete(BuildContext context, WidgetRef ref, ShoppingList list) async {
+  Future<void> _delete(ShoppingList list) async {
     final AppLocalizations l10n = AppLocalizations.of(context);
     final ScaffoldMessengerState messenger = ScaffoldMessenger.of(context);
     final bool? confirmed = await showDialog<bool>(
@@ -155,6 +163,9 @@ class ShoppingListsPage extends ConsumerWidget {
     }
     try {
       await ref.read(repositoryProvider).deleteShoppingList(list.id);
+      if (mounted && _selectedListId == list.id) {
+        setState(() => _selectedListId = null);
+      }
     } on Object catch (error) {
       messenger.showSnackBar(SnackBar(content: Text(error.toString())));
     }

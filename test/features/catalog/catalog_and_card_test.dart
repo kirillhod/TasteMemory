@@ -45,8 +45,7 @@ void main() {
       await tester.pumpWidget(wrapApp(h, const CatalogPage()));
       await settleDatabase(tester);
 
-      // S5: personal banner + rows with my dots.
-      expect(find.text('Личное: эти вердикты никогда не покидают телефон'), findsOneWidget);
+      // S5: rows with my dots.
       expect(find.text('Йогурт клубничный'), findsOneWidget);
       expect(find.text('Кефир'), findsOneWidget);
       expect(_rowDot(VerdictValue.buy), findsOneWidget);
@@ -110,9 +109,8 @@ void main() {
       expect(find.text('Создать группу'), findsOneWidget);
       expect(find.text('Импорт файла'), findsOneWidget);
       expect(find.text('Войти по QR'), findsOneWidget);
-      // Personal verdicts are not shown in the family space, and the banner is gone.
+      // Personal verdicts are not shown in the family space.
       expect(find.text('Йогурт'), findsNothing);
-      expect(find.textContaining('никогда не покидают телефон'), findsNothing);
 
       final ProviderContainer container = ProviderScope.containerOf(
         tester.element(find.byType(CatalogPage)),
@@ -152,10 +150,9 @@ void main() {
       expect(_rowDot(VerdictValue.never), findsOneWidget); // mom's aggregate
       expect(find.descendant(of: find.byType(ListTile), matching: find.text('1')), findsOneWidget);
 
-      // Switching to "Личное" shows the banner and only personal rows (none).
+      // Switching to "Личное" shows only personal rows (none).
       await tester.tap(find.text('Личное'));
       await tester.pumpAndSettle();
-      expect(find.text('Личное: эти вердикты никогда не покидают телефон'), findsOneWidget);
       expect(find.text('Йогурт'), findsNothing);
       expect(find.text('Пока пусто'), findsOneWidget);
 

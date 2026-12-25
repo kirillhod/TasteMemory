@@ -187,10 +187,6 @@ class AppLocalizationsRu extends AppLocalizations {
   String get catalogTitle => 'Товары';
 
   @override
-  String get personalBanner =>
-      'Личное: эти вердикты никогда не покидают телефон';
-
-  @override
   String get searchHint => 'Поиск по названию, бренду или коду';
 
   @override
@@ -1193,10 +1189,6 @@ class AppLocalizationsRu extends AppLocalizations {
   String get shoppingTitle => 'Списки покупок';
 
   @override
-  String get shoppingPersonalBanner =>
-      'Личные списки и прогресс покупок остаются только на этом телефоне';
-
-  @override
   String get shoppingEmptyTitle => 'Списков пока нет';
 
   @override
@@ -1238,13 +1230,29 @@ class AppLocalizationsRu extends AppLocalizations {
   String get shoppingDeleteConfirm => 'Удалить';
 
   @override
-  String get shoppingActiveBadge => 'активен';
+  String get shoppingActiveBadge => 'покупки начаты';
+
+  @override
+  String get shoppingStatusActive => 'Покупки начаты';
+
+  @override
+  String get shoppingStatusPlanned => 'Покупки не начаты';
 
   @override
   String get shoppingStartAction => 'Начать покупки';
 
   @override
   String get shoppingFinishAction => 'Завершить покупки';
+
+  @override
+  String get shoppingFinishConfirmTitle => 'Завершить покупки?';
+
+  @override
+  String get shoppingFinishConfirmBody =>
+      'Взятое будет сброшено, а список и товары останутся для следующих покупок.';
+
+  @override
+  String get shoppingFinishConfirm => 'Завершить';
 
   @override
   String get shoppingStartHint =>
@@ -1388,6 +1396,10 @@ class AppLocalizationsRu extends AppLocalizations {
   @override
   String get shoppingNoItemsBody =>
       'Добавьте товары из каталога или создайте товар без кода.';
+
+  @override
+  String get shoppingActiveEmptyBody =>
+      'Сканируйте товары — они добавятся в список и отметятся взятыми.';
 
   @override
   String get shoppingScanSheetTitle => 'Товар из списка';

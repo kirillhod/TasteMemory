@@ -9,7 +9,6 @@ import '../../../core/models/models.dart';
 import '../../../core/providers.dart';
 import '../../../core/ui/product_thumb.dart';
 import '../../../l10n/generated/app_localizations.dart';
-import '../../verdict/presentation/product_card_screen.dart';
 import '../domain/shopping_scan.dart';
 
 /// S9 shopping-mode scan handler (ADR-035), shared by the scanner and tests.
@@ -17,7 +16,8 @@ import '../domain/shopping_scan.dart';
 /// * 1 unit remaining → mark taken immediately + Undo snackbar.
 /// * More than 1 remaining → confirmation sheet with quantity stepper.
 /// * Already fully taken → honest notice, no silent increment.
-/// * Not in the active list → sheet: add and take 1 / add only / open card.
+/// * Not in the active list → add with needed 1, mark taken + Undo snackbar
+///   (Undo removes the newly added line).
 Future<void> handleShoppingScanProduct({
   required BuildContext context,
   required WidgetRef ref,
@@ -91,51 +91,24 @@ Future<void> handleShoppingScanProduct({
           ),
         );
     case ShoppingScanDecision.notInList:
-      if (!context.mounted) {
-        return;
-      }
-      final _NotInListAction? action = await showModalBottomSheet<_NotInListAction>(
-        context: context,
-        showDragHandle: true,
-        builder: (BuildContext _) => _NotInListSheet(product: product),
-      );
-      if (action == null || !context.mounted) {
-        return;
-      }
-      if (action == _NotInListAction.openCard) {
-        await Navigator.of(context).push(
-          MaterialPageRoute<void>(
-            builder: (BuildContext _) => ProductCardScreen(productRef: product.ref),
-          ),
-        );
-        return;
-      }
       final ShoppingAddResult added = await repo.addShoppingItem(
         listId: list.id,
         productRef: product.ref,
         qtyNeeded: 1,
         unit: l10n.shoppingUnitDefault,
       );
-      if (action == _NotInListAction.addAndTake) {
-        await repo.setShoppingItemTaken(added.item.id, 1);
-        messenger
-          ..hideCurrentSnackBar()
-          ..showSnackBar(
-            SnackBar(
-              content: Text(l10n.shoppingScanTakenNow(product.name)),
-              action: SnackBarAction(
-                label: l10n.shoppingScanUndo,
-                onPressed: () => unawaited(repo.removeShoppingItem(added.item.id)),
-              ),
+      await repo.setShoppingItemTaken(added.item.id, 1);
+      messenger
+        ..hideCurrentSnackBar()
+        ..showSnackBar(
+          SnackBar(
+            content: Text(l10n.shoppingScanTakenNow(product.name)),
+            action: SnackBarAction(
+              label: l10n.shoppingScanUndo,
+              onPressed: () => unawaited(repo.removeShoppingItem(added.item.id)),
             ),
-          );
-      } else {
-        messenger
-          ..hideCurrentSnackBar()
-          ..showSnackBar(
-            SnackBar(content: Text(l10n.shoppingAddedToList(list.name))),
-          );
-      }
+          ),
+        );
   }
 }
 
@@ -244,74 +217,3 @@ class _ScanConfirmSheetState extends State<_ScanConfirmSheet> {
   }
 }
 
-enum _NotInListAction { addAndTake, addOnly, openCard }
-
-class _NotInListSheet extends StatelessWidget {
-  const _NotInListSheet({required this.product});
-
-  final Product product;
-
-  @override
-  Widget build(BuildContext context) {
-    final AppLocalizations l10n = AppLocalizations.of(context);
-    final ThemeData theme = Theme.of(context);
-    return SafeArea(
-      child: Padding(
-        padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: <Widget>[
-            Text(
-              l10n.shoppingScanNotInListTitle,
-              style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700),
-            ),
-            const SizedBox(height: 10),
-            Row(
-              children: <Widget>[
-                ProductThumb(product: product, size: 48),
-                const SizedBox(width: 10),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: <Widget>[
-                      Text(
-                        product.name,
-                        style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700),
-                      ),
-                      const SizedBox(height: 2),
-                      Text(
-                        l10n.shoppingScanNotInListBody(product.name),
-                        style: theme.textTheme.bodySmall,
-                      ),
-                    ],
-                  ),
-                ),
-              ],
-            ),
-            const SizedBox(height: 12),
-            FilledButton(
-              onPressed: () => Navigator.of(context).pop(_NotInListAction.addAndTake),
-              child: Text(l10n.shoppingScanAddAndTake),
-            ),
-            const SizedBox(height: 6),
-            OutlinedButton(
-              onPressed: () => Navigator.of(context).pop(_NotInListAction.addOnly),
-              child: Text(l10n.shoppingScanAddOnly),
-            ),
-            const SizedBox(height: 6),
-            OutlinedButton(
-              onPressed: () => Navigator.of(context).pop(_NotInListAction.openCard),
-              child: Text(l10n.shoppingOpenProduct),
-            ),
-            const SizedBox(height: 4),
-            TextButton(
-              onPressed: () => Navigator.of(context).pop(),
-              child: Text(l10n.cancel),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}

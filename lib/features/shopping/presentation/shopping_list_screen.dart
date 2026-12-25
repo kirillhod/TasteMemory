@@ -15,9 +15,21 @@ enum _ShoppingSort { added, alpha }
 /// local taken progress, bought bottom section, sorting and start/finish
 /// shopping (S9).
 class ShoppingListScreen extends ConsumerStatefulWidget {
-  const ShoppingListScreen({super.key, required this.listId});
+  const ShoppingListScreen({
+    super.key,
+    required this.listId,
+    this.onBack,
+    this.onFinished,
+  });
 
   final String listId;
+
+  /// When embedded in the Lists tab, returns to the list overview instead of
+  /// popping a route.
+  final VoidCallback? onBack;
+
+  /// Called after a confirmed "finish shopping" reset.
+  final VoidCallback? onFinished;
 
   @override
   ConsumerState<ShoppingListScreen> createState() => _ShoppingListScreenState();
@@ -31,7 +43,32 @@ class _ShoppingListScreenState extends ConsumerState<ShoppingListScreen> {
   }
 
   Future<void> _finishShopping(ShoppingList list) async {
+    final AppLocalizations l10n = AppLocalizations.of(context);
+    final bool? confirmed = await showDialog<bool>(
+      context: context,
+      builder: (BuildContext ctx) => AlertDialog(
+        title: Text(l10n.shoppingFinishConfirmTitle),
+        content: Text(l10n.shoppingFinishConfirmBody),
+        actions: <Widget>[
+          TextButton(
+            onPressed: () => Navigator.of(ctx).pop(false),
+            child: Text(l10n.cancel),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.of(ctx).pop(true),
+            child: Text(l10n.shoppingFinishConfirm),
+          ),
+        ],
+      ),
+    );
+    if (confirmed != true || !mounted) {
+      return;
+    }
     await ref.read(repositoryProvider).finishShoppingList(list.id);
+    if (!mounted) {
+      return;
+    }
+    widget.onFinished?.call();
   }
 
   Future<void> _changeTaken(ShoppingItem item, int delta) async {
@@ -153,7 +190,23 @@ class _ShoppingListScreenState extends ConsumerState<ShoppingListScreen> {
 
     return Scaffold(
       appBar: AppBar(
-        title: Text(list.name, overflow: TextOverflow.ellipsis),
+        leading: widget.onBack == null ? null : BackButton(onPressed: widget.onBack),
+        title: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: <Widget>[
+            Text(list.name, maxLines: 1, overflow: TextOverflow.ellipsis),
+            Text(
+              isActive ? l10n.shoppingStatusActive : l10n.shoppingStatusPlanned,
+              style: theme.textTheme.labelSmall?.copyWith(
+                color: isActive
+                    ? theme.colorScheme.primary
+                    : theme.colorScheme.onSurfaceVariant,
+                fontWeight: isActive ? FontWeight.w700 : FontWeight.w500,
+              ),
+            ),
+          ],
+        ),
         actions: <Widget>[
           if (isActive)
             IconButton(
@@ -200,7 +253,10 @@ class _ShoppingListScreenState extends ConsumerState<ShoppingListScreen> {
           Expanded(
             child: items.isEmpty
                 ? _EmptyList(
-                    onAdd: () => showAddShoppingItemSheet(context, ref, listId: widget.listId),
+                    active: isActive,
+                    onAdd: isActive
+                        ? null
+                        : () => showAddShoppingItemSheet(context, ref, listId: widget.listId),
                   )
                 : ListView(
                     padding: const EdgeInsets.fromLTRB(8, 6, 8, 16),
@@ -243,7 +299,7 @@ class _ShoppingListScreenState extends ConsumerState<ShoppingListScreen> {
                     ],
                   ),
           ),
-          if (items.isNotEmpty)
+          if (!isActive && items.isNotEmpty)
             SafeArea(
               top: false,
               child: Padding(
@@ -374,9 +430,10 @@ class _ShoppingItemTile extends StatelessWidget {
 }
 
 class _EmptyList extends StatelessWidget {
-  const _EmptyList({required this.onAdd});
+  const _EmptyList({required this.active, required this.onAdd});
 
-  final VoidCallback onAdd;
+  final bool active;
+  final VoidCallback? onAdd;
 
   @override
   Widget build(BuildContext context) {
@@ -395,13 +452,18 @@ class _EmptyList extends StatelessWidget {
               style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700),
             ),
             const SizedBox(height: 6),
-            Text(l10n.shoppingNoItemsBody, textAlign: TextAlign.center),
-            const SizedBox(height: 16),
-            FilledButton.icon(
-              onPressed: onAdd,
-              icon: const Icon(Icons.add),
-              label: Text(l10n.shoppingAddItemAction),
+            Text(
+              active ? l10n.shoppingActiveEmptyBody : l10n.shoppingNoItemsBody,
+              textAlign: TextAlign.center,
             ),
+            if (onAdd != null) ...<Widget>[
+              const SizedBox(height: 16),
+              FilledButton.icon(
+                onPressed: onAdd,
+                icon: const Icon(Icons.add),
+                label: Text(l10n.shoppingAddItemAction),
+              ),
+            ],
           ],
         ),
       ),

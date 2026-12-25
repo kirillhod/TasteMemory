@@ -425,12 +425,6 @@ abstract class AppLocalizations {
   /// **'Товары'**
   String get catalogTitle;
 
-  /// No description provided for @personalBanner.
-  ///
-  /// In ru, this message translates to:
-  /// **'Личное: эти вердикты никогда не покидают телефон'**
-  String get personalBanner;
-
   /// No description provided for @searchHint.
   ///
   /// In ru, this message translates to:
@@ -2158,12 +2152,6 @@ abstract class AppLocalizations {
   /// **'Списки покупок'**
   String get shoppingTitle;
 
-  /// No description provided for @shoppingPersonalBanner.
-  ///
-  /// In ru, this message translates to:
-  /// **'Личные списки и прогресс покупок остаются только на этом телефоне'**
-  String get shoppingPersonalBanner;
-
   /// No description provided for @shoppingEmptyTitle.
   ///
   /// In ru, this message translates to:
@@ -2245,8 +2233,20 @@ abstract class AppLocalizations {
   /// No description provided for @shoppingActiveBadge.
   ///
   /// In ru, this message translates to:
-  /// **'активен'**
+  /// **'покупки начаты'**
   String get shoppingActiveBadge;
+
+  /// No description provided for @shoppingStatusActive.
+  ///
+  /// In ru, this message translates to:
+  /// **'Покупки начаты'**
+  String get shoppingStatusActive;
+
+  /// No description provided for @shoppingStatusPlanned.
+  ///
+  /// In ru, this message translates to:
+  /// **'Покупки не начаты'**
+  String get shoppingStatusPlanned;
 
   /// No description provided for @shoppingStartAction.
   ///
@@ -2259,6 +2259,24 @@ abstract class AppLocalizations {
   /// In ru, this message translates to:
   /// **'Завершить покупки'**
   String get shoppingFinishAction;
+
+  /// No description provided for @shoppingFinishConfirmTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Завершить покупки?'**
+  String get shoppingFinishConfirmTitle;
+
+  /// No description provided for @shoppingFinishConfirmBody.
+  ///
+  /// In ru, this message translates to:
+  /// **'Взятое будет сброшено, а список и товары останутся для следующих покупок.'**
+  String get shoppingFinishConfirmBody;
+
+  /// No description provided for @shoppingFinishConfirm.
+  ///
+  /// In ru, this message translates to:
+  /// **'Завершить'**
+  String get shoppingFinishConfirm;
 
   /// No description provided for @shoppingStartHint.
   ///
@@ -2511,6 +2529,12 @@ abstract class AppLocalizations {
   /// In ru, this message translates to:
   /// **'Добавьте товары из каталога или создайте товар без кода.'**
   String get shoppingNoItemsBody;
+
+  /// No description provided for @shoppingActiveEmptyBody.
+  ///
+  /// In ru, this message translates to:
+  /// **'Сканируйте товары — они добавятся в список и отметятся взятыми.'**
+  String get shoppingActiveEmptyBody;
 
   /// No description provided for @shoppingScanSheetTitle.
   ///
