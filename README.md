@@ -156,7 +156,17 @@ entries win, legacy key removed), and import validation errors use structured
 `ImportIssue` codes mapped to ru/en ARB texts instead of Russian strings in core. 246
 tests green.
 
-Verified (2026-12-25):
+**v0.11.0 — group shopping lists (ADR-040):** DB v9 list/line tombstones, group lists
+and referenced products in group/author bundles, per-line merge by version +
+`canonicalJson`, local-only `takenQty`; Lists tab group context, "для кого" assignee,
+group opinion hints in shopping mode, viewer/left read-only. 263 tests green. Verified
+(2026-12-25): `flutter analyze` clean; `flutter test --timeout 60s` 263 green; APK 0.11.0
+`arm64-v8a` 29.8 MB / `armeabi-v7a` 26.5 MB / `x86_64` 32.0 MB (versionCode 2025),
+installed over 0.10.2 on the test phone — launch clean, existing data preserved across the live
+v8→v9 migration, no app errors in logcat; copies `TasteMemory-0.11.0-<abi>.apk` are next
+to the build output. Live two-phone LAN check pending.
+
+Verified v0.10.2 (2026-12-25):
 
 - `flutter analyze` — clean;
 - `flutter test` — 246 tests, all green (core, drift DB + v4→v5/v5→v6/v6→v7/v7→v8
