@@ -224,8 +224,8 @@ camera, notifications, SAF, LAN are live-device only (SPEC §11), fakes in tests
   phone, launch/logcat check, commit + tag `v<ver>`.
 - Decision made → ADR-lite in `docs/DECISIONS.md` (date, status, decision, why,
   consequences) + open-questions row if needed. Capabilities/tests changed → update
-  `docs/TEST_PLAN.md` and `README.md`. `docs/SPEC.md` only by owner. New records use the
-  actual date. Report format after a step: **done / test status / next / blockers**.
+  `docs/TEST_PLAN.md`; release notes/build checks → `CHANGELOG.md` (not `README.md`).
+  `docs/SPEC.md` only by owner. Use actual dates. Report: **done / test status / next / blockers**.
 
 ## 9. Known limitations (phase 1/2, not bugs)
 
