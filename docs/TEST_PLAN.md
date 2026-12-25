@@ -35,7 +35,7 @@ SPEC §11).
 
 ## 2. Automated tests (actually in the repository)
 
-`flutter test` — **279 tests, all green** (2026-12-25; after v0.3.0–v0.10.2 + ADR-040–043):
+`flutter test` — **280 tests, all green** (2026-12-25; after v0.3.0–v0.10.2 + ADR-040–043):
 
 | File | What it verifies |
 |---|---|
@@ -44,7 +44,7 @@ SPEC §11).
 | `test/core/code_resolver_test.dart` | EAN-13/8, UPC-A, UPC-E (4 folding branches), weight prefix 2, DataMatrix, invite QR vs URL QR, manual input |
 | `test/core/merge_test.dart` | `mergeVerdict` (versions, tombstone/resurrection, tie-break), commutativity/idempotency, `mergeProduct`, `mergeMember`/`mergeManifest` (rejoin, roles, foreign group); ADR-040 `mergeShoppingList(s)`/`mergeShoppingItem(s)` (versions, tombstones, line key without local id, commutative/idempotent); ADR-041 user-edited product wins over newer OFF-only record and keeps intentional blanks |
 | `test/core/export_format_test.dart` | round-trip, snake_case + `schema_version`, rejection of newer/older schemas, group/personal bundle privacy, data validation (including `photo_hash`), v0.10.2 structured `ImportIssue` reasons; ADR-040 shopping lists/lines round-trip (no `taken_qty`), privacy refusals, list/line validation issues; ADR-041 `user_edited` round-trip and default false for old files |
-| `test/core/app_theme_test.dart` | ADR-042: `AppAccent` parsing/fallback, five distinct palettes, WCAG contrast ≥4.5 for primary/surface/containers/error in light and dark |
+| `test/core/app_theme_test.dart` | ADR-042: `AppAccent` parsing/fallback, five distinct palettes, WCAG contrast ≥4.5 for primary/surface/containers/error in light and dark; verdict button selected/unselected icon+label contrast ≥4.5 (≥7 unselected) across all palettes and themes |
 | `test/core/emoji_input_test.dart` | ADR-043: one grapheme cluster (composite/family/flags), fallback 🙂, `SingleEmojiInputFormatter` limits input |
 | `test/core/photo_archive_test.dart` | v0.5.0: SHA-256 photo hashes, ZIP round-trip `JSON + photos/<hash>.webp`, ZIP/JSON auto-detection, hash mismatch rejection, ZIP without JSON, broken/non-UTF8 bytes |
 | `test/data/photo_transfer_test.dart` | v0.5.0: `photoHash` on create/edit/remove photo, `collectPhotoBytes`, ZIP import saves photos to `docs/photos/<hash>.<ext>` and updates `photoPath`, old photo never overwrites new |

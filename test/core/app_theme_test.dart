@@ -2,7 +2,9 @@ import 'dart:math' as math;
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:tastememory/core/models/models.dart';
 import 'package:tastememory/core/theme/app_theme.dart';
+import 'package:tastememory/core/ui/verdict_style.dart';
 
 double _luminance(Color color) {
   double channel(double c) => c <= 0.03928 ? c / 12.92 : math.pow((c + 0.055) / 1.055, 2.4).toDouble();
@@ -55,6 +57,41 @@ void main() {
           greaterThanOrEqualTo(4.5),
           reason: 'error/onError for ${accent.id} ${theme.brightness}',
         );
+      }
+    }
+  });
+
+  test('verdict button foregrounds stay readable on all accents and both themes', () {
+    for (final AppAccent accent in AppAccent.values) {
+      for (final ThemeData theme in <ThemeData>[
+        AppTheme.light(accent: accent),
+        AppTheme.dark(accent: accent),
+      ]) {
+        final Brightness brightness = theme.brightness;
+        final ColorScheme scheme = theme.colorScheme;
+        for (final VerdictValue value in VerdictValue.values) {
+          // Selected: white icon/label on the solid verdict color.
+          expect(
+            _contrast(Colors.white, verdictColor(value)),
+            greaterThanOrEqualTo(4.5),
+            reason: 'selected ${value.name} ${accent.id} $brightness',
+          );
+          // Unselected: ink on the tinted button background over the surface.
+          final Color background = Color.alphaBlend(
+            verdictColor(value).withValues(alpha: verdictButtonTintAlpha(brightness)),
+            scheme.surface,
+          );
+          expect(
+            _contrast(verdictButtonForeground(value, brightness), background),
+            greaterThanOrEqualTo(4.5),
+            reason: 'unselected ${value.name} ${accent.id} $brightness',
+          );
+          expect(
+            _contrast(verdictButtonForeground(value, brightness), background),
+            greaterThanOrEqualTo(7),
+            reason: 'unselected ${value.name} ${accent.id} $brightness should be comfortable',
+          );
+        }
       }
     }
   });

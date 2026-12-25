@@ -160,6 +160,13 @@ entries win, legacy key removed), and import validation errors use structured
 `ImportIssue` codes mapped to ru/en ARB texts instead of Russian strings in core. 246
 tests green.
 
+**v0.12.1 — readable verdict button colors:** unselected "Беру / Не беру / Нейтрально"
+buttons now use deep ink (light theme) or light ink (dark theme) on a softer tint; selected
+buttons keep white on the solid verdict color. Contrast checked for all 5 accents in both
+themes (≥7:1 unselected, ≥4.5:1 selected). Verified (2026-12-25): `flutter analyze` clean;
+280 tests green; APK 0.12.1 (versionCode 2028) installed over 0.12.0 on the test phone — launch
+clean; copies `TasteMemory-0.12.1-<abi>.apk`.
+
 **v0.12.0 — editable product details, appearance, photo viewer, single emoji (ADR-041..043):**
 product editing covers name, brand, photo, ingredients, allergens, quantity, categories,
 manufacturer and origin; user edits/clears set `user_edited` (DB v10) and are protected

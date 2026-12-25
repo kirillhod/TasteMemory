@@ -51,6 +51,26 @@ Color verdictColor(VerdictValue value) => switch (value) {
   VerdictValue.never => const Color(0xFFC62828),
 };
 
+/// Tint alpha for an unselected verdict button background.
+double verdictButtonTintAlpha(Brightness brightness) =>
+    brightness == Brightness.light ? 0.10 : 0.18;
+
+/// High-contrast foreground (icon + label) for an unselected verdict button:
+/// deep ink on light tint, light ink on dark tint. Selected buttons use white
+/// on the solid [verdictColor] and meet WCAG contrast too.
+Color verdictButtonForeground(VerdictValue value, Brightness brightness) =>
+    switch (value) {
+      VerdictValue.buy => brightness == Brightness.light
+          ? const Color(0xFF14532D)
+          : const Color(0xFFA5D6A7),
+      VerdictValue.neutral => brightness == Brightness.light
+          ? const Color(0xFF303030)
+          : const Color(0xFFE0E0E0),
+      VerdictValue.never => brightness == Brightness.light
+          ? const Color(0xFF7F1D1D)
+          : const Color(0xFFFCA5A5),
+    };
+
 String spaceLabel(AppLocalizations l10n, Space space) =>
     space == Space.personal ? l10n.spacePersonal : l10n.spaceGroup;
 

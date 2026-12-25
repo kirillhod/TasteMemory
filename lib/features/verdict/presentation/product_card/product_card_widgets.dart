@@ -249,13 +249,17 @@ class _VerdictButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final AppLocalizations l10n = AppLocalizations.of(context);
-    final bool dark = Theme.of(context).brightness == Brightness.dark;
+    final Brightness brightness = Theme.of(context).brightness;
     final Color color = verdictColor(value);
     return FilledButton.icon(
       onPressed: onTap,
       style: FilledButton.styleFrom(
-        backgroundColor: selected ? color : color.withValues(alpha: 0.14),
-        foregroundColor: selected || dark ? Colors.white : color,
+        backgroundColor: selected
+            ? color
+            : color.withValues(alpha: verdictButtonTintAlpha(brightness)),
+        foregroundColor: selected
+            ? Colors.white
+            : verdictButtonForeground(value, brightness),
         side: BorderSide(color: color.withValues(alpha: 0.5)),
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
       ),
