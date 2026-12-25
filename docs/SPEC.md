@@ -76,7 +76,8 @@ lands in the sync folder, LAN exchange or group export. Not a flag in a shared f
 
 **Entities (conceptually):**
 - Product: gtin (GTIN-14, nullable for manual), local_id (UUID), name, brand?,
-  photo_path?, source (off|manual), created_at, schema_version
+  photo_path?, optional OFF details (ingredients, allergens, quantity, categories,
+  manufacturer, origin), source (off|manual), created_at, schema_version
 - Verdict: author_id, product_ref (gtin|uuid), space (personal|group),
   value (buy|neutral|never), stars (1–5)?, note?, updated_at,
   version (monotonic within an author), deleted (tombstone)
@@ -115,7 +116,7 @@ verdict is written.
 | S0 | Onboarding | Value in one phrase → permissions (camera required, notifications optional) → "Just me / With family" (skippable) |
 | S1 | Products | Space switch, search, filters (🟢/🔴/⚪/all), row: photo+name+my dot+family aggregate |
 | S2 | Scanner | Fullscreen, fixed formats, torch, tap-focus, zoom, duplicate debounce; "Can't scan? Enter code / manually"; group QR → route to join |
-| S3 | Product card | 3 states: (a) my verdict exists — banner+stars+note+family opinions+lock; (b) no verdict — 3 verdict buttons + "try"; (c) unknown — quick add, OFF async, prefix 2 → binding, DataMatrix → GTIN silently |
+| S3 | Product card | 3 states: (a) my verdict exists — banner+stars+note+family opinions+lock; (b) no verdict — 3 verdict buttons + "try"; (c) unknown — quick add, OFF async, prefix 2 → binding, DataMatrix → GTIN silently; expandable OFF details (ingredients, allergens, weight, category, manufacturer, place of manufacture) |
 | S4 | Try | List of unrated items, swipe to rate/remove, inexact evening reminder → S3b |
 | S5 | Personal | Same as S1 + banner "never leaves the phone" + locks |
 | S6.0 | Family (no group) | [Create] [Join by QR] [Import file] |
@@ -153,8 +154,10 @@ shop and sees "Dad 🟢 buy the strawberry one". Fully offline.
   repeat of the same code < 2 s → one card; manual input validates the check digit;
   fully offline; group QR → join, not a product card.
 - S3: one tap writes a verdict instantly offline; OFF enrichment is async and does NOT
-  block the UI; lock moves to personal + tombstone in group; freshness line only at
-  > 24 h.
+  block the UI; OFF details (ingredients, allergens, weight, category, manufacturer,
+  place of manufacture) appear in an expandable section on the card and stay available
+  offline after enrichment; lock moves to personal + tombstone in group; freshness line
+  only at > 24 h.
 - S4: reminder is inexact in the 19–21 window, WITHOUT SCHEDULE_EXACT_ALARM; survives
   app close and reboot; rating removes the item from the queue.
 - S5: the personal file is physically absent from the sync folder (invariant test).

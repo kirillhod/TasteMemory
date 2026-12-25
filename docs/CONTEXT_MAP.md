@@ -30,11 +30,11 @@ tables → targeted grep by symbol**. Read `AGENTS.md` first; canon is `docs/SPE
 
 | File | Key symbols | Read/change when |
 |---|---|---|
-| `models/models.dart` | `Product` (`ref = gtin ?? localId`, `photoHash`), `Verdict`, `AuthorProfile`, `GroupManifest`, `CodeAlias`, `ShoppingList`/`ShoppingItem`, `ExportBundle`, `TryEntry`, enums, `kSchemaVersion` | JSON formats, entity fields; `build_runner` after edits |
+| `models/models.dart` | `Product` (`ref = gtin ?? localId`, `photoHash`), `Verdict`, `AuthorProfile`, `GroupManifest`, `CodeAlias`, `ShoppingList`/`ShoppingItem`, `ExportBundle`, `TryEntry`, enums, `kSchemaVersion` | JSON formats/fields; `build_runner` after edits |
 | `gtin/gtin.dart` | `validateGtin`, `isValidGtin`, `normalizeToGtin14`, `GtinError` | GS1 check digit |
 | `gs1/gs1.dart` | `parseGs1Gtin`, `looksLikeGs1` | DataMatrix "Chestny ZNAK" (AI 01; AI 21 dropped) |
 | `barcode/code_resolver.dart` | `resolveBarcode`, `ResolvedCode` → `GtinProductCode` / `WeightProductCode` / `InviteQrCode` / `UnknownCode`, `expandUpcEToUpcA` | classification of any scanned/entered code |
-| `db/app_database.dart` | tables `Products`, `Verdicts` (+`group_id` PK), `ProductCodes`, `TryItems`, `KnownAuthors`, `Settings`, `GroupFreshness`, `ShoppingLists`, `ShoppingListItems`; `memory()`, `openAppDatabaseFile()`; `schemaVersion = 6` (v5 freshness, v6 shopping) | DB schema; `build_runner` after edits |
+| `db/app_database.dart` | tables `Products`, `Verdicts` (+`group_id` PK), `ProductCodes`, `TryItems`, `KnownAuthors`, `Settings`, `GroupFreshness`, `ShoppingLists`, `ShoppingListItems`; `memory()`, `openAppDatabaseFile()`; `schemaVersion = 7` (v5 freshness, v6 shopping, v7 OFF details) | DB schema/`build_runner` after edits |
 | `data/tastememory_repository.dart` | `TasteMemoryRepository`: watch streams, onboarding/profile, groups (create/join/manage/active context/roles), products/verdicts (writers, D2 lock, D4 merge, aliases, try, OFF), shopping lists (`shopping_*`, local `takenQty`), photos, export/import/transfer/remove | any data operation |
 | `data/setting_keys.dart` | `SettingKeys.*` (`profileId`, `onboardingDone`, `defaultSpace`, `appLanguage`, `reminder*`, `lockWarned`, `groupManifests`, `activeGroupId`, `activeSpace`, `activeShoppingListId`) | new local settings |
 | `data/view_models.dart` | `ProductCardData`, `TryQueueItem` | UI models derived from streams |
@@ -43,7 +43,7 @@ tables → targeted grep by symbol**. Read `AGENTS.md` first; canon is `docs/SPE
 | `sync_core/invite.dart` | `Invite` (`toUri`, `tryParse`, `toJson`, `fromManifest`) | QR/file invite `tastememory://invite?...` |
 | `sync_core/photo_archive.dart` | `photoHashHex`, `encodeExportZip`, `decodeExportZip`, `decodeExportBytes`, `DecodedExportArchive` | ZIP "JSON + `photos/<sha256>.webp`" (Q7/ADR-026) |
 | `sync_core/lan_sync.dart`, `background_sync.dart`, `hotspot.dart` | `LanSyncServer`, `LanSyncNode`, `exchangeWithPeer`, `LanPeer`, `LanSyncService`; `BackgroundSyncCoordinator`, `runBackgroundLanSync`; `HotspotService`/`MethodChannelHotspotService` | LAN sync, hotspot, workmanager (ADR-028) |
-| `off/off_client.dart`, `off/off_enricher.dart` | `OffClient.fetchByGtin/parseResponse/toOffCode`, `OffEnricher.enrich/isFallbackName` | OFF enrichment (async, errors swallowed) |
+| `off/off_client.dart`, `off/off_enricher.dart` | `OffClient.fetchByGtin/parseResponse/toOffCode`, `OffEnricher.enrich/isFallbackName` | OFF enrichment (async, errors swallowed; details fill-only) |
 | `files/photo_picker.dart`, `files/file_transfer.dart` | `PhotoSource` (`gallery`/`camera`), `PhotoPicker`/`DevicePhotoPicker` (`pickAndCompress`/`pickAvatar` — WebP, JPEG fallback, data URI), `FileTransfer`/`SafFileTransfer`/`PickedTextFile` | photos/avatar and SAF files (interfaces exist for test fakes) |
 | `reminders/reminder_gateway.dart`, `reminder_coordinator.dart` | `ReminderGateway`/`LocalReminderGateway`, `ReminderCoordinator` (`start`, `requestPermission`, `syncNow`, `notificationsEnabled`) | inexact reminders |
 | `providers.dart` | all Riverpod providers (see §4) | wiring UI to data/services |
@@ -58,7 +58,7 @@ tables → targeted grep by symbol**. Read `AGENTS.md` first; canon is `docs/SPE
 | S0 Onboarding | `onboarding/onboarding_screen.dart` | 3 taps to "Just me"; "With group" → `CreateFamilyScreen` |
 | S1/S5 Products/Personal | `catalog/presentation/catalog_page.dart`, `catalog/domain/catalog_view.dart` | `buildCatalog`, `CatalogRow`, `CatalogFilter`, `isStaleAuthor` (> 24 h) |
 | S2 Scanner | `scanner/presentation/scanner_tab.dart`, `unknown_product_screen.dart`, `widgets/{manual_code_dialog,scanner_overlay}.dart`; `scanner/domain/{scan_formats,scan_debounce,scan_code,scanner_wake_policy}.dart`; `scanner/application/{scanner_providers,startup_channel}.dart` | `_onDetect` → `pickScannedCode` → `ScanDebouncer` → `resolveBarcode`; camera policy ADR-027; `UnknownProductScreen` = S3c/D5 (photo first, ADR-036) |
-| S3 Product card | `verdict/presentation/product_card_screen.dart`, `manual/product_edit_screen.dart` | `_put`, `_delete` (D3), `_lock` (D2), `_toggleTry`, `_mergeInto` (D4), "Edit product" → `ProductEditScreen`; states (a)/(b) |
+| S3 Product card | `verdict/presentation/product_card_screen.dart`, `manual/product_edit_screen.dart` | `_put`, `_delete` (D3), `_lock` (D2), `_toggleTry`, `_mergeInto` (D4), "Edit product" → `ProductEditScreen`; OFF details tile; states (a)/(b) |
 | S8 Manual add / edit | `manual/manual_add_screen.dart`, `manual/product_edit_screen.dart` | pops `productRef`; optional photo (`showPhotoSourceSheet`); duplicate hint; edit name/brand/photo |
 | S9 Shopping lists | `shopping/presentation/{shopping_lists_page,shopping_list_screen,shopping_actions,shopping_scan_flow}.dart`, `shopping/domain/shopping_scan.dart` | `Lists` inline (bottom nav; active replaces overview; context); plan `N unit` vs `taken/needed`+/−; finish confirm; unlisted scan takes; local `takenQty`; sync stage 2 |
 | S4 Try queue | `try_queue/try_queue_page.dart` | `Dismissible` (`confirmDismiss` always `false`, list driven by stream), reminder banners |
@@ -101,7 +101,7 @@ restarts on switch; stops in Personal), `hotspotProvider`,
 |---|---|---|---|
 | Add/change a model or JSON field | `models.dart`, `export_format.dart` (`_validateBundle`), `merge.dart`, `repository` mappers/companions | `export_format_test`, `merge_test`, `repository_invariants_test` | do not change `schema_version` without maintainer; `build_runner` after edits |
 | Merge/import rules | `merge.dart`, `export_format.dart`, `repository.importBundle` | `merge_test`, `repository_invariants_test` (import sections) | no cross-author LWW; keep idempotent/commutative |
-| New drift table/column | `db/app_database.dart` → `build_runner` → `repository` (streams/mappers) | `db_smoke_test`, `repository_invariants_test` | `schemaVersion=6`, migration in `onUpgrade` |
+| New drift table/column | `db/app_database.dart` → `build_runner` → `repository` (streams/mappers) | `db_smoke_test`, `repository_invariants_test` | `schemaVersion=7`, migration in `onUpgrade` |
 | UI screen/flow | the `features/…` file + `providers.dart` + ARB | widget test under `test/features/…` using `test_harness` | all strings in ARB (ru template + en), `gen-l10n`; not `flutter/material.dart` |
 | Scanner, formats, codes | `scan_formats.dart` (`kScanFormats`), `scanner_tab.dart`, `scanner_wake_policy.dart`, `code_resolver.dart` | `scan_formats_test`, `code_resolver_test`, `scan_debounce_test`, `scanner_wake_policy_test` | fixed 6 formats; camera on demand + 12 s grace (ADR-027) |
 | Product card (S3) | `product_card_screen.dart` (by method), `verdict_style.dart`, `freshness.dart` | `catalog_and_card_test` | D2 once (`lock_warned`); deletion = tombstone only (D3) |

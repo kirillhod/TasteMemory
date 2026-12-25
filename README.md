@@ -17,7 +17,7 @@ Full specification — [docs/SPEC.md](docs/SPEC.md). Decision registry —
 For agents and new contributors: [AGENTS.md](AGENTS.md) and
 [docs/CONTEXT_MAP.md](docs/CONTEXT_MAP.md). All project documentation is in English.
 
-## Current status: phase 2 + multi-group + shopping lists stage 1; v0.9.5
+## Current status: phase 2 + multi-group + shopping lists stage 1; v0.10.0
 
 Phase 0 gate accepted on device 1 (ADR-014); phase 1 (local MVP + manual
 file exchange) is complete; tags `v0.2.0`–`v0.5.1`.
@@ -130,10 +130,15 @@ Modern features (phase 1 + 0.9.0):
   auto-take + Undo and confirmation sheet for partial quantities; group lists/sync are
   the next stage.
 
+**v0.10.0 — Open Food Facts details (ADR-037):** the product card has a collapsed
+"Состав и характеристики" section showing ingredients, allergens, weight, category,
+manufacturer and place of manufacture fetched asynchronously from OFF; details are
+stored locally (DB schema v7, migration v6→v7) and sync/merge as product metadata.
+
 Verified (2026-12-25):
 
 - `flutter analyze` — clean;
-- `flutter test` — 238 tests, all green (core, drift DB + v4→v5/v5→v6 migrations and
+- `flutter test` — 242 tests, all green (core, drift DB + v4→v5/v5→v6/v6→v7 migrations and
   invariants 1–7, OFF, LAN loopback exchange, roles/leave, multi-group isolation/context
   switcher/transfer, group management/per-group freshness/active-context LAN coordinator,
   shopping lists/personal progress/manual products/scan flow/inline tab with bottom
@@ -141,15 +146,15 @@ Verified (2026-12-25):
   unsaved-note guard, widget tests for onboarding, catalog, card,
   group/import/QR-join/sync/hotspot, settings, try queue, product editing, avatar and
   photo source, manifest invariants);
-- `flutter build apk --release --split-per-abi` — APK 0.9.5: `arm64-v8a` 29.6 MB,
-  `armeabi-v7a` 26.4 MB, `x86_64` 31.9 MB (versionName 0.9.5, versionCode 2021). `aapt2`:
+- `flutter build apk --release --split-per-abi` — APK 0.10.0: `arm64-v8a` 29.8 MB,
+  `armeabi-v7a` 26.4 MB, `x86_64` 31.9 MB (versionName 0.10.0, versionCode 2022). `aapt2`:
   `com.kirillhod.tastememory`, label `TasteMemory`, minSdk 24, targetSdk 36, compileSdk
   37, permissions without `SCHEDULE_EXACT_ALARM`, storage, location or
   `FOREGROUND_SERVICE*` (workmanager foreground permissions explicitly removed via
   `tools:node="remove"`; `VIBRATE`, `WAKE_LOCK` and `CHANGE_WIFI_STATE` remain normal
   permissions; `NEARBY_WIFI_DEVICES` has `neverForLocation`), reminder receivers in
-  place. 0.9.5 installed on the test phone (launch clean; interactive check manual because the device
-  blocks adb input); copies `TasteMemory-0.9.5-<abi>.apk` are next to the build output.
+  place. 0.10.0 installed on the test phone (launch clean; interactive check manual because the device
+  blocks adb input); copies `TasteMemory-0.10.0-<abi>.apk` are next to the build output.
 - APK size: `arm64-v8a` 29.4 MB is above the ~25 MB target (23.1 MB in phase 0; +0.8 MB
   in 0.5.0 from `archive`/`crypto`). Weight added by SQLite (`sqlite3`),
   `flutter_local_notifications`, `image_picker`, `flutter_image_compress`,

@@ -914,7 +914,27 @@ working assumptions were accepted. Disputed items go to "Open questions" for the
     unchanged note on Back: the note controller listener keeps `PopScope.canPop` in
     sync while typing and after the post-frame note load rebuild, and `_confirmLeave`
     skips the dialog when the note matches the saved text.
-  - Tests: 237 green; stage 2 (group lists and sync) is next.
+  - Tests: 242 green (v0.10.0); stage 2 (group lists and sync) is next.
+
+## ADR-037. Open Food Facts product details on the expanded card (v0.10.0)
+
+- **Date:** 2026-12-25
+- **Status:** accepted
+- **Decision:** `OffClient` requests and parses `ingredients_text_ru` /
+  `ingredients_text`, `allergens` / `allergens_tags`, `quantity`, `categories_ru` /
+  `categories` / `categories_tags`, `manufacturers`, `manufacturing_places` /
+  `origins` / `origins_tags` / `countries_tags` (taxonomy tags are humanized).
+  `Product` stores optional `ingredients`, `allergens`, `quantity`, `categories`,
+  `manufacturer`, `origin` (DB v7, migration v6→v7); `OffEnricher` fills non-empty
+  values only and never clears existing fields. Details are product metadata
+  (export/import/merge fill blanks). `ProductCardScreen` shows a collapsed
+  `ExpansionTile` ("Состав и характеристики") with rows for present fields;
+  manufacturer falls back to brand; OFF attribution mentions details.
+- **Why:** maintainer asked to expand the card and see composition, allergens, weight,
+  category, manufacturer and place of manufacture instead of only the brand.
+- **Consequences:** details work offline after enrichment; no new packages/network
+  paths; tests in `off_test`, `repository_invariants_test`, `merge_test`,
+  `db_smoke_test`, `catalog_and_card_test`. 242 tests green.
 
 ## ADR-036. Unknown product "add with photo" picks the photo first (v0.9.5)
 
@@ -935,7 +955,7 @@ working assumptions were accepted. Disputed items go to "Open questions" for the
 |---|---|---|---|
 | Q1 | ~~Benchmark runs on 3 devices and gate decision~~ — **closed 2026-12-24:** gate accepted on device 1 (ADR-014) | — | — |
 | Q2 | Upload-keystore and signing maintainer for RuStore/Play | **Deferred by maintainer (2026-12-24)** — return before store builds | Debug signing for internal builds only |
-| Q3 | ~~OFF: confirm parameters~~ — **closed 2026-12-24:** maintainer said "set it like that for now" — keep `world.openfoodfacts.org` API v2, fields `product_name, brands, image_front_small_url, image_front_url, status`, timeouts 4/6 s, User-Agent `TasteMemory/0.3.2 (Android; personal taste memory)`. Revisit contact/domain if needed | — | Current values; network only for enrichment |
+| Q3 | ~~OFF: confirm parameters~~ — **closed 2026-12-24:** maintainer said "set it like that for now" — keep `world.openfoodfacts.org` API v2, timeouts 4/6 s, User-Agent `TasteMemory/0.3.2 (Android; personal taste memory)`. v0.10.0 adds detail fields (ADR-037). Revisit contact/domain if needed | — | Current values; network only for enrichment |
 | Q4 | ~~Copyright and license~~ — **closed 2026-12-24:** it was decided to choose **GPL-3.0-or-later** (free app on Google Play/RuStore + open GitHub repo; closed forks prohibited). Copyright: `2026 Khodyrev Kirill`. `LICENSE` replaced with full GPLv3 text, README got a "License" section (including the TasteMemory name/logo note) — ADR-023 | — | Implemented |
 | Q5 | ~~English draft~~ — **in progress:** maintainer (2026-12-24) asked for a language switch in settings to review the en text and give feedback. In 0.3.2 the language choice "System / Русский / English" (`app_language`) was added, notifications follow it. en text remains a draft until review | After review | en draft used only when en is selected / system is English |
 | Q6 | `path_provider` added beyond §7 (needed by drift for DB/photo/export paths). OK? | Non-blocking | Used |
