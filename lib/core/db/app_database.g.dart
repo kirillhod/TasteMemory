@@ -2401,18 +2401,6 @@ class $KnownAuthorsTable extends KnownAuthors
     type: DriftSqlType.string,
     requiredDuringInsert: false,
   );
-  static const VerificationMeta _lastReceivedAtMeta = const VerificationMeta(
-    'lastReceivedAt',
-  );
-  @override
-  late final GeneratedColumn<DateTime> lastReceivedAt =
-      GeneratedColumn<DateTime>(
-        'last_received_at',
-        aliasedName,
-        true,
-        type: DriftSqlType.dateTime,
-        requiredDuringInsert: false,
-      );
   static const VerificationMeta _updatedAtMeta = const VerificationMeta(
     'updatedAt',
   );
@@ -2425,14 +2413,7 @@ class $KnownAuthorsTable extends KnownAuthors
     requiredDuringInsert: true,
   );
   @override
-  List<GeneratedColumn> get $columns => [
-    id,
-    name,
-    emoji,
-    avatar,
-    lastReceivedAt,
-    updatedAt,
-  ];
+  List<GeneratedColumn> get $columns => [id, name, emoji, avatar, updatedAt];
   @override
   String get aliasedName => _alias ?? actualTableName;
   @override
@@ -2470,15 +2451,6 @@ class $KnownAuthorsTable extends KnownAuthors
         avatar.isAcceptableOrUnknown(data['avatar']!, _avatarMeta),
       );
     }
-    if (data.containsKey('last_received_at')) {
-      context.handle(
-        _lastReceivedAtMeta,
-        lastReceivedAt.isAcceptableOrUnknown(
-          data['last_received_at']!,
-          _lastReceivedAtMeta,
-        ),
-      );
-    }
     if (data.containsKey('updated_at')) {
       context.handle(
         _updatedAtMeta,
@@ -2512,10 +2484,6 @@ class $KnownAuthorsTable extends KnownAuthors
         DriftSqlType.string,
         data['${effectivePrefix}avatar'],
       ),
-      lastReceivedAt: attachedDatabase.typeMapping.read(
-        DriftSqlType.dateTime,
-        data['${effectivePrefix}last_received_at'],
-      ),
       updatedAt: attachedDatabase.typeMapping.read(
         DriftSqlType.dateTime,
         data['${effectivePrefix}updated_at'],
@@ -2536,14 +2504,12 @@ class AuthorRow extends DataClass implements Insertable<AuthorRow> {
 
   /// Optional custom avatar (small JPEG data URI), shared via exports.
   final String? avatar;
-  final DateTime? lastReceivedAt;
   final DateTime updatedAt;
   const AuthorRow({
     required this.id,
     required this.name,
     required this.emoji,
     this.avatar,
-    this.lastReceivedAt,
     required this.updatedAt,
   });
   @override
@@ -2554,9 +2520,6 @@ class AuthorRow extends DataClass implements Insertable<AuthorRow> {
     map['emoji'] = Variable<String>(emoji);
     if (!nullToAbsent || avatar != null) {
       map['avatar'] = Variable<String>(avatar);
-    }
-    if (!nullToAbsent || lastReceivedAt != null) {
-      map['last_received_at'] = Variable<DateTime>(lastReceivedAt);
     }
     map['updated_at'] = Variable<DateTime>(updatedAt);
     return map;
@@ -2570,9 +2533,6 @@ class AuthorRow extends DataClass implements Insertable<AuthorRow> {
       avatar: avatar == null && nullToAbsent
           ? const Value.absent()
           : Value(avatar),
-      lastReceivedAt: lastReceivedAt == null && nullToAbsent
-          ? const Value.absent()
-          : Value(lastReceivedAt),
       updatedAt: Value(updatedAt),
     );
   }
@@ -2587,7 +2547,6 @@ class AuthorRow extends DataClass implements Insertable<AuthorRow> {
       name: serializer.fromJson<String>(json['name']),
       emoji: serializer.fromJson<String>(json['emoji']),
       avatar: serializer.fromJson<String?>(json['avatar']),
-      lastReceivedAt: serializer.fromJson<DateTime?>(json['lastReceivedAt']),
       updatedAt: serializer.fromJson<DateTime>(json['updatedAt']),
     );
   }
@@ -2599,7 +2558,6 @@ class AuthorRow extends DataClass implements Insertable<AuthorRow> {
       'name': serializer.toJson<String>(name),
       'emoji': serializer.toJson<String>(emoji),
       'avatar': serializer.toJson<String?>(avatar),
-      'lastReceivedAt': serializer.toJson<DateTime?>(lastReceivedAt),
       'updatedAt': serializer.toJson<DateTime>(updatedAt),
     };
   }
@@ -2609,16 +2567,12 @@ class AuthorRow extends DataClass implements Insertable<AuthorRow> {
     String? name,
     String? emoji,
     Value<String?> avatar = const Value.absent(),
-    Value<DateTime?> lastReceivedAt = const Value.absent(),
     DateTime? updatedAt,
   }) => AuthorRow(
     id: id ?? this.id,
     name: name ?? this.name,
     emoji: emoji ?? this.emoji,
     avatar: avatar.present ? avatar.value : this.avatar,
-    lastReceivedAt: lastReceivedAt.present
-        ? lastReceivedAt.value
-        : this.lastReceivedAt,
     updatedAt: updatedAt ?? this.updatedAt,
   );
   AuthorRow copyWithCompanion(KnownAuthorsCompanion data) {
@@ -2627,9 +2581,6 @@ class AuthorRow extends DataClass implements Insertable<AuthorRow> {
       name: data.name.present ? data.name.value : this.name,
       emoji: data.emoji.present ? data.emoji.value : this.emoji,
       avatar: data.avatar.present ? data.avatar.value : this.avatar,
-      lastReceivedAt: data.lastReceivedAt.present
-          ? data.lastReceivedAt.value
-          : this.lastReceivedAt,
       updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
     );
   }
@@ -2641,15 +2592,13 @@ class AuthorRow extends DataClass implements Insertable<AuthorRow> {
           ..write('name: $name, ')
           ..write('emoji: $emoji, ')
           ..write('avatar: $avatar, ')
-          ..write('lastReceivedAt: $lastReceivedAt, ')
           ..write('updatedAt: $updatedAt')
           ..write(')'))
         .toString();
   }
 
   @override
-  int get hashCode =>
-      Object.hash(id, name, emoji, avatar, lastReceivedAt, updatedAt);
+  int get hashCode => Object.hash(id, name, emoji, avatar, updatedAt);
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
@@ -2658,7 +2607,6 @@ class AuthorRow extends DataClass implements Insertable<AuthorRow> {
           other.name == this.name &&
           other.emoji == this.emoji &&
           other.avatar == this.avatar &&
-          other.lastReceivedAt == this.lastReceivedAt &&
           other.updatedAt == this.updatedAt);
 }
 
@@ -2667,7 +2615,6 @@ class KnownAuthorsCompanion extends UpdateCompanion<AuthorRow> {
   final Value<String> name;
   final Value<String> emoji;
   final Value<String?> avatar;
-  final Value<DateTime?> lastReceivedAt;
   final Value<DateTime> updatedAt;
   final Value<int> rowid;
   const KnownAuthorsCompanion({
@@ -2675,7 +2622,6 @@ class KnownAuthorsCompanion extends UpdateCompanion<AuthorRow> {
     this.name = const Value.absent(),
     this.emoji = const Value.absent(),
     this.avatar = const Value.absent(),
-    this.lastReceivedAt = const Value.absent(),
     this.updatedAt = const Value.absent(),
     this.rowid = const Value.absent(),
   });
@@ -2684,7 +2630,6 @@ class KnownAuthorsCompanion extends UpdateCompanion<AuthorRow> {
     required String name,
     this.emoji = const Value.absent(),
     this.avatar = const Value.absent(),
-    this.lastReceivedAt = const Value.absent(),
     required DateTime updatedAt,
     this.rowid = const Value.absent(),
   }) : id = Value(id),
@@ -2695,7 +2640,6 @@ class KnownAuthorsCompanion extends UpdateCompanion<AuthorRow> {
     Expression<String>? name,
     Expression<String>? emoji,
     Expression<String>? avatar,
-    Expression<DateTime>? lastReceivedAt,
     Expression<DateTime>? updatedAt,
     Expression<int>? rowid,
   }) {
@@ -2704,7 +2648,6 @@ class KnownAuthorsCompanion extends UpdateCompanion<AuthorRow> {
       if (name != null) 'name': name,
       if (emoji != null) 'emoji': emoji,
       if (avatar != null) 'avatar': avatar,
-      if (lastReceivedAt != null) 'last_received_at': lastReceivedAt,
       if (updatedAt != null) 'updated_at': updatedAt,
       if (rowid != null) 'rowid': rowid,
     });
@@ -2715,7 +2658,6 @@ class KnownAuthorsCompanion extends UpdateCompanion<AuthorRow> {
     Value<String>? name,
     Value<String>? emoji,
     Value<String?>? avatar,
-    Value<DateTime?>? lastReceivedAt,
     Value<DateTime>? updatedAt,
     Value<int>? rowid,
   }) {
@@ -2724,7 +2666,6 @@ class KnownAuthorsCompanion extends UpdateCompanion<AuthorRow> {
       name: name ?? this.name,
       emoji: emoji ?? this.emoji,
       avatar: avatar ?? this.avatar,
-      lastReceivedAt: lastReceivedAt ?? this.lastReceivedAt,
       updatedAt: updatedAt ?? this.updatedAt,
       rowid: rowid ?? this.rowid,
     );
@@ -2745,9 +2686,6 @@ class KnownAuthorsCompanion extends UpdateCompanion<AuthorRow> {
     if (avatar.present) {
       map['avatar'] = Variable<String>(avatar.value);
     }
-    if (lastReceivedAt.present) {
-      map['last_received_at'] = Variable<DateTime>(lastReceivedAt.value);
-    }
     if (updatedAt.present) {
       map['updated_at'] = Variable<DateTime>(updatedAt.value);
     }
@@ -2764,7 +2702,6 @@ class KnownAuthorsCompanion extends UpdateCompanion<AuthorRow> {
           ..write('name: $name, ')
           ..write('emoji: $emoji, ')
           ..write('avatar: $avatar, ')
-          ..write('lastReceivedAt: $lastReceivedAt, ')
           ..write('updatedAt: $updatedAt, ')
           ..write('rowid: $rowid')
           ..write(')'))
@@ -6416,7 +6353,6 @@ typedef $$KnownAuthorsTableCreateCompanionBuilder =
       required String name,
       Value<String> emoji,
       Value<String?> avatar,
-      Value<DateTime?> lastReceivedAt,
       required DateTime updatedAt,
       Value<int> rowid,
     });
@@ -6426,7 +6362,6 @@ typedef $$KnownAuthorsTableUpdateCompanionBuilder =
       Value<String> name,
       Value<String> emoji,
       Value<String?> avatar,
-      Value<DateTime?> lastReceivedAt,
       Value<DateTime> updatedAt,
       Value<int> rowid,
     });
@@ -6457,11 +6392,6 @@ class $$KnownAuthorsTableFilterComposer
 
   ColumnFilters<String> get avatar => $composableBuilder(
     column: $table.avatar,
-    builder: (column) => ColumnFilters(column),
-  );
-
-  ColumnFilters<DateTime> get lastReceivedAt => $composableBuilder(
-    column: $table.lastReceivedAt,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -6500,11 +6430,6 @@ class $$KnownAuthorsTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
-  ColumnOrderings<DateTime> get lastReceivedAt => $composableBuilder(
-    column: $table.lastReceivedAt,
-    builder: (column) => ColumnOrderings(column),
-  );
-
   ColumnOrderings<DateTime> get updatedAt => $composableBuilder(
     column: $table.updatedAt,
     builder: (column) => ColumnOrderings(column),
@@ -6531,11 +6456,6 @@ class $$KnownAuthorsTableAnnotationComposer
 
   GeneratedColumn<String> get avatar =>
       $composableBuilder(column: $table.avatar, builder: (column) => column);
-
-  GeneratedColumn<DateTime> get lastReceivedAt => $composableBuilder(
-    column: $table.lastReceivedAt,
-    builder: (column) => column,
-  );
 
   GeneratedColumn<DateTime> get updatedAt =>
       $composableBuilder(column: $table.updatedAt, builder: (column) => column);
@@ -6576,7 +6496,6 @@ class $$KnownAuthorsTableTableManager
                 Value<String> name = const Value.absent(),
                 Value<String> emoji = const Value.absent(),
                 Value<String?> avatar = const Value.absent(),
-                Value<DateTime?> lastReceivedAt = const Value.absent(),
                 Value<DateTime> updatedAt = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => KnownAuthorsCompanion(
@@ -6584,7 +6503,6 @@ class $$KnownAuthorsTableTableManager
                 name: name,
                 emoji: emoji,
                 avatar: avatar,
-                lastReceivedAt: lastReceivedAt,
                 updatedAt: updatedAt,
                 rowid: rowid,
               ),
@@ -6594,7 +6512,6 @@ class $$KnownAuthorsTableTableManager
                 required String name,
                 Value<String> emoji = const Value.absent(),
                 Value<String?> avatar = const Value.absent(),
-                Value<DateTime?> lastReceivedAt = const Value.absent(),
                 required DateTime updatedAt,
                 Value<int> rowid = const Value.absent(),
               }) => KnownAuthorsCompanion.insert(
@@ -6602,7 +6519,6 @@ class $$KnownAuthorsTableTableManager
                 name: name,
                 emoji: emoji,
                 avatar: avatar,
-                lastReceivedAt: lastReceivedAt,
                 updatedAt: updatedAt,
                 rowid: rowid,
               ),

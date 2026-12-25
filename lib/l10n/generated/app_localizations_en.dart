@@ -1042,6 +1042,112 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get importIssueGeneric =>
+      'The file does not match the TasteMemory format.';
+
+  @override
+  String get importIssueMissingSchema =>
+      'The file has no schema version number.';
+
+  @override
+  String get importIssueParseFailed => 'The file data could not be parsed.';
+
+  @override
+  String get importIssueIncompatibleSchema =>
+      'The file contains data with an incompatible schema version.';
+
+  @override
+  String get importIssueGroupMissingManifest =>
+      'The group export has no group manifest.';
+
+  @override
+  String get importIssueGroupHasPersonal =>
+      'The group export contains personal verdicts.';
+
+  @override
+  String get importIssuePersonalHasManifest =>
+      'The personal backup contains group data.';
+
+  @override
+  String get importIssuePersonalHasGroup =>
+      'The personal backup contains group verdicts.';
+
+  @override
+  String get importIssueProductIdentity =>
+      'A product has no identifier or name.';
+
+  @override
+  String get importIssueProductGtin => 'A product contains an invalid GTIN-14.';
+
+  @override
+  String get importIssueProductPhotoHash =>
+      'A product contains an invalid photo_hash.';
+
+  @override
+  String get importIssueDuplicateProduct =>
+      'The file contains a duplicate product.';
+
+  @override
+  String get importIssueAuthorIdentity =>
+      'An author has no identifier or name.';
+
+  @override
+  String get importIssueDuplicateAuthor =>
+      'The file contains a duplicate author.';
+
+  @override
+  String get importIssueManifestIncomplete =>
+      'The group manifest is incomplete.';
+
+  @override
+  String get importIssueMemberIdentity =>
+      'A group member has no identifier or name.';
+
+  @override
+  String get importIssueDuplicateMember =>
+      'The manifest contains a duplicate member.';
+
+  @override
+  String get importIssueVerdictIdentity =>
+      'A verdict has no author or product.';
+
+  @override
+  String get importIssueVerdictVersion => 'A verdict has an invalid version.';
+
+  @override
+  String get importIssueVerdictStars => 'The star rating must be from 1 to 5.';
+
+  @override
+  String get importIssueVerdictUnknownAuthor =>
+      'A verdict references an unknown author.';
+
+  @override
+  String get importIssueVerdictMissingProduct =>
+      'A verdict references a missing product.';
+
+  @override
+  String get importIssueVerdictAuthorNotMember =>
+      'A verdict author is not a member of the group manifest.';
+
+  @override
+  String get importIssueDuplicateVerdict =>
+      'The file contains several verdicts by one author for one product.';
+
+  @override
+  String get importIssueAliasEmpty => 'An extra code is empty.';
+
+  @override
+  String get importIssueAliasMissingProduct =>
+      'A code references a missing product.';
+
+  @override
+  String get importIssueDuplicateAlias => 'The file contains a duplicate code.';
+
+  @override
+  String get importIssueArchivePhotoHash =>
+      'A photo in the archive does not match its SHA-256 hash.';
+
+  @override
   String get settingsTitle => 'Settings';
 
   @override

@@ -16,7 +16,40 @@ String importProblemText(AppLocalizations l10n, ImportFormatException error) {
     ImportProblem.olderSchema => l10n.importOlder,
     ImportProblem.unsupportedFormat => l10n.importUnsupported,
     ImportProblem.brokenJson || ImportProblem.notAnObject => l10n.importBroken,
-    ImportProblem.invalidData => l10n.importInvalid(error.message),
+    ImportProblem.invalidData => l10n.importInvalid(_importIssueText(l10n, error.issue)),
+  };
+}
+
+String _importIssueText(AppLocalizations l10n, ImportIssue? issue) {
+  return switch (issue) {
+    ImportIssue.missingSchemaVersion => l10n.importIssueMissingSchema,
+    ImportIssue.parseFailed => l10n.importIssueParseFailed,
+    ImportIssue.incompatibleSchema => l10n.importIssueIncompatibleSchema,
+    ImportIssue.groupMissingManifest => l10n.importIssueGroupMissingManifest,
+    ImportIssue.groupHasPersonalVerdicts => l10n.importIssueGroupHasPersonal,
+    ImportIssue.personalBackupHasManifest => l10n.importIssuePersonalHasManifest,
+    ImportIssue.personalBackupHasGroupVerdicts => l10n.importIssuePersonalHasGroup,
+    ImportIssue.productMissingIdentity => l10n.importIssueProductIdentity,
+    ImportIssue.productInvalidGtin => l10n.importIssueProductGtin,
+    ImportIssue.productInvalidPhotoHash => l10n.importIssueProductPhotoHash,
+    ImportIssue.duplicateProduct => l10n.importIssueDuplicateProduct,
+    ImportIssue.authorMissingIdentity => l10n.importIssueAuthorIdentity,
+    ImportIssue.duplicateAuthor => l10n.importIssueDuplicateAuthor,
+    ImportIssue.manifestIncomplete => l10n.importIssueManifestIncomplete,
+    ImportIssue.memberMissingIdentity => l10n.importIssueMemberIdentity,
+    ImportIssue.duplicateMember => l10n.importIssueDuplicateMember,
+    ImportIssue.verdictMissingIdentity => l10n.importIssueVerdictIdentity,
+    ImportIssue.verdictInvalidVersion => l10n.importIssueVerdictVersion,
+    ImportIssue.verdictInvalidStars => l10n.importIssueVerdictStars,
+    ImportIssue.verdictUnknownAuthor => l10n.importIssueVerdictUnknownAuthor,
+    ImportIssue.verdictMissingProduct => l10n.importIssueVerdictMissingProduct,
+    ImportIssue.verdictAuthorNotInManifest => l10n.importIssueVerdictAuthorNotMember,
+    ImportIssue.duplicateVerdict => l10n.importIssueDuplicateVerdict,
+    ImportIssue.aliasEmptyCode => l10n.importIssueAliasEmpty,
+    ImportIssue.aliasMissingProduct => l10n.importIssueAliasMissingProduct,
+    ImportIssue.duplicateAlias => l10n.importIssueDuplicateAlias,
+    ImportIssue.archivePhotoHashMismatch => l10n.importIssueArchivePhotoHash,
+    null => l10n.importIssueGeneric,
   };
 }
 

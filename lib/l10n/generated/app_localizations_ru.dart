@@ -1041,6 +1041,106 @@ class AppLocalizationsRu extends AppLocalizations {
   }
 
   @override
+  String get importIssueGeneric => 'Файл не соответствует формату TasteMemory.';
+
+  @override
+  String get importIssueMissingSchema => 'В файле нет номера версии схемы.';
+
+  @override
+  String get importIssueParseFailed => 'Не удалось разобрать данные файла.';
+
+  @override
+  String get importIssueIncompatibleSchema =>
+      'Файл содержит данные несовместимой версии схемы.';
+
+  @override
+  String get importIssueGroupMissingManifest =>
+      'В экспорте группы нет манифеста.';
+
+  @override
+  String get importIssueGroupHasPersonal =>
+      'Экспорт группы содержит личные вердикты.';
+
+  @override
+  String get importIssuePersonalHasManifest =>
+      'Личный бэкап содержит данные группы.';
+
+  @override
+  String get importIssuePersonalHasGroup =>
+      'Личный бэкап содержит групповые вердикты.';
+
+  @override
+  String get importIssueProductIdentity =>
+      'Товар без идентификатора или названия.';
+
+  @override
+  String get importIssueProductGtin => 'Товар содержит некорректный GTIN-14.';
+
+  @override
+  String get importIssueProductPhotoHash =>
+      'Товар содержит некорректный photo_hash.';
+
+  @override
+  String get importIssueDuplicateProduct => 'В файле есть повторяющийся товар.';
+
+  @override
+  String get importIssueAuthorIdentity => 'Автор без идентификатора или имени.';
+
+  @override
+  String get importIssueDuplicateAuthor => 'В файле есть повторяющийся автор.';
+
+  @override
+  String get importIssueManifestIncomplete => 'Манифест группы неполный.';
+
+  @override
+  String get importIssueMemberIdentity =>
+      'Участник группы без идентификатора или имени.';
+
+  @override
+  String get importIssueDuplicateMember =>
+      'В манифесте есть повторяющийся участник.';
+
+  @override
+  String get importIssueVerdictIdentity => 'Вердикт без автора или товара.';
+
+  @override
+  String get importIssueVerdictVersion => 'Вердикт с некорректной версией.';
+
+  @override
+  String get importIssueVerdictStars =>
+      'Оценка звёздами должна быть от 1 до 5.';
+
+  @override
+  String get importIssueVerdictUnknownAuthor =>
+      'Вердикт ссылается на неизвестного автора.';
+
+  @override
+  String get importIssueVerdictMissingProduct =>
+      'Вердикт ссылается на отсутствующий товар.';
+
+  @override
+  String get importIssueVerdictAuthorNotMember =>
+      'Автор вердикта не входит в манифест группы.';
+
+  @override
+  String get importIssueDuplicateVerdict =>
+      'В файле несколько вердиктов одного автора на один товар.';
+
+  @override
+  String get importIssueAliasEmpty => 'Пустой дополнительный код.';
+
+  @override
+  String get importIssueAliasMissingProduct =>
+      'Код ссылается на отсутствующий товар.';
+
+  @override
+  String get importIssueDuplicateAlias => 'В файле есть повторяющийся код.';
+
+  @override
+  String get importIssueArchivePhotoHash =>
+      'Фото в архиве не совпадает с SHA-256-хешем.';
+
+  @override
   String get settingsTitle => 'Настройки';
 
   @override

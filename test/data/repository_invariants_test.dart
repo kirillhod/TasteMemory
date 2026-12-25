@@ -595,13 +595,15 @@ void main() {
       final List<Product> products = await alice.repo.watchProducts().first;
       expect(products.where((Product p) => p.gtin == gtinA), hasLength(1));
 
-      // Bob's data arrived now → freshness timestamp is set for Bob, not for me.
+      // Bob's data arrived now → per-group freshness is set for Bob, not for me.
       final List<AuthorProfile> authors = await alice.repo.watchAuthors().first;
       final AuthorProfile bobProfile = authors.singleWhere((AuthorProfile a) => a.id == bobMember.id);
       expect(bobProfile.name, 'Боб');
-      expect(bobProfile.lastReceivedAt, alice.now);
+      final Map<String, Map<String, DateTime>> freshness =
+          await alice.repo.watchGroupFreshness().first;
+      expect(freshness[aliceManifest.groupId]?[bobMember.id], alice.now);
       final AuthorProfile meProfile = authors.singleWhere((AuthorProfile a) => a.name == 'Алиса');
-      expect(meProfile.lastReceivedAt, isNull);
+      expect(freshness[aliceManifest.groupId]?.containsKey(meProfile.id), isFalse);
 
       // Re-importing the same bundle changes nothing (idempotent).
       final String before = await dumpVerdicts(alice.repo);
@@ -1007,7 +1009,12 @@ void main() {
       await h.repo.importBundle(b);
 
       final List<AuthorProfile> authors = await h.repo.watchAuthors().first;
-      final AuthorProfile momProfile = authors.singleWhere((AuthorProfile a) => a.id == 'mom');
+      final Map<String, Map<String, DateTime>> freshness =
+          await h.repo.watchGroupFreshness().first;
+      final DateTime? momAt = freshness[mine.groupId]?['mom'];
+      expect(momAt, h.now);
+      final AuthorProfile momProfile =
+          authors.singleWhere((AuthorProfile a) => a.id == 'mom').copyWith(lastReceivedAt: momAt);
       expect(isStaleAuthor(momProfile, h.now), isFalse);
 
       h.advance(const Duration(hours: 24));

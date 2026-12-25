@@ -1,7 +1,7 @@
 import 'dart:convert';
 import 'dart:io';
 
-import 'package:drift/drift.dart' show Value;
+import 'package:drift/drift.dart' show QueryRow, Value;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:tastememory/core/db/app_database.dart';
 import 'package:tastememory/core/models/models.dart';
@@ -48,11 +48,16 @@ void main() {
       KnownAuthorsCompanion.insert(
         id: 'mom',
         name: 'Мама',
-        lastReceivedAt: Value<DateTime?>(DateTime.utc(2026, 12, 24, 12)),
         updatedAt: DateTime.utc(2026, 12, 24, 12),
       ),
     );
-    // Simulate a v4 database: drop later tables/columns and lower user_version.
+    // Simulate a v4 database: restore the legacy freshness column, drop later
+    // tables/columns and lower user_version.
+    await setup.customStatement('ALTER TABLE known_authors ADD COLUMN last_received_at INTEGER');
+    await setup.customStatement(
+      "UPDATE known_authors SET last_received_at = ? WHERE id = 'mom'",
+      <Object?>[DateTime.utc(2026, 12, 24, 12).millisecondsSinceEpoch ~/ 1000],
+    );
     await setup.customStatement('DROP TABLE group_freshness');
     await setup.customStatement('ALTER TABLE products DROP COLUMN ingredients');
     await setup.customStatement('ALTER TABLE products DROP COLUMN allergens');
@@ -144,5 +149,76 @@ void main() {
     addTearDown(reopened.close);
     expect(await reopened.select(reopened.shoppingLists).get(), isEmpty);
     expect(await reopened.select(reopened.shoppingListItems).get(), isEmpty);
+  });
+
+  test('v7 -> v8 migration drops legacy author freshness and normalizes group_manifest', () async {
+    final Directory dir = Directory.systemTemp.createTempSync('tm_mig_v8_');
+    addTearDown(() {
+      try {
+        dir.deleteSync(recursive: true);
+      } on Object {
+        // best-effort cleanup
+      }
+    });
+    final File file = File('${dir.path}/tastememory.sqlite');
+    final AppDatabase setup = AppDatabase(openAppDatabaseFile(file));
+    await setup.into(setup.knownAuthors).insert(
+      KnownAuthorsCompanion.insert(
+        id: 'mom',
+        name: 'Мама',
+        emoji: const Value<String>('👩'),
+        updatedAt: DateTime.utc(2026, 12, 25),
+      ),
+    );
+    await setup.into(setup.settings).insert(
+      SettingsCompanion.insert(
+        key: 'group_manifests',
+        value: jsonEncode(<String, Object>{
+          'g1': <String, Object>{'group_id': 'g1', 'name': 'Новая', 'key': 'k1', 'members': <Object>[]},
+        }),
+      ),
+    );
+    await setup.into(setup.settings).insert(
+      SettingsCompanion.insert(
+        key: 'group_manifest',
+        value: jsonEncode(<String, Object>{
+          'group_id': 'g2',
+          'name': 'Старая',
+          'key': 'k2',
+          'members': <Object>[],
+        }),
+      ),
+    );
+    // Simulate a v7 database: add the legacy column removed in v8.
+    await setup.customStatement('ALTER TABLE known_authors ADD COLUMN last_received_at INTEGER');
+    await setup.customStatement(
+      "UPDATE known_authors SET last_received_at = ? WHERE id = 'mom'",
+      <Object?>[DateTime.utc(2026, 12, 25).millisecondsSinceEpoch ~/ 1000],
+    );
+    await setup.customStatement('PRAGMA user_version = 7');
+    await setup.close();
+
+    final AppDatabase reopened = AppDatabase(openAppDatabaseFile(file));
+    addTearDown(reopened.close);
+    // Author data survives and the legacy column is gone.
+    final List<AuthorRow> authors = await reopened.select(reopened.knownAuthors).get();
+    expect(authors.single.id, 'mom');
+    expect(authors.single.name, 'Мама');
+    expect(authors.single.emoji, '👩');
+    final List<QueryRow> columns =
+        await reopened.customSelect('PRAGMA table_info(known_authors)').get();
+    final Set<Object?> columnNames =
+        columns.map((QueryRow r) => r.data['name'] as Object?).toSet();
+    expect(columnNames, isNot(contains('last_received_at')));
+    // Both manifests now live in group_manifests; the legacy key is removed.
+    final List<SettingRow> settings = await reopened.select(reopened.settings).get();
+    final Map<String, String> byKey = <String, String>{
+      for (final SettingRow row in settings) row.key: row.value,
+    };
+    expect(byKey.containsKey('group_manifest'), isFalse);
+    final Map<String, dynamic> manifests =
+        Map<String, dynamic>.from(jsonDecode(byKey['group_manifests']!) as Map);
+    expect(manifests.keys.toSet(), <String>{'g1', 'g2'});
+    expect((manifests['g2'] as Map)['name'], 'Старая');
   });
 }

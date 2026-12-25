@@ -13,9 +13,6 @@ abstract final class SettingKeys {
   /// Set once D2 ("Нельзя развидеть") has been confirmed.
   static const String lockWarned = 'lock_warned';
 
-  /// Legacy single-group manifest JSON (read for migration only).
-  static const String groupManifest = 'group_manifest';
-
   /// JSON map groupId -> GroupManifest for all local groups (ADR-031).
   static const String groupManifests = 'group_manifests';
 

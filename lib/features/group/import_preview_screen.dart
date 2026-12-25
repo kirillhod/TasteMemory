@@ -77,12 +77,14 @@ class _ImportPreviewScreenState extends ConsumerState<ImportPreviewScreen> {
       }
       setState(() => _busy = false);
       await showImportErrorDialog(context, error);
-    } on Object catch (error) {
+    } on Object {
       if (!mounted) {
         return;
       }
       setState(() => _busy = false);
-      messenger.showSnackBar(SnackBar(content: Text(l10n.importInvalid(error.toString()))));
+      messenger.showSnackBar(
+        SnackBar(content: Text(l10n.importInvalid(l10n.importIssueGeneric))),
+      );
     }
   }
 

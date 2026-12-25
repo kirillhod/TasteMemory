@@ -297,7 +297,6 @@ class TasteMemoryRepository {
     name: r.name,
     emoji: r.emoji,
     avatar: r.avatar,
-    lastReceivedAt: r.lastReceivedAt?.toUtc(),
   );
 
   ShoppingList _shoppingList(ShoppingListRow r) => ShoppingList(
@@ -418,8 +417,8 @@ class TasteMemoryRepository {
     },
   );
 
-  /// Parses all local group manifests from settings (ADR-031). Falls back to
-  /// the legacy single manifest key for databases upgraded from v3.
+  /// Parses all local group manifests from settings (ADR-031). The legacy
+  /// single-manifest key is normalized into this map by DB migration v8.
   static List<GroupManifest> manifestsFromSettings(Map<String, String> s) {
     final String? raw = s[SettingKeys.groupManifests];
     final List<GroupManifest> result = <GroupManifest>[];
@@ -434,17 +433,7 @@ class TasteMemoryRepository {
           }
         }
       } on Object {
-        // Ignore broken map; legacy fallback below still tries.
-      }
-    }
-    if (result.isEmpty) {
-      final String? legacy = s[SettingKeys.groupManifest];
-      if (legacy != null) {
-        try {
-          result.add(GroupManifest.fromJson(jsonDecode(legacy) as Map<String, dynamic>));
-        } on Object {
-          // Broken legacy manifest -> no groups.
-        }
+        // Broken map -> no groups.
       }
     }
     return result;
@@ -1811,7 +1800,6 @@ class TasteMemoryRepository {
               name: incoming.name,
               emoji: Value<String>(incoming.emoji),
               avatar: Value<String?>(incoming.avatar),
-              lastReceivedAt: Value<DateTime?>(incoming.id == me.id ? null : now),
               updatedAt: now,
             ),
           );
@@ -1824,7 +1812,6 @@ class TasteMemoryRepository {
               name: incoming.name.trim().isEmpty ? const Value<String>.absent() : Value<String>(incoming.name),
               emoji: incoming.emoji.isEmpty ? const Value<String>.absent() : Value<String>(incoming.emoji),
               avatar: incoming.avatar == null ? const Value<String?>.absent() : Value<String?>(incoming.avatar),
-              lastReceivedAt: Value<DateTime?>(now),
               updatedAt: Value<DateTime>(now),
             ),
           );
@@ -1878,7 +1865,6 @@ class TasteMemoryRepository {
                 name: member.name,
                 emoji: Value<String>(member.emoji),
                 avatar: Value<String?>(member.avatar),
-                lastReceivedAt: Value<DateTime?>(member.id == me.id ? null : now),
                 updatedAt: now,
               ),
             );
@@ -1887,7 +1873,6 @@ class TasteMemoryRepository {
               name: member.name,
               emoji: member.emoji,
               avatar: member.avatar,
-              lastReceivedAt: member.id == me.id ? null : now,
               updatedAt: now,
             );
             if (!bundleAuthorIds.contains(member.id)) {

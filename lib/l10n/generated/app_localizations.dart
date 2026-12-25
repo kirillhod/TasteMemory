@@ -1882,6 +1882,174 @@ abstract class AppLocalizations {
   /// **'Файл не прошёл проверку: {reason}\nИмпорт отменён, данные не изменены.'**
   String importInvalid(String reason);
 
+  /// No description provided for @importIssueGeneric.
+  ///
+  /// In ru, this message translates to:
+  /// **'Файл не соответствует формату TasteMemory.'**
+  String get importIssueGeneric;
+
+  /// No description provided for @importIssueMissingSchema.
+  ///
+  /// In ru, this message translates to:
+  /// **'В файле нет номера версии схемы.'**
+  String get importIssueMissingSchema;
+
+  /// No description provided for @importIssueParseFailed.
+  ///
+  /// In ru, this message translates to:
+  /// **'Не удалось разобрать данные файла.'**
+  String get importIssueParseFailed;
+
+  /// No description provided for @importIssueIncompatibleSchema.
+  ///
+  /// In ru, this message translates to:
+  /// **'Файл содержит данные несовместимой версии схемы.'**
+  String get importIssueIncompatibleSchema;
+
+  /// No description provided for @importIssueGroupMissingManifest.
+  ///
+  /// In ru, this message translates to:
+  /// **'В экспорте группы нет манифеста.'**
+  String get importIssueGroupMissingManifest;
+
+  /// No description provided for @importIssueGroupHasPersonal.
+  ///
+  /// In ru, this message translates to:
+  /// **'Экспорт группы содержит личные вердикты.'**
+  String get importIssueGroupHasPersonal;
+
+  /// No description provided for @importIssuePersonalHasManifest.
+  ///
+  /// In ru, this message translates to:
+  /// **'Личный бэкап содержит данные группы.'**
+  String get importIssuePersonalHasManifest;
+
+  /// No description provided for @importIssuePersonalHasGroup.
+  ///
+  /// In ru, this message translates to:
+  /// **'Личный бэкап содержит групповые вердикты.'**
+  String get importIssuePersonalHasGroup;
+
+  /// No description provided for @importIssueProductIdentity.
+  ///
+  /// In ru, this message translates to:
+  /// **'Товар без идентификатора или названия.'**
+  String get importIssueProductIdentity;
+
+  /// No description provided for @importIssueProductGtin.
+  ///
+  /// In ru, this message translates to:
+  /// **'Товар содержит некорректный GTIN-14.'**
+  String get importIssueProductGtin;
+
+  /// No description provided for @importIssueProductPhotoHash.
+  ///
+  /// In ru, this message translates to:
+  /// **'Товар содержит некорректный photo_hash.'**
+  String get importIssueProductPhotoHash;
+
+  /// No description provided for @importIssueDuplicateProduct.
+  ///
+  /// In ru, this message translates to:
+  /// **'В файле есть повторяющийся товар.'**
+  String get importIssueDuplicateProduct;
+
+  /// No description provided for @importIssueAuthorIdentity.
+  ///
+  /// In ru, this message translates to:
+  /// **'Автор без идентификатора или имени.'**
+  String get importIssueAuthorIdentity;
+
+  /// No description provided for @importIssueDuplicateAuthor.
+  ///
+  /// In ru, this message translates to:
+  /// **'В файле есть повторяющийся автор.'**
+  String get importIssueDuplicateAuthor;
+
+  /// No description provided for @importIssueManifestIncomplete.
+  ///
+  /// In ru, this message translates to:
+  /// **'Манифест группы неполный.'**
+  String get importIssueManifestIncomplete;
+
+  /// No description provided for @importIssueMemberIdentity.
+  ///
+  /// In ru, this message translates to:
+  /// **'Участник группы без идентификатора или имени.'**
+  String get importIssueMemberIdentity;
+
+  /// No description provided for @importIssueDuplicateMember.
+  ///
+  /// In ru, this message translates to:
+  /// **'В манифесте есть повторяющийся участник.'**
+  String get importIssueDuplicateMember;
+
+  /// No description provided for @importIssueVerdictIdentity.
+  ///
+  /// In ru, this message translates to:
+  /// **'Вердикт без автора или товара.'**
+  String get importIssueVerdictIdentity;
+
+  /// No description provided for @importIssueVerdictVersion.
+  ///
+  /// In ru, this message translates to:
+  /// **'Вердикт с некорректной версией.'**
+  String get importIssueVerdictVersion;
+
+  /// No description provided for @importIssueVerdictStars.
+  ///
+  /// In ru, this message translates to:
+  /// **'Оценка звёздами должна быть от 1 до 5.'**
+  String get importIssueVerdictStars;
+
+  /// No description provided for @importIssueVerdictUnknownAuthor.
+  ///
+  /// In ru, this message translates to:
+  /// **'Вердикт ссылается на неизвестного автора.'**
+  String get importIssueVerdictUnknownAuthor;
+
+  /// No description provided for @importIssueVerdictMissingProduct.
+  ///
+  /// In ru, this message translates to:
+  /// **'Вердикт ссылается на отсутствующий товар.'**
+  String get importIssueVerdictMissingProduct;
+
+  /// No description provided for @importIssueVerdictAuthorNotMember.
+  ///
+  /// In ru, this message translates to:
+  /// **'Автор вердикта не входит в манифест группы.'**
+  String get importIssueVerdictAuthorNotMember;
+
+  /// No description provided for @importIssueDuplicateVerdict.
+  ///
+  /// In ru, this message translates to:
+  /// **'В файле несколько вердиктов одного автора на один товар.'**
+  String get importIssueDuplicateVerdict;
+
+  /// No description provided for @importIssueAliasEmpty.
+  ///
+  /// In ru, this message translates to:
+  /// **'Пустой дополнительный код.'**
+  String get importIssueAliasEmpty;
+
+  /// No description provided for @importIssueAliasMissingProduct.
+  ///
+  /// In ru, this message translates to:
+  /// **'Код ссылается на отсутствующий товар.'**
+  String get importIssueAliasMissingProduct;
+
+  /// No description provided for @importIssueDuplicateAlias.
+  ///
+  /// In ru, this message translates to:
+  /// **'В файле есть повторяющийся код.'**
+  String get importIssueDuplicateAlias;
+
+  /// No description provided for @importIssueArchivePhotoHash.
+  ///
+  /// In ru, this message translates to:
+  /// **'Фото в архиве не совпадает с SHA-256-хешем.'**
+  String get importIssueArchivePhotoHash;
+
   /// No description provided for @settingsTitle.
   ///
   /// In ru, this message translates to:

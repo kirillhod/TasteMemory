@@ -641,8 +641,9 @@ mixin _$AuthorProfile {
 
  String get id; String get name; String get emoji;/// Optional custom avatar: a small JPEG as a data URI (base64), so it is
 /// self-contained in open JSON exports/manifests.
- String? get avatar;@JsonKey(name: 'schema_version') int get schemaVersion;/// Local-only: when data from this author last arrived (import/sync).
-/// Drives the "> 24 h" freshness line; never written to files.
+ String? get avatar;@JsonKey(name: 'schema_version') int get schemaVersion;/// Local-only: when data from this author last arrived in the active group
+/// (injected from GroupFreshness by the UI provider). Drives the "> 24 h"
+/// freshness line; never written to files.
 @JsonKey(includeFromJson: false, includeToJson: false) DateTime? get lastReceivedAt;
 /// Create a copy of AuthorProfile
 /// with the given fields replaced by the non-null parameter values.
@@ -857,8 +858,9 @@ class _AuthorProfile implements AuthorProfile {
 /// self-contained in open JSON exports/manifests.
 @override final  String? avatar;
 @override@JsonKey(name: 'schema_version') final  int schemaVersion;
-/// Local-only: when data from this author last arrived (import/sync).
-/// Drives the "> 24 h" freshness line; never written to files.
+/// Local-only: when data from this author last arrived in the active group
+/// (injected from GroupFreshness by the UI provider). Drives the "> 24 h"
+/// freshness line; never written to files.
 @override@JsonKey(includeFromJson: false, includeToJson: false) final  DateTime? lastReceivedAt;
 
 /// Create a copy of AuthorProfile

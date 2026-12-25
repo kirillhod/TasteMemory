@@ -92,7 +92,7 @@ class TryItems extends Table {
 }
 
 /// Profiles of me and of family authors whose data arrived by import.
-/// [lastReceivedAt] drives the "> 24 h freshness" line on the product card.
+/// Per-group freshness lives in [GroupFreshness], not here.
 @DataClassName('AuthorRow')
 class KnownAuthors extends Table {
   TextColumn get id => text()();
@@ -101,7 +101,6 @@ class KnownAuthors extends Table {
 
   /// Optional custom avatar (small JPEG data URI), shared via exports.
   TextColumn get avatar => text().nullable()();
-  DateTimeColumn get lastReceivedAt => dateTime().nullable()();
   DateTimeColumn get updatedAt => dateTime()();
 
   @override
@@ -195,7 +194,7 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase.memory() : super(NativeDatabase.memory());
 
   @override
-  int get schemaVersion => 7;
+  int get schemaVersion => 8;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -283,6 +282,66 @@ class AppDatabase extends _$AppDatabase {
         await m.addColumn(products, products.categories);
         await m.addColumn(products, products.manufacturer);
         await m.addColumn(products, products.origin);
+      }
+      if (from < 8) {
+        // v8: drop the legacy global author freshness column (GroupFreshness is
+        // the only freshness source) and normalize the legacy single-group
+        // manifest into the group_manifests map.
+        await m.alterTable(TableMigration(knownAuthors));
+        final List<QueryRow> legacyRows = await customSelect(
+          "SELECT value FROM settings WHERE key = 'group_manifest'",
+        ).get();
+        String? legacyManifest;
+        for (final QueryRow row in legacyRows) {
+          final Object? value = row.data['value'];
+          if (value is String && value.isNotEmpty) {
+            legacyManifest = value;
+            break;
+          }
+        }
+        if (legacyManifest != null) {
+          final Map<String, Object?> manifests = <String, Object?>{};
+          final List<QueryRow> existingRows = await customSelect(
+            'SELECT value FROM settings WHERE key = ?',
+            variables: <Variable<Object>>[Variable.withString('group_manifests')],
+          ).get();
+          if (existingRows.isNotEmpty) {
+            final Object? value = existingRows.first.data['value'];
+            if (value is String) {
+              try {
+                final Object? decoded = jsonDecode(value);
+                if (decoded is Map) {
+                  for (final MapEntry<Object?, Object?> entry in decoded.entries) {
+                    manifests[entry.key.toString()] = entry.value;
+                  }
+                }
+              } on Object {
+                // Broken map: the legacy manifest below can replace it.
+              }
+            }
+          }
+          try {
+            final Object? decoded = jsonDecode(legacyManifest);
+            if (decoded is Map) {
+              final Object? groupId = decoded['group_id'];
+              if (groupId is String &&
+                  groupId.isNotEmpty &&
+                  !manifests.containsKey(groupId)) {
+                manifests[groupId] = Map<String, Object?>.from(decoded);
+              }
+            }
+          } on Object {
+            // Broken legacy manifest: just drop the legacy key.
+          }
+          if (manifests.isNotEmpty) {
+            await customStatement(
+              'INSERT INTO settings (key, value) VALUES (?, ?) '
+              'ON CONFLICT(key) DO UPDATE SET value = excluded.value',
+              <Object?>['group_manifests', jsonEncode(manifests)],
+            );
+          }
+          await customStatement("DELETE FROM settings WHERE key = 'group_manifest'");
+        }
       }
     },
     beforeOpen: (OpeningDetails details) async {

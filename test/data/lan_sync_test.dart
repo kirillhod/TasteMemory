@@ -199,11 +199,13 @@ void main() {
       isTrue,
     );
 
-    // Freshness becomes real: peer data arrival updates lastReceivedAt.
-    final List<AuthorProfile> bobAuthors = await bob.repo.watchAuthors().first;
-    expect(bobAuthors.firstWhere((AuthorProfile a) => a.id == aliceId).lastReceivedAt, isNotNull);
-    final List<AuthorProfile> aliceAuthors = await alice.repo.watchAuthors().first;
-    expect(aliceAuthors.firstWhere((AuthorProfile a) => a.id == bobId).lastReceivedAt, isNotNull);
+    // Freshness becomes real: peer data arrival updates per-group freshness.
+    final Map<String, Map<String, DateTime>> bobFreshness =
+        await bob.repo.watchGroupFreshness().first;
+    expect(bobFreshness[group.groupId]?[aliceId], isNotNull);
+    final Map<String, Map<String, DateTime>> aliceFreshness =
+        await alice.repo.watchGroupFreshness().first;
+    expect(aliceFreshness[group.groupId]?[bobId], isNotNull);
 
     // Manifest merge: creator stays owner, joiner is editor on both devices.
     final GroupManifest aliceManifest = (await alice.repo.readManifest())!;

@@ -53,10 +53,7 @@ DecodedExportArchive decodeExportZip(Uint8List bytes) {
   try {
     archive = ZipDecoder().decodeBytes(bytes, verify: true);
   } on Object {
-    throw const ImportFormatException(
-      ImportProblem.brokenJson,
-      'Архив повреждён или не является экспортом TasteMemory.',
-    );
+    throw const ImportFormatException(ImportProblem.brokenJson, detail: 'damaged zip');
   }
   String? jsonText;
   final Map<String, Uint8List> photos = <String, Uint8List>{};
@@ -71,7 +68,7 @@ DecodedExportArchive decodeExportZip(Uint8List bytes) {
         try {
           jsonText = utf8.decode(file.content);
         } on FormatException {
-          throw const ImportFormatException(ImportProblem.brokenJson, 'JSON внутри архива не в UTF-8.');
+          throw const ImportFormatException(ImportProblem.brokenJson, detail: 'non-UTF8 JSON in archive');
         }
       }
     } else if (name.startsWith(kArchivePhotosDir)) {
@@ -82,17 +79,15 @@ DecodedExportArchive decodeExportZip(Uint8List bytes) {
       if (!RegExp(r'^[0-9a-f]{64}$').hasMatch(hash) || photoHashHex(data) != hash) {
         throw const ImportFormatException(
           ImportProblem.invalidData,
-          'Фото в архиве не совпадает с SHA-256-хешем.',
+          issue: ImportIssue.archivePhotoHashMismatch,
+          detail: 'photo hash mismatch',
         );
       }
       photos[hash] = data;
     }
   }
   if (jsonText == null) {
-    throw const ImportFormatException(
-      ImportProblem.unsupportedFormat,
-      'В архиве нет JSON-экспорта TasteMemory.',
-    );
+    throw const ImportFormatException(ImportProblem.unsupportedFormat, detail: 'no JSON in archive');
   }
   final ExportBundle bundle = decodeExportBundle(jsonText);
   return DecodedExportArchive(bundle: bundle, photos: photos);
@@ -107,7 +102,7 @@ DecodedExportArchive decodeExportBytes(Uint8List bytes) {
   try {
     text = utf8.decode(bytes);
   } on FormatException {
-    throw const ImportFormatException(ImportProblem.brokenJson, 'Файл не в UTF-8.');
+    throw const ImportFormatException(ImportProblem.brokenJson, detail: 'file is not UTF-8');
   }
   return DecodedExportArchive(bundle: decodeExportBundle(text));
 }

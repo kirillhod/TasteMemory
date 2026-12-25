@@ -154,8 +154,9 @@ abstract class AuthorProfile with _$AuthorProfile {
     String? avatar,
     @JsonKey(name: 'schema_version') @Default(kSchemaVersion) int schemaVersion,
 
-    /// Local-only: when data from this author last arrived (import/sync).
-    /// Drives the "> 24 h" freshness line; never written to files.
+    /// Local-only: when data from this author last arrived in the active group
+    /// (injected from GroupFreshness by the UI provider). Drives the "> 24 h"
+    /// freshness line; never written to files.
     @JsonKey(includeFromJson: false, includeToJson: false)
     DateTime? lastReceivedAt,
   }) = _AuthorProfile;

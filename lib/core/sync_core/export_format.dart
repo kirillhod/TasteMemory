@@ -14,14 +14,52 @@ enum ImportProblem {
   invalidData,
 }
 
+/// Specific validation reason behind [ImportProblem.invalidData]. UI maps it
+/// to localized text via AppLocalizations; core never carries user strings.
+enum ImportIssue {
+  missingSchemaVersion,
+  parseFailed,
+  incompatibleSchema,
+  groupMissingManifest,
+  groupHasPersonalVerdicts,
+  personalBackupHasManifest,
+  personalBackupHasGroupVerdicts,
+  productMissingIdentity,
+  productInvalidGtin,
+  productInvalidPhotoHash,
+  duplicateProduct,
+  authorMissingIdentity,
+  duplicateAuthor,
+  manifestIncomplete,
+  memberMissingIdentity,
+  duplicateMember,
+  verdictMissingIdentity,
+  verdictInvalidVersion,
+  verdictInvalidStars,
+  verdictUnknownAuthor,
+  verdictMissingProduct,
+  verdictAuthorNotInManifest,
+  duplicateVerdict,
+  aliasEmptyCode,
+  aliasMissingProduct,
+  duplicateAlias,
+  archivePhotoHashMismatch,
+}
+
 class ImportFormatException implements Exception {
-  const ImportFormatException(this.problem, this.message);
+  const ImportFormatException(this.problem, {this.issue, this.detail});
 
   final ImportProblem problem;
-  final String message;
+  final ImportIssue? issue;
+
+  /// Technical, non-UI detail for diagnostics/logs (English).
+  final String? detail;
 
   @override
-  String toString() => 'ImportFormatException(${problem.name}): $message';
+  String toString() {
+    final String label = issue == null ? problem.name : '${problem.name}/${issue!.name}';
+    return detail == null ? 'ImportFormatException($label)' : 'ImportFormatException($label): $detail';
+  }
 }
 
 /// Stable JSON encoding with recursively sorted object keys.
@@ -54,16 +92,10 @@ ExportBundle decodeExportBundle(String source) {
   try {
     decoded = jsonDecode(source);
   } on FormatException catch (error) {
-    throw ImportFormatException(
-      ImportProblem.brokenJson,
-      'Файл не является корректным JSON: ${error.message}',
-    );
+    throw ImportFormatException(ImportProblem.brokenJson, detail: error.message);
   }
   if (decoded is! Map<String, dynamic>) {
-    throw const ImportFormatException(
-      ImportProblem.notAnObject,
-      'Ожидался JSON-объект в корне файла.',
-    );
+    throw const ImportFormatException(ImportProblem.notAnObject);
   }
   return validateExportMap(decoded);
 }
@@ -71,29 +103,23 @@ ExportBundle decodeExportBundle(String source) {
 /// Validates the raw map before/after typed deserialization.
 ExportBundle validateExportMap(Map<String, dynamic> json) {
   if (json['format'] != kExportFormat) {
-    throw const ImportFormatException(
-      ImportProblem.unsupportedFormat,
-      'Это не файл TasteMemory.',
-    );
+    throw const ImportFormatException(ImportProblem.unsupportedFormat);
   }
   final Object? schema = json['schema_version'];
   if (schema is! int) {
     throw const ImportFormatException(
       ImportProblem.invalidData,
-      'В файле нет номера версии схемы.',
+      issue: ImportIssue.missingSchemaVersion,
     );
   }
   if (schema > kSchemaVersion) {
     throw ImportFormatException(
       ImportProblem.newerSchema,
-      'Файл создан более новой версией TasteMemory (схема $schema, поддерживается $kSchemaVersion). Обновите приложение.',
+      detail: 'schema $schema, supported $kSchemaVersion',
     );
   }
   if (schema < 1) {
-    throw ImportFormatException(
-      ImportProblem.olderSchema,
-      'Файл использует неподдерживаемую старую схему ($schema).',
-    );
+    throw ImportFormatException(ImportProblem.olderSchema, detail: 'schema $schema');
   }
 
   final ExportBundle bundle;
@@ -102,7 +128,8 @@ ExportBundle validateExportMap(Map<String, dynamic> json) {
   } on Object catch (error) {
     throw ImportFormatException(
       ImportProblem.invalidData,
-      'Не удалось разобрать данные файла: $error',
+      issue: ImportIssue.parseFailed,
+      detail: error.toString(),
     );
   }
   _validateBundle(bundle);
@@ -110,11 +137,11 @@ ExportBundle validateExportMap(Map<String, dynamic> json) {
 }
 
 void _validateBundle(ExportBundle bundle) {
-  Never fail(String message) =>
-      throw ImportFormatException(ImportProblem.invalidData, message);
+  Never fail(ImportIssue issue, [String? detail]) =>
+      throw ImportFormatException(ImportProblem.invalidData, issue: issue, detail: detail);
 
   if (bundle.schemaVersion != kSchemaVersion) {
-    fail('Неподдерживаемая версия схемы файла: ${bundle.schemaVersion}.');
+    fail(ImportIssue.incompatibleSchema, 'schema_version=${bundle.schemaVersion}');
   }
   if (bundle.aliases.any((CodeAlias a) => a.schemaVersion != kSchemaVersion) ||
       bundle.products.any((Product p) => p.schemaVersion != kSchemaVersion) ||
@@ -122,24 +149,24 @@ void _validateBundle(ExportBundle bundle) {
       bundle.authors.any((AuthorProfile a) => a.schemaVersion != kSchemaVersion) ||
       (bundle.manifest != null &&
           bundle.manifest!.schemaVersion != kSchemaVersion)) {
-    fail('Файл содержит данные несовместимой версии схемы.');
+    fail(ImportIssue.incompatibleSchema);
   }
 
   switch (bundle.exportKind) {
     case ExportKind.group:
       if (bundle.manifest == null) {
-        fail('Экспорт группы должен содержать манифест группы.');
+        fail(ImportIssue.groupMissingManifest);
       }
       if (bundle.verdicts.any((Verdict v) => v.space != Space.group)) {
         // Physical privacy: a group bundle with personal verdicts is malformed.
-        fail('Экспорт группы не может содержать личные вердикты.');
+        fail(ImportIssue.groupHasPersonalVerdicts);
       }
     case ExportKind.personalBackup:
       if (bundle.manifest != null) {
-        fail('Личный бэкап не должен содержать данные группы.');
+        fail(ImportIssue.personalBackupHasManifest);
       }
       if (bundle.verdicts.any((Verdict v) => v.space != Space.personal)) {
-        fail('Личный бэкап не может содержать групповые вердикты.');
+        fail(ImportIssue.personalBackupHasGroupVerdicts);
       }
   }
 
@@ -147,22 +174,22 @@ void _validateBundle(ExportBundle bundle) {
   final Set<String> productRefs = <String>{};
   for (final Product product in bundle.products) {
     if (product.localId.isEmpty || product.name.trim().isEmpty) {
-      fail('Товар без идентификатора или названия.');
+      fail(ImportIssue.productMissingIdentity, product.localId);
     }
     final String? gtin = product.gtin;
     if (gtin != null) {
       if (gtin.length != 14 ||
           !RegExp(r'^[0-9]{14}$').hasMatch(gtin) ||
           !isValidGtin(gtin)) {
-        fail('Товар ${product.localId} содержит некорректный GTIN-14.');
+        fail(ImportIssue.productInvalidGtin, product.localId);
       }
     }
     final String? photoHash = product.photoHash;
     if (photoHash != null && !RegExp(r'^[0-9a-f]{64}$').hasMatch(photoHash)) {
-      fail('Товар ${product.ref} содержит некорректный photo_hash.');
+      fail(ImportIssue.productInvalidPhotoHash, product.ref);
     }
     if (!productRefs.add(product.ref)) {
-      fail('Товар ${product.ref} встречается в файле дважды.');
+      fail(ImportIssue.duplicateProduct, product.ref);
     }
   }
 
@@ -170,10 +197,10 @@ void _validateBundle(ExportBundle bundle) {
   final Set<String> authorIds = <String>{};
   for (final AuthorProfile author in bundle.authors) {
     if (author.id.isEmpty || author.name.trim().isEmpty) {
-      fail('Автор без идентификатора или имени.');
+      fail(ImportIssue.authorMissingIdentity);
     }
     if (!authorIds.add(author.id)) {
-      fail('Автор ${author.id} встречается в файле дважды.');
+      fail(ImportIssue.duplicateAuthor, author.id);
     }
   }
 
@@ -182,14 +209,14 @@ void _validateBundle(ExportBundle bundle) {
   final GroupManifest? manifest = bundle.manifest;
   if (manifest != null) {
     if (manifest.groupId.isEmpty || manifest.key.isEmpty || manifest.name.isEmpty) {
-      fail('Манифест группы неполный.');
+      fail(ImportIssue.manifestIncomplete);
     }
     for (final GroupMember member in manifest.members) {
       if (member.id.isEmpty || member.name.trim().isEmpty) {
-        fail('Участник группы без идентификатора или имени.');
+        fail(ImportIssue.memberMissingIdentity);
       }
       if (!memberIds.add(member.id)) {
-        fail('Участник ${member.id} встречается в манифесте дважды.');
+        fail(ImportIssue.duplicateMember, member.id);
       }
     }
   }
@@ -198,27 +225,27 @@ void _validateBundle(ExportBundle bundle) {
   final Set<String> verdictKeys = <String>{};
   for (final Verdict verdict in bundle.verdicts) {
     if (verdict.authorId.isEmpty || verdict.productRef.isEmpty) {
-      fail('Вердикт без автора или товара.');
+      fail(ImportIssue.verdictMissingIdentity);
     }
     if (verdict.version < 1) {
-      fail('Вердикт с некорректной версией.');
+      fail(ImportIssue.verdictInvalidVersion, verdict.productRef);
     }
     if (verdict.stars != null && (verdict.stars! < 1 || verdict.stars! > 5)) {
-      fail('Оценка звёздами должна быть от 1 до 5.');
+      fail(ImportIssue.verdictInvalidStars, verdict.productRef);
     }
     if (!authorIds.contains(verdict.authorId)) {
-      fail('Вердикт ссылается на неизвестного автора ${verdict.authorId}.');
+      fail(ImportIssue.verdictUnknownAuthor, verdict.authorId);
     }
     if (!productRefs.contains(verdict.productRef)) {
-      fail('Вердикт ссылается на отсутствующий товар ${verdict.productRef}.');
+      fail(ImportIssue.verdictMissingProduct, verdict.productRef);
     }
     if (manifest != null && !memberIds.contains(verdict.authorId)) {
-      fail('Вердикт автора ${verdict.authorId} не входит в манифест группы.');
+      fail(ImportIssue.verdictAuthorNotInManifest, verdict.authorId);
     }
     if (!verdictKeys.add(
       verdictKey(verdict.authorId, verdict.productRef, verdict.space),
     )) {
-      fail('В файле два вердикта одного автора на один товар.');
+      fail(ImportIssue.duplicateVerdict, verdict.productRef);
     }
   }
 
@@ -226,13 +253,13 @@ void _validateBundle(ExportBundle bundle) {
   final Set<String> aliasCodes = <String>{};
   for (final CodeAlias alias in bundle.aliases) {
     if (alias.code.isEmpty) {
-      fail('Пустой дополнительный код.');
+      fail(ImportIssue.aliasEmptyCode);
     }
     if (!productRefs.contains(alias.productRef)) {
-      fail('Код ${alias.code} ссылается на отсутствующий товар.');
+      fail(ImportIssue.aliasMissingProduct, alias.code);
     }
     if (!aliasCodes.add(alias.code)) {
-      fail('Код ${alias.code} встречается в файле дважды.');
+      fail(ImportIssue.duplicateAlias, alias.code);
     }
   }
 }

@@ -59,6 +59,15 @@ void main() {
     }
   }
 
+  ImportIssue? issueOf(String source) {
+    try {
+      decodeExportBundle(source);
+      return null;
+    } on ImportFormatException catch (e) {
+      return e.issue;
+    }
+  }
+
   group('encode / decode round trip', () {
     test('group bundle survives a JSON round trip', () {
       final ExportBundle original = groupBundle();
@@ -273,6 +282,24 @@ void main() {
           products: <Product>[dup, dup.copyWith(localId: 'other-local-id')],
         ))),
         ImportProblem.invalidData,
+      );
+    });
+
+    test('validation failures carry a structured ImportIssue for localization', () {
+      expect(issueOf('{"format":"tastememory.export"}'), ImportIssue.missingSchemaVersion);
+      expect(
+        issueOf(encodeExportBundle(groupBundle(
+          products: <Product>[gtinProduct('04605825007431')],
+          aliases: <CodeAlias>[],
+          verdicts: <Verdict>[verdict(author: 'me', productRef: '04605825007431')],
+        ))),
+        ImportIssue.productInvalidGtin,
+      );
+      expect(
+        issueOf(encodeExportBundle(groupBundle(
+          verdicts: <Verdict>[verdict(author: 'me', productRef: gtin, stars: 6)],
+        ))),
+        ImportIssue.verdictInvalidStars,
       );
     });
 
