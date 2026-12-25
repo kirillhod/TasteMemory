@@ -343,24 +343,42 @@ void main() {
         name: 'Йогурт клубничный',
         brand: 'Бренд',
         imageUrl: 'https://images.off/yogurt.jpg',
+        ingredients: 'Молоко, закваска',
+        allergens: 'молоко',
+        quantity: '500 г',
+        categories: 'Йогурты',
+        manufacturer: 'Молочная ферма',
+        origin: 'Россия, Москва',
         overwriteName: true,
       );
       Product updated = (await h.repo.productByRef(p.ref))!;
       expect(updated.name, 'Йогурт клубничный');
       expect(updated.brand, 'Бренд');
       expect(updated.imageUrl, 'https://images.off/yogurt.jpg');
+      expect(updated.ingredients, 'Молоко, закваска');
+      expect(updated.allergens, 'молоко');
+      expect(updated.quantity, '500 г');
+      expect(updated.categories, 'Йогурты');
+      expect(updated.manufacturer, 'Молочная ферма');
+      expect(updated.origin, 'Россия, Москва');
       expect(updated.photoPath, '/photos/local.jpg');
 
-      // Without overwriteName the user's name is kept.
+      // Without overwriteName the user's name is kept; empty incoming details
+      // never erase the already fetched ones.
       await h.repo.applyOffEnrichment(
         ref: p.ref,
         name: 'Другое имя из OFF',
         brand: 'Другой бренд',
+        ingredients: '  ',
+        quantity: null,
         overwriteName: false,
       );
       updated = (await h.repo.productByRef(p.ref))!;
       expect(updated.name, 'Йогурт клубничный');
       expect(updated.brand, 'Другой бренд');
+      expect(updated.ingredients, 'Молоко, закваска');
+      expect(updated.quantity, '500 г');
+      expect(updated.origin, 'Россия, Москва');
     });
   });
 

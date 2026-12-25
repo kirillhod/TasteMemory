@@ -522,7 +522,29 @@ class AppLocalizationsRu extends AppLocalizations {
   String get cardMergeDone => 'Товары объединены';
 
   @override
-  String get cardOffAttribution => 'Бренд и фото: Open Food Facts (ODbL)';
+  String get cardOffAttribution =>
+      'Бренд, фото и характеристики: Open Food Facts (ODbL)';
+
+  @override
+  String get cardDetailsTitle => 'Состав и характеристики';
+
+  @override
+  String get cardDetailsIngredients => 'Состав';
+
+  @override
+  String get cardDetailsAllergens => 'Аллергены';
+
+  @override
+  String get cardDetailsQuantity => 'Вес';
+
+  @override
+  String get cardDetailsCategories => 'Категория';
+
+  @override
+  String get cardDetailsManufacturer => 'Производитель';
+
+  @override
+  String get cardDetailsOrigin => 'Место производства';
 
   @override
   String get d2Title => 'Нельзя развидеть';

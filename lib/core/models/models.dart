@@ -93,6 +93,15 @@ abstract class Product with _$Product {
     /// addressed by this hash in sync folders/ZIP archives (ADR-026).
     @JsonKey(name: 'photo_hash') String? photoHash,
     @JsonKey(name: 'image_url') String? imageUrl,
+
+    /// Optional Open Food Facts details (filled asynchronously when online;
+    /// never edited by hand, synced with the product metadata).
+    String? ingredients,
+    String? allergens,
+    String? quantity,
+    String? categories,
+    String? manufacturer,
+    String? origin,
     required ProductSource source,
     @JsonKey(name: 'schema_version') @Default(kSchemaVersion) int schemaVersion,
     @JsonKey(name: 'created_at') required DateTime createdAt,

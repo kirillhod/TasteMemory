@@ -366,6 +366,50 @@ void main() {
   });
 
   group('unknown product (S3c / D5)', () {
+    testWidgets('product card expands OFF details: ingredients, allergens, weight, category, manufacturer, origin', (
+      WidgetTester tester,
+    ) async {
+      useTallViewport(tester);
+      final TestHarness h = TestHarness();
+      addTearDown(h.close);
+      await h.onboard(withFamily: false);
+      final Product p = await h.repo.quickAddProduct(gtin14: gtinYogurt, name: 'Йогурт');
+      await h.repo.applyOffEnrichment(
+        ref: p.ref,
+        brand: 'Бренд',
+        ingredients: 'Молоко, закваска',
+        allergens: 'молоко',
+        quantity: '500 г',
+        categories: 'Йогурты',
+        manufacturer: 'Молочная ферма',
+        origin: 'Россия, Москва',
+        overwriteName: false,
+      );
+
+      await tester.pumpWidget(wrapApp(h, ProductCardScreen(productRef: p.ref)));
+      await settleDatabase(tester);
+
+      expect(find.text('Состав и характеристики'), findsOneWidget);
+      // Collapsed by default; details are revealed on tap.
+      expect(find.text('Молоко, закваска'), findsNothing);
+      await tester.tap(find.text('Состав и характеристики'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Состав'), findsOneWidget);
+      expect(find.text('Молоко, закваска'), findsOneWidget);
+      expect(find.text('Аллергены'), findsOneWidget);
+      expect(find.text('молоко'), findsOneWidget);
+      expect(find.text('Вес'), findsOneWidget);
+      expect(find.text('500 г'), findsOneWidget);
+      expect(find.text('Категория'), findsOneWidget);
+      expect(find.text('Йогурты'), findsOneWidget);
+      expect(find.text('Производитель'), findsOneWidget);
+      expect(find.text('Молочная ферма'), findsOneWidget);
+      expect(find.text('Место производства'), findsOneWidget);
+      expect(find.text('Россия, Москва'), findsOneWidget);
+      await unmountApp(tester);
+    });
+
     testWidgets('quick add with a name: product is created and the card opens; OFF fills brand async', (
       WidgetTester tester,
     ) async {

@@ -94,6 +94,11 @@ class _ProductCardScreenState extends ConsumerState<ProductCardScreen> {
     return text.isEmpty ? null : text;
   }
 
+  static String? _displayText(String? value) {
+    final String? trimmed = value?.trim();
+    return trimmed == null || trimmed.isEmpty ? null : trimmed;
+  }
+
   void _snack(String text) {
     if (!mounted) {
       return;
@@ -438,6 +443,21 @@ class _ProductCardScreenState extends ConsumerState<ProductCardScreen> {
         .toList();
     final bool canTransfer = mine != null && transferTargets.isNotEmpty;
     final String contextName = activeContextName(context, space, manifest);
+    final String? detailIngredients = _displayText(product.ingredients);
+    final String? detailAllergens = _displayText(product.allergens);
+    final String? detailQuantity = _displayText(product.quantity);
+    final String? detailCategories = _displayText(product.categories);
+    final String? detailManufacturer =
+        _displayText(product.manufacturer) ?? _displayText(product.brand);
+    final String? detailOrigin = _displayText(product.origin);
+    final List<(String, String)> productDetails = <(String, String)>[
+      if (detailIngredients != null) (l10n.cardDetailsIngredients, detailIngredients),
+      if (detailAllergens != null) (l10n.cardDetailsAllergens, detailAllergens),
+      if (detailQuantity != null) (l10n.cardDetailsQuantity, detailQuantity),
+      if (detailCategories != null) (l10n.cardDetailsCategories, detailCategories),
+      if (detailManufacturer != null) (l10n.cardDetailsManufacturer, detailManufacturer),
+      if (detailOrigin != null) (l10n.cardDetailsOrigin, detailOrigin),
+    ];
 
     return PopScope(
       canPop: !_hasUnsavedNote,
@@ -585,6 +605,46 @@ class _ProductCardScreenState extends ConsumerState<ProductCardScreen> {
               ),
             ],
           ),
+          if (productDetails.isNotEmpty) ...<Widget>[
+            const SizedBox(height: 12),
+            Card(
+              margin: EdgeInsets.zero,
+              clipBehavior: Clip.antiAlias,
+              child: ExpansionTile(
+                tilePadding: const EdgeInsets.symmetric(horizontal: 12),
+                childrenPadding: const EdgeInsets.fromLTRB(12, 0, 12, 14),
+                leading: Icon(Icons.info_outline, color: theme.colorScheme.primary),
+                title: Text(
+                  l10n.cardDetailsTitle,
+                  style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700),
+                ),
+                children: <Widget>[
+                  for (var i = 0; i < productDetails.length; i++) ...<Widget>[
+                    if (i > 0) const SizedBox(height: 10),
+                    Align(
+                      alignment: Alignment.centerLeft,
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: <Widget>[
+                          Text(
+                            productDetails[i].$1,
+                            style: theme.textTheme.labelMedium?.copyWith(
+                              color: theme.colorScheme.outline,
+                            ),
+                          ),
+                          const SizedBox(height: 2),
+                          Text(
+                            productDetails[i].$2,
+                            style: theme.textTheme.bodyMedium?.copyWith(height: 1.35),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ],
+              ),
+            ),
+          ],
           if (groupReadOnly) ...<Widget>[
             const SizedBox(height: 12),
             Container(

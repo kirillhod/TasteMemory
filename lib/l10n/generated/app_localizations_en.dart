@@ -522,7 +522,29 @@ class AppLocalizationsEn extends AppLocalizations {
   String get cardMergeDone => 'Products merged';
 
   @override
-  String get cardOffAttribution => 'Brand and photo: Open Food Facts (ODbL)';
+  String get cardOffAttribution =>
+      'Brand, photo and details: Open Food Facts (ODbL)';
+
+  @override
+  String get cardDetailsTitle => 'Ingredients and details';
+
+  @override
+  String get cardDetailsIngredients => 'Ingredients';
+
+  @override
+  String get cardDetailsAllergens => 'Allergens';
+
+  @override
+  String get cardDetailsQuantity => 'Weight';
+
+  @override
+  String get cardDetailsCategories => 'Category';
+
+  @override
+  String get cardDetailsManufacturer => 'Manufacturer';
+
+  @override
+  String get cardDetailsOrigin => 'Place of manufacture';
 
   @override
   String get d2Title => 'Can’t be unseen';

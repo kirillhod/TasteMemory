@@ -20,6 +20,12 @@ class Products extends Table {
   TextColumn get photoPath => text().nullable()();
   TextColumn get photoHash => text().nullable()();
   TextColumn get imageUrl => text().nullable()();
+  TextColumn get ingredients => text().nullable()();
+  TextColumn get allergens => text().nullable()();
+  TextColumn get quantity => text().nullable()();
+  TextColumn get categories => text().nullable()();
+  TextColumn get manufacturer => text().nullable()();
+  TextColumn get origin => text().nullable()();
   TextColumn get source => textEnum<ProductSource>()();
   IntColumn get schemaVersion => integer().withDefault(const Constant(1))();
   DateTimeColumn get createdAt => dateTime()();
@@ -189,7 +195,7 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase.memory() : super(NativeDatabase.memory());
 
   @override
-  int get schemaVersion => 6;
+  int get schemaVersion => 7;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -268,6 +274,15 @@ class AppDatabase extends _$AppDatabase {
         // v6: shopping lists and their items (S9/ADR-035).
         await m.createTable(shoppingLists);
         await m.createTable(shoppingListItems);
+      }
+      if (from < 7) {
+        // v7: Open Food Facts product details shown on the expanded card.
+        await m.addColumn(products, products.ingredients);
+        await m.addColumn(products, products.allergens);
+        await m.addColumn(products, products.quantity);
+        await m.addColumn(products, products.categories);
+        await m.addColumn(products, products.manufacturer);
+        await m.addColumn(products, products.origin);
       }
     },
     beforeOpen: (OpeningDetails details) async {

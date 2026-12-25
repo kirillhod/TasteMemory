@@ -89,6 +89,70 @@ class $ProductsTable extends Products
     type: DriftSqlType.string,
     requiredDuringInsert: false,
   );
+  static const VerificationMeta _ingredientsMeta = const VerificationMeta(
+    'ingredients',
+  );
+  @override
+  late final GeneratedColumn<String> ingredients = GeneratedColumn<String>(
+    'ingredients',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _allergensMeta = const VerificationMeta(
+    'allergens',
+  );
+  @override
+  late final GeneratedColumn<String> allergens = GeneratedColumn<String>(
+    'allergens',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _quantityMeta = const VerificationMeta(
+    'quantity',
+  );
+  @override
+  late final GeneratedColumn<String> quantity = GeneratedColumn<String>(
+    'quantity',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _categoriesMeta = const VerificationMeta(
+    'categories',
+  );
+  @override
+  late final GeneratedColumn<String> categories = GeneratedColumn<String>(
+    'categories',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _manufacturerMeta = const VerificationMeta(
+    'manufacturer',
+  );
+  @override
+  late final GeneratedColumn<String> manufacturer = GeneratedColumn<String>(
+    'manufacturer',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _originMeta = const VerificationMeta('origin');
+  @override
+  late final GeneratedColumn<String> origin = GeneratedColumn<String>(
+    'origin',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
   @override
   late final GeneratedColumnWithTypeConverter<ProductSource, String> source =
       GeneratedColumn<String>(
@@ -142,6 +206,12 @@ class $ProductsTable extends Products
     photoPath,
     photoHash,
     imageUrl,
+    ingredients,
+    allergens,
+    quantity,
+    categories,
+    manufacturer,
+    origin,
     source,
     schemaVersion,
     createdAt,
@@ -213,6 +283,48 @@ class $ProductsTable extends Products
         imageUrl.isAcceptableOrUnknown(data['image_url']!, _imageUrlMeta),
       );
     }
+    if (data.containsKey('ingredients')) {
+      context.handle(
+        _ingredientsMeta,
+        ingredients.isAcceptableOrUnknown(
+          data['ingredients']!,
+          _ingredientsMeta,
+        ),
+      );
+    }
+    if (data.containsKey('allergens')) {
+      context.handle(
+        _allergensMeta,
+        allergens.isAcceptableOrUnknown(data['allergens']!, _allergensMeta),
+      );
+    }
+    if (data.containsKey('quantity')) {
+      context.handle(
+        _quantityMeta,
+        quantity.isAcceptableOrUnknown(data['quantity']!, _quantityMeta),
+      );
+    }
+    if (data.containsKey('categories')) {
+      context.handle(
+        _categoriesMeta,
+        categories.isAcceptableOrUnknown(data['categories']!, _categoriesMeta),
+      );
+    }
+    if (data.containsKey('manufacturer')) {
+      context.handle(
+        _manufacturerMeta,
+        manufacturer.isAcceptableOrUnknown(
+          data['manufacturer']!,
+          _manufacturerMeta,
+        ),
+      );
+    }
+    if (data.containsKey('origin')) {
+      context.handle(
+        _originMeta,
+        origin.isAcceptableOrUnknown(data['origin']!, _originMeta),
+      );
+    }
     if (data.containsKey('schema_version')) {
       context.handle(
         _schemaVersionMeta,
@@ -281,6 +393,30 @@ class $ProductsTable extends Products
         DriftSqlType.string,
         data['${effectivePrefix}image_url'],
       ),
+      ingredients: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}ingredients'],
+      ),
+      allergens: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}allergens'],
+      ),
+      quantity: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}quantity'],
+      ),
+      categories: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}categories'],
+      ),
+      manufacturer: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}manufacturer'],
+      ),
+      origin: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}origin'],
+      ),
       source: $ProductsTable.$convertersource.fromSql(
         attachedDatabase.typeMapping.read(
           DriftSqlType.string,
@@ -320,6 +456,12 @@ class ProductRow extends DataClass implements Insertable<ProductRow> {
   final String? photoPath;
   final String? photoHash;
   final String? imageUrl;
+  final String? ingredients;
+  final String? allergens;
+  final String? quantity;
+  final String? categories;
+  final String? manufacturer;
+  final String? origin;
   final ProductSource source;
   final int schemaVersion;
   final DateTime createdAt;
@@ -333,6 +475,12 @@ class ProductRow extends DataClass implements Insertable<ProductRow> {
     this.photoPath,
     this.photoHash,
     this.imageUrl,
+    this.ingredients,
+    this.allergens,
+    this.quantity,
+    this.categories,
+    this.manufacturer,
+    this.origin,
     required this.source,
     required this.schemaVersion,
     required this.createdAt,
@@ -358,6 +506,24 @@ class ProductRow extends DataClass implements Insertable<ProductRow> {
     }
     if (!nullToAbsent || imageUrl != null) {
       map['image_url'] = Variable<String>(imageUrl);
+    }
+    if (!nullToAbsent || ingredients != null) {
+      map['ingredients'] = Variable<String>(ingredients);
+    }
+    if (!nullToAbsent || allergens != null) {
+      map['allergens'] = Variable<String>(allergens);
+    }
+    if (!nullToAbsent || quantity != null) {
+      map['quantity'] = Variable<String>(quantity);
+    }
+    if (!nullToAbsent || categories != null) {
+      map['categories'] = Variable<String>(categories);
+    }
+    if (!nullToAbsent || manufacturer != null) {
+      map['manufacturer'] = Variable<String>(manufacturer);
+    }
+    if (!nullToAbsent || origin != null) {
+      map['origin'] = Variable<String>(origin);
     }
     {
       map['source'] = Variable<String>(
@@ -390,6 +556,24 @@ class ProductRow extends DataClass implements Insertable<ProductRow> {
       imageUrl: imageUrl == null && nullToAbsent
           ? const Value.absent()
           : Value(imageUrl),
+      ingredients: ingredients == null && nullToAbsent
+          ? const Value.absent()
+          : Value(ingredients),
+      allergens: allergens == null && nullToAbsent
+          ? const Value.absent()
+          : Value(allergens),
+      quantity: quantity == null && nullToAbsent
+          ? const Value.absent()
+          : Value(quantity),
+      categories: categories == null && nullToAbsent
+          ? const Value.absent()
+          : Value(categories),
+      manufacturer: manufacturer == null && nullToAbsent
+          ? const Value.absent()
+          : Value(manufacturer),
+      origin: origin == null && nullToAbsent
+          ? const Value.absent()
+          : Value(origin),
       source: Value(source),
       schemaVersion: Value(schemaVersion),
       createdAt: Value(createdAt),
@@ -413,6 +597,12 @@ class ProductRow extends DataClass implements Insertable<ProductRow> {
       photoPath: serializer.fromJson<String?>(json['photoPath']),
       photoHash: serializer.fromJson<String?>(json['photoHash']),
       imageUrl: serializer.fromJson<String?>(json['imageUrl']),
+      ingredients: serializer.fromJson<String?>(json['ingredients']),
+      allergens: serializer.fromJson<String?>(json['allergens']),
+      quantity: serializer.fromJson<String?>(json['quantity']),
+      categories: serializer.fromJson<String?>(json['categories']),
+      manufacturer: serializer.fromJson<String?>(json['manufacturer']),
+      origin: serializer.fromJson<String?>(json['origin']),
       source: $ProductsTable.$convertersource.fromJson(
         serializer.fromJson<String>(json['source']),
       ),
@@ -433,6 +623,12 @@ class ProductRow extends DataClass implements Insertable<ProductRow> {
       'photoPath': serializer.toJson<String?>(photoPath),
       'photoHash': serializer.toJson<String?>(photoHash),
       'imageUrl': serializer.toJson<String?>(imageUrl),
+      'ingredients': serializer.toJson<String?>(ingredients),
+      'allergens': serializer.toJson<String?>(allergens),
+      'quantity': serializer.toJson<String?>(quantity),
+      'categories': serializer.toJson<String?>(categories),
+      'manufacturer': serializer.toJson<String?>(manufacturer),
+      'origin': serializer.toJson<String?>(origin),
       'source': serializer.toJson<String>(
         $ProductsTable.$convertersource.toJson(source),
       ),
@@ -451,6 +647,12 @@ class ProductRow extends DataClass implements Insertable<ProductRow> {
     Value<String?> photoPath = const Value.absent(),
     Value<String?> photoHash = const Value.absent(),
     Value<String?> imageUrl = const Value.absent(),
+    Value<String?> ingredients = const Value.absent(),
+    Value<String?> allergens = const Value.absent(),
+    Value<String?> quantity = const Value.absent(),
+    Value<String?> categories = const Value.absent(),
+    Value<String?> manufacturer = const Value.absent(),
+    Value<String?> origin = const Value.absent(),
     ProductSource? source,
     int? schemaVersion,
     DateTime? createdAt,
@@ -464,6 +666,12 @@ class ProductRow extends DataClass implements Insertable<ProductRow> {
     photoPath: photoPath.present ? photoPath.value : this.photoPath,
     photoHash: photoHash.present ? photoHash.value : this.photoHash,
     imageUrl: imageUrl.present ? imageUrl.value : this.imageUrl,
+    ingredients: ingredients.present ? ingredients.value : this.ingredients,
+    allergens: allergens.present ? allergens.value : this.allergens,
+    quantity: quantity.present ? quantity.value : this.quantity,
+    categories: categories.present ? categories.value : this.categories,
+    manufacturer: manufacturer.present ? manufacturer.value : this.manufacturer,
+    origin: origin.present ? origin.value : this.origin,
     source: source ?? this.source,
     schemaVersion: schemaVersion ?? this.schemaVersion,
     createdAt: createdAt ?? this.createdAt,
@@ -479,6 +687,18 @@ class ProductRow extends DataClass implements Insertable<ProductRow> {
       photoPath: data.photoPath.present ? data.photoPath.value : this.photoPath,
       photoHash: data.photoHash.present ? data.photoHash.value : this.photoHash,
       imageUrl: data.imageUrl.present ? data.imageUrl.value : this.imageUrl,
+      ingredients: data.ingredients.present
+          ? data.ingredients.value
+          : this.ingredients,
+      allergens: data.allergens.present ? data.allergens.value : this.allergens,
+      quantity: data.quantity.present ? data.quantity.value : this.quantity,
+      categories: data.categories.present
+          ? data.categories.value
+          : this.categories,
+      manufacturer: data.manufacturer.present
+          ? data.manufacturer.value
+          : this.manufacturer,
+      origin: data.origin.present ? data.origin.value : this.origin,
       source: data.source.present ? data.source.value : this.source,
       schemaVersion: data.schemaVersion.present
           ? data.schemaVersion.value
@@ -499,6 +719,12 @@ class ProductRow extends DataClass implements Insertable<ProductRow> {
           ..write('photoPath: $photoPath, ')
           ..write('photoHash: $photoHash, ')
           ..write('imageUrl: $imageUrl, ')
+          ..write('ingredients: $ingredients, ')
+          ..write('allergens: $allergens, ')
+          ..write('quantity: $quantity, ')
+          ..write('categories: $categories, ')
+          ..write('manufacturer: $manufacturer, ')
+          ..write('origin: $origin, ')
           ..write('source: $source, ')
           ..write('schemaVersion: $schemaVersion, ')
           ..write('createdAt: $createdAt, ')
@@ -517,6 +743,12 @@ class ProductRow extends DataClass implements Insertable<ProductRow> {
     photoPath,
     photoHash,
     imageUrl,
+    ingredients,
+    allergens,
+    quantity,
+    categories,
+    manufacturer,
+    origin,
     source,
     schemaVersion,
     createdAt,
@@ -534,6 +766,12 @@ class ProductRow extends DataClass implements Insertable<ProductRow> {
           other.photoPath == this.photoPath &&
           other.photoHash == this.photoHash &&
           other.imageUrl == this.imageUrl &&
+          other.ingredients == this.ingredients &&
+          other.allergens == this.allergens &&
+          other.quantity == this.quantity &&
+          other.categories == this.categories &&
+          other.manufacturer == this.manufacturer &&
+          other.origin == this.origin &&
           other.source == this.source &&
           other.schemaVersion == this.schemaVersion &&
           other.createdAt == this.createdAt &&
@@ -549,6 +787,12 @@ class ProductsCompanion extends UpdateCompanion<ProductRow> {
   final Value<String?> photoPath;
   final Value<String?> photoHash;
   final Value<String?> imageUrl;
+  final Value<String?> ingredients;
+  final Value<String?> allergens;
+  final Value<String?> quantity;
+  final Value<String?> categories;
+  final Value<String?> manufacturer;
+  final Value<String?> origin;
   final Value<ProductSource> source;
   final Value<int> schemaVersion;
   final Value<DateTime> createdAt;
@@ -563,6 +807,12 @@ class ProductsCompanion extends UpdateCompanion<ProductRow> {
     this.photoPath = const Value.absent(),
     this.photoHash = const Value.absent(),
     this.imageUrl = const Value.absent(),
+    this.ingredients = const Value.absent(),
+    this.allergens = const Value.absent(),
+    this.quantity = const Value.absent(),
+    this.categories = const Value.absent(),
+    this.manufacturer = const Value.absent(),
+    this.origin = const Value.absent(),
     this.source = const Value.absent(),
     this.schemaVersion = const Value.absent(),
     this.createdAt = const Value.absent(),
@@ -578,6 +828,12 @@ class ProductsCompanion extends UpdateCompanion<ProductRow> {
     this.photoPath = const Value.absent(),
     this.photoHash = const Value.absent(),
     this.imageUrl = const Value.absent(),
+    this.ingredients = const Value.absent(),
+    this.allergens = const Value.absent(),
+    this.quantity = const Value.absent(),
+    this.categories = const Value.absent(),
+    this.manufacturer = const Value.absent(),
+    this.origin = const Value.absent(),
     required ProductSource source,
     this.schemaVersion = const Value.absent(),
     required DateTime createdAt,
@@ -597,6 +853,12 @@ class ProductsCompanion extends UpdateCompanion<ProductRow> {
     Expression<String>? photoPath,
     Expression<String>? photoHash,
     Expression<String>? imageUrl,
+    Expression<String>? ingredients,
+    Expression<String>? allergens,
+    Expression<String>? quantity,
+    Expression<String>? categories,
+    Expression<String>? manufacturer,
+    Expression<String>? origin,
     Expression<String>? source,
     Expression<int>? schemaVersion,
     Expression<DateTime>? createdAt,
@@ -612,6 +874,12 @@ class ProductsCompanion extends UpdateCompanion<ProductRow> {
       if (photoPath != null) 'photo_path': photoPath,
       if (photoHash != null) 'photo_hash': photoHash,
       if (imageUrl != null) 'image_url': imageUrl,
+      if (ingredients != null) 'ingredients': ingredients,
+      if (allergens != null) 'allergens': allergens,
+      if (quantity != null) 'quantity': quantity,
+      if (categories != null) 'categories': categories,
+      if (manufacturer != null) 'manufacturer': manufacturer,
+      if (origin != null) 'origin': origin,
       if (source != null) 'source': source,
       if (schemaVersion != null) 'schema_version': schemaVersion,
       if (createdAt != null) 'created_at': createdAt,
@@ -629,6 +897,12 @@ class ProductsCompanion extends UpdateCompanion<ProductRow> {
     Value<String?>? photoPath,
     Value<String?>? photoHash,
     Value<String?>? imageUrl,
+    Value<String?>? ingredients,
+    Value<String?>? allergens,
+    Value<String?>? quantity,
+    Value<String?>? categories,
+    Value<String?>? manufacturer,
+    Value<String?>? origin,
     Value<ProductSource>? source,
     Value<int>? schemaVersion,
     Value<DateTime>? createdAt,
@@ -644,6 +918,12 @@ class ProductsCompanion extends UpdateCompanion<ProductRow> {
       photoPath: photoPath ?? this.photoPath,
       photoHash: photoHash ?? this.photoHash,
       imageUrl: imageUrl ?? this.imageUrl,
+      ingredients: ingredients ?? this.ingredients,
+      allergens: allergens ?? this.allergens,
+      quantity: quantity ?? this.quantity,
+      categories: categories ?? this.categories,
+      manufacturer: manufacturer ?? this.manufacturer,
+      origin: origin ?? this.origin,
       source: source ?? this.source,
       schemaVersion: schemaVersion ?? this.schemaVersion,
       createdAt: createdAt ?? this.createdAt,
@@ -679,6 +959,24 @@ class ProductsCompanion extends UpdateCompanion<ProductRow> {
     if (imageUrl.present) {
       map['image_url'] = Variable<String>(imageUrl.value);
     }
+    if (ingredients.present) {
+      map['ingredients'] = Variable<String>(ingredients.value);
+    }
+    if (allergens.present) {
+      map['allergens'] = Variable<String>(allergens.value);
+    }
+    if (quantity.present) {
+      map['quantity'] = Variable<String>(quantity.value);
+    }
+    if (categories.present) {
+      map['categories'] = Variable<String>(categories.value);
+    }
+    if (manufacturer.present) {
+      map['manufacturer'] = Variable<String>(manufacturer.value);
+    }
+    if (origin.present) {
+      map['origin'] = Variable<String>(origin.value);
+    }
     if (source.present) {
       map['source'] = Variable<String>(
         $ProductsTable.$convertersource.toSql(source.value),
@@ -710,6 +1008,12 @@ class ProductsCompanion extends UpdateCompanion<ProductRow> {
           ..write('photoPath: $photoPath, ')
           ..write('photoHash: $photoHash, ')
           ..write('imageUrl: $imageUrl, ')
+          ..write('ingredients: $ingredients, ')
+          ..write('allergens: $allergens, ')
+          ..write('quantity: $quantity, ')
+          ..write('categories: $categories, ')
+          ..write('manufacturer: $manufacturer, ')
+          ..write('origin: $origin, ')
           ..write('source: $source, ')
           ..write('schemaVersion: $schemaVersion, ')
           ..write('createdAt: $createdAt, ')
@@ -4244,6 +4548,12 @@ typedef $$ProductsTableCreateCompanionBuilder = ProductsCompanion Function({
   Value<String?> photoPath,
   Value<String?> photoHash,
   Value<String?> imageUrl,
+  Value<String?> ingredients,
+  Value<String?> allergens,
+  Value<String?> quantity,
+  Value<String?> categories,
+  Value<String?> manufacturer,
+  Value<String?> origin,
   required ProductSource source,
   Value<int> schemaVersion,
   required DateTime createdAt,
@@ -4259,6 +4569,12 @@ typedef $$ProductsTableUpdateCompanionBuilder = ProductsCompanion Function({
   Value<String?> photoPath,
   Value<String?> photoHash,
   Value<String?> imageUrl,
+  Value<String?> ingredients,
+  Value<String?> allergens,
+  Value<String?> quantity,
+  Value<String?> categories,
+  Value<String?> manufacturer,
+  Value<String?> origin,
   Value<ProductSource> source,
   Value<int> schemaVersion,
   Value<DateTime> createdAt,
@@ -4393,6 +4709,36 @@ class $$ProductsTableFilterComposer
 
   ColumnFilters<String> get imageUrl => $composableBuilder(
     column: $table.imageUrl,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get ingredients => $composableBuilder(
+    column: $table.ingredients,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get allergens => $composableBuilder(
+    column: $table.allergens,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get quantity => $composableBuilder(
+    column: $table.quantity,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get categories => $composableBuilder(
+    column: $table.categories,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get manufacturer => $composableBuilder(
+    column: $table.manufacturer,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get origin => $composableBuilder(
+    column: $table.origin,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -4567,6 +4913,36 @@ class $$ProductsTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<String> get ingredients => $composableBuilder(
+    column: $table.ingredients,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get allergens => $composableBuilder(
+    column: $table.allergens,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get quantity => $composableBuilder(
+    column: $table.quantity,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get categories => $composableBuilder(
+    column: $table.categories,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get manufacturer => $composableBuilder(
+    column: $table.manufacturer,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get origin => $composableBuilder(
+    column: $table.origin,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<String> get source => $composableBuilder(
     column: $table.source,
     builder: (column) => ColumnOrderings(column),
@@ -4620,6 +4996,30 @@ class $$ProductsTableAnnotationComposer
 
   GeneratedColumn<String> get imageUrl =>
       $composableBuilder(column: $table.imageUrl, builder: (column) => column);
+
+  GeneratedColumn<String> get ingredients => $composableBuilder(
+    column: $table.ingredients,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get allergens =>
+      $composableBuilder(column: $table.allergens, builder: (column) => column);
+
+  GeneratedColumn<String> get quantity =>
+      $composableBuilder(column: $table.quantity, builder: (column) => column);
+
+  GeneratedColumn<String> get categories => $composableBuilder(
+    column: $table.categories,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get manufacturer => $composableBuilder(
+    column: $table.manufacturer,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get origin =>
+      $composableBuilder(column: $table.origin, builder: (column) => column);
 
   GeneratedColumnWithTypeConverter<ProductSource, String> get source =>
       $composableBuilder(column: $table.source, builder: (column) => column);
@@ -4778,6 +5178,12 @@ class $$ProductsTableTableManager
                 Value<String?> photoPath = const Value.absent(),
                 Value<String?> photoHash = const Value.absent(),
                 Value<String?> imageUrl = const Value.absent(),
+                Value<String?> ingredients = const Value.absent(),
+                Value<String?> allergens = const Value.absent(),
+                Value<String?> quantity = const Value.absent(),
+                Value<String?> categories = const Value.absent(),
+                Value<String?> manufacturer = const Value.absent(),
+                Value<String?> origin = const Value.absent(),
                 Value<ProductSource> source = const Value.absent(),
                 Value<int> schemaVersion = const Value.absent(),
                 Value<DateTime> createdAt = const Value.absent(),
@@ -4792,6 +5198,12 @@ class $$ProductsTableTableManager
                 photoPath: photoPath,
                 photoHash: photoHash,
                 imageUrl: imageUrl,
+                ingredients: ingredients,
+                allergens: allergens,
+                quantity: quantity,
+                categories: categories,
+                manufacturer: manufacturer,
+                origin: origin,
                 source: source,
                 schemaVersion: schemaVersion,
                 createdAt: createdAt,
@@ -4808,6 +5220,12 @@ class $$ProductsTableTableManager
                 Value<String?> photoPath = const Value.absent(),
                 Value<String?> photoHash = const Value.absent(),
                 Value<String?> imageUrl = const Value.absent(),
+                Value<String?> ingredients = const Value.absent(),
+                Value<String?> allergens = const Value.absent(),
+                Value<String?> quantity = const Value.absent(),
+                Value<String?> categories = const Value.absent(),
+                Value<String?> manufacturer = const Value.absent(),
+                Value<String?> origin = const Value.absent(),
                 required ProductSource source,
                 Value<int> schemaVersion = const Value.absent(),
                 required DateTime createdAt,
@@ -4822,6 +5240,12 @@ class $$ProductsTableTableManager
                 photoPath: photoPath,
                 photoHash: photoHash,
                 imageUrl: imageUrl,
+                ingredients: ingredients,
+                allergens: allergens,
+                quantity: quantity,
+                categories: categories,
+                manufacturer: manufacturer,
+                origin: origin,
                 source: source,
                 schemaVersion: schemaVersion,
                 createdAt: createdAt,

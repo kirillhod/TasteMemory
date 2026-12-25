@@ -1022,8 +1022,50 @@ abstract class AppLocalizations {
   /// No description provided for @cardOffAttribution.
   ///
   /// In ru, this message translates to:
-  /// **'Бренд и фото: Open Food Facts (ODbL)'**
+  /// **'Бренд, фото и характеристики: Open Food Facts (ODbL)'**
   String get cardOffAttribution;
+
+  /// No description provided for @cardDetailsTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Состав и характеристики'**
+  String get cardDetailsTitle;
+
+  /// No description provided for @cardDetailsIngredients.
+  ///
+  /// In ru, this message translates to:
+  /// **'Состав'**
+  String get cardDetailsIngredients;
+
+  /// No description provided for @cardDetailsAllergens.
+  ///
+  /// In ru, this message translates to:
+  /// **'Аллергены'**
+  String get cardDetailsAllergens;
+
+  /// No description provided for @cardDetailsQuantity.
+  ///
+  /// In ru, this message translates to:
+  /// **'Вес'**
+  String get cardDetailsQuantity;
+
+  /// No description provided for @cardDetailsCategories.
+  ///
+  /// In ru, this message translates to:
+  /// **'Категория'**
+  String get cardDetailsCategories;
+
+  /// No description provided for @cardDetailsManufacturer.
+  ///
+  /// In ru, this message translates to:
+  /// **'Производитель'**
+  String get cardDetailsManufacturer;
+
+  /// No description provided for @cardDetailsOrigin.
+  ///
+  /// In ru, this message translates to:
+  /// **'Место производства'**
+  String get cardDetailsOrigin;
 
   /// No description provided for @d2Title.
   ///

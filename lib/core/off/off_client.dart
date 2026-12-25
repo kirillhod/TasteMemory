@@ -3,11 +3,27 @@ import 'package:dio/dio.dart';
 /// Product data from Open Food Facts (ODbL). Only used for async enrichment;
 /// the app is fully functional without it (SPEC S3, test case 20).
 class OffProduct {
-  const OffProduct({this.name, this.brand, this.imageUrl});
+  const OffProduct({
+    this.name,
+    this.brand,
+    this.imageUrl,
+    this.ingredients,
+    this.allergens,
+    this.quantity,
+    this.categories,
+    this.manufacturer,
+    this.origin,
+  });
 
   final String? name;
   final String? brand;
   final String? imageUrl;
+  final String? ingredients;
+  final String? allergens;
+  final String? quantity;
+  final String? categories;
+  final String? manufacturer;
+  final String? origin;
 }
 
 class OffClient {
@@ -40,7 +56,11 @@ class OffClient {
       final Response<dynamic> response = await _dio.get<dynamic>(
         '/api/v2/product/${toOffCode(gtin14)}.json',
         queryParameters: const <String, String>{
-          'fields': 'product_name,brands,image_front_small_url,image_front_url,status',
+          'fields':
+              'product_name,brands,manufacturers,image_front_small_url,image_front_url,'
+              'ingredients_text_ru,ingredients_text,allergens,allergens_tags,quantity,'
+              'categories,categories_ru,categories_tags,origins,origins_tags,'
+              'manufacturing_places,countries_tags,status',
         },
       );
       final Object? data = response.data;
@@ -66,10 +86,62 @@ class OffClient {
     final String? name = _clean(product['product_name']);
     final String? brand = _clean(product['brands']);
     final String? image = _clean(product['image_front_small_url']) ?? _clean(product['image_front_url']);
-    if (name == null && brand == null && image == null) {
+    final String? ingredients =
+        _clean(product['ingredients_text_ru']) ?? _clean(product['ingredients_text']);
+    final String? allergens =
+        _clean(product['allergens']) ?? _cleanTags(product['allergens_tags']);
+    final String? quantity = _clean(product['quantity']);
+    final String? categories = _clean(product['categories_ru']) ??
+        _clean(product['categories']) ??
+        _cleanTags(product['categories_tags']);
+    final String? manufacturer = _clean(product['manufacturers']);
+    final String? origin = _clean(product['manufacturing_places']) ??
+        _clean(product['origins']) ??
+        _cleanTags(product['origins_tags']) ??
+        _cleanTags(product['countries_tags']);
+    if (name == null &&
+        brand == null &&
+        image == null &&
+        ingredients == null &&
+        allergens == null &&
+        quantity == null &&
+        categories == null &&
+        manufacturer == null &&
+        origin == null) {
       return null;
     }
-    return OffProduct(name: name, brand: brand, imageUrl: image);
+    return OffProduct(
+      name: name,
+      brand: brand,
+      imageUrl: image,
+      ingredients: ingredients,
+      allergens: allergens,
+      quantity: quantity,
+      categories: categories,
+      manufacturer: manufacturer,
+      origin: origin,
+    );
+  }
+
+  /// Turns OFF taxonomy tag lists (`en:milk, en:soya`) into readable text.
+  static String? _cleanTags(Object? value) {
+    final String? raw = _clean(value);
+    if (raw == null) {
+      return null;
+    }
+    final List<String> items = <String>[];
+    for (final String part in raw.split(',')) {
+      String tag = part.trim();
+      if (tag.isEmpty) {
+        continue;
+      }
+      tag = tag.replaceFirst(RegExp(r'^[a-z]{2}(?:-[a-z]{2})?:'), '');
+      tag = tag.replaceAll('-', ' ').replaceAll('_', ' ').trim();
+      if (tag.isNotEmpty && !items.contains(tag)) {
+        items.add(tag);
+      }
+    }
+    return items.isEmpty ? null : items.join(', ');
   }
 
   static String? _clean(Object? value) {

@@ -32,6 +32,12 @@ class OffEnricher {
         name: off.name,
         brand: off.brand,
         imageUrl: off.imageUrl,
+        ingredients: off.ingredients,
+        allergens: off.allergens,
+        quantity: off.quantity,
+        categories: off.categories,
+        manufacturer: off.manufacturer,
+        origin: off.origin,
         overwriteName: isFallbackName(current.name),
       );
     } on Object {

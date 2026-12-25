@@ -180,6 +180,8 @@ void main() {
           .copyWith(
             brand: 'Бренд',
             imageUrl: 'https://img/new.jpg',
+            ingredients: 'Молоко',
+            quantity: '500 г',
             updatedAt: at(10),
           );
       final Product localUpdated = local.copyWith(updatedAt: at(5));
@@ -188,6 +190,8 @@ void main() {
       expect(merged.name, 'Новое имя');
       expect(merged.brand, 'Бренд');
       expect(merged.imageUrl, 'https://img/new.jpg');
+      expect(merged.ingredients, 'Молоко');
+      expect(merged.quantity, '500 г');
       expect(merged.updatedAt, at(10));
       expect(mergeProduct(incoming, localUpdated), merged);
     });

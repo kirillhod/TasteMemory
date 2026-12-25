@@ -100,6 +100,12 @@ Product mergeProduct(Product local, Product incoming) {
     photoPath: nextPhotoPath,
     photoHash: nextPhotoHash,
     imageUrl: pick(base.imageUrl, other.imageUrl),
+    ingredients: pick(base.ingredients, other.ingredients),
+    allergens: pick(base.allergens, other.allergens),
+    quantity: pick(base.quantity, other.quantity),
+    categories: pick(base.categories, other.categories),
+    manufacturer: pick(base.manufacturer, other.manufacturer),
+    origin: pick(base.origin, other.origin),
     createdAt: _compareDates(local.createdAt, incoming.createdAt) <= 0
         ? local.createdAt
         : incoming.createdAt,

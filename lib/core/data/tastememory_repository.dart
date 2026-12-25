@@ -259,6 +259,12 @@ class TasteMemoryRepository {
     photoPath: r.photoPath,
     photoHash: r.photoHash,
     imageUrl: r.imageUrl,
+    ingredients: r.ingredients,
+    allergens: r.allergens,
+    quantity: r.quantity,
+    categories: r.categories,
+    manufacturer: r.manufacturer,
+    origin: r.origin,
     source: r.source,
     schemaVersion: r.schemaVersion,
     createdAt: r.createdAt.toUtc(),
@@ -329,6 +335,12 @@ class TasteMemoryRepository {
     photoPath: Value<String?>(p.photoPath),
     photoHash: Value<String?>(p.photoHash),
     imageUrl: Value<String?>(p.imageUrl),
+    ingredients: Value<String?>(p.ingredients),
+    allergens: Value<String?>(p.allergens),
+    quantity: Value<String?>(p.quantity),
+    categories: Value<String?>(p.categories),
+    manufacturer: Value<String?>(p.manufacturer),
+    origin: Value<String?>(p.origin),
     source: p.source,
     schemaVersion: Value<int>(p.schemaVersion),
     createdAt: p.createdAt,
@@ -1055,23 +1067,57 @@ class TasteMemoryRepository {
     String? name,
     String? brand,
     String? imageUrl,
+    String? ingredients,
+    String? allergens,
+    String? quantity,
+    String? categories,
+    String? manufacturer,
+    String? origin,
     required bool overwriteName,
   }) async {
     final Product? existing = await productByRef(ref);
     if (existing == null) {
       return;
     }
+    String? cleanOrKeep(String? incoming, String? current) {
+      if (incoming == null) {
+        return current;
+      }
+      final String trimmed = incoming.trim();
+      return trimmed.isEmpty ? current : trimmed;
+    }
+
     final String nextName =
         overwriteName && name != null && name.trim().isNotEmpty ? name.trim() : existing.name;
-    final String? nextBrand = (brand != null && brand.trim().isNotEmpty) ? brand.trim() : existing.brand;
-    final String? nextImage = (imageUrl != null && imageUrl.trim().isNotEmpty) ? imageUrl.trim() : existing.imageUrl;
-    if (nextName == existing.name && nextBrand == existing.brand && nextImage == existing.imageUrl) {
+    final String? nextBrand = cleanOrKeep(brand, existing.brand);
+    final String? nextImage = cleanOrKeep(imageUrl, existing.imageUrl);
+    final String? nextIngredients = cleanOrKeep(ingredients, existing.ingredients);
+    final String? nextAllergens = cleanOrKeep(allergens, existing.allergens);
+    final String? nextQuantity = cleanOrKeep(quantity, existing.quantity);
+    final String? nextCategories = cleanOrKeep(categories, existing.categories);
+    final String? nextManufacturer = cleanOrKeep(manufacturer, existing.manufacturer);
+    final String? nextOrigin = cleanOrKeep(origin, existing.origin);
+    if (nextName == existing.name &&
+        nextBrand == existing.brand &&
+        nextImage == existing.imageUrl &&
+        nextIngredients == existing.ingredients &&
+        nextAllergens == existing.allergens &&
+        nextQuantity == existing.quantity &&
+        nextCategories == existing.categories &&
+        nextManufacturer == existing.manufacturer &&
+        nextOrigin == existing.origin) {
       return;
     }
     final Product updated = existing.copyWith(
       name: nextName,
       brand: nextBrand,
       imageUrl: nextImage,
+      ingredients: nextIngredients,
+      allergens: nextAllergens,
+      quantity: nextQuantity,
+      categories: nextCategories,
+      manufacturer: nextManufacturer,
+      origin: nextOrigin,
       updatedAt: _now(),
     );
     await db.into(db.products).insertOnConflictUpdate(_productCompanion(updated));

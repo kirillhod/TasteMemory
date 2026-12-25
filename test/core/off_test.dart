@@ -59,6 +59,46 @@ void main() {
       expect(p.imageUrl, 'https://images.off/full.jpg');
     });
 
+    test('reads OFF details: ingredients, allergens, quantity, categories, manufacturer, origin', () {
+      final OffProduct? p = OffClient.parseResponse(<String, dynamic>{
+        'status': 1,
+        'product': <String, dynamic>{
+          'product_name': 'Йогурт клубничный',
+          'brands': 'Бренд',
+          'ingredients_text_ru': ' Молоко, закваска ',
+          'allergens': ' молоко ',
+          'quantity': '500 г',
+          'categories_ru': 'Йогурты',
+          'manufacturers': 'Молочная ферма',
+          'manufacturing_places': 'Россия, Москва',
+        },
+      });
+      expect(p, isNotNull);
+      expect(p!.ingredients, 'Молоко, закваска');
+      expect(p.allergens, 'молоко');
+      expect(p.quantity, '500 г');
+      expect(p.categories, 'Йогурты');
+      expect(p.manufacturer, 'Молочная ферма');
+      expect(p.origin, 'Россия, Москва');
+    });
+
+    test('falls back to readable taxonomy tags and keeps details-only products', () {
+      final OffProduct? p = OffClient.parseResponse(<String, dynamic>{
+        'status': 1,
+        'product': <String, dynamic>{
+          'allergens_tags': 'en:milk, en:soya, en:milk',
+          'categories_tags': 'en:dairies, en:yogurts',
+          'origins_tags': 'en:russia',
+          'manufacturers': 'Farm',
+        },
+      });
+      expect(p, isNotNull);
+      expect(p!.allergens, 'milk, soya');
+      expect(p.categories, 'dairies, yogurts');
+      expect(p.origin, 'russia');
+      expect(p.manufacturer, 'Farm');
+    });
+
     test('returns null for "not found", malformed or empty products', () {
       expect(OffClient.parseResponse(<String, dynamic>{'status': 0}), isNull);
       expect(OffClient.parseResponse(<String, dynamic>{'status': 1}), isNull);
@@ -91,13 +131,19 @@ void main() {
 
     tearDown(() => db.close());
 
-    test('fallback name is replaced by the OFF name; brand and image are filled', () async {
+    test('fallback name is replaced by the OFF name; brand, image and details are filled', () async {
       final Product p = await repo.quickAddProduct(gtin14: '04605825007430', name: 'Товар 7430');
       final _StubOff off = _StubOff(
         const OffProduct(
           name: 'Йогурт клубничный',
           brand: 'Бренд',
           imageUrl: 'https://images.off/yogurt.jpg',
+          ingredients: 'Молоко, закваска',
+          allergens: 'молоко',
+          quantity: '500 г',
+          categories: 'Йогурты',
+          manufacturer: 'Молочная ферма',
+          origin: 'Россия, Москва',
         ),
       );
 
@@ -108,6 +154,12 @@ void main() {
       expect(updated.name, 'Йогурт клубничный');
       expect(updated.brand, 'Бренд');
       expect(updated.imageUrl, 'https://images.off/yogurt.jpg');
+      expect(updated.ingredients, 'Молоко, закваска');
+      expect(updated.allergens, 'молоко');
+      expect(updated.quantity, '500 г');
+      expect(updated.categories, 'Йогурты');
+      expect(updated.manufacturer, 'Молочная ферма');
+      expect(updated.origin, 'Россия, Москва');
     });
 
     test('a name typed by the owner is never overwritten', () async {
