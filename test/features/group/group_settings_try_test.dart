@@ -347,7 +347,9 @@ void main() {
       expect(await h.repo.getSetting(SettingKeys.reminderEndHour), '21');
 
       // Personal backup goes through SAF and contains personal data only.
-      await tester.tap(find.widgetWithText(OutlinedButton, 'Бэкап личного'));
+      await tester.ensureVisible(find.text('Только JSON (без фото)'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Только JSON (без фото)'));
       await tester.pumpAndSettle();
       await settleDatabase(tester);
       expect(h.files.lastExportedName, startsWith('tastememory-personal-backup-'));

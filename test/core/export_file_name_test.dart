@@ -7,6 +7,8 @@ void main() {
       'tastememory-group-20261225-1030.json',
       'tastememory-group-20261225-1030-with-photos.zip',
       'tastememory-personal-backup-20261225-1030.json',
+      'tastememory-personal-backup-20261225-1030-with-photos.zip',
+      'tastememory-personal-backup-20261225-1030-with-photos (1).zip',
       'TASTEMEMORY-GROUP-20261225-1030-WITH-PHOTOS.ZIP',
       'tastememory-group-20261225-1030 (1).json',
       'tastememory-personal-backup-20261225-1030 (2).json',

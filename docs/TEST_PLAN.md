@@ -35,7 +35,7 @@ SPEC §11).
 
 ## 2. Automated tests (actually in the repository)
 
-`flutter test` — **287 tests, all green** (2026-12-25; after v0.3.0–v0.10.2 + ADR-040–045):
+`flutter test` — **294 tests, all green** (2026-12-25; after v0.3.0–v0.10.2 + ADR-040–046):
 
 | File | What it verifies |
 |---|---|
@@ -74,8 +74,11 @@ SPEC §11).
 | `test/features/editing_avatar_photo_test.dart` | v0.3.0: photo source sheet (camera/gallery) in manual add and product edit; `ProductEditScreen` (name, brand, photo, verdict kept); avatar in settings (camera → save → remove) and on group creation (gallery → manifest); photo avatar on the group page; v0.5.0: "Export with photos" → ZIP with JSON + photos, ZIP import → "Photo in archive" preview → local photo attached |
 | `test/app/locale_test.dart` | ru by default, en for en devices, fallback to ru; `resolveEffectiveLocale`: system follows device, explicit ru/en overrides device |
 | `test/app/version_test.dart` | `kAppVersion` in `lib/core/app_info.dart` stays in sync with `version: X.Y.Z+N` in `pubspec.yaml` |
-| `test/core/export_file_name_test.dart` | ADR-045: filename guard accepts only TasteMemory group/personal export JSON and group-with-photos ZIP names (case-insensitive, optional copy suffix); rejects foreign/renamed/broken names |
+| `test/core/export_file_name_test.dart` | ADR-045/046: filename guard accepts only TasteMemory group/personal export JSON and group/personal-with-photos ZIP names (case-insensitive, optional copy suffix); rejects foreign/renamed/broken names |
 | `test/features/opened_file_import_test.dart` | ADR-045: pending opened export at launch and `onNewIntent` notification open `ImportPreviewScreen`; foreign filename is refused before any import |
+| `test/core/backup_reminder_test.dart` | ADR-046: 14-day reminder from last backup/baseline, never-backup state, 7-day snooze, ISO timestamp parsing |
+| `test/data/personal_backup_test.dart` | ADR-046: personal backup ZIP carries personal products/verdicts/photos and restores them with local photo files; JSON stays metadata-only |
+| `test/features/personal_backup_test.dart` | ADR-046: settings ZIP backup button saves personal-with-photos archive and records date/status; Catalog reminder card appears when overdue, snoozes with "Позже", resets after saving |
 | `test/features/settings_appearance_test.dart` | ADR-042/043: theme mode + accent chips persist and apply live; profile emoji field accepts one emoji and preview/save use it |
 | `test/features/product_photo_viewer_test.dart` | ADR-043: tapping thumbnail with a photo opens full-screen `InteractiveViewer`; no photo — no viewer |
 | `test/features/product_edit_fields_test.dart` | ADR-041: edit screen edits all characteristics, clearing sticks and later OFF does not restore |

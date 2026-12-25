@@ -5,17 +5,13 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/data/tastememory_repository.dart';
+import '../../core/files/file_stamp.dart';
 import '../../core/models/models.dart';
 import '../../core/providers.dart';
 import '../../core/sync_core/export_format.dart';
 import '../../core/sync_core/invite.dart';
 import '../../core/sync_core/photo_archive.dart';
 import '../../l10n/generated/app_localizations.dart';
-
-String _two(int value) => value.toString().padLeft(2, '0');
-
-String fileStamp(DateTime now) =>
-    '${now.year}${_two(now.month)}${_two(now.day)}-${_two(now.hour)}${_two(now.minute)}';
 
 /// S6.8 "Экспорт группы": family verdicts of all authors, never personal ones.
 Future<void> exportGroupFlow(BuildContext context, WidgetRef ref) async {

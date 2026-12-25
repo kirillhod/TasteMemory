@@ -1,6 +1,7 @@
 ﻿import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/data/setting_keys.dart';
 import '../../../core/models/models.dart';
 import '../../../core/providers.dart';
 import '../../../core/ui/product_thumb.dart';
@@ -8,6 +9,8 @@ import '../../../core/ui/verdict_style.dart';
 import '../../../l10n/generated/app_localizations.dart';
 import '../../group/family_empty_state.dart';
 import '../../group/widgets/context_switcher.dart';
+import '../../settings/backup_reminder.dart';
+import '../../settings/personal_backup.dart';
 import '../../settings/settings_screen.dart';
 import '../../verdict/presentation/product_card_screen.dart';
 import '../domain/catalog_view.dart';
@@ -30,9 +33,20 @@ class _CatalogPageState extends ConsumerState<CatalogPage> {
     super.dispose();
   }
 
+  Future<void> _snoozeBackupReminder() async {
+    final String until = DateTime.now()
+        .toUtc()
+        .add(const Duration(days: kBackupSnoozeDays))
+        .toIso8601String();
+    await ref
+        .read(repositoryProvider)
+        .setSetting(SettingKeys.backupReminderSnoozedUntil, until);
+  }
+
   @override
   Widget build(BuildContext context) {
     final AppLocalizations l10n = AppLocalizations.of(context);
+    final ThemeData theme = Theme.of(context);
     final Space space = ref.watch(activeSpaceProvider);
     final GroupManifest? manifest = ref.watch(manifestProvider);
     final List<CatalogRow> rows = ref.watch(catalogRowsProvider);
@@ -41,6 +55,9 @@ class _CatalogPageState extends ConsumerState<CatalogPage> {
     final CatalogFilter filter = ref.watch(catalogFilterProvider);
     final bool ready = ref.watch(dataReadyProvider);
     final bool familyWithoutGroup = space == Space.group && manifest == null;
+    final BackupReminderStatus backupReminder = ref.watch(backupReminderProvider);
+    final bool hasProducts =
+        (ref.watch(productsProvider).value ?? const <Product>[]).isNotEmpty;
 
     return Scaffold(
       appBar: AppBar(
@@ -83,6 +100,60 @@ class _CatalogPageState extends ConsumerState<CatalogPage> {
           if (familyWithoutGroup)
             const Expanded(child: FamilyEmptyState())
           else ...<Widget>[
+            if (backupReminder.due && hasProducts)
+              Padding(
+                padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
+                child: Card(
+                  margin: EdgeInsets.zero,
+                  color: theme.colorScheme.surfaceContainerHighest,
+                  child: Padding(
+                    padding: const EdgeInsets.fromLTRB(12, 10, 12, 6),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: <Widget>[
+                        Row(
+                          children: <Widget>[
+                            Icon(
+                              Icons.backup_outlined,
+                              size: 20,
+                              color: theme.colorScheme.primary,
+                            ),
+                            const SizedBox(width: 8),
+                            Expanded(
+                              child: Text(
+                                l10n.backupReminderTitle,
+                                style: theme.textTheme.titleSmall
+                                    ?.copyWith(fontWeight: FontWeight.w700),
+                              ),
+                            ),
+                          ],
+                        ),
+                        const SizedBox(height: 4),
+                        Text(l10n.backupReminderBody, style: theme.textTheme.bodySmall),
+                        const SizedBox(height: 4),
+                        Row(
+                          mainAxisAlignment: MainAxisAlignment.end,
+                          children: <Widget>[
+                            TextButton(
+                              onPressed: _snoozeBackupReminder,
+                              child: Text(l10n.backupReminderLater),
+                            ),
+                            const SizedBox(width: 4),
+                            FilledButton.tonal(
+                              onPressed: () => backupPersonalFlow(
+                                context,
+                                ref,
+                                withPhotos: true,
+                              ),
+                              child: Text(l10n.backupReminderAction),
+                            ),
+                          ],
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
             Padding(
               padding: const EdgeInsets.fromLTRB(16, 12, 16, 4),
               child: TextField(

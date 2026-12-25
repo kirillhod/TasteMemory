@@ -1348,7 +1348,39 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get settingsBackupPersonalNote =>
-      'Экспортирует только личные вердикты в JSON-файл. Храните его в надёжном месте: в нём ваши личные заметки.';
+      'Личное: вердикты, товары и профиль. ZIP с фото — полный бэкап; JSON — только метаданные. Храните файл в надёжном месте: в нём ваши личные заметки.';
+
+  @override
+  String get settingsBackupPersonalWithPhotos => 'Личный бэкап с фото (ZIP)';
+
+  @override
+  String get settingsBackupPersonalJson => 'Только JSON (без фото)';
+
+  @override
+  String get settingsBackupNever => 'Личный бэкап ещё не делался';
+
+  @override
+  String settingsBackupLast(String date) {
+    return 'Последний личный бэкап: $date';
+  }
+
+  @override
+  String settingsBackupLastOverdue(String date) {
+    return 'Последний личный бэкап: $date — пора обновить';
+  }
+
+  @override
+  String get backupReminderTitle => 'Давно не делали личный бэкап';
+
+  @override
+  String get backupReminderBody =>
+      'Сохраните копию с фото — её можно будет открыть в TasteMemory даже после переустановки.';
+
+  @override
+  String get backupReminderAction => 'Сохранить бэкап';
+
+  @override
+  String get backupReminderLater => 'Позже';
 
   @override
   String settingsBackupSaved(String name) {

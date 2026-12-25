@@ -20,6 +20,7 @@ import 'sync_core/hotspot.dart';
 import 'sync_core/lan_sync.dart';
 import 'theme/app_theme.dart';
 import '../features/catalog/domain/catalog_view.dart';
+import '../features/settings/backup_reminder.dart';
 
 // -----------------------------------------------------------------------------
 // Infrastructure (overridden in main() / tests)
@@ -314,6 +315,18 @@ final Provider<ThemeMode> appThemeModeProvider = Provider<ThemeMode>((Ref ref) {
     _ => ThemeMode.system,
   };
 });
+
+/// Personal-backup reminder status (ADR-046).
+final Provider<BackupReminderStatus> backupReminderProvider =
+    Provider<BackupReminderStatus>((Ref ref) {
+      final Map<String, String>? settings = ref.watch(settingsProvider).value;
+      return evaluateBackupReminder(
+        now: DateTime.now().toUtc(),
+        lastBackupAt: parseBackupTime(settings?[SettingKeys.lastPersonalBackupAt]),
+        baselineAt: parseBackupTime(settings?[SettingKeys.backupReminderBaseline]),
+        snoozedUntil: parseBackupTime(settings?[SettingKeys.backupReminderSnoozedUntil]),
+      );
+    });
 
 final Provider<List<GroupManifest>> manifestsProvider = Provider<List<GroupManifest>>((Ref ref) {
   final Map<String, String>? settings = ref.watch(settingsProvider).value;

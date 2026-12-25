@@ -2425,8 +2425,62 @@ abstract class AppLocalizations {
   /// No description provided for @settingsBackupPersonalNote.
   ///
   /// In ru, this message translates to:
-  /// **'Экспортирует только личные вердикты в JSON-файл. Храните его в надёжном месте: в нём ваши личные заметки.'**
+  /// **'Личное: вердикты, товары и профиль. ZIP с фото — полный бэкап; JSON — только метаданные. Храните файл в надёжном месте: в нём ваши личные заметки.'**
   String get settingsBackupPersonalNote;
+
+  /// No description provided for @settingsBackupPersonalWithPhotos.
+  ///
+  /// In ru, this message translates to:
+  /// **'Личный бэкап с фото (ZIP)'**
+  String get settingsBackupPersonalWithPhotos;
+
+  /// No description provided for @settingsBackupPersonalJson.
+  ///
+  /// In ru, this message translates to:
+  /// **'Только JSON (без фото)'**
+  String get settingsBackupPersonalJson;
+
+  /// No description provided for @settingsBackupNever.
+  ///
+  /// In ru, this message translates to:
+  /// **'Личный бэкап ещё не делался'**
+  String get settingsBackupNever;
+
+  /// No description provided for @settingsBackupLast.
+  ///
+  /// In ru, this message translates to:
+  /// **'Последний личный бэкап: {date}'**
+  String settingsBackupLast(String date);
+
+  /// No description provided for @settingsBackupLastOverdue.
+  ///
+  /// In ru, this message translates to:
+  /// **'Последний личный бэкап: {date} — пора обновить'**
+  String settingsBackupLastOverdue(String date);
+
+  /// No description provided for @backupReminderTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Давно не делали личный бэкап'**
+  String get backupReminderTitle;
+
+  /// No description provided for @backupReminderBody.
+  ///
+  /// In ru, this message translates to:
+  /// **'Сохраните копию с фото — её можно будет открыть в TasteMemory даже после переустановки.'**
+  String get backupReminderBody;
+
+  /// No description provided for @backupReminderAction.
+  ///
+  /// In ru, this message translates to:
+  /// **'Сохранить бэкап'**
+  String get backupReminderAction;
+
+  /// No description provided for @backupReminderLater.
+  ///
+  /// In ru, this message translates to:
+  /// **'Позже'**
+  String get backupReminderLater;
 
   /// No description provided for @settingsBackupSaved.
   ///

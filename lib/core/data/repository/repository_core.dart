@@ -407,6 +407,10 @@ class _RepositoryCore {
       await _setDefault(SettingKeys.reminderEnabled, '1');
       await _setDefault(SettingKeys.reminderStartHour, '19');
       await _setDefault(SettingKeys.reminderEndHour, '21');
+      await _setDefault(
+        SettingKeys.backupReminderBaseline,
+        now.toUtc().toIso8601String(),
+      );
       return AuthorProfile(id: id, name: cleanName, emoji: emoji);
     });
   }
@@ -415,6 +419,15 @@ class _RepositoryCore {
     if (await getSetting(key) == null) {
       await setSetting(key, value);
     }
+  }
+
+  /// Existing profiles upgraded from older versions get a backup-reminder
+  /// baseline once, so the first reminder does not fire immediately (ADR-046).
+  Future<void> ensureBackupReminderBaseline() async {
+    await _setDefault(
+      SettingKeys.backupReminderBaseline,
+      _now().toUtc().toIso8601String(),
+    );
   }
 
   Future<AuthorProfile?> myProfile() async {

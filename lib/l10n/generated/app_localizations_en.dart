@@ -1355,7 +1355,41 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get settingsBackupPersonalNote =>
-      'Exports personal verdicts only into a JSON file. Keep it in a safe place: it contains your personal notes.';
+      'Personal data: verdicts, products and profile. ZIP with photos is a complete backup; JSON is metadata only. Keep the file in a safe place: it contains your personal notes.';
+
+  @override
+  String get settingsBackupPersonalWithPhotos =>
+      'Personal backup with photos (ZIP)';
+
+  @override
+  String get settingsBackupPersonalJson => 'JSON only (no photos)';
+
+  @override
+  String get settingsBackupNever => 'No personal backup yet';
+
+  @override
+  String settingsBackupLast(String date) {
+    return 'Last personal backup: $date';
+  }
+
+  @override
+  String settingsBackupLastOverdue(String date) {
+    return 'Last personal backup: $date — time to update';
+  }
+
+  @override
+  String get backupReminderTitle =>
+      'It\'s been a while since your last personal backup';
+
+  @override
+  String get backupReminderBody =>
+      'Save a copy with photos — it can be opened in TasteMemory even after reinstalling.';
+
+  @override
+  String get backupReminderAction => 'Save backup';
+
+  @override
+  String get backupReminderLater => 'Later';
 
   @override
   String settingsBackupSaved(String name) {

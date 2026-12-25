@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:typed_data';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -40,6 +41,7 @@ class _HomeShellState extends ConsumerState<HomeShell> {
       if (!mounted) {
         return;
       }
+      unawaited(ref.read(repositoryProvider).ensureBackupReminderBaseline());
       final OpenedFileGateway gateway = ref.read(openedFileGatewayProvider);
       _openedFileGateway = gateway;
       gateway.setAvailableHandler(_onOpenedFileAvailable);

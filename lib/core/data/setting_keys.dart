@@ -19,6 +19,12 @@ abstract final class SettingKeys {
   /// Set once D2 ("Нельзя развидеть") has been confirmed.
   static const String lockWarned = 'lock_warned';
 
+  /// Last successful personal backup export (ISO-8601 UTC), baseline for the
+  /// first reminder and the snooze deadline until the user delays it (ADR-046).
+  static const String lastPersonalBackupAt = 'last_personal_backup_at';
+  static const String backupReminderBaseline = 'backup_reminder_baseline';
+  static const String backupReminderSnoozedUntil = 'backup_reminder_snoozed_until';
+
   /// JSON map groupId -> GroupManifest for all local groups (ADR-031).
   static const String groupManifests = 'group_manifests';
 

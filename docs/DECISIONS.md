@@ -1184,6 +1184,36 @@ working assumptions were accepted. Disputed items go to "Open questions" for the
   filter; no storage permission and no format/DB change. Native Kotlin is compiled and
   covered by the APK build; live "Open with" check on the phone is done after install.
 
+## ADR-046. Personal backup with photos (ZIP) and backup reminder
+
+- **Date:** 2026-12-25
+- **Status:** accepted/implemented (v0.15.0)
+- **Decision:**
+  - **Personal backup ZIP:** Settings keeps the metadata-only JSON backup ("Только JSON
+    (без фото)") and adds the primary "Личный бэкап с фото (ZIP)":
+    `tastememory-personal-backup-YYYYMMDD-HHMM-with-photos.zip` built from
+    `buildPersonalBackupBundle()` + `collectPhotoBytes` + `encodeExportZip` via SAF
+    `exportBytes` (same archive format as group exports). The existing ZIP import path
+    restores personal products, verdicts, profile and product photos
+    (`docs/photos/<hash>.*`); personal shopping lists, Try queue and settings are still
+    not exported. The ADR-045 filename guard accepts the personal-with-photos ZIP name
+    (Dart + Kotlin regexes, optional ` (n)` copy suffix).
+  - **Backup timestamp:** a successful save of either personal backup (JSON or ZIP) writes
+    local setting `last_personal_backup_at` (UTC ISO-8601); settings are never exported.
+  - **Reminder:** pure `evaluateBackupReminder` reminds after 14 days without a backup
+    (from `last_personal_backup_at`, or from `backup_reminder_baseline` set at onboarding /
+    lazily for existing profiles); "Позже" writes `backup_reminder_snoozed_until` now + 7
+    days. Settings always shows last-backup status (never / date / overdue in error color).
+    The Catalog page shows a compact reminder card when due and products exist, with
+    "Сохранить бэкап" (runs the ZIP flow and resets the reminder) and "Позже".
+- **Why:** uninstall/clear-data loses personal data; the previous personal backup had no
+  photos and there was no nudge to make a fresh backup. This closes the main recovery gap
+  without adding accounts/cloud (out of scope).
+- **Consequences:** new `core/files/file_stamp.dart` (shared), `features/settings/
+  personal_backup.dart`, `backup_reminder.dart`; new setting keys; tests
+  `backup_reminder_test`, data + widget `personal_backup_test`, filename guard tests;
+  no DB/export-format schema change.
+
 ## Open questions to the maintainer
 
 | # | Question | When an answer is needed | What the agent does until then |

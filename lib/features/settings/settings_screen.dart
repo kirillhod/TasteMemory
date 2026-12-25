@@ -7,12 +7,12 @@ import '../../core/data/setting_keys.dart';
 import '../../core/l10n/app_locale.dart';
 import '../../core/models/models.dart';
 import '../../core/providers.dart';
-import '../../core/sync_core/export_format.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/ui/avatar_picker.dart';
 import '../../core/ui/emoji_input.dart';
 import '../../l10n/generated/app_localizations.dart';
-import '../group/group_export.dart';
+import 'backup_reminder.dart';
+import 'personal_backup.dart';
 import 'trust_info_screen.dart';
 
 /// S7 settings: profile, reminder window (default 19–21), trust model, OFF
@@ -145,19 +145,11 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
   }
 
   Future<void> _backupPersonal() async {
-    final AppLocalizations l10n = AppLocalizations.of(context);
-    try {
-      final ExportBundle bundle = await ref.read(repositoryProvider).buildPersonalBackupBundle();
-      final String? saved = await ref.read(fileTransferProvider).exportText(
-        fileName: 'tastememory-personal-backup-${fileStamp(DateTime.now())}.json',
-        content: encodeExportBundle(bundle),
-      );
-      if (saved != null) {
-        _snack(l10n.settingsBackupSaved(saved));
-      }
-    } on Object catch (error) {
-      _snack(l10n.exportFailed(error.toString()));
-    }
+    await backupPersonalFlow(context, ref, withPhotos: false);
+  }
+
+  Future<void> _backupPersonalWithPhotos() async {
+    await backupPersonalFlow(context, ref, withPhotos: true);
   }
 
   @override
@@ -185,6 +177,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     final String language = rawLanguage == 'ru' || rawLanguage == 'en' ? rawLanguage : appLanguageSystem;
     final ThemeMode themeMode = ref.watch(appThemeModeProvider);
     final AppAccent currentAccent = ref.watch(appAccentProvider);
+    final BackupReminderStatus backupReminder = ref.watch(backupReminderProvider);
 
     return Scaffold(
       appBar: AppBar(title: Text(l10n.settingsTitle)),
@@ -425,11 +418,40 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
 
           _SectionTitle(l10n.settingsBackupPersonal),
           Text(l10n.settingsBackupPersonalNote, style: theme.textTheme.bodySmall?.copyWith(height: 1.35)),
+          const SizedBox(height: 8),
+          Text(
+            backupReminder.lastBackupAt == null
+                ? l10n.settingsBackupNever
+                : (backupReminder.due
+                      ? l10n.settingsBackupLastOverdue(
+                          _formatBackupDate(backupReminder.lastBackupAt!.toLocal()),
+                        )
+                      : l10n.settingsBackupLast(
+                          _formatBackupDate(backupReminder.lastBackupAt!.toLocal()),
+                        )),
+            style: theme.textTheme.bodyMedium?.copyWith(
+              fontWeight: FontWeight.w600,
+              color: backupReminder.due
+                  ? theme.colorScheme.error
+                  : theme.colorScheme.onSurfaceVariant,
+            ),
+          ),
           const SizedBox(height: 10),
-          OutlinedButton.icon(
-            onPressed: _backupPersonal,
-            icon: const Icon(Icons.download_outlined),
-            label: Text(l10n.settingsBackupPersonal),
+          Wrap(
+            spacing: 8,
+            runSpacing: 8,
+            children: <Widget>[
+              FilledButton.icon(
+                onPressed: _backupPersonalWithPhotos,
+                icon: const Icon(Icons.photo_library_outlined),
+                label: Text(l10n.settingsBackupPersonalWithPhotos),
+              ),
+              OutlinedButton.icon(
+                onPressed: _backupPersonal,
+                icon: const Icon(Icons.download_outlined),
+                label: Text(l10n.settingsBackupPersonalJson),
+              ),
+            ],
           ),
           const Divider(height: 32),
 
@@ -468,6 +490,11 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     );
   }
 }
+
+String _formatBackupDate(DateTime local) =>
+    '${local.day.toString().padLeft(2, '0')}.'
+    '${local.month.toString().padLeft(2, '0')}.'
+    '${local.year}';
 
 class _AccentChoice extends StatelessWidget {
   const _AccentChoice({
