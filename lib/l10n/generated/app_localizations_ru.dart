@@ -1411,6 +1411,16 @@ class AppLocalizationsRu extends AppLocalizations {
   }
 
   @override
+  String get settingsLicenses => 'Лицензии открытого ПО';
+
+  @override
+  String get settingsLicensesSubtitle => 'Apache-2.0 и сторонние библиотеки';
+
+  @override
+  String get settingsLicenseLegalese =>
+      '© 2026 Khodyrev Kirill · Apache License 2.0';
+
+  @override
   String get trustRolesTitle => 'Роли (мягкие)';
 
   @override

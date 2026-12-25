@@ -2524,6 +2524,24 @@ abstract class AppLocalizations {
   /// **'TasteMemory {version} · офлайн-first, без аккаунтов и серверов'**
   String settingsVersion(String version);
 
+  /// No description provided for @settingsLicenses.
+  ///
+  /// In ru, this message translates to:
+  /// **'Лицензии открытого ПО'**
+  String get settingsLicenses;
+
+  /// No description provided for @settingsLicensesSubtitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Apache-2.0 и сторонние библиотеки'**
+  String get settingsLicensesSubtitle;
+
+  /// No description provided for @settingsLicenseLegalese.
+  ///
+  /// In ru, this message translates to:
+  /// **'© 2026 Khodyrev Kirill · Apache License 2.0'**
+  String get settingsLicenseLegalese;
+
   /// No description provided for @trustRolesTitle.
   ///
   /// In ru, this message translates to:

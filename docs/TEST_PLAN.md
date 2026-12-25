@@ -35,7 +35,7 @@ SPEC §11).
 
 ## 2. Automated tests (actually in the repository)
 
-`flutter test` — **298 tests, all green** (2026-12-25; after v0.3.0–v0.10.2 + ADR-040–046, pre-release DB cleanup ADR-047, stable identity ADR-048, catalog v0.16.1):
+`flutter test` — **299 tests, all green** (2026-12-25; after v0.3.0–v0.10.2 + ADR-040–046, pre-release DB cleanup ADR-047, stable identity ADR-048, catalog v0.16.1, Apache-2.0 + licenses v0.17.0):
 
 | File | What it verifies |
 |---|---|
@@ -82,6 +82,7 @@ SPEC §11).
 | `test/data/personal_backup_test.dart` | ADR-046/048: personal backup ZIP carries personal products/verdicts/photos + personal profile and restores them with local photo files; JSON stays metadata-only |
 | `test/features/personal_backup_test.dart` | ADR-046: settings ZIP backup button saves personal-with-photos archive and records date/status; Catalog reminder card appears when overdue, snoozes with "Later", resets after saving |
 | `test/features/settings_appearance_test.dart` | ADR-042/043: theme mode + accent chips persist and apply live; profile emoji field accepts one emoji and preview/save use it |
+| `test/features/settings_licenses_test.dart` | ADR-049: Settings -> About opens `showLicensePage`; app's own Apache-2.0 LICENSE/NOTICE entry is registered and shown |
 | `test/features/product_photo_viewer_test.dart` | ADR-043: tapping thumbnail with a photo opens full-screen `InteractiveViewer`; no photo — no viewer |
 | `test/features/product_edit_fields_test.dart` | ADR-041: edit screen edits all characteristics, clearing sticks and later OFF does not restore |
 | `test/invariants/platform_invariants_test.dart` | manifest: required permissions, `neverForLocation`, no exact-alarm, no storage permissions, camera not required, reminder receivers and boot receiver, ACTION_VIEW "Open with" for ZIP/JSON exports (ADR-045); gradle: minSdk 24, applicationId, no `useUnbundled`; workmanager `FOREGROUND_SERVICE*` permissions explicitly removed from the merged manifest |

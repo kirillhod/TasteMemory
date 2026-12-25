@@ -1,7 +1,7 @@
 name: tastememory
 description: "TasteMemory — personal taste memory for store products."
 publish_to: 'none'
-version: 0.16.1+33
+version: 0.17.0+34
 
 environment:
   sdk: ^3.14.4
@@ -56,3 +56,6 @@ dev_dependencies:
 flutter:
   uses-material-design: true
   generate: true
+  assets:
+    - LICENSE
+    - NOTICE

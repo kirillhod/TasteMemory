@@ -485,6 +485,20 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
 
           _SectionTitle(l10n.settingsAbout),
           Text(l10n.settingsVersion(kAppVersion), style: theme.textTheme.bodySmall),
+          const SizedBox(height: 6),
+          ListTile(
+            contentPadding: EdgeInsets.zero,
+            leading: const Icon(Icons.description_outlined),
+            title: Text(l10n.settingsLicenses),
+            subtitle: Text(l10n.settingsLicensesSubtitle),
+            trailing: const Icon(Icons.chevron_right),
+            onTap: () => showLicensePage(
+              context: context,
+              applicationName: 'TasteMemory',
+              applicationVersion: kAppVersion,
+              applicationLegalese: l10n.settingsLicenseLegalese,
+            ),
+          ),
         ],
       ),
     );

@@ -9,7 +9,7 @@ family, friends or classmates.
 - **Privacy by default:** "Personal" data physically never leaves the phone.
 - **Spaces:** "Personal" + several groups (family, friends…) with one active context.
 - **Platform:** Android-first on Flutter; iOS/web later from the same code.
-- **License:** GPL-3.0-or-later (see `LICENSE` and "License" below).
+- **License:** Apache-2.0 (see `LICENSE` and "License" below).
 
 Full specification — [docs/SPEC.md](docs/SPEC.md). Decision registry —
 [docs/DECISIONS.md](docs/DECISIONS.md). Test plan and coverage matrix —
@@ -59,7 +59,9 @@ Pre-release. Release notes, versions, verified builds and test counts live in
   theme mode + 5 accent palettes: forest, ocean, plum, terracotta, graphite; ADR-042),
   notification permission, trust model (what others see, soft roles, open JSON), Open
   Food Facts attribution (ODbL), personal backup (ZIP with photos via SAF, or JSON only;
-  a reminder appears after 14 days without a backup; ADR-046), group name and ID.
+  a reminder appears after 14 days without a backup; ADR-046), group name and ID,
+  About with version and "Open source licenses" (app Apache-2.0 license/notice and
+  third-party package licenses; ADR-049).
   TasteMemory exports (ZIP/JSON) can also be opened from a file manager/messenger via
   Android "Open with": filename structure is checked before reading, then the normal
   preview/confirm import opens (ADR-045).
@@ -183,37 +185,36 @@ Artifacts: `build/app/outputs/flutter-apk/`.
 
 ## License
 
-TasteMemory is free software: distributed under the **GNU General Public License v3.0 or
-later** (GPL-3.0-or-later). Full license text is in [LICENSE](LICENSE).
+TasteMemory is distributed under the **Apache License, Version 2.0** (Apache-2.0).
+Full license text is in [LICENSE](LICENSE); attribution and trademark notes are in
+[NOTICE](NOTICE).
 
 ```
 TasteMemory — personal taste memory
-Copyright (C) 2026 Khodyrev Kirill
+Copyright 2026 Khodyrev Kirill
 
-This program is free software: you can redistribute it and/or modify
-it under the terms of the GNU General Public License as published by
-the Free Software Foundation, either version 3 of the License, or
-(at your option) any later version.
+Licensed under the Apache License, Version 2.0 (the "License");
+you may not use this file except in compliance with the License.
+You may obtain a copy of the License at
 
-This program is distributed in the hope that it will be useful,
-but WITHOUT ANY WARRANTY; without even the implied warranty of
-MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
-GNU General Public License for more details.
+    https://www.apache.org/licenses/LICENSE-2.0
 
-You should have received a copy of the GNU General Public License
-along with this program.  If not, see <https://www.gnu.org/licenses/>.
+Unless required by applicable law or agreed to in writing, software
+distributed under the License is distributed on an "AS IS" BASIS,
+WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+See the License for the specific language governing permissions and
+limitations under the License.
 ```
 
 In practice:
 
-- you may use, study, modify and distribute the code, including publishing the APK for
-  free on Google Play / RuStore;
-- if you distribute a modified version (APK or other binary), its source must be
-  available to recipients under the same license — easiest is a public GitHub repository
-  linked from the store listing;
-- closed forks and proprietary repackaging are prohibited;
+- you may use, modify, distribute and publish the code, including in closed-source
+  projects and in Google Play / RuStore / App Store builds;
+- keep `LICENSE`, `NOTICE` and the third-party license notices together with the code
+  or app; the app shows them under Settings -> About -> Open source licenses;
+- closed forks and proprietary repackaging are allowed by the license;
 - the **TasteMemory** name and logo are not part of the code license: forks must not
-  pretend to be the original app.
+  pretend to be the original app or imply endorsement.
 
 ## Working rules
 

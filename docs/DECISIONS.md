@@ -204,8 +204,8 @@ working assumptions were accepted. Disputed items go to "Open questions" for the
 ## ADR-011. License, repository, signing
 
 - **Date:** 2026-12-24
-- **Status:** partially superseded by ADR-023 (license — GPL-3.0-or-later; other points
-  remain)
+- **Status:** partially superseded by ADR-049 (license — Apache-2.0; replaced the
+  intermediate GPL-3.0-or-later choice in ADR-023; other points remain)
 - **Decision:** MIT license (maintainer, §13), `LICENSE` file with copyright "Khodyrev Kirill"
   (taken from git config; wording may be adjusted). No remote is created, no push — the
   repository is local. The phase 0 release build is signed with the debug key (as in the
@@ -528,7 +528,7 @@ working assumptions were accepted. Disputed items go to "Open questions" for the
 ## ADR-023. Project license: GPL-3.0-or-later
 
 - **Date:** 2026-12-24
-- **Status:** accepted
+- **Status:** superseded by ADR-049 (2026-12-25): code license changed to Apache-2.0
 - **Decision:** TasteMemory code is licensed under the **GNU General Public License v3.0
   or later** (GPL-3.0-or-later). `LICENSE` contains the full GPLv3 text; README has a
   "License" section with the copyright notice (`Copyright (C) 2026 Khodyrev Kirill`),
@@ -1288,6 +1288,36 @@ working assumptions were accepted. Disputed items go to "Open questions" for the
   onboarding import widget tests. Personal shopping lists, Try queue and settings
   remain outside personal backup (as in ADR-046).
 
+## ADR-049. Project license: Apache-2.0 (supersedes GPL choice in ADR-023)
+
+- **Date:** 2026-12-25
+- **Status:** accepted (v0.17.0)
+- **Decision:** TasteMemory code is licensed under the **Apache License, Version 2.0**
+  (Apache-2.0). `LICENSE` contains the full Apache-2.0 text; `NOTICE` contains the
+  attribution (`Copyright 2026 Khodyrev Kirill`) and trademark note (the TasteMemory
+  name/logo are not part of the code license); README has an updated "License" section.
+  Settings -> About gets an "Open source licenses" entry showing Flutter's
+  `showLicensePage` (third-party packages + bundled `NOTICE`), and `LICENSE`/`NOTICE`
+  are bundled as assets and registered in `LicenseRegistry`. `docs/SPEC.md` (which
+  mentions MIT in §13) is not edited by the agent; the the choice is recorded here.
+- **Why:** the maintainer plans free publication on Google Play/RuStore and a public
+  repository, with a possible iOS App Store build later. GPL-3.0-or-later is legally
+  incompatible with App Store distribution terms (DRM/signing, additional restrictions)
+  and has a strict-GPL conflict with the proprietary Android ML Kit barcode SDK bundled
+  by `mobile_scanner`. Apache-2.0 is permissive, App Store/ML Kit compatible, adds an
+  explicit patent grant and contribution/trademark terms, and matches the closest
+  open-source analog (Open Food Facts Smoothie, Flutter, Android+iOS, Apache-2.0).
+  The trade-off is accepted: closed forks/proprietary repackaging are allowed; brand
+  and trademark remain protected by the `NOTICE`/README note.
+- **Consequences:** no obligation to publish app source for binaries, but `LICENSE`,
+  `NOTICE` and third-party notices must be preserved (the app's licenses page covers
+  them; a future public repository/store listing should link to the sources). All
+  current dependencies (MIT/BSD-3/Apache-2.0) are compatible; do not add copyleft
+  (GPL/LGPL/AGPL) or GPLv2-only code without approval. Earlier versions that
+  may have been distributed under GPL remain under GPL; this unreleased codebase has
+  no such public releases, so the switch is clean. Tests: `settings_licenses_test`;
+  version bumped to 0.17.0 (versionCode 2034).
+
 ## Open questions to the maintainer
 
 | # | Question | When an answer is needed | What the agent does until then |
@@ -1295,7 +1325,7 @@ working assumptions were accepted. Disputed items go to "Open questions" for the
 | Q1 | ~~Benchmark runs on 3 devices and gate decision~~ — **closed 2026-12-24:** gate accepted on device 1 (ADR-014) | — | — |
 | Q2 | Upload-keystore and signing maintainer for RuStore/Play | **Deferred by maintainer (2026-12-24)** — return before store builds | Debug signing for internal builds only |
 | Q3 | ~~OFF: confirm parameters~~ — **closed 2026-12-24:** maintainer said "set it like that for now" — keep `world.openfoodfacts.org` API v2, timeouts 4/6 s, User-Agent `TasteMemory/<app version> (Android; personal taste memory)` (specified as `0.3.2`; since v0.10.1 it follows `kAppVersion` in `lib/core/app_info.dart`). v0.10.0 adds detail fields (ADR-037). Revisit contact/domain if needed | — | Current values; network only for enrichment |
-| Q4 | ~~Copyright and license~~ — **closed 2026-12-24:** it was decided to choose **GPL-3.0-or-later** (free app on Google Play/RuStore + open GitHub repo; closed forks prohibited). Copyright: `2026 Khodyrev Kirill`. `LICENSE` replaced with full GPLv3 text, README got a "License" section (including the TasteMemory name/logo note) — ADR-023 | — | Implemented |
+| Q4 | ~~Copyright and license~~ — **closed 2026-12-24, revised 2026-12-25:** maintainer first chose GPL-3.0-or-later, then switched to **Apache-2.0** for store/iOS/ML Kit compatibility (free app on Google Play/RuStore + open GitHub repo; closed forks now allowed, brand/name stay protected). Copyright: `2026 Khodyrev Kirill`. `LICENSE` is full Apache-2.0 text, `NOTICE` has attribution/trademark, README License section updated — ADR-049 (supersedes ADR-023) | — | Implemented |
 | Q5 | ~~English draft~~ — **in progress:** maintainer (2026-12-24) asked for a language switch in settings to review the en text and give feedback. In 0.3.2 the language choice "System / Russian / English" (`app_language`) was added, notifications follow it. en text remains a draft until review | After review | en draft used only when en is selected / system is English |
 | Q6 | `path_provider` added beyond §7 (needed by drift for DB/photo/export paths). OK? | Non-blocking | Used |
 | Q7 | ~~Product photos in export~~ — **closed 2026-12-24:** it was decided to choose **option A + ZIP export with photos** (ADR-026): regular JSON — metadata; product photos — separate content-addressed files `photos/<sha256>.webp` in SAF folder/LAN; for remote sending as one file — ZIP "JSON + photos/<hash>.webp"; product field `photo_hash`; avatars are still a small data URI in JSON | Phase 2 | Implement in phase 2 |

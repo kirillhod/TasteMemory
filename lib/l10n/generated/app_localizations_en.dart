@@ -1420,6 +1420,16 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get settingsLicenses => 'Open source licenses';
+
+  @override
+  String get settingsLicensesSubtitle => 'Apache-2.0 and third-party libraries';
+
+  @override
+  String get settingsLicenseLegalese =>
+      '© 2026 Khodyrev Kirill · Apache License 2.0';
+
+  @override
   String get trustRolesTitle => 'Roles (soft)';
 
   @override

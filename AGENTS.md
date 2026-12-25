@@ -22,8 +22,8 @@ SPEC wins. Decisions in SPEC §2 are fixed; new or disputed points go to
 
 ## 2. Current state (2026-12-25)
 
-- `v0.6.x`–`v0.16.1` (ADR-028–048): LAN/roles, multi-group, Lists/OFF, edit/appearance,
-  open-with, personal ZIP backup+reminder, stable identity + onboarding backup import.
+- `v0.6.x`–`v0.17.0` (ADR-028–049): LAN/roles, multi-group, Lists/OFF, edit/appearance,
+  open-with, personal ZIP backup+reminder, identity/import, Apache-2.0 + licenses.
 - ADR-047 pre-release: DB schema v1 (fresh `onCreate`, no `onUpgrade`); migrations from
   first release; dev installs: clear data. Remaining: live two-phone LAN, SAF S6.6,
   hotspot/Patrol/workmanager. Branch `main`; push only by owner.
@@ -242,6 +242,6 @@ camera, notifications, SAF, LAN are live-device only (SPEC §11), fakes in tests
 
 Q2 upload-keystore for RuStore/Play (deferred by owner) · Q5 English draft (language
 switch exists; awaiting owner feedback) · Q6 `path_provider` beyond SPEC §7. Closed: Q1,
-Q3 (OFF as is), Q4 (GPL-3.0-or-later, ADR-023), Q7 (photos: WebP + content-addressed +
+Q3 (OFF as is), Q4 (Apache-2.0, ADR-049), Q7 (photos: WebP + content-addressed +
 ZIP + SAF folder, ADR-026), Q8 (notification language = app language), Q9 (C: cleanup),
 Q10 (APK size not optimized). Until answered, follow the defaults in the ADRs.
