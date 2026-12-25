@@ -910,7 +910,11 @@ working assumptions were accepted. Disputed items go to "Open questions" for the
     asks for confirmation before resetting; Catalog/Lists privacy banners removed
     (privacy info stays in Settings); the Lists overview AppBar uses
     `GroupContextSwitcher` like other tabs.
-  - Tests: 236 green; stage 2 (group lists and sync) is next.
+  - **Bugfix v0.9.4 (report):** the product card no longer asks to save an
+    unchanged note on Back: the note controller listener keeps `PopScope.canPop` in
+    sync while typing and after the post-frame note load rebuild, and `_confirmLeave`
+    skips the dialog when the note matches the saved text.
+  - Tests: 237 green; stage 2 (group lists and sync) is next.
 
 ## Open questions to the maintainer
 

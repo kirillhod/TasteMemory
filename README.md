@@ -17,7 +17,7 @@ Full specification — [docs/SPEC.md](docs/SPEC.md). Decision registry —
 For agents and new contributors: [AGENTS.md](AGENTS.md) and
 [docs/CONTEXT_MAP.md](docs/CONTEXT_MAP.md). All project documentation is in English.
 
-## Current status: phase 2 + multi-group + shopping lists stage 1; v0.9.3
+## Current status: phase 2 + multi-group + shopping lists stage 1; v0.9.4
 
 Phase 0 gate accepted on device 1 (ADR-014); phase 1 (local MVP + manual
 file exchange) is complete; tags `v0.2.0`–`v0.5.1`.
@@ -51,7 +51,8 @@ progress stays local. v0.9.1 is the UX revision of 0.9.0; v0.9.2 fixes plan mode
 v0.9.3 keeps the bottom navigation visible (lists open inline in the tab, an active trip
 replaces the overview, one-tap Scan), labels active/planned state, hides manual "Add
 product" while shopping, removes redundant privacy banners, and shows the active
-context switcher in the Lists tab.
+context switcher in the Lists tab. **v0.9.4** fixes the product card asking to save an
+unchanged note when leaving with Back.
 
 **v0.8.0 — multi-group stage 2 (ADR-034):** group management screen (all local groups,
 active badge, select, rename, leave/rejoin, remove local copy; create/QR/import), per-group
@@ -127,10 +128,10 @@ Modern features (phase 1 + 0.9.0):
   auto-take + Undo and confirmation sheet for partial quantities; group lists/sync are
   the next stage.
 
-Verified (2026-12-24):
+Verified (2026-12-25):
 
 - `flutter analyze` — clean;
-- `flutter test` — 236 tests, all green (core, drift DB + v4→v5/v5→v6 migrations and
+- `flutter test` — 237 tests, all green (core, drift DB + v4→v5/v5→v6 migrations and
   invariants 1–7, OFF, LAN loopback exchange, roles/leave, multi-group isolation/context
   switcher/transfer, group management/per-group freshness/active-context LAN coordinator,
   shopping lists/personal progress/manual products/scan flow/inline tab with bottom
@@ -138,15 +139,15 @@ Verified (2026-12-24):
   unsaved-note guard, widget tests for onboarding, catalog, card,
   group/import/QR-join/sync/hotspot, settings, try queue, product editing, avatar and
   photo source, manifest invariants);
-- `flutter build apk --release --split-per-abi` — APK 0.9.3: `arm64-v8a` 29.6 MB,
-  `armeabi-v7a` 26.4 MB, `x86_64` 31.9 MB (versionName 0.9.3, versionCode 2019). `aapt2`:
+- `flutter build apk --release --split-per-abi` — APK 0.9.4: `arm64-v8a` 29.6 MB,
+  `armeabi-v7a` 26.4 MB, `x86_64` 31.9 MB (versionName 0.9.4, versionCode 2020). `aapt2`:
   `com.kirillhod.tastememory`, label `TasteMemory`, minSdk 24, targetSdk 36, compileSdk
   37, permissions without `SCHEDULE_EXACT_ALARM`, storage, location or
   `FOREGROUND_SERVICE*` (workmanager foreground permissions explicitly removed via
   `tools:node="remove"`; `VIBRATE`, `WAKE_LOCK` and `CHANGE_WIFI_STATE` remain normal
   permissions; `NEARBY_WIFI_DEVICES` has `neverForLocation`), reminder receivers in
-  place. 0.9.3 installed on the test phone (launch clean; interactive check manual because the device
-  blocks adb input); copies `TasteMemory-0.9.3-<abi>.apk` are next to the build output.
+  place. 0.9.4 installed on the test phone (launch clean; interactive check manual because the device
+  blocks adb input); copies `TasteMemory-0.9.4-<abi>.apk` are next to the build output.
 - APK size: `arm64-v8a` 29.4 MB is above the ~25 MB target (23.1 MB in phase 0; +0.8 MB
   in 0.5.0 from `archive`/`crypto`). Weight added by SQLite (`sqlite3`),
   `flutter_local_notifications`, `image_picker`, `flutter_image_compress`,

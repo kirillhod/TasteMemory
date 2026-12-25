@@ -35,7 +35,7 @@ SPEC §11).
 
 ## 2. Automated tests (actually in the repository)
 
-`flutter test` — **236 tests, all green** (2026-12-25; after v0.3.0–v0.9.3 changes):
+`flutter test` — **237 tests, all green** (2026-12-25; after v0.3.0–v0.9.4 changes):
 
 | File | What it verifies |
 |---|---|
@@ -49,7 +49,7 @@ SPEC §11).
 | `test/data/lan_sync_test.dart` | v0.6.0/0.6.1: `joinGroup` manifest/rejoin/refuse foreign; loopback HTTP exchange pushes/pulls author bundles + photos, creator stays owner, viewer/editor merge, personal never travels, author bundle has own verdicts only, second exchange idempotent, `lastReceivedAt` freshness; connection refused → `LanSyncUnreachableException` |
 | `test/data/group_roles_test.dart` | v0.6.0: owner role changes sync via `role_updated_at`, viewer/left verdict guard, owner-only role changes, leave keeps data + badge, rejoin clears badge |
 | `test/data/multi_group_test.dart` | v0.7.0: two groups isolate verdicts/exports, active group switch, transfer copies my verdict only (never foreign opinion), remove group is local, personal untouched |
-| `test/features/group/multi_group_ui_test.dart` | v0.7.0: header context switcher (Personal/groups), product card context label + share-to-group sheet, unsaved-note guard stay/discard/save |
+| `test/features/group/multi_group_ui_test.dart` | v0.7.0–v0.9.4: header context switcher (Personal/groups), product card context label + share-to-group sheet, unsaved-note guard stay/discard/save, unchanged note closes without dialog |
 | `test/data/group_management_test.dart` | v0.8.0: per-group freshness isolation, rename/leave/rejoin by explicit group id without switching active group, `activeSyncGroupId` follows active space, remove group deletes only its freshness |
 | `test/features/group/groups_screen_test.dart` | v0.8.0: groups management list/select/rename/leave/rejoin/remove, switcher opens management screen, product card per-group freshness, LAN coordinator starts for active group, restarts on group switch and stops in Personal |
 | `test/support/db_smoke_test.dart` | host drift DB smoke; v0.8.0: v4→v5 migration creates `group_freshness` and backfills known authors; v0.9.0: v5→v6 creates shopping tables |
@@ -80,7 +80,7 @@ SPEC §11).
 | Basket recognition of 50 items from first aim | > 90 % on 3 budget Android phones | Phase 0: 41/43 = 95.3 %; misses — inverted 2D codes (ML Kit does not read them by default) | Gate accepted on device 1 (ADR-014); devices 2–3 not tested |
 | App → scan readiness | < 2 s | Phase 0: cold start 643 ms (App → camera), 932 ms (camera → 1st decode) | Gate accepted (ADR-014) |
 | Card render from local DB | < 200 ms | Local drift streams; catalog search over 1000 products — auto test < 200 ms | Catalog ✓; separate on-device card measurement — not done |
-| APK | ≤ ~25 MB | `flutter build apk --release --split-per-abi` + `aapt2 dump badging` | Phase 0: 23.1 / 19.3 / 25.2 MB. **v0.9.3:** `arm64-v8a` **29.6 MB** (above target by ~4 MB — Q10 closed by maintainer: do not optimize, ADR-020), `armeabi-v7a` 26.4 MB, `x86_64` 31.9 MB (`com.kirillhod.tastememory`, label `TasteMemory`, 0.9.3, versionCode 2019, minSdk 24, targetSdk 36, compileSdk 37, no exact-alarm/storage/`FOREGROUND_SERVICE*`); installed on the test phone, launch clean; interactive UI check manual (the device blocks adb input) |
+| APK | ≤ ~25 MB | `flutter build apk --release --split-per-abi` + `aapt2 dump badging` | Phase 0: 23.1 / 19.3 / 25.2 MB. **v0.9.4:** `arm64-v8a` **29.6 MB** (above target by ~4 MB — Q10 closed by maintainer: do not optimize, ADR-020), `armeabi-v7a` 26.4 MB, `x86_64` 31.9 MB (`com.kirillhod.tastememory`, label `TasteMemory`, 0.9.4, versionCode 2020, minSdk 24, targetSdk 36, compileSdk 37, no exact-alarm/storage/`FOREGROUND_SERVICE*`); installed on the test phone, launch clean; interactive UI check manual (the device blocks adb input) |
 | Mandatory network/accounts | 0; core in airplane mode | No network calls in core; network only in `OffEnricher` (errors swallowed) | ✓ (auto — `off_test`); airplane mode on device — verify |
 | Privacy invariant | auto test always green | `repository_invariants_test` (group export without personal), `platform_invariants_test` | ✓ |
 | Crash-free in pilot | ≥ 99 % | — | Pilot (after MVP) |
