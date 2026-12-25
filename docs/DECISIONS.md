@@ -966,6 +966,32 @@ working assumptions were accepted. Disputed items go to "Open questions" for the
   `shoppingTakenSection` / `shoppingFilterTaken` / `shoppingClearTaken*` and
   `ShoppingItem.isTaken`; 244 tests green (after dead-code cleanup).
 
+## ADR-039. Legacy normalization: DB v8 and localized import issues (v0.10.2)
+
+- **Date:** 2026-12-25
+- **Status:** accepted
+- **Decision:** DB schema v8 finishes the multi-group/freshness cleanup:
+  - `known_authors.last_received_at` (legacy global freshness, superseded by
+    `group_freshness` in ADR-034) is removed; `KnownAuthors.lastReceivedAt` is no
+    longer written or read, and `AuthorProfile.lastReceivedAt` is only an
+    ephemeral UI carrier injected from `GroupFreshness`.
+  - Migration v7→v8 moves a legacy `group_manifest` setting into the
+    `group_manifests` map (if the group is not already present there; existing
+    map keys win), deletes the legacy key and drops the old column;
+    `manifestsFromSettings` no longer has a permanent legacy fallback.
+  - `ImportFormatException` no longer contains user-facing Russian text. It
+    carries `ImportProblem` + structured `ImportIssue` (plus optional English
+    technical `detail` for logs); all import validation reasons live in ARB
+    (`importIssue*`, ru/en) and `importProblemText` maps them in the UI. The
+    non-format import error snackbar uses the generic localized reason too.
+- **Why:** audit step 2: remove dual sources of truth and keep all user-facing
+  text in localization files (core had hardcoded Russian messages leaking into
+  the English UI).
+- **Consequences:** DB migration v8 (tested from v4/v6/v5/v7 paths in
+  `db_smoke_test`); import errors are fully localized; `import_flow` owns the
+  issue mapping; new import checks must add an `ImportIssue` + ARB key. 246
+  tests green.
+
 ## ADR-036. Unknown product "add with photo" picks the photo first (v0.9.5)
 
 - **Date:** 2026-12-25

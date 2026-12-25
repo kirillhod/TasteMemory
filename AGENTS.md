@@ -25,11 +25,12 @@ SPEC wins. Decisions in SPEC §2 are fixed; new or disputed points go to
 - `v0.6.x`–`v0.8.0` (ADR-028–034): LAN sync/hotspot/roles/icons; multi-group stages 1–2
   (`GroupsScreen`, per-group freshness DB v5, context-scoped LAN/background, share-to-group,
   note guard, honest no-change sync; tags `v0.7.0`–`v0.8.0`).
-- `v0.9.0`–`v0.10.1`: inline `Lists` (bottom nav; active replaces overview;
+- `v0.9.0`–`v0.10.2`: inline `Lists` (bottom nav; active replaces overview;
   context), plan `N unit` vs `taken/needed` +/-, finish confirm, scan auto-add/take;
   v0.9.4 card back, v0.9.5 scan photo; v0.10.0 OFF details `ExpansionTile` (ADR-037),
-  DB v7; v0.10.1 verdict delete keeps product, `deleteProduct` + edit screen button
-  (ADR-038), "взято" wording; 244 tests; tags to `v0.10.1`. Group lists — stage 2.
+  DB v7; v0.10.1 verdict delete keeps product, `deleteProduct` button (ADR-038);
+  v0.10.2 DB v8 legacy cleanup + localized import issues (ADR-039); 246 tests; tags to
+  `v0.10.2`. Group lists — stage 2.
 - Remaining: shopping group sync, SAF S6.6, live hotspot/Patrol/workmanager.
 - Branch `main`; push only by owner.
 
