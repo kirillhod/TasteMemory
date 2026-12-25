@@ -4,13 +4,13 @@ import 'dart:io';
 import 'dart:typed_data';
 
 import 'package:bonsoir/bonsoir.dart';
-import 'package:crypto/crypto.dart';
 import 'package:shelf/shelf.dart';
 import 'package:shelf/shelf_io.dart' as shelf_io;
 
 import '../data/tastememory_repository.dart';
 import '../models/models.dart';
 import 'export_format.dart';
+import 'photo_hash.dart';
 
 /// mDNS/DNS-SD service type used for LAN sync discovery (SPEC §7: bonsoir).
 const String kLanServiceType = '_tastememory._tcp';
@@ -156,7 +156,7 @@ class LanSyncServer {
 
     if (segments.length == 2 && segments.first == 'photos') {
       final String hash = segments[1];
-      if (!RegExp(r'^[0-9a-f]{64}$').hasMatch(hash)) {
+      if (!isPhotoHashHex(hash)) {
         return Response.badRequest(body: 'Bad photo hash');
       }
       if (method == 'GET') {
@@ -172,7 +172,7 @@ class LanSyncServer {
       if (method == 'POST') {
         try {
           final Uint8List bytes = await _readBytes(request);
-          if (sha256.convert(bytes).toString() != hash) {
+          if (photoHashHex(bytes) != hash) {
             return Response.badRequest(body: 'Photo hash mismatch');
           }
           await repo.storePhotoBytes(hash, bytes);
@@ -332,7 +332,7 @@ Future<LanSyncResult> exchangeWithPeer({
         throw LanSyncException('${peer.authorName}: photo HTTP ${resp.statusCode}');
       }
       final Uint8List photoBytes = Uint8List.fromList(bytes);
-      if (sha256.convert(photoBytes).toString() != hash) {
+      if (photoHashHex(photoBytes) != hash) {
         throw LanSyncException('${peer.authorName}: photo hash mismatch');
       }
       receivedPhotos[hash] = photoBytes;

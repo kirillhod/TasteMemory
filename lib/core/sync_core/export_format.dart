@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import '../gtin/gtin.dart';
 import '../models/models.dart';
+import 'photo_hash.dart';
 
 /// Why a JSON export could not be accepted. Any of these rejects the WHOLE
 /// file before a single row is written (atomic refusal, invariant 5, test 16).
@@ -185,7 +186,7 @@ void _validateBundle(ExportBundle bundle) {
       }
     }
     final String? photoHash = product.photoHash;
-    if (photoHash != null && !RegExp(r'^[0-9a-f]{64}$').hasMatch(photoHash)) {
+    if (photoHash != null && !isPhotoHashHex(photoHash)) {
       fail(ImportIssue.productInvalidPhotoHash, product.ref);
     }
     if (!productRefs.add(product.ref)) {

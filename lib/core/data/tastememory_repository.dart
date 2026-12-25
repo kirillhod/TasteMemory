@@ -2,7 +2,6 @@ import 'dart:convert';
 import 'dart:io';
 import 'dart:math';
 
-import 'package:crypto/crypto.dart';
 import 'package:drift/drift.dart';
 import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
@@ -14,6 +13,7 @@ import '../models/models.dart';
 import '../sync_core/export_format.dart';
 import '../sync_core/invite.dart';
 import '../sync_core/merge.dart';
+import '../sync_core/photo_hash.dart';
 import 'setting_keys.dart';
 
 /// Result of a dry-run import preview (nothing is written to the database).
@@ -121,7 +121,7 @@ class TasteMemoryRepository {
       if (!file.existsSync()) {
         return null;
       }
-      return sha256.convert(file.readAsBytesSync()).toString();
+      return photoHashHex(file.readAsBytesSync());
     } on Object {
       return null;
     }
@@ -166,7 +166,7 @@ class TasteMemoryRepository {
   /// Returns `null` when the file is missing or its content no longer matches
   /// the hash (LAN sync serves photos by hash, ADR-026).
   Future<Uint8List?> storedPhotoBytes(String hash) async {
-    if (!RegExp(r'^[0-9a-f]{64}$').hasMatch(hash)) {
+    if (!isPhotoHashHex(hash)) {
       return null;
     }
     final Directory docs = await _ensureDocsDir();
@@ -179,7 +179,7 @@ class TasteMemoryRepository {
         }
         try {
           final Uint8List bytes = await file.readAsBytes();
-          if (sha256.convert(bytes).toString() == hash) {
+          if (photoHashHex(bytes) == hash) {
             return bytes;
           }
         } on Object {
@@ -202,7 +202,7 @@ class TasteMemoryRepository {
           continue;
         }
         final Uint8List bytes = await file.readAsBytes();
-        if (sha256.convert(bytes).toString() == hash) {
+        if (photoHashHex(bytes) == hash) {
           return bytes;
         }
       } on Object {
@@ -215,10 +215,10 @@ class TasteMemoryRepository {
   /// Stores verified photo bytes under `docs/photos/<hash>.<ext>` (used by LAN
   /// sync uploads). Rejects bytes that do not match their SHA-256 hash.
   Future<String> storePhotoBytes(String hash, Uint8List bytes) async {
-    if (!RegExp(r'^[0-9a-f]{64}$').hasMatch(hash)) {
+    if (!isPhotoHashHex(hash)) {
       throw ArgumentError.value(hash, 'hash', 'not a SHA-256 hex digest');
     }
-    if (sha256.convert(bytes).toString() != hash) {
+    if (photoHashHex(bytes) != hash) {
       throw FormatException('Photo bytes do not match hash $hash');
     }
     await _ensureDocsDir();
@@ -1490,20 +1490,36 @@ class TasteMemoryRepository {
     if (manifest == null) {
       throw StateError('No group yet');
     }
+    return _buildGroupBundle(manifest);
+  }
+
+  /// Bundle of MY author file for LAN sync / sync folders (invariant 1):
+  /// contains the manifest and only MY group verdicts, plus the products and
+  /// aliases those verdicts reference. Foreign verdicts and personal rows are
+  /// never included.
+  Future<ExportBundle> buildAuthorExportBundle({String? groupId}) async {
+    final GroupManifest? manifest = await readManifest(groupId: groupId);
+    if (manifest == null) {
+      throw StateError('No group yet');
+    }
+    final AuthorProfile me = await _requireProfile();
+    return _buildGroupBundle(manifest, authorId: me.id);
+  }
+
+  Future<ExportBundle> _buildGroupBundle(GroupManifest manifest, {String? authorId}) async {
     final List<VerdictRow> rows = await (db.select(db.verdicts)
-          ..where(
-            (t) =>
-                t.space.equalsValue(Space.group) & t.groupId.equals(manifest.groupId),
-          ))
+          ..where((t) {
+            Expression<bool> filter =
+                t.space.equalsValue(Space.group) & t.groupId.equals(manifest.groupId);
+            if (authorId != null) {
+              filter = filter & t.authorId.equals(authorId);
+            }
+            return filter;
+          }))
         .get();
     final List<Verdict> verdicts = rows.map(_verdict).toList();
-    final Set<String> refs = verdicts.map((Verdict v) => v.productRef).toSet();
-    final List<Product> products =
-        (await db.select(db.products).get()).map(_product).where((Product p) => refs.contains(p.ref)).toList();
-    final List<CodeRow> aliasRows = await db.select(db.productCodes).get();
-    final List<CodeAlias> aliases =
-        aliasRows.map(_alias).where((CodeAlias a) => refs.contains(a.productRef)).toList();
-
+    final (List<Product> products, List<CodeAlias> aliases) =
+        await _collectProductsAndAliases(verdicts);
     // Invariant 2 (physical privacy): a group bundle is built ONLY from rows
     // with space == group. Personal verdicts are never even read here.
     final ExportBundle bundle = ExportBundle(
@@ -1521,44 +1537,15 @@ class TasteMemoryRepository {
     return bundle;
   }
 
-  /// Bundle of MY author file for LAN sync / sync folders (invariant 1):
-  /// contains the manifest and only MY group verdicts, plus the products and
-  /// aliases those verdicts reference. Foreign verdicts and personal rows are
-  /// never included.
-  Future<ExportBundle> buildAuthorExportBundle({String? groupId}) async {
-    final GroupManifest? manifest = await readManifest(groupId: groupId);
-    if (manifest == null) {
-      throw StateError('No group yet');
-    }
-    final AuthorProfile me = await _requireProfile();
-    final List<VerdictRow> rows = await (db.select(db.verdicts)
-          ..where(
-            (t) =>
-                t.space.equalsValue(Space.group) &
-                t.authorId.equals(me.id) &
-                t.groupId.equals(manifest.groupId),
-          ))
-        .get();
-    final List<Verdict> verdicts = rows.map(_verdict).toList();
+  Future<(List<Product>, List<CodeAlias>)> _collectProductsAndAliases(
+    List<Verdict> verdicts,
+  ) async {
     final Set<String> refs = verdicts.map((Verdict v) => v.productRef).toSet();
     final List<Product> products =
         (await db.select(db.products).get()).map(_product).where((Product p) => refs.contains(p.ref)).toList();
-    final List<CodeRow> aliasRows = await db.select(db.productCodes).get();
     final List<CodeAlias> aliases =
-        aliasRows.map(_alias).where((CodeAlias a) => refs.contains(a.productRef)).toList();
-    final ExportBundle bundle = ExportBundle(
-      exportedAt: _now(),
-      exportKind: ExportKind.group,
-      manifest: manifest,
-      authors: manifest.members
-          .map((GroupMember m) => AuthorProfile(id: m.id, name: m.name, emoji: m.emoji, avatar: m.avatar))
-          .toList(),
-      products: products,
-      aliases: aliases,
-      verdicts: verdicts,
-    );
-    validateExportMap(bundle.toJson());
-    return bundle;
+        (await db.select(db.productCodes).get()).map(_alias).where((CodeAlias a) => refs.contains(a.productRef)).toList();
+    return (products, aliases);
   }
 
   Future<ExportBundle> buildPersonalBackupBundle() async {
@@ -1566,11 +1553,8 @@ class TasteMemoryRepository {
           ..where((t) => t.space.equalsValue(Space.personal)))
         .get();
     final List<Verdict> verdicts = rows.map(_verdict).toList();
-    final Set<String> refs = verdicts.map((Verdict v) => v.productRef).toSet();
-    final List<Product> products =
-        (await db.select(db.products).get()).map(_product).where((Product p) => refs.contains(p.ref)).toList();
-    final List<CodeAlias> aliases =
-        (await db.select(db.productCodes).get()).map(_alias).where((CodeAlias a) => refs.contains(a.productRef)).toList();
+    final (List<Product> products, List<CodeAlias> aliases) =
+        await _collectProductsAndAliases(verdicts);
     final Set<String> verdictAuthors = verdicts.map((Verdict v) => v.authorId).toSet();
     final Map<String, AuthorProfile> authors = <String, AuthorProfile>{
       for (final String id in verdictAuthors) id: AuthorProfile(id: id, name: id, emoji: '🙂'),
@@ -1603,6 +1587,42 @@ class TasteMemoryRepository {
   String _bundleVerdictKey(Verdict v, String groupId) =>
       '${verdictKey(v.authorId, v.productRef, v.space)}|$groupId';
 
+  Future<Map<String, Verdict>> _localVerdictsByBundleKey() async {
+    final Map<String, Verdict> result = <String, Verdict>{};
+    for (final VerdictRow row in await db.select(db.verdicts).get()) {
+      final Verdict verdict = _verdict(row);
+      result[_bundleVerdictKey(verdict, row.groupId)] = verdict;
+    }
+    return result;
+  }
+
+  ({String productRef, CodeKind kind, DateTime createdAt}) _resolveAliasConflict(
+    CodeRow existing,
+    CodeAlias incoming,
+  ) {
+    final String ref = existing.productRef.compareTo(incoming.productRef) <= 0
+        ? existing.productRef
+        : incoming.productRef;
+    final CodeKind kind = existing.kind == CodeKind.weight || incoming.kind == CodeKind.weight
+        ? CodeKind.weight
+        : CodeKind.extra;
+    // Compare moments, not DateTime objects: drift reads local DateTimes while
+    // bundle JSON parses as UTC, so `==` would see a phantom change on import.
+    final DateTime createdAt = incoming.createdAt.isBefore(existing.createdAt)
+        ? incoming.createdAt
+        : existing.createdAt;
+    return (productRef: ref, kind: kind, createdAt: createdAt);
+  }
+
+  bool _aliasDiffers(
+    CodeRow existing,
+    ({String productRef, CodeKind kind, DateTime createdAt}) resolved,
+  ) {
+    return resolved.productRef != existing.productRef ||
+        resolved.kind != existing.kind ||
+        !resolved.createdAt.isAtSameMomentAs(existing.createdAt);
+  }
+
   Future<ImportPreview> previewImportBundle(ExportBundle bundle) async {
     final List<Product> localProducts = (await db.select(db.products).get()).map(_product).toList();
     final Map<String, Product> productsByRef = <String, Product>{
@@ -1616,10 +1636,7 @@ class TasteMemoryRepository {
     final String targetGroupId = hasManifest
         ? (localManifest?.groupId ?? bundle.manifest!.groupId)
         : '';
-    final Map<String, Verdict> verdictsByKey = <String, Verdict>{
-      for (final VerdictRow r in await db.select(db.verdicts).get())
-        _bundleVerdictKey(_verdict(r), r.groupId): _verdict(r),
-    };
+    final Map<String, Verdict> verdictsByKey = await _localVerdictsByBundleKey();
     final Map<String, CodeRow> localAliases = <String, CodeRow>{
       for (final CodeRow a in await db.select(db.productCodes).get()) a.code: a,
     };
@@ -1658,7 +1675,12 @@ class TasteMemoryRepository {
     int changedAliases = 0;
     for (final CodeAlias a in bundle.aliases) {
       final CodeRow? existing = localAliases[a.code];
-      if (existing == null || existing.productRef != a.productRef || existing.kind != a.kind) {
+      if (existing == null) {
+        changedAliases++;
+        continue;
+      }
+      final resolved = _resolveAliasConflict(existing, a);
+      if (_aliasDiffers(existing, resolved)) {
         changedAliases++;
       }
     }
@@ -1760,22 +1782,16 @@ class TasteMemoryRepository {
         } else {
           // Commutative conflict resolution: smaller product ref wins; weighted
           // kind wins over extra; the earlier creation date is kept.
-          final String ref = existing.productRef.compareTo(incoming.productRef) <= 0
-              ? existing.productRef
-              : incoming.productRef;
-          final CodeKind kind = existing.kind == CodeKind.weight || incoming.kind == CodeKind.weight
-              ? CodeKind.weight
-              : CodeKind.extra;
-          // Compare moments, not DateTime objects: drift reads local DateTimes
-          // while bundle JSON parses as UTC, so `==` would see a phantom change
-          // on every import.
-          final DateTime createdAt = incoming.createdAt.isBefore(existing.createdAt)
-              ? incoming.createdAt
-              : existing.createdAt;
-          if (ref != existing.productRef ||
-              kind != existing.kind ||
-              !createdAt.isAtSameMomentAs(existing.createdAt)) {
-            await _upsertAlias(CodeAlias(code: incoming.code, productRef: ref, kind: kind, createdAt: createdAt));
+          final resolved = _resolveAliasConflict(existing, incoming);
+          if (_aliasDiffers(existing, resolved)) {
+            await _upsertAlias(
+              CodeAlias(
+                code: incoming.code,
+                productRef: resolved.productRef,
+                kind: resolved.kind,
+                createdAt: resolved.createdAt,
+              ),
+            );
             aliasesChanged++;
           }
         }
@@ -1897,10 +1913,7 @@ class TasteMemoryRepository {
       }
 
       // --- Verdicts ---------------------------------------------------------
-      final Map<String, Verdict> existingVerdicts = <String, Verdict>{
-        for (final VerdictRow r in await db.select(db.verdicts).get())
-          _bundleVerdictKey(_verdict(r), r.groupId): _verdict(r),
-      };
+      final Map<String, Verdict> existingVerdicts = await _localVerdictsByBundleKey();
       int verdictsAdded = 0, verdictsUpdated = 0;
       for (final Verdict incoming in bundle.verdicts) {
         final String gid = incoming.space == Space.personal ? '' : targetGroupId;
@@ -2037,20 +2050,22 @@ class TasteMemoryRepository {
     });
   }
 
+  int _compareShoppingItems(ShoppingItem a, ShoppingItem b) {
+    final int byOrder = a.sortOrder.compareTo(b.sortOrder);
+    if (byOrder != 0) {
+      return byOrder;
+    }
+    final int byDate = a.createdAt.compareTo(b.createdAt);
+    return byDate != 0 ? byDate : a.id.compareTo(b.id);
+  }
+
   Stream<List<ShoppingItem>> watchShoppingItems({String? listId}) {
     final Selectable<ShoppingItemRow> query = listId == null
         ? db.select(db.shoppingListItems)
         : (db.select(db.shoppingListItems)..where((t) => t.listId.equals(listId)));
     return query.watch().map((List<ShoppingItemRow> rows) {
       final List<ShoppingItem> items = rows.map(_shoppingItem).toList();
-      items.sort((ShoppingItem a, ShoppingItem b) {
-        final int byOrder = a.sortOrder.compareTo(b.sortOrder);
-        if (byOrder != 0) {
-          return byOrder;
-        }
-        final int byDate = a.createdAt.compareTo(b.createdAt);
-        return byDate != 0 ? byDate : a.id.compareTo(b.id);
-      });
+      items.sort(_compareShoppingItems);
       return items;
     });
   }
@@ -2065,14 +2080,7 @@ class TasteMemoryRepository {
     final List<ShoppingItemRow> rows =
         await (db.select(db.shoppingListItems)..where((t) => t.listId.equals(listId))).get();
     final List<ShoppingItem> items = rows.map(_shoppingItem).toList();
-    items.sort((ShoppingItem a, ShoppingItem b) {
-      final int byOrder = a.sortOrder.compareTo(b.sortOrder);
-      if (byOrder != 0) {
-        return byOrder;
-      }
-      final int byDate = a.createdAt.compareTo(b.createdAt);
-      return byDate != 0 ? byDate : a.id.compareTo(b.id);
-    });
+    items.sort(_compareShoppingItems);
     return items;
   }
 

@@ -2,19 +2,18 @@ import 'dart:convert';
 import 'dart:typed_data';
 
 import 'package:archive/archive.dart';
-import 'package:crypto/crypto.dart';
 
 import '../models/models.dart';
 import 'export_format.dart';
+import 'photo_hash.dart';
+
+export 'photo_hash.dart';
 
 /// Name of the JSON bundle entry inside a "with photos" ZIP archive.
 const String kArchiveJsonName = 'tastememory-export.json';
 
 /// Folder prefix of content-addressed product photos inside the archive.
 const String kArchivePhotosDir = 'photos/';
-
-/// SHA-256 hex (lowercase) of photo bytes: the content address of a photo.
-String photoHashHex(List<int> bytes) => sha256.convert(bytes).toString();
 
 /// A decoded export: the validated JSON bundle plus any photo bytes found in a
 /// ZIP archive (keyed by SHA-256 hex). Plain JSON imports have no photos.
@@ -76,7 +75,7 @@ DecodedExportArchive decodeExportZip(Uint8List bytes) {
       final int dot = base.lastIndexOf('.');
       final String hash = dot > 0 ? base.substring(0, dot) : base;
       final Uint8List data = Uint8List.fromList(file.content);
-      if (!RegExp(r'^[0-9a-f]{64}$').hasMatch(hash) || photoHashHex(data) != hash) {
+      if (!isPhotoHashHex(hash) || photoHashHex(data) != hash) {
         throw const ImportFormatException(
           ImportProblem.invalidData,
           issue: ImportIssue.archivePhotoHashMismatch,
