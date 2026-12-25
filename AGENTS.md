@@ -147,7 +147,7 @@ manual, try_queue, group, settings); `lib/l10n/` (ARB + generated). Symbols and 
 - **Product edit (ADR-041):** `updateProduct` edits name, brand, photo and all OFF
   details (omitted keeps, null/blank clears); ref/verdicts/aliases untouched; marks
   `userEdited` — OFF skips it and merge prefers edited record keeping blanks;
-  `updatedAt` bumped. OFF fallback names "Product NNNN"/"Товар NNNN" only.
+  `updatedAt` bumped. OFF fallback names "Product NNNN" only (localized in RU).
 - **Photo transfer (Q7/ADR-026):** `Product.photoHash` = SHA-256 of the local file;
   group JSON is metadata-only; ZIP (`photo_archive.dart`) = `tastememory-export.json` +
   `photos/<sha256>.webp`; `importBundle(bundle, photos:)` stores `docs/photos/<hash>.<ext>`

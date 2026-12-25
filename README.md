@@ -68,17 +68,17 @@ Pre-release. Release notes, versions, verified builds and test counts live in
   authors' verdicts, aliases and try queue.
 - **S9 Shopping lists (narrow, no prices/recipes/stock):** personal lists in the `Lists`
   tab; items are catalog products (barcoded or manual products without a code, e.g.
-  "Яблоки Гала"); quantities with optional unit; local "taken" progress; compact rows
+  "Gala apples"); quantities with optional unit; local "taken" progress; compact rows
   with quick `+`/`−` and `taken/needed`; unbought on top, bought at the bottom during
   shopping; sorting; reusable list resets on finish; scanner shopping mode with last-unit
   auto-take + Undo and confirmation sheet for partial quantities. Group lists (ADR-040,
   DB v9): lists follow the active context (Personal or the active group), group lists
   travel in group/author bundles with tombstones and per-line merge by version +
-  canonical tie-break; local taken progress stays local. The item editor sets "для кого"
+  canonical tie-break; local taken progress stays local. The item editor sets "for whom"
   (assignee) and shopping mode shows all active group members' opinions, pinning the
   assignee's verdict/warning; viewer/left members are read-only. Finishing a shopping
   trip with taken items opens a post-purchase review: quick verdict in the list's space
-  or add to «Попробовать» (ADR-044).
+  or add to "Try" (ADR-044).
 
 ## Structure
 

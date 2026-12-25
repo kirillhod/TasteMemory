@@ -349,7 +349,7 @@ working assumptions were accepted. Disputed items go to "Open questions" for the
     verdicts of all authors, aliases and queue are moved; when two verdicts of one
     author in one space conflict, the higher version wins.
   - OFF — async enrichment only (brand, photo, name if current is the generated fallback
-    "Товар NNNN"/"Product NNNN"); errors/timeouts are swallowed (`OffEnricher`), UI
+    "Product NNNN", localized); errors/timeouts are swallowed (`OffEnricher`), UI
     never waits for network.
   - Card: (a)/(b) in one screen (banner + verdict change + stars + note + "Try" +
     lock/delete; (b) has three verdict buttons and a note field); (c) —
@@ -450,8 +450,8 @@ working assumptions were accepted. Disputed items go to "Open questions" for the
 - **Date:** 2026-12-24
 - **Status:** accepted per request
 - **Decision:**
-  - **Terminology:** in ru strings "семья / семейный / близкие" replaced by
-    "группа / групповой / участники" (including the default group name "Группа"); the en
+  - **Terminology:** in RU strings "family / family's / relatives" replaced by
+    "group / group's / participants" (including the default group name "Group"); the EN
     draft updated in sync ("group"). ARB keys renamed (`spaceGroup`, `navGroup`,
     `groupTitle`, `groupIntro*`, `createGroup*`, `cardGroup*`, `groupCreateAction`, etc.),
     family → group icons. Internal file names (`family_page.dart` etc.) and JSON/enum
@@ -473,7 +473,7 @@ working assumptions were accepted. Disputed items go to "Open questions" for the
     `TasteMemoryRepository.updateProduct` changes metadata and `updatedAt` without
     touching `ref`, verdicts, aliases or queue; empty name/unknown `ref` →
     `ArgumentError`. `OffEnricher` overwrites the name only if it is a fallback template
-    ("Товар …" / "Product …").
+    ("Product …", localized).
 - **Why:** after manual testing of v0.2.0 the maintainer asked for the more universal word
   "group" (friends, classmates, etc.), an avatar not only emoji but also a photo from
   gallery/camera, the ability to take a product photo on the spot and fix product data
@@ -496,7 +496,7 @@ working assumptions were accepted. Disputed items go to "Open questions" for the
 - **Status:** accepted decisions
 - **Decision:**
   - **UI language:** new settings key `app_language` (`system` by default, `ru`, `en`).
-    In settings — segment "Language: System / Русский / English"; `TasteMemoryApp` sets
+    In settings — segment "Language: System / Russian / English"; `TasteMemoryApp` sets
     `MaterialApp.locale` on explicit choice, otherwise `resolveAppLocale` works (device
     language → ru fallback). Notifications use the same decision via
     `resolveEffectiveLocale` (Q8), so a language change immediately affects reminder text
@@ -751,7 +751,7 @@ working assumptions were accepted. Disputed items go to "Open questions" for the
 ## ADR-031. Multiple groups: active context, group-scoped verdicts, migration and staged plan
 
 - **Date:** 2026-12-24
-- **Status:** accepted ("зафиксируй это все в плане и начинай")
+- **Status:** accepted (asked to record it in the plan and start)
 - **Decision:** replace the single-group model with **Personal + N groups**. One
   **active context** is persisted (`active_space` + `active_group_id`): either Personal
   or one group. Group verdicts are keyed by `(authorId, productRef, space, group_id)`;
@@ -770,7 +770,7 @@ working assumptions were accepted. Disputed items go to "Open questions" for the
   per active group (LAN node restarts on group switch; live check pending). Stage 3 —
   product sharing UI (basic share action done, verify live) + further polish.
   Also included in 0.7.0: unsaved-note guard (save/discard/stay on leaving card or
-  switching space) and no-changes sync wording ("Всё уже актуально — изменений нет").
+  switching space) and no-changes sync wording ("Everything is up to date — no changes").
 - **Why:** family/friends/party groups must not leak opinions between audiences;
   one visible active context prevents writing into the wrong group.
 - **Consequences:** `flutter analyze` clean; 218 tests green (multi_group_test,
@@ -784,7 +784,7 @@ working assumptions were accepted. Disputed items go to "Open questions" for the
 - **Decision:** before downloading a photo from a peer, `exchangeWithPeer` checks
   `storedPhotoBytes(hash)`; photos already stored locally (hash verified) are skipped and
   not counted in `photosReceived`, so a repeat sync reports "no changes".
-- **Why:** live two-phone check showed every sync reported "фото 2" even with no new data,
+- **Why:** live two-phone check showed every sync reported "photos 2" even with no new data,
   breaking the honest no-change result.
 - **Consequences:** `lan_sync_test` asserts `photosReceived == 0` and `hasChanges == false`
   on the second exchange; no protocol/manifest changes.
@@ -797,9 +797,9 @@ working assumptions were accepted. Disputed items go to "Open questions" for the
   `isBefore`/`isAtSameMomentAs` instead of `==`/`!=`.
 - **Why:** drift reads local `DateTime` while bundle JSON parses UTC; `DateTime ==`
   also compares `isUtc`, so every import saw a phantom alias change and the sync
-  reported "Изменения … 0/0/0" instead of "изменений нет". Found by live repeat sync.
+  reported "Changes … 0/0/0" instead of "no changes". Found by live repeat sync.
 - **Consequences:** `lan_sync_test` binds a weight alias and asserts `aliasesChanged == 0`
-  on the second exchange; live 0.7.2 repeat sync shows "всё уже актуально — изменений нет".
+  on the second exchange; live 0.7.2 repeat sync shows "everything is up to date — no changes".
 
 ## ADR-034. Multi-group stage 2: group management screen, active-group LAN sync, per-group freshness
 
@@ -809,8 +809,8 @@ working assumptions were accepted. Disputed items go to "Open questions" for the
   - **GroupsScreen** (`lib/features/group/groups_screen.dart`) lists every local group
     with active badge, my role, member count and "left" status; actions: select (sets
     active group + Group space), rename, leave, rejoin, remove local copy; bottom actions
-    create / join by QR / import file. Opened from the context switcher ("Управление
-    группами") and the group page app bar. Repository `updateGroupName`, `leaveGroup`,
+    create / join by QR / import file. Opened from the context switcher ("Group
+    management") and the group page app bar. Repository `updateGroupName`, `leaveGroup`,
     `rejoinGroup` accept optional `groupId` so management does not change the active group.
   - **LAN sync follows the active context:** `LanSyncCoordinator` listens to
     `activeVerdictGroupIdProvider` (active group while Group space is active, null in
@@ -828,12 +828,12 @@ working assumptions were accepted. Disputed items go to "Open questions" for the
 - **Consequences:** DB v5 (migration tested), new tests `group_management_test`,
   `groups_screen_test`; 225 tests green, `flutter analyze` clean; APK 0.8.0 (versionCode
   2015) installed on both phones; live checks: v4→v5 migration preserved data, groups
-  screen create/rename/leave/rejoin/remove on device, repeat sync still "изменений нет".
+  screen create/rename/leave/rejoin/remove on device, repeat sync still "no changes".
 
 ## ADR-035. Narrow shopping lists tied to the taste base (SPEC S9)
 
 - **Date:** 2026-12-24
-- **Status:** accepted ("Да, именно такое я и имею в виду"; no prices, calories,
+- **Status:** accepted (it was confirmed; no prices, calories,
   reviews, stock/recipes)
 - **Decision:** add a narrow shopping-list feature (SPEC S9) and narrow the SPEC §1
   anti-scenario from "full shopping lists" to general-purpose list apps (prices, budgets,
@@ -863,7 +863,7 @@ working assumptions were accepted. Disputed items go to "Open questions" for the
   - **Manual products are catalog products:** every shopping-list item references a
     catalog product (`productRef` required). Barcode-less goods (apples) are S8 manual
     products with `gtin == null` and `ref = localId` UUID; variants are separate manual
-    products ("Яблоки Гала", "Яблоки зелёные"), no taxonomy. Group list export includes
+    products ("Gala apples", "green apples"), no taxonomy. Group list export includes
     the product metadata referenced by group-list items, so another member receives the
     manual product (and can see/rate it); duplicates created on different devices are
     handled by the existing manual-product merge (D4), extended to move/merge list items.
@@ -881,14 +881,14 @@ working assumptions were accepted. Disputed items go to "Open questions" for the
     alphabetically; filter: All / To buy / Bought. "Clear bought" is an explicit action
     with confirmation.
 - **Defaults unless maintainer objects:** quantity is an integer plus optional unit label
-  ("шт" default, "кг"/"упак" editable).
+  ("pcs" default, "kg"/"pack" editable).
 - **Stage 1 implemented (v0.9.0, UX revised in v0.9.1):** DB v6 `shopping_lists` +
   `shopping_list_items` (migration v5→v6), new bottom tab `Lists` (`ShoppingListsPage`),
   personal list CRUD, catalog search + manual products without barcode, quantities/units,
   item edit sheet, local taken progress, bought bottom section, sort, start/finish
   shopping in the list app bar (stays on the list screen; shopping banner in scanner
   overlay), scan handler with last-unit auto-take + Undo, confirmation sheet,
-  already-taken notice and not-in-list sheet; product card "В список покупок"; D4 merge
+  already-taken notice and not-in-list sheet; product card "Add to shopping list"; D4 merge
   moves/merges list lines. `takenQty` is local-only and never exported.
   - **UX revision (2026-12-25):** "Start shopping" does not jump to the scanner;
     every row has quick taken `+`/`−` buttons and only a compact `taken/needed` counter
@@ -928,7 +928,7 @@ working assumptions were accepted. Disputed items go to "Open questions" for the
   `manufacturer`, `origin` (DB v7, migration v6→v7); `OffEnricher` fills non-empty
   values only and never clears existing fields. Details are product metadata
   (export/import/merge fill blanks). `ProductCardScreen` shows a collapsed
-  `ExpansionTile` ("Состав и характеристики") with rows for present fields;
+  `ExpansionTile` ("Ingredients and details") with rows for present fields;
   manufacturer falls back to brand; OFF attribution mentions details.
 - **Why:** maintainer asked to expand the card and see composition, allergens, weight,
   category, manufacturer and place of manufacture instead of only the brand.
@@ -940,11 +940,11 @@ working assumptions were accepted. Disputed items go to "Open questions" for the
 
 - **Date:** 2026-12-25
 - **Status:** accepted
-- **Decision:** "Удалить вердикт" remains a verdict tombstone only (D3, SPEC §2):
+- **Decision:** "Delete verdict" remains a verdict tombstone only (D3, SPEC §2):
   my verdict/comment/stars are cleared, the product row stays and the catalog row
   remains visible in the active space without my dot (a product is included when
   any verdict row for the active space exists, including tombstones; filters by my
-  verdict still hide it). A separate "Удалить товар" action lives in
+  verdict still hide it). A separate "Delete product" action lives in
   `ProductEditScreen` (opened by the pencil on the card) behind a destructive
   confirmation; it calls `TasteMemoryRepository.deleteProduct(ref)`, which in one
   transaction deletes the product row and all locally attached rows: verdicts of
@@ -955,11 +955,11 @@ working assumptions were accepted. Disputed items go to "Open questions" for the
   sync/import can bring the product back if other members still have it (the
   confirmation says so). D4 `mergeProducts` already physically removes the drop
   product row. In addition, Russian shopping-list wording changes from
-  "куплено" to "взято" (progress, section header, filter, clear-taken menu/dialog)
+  "bought" to "taken" (progress, section header, filter, clear-taken menu/dialog)
   to match local `takenQty`; English uses "Taken".
-- **Why:** report: "Удалить вердикт" made the whole product disappear from
+- **Why:** report: "Delete verdict" made the whole product disappear from
   the catalog, and there was no way to delete a product itself; shopping wording
-  should say "взято".
+  should say "taken".
 - **Consequences:** catalog rows survive verdict tombstones (tests updated in
   `repository_invariants_test` and `catalog_and_card_test`); new `deleteProduct`
   tests and a widget flow test through the edit screen; ARB keys renamed
@@ -993,7 +993,7 @@ working assumptions were accepted. Disputed items go to "Open questions" for the
   tests green. Build/device (2026-12-25): APK 0.10.2 (`arm64-v8a` 29.8 MB,
   `armeabi-v7a` 26.5 MB, `x86_64` 32.0 MB, versionCode 2024) installed over
   0.10.1 on the test phone — launch clean, no app errors in logcat, existing catalog
-  and group (`ООО Праздник`) preserved across the live v7→v8 migration.
+  and group (`Example Group`) preserved across the live v7→v8 migration.
 
 ## ADR-036. Unknown product "add with photo" picks the photo first (v0.9.5)
 
@@ -1056,9 +1056,9 @@ working assumptions were accepted. Disputed items go to "Open questions" for the
   - **UI (Lists tab).** Lists are scoped to the active context (`shoppingListsProvider`
     follows `writeSpaceProvider`; personal lists in Personal, active group lists in
     Group). The context switcher in the Lists tab decides where a new list and a
-    new line from the product card go; group cards carry a "Группа" badge and group
-    delete wording. The item editor shows "Для кого" chips for active group members
-    (`assigneeId`, "Для всех" clears it); the tile shows the assignee chip. In
+    new line from the product card go; group cards carry a "Group" badge and group
+    delete wording. The item editor shows "For whom" chips for active group members
+    (`assigneeId`, "For all" clears it); the tile shows the assignee chip. In
     shopping mode a group list shows all active members' verdicts as dots
     (tooltip "name: verdict") and pins the assignee's verdict/warning in a chip.
     Viewer/left members cannot rename/delete group lists or add/edit/remove lines
@@ -1138,13 +1138,13 @@ working assumptions were accepted. Disputed items go to "Open questions" for the
 - **Status:** accepted/implemented (v0.13.0)
 - **Decision:** after "Finish shopping" is confirmed, if at least one line was fully
   taken (`takenQty >= qtyNeeded`), the local progress resets as before and a bottom-sheet
-  review lists those bought products. Each row has quick verdict buttons ("Беру /
-  Нейтрально / Не беру") calling `putVerdict` in the list's space (Personal, or the
+  review lists those bought products. Each row has quick verdict buttons ("Buy /
+  Neutral / Never") calling `putVerdict` in the list's space (Personal, or the
   list's group id; viewer/left read-only disables the buttons; changing a value keeps
-  existing stars/note, tapping the current value is a no-op) and "В «Попробовать»"
-  (`addTryItem`; pending shows "Уже в «Попробовать»"). Rating a product with a pending
+  existing stars/note, tapping the current value is a no-op) and "Add to Try"
+  (`addTryItem`; pending shows "Already in Try"). Rating a product with a pending
   Try entry marks it done through the existing S4 link. No fully taken items → no sheet;
-  "Готово" closes it. Purchase history is still not stored (progress resets on finish).
+  "Done" closes it. Purchase history is still not stored (progress resets on finish).
 - **Why:** closes the "chose → bought → rated" loop (ADR-035 staged plan stage 3) and
   links shopping lists with verdicts and the Try queue.
 - **Consequences:** `shopping_review_sheet.dart`, context-independent
@@ -1189,8 +1189,8 @@ working assumptions were accepted. Disputed items go to "Open questions" for the
 - **Date:** 2026-12-25
 - **Status:** accepted/implemented (v0.15.0)
 - **Decision:**
-  - **Personal backup ZIP:** Settings keeps the metadata-only JSON backup ("Только JSON
-    (без фото)") and adds the primary "Личный бэкап с фото (ZIP)":
+  - **Personal backup ZIP:** Settings keeps the metadata-only JSON backup ("JSON only
+    (no photos)") and adds the primary "Personal backup with photos (ZIP)":
     `tastememory-personal-backup-YYYYMMDD-HHMM-with-photos.zip` built from
     `buildPersonalBackupBundle()` + `collectPhotoBytes` + `encodeExportZip` via SAF
     `exportBytes` (same archive format as group exports). The existing ZIP import path
@@ -1202,10 +1202,10 @@ working assumptions were accepted. Disputed items go to "Open questions" for the
     local setting `last_personal_backup_at` (UTC ISO-8601); settings are never exported.
   - **Reminder:** pure `evaluateBackupReminder` reminds after 14 days without a backup
     (from `last_personal_backup_at`, or from `backup_reminder_baseline` set at onboarding /
-    lazily for existing profiles); "Позже" writes `backup_reminder_snoozed_until` now + 7
+    lazily for existing profiles); "Later" writes `backup_reminder_snoozed_until` now + 7
     days. Settings always shows last-backup status (never / date / overdue in error color).
     The Catalog page shows a compact reminder card when due and products exist, with
-    "Сохранить бэкап" (runs the ZIP flow and resets the reminder) and "Позже".
+    "Save backup" (runs the ZIP flow and resets the reminder) and "Later".
 - **Why:** uninstall/clear-data loses personal data; the previous personal backup had no
   photos and there was no nudge to make a fresh backup. This closes the main recovery gap
   without adding accounts/cloud (out of scope).
@@ -1262,7 +1262,7 @@ working assumptions were accepted. Disputed items go to "Open questions" for the
     remapped to the current profile as before. Switching to another saved id is
     refused while any group exists on the device
     (`ImportIssue.personalBackupIdentityWithGroups`); leave/remove groups first.
-  - **First-launch import:** onboarding step 3 adds "Импортировать бэкап" (pick
+  - **First-launch import:** onboarding step 3 adds "Import backup" (pick
     JSON/ZIP → validate → preview → atomic `completeOnboardingWithPersonalBackup`),
     instead of creating a new profile. Only `personalBackup` files are accepted there;
     group exports stay in the Group section.
@@ -1296,7 +1296,7 @@ working assumptions were accepted. Disputed items go to "Open questions" for the
 | Q2 | Upload-keystore and signing maintainer for RuStore/Play | **Deferred by maintainer (2026-12-24)** — return before store builds | Debug signing for internal builds only |
 | Q3 | ~~OFF: confirm parameters~~ — **closed 2026-12-24:** maintainer said "set it like that for now" — keep `world.openfoodfacts.org` API v2, timeouts 4/6 s, User-Agent `TasteMemory/<app version> (Android; personal taste memory)` (specified as `0.3.2`; since v0.10.1 it follows `kAppVersion` in `lib/core/app_info.dart`). v0.10.0 adds detail fields (ADR-037). Revisit contact/domain if needed | — | Current values; network only for enrichment |
 | Q4 | ~~Copyright and license~~ — **closed 2026-12-24:** it was decided to choose **GPL-3.0-or-later** (free app on Google Play/RuStore + open GitHub repo; closed forks prohibited). Copyright: `2026 Khodyrev Kirill`. `LICENSE` replaced with full GPLv3 text, README got a "License" section (including the TasteMemory name/logo note) — ADR-023 | — | Implemented |
-| Q5 | ~~English draft~~ — **in progress:** maintainer (2026-12-24) asked for a language switch in settings to review the en text and give feedback. In 0.3.2 the language choice "System / Русский / English" (`app_language`) was added, notifications follow it. en text remains a draft until review | After review | en draft used only when en is selected / system is English |
+| Q5 | ~~English draft~~ — **in progress:** maintainer (2026-12-24) asked for a language switch in settings to review the en text and give feedback. In 0.3.2 the language choice "System / Russian / English" (`app_language`) was added, notifications follow it. en text remains a draft until review | After review | en draft used only when en is selected / system is English |
 | Q6 | `path_provider` added beyond §7 (needed by drift for DB/photo/export paths). OK? | Non-blocking | Used |
 | Q7 | ~~Product photos in export~~ — **closed 2026-12-24:** it was decided to choose **option A + ZIP export with photos** (ADR-026): regular JSON — metadata; product photos — separate content-addressed files `photos/<sha256>.webp` in SAF folder/LAN; for remote sending as one file — ZIP "JSON + photos/<hash>.webp"; product field `photo_hash`; avatars are still a small data URI in JSON | Phase 2 | Implement in phase 2 |
 | Q8 | ~~Local notification text only in Russian~~ — **closed 2026-12-24:** notification language = app language (ru/en), like the UI; texts moved to ARB (`reminderNotificationTitle/Body`, `reminderChannelName/Description`), language choice — `resolveAppLocale` (0.3.1) | — | Implemented |

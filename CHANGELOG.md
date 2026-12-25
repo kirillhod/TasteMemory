@@ -6,8 +6,8 @@ The product overview, setup and commands live in [README.md](README.md).
 ## v0.16.1 — catalog shows products without a verdict (bugfix)
 
 A product added by scanning an unknown code (or manually / via a shopping list) but left
-without a verdict now appears in the Products list under "Все" in both Personal and Group
-spaces, with no verdict dot; verdict filters (Беру / Не беру / Нейтрально) still exclude it,
+without a verdict now appears in the Products list under "All" in both Personal and Group
+spaces, with no verdict dot; verdict filters (Buy / Neutral / Never) still exclude it,
 and opening the card then going back keeps it in the list. Products that have opinions only
 in another space stay out of that space's list as before (new `allVerdictsProvider` feeds
 catalog visibility). Verified: `flutter analyze` clean; 298 tests green; APK 0.16.1
@@ -21,8 +21,8 @@ Fresh onboarding derives `authorId` from a domain-separated SHA-256 hash of Andr
 epoch-ms floor so a reinstall never overwrites newer group data. Personal backup now carries
 the personal profile: restoring it on a new phone adopts the same `authorId`/profile (refused if
 groups already exist on the device; old single-author backups are adopted too). First-launch
-onboarding step 3 has "Импортировать бэкап" (personal backup JSON/ZIP → preview → atomic
-restore) next to "Только я" and "С группой". Joining a group with the recovered id keeps the
+onboarding step 3 has "Import backup" (personal backup JSON/ZIP → preview → atomic
+restore) next to "Just me" and "With group". Joining a group with the recovered id keeps the
 same member: role from the manifest (owner/viewer preserved), local name/emoji win, old
 avatar only as fallback. Verified (2026-12-25): `flutter analyze` clean; 297 tests green;
 APK 0.16.0 (versionCode 2032; `arm64-v8a` 29.8 MB, `armeabi-v7a` 26.6 MB, `x86_64` 32.1 MB)
@@ -36,7 +36,7 @@ Settings saves a complete personal backup ZIP
 (`tastememory-personal-backup-…-with-photos.zip`, personal verdicts, products, profile and
 product photos; JSON-only remains available); the date of the last successful backup is
 stored locally. After 14 days without a backup (or since onboarding/baseline), the Catalog
-page shows a reminder card with "Сохранить бэкап" and "Позже" (7-day snooze); Settings shows
+page shows a reminder card with "Save backup" and "Later" (7-day snooze); Settings shows
 last-backup status and overdue warning. Personal-with-photos ZIP is accepted by "Open with".
 Verified (2026-12-25): `flutter analyze` clean; 294 tests green; APK 0.15.0 (versionCode 2031;
 `arm64-v8a` 29.8 MB, `armeabi-v7a` 26.6 MB, `x86_64` 32.1 MB) installed over 0.12.1 on the test phone
@@ -56,7 +56,7 @@ when the app was already running. No storage permissions, no size cap. Verified 
 ## v0.13.0 — S9 stage 3: post-purchase review (ADR-044)
 
 After "Finish shopping" with fully taken items, a review sheet lists them with quick verdict
-buttons (written into the list's space, preserving existing stars/note) and "В «Попробовать»"
+buttons (written into the list's space, preserving existing stars/note) and "Add to Try"
 (rate → Try entry done). Group lists write into their group; viewer/left stay read-only.
 Verified (2026-12-25): `flutter analyze` clean; 282 tests green; APK 0.13.0 (versionCode 2029)
 built; superseded by 0.14.0/0.15.0 before device installation; copies
@@ -64,7 +64,7 @@ built; superseded by 0.14.0/0.15.0 before device installation; copies
 
 ## v0.12.1 — readable verdict button colors
 
-Unselected "Беру / Не беру / Нейтрально" buttons now use deep ink (light theme) or light ink
+Unselected "Buy / Neutral / Never" buttons now use deep ink (light theme) or light ink
 (dark theme) on a softer tint; selected buttons keep white on the solid verdict color.
 Contrast checked for all 5 accents in both themes (≥7:1 unselected, ≥4.5:1 selected).
 Verified (2026-12-25): `flutter analyze` clean; 280 tests green; APK 0.12.1 (versionCode 2028)
@@ -93,7 +93,7 @@ logcat; copies `TasteMemory-0.11.1-<abi>.apk`.
 
 DB v9 list/line tombstones, group lists and referenced products in group/author bundles,
 per-line merge by version + `canonicalJson`, local-only `takenQty`; Lists tab group context,
-"для кого" assignee, group opinion hints in shopping mode, viewer/left read-only. 264 tests
+"for whom" assignee, group opinion hints in shopping mode, viewer/left read-only. 264 tests
 green. Verified (2026-12-25): `flutter analyze` clean; `flutter test --timeout 60s` 264 green;
 APK 0.11.0 `arm64-v8a` 29.8 MB / `armeabi-v7a` 26.5 MB / `x86_64` 32.0 MB (versionCode 2025),
 installed over 0.10.2 on the test phone — launch clean, existing data preserved across the live
@@ -138,15 +138,15 @@ Verified v0.10.2 (2026-12-25):
 
 ## v0.10.1 — verdict/product deletion and "taken" wording (ADR-038)
 
-"Удалить вердикт" clears only my verdict/comment/stars and keeps the product visible in the
-catalog (no dot); a separate "Удалить товар" action in the edit screen (pencil on the card)
+"Delete verdict" clears only my verdict/comment/stars and keeps the product visible in the
+catalog (no dot); a separate "Delete product" action in the edit screen (pencil on the card)
 confirms and deletes the product row with all locally attached verdicts, codes, try entry
 and shopping-list lines (a group sync can bring it back from other members). Shopping lists
-say "взято" instead of "куплено" (progress, section, filter, clear). 244 tests green.
+say "taken" instead of "bought" (progress, section, filter, clear). 244 tests green.
 
 ## v0.10.0 — Open Food Facts details (ADR-037)
 
-The product card has a collapsed "Состав и характеристики" section showing ingredients,
+The product card has a collapsed "Ingredients and details" section showing ingredients,
 allergens, weight, category, manufacturer and place of manufacture fetched asynchronously
 from OFF; details are stored locally (DB schema v7, migration v6→v7) and sync/merge as
 product metadata.
@@ -161,8 +161,8 @@ screen (scanner banner still appears), "Finish shopping" asks for confirmation, 
 taken progress and never deletes items; bought items move to a bottom section during
 shopping; sort by addition order/alphabet; scanning auto-takes when 1 remains (Undo) or
 opens a confirmation sheet, prevents silent double add, shows already-taken notice, and
-auto-adds+ takes an unlisted catalog product (needed 1, Undo); product card "В список
-покупок"; DB schema v6; progress stays local. v0.9.1 is the UX revision of 0.9.0;
+auto-adds+ takes an unlisted catalog product (needed 1, Undo); product card "Add to shopping
+list"; DB schema v6; progress stays local. v0.9.1 is the UX revision of 0.9.0;
 v0.9.2 fixes plan mode; v0.9.3 keeps the bottom navigation visible (lists open inline in
 the tab, an active trip replaces the overview, one-tap Scan), labels active/planned state,
 hides manual "Add product" while shopping, removes redundant privacy banners, and shows the
@@ -181,8 +181,8 @@ Personal, restart on group switch).
 ## v0.7.1–v0.7.2 — honest no-change sync (ADR-032/033)
 
 LAN exchange skips photos already stored locally (verified by hash) and compares alias dates
-by moment (drift local vs JSON UTC), so a repeat sync reports "всё уже актуально — изменений
-нет" instead of zeros.
+by moment (drift local vs JSON UTC), so a repeat sync reports "everything is up to date —
+no changes" instead of zeros.
 
 ## v0.7.0 — multi-group stage 1 (ADR-031)
 
