@@ -11,7 +11,8 @@ IconData verdictIcon(VerdictValue value) => switch (value) {
   VerdictValue.never => Icons.cancel_rounded,
 };
 
-/// App-drawn status dot (always renders identically on old Android versions).
+/// App-drawn status dot (always renders identically on old Android versions):
+/// solid verdict color with no outline.
 class VerdictDot extends StatelessWidget {
   const VerdictDot({super.key, required this.value, this.size = 14});
 
@@ -26,10 +27,6 @@ class VerdictDot extends StatelessWidget {
       decoration: BoxDecoration(
         shape: BoxShape.circle,
         color: verdictColor(value),
-        border: Border.all(
-          color: Colors.white.withValues(alpha: 0.85),
-          width: size >= 14 ? 1.5 : 1,
-        ),
       ),
     );
   }

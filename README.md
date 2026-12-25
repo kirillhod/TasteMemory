@@ -156,6 +156,12 @@ entries win, legacy key removed), and import validation errors use structured
 `ImportIssue` codes mapped to ru/en ARB texts instead of Russian strings in core. 246
 tests green.
 
+**v0.11.1 — solid verdict dots:** `VerdictDot` (catalog filter chips and rows, group
+opinions, shopping hints) is drawn as a solid verdict color without the white outline.
+Verified (2026-12-25): `flutter analyze` clean; 264 tests green; APK 0.11.1 (versionCode
+2026; `arm64-v8a` 29.8 MB, `armeabi-v7a` 26.5 MB, `x86_64` 32.0 MB) installed over 0.11.0
+on the test phone — launch clean, no app errors in logcat; copies `TasteMemory-0.11.1-<abi>.apk`.
+
 **v0.11.0 — group shopping lists (ADR-040):** DB v9 list/line tombstones, group lists
 and referenced products in group/author bundles, per-line merge by version +
 `canonicalJson`, local-only `takenQty`; Lists tab group context, "для кого" assignee,
