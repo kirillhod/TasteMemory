@@ -58,7 +58,7 @@ tables → targeted grep by symbol**. Read `AGENTS.md` first; canon is `docs/SPE
 | S0 Onboarding | `onboarding/onboarding_screen.dart` | 3 taps to "Just me"; "With group" → `CreateFamilyScreen` |
 | S1/S5 Products/Personal | `catalog/presentation/catalog_page.dart`, `catalog/domain/catalog_view.dart` | `buildCatalog`, `CatalogRow`, `CatalogFilter`, `isStaleAuthor` (> 24 h) |
 | S2 Scanner | `scanner/presentation/scanner_tab.dart`, `unknown_product_screen.dart`, `widgets/{manual_code_dialog,scanner_overlay}.dart`; `scanner/domain/{scan_formats,scan_debounce,scan_code,scanner_wake_policy}.dart`; `scanner/application/{scanner_providers,startup_channel}.dart` | `_onDetect` → `pickScannedCode` → `ScanDebouncer` → `resolveBarcode`; camera policy ADR-027; `UnknownProductScreen` = S3c/D5 (photo first, ADR-036) |
-| S3 Product card | `verdict/presentation/product_card_screen.dart`, `manual/product_edit_screen.dart` | `_put`, `_delete` (D3), `_lock` (D2), `_toggleTry`, `_mergeInto` (D4), "Edit product" → `ProductEditScreen`; OFF details tile; states (a)/(b) |
+| S3 Product card | `verdict/presentation/product_card_screen.dart`, `manual/product_edit_screen.dart` | `_put`, `_delete` (D3), `_lock` (D2), `_toggleTry`, `_mergeInto` (D4), "Edit product" → `ProductEditScreen` (+`deleteProduct`, ADR-038); OFF details tile; states (a)/(b) |
 | S8 Manual add / edit | `manual/manual_add_screen.dart`, `manual/product_edit_screen.dart` | pops `productRef`; optional photo (`showPhotoSourceSheet`); duplicate hint; edit name/brand/photo |
 | S9 Shopping lists | `shopping/presentation/{shopping_lists_page,shopping_list_screen,shopping_actions,shopping_scan_flow}.dart`, `shopping/domain/shopping_scan.dart` | `Lists` inline (bottom nav; active replaces overview; context); plan `N unit` vs `taken/needed`+/−; finish confirm; unlisted scan takes; local `takenQty`; sync stage 2 |
 | S4 Try queue | `try_queue/try_queue_page.dart` | `Dismissible` (`confirmDismiss` always `false`, list driven by stream), reminder banners |
@@ -104,7 +104,7 @@ restarts on switch; stops in Personal), `hotspotProvider`,
 | New drift table/column | `db/app_database.dart` → `build_runner` → `repository` (streams/mappers) | `db_smoke_test`, `repository_invariants_test` | `schemaVersion=7`, migration in `onUpgrade` |
 | UI screen/flow | the `features/…` file + `providers.dart` + ARB | widget test under `test/features/…` using `test_harness` | all strings in ARB (ru template + en), `gen-l10n`; not `flutter/material.dart` |
 | Scanner, formats, codes | `scan_formats.dart` (`kScanFormats`), `scanner_tab.dart`, `scanner_wake_policy.dart`, `code_resolver.dart` | `scan_formats_test`, `code_resolver_test`, `scan_debounce_test`, `scanner_wake_policy_test` | fixed 6 formats; camera on demand + 12 s grace (ADR-027) |
-| Product card (S3) | `product_card_screen.dart` (by method), `verdict_style.dart`, `freshness.dart` | `catalog_and_card_test` | D2 once (`lock_warned`); deletion = tombstone only (D3) |
+| Product card (S3) | `product_card_screen.dart` (by method), `verdict_style.dart`, `freshness.dart` | `catalog_and_card_test` | D2 once (`lock_warned`); verdict delete = tombstone (product stays); product delete local (ADR-038) |
 | Manual add / D4 / D5 | `manual_add_screen.dart`, `unknown_product_screen.dart`, `repository.mergeProducts/bindCode` | `catalog_and_card_test` (D5), `repository_invariants_test` (D4) | D4 manual products only (`gtin == null`) |
 | Group: create, D1, QR, join, LAN, roles | `family_page.dart`, `groups_screen.dart`, `join_*screen.dart`, `sync_now_screen.dart`, `lan_sync.dart`, `background_sync.dart`, `hotspot.dart` | `group_settings_try_test`, `qr_join_lan_test`, `lan_sync_test`, `group_roles_*`, `groups_screen_test`, `group_management_test` | D1 both sides; own verdicts only; key header; viewer/left read-only; LAN/background active group only (stop in Personal); per-group freshness |
 | Settings, OFF, backup | `settings_screen.dart`, `providers.dart`, `off_client.dart` | `group_settings_try_test` (S7), `off_test` | OFF/ODbL attribution always present |
@@ -132,5 +132,3 @@ restarts on switch; stops in Personal), `hotspotProvider`,
 - L10n key: grep `lib/l10n/app_ru.arb` → getter in `lib/l10n/generated/`.
 - Provider: grep `lib/core/providers.dart` → usages in `lib/features/`.
 - Drift column/table: grep `lib/core/db/app_database.g.dart` for `GeneratedColumn`.
-- Commit examples: `git log --oneline` (phase 0 `v0.1.0`, phase 1 core `4cfa43b`, services
-  `73877ee`, screens `70c7491`, tests `e38d601`).

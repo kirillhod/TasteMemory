@@ -936,6 +936,36 @@ working assumptions were accepted. Disputed items go to "Open questions" for the
   paths; tests in `off_test`, `repository_invariants_test`, `merge_test`,
   `db_smoke_test`, `catalog_and_card_test`. 242 tests green.
 
+## ADR-038. Verdict deletion keeps the product; explicit local product deletion (v0.10.1)
+
+- **Date:** 2026-12-25
+- **Status:** accepted
+- **Decision:** "Удалить вердикт" remains a verdict tombstone only (D3, SPEC §2):
+  my verdict/comment/stars are cleared, the product row stays and the catalog row
+  remains visible in the active space without my dot (a product is included when
+  any verdict row for the active space exists, including tombstones; filters by my
+  verdict still hide it). A separate "Удалить товар" action lives in
+  `ProductEditScreen` (opened by the pencil on the card) behind a destructive
+  confirmation; it calls `TasteMemoryRepository.deleteProduct(ref)`, which in one
+  transaction deletes the product row and all locally attached rows: verdicts of
+  all authors/spaces (including tombstones), bound codes, try-queue entry and
+  shopping-list lines, then removes an orphaned local photo file (best-effort).
+  This local physical deletion is an explicit user action and an exception to the
+  tombstone rule for verdicts; it is not synced as a tombstone, so a later group
+  sync/import can bring the product back if other members still have it (the
+  confirmation says so). D4 `mergeProducts` already physically removes the drop
+  product row. In addition, Russian shopping-list wording changes from
+  "куплено" to "взято" (progress, section header, filter, clear-taken menu/dialog)
+  to match local `takenQty`; English uses "Taken".
+- **Why:** report: "Удалить вердикт" made the whole product disappear from
+  the catalog, and there was no way to delete a product itself; shopping wording
+  should say "взято".
+- **Consequences:** catalog rows survive verdict tombstones (tests updated in
+  `repository_invariants_test` and `catalog_and_card_test`); new `deleteProduct`
+  tests and a widget flow test through the edit screen; ARB keys renamed
+  `shoppingTakenSection` / `shoppingFilterTaken` / `shoppingClearTaken*` and
+  `ShoppingItem.isTaken`; 245 tests green.
+
 ## ADR-036. Unknown product "add with photo" picks the photo first (v0.9.5)
 
 - **Date:** 2026-12-25

@@ -25,10 +25,11 @@ SPEC wins. Decisions in SPEC §2 are fixed; new or disputed points go to
 - `v0.6.x`–`v0.8.0` (ADR-028–034): LAN sync/hotspot/roles/icons; multi-group stages 1–2
   (`GroupsScreen`, per-group freshness DB v5, context-scoped LAN/background, share-to-group,
   note guard, honest no-change sync; tags `v0.7.0`–`v0.8.0`).
-- `v0.9.0`–`v0.10.0`: inline `Lists` (bottom nav; active replaces overview;
+- `v0.9.0`–`v0.10.1`: inline `Lists` (bottom nav; active replaces overview;
   context), plan `N unit` vs `taken/needed` +/-, finish confirm, scan auto-add/take;
   v0.9.4 card back, v0.9.5 scan photo; v0.10.0 OFF details `ExpansionTile` (ADR-037),
-  DB v7; 242 tests; tags to `v0.10.0`. Group lists — stage 2.
+  DB v7; v0.10.1 verdict delete keeps product, `deleteProduct` + edit screen button
+  (ADR-038), "взято" wording; 245 tests; tags to `v0.10.1`. Group lists — stage 2.
 - Remaining: shopping group sync, SAF S6.6, live hotspot/Patrol/workmanager.
 - Branch `main`; push only by owner.
 
@@ -49,8 +50,8 @@ Offline-first: core works without network; network only `OffEnricher`, errors sw
   (platforms 34/35/36/37.0, build-tools 36.1.0/37.0.0, NDK 28.2.13676358). The SDK on
   `%USERPROFILE%\AppData\Local\Android\Sdk` is read-only (licences / cmdline-tools /
   adb). Connected device: `adb devices` (the test Android phone, Android 13, arm64-v8a; owner
-  plugs it in when needed).
-- **Never write to drive C:** (ADR-019). Caches, SDK, temp files go to `D:`. Preamble for
+  plugs it in).
+- **Never write to drive C:** (ADR-019). Caches/SDK/temp go to `D:`. Preamble for
   EVERY command with flutter/dart/gradle:
 
 ```powershell
@@ -64,7 +65,7 @@ $env:JAVA_HOME='<jdk>'
 $env:Path="<flutter>\bin;$env:JAVA_HOME\bin;$env:Path"
 ```
 
-- Never copy/sync anything from `C:`; do not touch old copies there. Missing SDK packages
+- Never copy/sync from `C:`; do not touch old copies. Missing SDK packages
   only via `sdkmanager.bat --sdk_root=<cache>\android-sdk "<package>"`
   (without `ANDROID_HOME` on `D:` AGP writes into the `C:` SDK).
 - **Do not combine `flutter analyze` and `flutter test` in one shell call** (the second
@@ -171,11 +172,10 @@ manual, try_queue, group, settings); `lib/l10n/` (ARB + generated). Symbols and 
 - **UI:** Material import is `package:material_ui/material_ui.dart` (not
   `flutter/material.dart`). All user strings via `AppLocalizations` (ARB ru template + en
   in sync; `flutter gen-l10n` after ARB edits). `HomeShell` keeps `IndexedStack` of 5 tabs
-  (Products, Scan, Try, Lists, Group) driven by `homeTabProvider`; scanner stays mounted but its camera is on demand
-  (starts on active Scan tab, sleeps 12 s after leaving, stops in background; ADR-027),
-  callbacks ignored unless tab active, route current, `_busy` false; debounce
-  `ScanDebouncer`. Scanner is
-  always dark (`AppTheme.dark()` + `ScannerColors`). S3 card: (a) my verdict, (b) 3 buttons,
+  (Products, Scan, Try, Lists, Group) driven by `homeTabProvider`; scanner stays mounted,
+  camera on demand (active Scan tab, 12 s sleep after leaving, stops in background;
+  ADR-027), callbacks only when tab active, route current, `_busy` false; `ScanDebouncer`.
+  Scanner is always dark (`AppTheme.dark()` + `ScannerColors`). S3 card: (a) my verdict, (b) 3 buttons,
   (c) unknown → `UnknownProductScreen`. Freshness > 24 h only for foreign data of active
   group; "left" from `manifest.member.leftAt`. `ManualAddScreen` pops `productRef`; caller
   opens card. OFF is fire-and-forget; photos `image_picker` → `flutter_image_compress`
@@ -185,15 +185,15 @@ manual, try_queue, group, settings); `lib/l10n/` (ARB + generated). Symbols and 
   texts follow `app_language` (ru/en).
 
 Invariant tests: `test/data/repository_invariants_test.dart`, `test/core/merge_test.dart`,
-`test/core/export_format_test.dart`, `test/invariants/platform_invariants_test.dart` (see
-`docs/TEST_PLAN.md`). New invariant or edge case → test first.
+`test/core/export_format_test.dart`, `test/invariants/platform_invariants_test.dart`.
+New invariant or edge case → test first.
 
 ## 6. Tests
 
-Test rules and pitfalls (fake async + drift, `unmountApp`, `--timeout`, harness helpers)
-live in `test/AGENTS.md`; it loads automatically when you work under `test/`. Summary:
-`test/support/test_harness.dart` has `TestHarness`, `wrapApp`, fakes, `repo*` stream
-helpers, `settleDatabase`, `unmountApp`, `drainSnackBars`, `seed*`, `useTallViewport`.
+Test rules/pitfalls (fake async + drift, `unmountApp`, `--timeout`, helpers) live in
+`test/AGENTS.md` (auto-loads under `test/`). Summary: `test/support/test_harness.dart`
+has `TestHarness`, `wrapApp`, fakes, `repo*` stream helpers, `settleDatabase`,
+`unmountApp`, `drainSnackBars`, `seed*`, `useTallViewport`.
 Full run: `flutter test --timeout 60s`; camera, notifications, SAF, LAN are live-device
 only (SPEC §11), fakes in tests.
 
@@ -218,8 +218,8 @@ only (SPEC §11), fakes in tests.
 ## 8. Git and documentation
 
 - Conventional Commits (`feat(scope): …`, `fix(scope): …`, `chore: …`, `test: …`,
-  `docs: …`, `refactor: …`). Small atomic commits — one per logical step, do not pile up
-  dozens of files. Branches `feat/<short>`, `fix/<short>`; no force-push to `main`; remote
+  `docs: …`, `refactor: …`). Small atomic commits — one per logical step, no piles of
+  files. Branches `feat/<short>`, `fix/<short>`; no force-push to `main`; remote
   and push only by owner decision (currently no remote). Tags `v0.x` on milestones.
 - Never commit: keys, keystore/jks, `key.properties`, `local.properties`, build artifacts,
   secrets, personal data. Group keys are app data on the device.
