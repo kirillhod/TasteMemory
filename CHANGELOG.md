@@ -3,6 +3,17 @@
 All release notes, verified build/test records and milestone history for TasteMemory.
 The product overview, setup and commands live in [README.md](README.md).
 
+## v0.17.1 — compact licenses screen (ADR-050)
+
+Settings -> About -> "Open source licenses" is now a compact screen: TasteMemory Apache-2.0
+summary (version, copyright, license line, trademark notice) with a "Full Apache-2.0 license
+text" button, Open Food Facts ODbL attribution, and a separate "Third-party libraries" tile
+that opens Flutter's full license list. The app's own license is no longer duplicated in the
+third-party list. Verified (2026-12-25): `flutter analyze` clean; 300 tests green; APK 0.17.1
+(versionCode 2035; `arm64-v8a` 30.1 MB, `armeabi-v7a` 26.8 MB, `x86_64` 32.3 MB) built,
+installed over 0.17.0 on the test phone — launch clean, no app errors in logcat; copies
+`TasteMemory-0.17.1-<abi>.apk`.
+
 ## v0.17.0 — Apache-2.0 license + open-source licenses page (ADR-049)
 
 The project switched from GPL-3.0-or-later to **Apache-2.0** (decision, ADR-049):

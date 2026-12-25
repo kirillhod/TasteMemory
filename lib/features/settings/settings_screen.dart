@@ -12,6 +12,7 @@ import '../../core/ui/avatar_picker.dart';
 import '../../core/ui/emoji_input.dart';
 import '../../l10n/generated/app_localizations.dart';
 import 'backup_reminder.dart';
+import 'licenses_screen.dart';
 import 'personal_backup.dart';
 import 'trust_info_screen.dart';
 
@@ -492,11 +493,8 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
             title: Text(l10n.settingsLicenses),
             subtitle: Text(l10n.settingsLicensesSubtitle),
             trailing: const Icon(Icons.chevron_right),
-            onTap: () => showLicensePage(
-              context: context,
-              applicationName: 'TasteMemory',
-              applicationVersion: kAppVersion,
-              applicationLegalese: l10n.settingsLicenseLegalese,
+            onTap: () => Navigator.of(context).push(
+              MaterialPageRoute<void>(builder: (BuildContext _) => const LicensesScreen()),
             ),
           ),
         ],

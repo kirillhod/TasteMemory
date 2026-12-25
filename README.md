@@ -60,8 +60,8 @@ Pre-release. Release notes, versions, verified builds and test counts live in
   notification permission, trust model (what others see, soft roles, open JSON), Open
   Food Facts attribution (ODbL), personal backup (ZIP with photos via SAF, or JSON only;
   a reminder appears after 14 days without a backup; ADR-046), group name and ID,
-  About with version and "Open source licenses" (app Apache-2.0 license/notice and
-  third-party package licenses; ADR-049).
+  About with version and compact "Open source licenses" (Apache-2.0 summary + full
+  text, Open Food Facts ODbL, separate third-party package licenses; ADR-049/050).
   TasteMemory exports (ZIP/JSON) can also be opened from a file manager/messenger via
   Android "Open with": filename structure is checked before reading, then the normal
   preview/confirm import opens (ADR-045).

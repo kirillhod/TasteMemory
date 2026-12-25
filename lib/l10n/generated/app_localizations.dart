@@ -2542,6 +2542,42 @@ abstract class AppLocalizations {
   /// **'© 2026 Khodyrev Kirill · Apache License 2.0'**
   String get settingsLicenseLegalese;
 
+  /// No description provided for @licensesApache.
+  ///
+  /// In ru, this message translates to:
+  /// **'Распространяется по лицензии Apache License 2.0'**
+  String get licensesApache;
+
+  /// No description provided for @licensesNotice.
+  ///
+  /// In ru, this message translates to:
+  /// **'Название и логотип TasteMemory не входят в лицензию кода: форки не должны выдавать себя за оригинальное приложение.'**
+  String get licensesNotice;
+
+  /// No description provided for @licensesApacheFull.
+  ///
+  /// In ru, this message translates to:
+  /// **'Полный текст лицензии Apache-2.0'**
+  String get licensesApacheFull;
+
+  /// No description provided for @licensesThirdParty.
+  ///
+  /// In ru, this message translates to:
+  /// **'Сторонние библиотеки'**
+  String get licensesThirdParty;
+
+  /// No description provided for @licensesThirdPartySubtitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Лицензии пакетов Flutter и зависимостей'**
+  String get licensesThirdPartySubtitle;
+
+  /// No description provided for @licensesLoadFailed.
+  ///
+  /// In ru, this message translates to:
+  /// **'Не удалось загрузить текст лицензии'**
+  String get licensesLoadFailed;
+
   /// No description provided for @trustRolesTitle.
   ///
   /// In ru, this message translates to:

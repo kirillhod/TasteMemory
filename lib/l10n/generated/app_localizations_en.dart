@@ -1430,6 +1430,26 @@ class AppLocalizationsEn extends AppLocalizations {
       '© 2026 Khodyrev Kirill · Apache License 2.0';
 
   @override
+  String get licensesApache => 'Licensed under the Apache License, Version 2.0';
+
+  @override
+  String get licensesNotice =>
+      'The TasteMemory name and logo are not part of the code license: forks must not pretend to be the original app.';
+
+  @override
+  String get licensesApacheFull => 'Full Apache-2.0 license text';
+
+  @override
+  String get licensesThirdParty => 'Third-party libraries';
+
+  @override
+  String get licensesThirdPartySubtitle =>
+      'Licenses of Flutter packages and dependencies';
+
+  @override
+  String get licensesLoadFailed => 'Could not load the license text';
+
+  @override
   String get trustRolesTitle => 'Roles (soft)';
 
   @override

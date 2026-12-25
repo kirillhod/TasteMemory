@@ -1291,7 +1291,7 @@ working assumptions were accepted. Disputed items go to "Open questions" for the
 ## ADR-049. Project license: Apache-2.0 (supersedes GPL choice in ADR-023)
 
 - **Date:** 2026-12-25
-- **Status:** accepted (v0.17.0)
+- **Status:** accepted (v0.17.0); licenses UI refined by ADR-050 (v0.17.1)
 - **Decision:** TasteMemory code is licensed under the **Apache License, Version 2.0**
   (Apache-2.0). `LICENSE` contains the full Apache-2.0 text; `NOTICE` contains the
   attribution (`Copyright 2026 Khodyrev Kirill`) and trademark note (the TasteMemory
@@ -1317,6 +1317,26 @@ working assumptions were accepted. Disputed items go to "Open questions" for the
   may have been distributed under GPL remain under GPL; this unreleased codebase has
   no such public releases, so the switch is clean. Tests: `settings_licenses_test`;
   version bumped to 0.17.0 (versionCode 2034).
+
+## ADR-050. Compact licenses screen (v0.17.1)
+
+- **Date:** 2026-12-25
+- **Status:** accepted per request
+- **Decision:** Settings -> About -> "Open source licenses" opens a compact
+  `LicensesScreen` with the app's Apache-2.0 summary (version, copyright, license
+  line, trademark notice), a button opening the full bundled `LICENSE` + `NOTICE`
+  text, the Open Food Facts ODbL attribution, and a separate "Third-party libraries"
+  tile opening Flutter's `showLicensePage` (package licenses only). The app's own
+  license entry is no longer added to `LicenseRegistry`; `LICENSE`/`NOTICE` stay
+  bundled assets for `LicenseTextScreen`.
+- **Why:** Flutter's `showLicensePage` lists hundreds of transitive packages and full
+  license texts; the maintainer asked to keep the main licenses screen compact while
+  keeping notices accessible.
+- **Consequences:** license compliance is preserved (`LICENSE`/`NOTICE` bundled and
+  visible; all package notices remain accessible via `showLicensePage`); removed
+  `app_license.dart`; `licenses_screen.dart` is new. Tests: `settings_licenses_test`
+  covers the compact screen, full license text and third-party page. Version 0.17.1
+  (versionCode 2035).
 
 ## Open questions to the maintainer
 

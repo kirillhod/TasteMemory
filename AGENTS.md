@@ -22,7 +22,7 @@ SPEC wins. Decisions in SPEC §2 are fixed; new or disputed points go to
 
 ## 2. Current state (2026-12-25)
 
-- `v0.6.x`–`v0.17.0` (ADR-028–049): LAN/roles, multi-group, Lists/OFF, edit/appearance,
+- `v0.6.x`–`v0.17.1` (ADR-028–050): LAN/roles, multi-group, Lists/OFF, edit/appearance,
   open-with, personal ZIP backup+reminder, identity/import, Apache-2.0 + licenses.
 - ADR-047 pre-release: DB schema v1 (fresh `onCreate`, no `onUpgrade`); migrations from
   first release; dev installs: clear data. Remaining: live two-phone LAN, SAF S6.6,
