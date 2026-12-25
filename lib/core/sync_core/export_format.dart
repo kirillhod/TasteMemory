@@ -25,6 +25,7 @@ enum ImportIssue {
   groupHasPersonalVerdicts,
   personalBackupHasManifest,
   personalBackupHasGroupVerdicts,
+  personalBackupIdentityWithGroups,
   productMissingIdentity,
   productInvalidGtin,
   productInvalidPhotoHash,
@@ -149,12 +150,53 @@ ExportBundle validateExportMap(Map<String, dynamic> json) {
   return bundle;
 }
 
+/// Owner profile stored in a personal backup (ADR-048). New backups carry an
+/// explicit [ExportBundle.profile]; older backups fall back to the single
+/// author of their verdicts/authors when there is exactly one. Returns `null`
+/// for group bundles or ambiguous old personal backups.
+AuthorProfile? personalBackupOwner(ExportBundle bundle) {
+  if (bundle.exportKind != ExportKind.personalBackup) {
+    return null;
+  }
+  final AuthorProfile? saved = bundle.profile;
+  if (saved != null) {
+    return AuthorProfile(
+      id: saved.id,
+      name: saved.name,
+      emoji: saved.emoji,
+      avatar: saved.avatar,
+    );
+  }
+  final Set<String> ids = <String>{
+    ...bundle.authors.map((AuthorProfile a) => a.id),
+    ...bundle.verdicts.map((Verdict v) => v.authorId),
+  };
+  if (ids.length != 1) {
+    return null;
+  }
+  final String id = ids.single;
+  for (final AuthorProfile author in bundle.authors) {
+    if (author.id == id) {
+      return AuthorProfile(
+        id: author.id,
+        name: author.name,
+        emoji: author.emoji,
+        avatar: author.avatar,
+      );
+    }
+  }
+  return AuthorProfile(id: id, name: 'Я');
+}
+
 void _validateBundle(ExportBundle bundle) {
   Never fail(ImportIssue issue, [String? detail]) =>
       throw ImportFormatException(ImportProblem.invalidData, issue: issue, detail: detail);
 
   if (bundle.schemaVersion != kSchemaVersion) {
     fail(ImportIssue.incompatibleSchema, 'schema_version=${bundle.schemaVersion}');
+  }
+  if (bundle.profile != null && bundle.profile!.schemaVersion != kSchemaVersion) {
+    fail(ImportIssue.incompatibleSchema);
   }
   if (bundle.aliases.any((CodeAlias a) => a.schemaVersion != kSchemaVersion) ||
       bundle.products.any((Product p) => p.schemaVersion != kSchemaVersion) ||
@@ -228,6 +270,10 @@ void _validateBundle(ExportBundle bundle) {
     if (!authorIds.add(author.id)) {
       fail(ImportIssue.duplicateAuthor, author.id);
     }
+  }
+  final AuthorProfile? profile = bundle.profile;
+  if (profile != null && (profile.id.isEmpty || profile.name.trim().isEmpty)) {
+    fail(ImportIssue.authorMissingIdentity);
   }
 
   // --- Manifest (group) -----------------------------------------------------

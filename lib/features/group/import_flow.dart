@@ -31,6 +31,7 @@ String _importIssueText(AppLocalizations l10n, ImportIssue? issue) {
     ImportIssue.groupHasPersonalVerdicts => l10n.importIssueGroupHasPersonal,
     ImportIssue.personalBackupHasManifest => l10n.importIssuePersonalHasManifest,
     ImportIssue.personalBackupHasGroupVerdicts => l10n.importIssuePersonalHasGroup,
+    ImportIssue.personalBackupIdentityWithGroups => l10n.importIssuePersonalIdentityWithGroups,
     ImportIssue.productMissingIdentity => l10n.importIssueProductIdentity,
     ImportIssue.productInvalidGtin => l10n.importIssueProductGtin,
     ImportIssue.productInvalidPhotoHash => l10n.importIssueProductPhotoHash,

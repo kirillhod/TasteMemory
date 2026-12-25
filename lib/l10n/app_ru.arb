@@ -59,6 +59,9 @@
   "onboardingWithGroup": "С группой",
   "onboardingSoloHint": "Без группы и лишних шагов",
   "onboardingGroupHint": "Создадим группу на следующем шаге",
+  "onboardingImport": "Импортировать бэкап",
+  "onboardingImportHint": "Восстановить профиль и личные данные из сохранённого файла",
+  "onboardingImportOnlyPersonal": "Для импорта при первом запуске нужен личный бэкап TasteMemory (JSON или ZIP). Экспорт группы можно импортировать позже в разделе «Группа».",
 
   "navProducts": "Товары",
   "navScan": "Скан",
@@ -481,6 +484,7 @@
   "importIssueGroupHasPersonal": "Экспорт группы содержит личные вердикты.",
   "importIssuePersonalHasManifest": "Личный бэкап содержит данные группы.",
   "importIssuePersonalHasGroup": "Личный бэкап содержит групповые вердикты.",
+  "importIssuePersonalIdentityWithGroups": "Нельзя восстановить другой профиль из личного бэкапа, пока на устройстве есть группы. Сначала выйдите из групп и удалите их с устройства, затем повторите импорт.",
   "importIssueProductIdentity": "Товар без идентификатора или названия.",
   "importIssueProductGtin": "Товар содержит некорректный GTIN-14.",
   "importIssueProductPhotoHash": "Товар содержит некорректный photo_hash.",

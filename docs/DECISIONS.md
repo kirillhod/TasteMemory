@@ -1237,6 +1237,57 @@ working assumptions were accepted. Disputed items go to "Open questions" for the
   `user_version` is 10, new code creates v1). Removed ~181 lines of `onUpgrade`, ~300
   lines of migration tests and ~10 lines of runtime backfill; no UI/APK changes.
 
+## ADR-048. Stable device identity, personal backup identity transfer, onboarding import (v0.16.0)
+
+- **Date:** 2026-12-25
+- **Status:** accepted/implemented (v0.16.0)
+- **Decision:**
+  - **Stable author id (fresh installs):** onboarding asks Android for `ANDROID_ID`
+    (`device` MethodChannel in `MainActivity.kt`, no permission); the Dart side stores
+    only `authorId = sha256("tastememory:author:v1:" + ANDROID_ID)[0..31]` (32 lowercase
+    hex, 128 bits). Raw `ANDROID_ID` is never stored or exported. Missing value
+    (tests/emulators/platform error) falls back to a random UUID v4. Existing dev
+    profiles are not migrated (ADR-047 pre-release rule).
+  - **Version floor:** onboarding stores local `verdict_version_floor = epoch_ms`;
+    every verdict writer (put/delete/lock/transfer) computes
+    `version = max(prev + 1, floor)`. A reinstall on the same phone (same stable id)
+    therefore cannot write versions below the old group data. Restoring a personal
+    backup raises the floor to at least `max(own verdict version) + 1`.
+  - **Personal backup carries identity:** `ExportBundle.profile` (optional `AuthorProfile`)
+    is written by `buildPersonalBackupBundle()` together with at least the personal profile in
+    `authors` (even with zero verdicts). `personalBackupOwner()` prefers `profile`; an
+    older backup falls back to its single author/verdict author. On import the saved
+    profile becomes the current profile (`profile_id`, name, emoji, avatar); local
+    rows authored under a temporary id are re-keyed to it. Old ambiguous backups are
+    remapped to the current profile as before. Switching to another saved id is
+    refused while any group exists on the device
+    (`ImportIssue.personalBackupIdentityWithGroups`); leave/remove groups first.
+  - **First-launch import:** onboarding step 3 adds "Импортировать бэкап" (pick
+    JSON/ZIP → validate → preview → atomic `completeOnboardingWithPersonalBackup`),
+    instead of creating a new profile. Only `personalBackup` files are accepted there;
+    group exports stay in the Group section.
+  - **Recovery on joining a group:** the same `authorId` identifies the existing
+    member (no duplicate); `joinedAt` is preserved; the role from the group manifest
+    wins over the local join placeholder `editor` (owner stays owner, viewer stays
+    viewer); the freshly entered local name/emoji win for my member record, the old
+    avatar is used only when the local one is empty.
+  - **Not authentication:** anyone holding the backup file can restore the identity;
+    `ANDROID_ID` changes on a signing-key change (debug → upload/Play key), factory
+    reset, another Android user/work profile. Moving to a new phone without a backup
+    creates a new identity; after restoring a backup the old phone still has the same
+    id if kept in use (one active phone per profile recommended).
+- **Why:** clear-data/reinstall on the same phone must recover the same person in
+  groups; personal backup must restore a working personal profile and group identity
+  on a new phone; first launch should let the user restore instead of creating a new
+  user.
+- **Consequences:** new `core/files/device_identity.dart`, `device` channel; profile
+  `profile` field + `personalBackupOwner`; onboarding import button/preview flag;
+  `completeOnboardingWithPersonalBackup`, identity remap/adoption in `importBundle`;
+  mergeManifest self-recovery rules; version floor helper + updated version tests;
+  no DB schema change. Tests: `device_identity_test`, `identity_recovery_test`,
+  onboarding import widget tests. Personal shopping lists, Try queue and settings
+  remain outside personal backup (as in ADR-046).
+
 ## Open questions to the maintainer
 
 | # | Question | When an answer is needed | What the agent does until then |

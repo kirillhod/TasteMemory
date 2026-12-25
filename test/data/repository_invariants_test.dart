@@ -158,7 +158,10 @@ void main() {
         stars: 4,
         note: 'вкусный',
       );
-      expect(v1.version, 1);
+      // ADR-048: new verdict versions start at the epoch-ms floor set at
+      // onboarding, then grow by +1.
+      final int floor = DateTime.utc(2026, 12, 24, 12).millisecondsSinceEpoch;
+      expect(v1.version, floor);
       expect(v1.authorId, (await h.repo.myProfile())!.id);
       expect(v1.deleted, isFalse);
 
@@ -170,22 +173,22 @@ void main() {
         stars: 5,
         note: 'очень вкусный',
       );
-      expect(v2.version, 2);
+      expect(v2.version, floor + 1);
       expect(v2.stars, 5);
 
       h.advance(const Duration(minutes: 1));
       await h.repo.deleteVerdict(productRef: p.ref, space: Space.personal);
       Verdict row = (await h.repo.watchVerdicts().first).single;
       expect(row.deleted, isTrue);
-      expect(row.version, 3);
+      expect(row.version, floor + 2);
       expect(row.value, VerdictValue.buy); // tombstone keeps the last value
 
       // A second delete is a no-op.
       await h.repo.deleteVerdict(productRef: p.ref, space: Space.personal);
       row = (await h.repo.watchVerdicts().first).single;
-      expect(row.version, 3);
+      expect(row.version, floor + 2);
 
-      // Re-adding resurrects the row with version 4, not version 1.
+      // Re-adding resurrects the row with the next version, not version 1.
       h.advance(const Duration(minutes: 1));
       final Verdict v4 = await h.repo.putVerdict(
         productRef: p.ref,
@@ -193,7 +196,7 @@ void main() {
         value: VerdictValue.never,
         note: 'передумал',
       );
-      expect(v4.version, 4);
+      expect(v4.version, floor + 3);
       expect(v4.deleted, isFalse);
       row = (await h.repo.watchVerdicts().first).single;
       expect(row.deleted, isFalse);
@@ -272,9 +275,10 @@ void main() {
       expect(personal.value, VerdictValue.buy);
       expect(personal.stars, 5);
       expect(personal.note, 'клубничный');
-      expect(personal.version, 2);
+      final int floor = h.now.millisecondsSinceEpoch;
+      expect(personal.version, floor + 1);
       expect(group.deleted, isTrue);
-      expect(group.version, 2);
+      expect(group.version, floor + 1);
       expect(await h.repo.getSetting(SettingKeys.lockWarned), '1');
 
       // Nothing left to lock.
@@ -449,7 +453,12 @@ void main() {
       h.advance(const Duration(minutes: 1));
       await h.repo.putVerdict(productRef: drop.ref, space: Space.personal, value: VerdictValue.never);
       h.advance(const Duration(minutes: 1));
-      await h.repo.putVerdict(productRef: drop.ref, space: Space.personal, value: VerdictValue.buy, stars: 4);
+      final Verdict dropFinal = await h.repo.putVerdict(
+        productRef: drop.ref,
+        space: Space.personal,
+        value: VerdictValue.buy,
+        stars: 4,
+      );
 
       await h.repo.mergeProducts(keepRef: keep.ref, dropRef: drop.ref);
 
@@ -457,7 +466,7 @@ void main() {
       expect(merged.productRef, keep.ref);
       expect(merged.value, VerdictValue.buy);
       expect(merged.stars, 4);
-      expect(merged.version, 2);
+      expect(merged.version, dropFinal.version);
     });
 
     test('refuses unknown products, self-merge and products with GTIN', () async {
@@ -626,7 +635,11 @@ void main() {
       await bob.repo.createGroup(name: 'Общая');
       final Product p = await alice.repo.quickAddProduct(gtin14: gtinA, name: 'Йогурт');
 
-      await alice.repo.putVerdict(productRef: p.ref, space: Space.group, value: VerdictValue.buy);
+      final Verdict first = await alice.repo.putVerdict(
+        productRef: p.ref,
+        space: Space.group,
+        value: VerdictValue.buy,
+      );
       await bob.repo.importBundle(await alice.repo.buildGroupExportBundle());
       expect(
         (await bob.repo.watchVerdicts().first).single.value,
@@ -635,21 +648,21 @@ void main() {
 
       final String aliceId = (await alice.repo.myProfile())!.id;
 
-      // Alice deletes → tombstone version 2 reaches Bob.
+      // Alice deletes → next version reaches Bob.
       await alice.repo.deleteVerdict(productRef: p.ref, space: Space.group);
       await bob.repo.importBundle(await alice.repo.buildGroupExportBundle());
       Verdict atBob = (await bob.repo.watchVerdicts().first)
           .singleWhere((Verdict v) => v.authorId == aliceId);
       expect(atBob.deleted, isTrue);
-      expect(atBob.version, 2);
+      expect(atBob.version, first.version + 1);
 
-      // Alice adds again → version 3 (not 1) resurrects at Bob too.
+      // Alice adds again → next version (not 1) resurrects at Bob too.
       await alice.repo.putVerdict(productRef: p.ref, space: Space.group, value: VerdictValue.neutral);
       await bob.repo.importBundle(await alice.repo.buildGroupExportBundle());
       atBob = (await bob.repo.watchVerdicts().first)
           .singleWhere((Verdict v) => v.authorId == aliceId);
       expect(atBob.deleted, isFalse);
-      expect(atBob.version, 3);
+      expect(atBob.version, first.version + 2);
       expect(atBob.value, VerdictValue.neutral);
     });
 

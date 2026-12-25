@@ -1,11 +1,15 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:tastememory/core/data/setting_keys.dart';
+import 'package:tastememory/core/models/models.dart';
+import 'package:tastememory/core/sync_core/export_format.dart';
 import 'package:tastememory/features/group/create_family_screen.dart';
 import 'package:tastememory/features/onboarding/onboarding_screen.dart';
 
 import '../../support/test_harness.dart';
 
 void main() {
+  setUpAll(setUpTestHarness);
+
   testWidgets('onboarding shows the value phrase and walks three steps', (WidgetTester tester) async {
     final TestHarness h = TestHarness();
     addTearDown(h.close);
@@ -125,6 +129,94 @@ void main() {
     expect(await h.repo.readManifest(), isNull);
     expect(find.byType(CreateFamilyScreen), findsOneWidget);
     expect(find.text('Новая группа'), findsOneWidget);
+    await unmountApp(tester);
+  });
+
+  testWidgets('onboarding can import a personal backup and restores its saved profile (ADR-048)', (
+    WidgetTester tester,
+  ) async {
+    final TestHarness oldPhone = TestHarness();
+    addTearDown(oldPhone.close);
+    oldPhone.deviceIdentity.androidIdValue = 'old-phone';
+    await oldPhone.repo.completeOnboarding(name: 'Алиса', emoji: '🦊', withFamily: false);
+    final Product product = await oldPhone.repo.createManualProduct(name: 'Суп');
+    await oldPhone.repo.putVerdict(
+      productRef: product.ref,
+      space: Space.personal,
+      value: VerdictValue.buy,
+      note: 'домашний',
+    );
+    final ExportBundle backup = await oldPhone.repo.buildPersonalBackupBundle();
+    final String oldId = await oldPhone.myId();
+
+    final TestHarness h = TestHarness();
+    addTearDown(h.close);
+    h.deviceIdentity.androidIdValue = 'new-phone';
+    h.files.nextImportContent = encodeExportBundle(backup);
+    h.files.nextImportName = 'tastememory-personal-backup-20261225-1200.json';
+    await tester.pumpWidget(wrapApp(h, const OnboardingScreen()));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Далее'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Продолжить'));
+    await tester.pumpAndSettle();
+    expect(find.text('Импортировать бэкап'), findsOneWidget);
+
+    await tester.tap(find.text('Импортировать бэкап'));
+    await tester.pumpAndSettle();
+    await settleDatabase(tester);
+    expect(find.text('Проверка импорта'), findsOneWidget);
+    expect(find.textContaining('Личный бэкап'), findsOneWidget);
+
+    await tester.tap(find.text('Импортировать'));
+    await tester.pumpAndSettle();
+    await settleDatabase(tester);
+    expect(find.text('Импорт завершён'), findsOneWidget);
+    await tester.tap(find.text('Готово'));
+    await tester.pumpAndSettle();
+
+    expect(await h.repo.isOnboarded(), isTrue);
+    expect(await h.myId(), oldId);
+    final AuthorProfile me = (await h.repo.myProfile())!;
+    expect(me.name, 'Алиса');
+    expect(me.emoji, '🦊');
+    final List<Verdict> verdicts = await repoVerdicts(tester, h);
+    expect(verdicts.single.note, 'домашний');
+    expect(verdicts.single.authorId, oldId);
+    expect(verdicts.single.space, Space.personal);
+
+    await drainSnackBars(tester);
+    await unmountApp(tester);
+  });
+
+  testWidgets('onboarding import refuses a group export (personal backup only, ADR-048)', (
+    WidgetTester tester,
+  ) async {
+    final TestHarness oldPhone = TestHarness();
+    addTearDown(oldPhone.close);
+    await oldPhone.repo.completeOnboarding(name: 'Алиса', emoji: '🙂', withFamily: true);
+    await oldPhone.repo.createGroup(name: 'Семья');
+    final ExportBundle groupExport = await oldPhone.repo.buildGroupExportBundle();
+
+    final TestHarness h = TestHarness();
+    addTearDown(h.close);
+    h.files.nextImportContent = encodeExportBundle(groupExport);
+    h.files.nextImportName = 'tastememory-group-20261225-1200.json';
+    await tester.pumpWidget(wrapApp(h, const OnboardingScreen()));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Далее'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Продолжить'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Импортировать бэкап'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Импорт невозможен'), findsOneWidget);
+    expect(find.textContaining('нужен личный бэкап'), findsOneWidget);
+    await tester.tap(find.text('Готово'));
+    await tester.pumpAndSettle();
+    expect(await h.repo.isOnboarded(), isFalse);
+    expect(await h.repo.myProfile(), isNull);
     await unmountApp(tester);
   });
 }

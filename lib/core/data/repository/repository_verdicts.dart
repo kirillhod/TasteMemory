@@ -47,7 +47,7 @@ mixin _VerdictOps on _RepositoryCore, _GroupOps {
         stars: stars,
         note: note,
         updatedAt: now,
-        version: (prev?.version ?? 0) + 1,
+        version: await _nextVersion(prev?.version),
         deleted: false,
       );
       await db.into(db.verdicts).insertOnConflictUpdate(_verdictCompanion(next, groupId: gid));
@@ -78,6 +78,7 @@ mixin _VerdictOps on _RepositoryCore, _GroupOps {
       if (prev == null || prev.deleted) {
         return;
       }
+      final int nextVersion = await _nextVersion(prev.version);
       await (db.update(db.verdicts)..where(
             (t) =>
                 t.authorId.equals(me.id) &
@@ -88,7 +89,7 @@ mixin _VerdictOps on _RepositoryCore, _GroupOps {
           .write(
             VerdictsCompanion(
               deleted: const Value<bool>(true),
-              version: Value<int>(prev.version + 1),
+              version: Value<int>(nextVersion),
               updatedAt: Value<DateTime>(_now()),
             ),
           );
@@ -112,6 +113,8 @@ mixin _VerdictOps on _RepositoryCore, _GroupOps {
       }
       final DateTime now = _now();
       final VerdictRow? personalPrev = await _verdictRow(me.id, productRef, Space.personal);
+      final int nextPersonalVersion = await _nextVersion(personalPrev?.version);
+      final int nextGroupVersion = await _nextVersion(group.version);
       final Verdict personal = Verdict(
         authorId: me.id,
         productRef: productRef,
@@ -120,7 +123,7 @@ mixin _VerdictOps on _RepositoryCore, _GroupOps {
         stars: group.stars,
         note: group.note,
         updatedAt: now,
-        version: (personalPrev?.version ?? 0) + 1,
+        version: nextPersonalVersion,
       );
       await db.into(db.verdicts).insertOnConflictUpdate(_verdictCompanion(personal));
       await (db.update(db.verdicts)..where(
@@ -133,7 +136,7 @@ mixin _VerdictOps on _RepositoryCore, _GroupOps {
           .write(
             VerdictsCompanion(
               deleted: const Value<bool>(true),
-              version: Value<int>(group.version + 1),
+              version: Value<int>(nextGroupVersion),
               updatedAt: Value<DateTime>(now),
             ),
           );

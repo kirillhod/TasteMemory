@@ -94,6 +94,7 @@ mixin _ExportOps on _RepositoryCore, _GroupOps, _ProductOps {
   }
 
   Future<ExportBundle> buildPersonalBackupBundle() async {
+    final AuthorProfile me = await _requireProfile();
     final List<VerdictRow> rows = await (db.select(db.verdicts)
           ..where((t) => t.space.equalsValue(Space.personal)))
         .get();
@@ -102,6 +103,7 @@ mixin _ExportOps on _RepositoryCore, _GroupOps, _ProductOps {
         await _collectProductsAndAliases(verdicts.map((Verdict v) => v.productRef).toSet());
     final Set<String> verdictAuthors = verdicts.map((Verdict v) => v.authorId).toSet();
     final Map<String, AuthorProfile> authors = <String, AuthorProfile>{
+      me.id: AuthorProfile(id: me.id, name: me.name, emoji: me.emoji, avatar: me.avatar),
       for (final String id in verdictAuthors) id: AuthorProfile(id: id, name: id, emoji: '🙂'),
     };
     final List<AuthorRow> known = await db.select(db.knownAuthors).get();
@@ -113,6 +115,7 @@ mixin _ExportOps on _RepositoryCore, _GroupOps, _ProductOps {
     final ExportBundle bundle = ExportBundle(
       exportedAt: _now(),
       exportKind: ExportKind.personalBackup,
+      profile: AuthorProfile(id: me.id, name: me.name, emoji: me.emoji, avatar: me.avatar),
       authors: authors.values.toList(),
       products: products,
       aliases: aliases,
@@ -169,6 +172,9 @@ mixin _ExportOps on _RepositoryCore, _GroupOps, _ProductOps {
   }
 
   Future<ImportPreview> previewImportBundle(ExportBundle bundle) async {
+    if (bundle.exportKind == ExportKind.personalBackup) {
+      await _ensurePersonalBackupIdentityAllowed(bundle);
+    }
     final List<Product> localProducts = (await db.select(db.products).get()).map(_product).toList();
     final Map<String, Product> productsByRef = <String, Product>{
       for (final Product p in localProducts) p.ref: p,
@@ -291,6 +297,56 @@ mixin _ExportOps on _RepositoryCore, _GroupOps, _ProductOps {
   Future<ImportResult> importFromSource(String source) async =>
       importBundle(decodeExportBundle(source));
 
+  /// Personal backup identity guard (ADR-048): switching to the saved author
+  /// id is allowed only while this device has no groups; otherwise the user
+  /// must leave/remove groups first. Returns normally when allowed.
+  Future<void> _ensurePersonalBackupIdentityAllowed(ExportBundle bundle) async {
+    final AuthorProfile? owner = personalBackupOwner(bundle);
+    final String? currentId = await getSetting(SettingKeys.profileId);
+    if (owner == null || currentId == null || owner.id == currentId) {
+      return;
+    }
+    final List<GroupManifest> manifests = await readManifests();
+    if (manifests.isNotEmpty) {
+      throw const ImportFormatException(
+        ImportProblem.invalidData,
+        issue: ImportIssue.personalBackupIdentityWithGroups,
+      );
+    }
+  }
+
+  /// Restores onboarding directly from a personal backup (ADR-048): the saved
+  /// owner profile becomes the current profile, then the backup data is
+  /// imported atomically. Nothing is created when the file is rejected.
+  Future<ImportResult> completeOnboardingWithPersonalBackup(
+    ExportBundle bundle, {
+    Map<String, Uint8List> photos = const <String, Uint8List>{},
+  }) async {
+    validateExportMap(bundle.toJson());
+    if (bundle.exportKind != ExportKind.personalBackup) {
+      throw ArgumentError.value(
+        bundle.exportKind,
+        'bundle',
+        'Personal backup expected for onboarding import',
+      );
+    }
+    if (photos.isNotEmpty) {
+      await _ensureDocsDir();
+    }
+    return db.transaction(() async {
+      final DateTime now = _now();
+      final AuthorProfile saved = personalBackupOwner(bundle) ??
+          AuthorProfile(id: await _newAuthorId(), name: 'Я', emoji: '🙂');
+      await _saveOwnProfile(saved, now: now);
+      await _writeOnboardingDefaults(now: now, withFamily: false);
+      final ExportBundle effective = _remapPersonalBundle(bundle, saved);
+      final ImportResult result =
+          await _importBundleInTx(effective, photos: photos, now: now);
+      await _raiseVersionFloorFor(saved.id);
+      return result;
+    });
+  }
+
   /// Applies the whole bundle in ONE transaction. Any failure rolls everything
   /// back — there is no partial import (invariant 5, test 16).
   Future<ImportResult> importBundle(
@@ -305,6 +361,129 @@ mixin _ExportOps on _RepositoryCore, _GroupOps, _ProductOps {
 
     return db.transaction(() async {
       final DateTime now = _now();
+      AuthorProfile me = await _requireProfile();
+      ExportBundle effective = bundle;
+      if (bundle.exportKind == ExportKind.personalBackup) {
+        await _ensurePersonalBackupIdentityAllowed(bundle);
+        final AuthorProfile? owner = personalBackupOwner(bundle);
+        if (owner != null) {
+          if (owner.id != me.id) {
+            await _remapLocalAuthor(me.id, owner.id, now);
+          }
+          await _saveOwnProfile(owner, now: now);
+          me = owner;
+        }
+        effective = _remapPersonalBundle(bundle, me);
+      }
+      final ImportResult result =
+          await _importBundleInTx(effective, photos: photos, now: now);
+      if (bundle.exportKind == ExportKind.personalBackup) {
+        await _raiseVersionFloorFor(me.id);
+      }
+      return result;
+    });
+  }
+
+  Future<void> _remapLocalAuthor(String oldId, String newId, DateTime now) async {
+    if (oldId == newId) {
+      return;
+    }
+    final List<VerdictRow> rows = await (db.select(db.verdicts)
+          ..where((t) => t.authorId.equals(oldId)))
+        .get();
+    for (final VerdictRow row in rows) {
+      final Verdict incoming = _verdict(row).copyWith(authorId: newId);
+      final VerdictRow? existingRow =
+          await _verdictRow(newId, row.productRef, row.space, row.groupId);
+      final Verdict winner = existingRow == null
+          ? incoming
+          : mergeVerdict(_verdict(existingRow), incoming)!;
+      await db.into(db.verdicts).insertOnConflictUpdate(
+        _verdictCompanion(winner, groupId: row.groupId),
+      );
+      await (db.delete(db.verdicts)..where(
+            (t) =>
+                t.authorId.equals(oldId) &
+                t.productRef.equals(row.productRef) &
+                t.space.equalsValue(row.space) &
+                t.groupId.equals(row.groupId),
+          ))
+          .go();
+    }
+    await (db.delete(db.knownAuthors)..where((t) => t.id.equals(oldId))).go();
+  }
+
+  Future<void> _saveOwnProfile(AuthorProfile profile, {required DateTime now}) async {
+    final String cleanName = profile.name.trim().isEmpty ? 'Я' : profile.name.trim();
+    final String emoji = profile.emoji.isEmpty ? '🙂' : profile.emoji;
+    await db.into(db.knownAuthors).insertOnConflictUpdate(
+      KnownAuthorsCompanion.insert(
+        id: profile.id,
+        name: cleanName,
+        emoji: Value<String>(emoji),
+        avatar: Value<String?>(profile.avatar),
+        updatedAt: now,
+      ),
+    );
+    await setSetting(SettingKeys.profileId, profile.id);
+    final List<GroupManifest> manifests = _manifestsFromSettings(await _settingsMap());
+    for (final GroupManifest m in manifests) {
+      if (m.memberById(profile.id) == null) {
+        continue;
+      }
+      final List<GroupMember> members = m.members
+          .map(
+            (GroupMember x) => x.id == profile.id
+                ? x.copyWith(name: cleanName, emoji: emoji, avatar: profile.avatar)
+                : x,
+          )
+          .toList();
+      await _saveManifest(m.copyWith(members: members));
+    }
+  }
+
+  /// Rewrites a personal backup bundle so every author/verdict belongs to the
+  /// current profile (ADR-048). Old backups with a single foreign author keep
+  /// that author's profile via [personalBackupOwner].
+  ExportBundle _remapPersonalBundle(ExportBundle bundle, AuthorProfile me) {
+    final Map<String, Verdict> verdictsByKey = <String, Verdict>{};
+    for (final Verdict verdict in bundle.verdicts) {
+      final Verdict remapped = verdict.copyWith(authorId: me.id);
+      final String key = verdictKey(me.id, remapped.productRef, remapped.space);
+      verdictsByKey[key] = mergeVerdict(verdictsByKey[key], remapped)!;
+    }
+    return bundle.copyWith(
+      profile: AuthorProfile(id: me.id, name: me.name, emoji: me.emoji, avatar: me.avatar),
+      authors: <AuthorProfile>[
+        AuthorProfile(id: me.id, name: me.name, emoji: me.emoji, avatar: me.avatar),
+      ],
+      verdicts: verdictsByKey.values.toList(),
+    );
+  }
+
+  Future<void> _raiseVersionFloorFor(String authorId) async {
+    final List<VerdictRow> rows = await (db.select(db.verdicts)
+          ..where((t) => t.authorId.equals(authorId)))
+        .get();
+    int maxVersion = 0;
+    for (final VerdictRow row in rows) {
+      if (row.version > maxVersion) {
+        maxVersion = row.version;
+      }
+    }
+    final String? raw = await getSetting(SettingKeys.verdictVersionFloor);
+    final int current = int.tryParse(raw ?? '') ?? 0;
+    final int next = maxVersion + 1;
+    if (next > current) {
+      await setSetting(SettingKeys.verdictVersionFloor, next.toString());
+    }
+  }
+
+  Future<ImportResult> _importBundleInTx(
+    ExportBundle bundle, {
+    required Map<String, Uint8List> photos,
+    required DateTime now,
+  }) async {
       final AuthorProfile me = await _requireProfile();
 
       // --- Products ---------------------------------------------------------
@@ -609,7 +788,6 @@ mixin _ExportOps on _RepositoryCore, _GroupOps, _ProductOps {
         shoppingListsChanged: shoppingListsChanged,
         shoppingItemsChanged: shoppingItemsChanged,
       );
-    });
   }
 
   /// S6.7/ADR-031: shares one product card into another group.
@@ -651,7 +829,7 @@ mixin _ExportOps on _RepositoryCore, _GroupOps, _ProductOps {
         stars: source.stars,
         note: source.note,
         updatedAt: now,
-        version: (prev?.version ?? 0) + 1,
+        version: await _nextVersion(prev?.version),
         deleted: false,
       );
       await db.into(db.verdicts).insertOnConflictUpdate(

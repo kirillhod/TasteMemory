@@ -11,6 +11,7 @@ import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
 import android.provider.OpenableColumns
+import android.provider.Settings
 import io.flutter.embedding.android.FlutterActivity
 import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.plugin.common.MethodChannel
@@ -59,6 +60,18 @@ class MainActivity : FlutterActivity() {
             .setMethodCallHandler { call, result ->
                 when (call.method) {
                     "timeZoneName" -> result.success(TimeZone.getDefault().id)
+                    else -> result.notImplemented()
+                }
+            }
+
+        // Stable device identity seed (ADR-048): hashed in Dart, never
+        // exported or stored raw.
+        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, DEVICE_CHANNEL)
+            .setMethodCallHandler { call, result ->
+                when (call.method) {
+                    "androidId" -> result.success(
+                        Settings.Secure.getString(contentResolver, Settings.Secure.ANDROID_ID),
+                    )
                     else -> result.notImplemented()
                 }
             }
@@ -279,6 +292,7 @@ class MainActivity : FlutterActivity() {
 
     private companion object {
         const val STARTUP_CHANNEL = "com.kirillhod.tastememory/startup"
+        const val DEVICE_CHANNEL = "com.kirillhod.tastememory/device"
         const val HOTSPOT_CHANNEL = "com.kirillhod.tastememory/hotspot"
         const val OPEN_FILE_CHANNEL = "com.kirillhod.tastememory/open_file"
         const val HOTSPOT_PERMISSION_REQUEST = 4107

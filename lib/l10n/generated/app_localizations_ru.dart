@@ -166,6 +166,17 @@ class AppLocalizationsRu extends AppLocalizations {
   String get onboardingGroupHint => 'Создадим группу на следующем шаге';
 
   @override
+  String get onboardingImport => 'Импортировать бэкап';
+
+  @override
+  String get onboardingImportHint =>
+      'Восстановить профиль и личные данные из сохранённого файла';
+
+  @override
+  String get onboardingImportOnlyPersonal =>
+      'Для импорта при первом запуске нужен личный бэкап TasteMemory (JSON или ZIP). Экспорт группы можно импортировать позже в разделе «Группа».';
+
+  @override
   String get navProducts => 'Товары';
 
   @override
@@ -1071,6 +1082,10 @@ class AppLocalizationsRu extends AppLocalizations {
   @override
   String get importIssuePersonalHasGroup =>
       'Личный бэкап содержит групповые вердикты.';
+
+  @override
+  String get importIssuePersonalIdentityWithGroups =>
+      'Нельзя восстановить другой профиль из личного бэкапа, пока на устройстве есть группы. Сначала выйдите из групп и удалите их с устройства, затем повторите импорт.';
 
   @override
   String get importIssueProductIdentity =>

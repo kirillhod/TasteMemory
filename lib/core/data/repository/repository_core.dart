@@ -5,12 +5,15 @@ class _RepositoryCore {
     this.db, {
     DateTime Function()? clock,
     Future<Directory> Function()? docsDirectory,
+    DeviceIdentityGateway? deviceIdentity,
   }) : _clock = clock ?? DateTime.now,
-       _docsDirectory = docsDirectory ?? getApplicationDocumentsDirectory;
+       _docsDirectory = docsDirectory ?? getApplicationDocumentsDirectory,
+       _deviceIdentity = deviceIdentity ?? const MethodChannelDeviceIdentity();
 
   final AppDatabase db;
   final DateTime Function() _clock;
   final Future<Directory> Function() _docsDirectory;
+  final DeviceIdentityGateway _deviceIdentity;
   final Uuid _uuid = const Uuid();
   Directory? _docsDirCache;
 
@@ -388,7 +391,7 @@ class _RepositoryCore {
       String? id = await getSetting(SettingKeys.profileId);
       final String cleanName = name.trim().isEmpty ? 'Я' : name.trim();
       if (id == null) {
-        id = _uuid.v4();
+        id = await _newAuthorId();
         await db.into(db.knownAuthors).insert(
           KnownAuthorsCompanion.insert(
             id: id,
@@ -399,26 +402,67 @@ class _RepositoryCore {
         );
         await setSetting(SettingKeys.profileId, id);
       }
-      await setSetting(SettingKeys.onboardingDone, '1');
-      await setSetting(
-        SettingKeys.defaultSpace,
-        (withFamily ? Space.group : Space.personal).name,
-      );
-      await _setDefault(SettingKeys.reminderEnabled, '1');
-      await _setDefault(SettingKeys.reminderStartHour, '19');
-      await _setDefault(SettingKeys.reminderEndHour, '21');
-      await _setDefault(
-        SettingKeys.backupReminderBaseline,
-        now.toUtc().toIso8601String(),
-      );
+      await _writeOnboardingDefaults(now: now, withFamily: withFamily);
       return AuthorProfile(id: id, name: cleanName, emoji: emoji);
     });
+  }
+
+  /// Stable device-derived author id when ANDROID_ID is available (ADR-048),
+  /// otherwise a random UUID (tests, unsupported platforms).
+  Future<String> _newAuthorId() async {
+    final String? androidId = await _deviceIdentity.androidId();
+    if (androidId == null || androidId.trim().isEmpty) {
+      return _uuid.v4();
+    }
+    return authorIdFromAndroidId(androidId);
+  }
+
+  Future<void> _writeOnboardingDefaults({
+    required DateTime now,
+    required bool withFamily,
+  }) async {
+    await setSetting(SettingKeys.onboardingDone, '1');
+    await setSetting(
+      SettingKeys.defaultSpace,
+      (withFamily ? Space.group : Space.personal).name,
+    );
+    await _setDefault(SettingKeys.reminderEnabled, '1');
+    await _setDefault(SettingKeys.reminderStartHour, '19');
+    await _setDefault(SettingKeys.reminderEndHour, '21');
+    await _setDefault(
+      SettingKeys.backupReminderBaseline,
+      now.toUtc().toIso8601String(),
+    );
+    await _setDefault(
+      SettingKeys.verdictVersionFloor,
+      now.millisecondsSinceEpoch.toString(),
+    );
   }
 
   Future<void> _setDefault(String key, String value) async {
     if (await getSetting(key) == null) {
       await setSetting(key, value);
     }
+  }
+
+  /// Version counter floor (epoch ms at profile creation, ADR-048). New
+  /// verdict rows start at least here so a reinstall with the same stable
+  /// author id cannot write versions below its old group data.
+  Future<int> _versionFloor() async {
+    final String? raw = await getSetting(SettingKeys.verdictVersionFloor);
+    final int? parsed = raw == null ? null : int.tryParse(raw);
+    if (parsed != null && parsed > 0) {
+      return parsed;
+    }
+    final int fallback = _now().millisecondsSinceEpoch;
+    await setSetting(SettingKeys.verdictVersionFloor, fallback.toString());
+    return fallback;
+  }
+
+  Future<int> _nextVersion(int? prev) async {
+    final int floor = await _versionFloor();
+    final int next = (prev ?? 0) + 1;
+    return next > floor ? next : floor;
   }
 
   Future<AuthorProfile?> myProfile() async {

@@ -9,6 +9,7 @@ import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:tastememory/core/data/tastememory_repository.dart';
+import 'package:tastememory/core/files/device_identity.dart';
 import 'package:tastememory/core/files/opened_file.dart';
 import 'package:tastememory/core/db/app_database.dart';
 import 'package:tastememory/core/files/file_transfer.dart';
@@ -124,6 +125,17 @@ class FakeFileTransfer implements FileTransfer {
       name: nextImportName ?? 'import.json',
       bytes: Uint8List.fromList(utf8.encode(content)),
     );
+  }
+}
+
+class FakeDeviceIdentityGateway implements DeviceIdentityGateway {
+  String? androidIdValue;
+  int calls = 0;
+
+  @override
+  Future<String?> androidId() async {
+    calls++;
+    return androidIdValue;
   }
 }
 
@@ -304,6 +316,7 @@ class TestHarness {
       db,
       clock: () => this.clock(),
       docsDirectory: _docsDirectory,
+      deviceIdentity: deviceIdentity,
     );
   }
 
@@ -314,6 +327,7 @@ class TestHarness {
 
   Future<Directory> _docsDirectory() async =>
       _docsDir ??= Directory.systemTemp.createTempSync('tastememory_test_docs_');
+  FakeDeviceIdentityGateway deviceIdentity = FakeDeviceIdentityGateway();
   FakeReminderGateway reminders = FakeReminderGateway();
   FakeFileTransfer files = FakeFileTransfer();
   FakeOffClient off = FakeOffClient();

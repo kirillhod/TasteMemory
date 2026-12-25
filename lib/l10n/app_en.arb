@@ -50,6 +50,9 @@
   "onboardingWithGroup": "With a group",
   "onboardingSoloHint": "No group, no extra steps",
   "onboardingGroupHint": "We will create a group on the next step",
+  "onboardingImport": "Import backup",
+  "onboardingImportHint": "Restore your profile and personal data from a saved file",
+  "onboardingImportOnlyPersonal": "First-launch import needs a TasteMemory personal backup (JSON or ZIP). A group export can be imported later in the Group section.",
 
   "navProducts": "Products",
   "navScan": "Scan",
@@ -375,6 +378,7 @@
   "importIssueGroupHasPersonal": "The group export contains personal verdicts.",
   "importIssuePersonalHasManifest": "The personal backup contains group data.",
   "importIssuePersonalHasGroup": "The personal backup contains group verdicts.",
+  "importIssuePersonalIdentityWithGroups": "Cannot restore another profile from a personal backup while groups exist on this device. Leave and remove the groups first, then repeat the import.",
   "importIssueProductIdentity": "A product has no identifier or name.",
   "importIssueProductGtin": "A product contains an invalid GTIN-14.",
   "importIssueProductPhotoHash": "A product contains an invalid photo_hash.",

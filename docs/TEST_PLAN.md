@@ -35,7 +35,7 @@ SPEC §11).
 
 ## 2. Automated tests (actually in the repository)
 
-`flutter test` — **288 tests, all green** (2026-12-25; after v0.3.0–v0.10.2 + ADR-040–046, pre-release DB cleanup ADR-047):
+`flutter test` — **297 tests, all green** (2026-12-25; after v0.3.0–v0.10.2 + ADR-040–046, pre-release DB cleanup ADR-047, stable identity ADR-048):
 
 | File | What it verifies |
 |---|---|
@@ -66,7 +66,9 @@ SPEC §11).
 | `test/features/scanner/scanner_tab_lifecycle_test.dart` | ADR-027 wiring: `HomeShell` passes the active tab to `ScannerTab`; fake camera starts only on Scan tab, sleeps after 12 s away, quick return keeps it, re-enter after sleep starts again |
 | `test/features/scanner/scan_formats_test.dart` | fixed format set, labels, code picking, DataMatrix/QR pass-through |
 | `test/features/scanner/manual_code_dialog_test.dart` | manual code dialog: length/check digit errors, valid GTIN-14, non-digit filtering, cancel |
-| `test/features/onboarding/onboarding_test.dart` | S0: value, 3 taps to "Just me", "Skip", notification denial/permission, "With group" → group creation |
+| `test/features/onboarding/onboarding_test.dart` | S0: value, 3 taps to "Just me", "Skip", notification denial/permission, "With group" → group creation; ADR-048: "Импортировать бэкап" restores profile id/name/verdict from a personal backup, group export is refused |
+| `test/core/device_identity_test.dart` | ADR-048: `authorIdFromAndroidId` is deterministic, domain-separated and 32 lowercase hex; whitespace normalized, different ids differ |
+| `test/data/identity_recovery_test.dart` | ADR-048: stable id from fake ANDROID_ID + UUID fallback; personal backup on a new phone adopts profile id/name/avatar and rejoins group as same member/owner; same-device reinstall keeps pre-sync newer write + local profile name/role; viewer stays viewer; identity switch refused with groups, legacy single-author backup adopted; backup stores profile even with no verdicts |
 | `test/features/catalog/catalog_and_card_test.dart` | S1/S5: "Personal" banner, group dots/aggregate, search, filters, S6.0 when "Group" is selected without a group; S3: one tap → verdict, change, stars, note, "Try", D3; v0.10.1: delete verdict keeps the catalog row (no dot), "Delete product" via the edit pencil confirms and returns to catalog; D2 lock; group opinions, "left", freshness > 24 h; S3c: quick add + background OFF, fallback name, add-with-photo picks source immediately and opens the form with photo attached, expandable OFF details (ingredients, allergens, weight, category, manufacturer, origin); D5: weight code binding |
 | `test/features/group/group_settings_try_test.dart` | S6: group creation + D1 (explicit consent) + QR + invite file; group panel, roles, freshness, export without personal; "base gift" import (preview → import → group adoption), rejections (new schema, broken JSON); S7: profile, group name editing (ID/key stable, `name_updated_at`), window 19–21, language choice (system/ru/en, stored in `app_language`), notification permission, OFF/ODbL, personal backup; S4: banner, swipe delete, rating → queue empty, notifications denied/reminders off, reminder text follows app language (ru/en and `app_language` setting) |
 | `test/features/group/group_roles_ui_test.dart` | v0.6.0: owner changes member role via menu, leaves group (badge, data stays) and rejoins (badge cleared) |
@@ -77,7 +79,7 @@ SPEC §11).
 | `test/core/export_file_name_test.dart` | ADR-045/046: filename guard accepts only TasteMemory group/personal export JSON and group/personal-with-photos ZIP names (case-insensitive, optional copy suffix); rejects foreign/renamed/broken names |
 | `test/features/opened_file_import_test.dart` | ADR-045: pending opened export at launch and `onNewIntent` notification open `ImportPreviewScreen`; foreign filename is refused before any import |
 | `test/core/backup_reminder_test.dart` | ADR-046: 14-day reminder from last backup/baseline, never-backup state, 7-day snooze, ISO timestamp parsing |
-| `test/data/personal_backup_test.dart` | ADR-046: personal backup ZIP carries personal products/verdicts/photos and restores them with local photo files; JSON stays metadata-only |
+| `test/data/personal_backup_test.dart` | ADR-046/048: personal backup ZIP carries personal products/verdicts/photos + personal profile and restores them with local photo files; JSON stays metadata-only |
 | `test/features/personal_backup_test.dart` | ADR-046: settings ZIP backup button saves personal-with-photos archive and records date/status; Catalog reminder card appears when overdue, snoozes with "Позже", resets after saving |
 | `test/features/settings_appearance_test.dart` | ADR-042/043: theme mode + accent chips persist and apply live; profile emoji field accepts one emoji and preview/save use it |
 | `test/features/product_photo_viewer_test.dart` | ADR-043: tapping thumbnail with a photo opens full-screen `InteractiveViewer`; no photo — no viewer |

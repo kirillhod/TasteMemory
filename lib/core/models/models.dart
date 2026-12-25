@@ -316,6 +316,11 @@ abstract class ExportBundle with _$ExportBundle {
     @JsonKey(name: 'exported_at') required DateTime exportedAt,
     @JsonKey(name: 'export_kind') required ExportKind exportKind,
     GroupManifest? manifest,
+
+    /// Saved owner profile of a personal backup (ADR-048): the identity that
+    /// is adopted when the backup is restored on a new device. Absent in older
+    /// personal backups and in group exports.
+    AuthorProfile? profile,
     @Default(<AuthorProfile>[]) List<AuthorProfile> authors,
     @Default(<Product>[]) List<Product> products,
     @Default(<CodeAlias>[]) List<CodeAlias> aliases,

@@ -257,6 +257,9 @@ _ExportBundle _$ExportBundleFromJson(Map<String, dynamic> json) =>
       manifest: json['manifest'] == null
           ? null
           : GroupManifest.fromJson(json['manifest'] as Map<String, dynamic>),
+      profile: json['profile'] == null
+          ? null
+          : AuthorProfile.fromJson(json['profile'] as Map<String, dynamic>),
       authors:
           (json['authors'] as List<dynamic>?)
               ?.map((e) => AuthorProfile.fromJson(e as Map<String, dynamic>))
@@ -296,6 +299,7 @@ Map<String, dynamic> _$ExportBundleToJson(_ExportBundle instance) =>
       'exported_at': instance.exportedAt.toIso8601String(),
       'export_kind': _$ExportKindEnumMap[instance.exportKind]!,
       'manifest': instance.manifest?.toJson(),
+      'profile': instance.profile?.toJson(),
       'authors': instance.authors.map((e) => e.toJson()).toList(),
       'products': instance.products.map((e) => e.toJson()).toList(),
       'aliases': instance.aliases.map((e) => e.toJson()).toList(),

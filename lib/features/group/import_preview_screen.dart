@@ -18,6 +18,7 @@ class ImportPreviewScreen extends ConsumerStatefulWidget {
     required this.preview,
     required this.fileName,
     this.photos = const <String, Uint8List>{},
+    this.onboarding = false,
   });
 
   final ImportPreview preview;
@@ -25,6 +26,10 @@ class ImportPreviewScreen extends ConsumerStatefulWidget {
 
   /// Product photos from a "with photos" ZIP archive, keyed by SHA-256.
   final Map<String, Uint8List> photos;
+
+  /// First-launch restore (ADR-048): creates the profile from the backup and
+  /// imports its data atomically instead of importing into an existing profile.
+  final bool onboarding;
 
   @override
   ConsumerState<ImportPreviewScreen> createState() => _ImportPreviewScreenState();
@@ -42,10 +47,16 @@ class _ImportPreviewScreenState extends ConsumerState<ImportPreviewScreen> {
     final ScaffoldMessengerState messenger = ScaffoldMessenger.of(context);
     final NavigatorState navigator = Navigator.of(context);
     try {
-      final ImportResult result = await ref.read(repositoryProvider).importBundle(
-        widget.preview.bundle,
-        photos: widget.photos,
-      );
+      final TasteMemoryRepository repo = ref.read(repositoryProvider);
+      final ImportResult result = widget.onboarding
+          ? await repo.completeOnboardingWithPersonalBackup(
+              widget.preview.bundle,
+              photos: widget.photos,
+            )
+          : await repo.importBundle(
+              widget.preview.bundle,
+              photos: widget.photos,
+            );
       if (!mounted) {
         return;
       }
@@ -108,7 +119,10 @@ class _ImportPreviewScreenState extends ConsumerState<ImportPreviewScreen> {
             shoppingListsChanged +
             shoppingItemsChanged >
         0;
-    final bool nothingToDo = !hasChanges && !preview.createsGroup && !preview.mergesForeignGroup;
+    final bool nothingToDo = !widget.onboarding &&
+        !hasChanges &&
+        !preview.createsGroup &&
+        !preview.mergesForeignGroup;
 
     return Scaffold(
       appBar: AppBar(title: Text(l10n.importPreviewTitle)),

@@ -2418,7 +2418,10 @@ as int,
 /// @nodoc
 mixin _$ExportBundle {
 
- String get format;@JsonKey(name: 'schema_version') int get schemaVersion;@JsonKey(name: 'exported_at') DateTime get exportedAt;@JsonKey(name: 'export_kind') ExportKind get exportKind; GroupManifest? get manifest; List<AuthorProfile> get authors; List<Product> get products; List<CodeAlias> get aliases; List<Verdict> get verdicts;/// Group shopping lists and their lines (ADR-040). Personal lists are
+ String get format;@JsonKey(name: 'schema_version') int get schemaVersion;@JsonKey(name: 'exported_at') DateTime get exportedAt;@JsonKey(name: 'export_kind') ExportKind get exportKind; GroupManifest? get manifest;/// Saved owner profile of a personal backup (ADR-048): the identity that
+/// is adopted when the backup is restored on a new device. Absent in older
+/// personal backups and in group exports.
+ AuthorProfile? get profile; List<AuthorProfile> get authors; List<Product> get products; List<CodeAlias> get aliases; List<Verdict> get verdicts;/// Group shopping lists and their lines (ADR-040). Personal lists are
 /// never exported; `takenQty` is local-only and never serialized.
 @JsonKey(name: 'shopping_lists') List<ShoppingList> get shoppingLists;@JsonKey(name: 'shopping_items') List<ShoppingItem> get shoppingItems;
 /// Create a copy of ExportBundle
@@ -2434,20 +2437,20 @@ $ExportBundleCopyWith<ExportBundle> get copyWith => _$ExportBundleCopyWithImpl<E
 @override
 bool operator ==(Object other) {
   final _this = this as ExportBundle;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is ExportBundle&&(identical(other.format, _this.format) || other.format == _this.format)&&(identical(other.schemaVersion, _this.schemaVersion) || other.schemaVersion == _this.schemaVersion)&&(identical(other.exportedAt, _this.exportedAt) || other.exportedAt == _this.exportedAt)&&(identical(other.exportKind, _this.exportKind) || other.exportKind == _this.exportKind)&&(identical(other.manifest, _this.manifest) || other.manifest == _this.manifest)&&const DeepCollectionEquality().equals(other.authors, _this.authors)&&const DeepCollectionEquality().equals(other.products, _this.products)&&const DeepCollectionEquality().equals(other.aliases, _this.aliases)&&const DeepCollectionEquality().equals(other.verdicts, _this.verdicts)&&const DeepCollectionEquality().equals(other.shoppingLists, _this.shoppingLists)&&const DeepCollectionEquality().equals(other.shoppingItems, _this.shoppingItems));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is ExportBundle&&(identical(other.format, _this.format) || other.format == _this.format)&&(identical(other.schemaVersion, _this.schemaVersion) || other.schemaVersion == _this.schemaVersion)&&(identical(other.exportedAt, _this.exportedAt) || other.exportedAt == _this.exportedAt)&&(identical(other.exportKind, _this.exportKind) || other.exportKind == _this.exportKind)&&(identical(other.manifest, _this.manifest) || other.manifest == _this.manifest)&&(identical(other.profile, _this.profile) || other.profile == _this.profile)&&const DeepCollectionEquality().equals(other.authors, _this.authors)&&const DeepCollectionEquality().equals(other.products, _this.products)&&const DeepCollectionEquality().equals(other.aliases, _this.aliases)&&const DeepCollectionEquality().equals(other.verdicts, _this.verdicts)&&const DeepCollectionEquality().equals(other.shoppingLists, _this.shoppingLists)&&const DeepCollectionEquality().equals(other.shoppingItems, _this.shoppingItems));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
   final _this = this as ExportBundle;
-  return Object.hash(runtimeType,_this.format,_this.schemaVersion,_this.exportedAt,_this.exportKind,_this.manifest,const DeepCollectionEquality().hash(_this.authors),const DeepCollectionEquality().hash(_this.products),const DeepCollectionEquality().hash(_this.aliases),const DeepCollectionEquality().hash(_this.verdicts),const DeepCollectionEquality().hash(_this.shoppingLists),const DeepCollectionEquality().hash(_this.shoppingItems));
+  return Object.hash(runtimeType,_this.format,_this.schemaVersion,_this.exportedAt,_this.exportKind,_this.manifest,_this.profile,const DeepCollectionEquality().hash(_this.authors),const DeepCollectionEquality().hash(_this.products),const DeepCollectionEquality().hash(_this.aliases),const DeepCollectionEquality().hash(_this.verdicts),const DeepCollectionEquality().hash(_this.shoppingLists),const DeepCollectionEquality().hash(_this.shoppingItems));
 }
 
 @override
 String toString() {
   final _this = this as ExportBundle;
-  return 'ExportBundle(format: ${_this.format}, schemaVersion: ${_this.schemaVersion}, exportedAt: ${_this.exportedAt}, exportKind: ${_this.exportKind}, manifest: ${_this.manifest}, authors: ${_this.authors}, products: ${_this.products}, aliases: ${_this.aliases}, verdicts: ${_this.verdicts}, shoppingLists: ${_this.shoppingLists}, shoppingItems: ${_this.shoppingItems})';
+  return 'ExportBundle(format: ${_this.format}, schemaVersion: ${_this.schemaVersion}, exportedAt: ${_this.exportedAt}, exportKind: ${_this.exportKind}, manifest: ${_this.manifest}, profile: ${_this.profile}, authors: ${_this.authors}, products: ${_this.products}, aliases: ${_this.aliases}, verdicts: ${_this.verdicts}, shoppingLists: ${_this.shoppingLists}, shoppingItems: ${_this.shoppingItems})';
 }
 
 
@@ -2458,11 +2461,11 @@ abstract mixin class $ExportBundleCopyWith<$Res>  {
   factory $ExportBundleCopyWith(ExportBundle value, $Res Function(ExportBundle) _then) = _$ExportBundleCopyWithImpl;
 @useResult
 $Res call({
- String format,@JsonKey(name: 'schema_version') int schemaVersion,@JsonKey(name: 'exported_at') DateTime exportedAt,@JsonKey(name: 'export_kind') ExportKind exportKind, GroupManifest? manifest, List<AuthorProfile> authors, List<Product> products, List<CodeAlias> aliases, List<Verdict> verdicts,@JsonKey(name: 'shopping_lists') List<ShoppingList> shoppingLists,@JsonKey(name: 'shopping_items') List<ShoppingItem> shoppingItems
+ String format,@JsonKey(name: 'schema_version') int schemaVersion,@JsonKey(name: 'exported_at') DateTime exportedAt,@JsonKey(name: 'export_kind') ExportKind exportKind, GroupManifest? manifest, AuthorProfile? profile, List<AuthorProfile> authors, List<Product> products, List<CodeAlias> aliases, List<Verdict> verdicts,@JsonKey(name: 'shopping_lists') List<ShoppingList> shoppingLists,@JsonKey(name: 'shopping_items') List<ShoppingItem> shoppingItems
 });
 
 
-$GroupManifestCopyWith<$Res>? get manifest;
+$GroupManifestCopyWith<$Res>? get manifest;$AuthorProfileCopyWith<$Res>? get profile;
 
 }
 /// @nodoc
@@ -2475,14 +2478,15 @@ class _$ExportBundleCopyWithImpl<$Res>
 
 /// Create a copy of ExportBundle
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? format = null,Object? schemaVersion = null,Object? exportedAt = null,Object? exportKind = null,Object? manifest = freezed,Object? authors = null,Object? products = null,Object? aliases = null,Object? verdicts = null,Object? shoppingLists = null,Object? shoppingItems = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? format = null,Object? schemaVersion = null,Object? exportedAt = null,Object? exportKind = null,Object? manifest = freezed,Object? profile = freezed,Object? authors = null,Object? products = null,Object? aliases = null,Object? verdicts = null,Object? shoppingLists = null,Object? shoppingItems = null,}) {
   return _then(ExportBundle(
 format: null == format ? _self.format : format // ignore: cast_nullable_to_non_nullable
 as String,schemaVersion: null == schemaVersion ? _self.schemaVersion : schemaVersion // ignore: cast_nullable_to_non_nullable
 as int,exportedAt: null == exportedAt ? _self.exportedAt : exportedAt // ignore: cast_nullable_to_non_nullable
 as DateTime,exportKind: null == exportKind ? _self.exportKind : exportKind // ignore: cast_nullable_to_non_nullable
 as ExportKind,manifest: freezed == manifest ? _self.manifest : manifest // ignore: cast_nullable_to_non_nullable
-as GroupManifest?,authors: null == authors ? _self.authors : authors // ignore: cast_nullable_to_non_nullable
+as GroupManifest?,profile: freezed == profile ? _self.profile : profile // ignore: cast_nullable_to_non_nullable
+as AuthorProfile?,authors: null == authors ? _self.authors : authors // ignore: cast_nullable_to_non_nullable
 as List<AuthorProfile>,products: null == products ? _self.products : products // ignore: cast_nullable_to_non_nullable
 as List<Product>,aliases: null == aliases ? _self.aliases : aliases // ignore: cast_nullable_to_non_nullable
 as List<CodeAlias>,verdicts: null == verdicts ? _self.verdicts : verdicts // ignore: cast_nullable_to_non_nullable
@@ -2502,6 +2506,18 @@ $GroupManifestCopyWith<$Res>? get manifest {
 
   return $GroupManifestCopyWith<$Res>(_self.manifest!, (value) {
     return _then(_self.copyWith(manifest: value));
+  });
+}/// Create a copy of ExportBundle
+/// with the given fields replaced by the non-null parameter values.
+@override
+@pragma('vm:prefer-inline')
+$AuthorProfileCopyWith<$Res>? get profile {
+    if (_self.profile == null) {
+    return null;
+  }
+
+  return $AuthorProfileCopyWith<$Res>(_self.profile!, (value) {
+    return _then(_self.copyWith(profile: value));
   });
 }
 }
@@ -2585,10 +2601,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String format, @JsonKey(name: 'schema_version')  int schemaVersion, @JsonKey(name: 'exported_at')  DateTime exportedAt, @JsonKey(name: 'export_kind')  ExportKind exportKind,  GroupManifest? manifest,  List<AuthorProfile> authors,  List<Product> products,  List<CodeAlias> aliases,  List<Verdict> verdicts, @JsonKey(name: 'shopping_lists')  List<ShoppingList> shoppingLists, @JsonKey(name: 'shopping_items')  List<ShoppingItem> shoppingItems)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String format, @JsonKey(name: 'schema_version')  int schemaVersion, @JsonKey(name: 'exported_at')  DateTime exportedAt, @JsonKey(name: 'export_kind')  ExportKind exportKind,  GroupManifest? manifest,  AuthorProfile? profile,  List<AuthorProfile> authors,  List<Product> products,  List<CodeAlias> aliases,  List<Verdict> verdicts, @JsonKey(name: 'shopping_lists')  List<ShoppingList> shoppingLists, @JsonKey(name: 'shopping_items')  List<ShoppingItem> shoppingItems)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _ExportBundle() when $default != null:
-return $default(_that.format,_that.schemaVersion,_that.exportedAt,_that.exportKind,_that.manifest,_that.authors,_that.products,_that.aliases,_that.verdicts,_that.shoppingLists,_that.shoppingItems);case _:
+return $default(_that.format,_that.schemaVersion,_that.exportedAt,_that.exportKind,_that.manifest,_that.profile,_that.authors,_that.products,_that.aliases,_that.verdicts,_that.shoppingLists,_that.shoppingItems);case _:
   return orElse();
 
 }
@@ -2606,10 +2622,10 @@ return $default(_that.format,_that.schemaVersion,_that.exportedAt,_that.exportKi
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String format, @JsonKey(name: 'schema_version')  int schemaVersion, @JsonKey(name: 'exported_at')  DateTime exportedAt, @JsonKey(name: 'export_kind')  ExportKind exportKind,  GroupManifest? manifest,  List<AuthorProfile> authors,  List<Product> products,  List<CodeAlias> aliases,  List<Verdict> verdicts, @JsonKey(name: 'shopping_lists')  List<ShoppingList> shoppingLists, @JsonKey(name: 'shopping_items')  List<ShoppingItem> shoppingItems)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String format, @JsonKey(name: 'schema_version')  int schemaVersion, @JsonKey(name: 'exported_at')  DateTime exportedAt, @JsonKey(name: 'export_kind')  ExportKind exportKind,  GroupManifest? manifest,  AuthorProfile? profile,  List<AuthorProfile> authors,  List<Product> products,  List<CodeAlias> aliases,  List<Verdict> verdicts, @JsonKey(name: 'shopping_lists')  List<ShoppingList> shoppingLists, @JsonKey(name: 'shopping_items')  List<ShoppingItem> shoppingItems)  $default,) {final _that = this;
 switch (_that) {
 case _ExportBundle():
-return $default(_that.format,_that.schemaVersion,_that.exportedAt,_that.exportKind,_that.manifest,_that.authors,_that.products,_that.aliases,_that.verdicts,_that.shoppingLists,_that.shoppingItems);case _:
+return $default(_that.format,_that.schemaVersion,_that.exportedAt,_that.exportKind,_that.manifest,_that.profile,_that.authors,_that.products,_that.aliases,_that.verdicts,_that.shoppingLists,_that.shoppingItems);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -2626,10 +2642,10 @@ return $default(_that.format,_that.schemaVersion,_that.exportedAt,_that.exportKi
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String format, @JsonKey(name: 'schema_version')  int schemaVersion, @JsonKey(name: 'exported_at')  DateTime exportedAt, @JsonKey(name: 'export_kind')  ExportKind exportKind,  GroupManifest? manifest,  List<AuthorProfile> authors,  List<Product> products,  List<CodeAlias> aliases,  List<Verdict> verdicts, @JsonKey(name: 'shopping_lists')  List<ShoppingList> shoppingLists, @JsonKey(name: 'shopping_items')  List<ShoppingItem> shoppingItems)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String format, @JsonKey(name: 'schema_version')  int schemaVersion, @JsonKey(name: 'exported_at')  DateTime exportedAt, @JsonKey(name: 'export_kind')  ExportKind exportKind,  GroupManifest? manifest,  AuthorProfile? profile,  List<AuthorProfile> authors,  List<Product> products,  List<CodeAlias> aliases,  List<Verdict> verdicts, @JsonKey(name: 'shopping_lists')  List<ShoppingList> shoppingLists, @JsonKey(name: 'shopping_items')  List<ShoppingItem> shoppingItems)?  $default,) {final _that = this;
 switch (_that) {
 case _ExportBundle() when $default != null:
-return $default(_that.format,_that.schemaVersion,_that.exportedAt,_that.exportKind,_that.manifest,_that.authors,_that.products,_that.aliases,_that.verdicts,_that.shoppingLists,_that.shoppingItems);case _:
+return $default(_that.format,_that.schemaVersion,_that.exportedAt,_that.exportKind,_that.manifest,_that.profile,_that.authors,_that.products,_that.aliases,_that.verdicts,_that.shoppingLists,_that.shoppingItems);case _:
   return null;
 
 }
@@ -2641,7 +2657,7 @@ return $default(_that.format,_that.schemaVersion,_that.exportedAt,_that.exportKi
 @JsonSerializable()
 
 class _ExportBundle implements ExportBundle {
-  const _ExportBundle({this.format = kExportFormat, @JsonKey(name: 'schema_version') this.schemaVersion = kSchemaVersion, @JsonKey(name: 'exported_at') required this.exportedAt, @JsonKey(name: 'export_kind') required this.exportKind, this.manifest,  List<AuthorProfile> authors = const <AuthorProfile>[],  List<Product> products = const <Product>[],  List<CodeAlias> aliases = const <CodeAlias>[],  List<Verdict> verdicts = const <Verdict>[], @JsonKey(name: 'shopping_lists')  List<ShoppingList> shoppingLists = const <ShoppingList>[], @JsonKey(name: 'shopping_items')  List<ShoppingItem> shoppingItems = const <ShoppingItem>[]}): _authors = authors,_products = products,_aliases = aliases,_verdicts = verdicts,_shoppingLists = shoppingLists,_shoppingItems = shoppingItems;
+  const _ExportBundle({this.format = kExportFormat, @JsonKey(name: 'schema_version') this.schemaVersion = kSchemaVersion, @JsonKey(name: 'exported_at') required this.exportedAt, @JsonKey(name: 'export_kind') required this.exportKind, this.manifest, this.profile,  List<AuthorProfile> authors = const <AuthorProfile>[],  List<Product> products = const <Product>[],  List<CodeAlias> aliases = const <CodeAlias>[],  List<Verdict> verdicts = const <Verdict>[], @JsonKey(name: 'shopping_lists')  List<ShoppingList> shoppingLists = const <ShoppingList>[], @JsonKey(name: 'shopping_items')  List<ShoppingItem> shoppingItems = const <ShoppingItem>[]}): _authors = authors,_products = products,_aliases = aliases,_verdicts = verdicts,_shoppingLists = shoppingLists,_shoppingItems = shoppingItems;
   factory _ExportBundle.fromJson(Map<String, dynamic> json) => _$ExportBundleFromJson(json);
 
 @override@JsonKey() final  String format;
@@ -2649,6 +2665,10 @@ class _ExportBundle implements ExportBundle {
 @override@JsonKey(name: 'exported_at') final  DateTime exportedAt;
 @override@JsonKey(name: 'export_kind') final  ExportKind exportKind;
 @override final  GroupManifest? manifest;
+/// Saved owner profile of a personal backup (ADR-048): the identity that
+/// is adopted when the backup is restored on a new device. Absent in older
+/// personal backups and in group exports.
+@override final  AuthorProfile? profile;
  final  List<AuthorProfile> _authors;
 @override@JsonKey() List<AuthorProfile> get authors {
   if (_authors is EqualUnmodifiableListView) return _authors;
@@ -2709,18 +2729,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _ExportBundle&&(identical(other.format, format) || other.format == format)&&(identical(other.schemaVersion, schemaVersion) || other.schemaVersion == schemaVersion)&&(identical(other.exportedAt, exportedAt) || other.exportedAt == exportedAt)&&(identical(other.exportKind, exportKind) || other.exportKind == exportKind)&&(identical(other.manifest, manifest) || other.manifest == manifest)&&const DeepCollectionEquality().equals(other.authors, _authors)&&const DeepCollectionEquality().equals(other.products, _products)&&const DeepCollectionEquality().equals(other.aliases, _aliases)&&const DeepCollectionEquality().equals(other.verdicts, _verdicts)&&const DeepCollectionEquality().equals(other.shoppingLists, _shoppingLists)&&const DeepCollectionEquality().equals(other.shoppingItems, _shoppingItems));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _ExportBundle&&(identical(other.format, format) || other.format == format)&&(identical(other.schemaVersion, schemaVersion) || other.schemaVersion == schemaVersion)&&(identical(other.exportedAt, exportedAt) || other.exportedAt == exportedAt)&&(identical(other.exportKind, exportKind) || other.exportKind == exportKind)&&(identical(other.manifest, manifest) || other.manifest == manifest)&&(identical(other.profile, profile) || other.profile == profile)&&const DeepCollectionEquality().equals(other.authors, _authors)&&const DeepCollectionEquality().equals(other.products, _products)&&const DeepCollectionEquality().equals(other.aliases, _aliases)&&const DeepCollectionEquality().equals(other.verdicts, _verdicts)&&const DeepCollectionEquality().equals(other.shoppingLists, _shoppingLists)&&const DeepCollectionEquality().equals(other.shoppingItems, _shoppingItems));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
-    return Object.hash(runtimeType,format,schemaVersion,exportedAt,exportKind,manifest,const DeepCollectionEquality().hash(_authors),const DeepCollectionEquality().hash(_products),const DeepCollectionEquality().hash(_aliases),const DeepCollectionEquality().hash(_verdicts),const DeepCollectionEquality().hash(_shoppingLists),const DeepCollectionEquality().hash(_shoppingItems));
+    return Object.hash(runtimeType,format,schemaVersion,exportedAt,exportKind,manifest,profile,const DeepCollectionEquality().hash(_authors),const DeepCollectionEquality().hash(_products),const DeepCollectionEquality().hash(_aliases),const DeepCollectionEquality().hash(_verdicts),const DeepCollectionEquality().hash(_shoppingLists),const DeepCollectionEquality().hash(_shoppingItems));
 }
 
 @override
 String toString() {
-    return 'ExportBundle(format: $format, schemaVersion: $schemaVersion, exportedAt: $exportedAt, exportKind: $exportKind, manifest: $manifest, authors: $authors, products: $products, aliases: $aliases, verdicts: $verdicts, shoppingLists: $shoppingLists, shoppingItems: $shoppingItems)';
+    return 'ExportBundle(format: $format, schemaVersion: $schemaVersion, exportedAt: $exportedAt, exportKind: $exportKind, manifest: $manifest, profile: $profile, authors: $authors, products: $products, aliases: $aliases, verdicts: $verdicts, shoppingLists: $shoppingLists, shoppingItems: $shoppingItems)';
 }
 
 
@@ -2731,11 +2751,11 @@ abstract mixin class _$ExportBundleCopyWith<$Res> implements $ExportBundleCopyWi
   factory _$ExportBundleCopyWith(_ExportBundle value, $Res Function(_ExportBundle) _then) = __$ExportBundleCopyWithImpl;
 @override @useResult
 $Res call({
- String format,@JsonKey(name: 'schema_version') int schemaVersion,@JsonKey(name: 'exported_at') DateTime exportedAt,@JsonKey(name: 'export_kind') ExportKind exportKind, GroupManifest? manifest, List<AuthorProfile> authors, List<Product> products, List<CodeAlias> aliases, List<Verdict> verdicts,@JsonKey(name: 'shopping_lists') List<ShoppingList> shoppingLists,@JsonKey(name: 'shopping_items') List<ShoppingItem> shoppingItems
+ String format,@JsonKey(name: 'schema_version') int schemaVersion,@JsonKey(name: 'exported_at') DateTime exportedAt,@JsonKey(name: 'export_kind') ExportKind exportKind, GroupManifest? manifest, AuthorProfile? profile, List<AuthorProfile> authors, List<Product> products, List<CodeAlias> aliases, List<Verdict> verdicts,@JsonKey(name: 'shopping_lists') List<ShoppingList> shoppingLists,@JsonKey(name: 'shopping_items') List<ShoppingItem> shoppingItems
 });
 
 
-@override $GroupManifestCopyWith<$Res>? get manifest;
+@override $GroupManifestCopyWith<$Res>? get manifest;@override $AuthorProfileCopyWith<$Res>? get profile;
 
 }
 /// @nodoc
@@ -2748,14 +2768,15 @@ class __$ExportBundleCopyWithImpl<$Res>
 
 /// Create a copy of ExportBundle
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? format = null,Object? schemaVersion = null,Object? exportedAt = null,Object? exportKind = null,Object? manifest = freezed,Object? authors = null,Object? products = null,Object? aliases = null,Object? verdicts = null,Object? shoppingLists = null,Object? shoppingItems = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? format = null,Object? schemaVersion = null,Object? exportedAt = null,Object? exportKind = null,Object? manifest = freezed,Object? profile = freezed,Object? authors = null,Object? products = null,Object? aliases = null,Object? verdicts = null,Object? shoppingLists = null,Object? shoppingItems = null,}) {
   return _then(_ExportBundle(
 format: null == format ? _self.format : format // ignore: cast_nullable_to_non_nullable
 as String,schemaVersion: null == schemaVersion ? _self.schemaVersion : schemaVersion // ignore: cast_nullable_to_non_nullable
 as int,exportedAt: null == exportedAt ? _self.exportedAt : exportedAt // ignore: cast_nullable_to_non_nullable
 as DateTime,exportKind: null == exportKind ? _self.exportKind : exportKind // ignore: cast_nullable_to_non_nullable
 as ExportKind,manifest: freezed == manifest ? _self.manifest : manifest // ignore: cast_nullable_to_non_nullable
-as GroupManifest?,authors: null == authors ? _self._authors : authors // ignore: cast_nullable_to_non_nullable
+as GroupManifest?,profile: freezed == profile ? _self.profile : profile // ignore: cast_nullable_to_non_nullable
+as AuthorProfile?,authors: null == authors ? _self._authors : authors // ignore: cast_nullable_to_non_nullable
 as List<AuthorProfile>,products: null == products ? _self._products : products // ignore: cast_nullable_to_non_nullable
 as List<Product>,aliases: null == aliases ? _self._aliases : aliases // ignore: cast_nullable_to_non_nullable
 as List<CodeAlias>,verdicts: null == verdicts ? _self._verdicts : verdicts // ignore: cast_nullable_to_non_nullable
@@ -2776,6 +2797,18 @@ $GroupManifestCopyWith<$Res>? get manifest {
 
   return $GroupManifestCopyWith<$Res>(_self.manifest!, (value) {
     return _then(_self.copyWith(manifest: value));
+  });
+}/// Create a copy of ExportBundle
+/// with the given fields replaced by the non-null parameter values.
+@override
+@pragma('vm:prefer-inline')
+$AuthorProfileCopyWith<$Res>? get profile {
+    if (_self.profile == null) {
+    return null;
+  }
+
+  return $AuthorProfileCopyWith<$Res>(_self.profile!, (value) {
+    return _then(_self.copyWith(profile: value));
   });
 }
 }

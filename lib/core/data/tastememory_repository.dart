@@ -8,6 +8,7 @@ import 'package:path_provider/path_provider.dart';
 import 'package:uuid/uuid.dart';
 
 import '../db/app_database.dart';
+import '../files/device_identity.dart';
 import '../gtin/gtin.dart';
 import '../models/models.dart';
 import '../sync_core/export_format.dart';
@@ -117,6 +118,7 @@ class TasteMemoryRepository extends _RepositoryCore
     super.db, {
     super.clock,
     super.docsDirectory,
+    super.deviceIdentity,
   });
 
   static String? photoHashForPath(String? path) => _RepositoryCore.photoHashForPath(path);

@@ -183,7 +183,8 @@ void main() {
       await settleDatabase(tester);
       Verdict verdict = (await repoVerdicts(tester, h)).single;
       expect(verdict.value, VerdictValue.buy);
-      expect(verdict.version, 1);
+      final int startVersion = verdict.version;
+      expect(startVersion, greaterThan(1)); // epoch-ms floor, ADR-048
       expect(verdict.space, Space.personal);
       expect(verdict.authorId, await h.myId());
       expect(find.text('Мой вердикт'), findsOneWidget);
@@ -194,7 +195,7 @@ void main() {
       await settleDatabase(tester);
       verdict = (await repoVerdicts(tester, h)).single;
       expect(verdict.value, VerdictValue.never);
-      expect(verdict.version, 2);
+      expect(verdict.version, startVersion + 1);
       expect(find.text('Не беру'), findsWidgets);
 
       // Stars: tap the 4th star.
@@ -202,7 +203,7 @@ void main() {
       await settleDatabase(tester);
       verdict = (await repoVerdicts(tester, h)).single;
       expect(verdict.stars, 4);
-      expect(verdict.version, 3);
+      expect(verdict.version, startVersion + 2);
       expect(find.byIcon(Icons.star_rounded), findsNWidgets(4));
 
       // Note.
@@ -211,7 +212,7 @@ void main() {
       await settleDatabase(tester);
       verdict = (await repoVerdicts(tester, h)).single;
       expect(verdict.note, 'приторный');
-      expect(verdict.version, 4);
+      expect(verdict.version, startVersion + 3);
 
       // "На пробу" toggle.
       await tester.tap(find.text('На пробу'));
@@ -230,7 +231,7 @@ void main() {
       await settleDatabase(tester);
       verdict = (await repoVerdicts(tester, h)).single;
       expect(verdict.deleted, isTrue);
-      expect(verdict.version, 5);
+      expect(verdict.version, startVersion + 4);
       expect(find.text('Вашего вердикта пока нет'), findsOneWidget);
       expect(find.text('Беру — понравилось'), findsNothing);
 
@@ -333,6 +334,7 @@ void main() {
       List<Verdict> rows = await repoVerdicts(tester, h);
       expect(rows.single.space, Space.group);
       expect(rows.single.deleted, isFalse);
+      final int groupVersion = rows.single.version;
       expect(await h.repo.getSetting(SettingKeys.lockWarned), isNull);
 
       // Confirm: personal copy + group tombstone + warning remembered.
@@ -349,7 +351,7 @@ void main() {
       expect(personal.note, 'клубничный');
       expect(personal.deleted, isFalse);
       expect(group.deleted, isTrue);
-      expect(group.version, 2);
+      expect(group.version, groupVersion + 1);
       expect(await h.repo.getSetting(SettingKeys.lockWarned), '1');
       // The card is still in the group space: my group verdict is gone.
       expect(find.text('Вашего вердикта пока нет'), findsOneWidget);

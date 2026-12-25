@@ -166,6 +166,17 @@ class AppLocalizationsEn extends AppLocalizations {
   String get onboardingGroupHint => 'We will create a group on the next step';
 
   @override
+  String get onboardingImport => 'Import backup';
+
+  @override
+  String get onboardingImportHint =>
+      'Restore your profile and personal data from a saved file';
+
+  @override
+  String get onboardingImportOnlyPersonal =>
+      'First-launch import needs a TasteMemory personal backup (JSON or ZIP). A group export can be imported later in the Group section.';
+
+  @override
   String get navProducts => 'Products';
 
   @override
@@ -1074,6 +1085,10 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get importIssuePersonalHasGroup =>
       'The personal backup contains group verdicts.';
+
+  @override
+  String get importIssuePersonalIdentityWithGroups =>
+      'Cannot restore another profile from a personal backup while groups exist on this device. Leave and remove the groups first, then repeat the import.';
 
   @override
   String get importIssueProductIdentity =>

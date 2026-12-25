@@ -383,6 +383,24 @@ abstract class AppLocalizations {
   /// **'Создадим группу на следующем шаге'**
   String get onboardingGroupHint;
 
+  /// No description provided for @onboardingImport.
+  ///
+  /// In ru, this message translates to:
+  /// **'Импортировать бэкап'**
+  String get onboardingImport;
+
+  /// No description provided for @onboardingImportHint.
+  ///
+  /// In ru, this message translates to:
+  /// **'Восстановить профиль и личные данные из сохранённого файла'**
+  String get onboardingImportHint;
+
+  /// No description provided for @onboardingImportOnlyPersonal.
+  ///
+  /// In ru, this message translates to:
+  /// **'Для импорта при первом запуске нужен личный бэкап TasteMemory (JSON или ZIP). Экспорт группы можно импортировать позже в разделе «Группа».'**
+  String get onboardingImportOnlyPersonal;
+
   /// No description provided for @navProducts.
   ///
   /// In ru, this message translates to:
@@ -1935,6 +1953,12 @@ abstract class AppLocalizations {
   /// In ru, this message translates to:
   /// **'Личный бэкап содержит групповые вердикты.'**
   String get importIssuePersonalHasGroup;
+
+  /// No description provided for @importIssuePersonalIdentityWithGroups.
+  ///
+  /// In ru, this message translates to:
+  /// **'Нельзя восстановить другой профиль из личного бэкапа, пока на устройстве есть группы. Сначала выйдите из групп и удалите их с устройства, затем повторите импорт.'**
+  String get importIssuePersonalIdentityWithGroups;
 
   /// No description provided for @importIssueProductIdentity.
   ///

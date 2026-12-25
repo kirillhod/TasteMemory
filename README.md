@@ -165,7 +165,22 @@ entries win, legacy key removed), and import validation errors use structured
 `ImportIssue` codes mapped to ru/en ARB texts instead of Russian strings in core. 246
 tests green.
 
-**v0.15.0 — personal backup with photos + reminder (ADR-046):** Settings saves a complete
+**v0.16.0 - stable identity + onboarding backup import (ADR-048):** fresh onboarding derives
+`authorId` from a domain-separated SHA-256 hash of Android `ANDROID_ID` (raw id never stored;
+UUID fallback); verdict versions start from a stored epoch-ms floor so a reinstall never
+overwrites newer group data. Personal backup now carries the personal profile: restoring it on a
+new phone adopts the same `authorId`/profile (refused if groups already exist on the device;
+old single-author backups are adopted too). First-launch onboarding step 3 has
+"Импортировать бэкап" (personal backup JSON/ZIP → preview → atomic restore) next to "Только я"
+and "С группой". Joining a group with the recovered id keeps the same member: role from the
+manifest (owner/viewer preserved), local name/emoji win, old avatar only as fallback. Verified
+(2026-12-25): `flutter analyze` clean; 297 tests green; APK 0.16.0 (versionCode 2032;
+`arm64-v8a` 29.8 MB, `armeabi-v7a` 26.6 MB, `x86_64` 32.1 MB) built, installed over 0.15.0 on
+test phone — launch clean, no app errors in logcat; copies `TasteMemory-0.16.0-<abi>.apk`. Fresh
+install/onboarding import still needs a manual UI check after clearing app data (the device blocked
+`adb shell pm clear`).
+
+**v0.15.0 - personal backup with photos + reminder (ADR-046):** Settings saves a complete
 personal backup ZIP (`tastememory-personal-backup-…-with-photos.zip`, personal verdicts,
 products, profile and product photos; JSON-only remains available); the date of the last
 successful backup is stored locally. After 14 days without a backup (or since onboarding/
@@ -273,7 +288,7 @@ lib/
     data/                   TasteMemoryRepository, setting keys, view models
     sync_core/              export format, merge, Invite, photo_archive (ZIP with photos)
     off/                    Open Food Facts (dio) + async OffEnricher
-    files/                  photo picking/compression (gallery/camera, avatar), SAF files
+    files/                  photo picking/compression, SAF files, device identity (ADR-048)
     reminders/              inexact reminders (flutter_local_notifications + timezone)
     ui/ theme/ providers.dart
   features/

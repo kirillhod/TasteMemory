@@ -22,17 +22,16 @@ SPEC wins. Decisions in SPEC §2 are fixed; new or disputed points go to
 
 ## 2. Current state (2026-12-25)
 
-- `v0.6.x`–`v0.15.0` (ADR-028–046): LAN/hotspot/roles, multi-group, Lists/OFF details,
-  shopping sync/review, product edit/appearance, open-with, personal ZIP backup+reminder.
-- Pre-release ADR-047: DB schema reset to v1 (fresh `onCreate` only, no `onUpgrade`);
-  add migrations + migration tests only from first release. Dev installs: clear data.
-- Remaining: live two-phone LAN, SAF S6.6, hotspot/Patrol/workmanager, stable device ID.
-- Branch `main`; push only by owner.
+- `v0.6.x`–`v0.16.0` (ADR-028–048): LAN/roles, multi-group, Lists/OFF, edit/appearance,
+  open-with, personal ZIP backup+reminder, stable identity + onboarding backup import.
+- ADR-047 pre-release: DB schema v1 (fresh `onCreate`, no `onUpgrade`); migrations from
+  first release; dev installs: clear data. Remaining: live two-phone LAN, SAF S6.6,
+  hotspot/Patrol/workmanager. Branch `main`; push only by owner.
 
 ## 3. Scope guard (SPEC §1, §11)
 
-Deliberately NOT doing: stock/expiry, calories/health, public reviews, price comparison,
-general-purpose shopping lists (S9 narrow lists in scope, ADR-035: no prices/recipes/stock).
+Deliberately NOT doing: stock/expiry, calories/health, public reviews, price comparison;
+S9 lists are narrow (no prices/recipes/stock, ADR-035).
 Without owner approval do NOT add: backend, accounts,
 analytics, ads, paid SDKs, cloud sync, OCR, encryption, dependencies
 outside SPEC §7. Approved deviations: `sqlite3` instead of EOL `sqlite3_flutter_libs`
@@ -45,8 +44,7 @@ Offline-first: core works without network; network only `OffEnricher`, errors sw
   `<jdk>`; Android SDK `<cache>\android-sdk`
   (platforms 34/35/36/37.0, build-tools 36.1.0/37.0.0, NDK 28.2.13676358). The SDK on
   `%USERPROFILE%\AppData\Local\Android\Sdk` is read-only (licences / cmdline-tools /
-  adb). Connected device: `adb devices` (the test Android phone, Android 13, arm64-v8a; owner
-  plugs it in).
+  adb). Connected device: `adb devices` (the test Android phone, Android 13, arm64-v8a).
 - **Never write to drive C:** (ADR-019). Caches/SDK/temp go to `D:`. Preamble for
   EVERY command with flutter/dart/gradle:
 
@@ -61,7 +59,7 @@ $env:JAVA_HOME='<jdk>'
 $env:Path="<flutter>\bin;$env:JAVA_HOME\bin;$env:Path"
 ```
 
-- Never copy/sync from `C:`; do not touch old copies. Missing SDK packages
+- Never copy/sync from `C:` or touch old copies. Missing SDK packages
   only via `sdkmanager.bat --sdk_root=<cache>\android-sdk "<package>"`
   (without `ANDROID_HOME` on `D:` AGP writes into the `C:` SDK).
 - **Do not combine `flutter analyze` and `flutter test` in one shell call** (the second
@@ -101,12 +99,16 @@ manual, try_queue, group, settings); `lib/l10n/` (ARB + generated). Symbols and 
 
 - **Product key** `ref = gtin ?? localId`: GTIN-14 for barcoded items, UUID for manual.
   DB PK `products.ref`, `gtin` nullable unique.
-- **Verdict** PK `(authorId, productRef, space, groupId)` (groupId '' for personal);
-  `version` monotonic per author; delete
-  is a tombstone (`deleted=true`, `version+1`, value kept); re-add is `version+1`, never
-  reset to 1. Verdict writers (`putVerdict`, `deleteVerdict`, `lockVerdictToPersonal`)
-  **never take `authorId`** — they write as the current profile. Foreign verdicts enter
-  the DB only via `importBundle`. Do not add "write as another author" APIs.
+- **Verdict** PK `(authorId, productRef, space, groupId)` ('' personal); `version`
+  monotonic per author: `max(prev+1, verdict_version_floor)` (epoch ms at onboarding,
+  ADR-048); delete = tombstone (higher version, value kept); re-add never resets to 1.
+  Writers (`putVerdict`/`deleteVerdict`/`lockVerdictToPersonal`) **never take `authorId`**
+  (always current profile); foreign verdicts only via `importBundle`.
+- **Identity (ADR-048):** fresh `authorId = sha256("tastememory:author:v1:"+ANDROID_ID)[0..31]`
+  (UUID fallback; raw id never stored). Personal backup stores `profile`; import adopts
+  it (refused with groups; old single-author adopted, else remapped to me); same id on
+  join = same member: manifest role wins (placeholder editor cannot upgrade viewer),
+  local name/emoji win, old avatar fallback.
 - **Export:** `buildGroupExportBundle({groupId})` reads ONLY that group's `space == group`;
   personal rows must
   never leak into group JSON. `buildPersonalBackupBundle()` reads only personal, no
@@ -123,8 +125,8 @@ manual, try_queue, group, settings); `lib/l10n/` (ARB + generated). Symbols and 
   rules requires updating `test/core/merge_test.dart` and `repository_invariants_test`.
 - **D4 `mergeProducts`:** manual products only (`gtin == null`); moves all authors'
   verdicts (same author+space conflict → higher version), aliases, try queue.
-- **D2 lock:** `lockVerdictToPersonal` = personal copy (`version+1`) + group tombstone
-  (`version+1`); repository sets `lock_warned`; dialog shown once.
+- **D2 lock:** `lockVerdictToPersonal` = personal copy + group tombstone (both next
+  version); repository sets `lock_warned`; dialog once.
 - **Code resolver:** EAN-13/8, UPC-A, UPC-E (→ UPC-A), DataMatrix AI 01 → GTIN-14 (AI 21
   dropped); EAN-13 prefix 2 / GTIN-14 indicator 2 → `WeightProductCode` (alias, D5);
   QR `tastememory://invite?...` → `InviteQrCode` (never a product card); else
@@ -139,21 +141,19 @@ manual, try_queue, group, settings); `lib/l10n/` (ARB + generated). Symbols and 
   emoji. `updateProfile(avatar: ...)`: omitted = keep, `null` = remove. DB schema v1
   (pre-release, ADR-047): `known_authors.avatar`, `products.photo_hash`/OFF details/
   `user_edited`, `verdicts.group_id`, `group_freshness`, shopping tables/tombstones.
-- **Group shopping lists (ADR-040):** list PK `id`, line logical key `(listId, productRef)`;
-  `takenQty` local-only never serialized; merge by version + `canonicalJson`; group bundle
-  lists only `space==group && groupId==manifest.groupId`; personal lists never exported.
+- **Group shopping lists (ADR-040):** list PK `id`, line key `(listId, productRef)`;
+  `takenQty` local-only; merge by version + `canonicalJson`; group bundle only
+  `space==group && groupId==manifest.groupId`; personal lists never exported.
 - **Product edit (ADR-041):** `updateProduct` edits name, brand, photo and all OFF
   details (omitted keeps, null/blank clears); ref/verdicts/aliases untouched; marks
   `userEdited` — OFF skips it and merge prefers edited record keeping blanks;
   `updatedAt` bumped. OFF fallback names "Product NNNN"/"Товар NNNN" only.
-- **Photo transfer (Q7/ADR-026):** `Product.photoHash` = SHA-256 of the local file; JSON
-  export is metadata only; ZIP "export with photos" (`core/sync_core/photo_archive.dart`)
-  contains `tastememory-export.json` + `photos/<sha256>.webp`; `importBundle(bundle,
-  photos:)` writes `docs/photos/<hash>.<ext>` and updates `photoPath` only if the winning
-  product's `photoHash` matches; an older photo never overwrites a newer one.
-  `collectPhotoBytes` collects bytes for export.
-- **Photo picking:** `PhotoPicker.pickAndCompress({source})` / `pickAvatar({source})`;
-  `PhotoSource.gallery | camera`; UI sheet `showPhotoSourceSheet`.
+- **Photo transfer (Q7/ADR-026):** `Product.photoHash` = SHA-256 of the local file;
+  group JSON is metadata-only; ZIP (`photo_archive.dart`) = `tastememory-export.json` +
+  `photos/<sha256>.webp`; `importBundle(bundle, photos:)` stores `docs/photos/<hash>.<ext>`
+  and updates `photoPath` only if the winning `photoHash` matches (older never overwrites
+  newer); `collectPhotoBytes` feeds export.
+- **Photo picking:** `PhotoPicker.pickAndCompress/pickAvatar({source})`; `PhotoSource.gallery|camera`; sheet `showPhotoSourceSheet`.
 - **Shopping lists (S9/ADR-035):** every item references a catalog product (manual product
   for no barcode); personal lists (`groupId=''`) never exported; `takenQty` local-only
   never exported/synced; start/finish resets progress, list stays reusable; D4 merge
@@ -174,14 +174,13 @@ manual, try_queue, group, settings); `lib/l10n/` (ARB + generated). Symbols and 
   All strings via `AppLocalizations` (ARB ru template + en; `flutter gen-l10n`). `HomeShell`
   keeps `IndexedStack` of 5 tabs (Products, Scan, Try, Lists, Group) via `homeTabProvider`;
   scanner stays mounted, camera on demand (Scan tab, 12 s sleep, background stop; ADR-027),
-  callbacks only when active/current and `_busy` false; `ScanDebouncer`. Scanner is always
-  dark (`AppTheme.dark()` + `ScannerColors`). S3 card: (a) my verdict, (b) 3 buttons,
-  (c) unknown → `UnknownProductScreen`. Freshness > 24 h only foreign data of active group;
-  "left" from `manifest.member.leftAt`. `ManualAddScreen` pops `productRef`; caller opens
-  card. OFF fire-and-forget; photos `image_picker` → `flutter_image_compress` (quality 80,
-  ≤1024 px) → `docs/photos/`. Reminders: `inexactAllowWhileIdle` only, once daily at
-  `startHour`; exact alarms/full-screen/foreground forbidden (invariant test); texts follow
-  `app_language` (ru/en).
+  callbacks only when active/current and `_busy` false; `ScanDebouncer`; scanner always dark
+  (`AppTheme.dark()` + `ScannerColors`). S3 card: (a) my verdict, (b) 3 buttons, (c) unknown
+  → `UnknownProductScreen`. Freshness > 24 h only foreign data of active group; "left" from
+  `manifest.member.leftAt`. `ManualAddScreen` pops `productRef`; caller opens card. OFF
+  fire-and-forget; photos `image_picker` → `flutter_image_compress` (quality 80, ≤1024 px)
+  → `docs/photos/`. Reminders: `inexactAllowWhileIdle` only, once daily at `startHour`;
+  exact alarms/full-screen/foreground forbidden (invariant test); texts follow `app_language`.
 
 Invariant tests: `test/data/repository_invariants_test.dart`, `test/core/merge_test.dart`,
 `test/core/export_format_test.dart`, `test/invariants/platform_invariants_test.dart`.

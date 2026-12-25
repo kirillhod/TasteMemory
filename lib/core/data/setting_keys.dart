@@ -2,6 +2,11 @@
 abstract final class SettingKeys {
   static const String profileId = 'profile_id';
   static const String onboardingDone = 'onboarding_done';
+
+  /// Lower bound (epoch ms at profile creation) of verdict versions for this
+  /// profile, so a reinstalled device with the same stable author id never
+  /// writes versions below its old group data (ADR-048).
+  static const String verdictVersionFloor = 'verdict_version_floor';
   static const String defaultSpace = 'default_space';
 
   /// UI / notification language: 'system' (default), 'ru' or 'en'.

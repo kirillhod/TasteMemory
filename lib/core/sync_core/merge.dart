@@ -326,9 +326,31 @@ GroupManifest mergeManifest(
     } else {
       adjusted = incomingMember;
     }
-    merged[incomingMember.id] = existing == null
-        ? adjusted
-        : mergeMember(existing, adjusted);
+    if (existing == null) {
+      merged[incomingMember.id] = adjusted;
+    } else if (meId != null && incomingMember.id == meId) {
+      // Recovered identity on this device (stable id / restored personal
+      // backup, ADR-048): my freshly entered local profile wins for
+      // name/emoji; the old avatar is only a fallback when the local one is
+      // empty. A join placeholder `editor` must not upgrade a group `viewer`.
+      GroupMember self = mergeMember(existing, adjusted);
+      final bool placeholder =
+          existing.role == MemberRole.editor && existing.roleUpdatedAt == null;
+      if (placeholder && adjusted.role != MemberRole.editor) {
+        self = self.copyWith(
+          role: adjusted.role,
+          roleUpdatedAt: adjusted.roleUpdatedAt,
+        );
+      }
+      self = self.copyWith(
+        name: _isBlank(existing.name) ? self.name : existing.name,
+        emoji: existing.emoji.isNotEmpty ? existing.emoji : self.emoji,
+        avatar: !_isBlank(existing.avatar) ? existing.avatar : self.avatar,
+      );
+      merged[incomingMember.id] = self;
+    } else {
+      merged[incomingMember.id] = mergeMember(existing, adjusted);
+    }
   }
 
   GroupManifest result = local.copyWith(
