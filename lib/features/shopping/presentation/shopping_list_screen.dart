@@ -10,6 +10,7 @@ import '../../../core/ui/verdict_style.dart';
 import '../../../l10n/generated/app_localizations.dart';
 import '../../verdict/presentation/product_card_screen.dart';
 import 'shopping_actions.dart';
+import 'shopping_review_sheet.dart';
 
 enum _ShoppingSort { added, alpha }
 
@@ -44,8 +45,14 @@ class _ShoppingListScreenState extends ConsumerState<ShoppingListScreen> {
     await ref.read(repositoryProvider).startShoppingList(list.id);
   }
 
-  Future<void> _finishShopping(ShoppingList list) async {
+  Future<void> _finishShopping(
+    ShoppingList list,
+    List<ShoppingItem> bought,
+    bool canWrite,
+  ) async {
     final AppLocalizations l10n = AppLocalizations.of(context);
+    final List<String> boughtRefs =
+        bought.map((ShoppingItem item) => item.productRef).toList();
     final bool confirmed = await showConfirmDialog(
       context,
       title: l10n.shoppingFinishConfirmTitle,
@@ -60,6 +67,15 @@ class _ShoppingListScreenState extends ConsumerState<ShoppingListScreen> {
       return;
     }
     widget.onFinished?.call();
+    if (boughtRefs.isNotEmpty && mounted) {
+      await showShoppingReviewSheet(
+        context,
+        ref,
+        list: list,
+        productRefs: boughtRefs,
+        canWriteVerdict: canWrite,
+      );
+    }
   }
 
   Future<void> _changeTaken(ShoppingItem item, int delta) async {
@@ -251,7 +267,7 @@ class _ShoppingListScreenState extends ConsumerState<ShoppingListScreen> {
             IconButton(
               tooltip: l10n.shoppingFinishAction,
               icon: Icon(Icons.done_all, color: theme.colorScheme.primary),
-              onPressed: () => _finishShopping(list!),
+              onPressed: () => _finishShopping(list!, bought, canWrite),
             )
           else
             IconButton(

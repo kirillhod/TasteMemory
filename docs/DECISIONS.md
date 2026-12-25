@@ -1132,6 +1132,26 @@ working assumptions were accepted. Disputed items go to "Open questions" for the
 - **Consequences:** new `product_photo_viewer.dart`, `emoji_input.dart`, tests
   `product_photo_viewer_test`, `emoji_input_test`, `settings_appearance_test`.
 
+## ADR-044. S9 stage 3: post-purchase review linking lists to verdicts and Try
+
+- **Date:** 2026-12-25
+- **Status:** accepted/implemented (v0.13.0)
+- **Decision:** after "Finish shopping" is confirmed, if at least one line was fully
+  taken (`takenQty >= qtyNeeded`), the local progress resets as before and a bottom-sheet
+  review lists those bought products. Each row has quick verdict buttons ("Беру /
+  Нейтрально / Не беру") calling `putVerdict` in the list's space (Personal, or the
+  list's group id; viewer/left read-only disables the buttons; changing a value keeps
+  existing stars/note, tapping the current value is a no-op) and "В «Попробовать»"
+  (`addTryItem`; pending shows "Уже в «Попробовать»"). Rating a product with a pending
+  Try entry marks it done through the existing S4 link. No fully taken items → no sheet;
+  "Готово" closes it. Purchase history is still not stored (progress resets on finish).
+- **Why:** closes the "chose → bought → rated" loop (ADR-035 staged plan stage 3) and
+  links shopping lists with verdicts and the Try queue.
+- **Consequences:** `shopping_review_sheet.dart`, context-independent
+  `shoppingListSpaceVerdictsProvider`, new ARB keys, widget tests
+  `shopping_review_test` (personal verdict/Try linkage + group-space verdict target), no
+  DB/format change. Remaining: polish and live two-phone LAN check.
+
 ## Open questions to the maintainer
 
 | # | Question | When an answer is needed | What the agent does until then |

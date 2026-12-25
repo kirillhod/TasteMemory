@@ -1464,6 +1464,23 @@ class AppLocalizationsEn extends AppLocalizations {
   String get shoppingFinishConfirm => 'Finish';
 
   @override
+  String get shoppingReviewTitle => 'Shopping finished';
+
+  @override
+  String shoppingReviewSubtitle(int count) {
+    return 'Bought items: $count. Rate them right away or add them to Try.';
+  }
+
+  @override
+  String get shoppingReviewTryAction => 'Add to Try';
+
+  @override
+  String get shoppingReviewInTry => 'Already in Try';
+
+  @override
+  String get shoppingReviewDone => 'Done';
+
+  @override
   String shoppingScannerBanner(String name) {
     return 'Shopping: $name';
   }

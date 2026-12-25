@@ -612,6 +612,14 @@
   "shoppingFinishConfirmTitle": "Завершить покупки?",
   "shoppingFinishConfirmBody": "Взятое будет сброшено, а список и товары останутся для следующих покупок.",
   "shoppingFinishConfirm": "Завершить",
+  "shoppingReviewTitle": "Покупки завершены",
+  "shoppingReviewSubtitle": "Куплено позиций: {count}. Можно сразу оценить товары или добавить их в «Попробовать».",
+  "@shoppingReviewSubtitle": {
+    "placeholders": { "count": { "type": "int" } }
+  },
+  "shoppingReviewTryAction": "В «Попробовать»",
+  "shoppingReviewInTry": "Уже в «Попробовать»",
+  "shoppingReviewDone": "Готово",
   "shoppingScannerBanner": "Покупки: {name}",
   "@shoppingScannerBanner": {
     "placeholders": { "name": { "type": "String" } }

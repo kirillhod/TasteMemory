@@ -216,6 +216,19 @@ final shoppingListVerdictsProvider = StreamProvider.family<List<Verdict>, String
       .map((List<Verdict> rows) => rows.where((Verdict v) => !v.deleted).toList()),
 );
 
+/// Non-deleted verdicts of one space/group (used by the post-shopping review
+/// regardless of the currently selected app context, ADR-044).
+final shoppingListSpaceVerdictsProvider =
+    StreamProvider.family<List<Verdict>, ({Space space, String groupId})>(
+      (Ref ref, ({Space space, String groupId}) key) => ref
+          .watch(repositoryProvider)
+          .watchVerdictsFor(
+            space: key.space,
+            groupId: key.space == Space.group ? key.groupId : null,
+          )
+          .map((List<Verdict> rows) => rows.where((Verdict v) => !v.deleted).toList()),
+    );
+
 final Provider<String?> activeShoppingListIdProvider = Provider<String?>((Ref ref) {
   final String? raw = ref.watch(settingsProvider).value?[SettingKeys.activeShoppingListId];
   return raw == null || raw.isEmpty ? null : raw;

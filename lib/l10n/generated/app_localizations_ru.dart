@@ -1457,6 +1457,23 @@ class AppLocalizationsRu extends AppLocalizations {
   String get shoppingFinishConfirm => 'Завершить';
 
   @override
+  String get shoppingReviewTitle => 'Покупки завершены';
+
+  @override
+  String shoppingReviewSubtitle(int count) {
+    return 'Куплено позиций: $count. Можно сразу оценить товары или добавить их в «Попробовать».';
+  }
+
+  @override
+  String get shoppingReviewTryAction => 'В «Попробовать»';
+
+  @override
+  String get shoppingReviewInTry => 'Уже в «Попробовать»';
+
+  @override
+  String get shoppingReviewDone => 'Готово';
+
+  @override
   String shoppingScannerBanner(String name) {
     return 'Покупки: $name';
   }

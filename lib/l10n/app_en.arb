@@ -500,6 +500,14 @@
   "shoppingFinishConfirmTitle": "Finish shopping?",
   "shoppingFinishConfirmBody": "Taken progress will be reset; the list and its products stay for next time.",
   "shoppingFinishConfirm": "Finish",
+  "shoppingReviewTitle": "Shopping finished",
+  "shoppingReviewSubtitle": "Bought items: {count}. Rate them right away or add them to Try.",
+  "@shoppingReviewSubtitle": {
+    "placeholders": { "count": { "type": "int" } }
+  },
+  "shoppingReviewTryAction": "Add to Try",
+  "shoppingReviewInTry": "Already in Try",
+  "shoppingReviewDone": "Done",
   "shoppingScannerBanner": "Shopping: {name}",
   "@shoppingScannerBanner": {
     "placeholders": { "name": { "type": "String" } }

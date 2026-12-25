@@ -2620,6 +2620,36 @@ abstract class AppLocalizations {
   /// **'Завершить'**
   String get shoppingFinishConfirm;
 
+  /// No description provided for @shoppingReviewTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Покупки завершены'**
+  String get shoppingReviewTitle;
+
+  /// No description provided for @shoppingReviewSubtitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Куплено позиций: {count}. Можно сразу оценить товары или добавить их в «Попробовать».'**
+  String shoppingReviewSubtitle(int count);
+
+  /// No description provided for @shoppingReviewTryAction.
+  ///
+  /// In ru, this message translates to:
+  /// **'В «Попробовать»'**
+  String get shoppingReviewTryAction;
+
+  /// No description provided for @shoppingReviewInTry.
+  ///
+  /// In ru, this message translates to:
+  /// **'Уже в «Попробовать»'**
+  String get shoppingReviewInTry;
+
+  /// No description provided for @shoppingReviewDone.
+  ///
+  /// In ru, this message translates to:
+  /// **'Готово'**
+  String get shoppingReviewDone;
+
   /// No description provided for @shoppingScannerBanner.
   ///
   /// In ru, this message translates to:
