@@ -1,0 +1,408 @@
+part of '../tastememory_repository.dart';
+
+/// Parses all local group manifests from settings (ADR-031). The legacy
+/// single-manifest key is normalized into this map by DB migration v8.
+List<GroupManifest> _manifestsFromSettings(Map<String, String> s) {
+  final String? raw = s[SettingKeys.groupManifests];
+  final List<GroupManifest> result = <GroupManifest>[];
+  if (raw != null) {
+    try {
+      final Object? decoded = jsonDecode(raw);
+      if (decoded is Map) {
+        for (final Object? value in decoded.values) {
+          if (value is Map) {
+            result.add(GroupManifest.fromJson(Map<String, dynamic>.from(value)));
+          }
+        }
+      }
+    } on Object {
+      // Broken map -> no groups.
+    }
+  }
+  return result;
+}
+
+String? _activeGroupIdFromSettings(Map<String, String> s) {
+  final List<GroupManifest> manifests = _manifestsFromSettings(s);
+  if (manifests.isEmpty) {
+    return null;
+  }
+  final String? saved = s[SettingKeys.activeGroupId];
+  if (saved != null && saved.isNotEmpty) {
+    for (final GroupManifest m in manifests) {
+      if (m.groupId == saved) {
+        return saved;
+      }
+    }
+  }
+  return manifests.first.groupId;
+}
+
+mixin _GroupOps on _RepositoryCore {
+
+  /// Updates my profile. [avatar] is a small JPEG data URI or `null` to
+  /// remove the photo; omit it to keep the current avatar.
+  Future<void> updateProfile({
+    required String name,
+    required String emoji,
+    Object? avatar = _unsetValue,
+  }) async {
+    await db.transaction(() async {
+      final AuthorProfile me = await _requireProfile();
+      final DateTime now = _now();
+      final String cleanName = name.trim().isEmpty ? me.name : name.trim();
+      final String? nextAvatar = identical(avatar, _unsetValue) ? me.avatar : avatar as String?;
+      await (db.update(db.knownAuthors)..where((t) => t.id.equals(me.id))).write(
+        KnownAuthorsCompanion(
+          name: Value<String>(cleanName),
+          emoji: Value<String>(emoji),
+          avatar: Value<String?>(nextAvatar),
+          updatedAt: Value<DateTime>(now),
+        ),
+      );
+      final List<GroupManifest> manifests = _manifestsFromSettings(await _settingsMap());
+      for (final GroupManifest m in manifests) {
+        if (m.memberById(me.id) == null) {
+          continue;
+        }
+        final List<GroupMember> members = m.members
+            .map(
+              (GroupMember x) => x.id == me.id
+                  ? x.copyWith(name: cleanName, emoji: emoji, avatar: nextAvatar)
+                  : x,
+            )
+            .toList();
+        await _saveManifest(m.copyWith(members: members));
+      }
+    });
+  }
+
+  // ---------------------------------------------------------------------------
+  // Group manifests (multiple groups, ADR-031)
+  // ---------------------------------------------------------------------------
+
+  Future<List<GroupManifest>> readManifests() async =>
+      _manifestsFromSettings(await _settingsMap());
+
+  Future<GroupManifest?> readManifest({String? groupId}) async {
+    final Map<String, String> s = await _settingsMap();
+    final List<GroupManifest> all = _manifestsFromSettings(s);
+    if (all.isEmpty) {
+      return null;
+    }
+    final String? wanted = groupId ?? _activeGroupIdFromSettings(s);
+    for (final GroupManifest m in all) {
+      if (m.groupId == wanted) {
+        return m;
+      }
+    }
+    return all.first;
+  }
+
+  Future<void> _saveManifest(GroupManifest manifest) async {
+    final Map<String, String> s = await _settingsMap();
+    final List<GroupManifest> all = _manifestsFromSettings(s);
+    final Map<String, Object?> map = <String, Object?>{
+      for (final GroupManifest m in all) m.groupId: m.toJson(),
+    };
+    map[manifest.groupId] = manifest.toJson();
+    await setSetting(SettingKeys.groupManifests, jsonEncode(map));
+  }
+
+  Future<void> _saveManifests(List<GroupManifest> manifests) async {
+    final Map<String, Object?> map = <String, Object?>{
+      for (final GroupManifest m in manifests) m.groupId: m.toJson(),
+    };
+    await setSetting(SettingKeys.groupManifests, jsonEncode(map));
+  }
+
+  Future<void> setActiveGroup(String? groupId) async {
+    if (groupId == null || groupId.isEmpty) {
+      await setSetting(SettingKeys.activeGroupId, '');
+      return;
+    }
+    final List<GroupManifest> all = await readManifests();
+    if (!all.any((GroupManifest m) => m.groupId == groupId)) {
+      throw ArgumentError.value(groupId, 'groupId', 'unknown group');
+    }
+    await setSetting(SettingKeys.activeGroupId, groupId);
+  }
+
+  Future<void> setActiveSpace(Space space) async {
+    await setSetting(SettingKeys.activeSpace, space.name);
+  }
+
+  /// Group id that background LAN sync should use, or `null` when the active
+  /// context is Personal (or there is no group). Mirrors the provider logic of
+  /// active space (persisted `active_space`, else onboarding default).
+  Future<String?> activeSyncGroupId() async {
+    final Map<String, String> s = await _settingsMap();
+    final List<GroupManifest> all = _manifestsFromSettings(s);
+    if (all.isEmpty) {
+      return null;
+    }
+    final String spaceRaw =
+        s[SettingKeys.activeSpace] ?? s[SettingKeys.defaultSpace] ?? Space.personal.name;
+    if (spaceRaw != Space.group.name) {
+      return null;
+    }
+    return _activeGroupIdFromSettings(s);
+  }
+
+  Future<GroupManifest> createGroup({required String name, bool createNew = false}) async {
+    return db.transaction(() async {
+      if (!createNew) {
+        final GroupManifest? existing = await readManifest();
+        if (existing != null) {
+          return existing;
+        }
+      }
+      final AuthorProfile me = await _requireProfile();
+      final DateTime now = _now();
+      final GroupManifest manifest = GroupManifest(
+        groupId: _uuid.v4(),
+        name: name.trim().isEmpty ? 'Группа' : name.trim(),
+        key: _randomKey(),
+        members: <GroupMember>[
+          GroupMember(
+            id: me.id,
+            name: me.name,
+            emoji: me.emoji,
+            avatar: me.avatar,
+            role: MemberRole.owner,
+            joinedAt: now,
+          ),
+        ],
+        nameUpdatedAt: now,
+      );
+      await _saveManifest(manifest);
+      await setSetting(SettingKeys.activeGroupId, manifest.groupId);
+      await setActiveSpace(Space.group);
+      return manifest;
+    });
+  }
+
+  /// Joins a group from a QR/file [invite] (S6.3/S6.7, ADR-031).
+  ///
+  /// Adds a new group (me as editor) or, if this group is already known,
+  /// rejoins it (clears `left_at` and refreshes my profile fields). The joined
+  /// group becomes the active context.
+  Future<GroupManifest> joinGroup(Invite invite) async {
+    final String groupId = invite.groupId.trim();
+    final String key = invite.key.trim();
+    final String groupName = invite.groupName.trim().isEmpty ? 'Группа' : invite.groupName.trim();
+    if (groupId.isEmpty || key.isEmpty) {
+      throw ArgumentError('Broken invite: group_id and key are required');
+    }
+    return db.transaction(() async {
+      final AuthorProfile me = await _requireProfile();
+      final DateTime now = _now();
+      final List<GroupManifest> all = await readManifests();
+      GroupManifest? existing;
+      for (final GroupManifest m in all) {
+        if (m.groupId == groupId) {
+          existing = m;
+          break;
+        }
+      }
+      if (existing != null) {
+        if (existing.key != key) {
+          throw ArgumentError('Invite key does not match the group');
+        }
+        final GroupMember? mine = existing.memberById(me.id);
+        final List<GroupMember> members = existing.members
+            .map(
+              (GroupMember m) => m.id == me.id
+                  ? m.copyWith(name: me.name, emoji: me.emoji, avatar: me.avatar, leftAt: null)
+                  : m,
+            )
+            .toList();
+        if (mine == null) {
+          members.add(
+            GroupMember(
+              id: me.id,
+              name: me.name,
+              emoji: me.emoji,
+              avatar: me.avatar,
+              role: MemberRole.editor,
+              joinedAt: now,
+            ),
+          );
+        }
+        final GroupManifest updated = existing.copyWith(members: members);
+        if (jsonEncode(updated.toJson()) != jsonEncode(existing.toJson())) {
+          await _saveManifest(updated);
+        }
+        await setSetting(SettingKeys.activeGroupId, groupId);
+        await setActiveSpace(Space.group);
+        return updated;
+      }
+      final GroupManifest manifest = GroupManifest(
+        groupId: groupId,
+        name: groupName,
+        key: key,
+        members: <GroupMember>[
+          GroupMember(
+            id: me.id,
+            name: me.name,
+            emoji: me.emoji,
+            avatar: me.avatar,
+            role: MemberRole.editor,
+            joinedAt: now,
+          ),
+        ],
+        nameUpdatedAt: now,
+      );
+      await _saveManifest(manifest);
+      await setSetting(SettingKeys.activeGroupId, groupId);
+      await setActiveSpace(Space.group);
+      return manifest;
+    });
+  }
+
+  /// Changes a member's soft role. Only an active owner may do this; the owner
+  /// role itself is not assignable/demotable here (SPEC S6.7 soft roles).
+  Future<GroupManifest> updateMemberRole({
+    required String memberId,
+    required MemberRole role,
+  }) async {
+    if (role == MemberRole.owner) {
+      throw ArgumentError.value(role, 'role', 'owner role cannot be assigned');
+    }
+    return db.transaction(() async {
+      final AuthorProfile me = await _requireProfile();
+      final GroupManifest? manifest = await readManifest();
+      if (manifest == null) {
+        throw StateError('No group yet');
+      }
+      final GroupMember? actor = manifest.memberById(me.id);
+      if (actor == null || actor.leftAt != null || actor.role != MemberRole.owner) {
+        throw StateError('Only the owner can change roles');
+      }
+      final GroupMember? target = manifest.memberById(memberId);
+      if (target == null) {
+        throw ArgumentError.value(memberId, 'memberId', 'unknown member');
+      }
+      if (target.id == me.id || target.role == MemberRole.owner) {
+        throw StateError('The owner role cannot be changed');
+      }
+      final DateTime now = _now();
+      final GroupManifest updated = manifest.copyWith(
+        members: manifest.members
+            .map((GroupMember m) => m.id == memberId ? m.copyWith(role: role, roleUpdatedAt: now) : m)
+            .toList(),
+      );
+      await _saveManifest(updated);
+      return updated;
+    });
+  }
+
+  /// S6.7 leave: my data stays, my member record gets `left_at` (badge).
+  Future<GroupManifest> leaveGroup({String? groupId}) async {
+    return db.transaction(() async {
+      final AuthorProfile me = await _requireProfile();
+      final GroupManifest? manifest = await readManifest(groupId: groupId);
+      if (manifest == null) {
+        throw StateError('No group yet');
+      }
+      final GroupMember? mine = manifest.memberById(me.id);
+      if (mine == null) {
+        throw StateError('Not a group member');
+      }
+      if (mine.leftAt != null) {
+        return manifest;
+      }
+      final GroupManifest updated = manifest.copyWith(
+        members: manifest.members
+            .map((GroupMember m) => m.id == me.id ? m.copyWith(leftAt: _now()) : m)
+            .toList(),
+      );
+      await _saveManifest(updated);
+      return updated;
+    });
+  }
+
+  /// S6.7 rejoin: clears my `left_at` badge and refreshes my profile fields.
+  Future<GroupManifest> rejoinGroup({String? groupId}) async {
+    return db.transaction(() async {
+      final AuthorProfile me = await _requireProfile();
+      final GroupManifest? manifest = await readManifest(groupId: groupId);
+      if (manifest == null) {
+        throw StateError('No group yet');
+      }
+      final DateTime now = _now();
+      final GroupMember? mine = manifest.memberById(me.id);
+      final List<GroupMember> members = manifest.members
+          .map(
+            (GroupMember m) => m.id == me.id
+                ? m.copyWith(
+                    name: me.name,
+                    emoji: me.emoji,
+                    avatar: me.avatar,
+                    leftAt: null,
+                  )
+                : m,
+          )
+          .toList();
+      if (mine == null) {
+        members.add(
+          GroupMember(
+            id: me.id,
+            name: me.name,
+            emoji: me.emoji,
+            avatar: me.avatar,
+            role: MemberRole.editor,
+            joinedAt: now,
+          ),
+        );
+      }
+      final GroupManifest updated = manifest.copyWith(members: members);
+      await _saveManifest(updated);
+      return updated;
+    });
+  }
+
+  Future<void> _ensureCanWriteGroup(AuthorProfile me, [String? groupId]) async {
+    final GroupManifest? manifest = await readManifest(groupId: groupId);
+    if (manifest == null) {
+      return;
+    }
+    final GroupMember? member = manifest.memberById(me.id);
+    if (member == null) {
+      throw StateError('Not a member of the group');
+    }
+    if (member.leftAt != null) {
+      throw StateError('Left the group');
+    }
+    if (member.role == MemberRole.viewer) {
+      throw StateError('Viewer cannot write to the group');
+    }
+  }
+
+  /// Renames the local group. The group id and invite key never change; a
+  /// timestamp lets other devices of the same group pick the newer name on sync.
+  Future<GroupManifest> updateGroupName(String name, {String? groupId}) async {
+    final String clean = name.trim();
+    if (clean.isEmpty) {
+      throw ArgumentError.value(name, 'name', 'empty group name');
+    }
+    return db.transaction(() async {
+      final GroupManifest? manifest = await readManifest(groupId: groupId);
+      if (manifest == null) {
+        throw StateError('No group yet');
+      }
+      final GroupManifest updated = manifest.copyWith(name: clean, nameUpdatedAt: _now());
+      await _saveManifest(updated);
+      return updated;
+    });
+  }
+
+  String _randomKey() {
+    final Random rnd = Random.secure();
+    return List<String>.generate(
+      16,
+      (int _) => rnd.nextInt(256).toRadixString(16).padLeft(2, '0'),
+    ).join();
+  }
+
+}

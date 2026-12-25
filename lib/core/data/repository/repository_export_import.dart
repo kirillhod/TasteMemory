@@ -1,0 +1,540 @@
+part of '../tastememory_repository.dart';
+
+mixin _ExportOps on _RepositoryCore, _GroupOps, _ProductOps {
+  // ---------------------------------------------------------------------------
+  // Export bundles (pure read; never mutates)
+  // ---------------------------------------------------------------------------
+
+  Future<ExportBundle> buildGroupExportBundle({String? groupId}) async {
+    final GroupManifest? manifest = await readManifest(groupId: groupId);
+    if (manifest == null) {
+      throw StateError('No group yet');
+    }
+    return _buildGroupBundle(manifest);
+  }
+
+  /// Bundle of MY author file for LAN sync / sync folders (invariant 1):
+  /// contains the manifest and only MY group verdicts, plus the products and
+  /// aliases those verdicts reference. Foreign verdicts and personal rows are
+  /// never included.
+  Future<ExportBundle> buildAuthorExportBundle({String? groupId}) async {
+    final GroupManifest? manifest = await readManifest(groupId: groupId);
+    if (manifest == null) {
+      throw StateError('No group yet');
+    }
+    final AuthorProfile me = await _requireProfile();
+    return _buildGroupBundle(manifest, authorId: me.id);
+  }
+
+  Future<ExportBundle> _buildGroupBundle(GroupManifest manifest, {String? authorId}) async {
+    final List<VerdictRow> rows = await (db.select(db.verdicts)
+          ..where((t) {
+            Expression<bool> filter =
+                t.space.equalsValue(Space.group) & t.groupId.equals(manifest.groupId);
+            if (authorId != null) {
+              filter = filter & t.authorId.equals(authorId);
+            }
+            return filter;
+          }))
+        .get();
+    final List<Verdict> verdicts = rows.map(_verdict).toList();
+    final (List<Product> products, List<CodeAlias> aliases) =
+        await _collectProductsAndAliases(verdicts);
+    // Invariant 2 (physical privacy): a group bundle is built ONLY from rows
+    // with space == group. Personal verdicts are never even read here.
+    final ExportBundle bundle = ExportBundle(
+      exportedAt: _now(),
+      exportKind: ExportKind.group,
+      manifest: manifest,
+      authors: manifest.members
+          .map((GroupMember m) => AuthorProfile(id: m.id, name: m.name, emoji: m.emoji, avatar: m.avatar))
+          .toList(),
+      products: products,
+      aliases: aliases,
+      verdicts: verdicts,
+    );
+    validateExportMap(bundle.toJson());
+    return bundle;
+  }
+
+  Future<(List<Product>, List<CodeAlias>)> _collectProductsAndAliases(
+    List<Verdict> verdicts,
+  ) async {
+    final Set<String> refs = verdicts.map((Verdict v) => v.productRef).toSet();
+    final List<Product> products =
+        (await db.select(db.products).get()).map(_product).where((Product p) => refs.contains(p.ref)).toList();
+    final List<CodeAlias> aliases =
+        (await db.select(db.productCodes).get()).map(_alias).where((CodeAlias a) => refs.contains(a.productRef)).toList();
+    return (products, aliases);
+  }
+
+  Future<ExportBundle> buildPersonalBackupBundle() async {
+    final List<VerdictRow> rows = await (db.select(db.verdicts)
+          ..where((t) => t.space.equalsValue(Space.personal)))
+        .get();
+    final List<Verdict> verdicts = rows.map(_verdict).toList();
+    final (List<Product> products, List<CodeAlias> aliases) =
+        await _collectProductsAndAliases(verdicts);
+    final Set<String> verdictAuthors = verdicts.map((Verdict v) => v.authorId).toSet();
+    final Map<String, AuthorProfile> authors = <String, AuthorProfile>{
+      for (final String id in verdictAuthors) id: AuthorProfile(id: id, name: id, emoji: '🙂'),
+    };
+    final List<AuthorRow> known = await db.select(db.knownAuthors).get();
+    for (final AuthorRow a in known) {
+      if (authors.containsKey(a.id)) {
+        authors[a.id] = AuthorProfile(id: a.id, name: a.name, emoji: a.emoji, avatar: a.avatar);
+      }
+    }
+    final ExportBundle bundle = ExportBundle(
+      exportedAt: _now(),
+      exportKind: ExportKind.personalBackup,
+      authors: authors.values.toList(),
+      products: products,
+      aliases: aliases,
+      verdicts: verdicts,
+    );
+    validateExportMap(bundle.toJson());
+    return bundle;
+  }
+
+  // ---------------------------------------------------------------------------
+  // Import: preview (dry run) and atomic merge
+  // ---------------------------------------------------------------------------
+
+  Future<ImportPreview> previewImportSource(String source) async =>
+      previewImportBundle(decodeExportBundle(source));
+
+  String _bundleVerdictKey(Verdict v, String groupId) =>
+      '${verdictKey(v.authorId, v.productRef, v.space)}|$groupId';
+
+  Future<Map<String, Verdict>> _localVerdictsByBundleKey() async {
+    final Map<String, Verdict> result = <String, Verdict>{};
+    for (final VerdictRow row in await db.select(db.verdicts).get()) {
+      final Verdict verdict = _verdict(row);
+      result[_bundleVerdictKey(verdict, row.groupId)] = verdict;
+    }
+    return result;
+  }
+
+  ({String productRef, CodeKind kind, DateTime createdAt}) _resolveAliasConflict(
+    CodeRow existing,
+    CodeAlias incoming,
+  ) {
+    final String ref = existing.productRef.compareTo(incoming.productRef) <= 0
+        ? existing.productRef
+        : incoming.productRef;
+    final CodeKind kind = existing.kind == CodeKind.weight || incoming.kind == CodeKind.weight
+        ? CodeKind.weight
+        : CodeKind.extra;
+    // Compare moments, not DateTime objects: drift reads local DateTimes while
+    // bundle JSON parses as UTC, so `==` would see a phantom change on import.
+    final DateTime createdAt = incoming.createdAt.isBefore(existing.createdAt)
+        ? incoming.createdAt
+        : existing.createdAt;
+    return (productRef: ref, kind: kind, createdAt: createdAt);
+  }
+
+  bool _aliasDiffers(
+    CodeRow existing,
+    ({String productRef, CodeKind kind, DateTime createdAt}) resolved,
+  ) {
+    return resolved.productRef != existing.productRef ||
+        resolved.kind != existing.kind ||
+        !resolved.createdAt.isAtSameMomentAs(existing.createdAt);
+  }
+
+  Future<ImportPreview> previewImportBundle(ExportBundle bundle) async {
+    final List<Product> localProducts = (await db.select(db.products).get()).map(_product).toList();
+    final Map<String, Product> productsByRef = <String, Product>{
+      for (final Product p in localProducts) p.ref: p,
+    };
+    final GroupManifest? localManifest = await readManifest();
+    final bool hasManifest = bundle.manifest != null;
+    final bool createsGroup = hasManifest && localManifest == null;
+    final bool mergesForeignGroup =
+        hasManifest && localManifest != null && localManifest.groupId != bundle.manifest!.groupId;
+    final String targetGroupId = hasManifest
+        ? (localManifest?.groupId ?? bundle.manifest!.groupId)
+        : '';
+    final Map<String, Verdict> verdictsByKey = await _localVerdictsByBundleKey();
+    final Map<String, CodeRow> localAliases = <String, CodeRow>{
+      for (final CodeRow a in await db.select(db.productCodes).get()) a.code: a,
+    };
+    final Set<String> localAuthors = (await db.select(db.knownAuthors).get()).map((AuthorRow a) => a.id).toSet();
+
+    int newProducts = 0, updatedProducts = 0;
+    for (final Product incoming in bundle.products) {
+      final Product? existing = productsByRef[incoming.ref];
+      if (existing == null) {
+        newProducts++;
+      } else if (mergeProduct(existing, incoming) != existing) {
+        updatedProducts++;
+      }
+    }
+
+    int newVerdicts = 0, updatedVerdicts = 0, unchanged = 0;
+    for (final Verdict incoming in bundle.verdicts) {
+      final String gid = incoming.space == Space.personal ? '' : targetGroupId;
+      final Verdict? existing = verdictsByKey[_bundleVerdictKey(incoming, gid)];
+      if (existing == null) {
+        newVerdicts++;
+      } else if (mergeVerdict(existing, incoming) != existing) {
+        updatedVerdicts++;
+      } else {
+        unchanged++;
+      }
+    }
+
+    int newAuthors = 0;
+    for (final AuthorProfile a in bundle.authors) {
+      if (!localAuthors.contains(a.id)) {
+        newAuthors++;
+      }
+    }
+
+    int changedAliases = 0;
+    for (final CodeAlias a in bundle.aliases) {
+      final CodeRow? existing = localAliases[a.code];
+      if (existing == null) {
+        changedAliases++;
+        continue;
+      }
+      final resolved = _resolveAliasConflict(existing, a);
+      if (_aliasDiffers(existing, resolved)) {
+        changedAliases++;
+      }
+    }
+
+    return ImportPreview(
+      bundle: bundle,
+      newProducts: newProducts,
+      updatedProducts: updatedProducts,
+      newVerdicts: newVerdicts,
+      updatedVerdicts: updatedVerdicts,
+      unchangedVerdicts: unchanged,
+      newAuthors: newAuthors,
+      changedAliases: changedAliases,
+      createsGroup: createsGroup,
+      mergesForeignGroup: mergesForeignGroup,
+    );
+  }
+
+  Future<ImportResult> importFromSource(String source) async =>
+      importBundle(decodeExportBundle(source));
+
+  /// Applies the whole bundle in ONE transaction. Any failure rolls everything
+  /// back — there is no partial import (invariant 5, test 16).
+  Future<ImportResult> importBundle(
+    ExportBundle bundle, {
+    Map<String, Uint8List> photos = const <String, Uint8List>{},
+  }) async {
+    // Re-validate even if the caller already decoded the bundle.
+    validateExportMap(bundle.toJson());
+    if (photos.isNotEmpty) {
+      await _ensureDocsDir();
+    }
+
+    return db.transaction(() async {
+      final DateTime now = _now();
+      final AuthorProfile me = await _requireProfile();
+
+      // --- Products ---------------------------------------------------------
+      final Map<String, Product> existingProducts = <String, Product>{
+        for (final ProductRow r in await db.select(db.products).get()) r.ref: _product(r),
+      };
+      int productsAdded = 0, productsUpdated = 0;
+      for (final Product incoming in bundle.products) {
+        final Product? existing = existingProducts[incoming.ref];
+        if (existing == null) {
+          await db.into(db.products).insert(_productCompanion(incoming));
+          existingProducts[incoming.ref] = incoming;
+          productsAdded++;
+        } else {
+          final Product merged = mergeProduct(existing, incoming);
+          if (merged != existing) {
+            await db.into(db.products).insertOnConflictUpdate(_productCompanion(merged));
+            existingProducts[incoming.ref] = merged;
+            productsUpdated++;
+          }
+        }
+      }
+
+      // --- Photos (content-addressed files, ADR-026) -------------------------
+      // Only products whose winning photoHash matches the supplied bytes get a
+      // local photoPath; files are stored once as docs/photos/<hash>.<ext>.
+      if (photos.isNotEmpty) {
+        final Map<String, String> storedByHash = <String, String>{};
+        for (final Product incoming in bundle.products) {
+          final String? hash = incoming.photoHash;
+          if (hash == null || !photos.containsKey(hash)) {
+            continue;
+          }
+          final Product? current = existingProducts[incoming.ref];
+          if (current == null || current.photoHash != hash) {
+            continue;
+          }
+          final String localPath = storedByHash[hash] ??= _storePhotoBytes(hash, photos[hash]!);
+          if (current.photoPath != localPath) {
+            final Product withPhoto = current.copyWith(photoPath: localPath);
+            await db.into(db.products).insertOnConflictUpdate(_productCompanion(withPhoto));
+            existingProducts[incoming.ref] = withPhoto;
+          }
+        }
+      }
+
+      // --- Aliases ----------------------------------------------------------
+      final Map<String, CodeRow> existingAliases = <String, CodeRow>{
+        for (final CodeRow r in await db.select(db.productCodes).get()) r.code: r,
+      };
+      int aliasesChanged = 0;
+      for (final CodeAlias incoming in bundle.aliases) {
+        final CodeRow? existing = existingAliases[incoming.code];
+        if (existing == null) {
+          await _upsertAlias(incoming);
+          existingAliases[incoming.code] = CodeRow(
+            code: incoming.code,
+            productRef: incoming.productRef,
+            kind: incoming.kind,
+            createdAt: incoming.createdAt,
+            schemaVersion: incoming.schemaVersion,
+          );
+          aliasesChanged++;
+        } else {
+          // Commutative conflict resolution: smaller product ref wins; weighted
+          // kind wins over extra; the earlier creation date is kept.
+          final resolved = _resolveAliasConflict(existing, incoming);
+          if (_aliasDiffers(existing, resolved)) {
+            await _upsertAlias(
+              CodeAlias(
+                code: incoming.code,
+                productRef: resolved.productRef,
+                kind: resolved.kind,
+                createdAt: resolved.createdAt,
+              ),
+            );
+            aliasesChanged++;
+          }
+        }
+      }
+
+      // --- Authors ----------------------------------------------------------
+      final Map<String, AuthorRow> existingAuthors = <String, AuthorRow>{
+        for (final AuthorRow r in await db.select(db.knownAuthors).get()) r.id: r,
+      };
+      final Set<String> bundleAuthorIds = bundle.authors.map((AuthorProfile a) => a.id).toSet();
+      final Set<String> freshAuthorIds = <String>{
+        for (final AuthorProfile a in bundle.authors)
+          if (a.id != me.id) a.id,
+      };
+      int authorsAdded = 0;
+      for (final AuthorProfile incoming in bundle.authors) {
+        final AuthorRow? existing = existingAuthors[incoming.id];
+        if (existing == null) {
+          await db.into(db.knownAuthors).insert(
+            KnownAuthorsCompanion.insert(
+              id: incoming.id,
+              name: incoming.name,
+              emoji: Value<String>(incoming.emoji),
+              avatar: Value<String?>(incoming.avatar),
+              updatedAt: now,
+            ),
+          );
+          authorsAdded++;
+        } else if (incoming.id != me.id) {
+          // My own profile is never overwritten by an import. For other authors
+          // the incoming name/emoji is the latest knowledge we have.
+          await (db.update(db.knownAuthors)..where((t) => t.id.equals(incoming.id))).write(
+            KnownAuthorsCompanion(
+              name: incoming.name.trim().isEmpty ? const Value<String>.absent() : Value<String>(incoming.name),
+              emoji: incoming.emoji.isEmpty ? const Value<String>.absent() : Value<String>(incoming.emoji),
+              avatar: incoming.avatar == null ? const Value<String?>.absent() : Value<String?>(incoming.avatar),
+              updatedAt: Value<DateTime>(now),
+            ),
+          );
+        }
+      }
+      // --- Manifest (same group or "gift" merged into the active group) ------
+      bool groupCreated = false, groupMerged = false;
+      final GroupManifest? incomingManifest = bundle.manifest;
+      String targetGroupId = '';
+      if (incomingManifest != null) {
+        final GroupManifest? activeLocal = await readManifest();
+        GroupManifest? sameLocal;
+        for (final GroupManifest m in await readManifests()) {
+          if (m.groupId == incomingManifest.groupId) {
+            sameLocal = m;
+            break;
+          }
+        }
+        final GroupManifest? base = sameLocal ?? activeLocal;
+        final GroupManifest merged = mergeManifest(
+          base,
+          incomingManifest,
+          meId: me.id,
+          meName: me.name,
+          meEmoji: me.emoji,
+          meAvatar: me.avatar,
+        );
+        targetGroupId = merged.groupId;
+        if (base == null) {
+          groupCreated = true;
+        } else if (jsonEncode(base.toJson()) != jsonEncode(merged.toJson())) {
+          groupMerged = true;
+        }
+        if (base == null || groupMerged) {
+          await _saveManifest(merged);
+        }
+        if (base == null) {
+          await setActiveGroup(merged.groupId);
+          await setActiveSpace(Space.group);
+        }
+        // Every manifest member gets a known-author profile so the UI can show
+        // names/emojis of imported family members.
+        for (final GroupMember member in merged.members) {
+          if (member.id != me.id) {
+            freshAuthorIds.add(member.id);
+          }
+          if (!existingAuthors.containsKey(member.id) && member.id != me.id) {
+            await db.into(db.knownAuthors).insertOnConflictUpdate(
+              KnownAuthorsCompanion.insert(
+                id: member.id,
+                name: member.name,
+                emoji: Value<String>(member.emoji),
+                avatar: Value<String?>(member.avatar),
+                updatedAt: now,
+              ),
+            );
+            existingAuthors[member.id] = AuthorRow(
+              id: member.id,
+              name: member.name,
+              emoji: member.emoji,
+              avatar: member.avatar,
+              updatedAt: now,
+            );
+            if (!bundleAuthorIds.contains(member.id)) {
+              authorsAdded++;
+            }
+          }
+        }
+      }
+
+      // Per-group freshness (ADR-034): incoming data only refreshes timestamps
+      // of the group it was merged into (the active group for foreign files).
+      if (incomingManifest != null && targetGroupId.isNotEmpty) {
+        for (final String authorId in freshAuthorIds) {
+          await db.into(db.groupFreshness).insertOnConflictUpdate(
+            GroupFreshnessCompanion.insert(
+              groupId: targetGroupId,
+              authorId: authorId,
+              lastReceivedAt: now,
+            ),
+          );
+        }
+      }
+
+      // --- Verdicts ---------------------------------------------------------
+      final Map<String, Verdict> existingVerdicts = await _localVerdictsByBundleKey();
+      int verdictsAdded = 0, verdictsUpdated = 0;
+      for (final Verdict incoming in bundle.verdicts) {
+        final String gid = incoming.space == Space.personal ? '' : targetGroupId;
+        final String key = _bundleVerdictKey(incoming, gid);
+        final Verdict? existing = existingVerdicts[key];
+        final Verdict winner = mergeVerdict(existing, incoming)!;
+        if (existing == null) {
+          await db.into(db.verdicts).insert(_verdictCompanion(winner, groupId: gid));
+          verdictsAdded++;
+        } else if (winner != existing) {
+          await db.into(db.verdicts).insertOnConflictUpdate(
+            _verdictCompanion(winner, groupId: gid),
+          );
+          verdictsUpdated++;
+        }
+        existingVerdicts[key] = winner;
+      }
+
+      await setSetting(SettingKeys.lastImportAt, now.toIso8601String());
+
+      return ImportResult(
+        productsAdded: productsAdded,
+        productsUpdated: productsUpdated,
+        verdictsAdded: verdictsAdded,
+        verdictsUpdated: verdictsUpdated,
+        authorsAdded: authorsAdded,
+        aliasesChanged: aliasesChanged,
+        groupCreated: groupCreated,
+        groupMerged: groupMerged,
+      );
+    });
+  }
+
+  /// S6.7/ADR-031: shares one product card into another group.
+  ///
+  /// Only the product metadata already in the global catalog and MY active
+  /// verdict from [sourceSpace]/[sourceGroupId] are copied. Foreign authors'
+  /// verdicts are never copied (privacy between groups). The target group gets
+  /// a new version of my verdict with the same value/stars/note.
+  Future<Verdict> transferProductToGroup({
+    required String productRef,
+    required String targetGroupId,
+    required Space sourceSpace,
+    String? sourceGroupId,
+  }) async {
+    return db.transaction(() async {
+      final AuthorProfile me = await _requireProfile();
+      final GroupManifest? target = await readManifest(groupId: targetGroupId);
+      if (target == null) {
+        throw ArgumentError.value(targetGroupId, 'targetGroupId', 'unknown group');
+      }
+      await _ensureCanWriteGroup(me, targetGroupId);
+      final String sourceGid = sourceSpace == Space.personal
+          ? ''
+          : (sourceGroupId ?? (await readManifest())?.groupId ?? '');
+      if (sourceSpace == Space.group && sourceGid == targetGroupId) {
+        throw ArgumentError('Source and target groups are the same');
+      }
+      final VerdictRow? source = await _verdictRow(me.id, productRef, sourceSpace, sourceGid);
+      if (source == null || source.deleted) {
+        throw StateError('No active verdict to share');
+      }
+      final VerdictRow? prev = await _verdictRow(me.id, productRef, Space.group, targetGroupId);
+      final DateTime now = _now();
+      final Verdict next = Verdict(
+        authorId: me.id,
+        productRef: productRef,
+        space: Space.group,
+        value: source.value,
+        stars: source.stars,
+        note: source.note,
+        updatedAt: now,
+        version: (prev?.version ?? 0) + 1,
+        deleted: false,
+      );
+      await db.into(db.verdicts).insertOnConflictUpdate(
+        _verdictCompanion(next, groupId: targetGroupId),
+      );
+      return next;
+    });
+  }
+
+  /// Removes a group and its group verdicts from this device only (never
+  /// affects other participants). Personal verdicts are untouched.
+  Future<void> removeGroupFromDevice(String groupId) async {
+    await db.transaction(() async {
+      final List<GroupManifest> all = await readManifests();
+      final List<GroupManifest> remaining =
+          all.where((GroupManifest m) => m.groupId != groupId).toList();
+      await _saveManifests(remaining);
+      await (db.delete(db.verdicts)
+            ..where((t) => t.space.equalsValue(Space.group) & t.groupId.equals(groupId)))
+          .go();
+      await (db.delete(db.groupFreshness)..where((t) => t.groupId.equals(groupId))).go();
+      final Map<String, String> s = await _settingsMap();
+      if ((s[SettingKeys.activeGroupId] ?? '') == groupId) {
+        await setSetting(
+          SettingKeys.activeGroupId,
+          remaining.isEmpty ? '' : remaining.first.groupId,
+        );
+      }
+    });
+  }
+}

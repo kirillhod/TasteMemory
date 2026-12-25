@@ -1,0 +1,348 @@
+part of '../tastememory_repository.dart';
+
+mixin _ShoppingOps on _RepositoryCore, _GroupOps, _ProductOps {
+  // ---------------------------------------------------------------------------
+  // Shopping lists (S9 / ADR-035; personal lists are device-local)
+  // ---------------------------------------------------------------------------
+
+  String? _cleanOptional(String? value) {
+    final String? clean = value?.trim();
+    return clean == null || clean.isEmpty ? null : clean;
+  }
+
+  Stream<List<ShoppingList>> watchShoppingLists({
+    Space space = Space.personal,
+    String? groupId,
+  }) {
+    return db.select(db.shoppingLists).watch().map((List<ShoppingListRow> rows) {
+      final List<ShoppingList> lists = <ShoppingList>[];
+      for (final ShoppingListRow row in rows) {
+        if (row.space != space) {
+          continue;
+        }
+        if (space == Space.group && groupId != null && row.groupId != groupId) {
+          continue;
+        }
+        lists.add(_shoppingList(row));
+      }
+      lists.sort((ShoppingList a, ShoppingList b) {
+        final int byDate = a.createdAt.compareTo(b.createdAt);
+        return byDate != 0 ? byDate : a.id.compareTo(b.id);
+      });
+      return lists;
+    });
+  }
+
+  int _compareShoppingItems(ShoppingItem a, ShoppingItem b) {
+    final int byOrder = a.sortOrder.compareTo(b.sortOrder);
+    if (byOrder != 0) {
+      return byOrder;
+    }
+    final int byDate = a.createdAt.compareTo(b.createdAt);
+    return byDate != 0 ? byDate : a.id.compareTo(b.id);
+  }
+
+  Stream<List<ShoppingItem>> watchShoppingItems({String? listId}) {
+    final Selectable<ShoppingItemRow> query = listId == null
+        ? db.select(db.shoppingListItems)
+        : (db.select(db.shoppingListItems)..where((t) => t.listId.equals(listId)));
+    return query.watch().map((List<ShoppingItemRow> rows) {
+      final List<ShoppingItem> items = rows.map(_shoppingItem).toList();
+      items.sort(_compareShoppingItems);
+      return items;
+    });
+  }
+
+  Future<ShoppingList?> shoppingListById(String id) async {
+    final ShoppingListRow? row =
+        await (db.select(db.shoppingLists)..where((t) => t.id.equals(id))).getSingleOrNull();
+    return row == null ? null : _shoppingList(row);
+  }
+
+  Future<List<ShoppingItem>> shoppingItemsForList(String listId) async {
+    final List<ShoppingItemRow> rows =
+        await (db.select(db.shoppingListItems)..where((t) => t.listId.equals(listId))).get();
+    final List<ShoppingItem> items = rows.map(_shoppingItem).toList();
+    items.sort(_compareShoppingItems);
+    return items;
+  }
+
+  Future<ShoppingItem?> shoppingItemForProduct(String listId, String productRef) async {
+    final ShoppingItemRow? row = await (db.select(db.shoppingListItems)
+          ..where((t) => t.listId.equals(listId) & t.productRef.equals(productRef)))
+        .getSingleOrNull();
+    return row == null ? null : _shoppingItem(row);
+  }
+
+  Future<ShoppingList> createShoppingList({
+    required String name,
+    Space space = Space.personal,
+    String? groupId,
+  }) async {
+    final String clean = name.trim();
+    if (clean.isEmpty) {
+      throw ArgumentError.value(name, 'name', 'empty shopping list name');
+    }
+    return db.transaction(() async {
+      final DateTime now = _now();
+      String gid = '';
+      if (space == Space.group) {
+        gid = groupId ?? (await readManifest())?.groupId ?? '';
+        if (gid.isEmpty) {
+          throw StateError('No group yet');
+        }
+      }
+      final ShoppingList list = ShoppingList(
+        id: _uuid.v4(),
+        name: clean,
+        space: space,
+        groupId: gid,
+        createdAt: now,
+        updatedAt: now,
+      );
+      await db.into(db.shoppingLists).insert(
+        ShoppingListsCompanion.insert(
+          id: list.id,
+          name: list.name,
+          space: list.space,
+          groupId: Value<String>(list.groupId),
+          createdAt: now,
+          updatedAt: now,
+        ),
+      );
+      return list;
+    });
+  }
+
+  Future<ShoppingList> renameShoppingList(String id, String name) async {
+    final String clean = name.trim();
+    if (clean.isEmpty) {
+      throw ArgumentError.value(name, 'name', 'empty shopping list name');
+    }
+    return db.transaction(() async {
+      final ShoppingList? existing = await shoppingListById(id);
+      if (existing == null) {
+        throw ArgumentError.value(id, 'id', 'unknown shopping list');
+      }
+      final DateTime now = _now();
+      await (db.update(db.shoppingLists)..where((t) => t.id.equals(id))).write(
+        ShoppingListsCompanion(
+          name: Value<String>(clean),
+          updatedAt: Value<DateTime>(now),
+        ),
+      );
+      return existing.copyWith(name: clean, updatedAt: now);
+    });
+  }
+
+  Future<void> deleteShoppingList(String id) async {
+    await db.transaction(() async {
+      await (db.delete(db.shoppingLists)..where((t) => t.id.equals(id))).go();
+      final String? active = await getSetting(SettingKeys.activeShoppingListId);
+      if (active == id) {
+        await setSetting(SettingKeys.activeShoppingListId, '');
+      }
+    });
+  }
+
+  Future<void> _resetShoppingProgressRows(String listId) async {
+    await (db.update(db.shoppingListItems)..where((t) => t.listId.equals(listId)))
+        .write(const ShoppingListItemsCompanion(takenQty: Value<int>(0)));
+  }
+
+  /// Starts a fresh shopping trip on [listId]: local taken progress is reset
+  /// (the list is reusable) and the list becomes the active shopping list.
+  Future<void> startShoppingList(String listId) async {
+    await db.transaction(() async {
+      final ShoppingList? list = await shoppingListById(listId);
+      if (list == null) {
+        throw ArgumentError.value(listId, 'listId', 'unknown shopping list');
+      }
+      await _resetShoppingProgressRows(listId);
+      await setSetting(SettingKeys.activeShoppingListId, listId);
+    });
+  }
+
+  /// Finishes shopping: clears the active session and resets local taken
+  /// progress so the same list can be reused next time.
+  Future<void> finishShoppingList(String listId) async {
+    await db.transaction(() async {
+      await _resetShoppingProgressRows(listId);
+      final String? active = await getSetting(SettingKeys.activeShoppingListId);
+      if (active == listId) {
+        await setSetting(SettingKeys.activeShoppingListId, '');
+      }
+    });
+  }
+
+  Future<void> _touchShoppingList(String listId, DateTime now) async {
+    await (db.update(db.shoppingLists)..where((t) => t.id.equals(listId))).write(
+      ShoppingListsCompanion(updatedAt: Value<DateTime>(now)),
+    );
+  }
+
+  /// Adds a catalog product to [listId]. If the product is already in the
+  /// list, its needed quantity is increased instead of creating a duplicate.
+  Future<ShoppingAddResult> addShoppingItem({
+    required String listId,
+    required String productRef,
+    int qtyNeeded = 1,
+    String? unit,
+    String? assigneeId,
+    String? note,
+  }) async {
+    if (qtyNeeded < 1) {
+      throw ArgumentError.value(qtyNeeded, 'qtyNeeded', 'must be >= 1');
+    }
+    return db.transaction(() async {
+      final ShoppingList? list = await shoppingListById(listId);
+      if (list == null) {
+        throw ArgumentError.value(listId, 'listId', 'unknown shopping list');
+      }
+      final Product? product = await productByRef(productRef);
+      if (product == null) {
+        throw ArgumentError.value(productRef, 'productRef', 'unknown product');
+      }
+      final DateTime now = _now();
+      final ShoppingItemRow? existing = await (db.select(db.shoppingListItems)
+            ..where((t) => t.listId.equals(listId) & t.productRef.equals(productRef)))
+          .getSingleOrNull();
+      if (existing != null) {
+        final int needed = existing.qtyNeeded + qtyNeeded;
+        final int taken = existing.takenQty > needed ? needed : existing.takenQty;
+        final String? cleanUnit = _cleanOptional(unit);
+        await (db.update(db.shoppingListItems)..where((t) => t.id.equals(existing.id))).write(
+          ShoppingListItemsCompanion(
+            qtyNeeded: Value<int>(needed),
+            takenQty: Value<int>(taken),
+            unit: existing.unit == null && cleanUnit != null
+                ? Value<String?>(cleanUnit)
+                : const Value<String?>.absent(),
+            updatedAt: Value<DateTime>(now),
+            version: Value<int>(existing.version + 1),
+          ),
+        );
+        await _touchShoppingList(listId, now);
+        final ShoppingItemRow row = await (db.select(db.shoppingListItems)
+              ..where((t) => t.id.equals(existing.id)))
+            .getSingle();
+        return ShoppingAddResult(item: _shoppingItem(row), created: false);
+      }
+      final List<ShoppingItemRow> listItems =
+          await (db.select(db.shoppingListItems)..where((t) => t.listId.equals(listId))).get();
+      int nextOrder = 0;
+      for (final ShoppingItemRow row in listItems) {
+        if (row.sortOrder >= nextOrder) {
+          nextOrder = row.sortOrder + 1;
+        }
+      }
+      final ShoppingItem item = ShoppingItem(
+        id: _uuid.v4(),
+        listId: listId,
+        productRef: productRef,
+        qtyNeeded: qtyNeeded,
+        unit: _cleanOptional(unit),
+        assigneeId: _cleanOptional(assigneeId),
+        note: _cleanOptional(note),
+        sortOrder: nextOrder,
+        takenQty: 0,
+        createdAt: now,
+        updatedAt: now,
+      );
+      await db.into(db.shoppingListItems).insert(
+        ShoppingListItemsCompanion.insert(
+          id: item.id,
+          listId: listId,
+          productRef: productRef,
+          qtyNeeded: Value<int>(item.qtyNeeded),
+          unit: Value<String?>(item.unit),
+          assigneeId: Value<String?>(item.assigneeId),
+          note: Value<String?>(item.note),
+          sortOrder: Value<int>(item.sortOrder),
+          takenQty: const Value<int>(0),
+          createdAt: now,
+          updatedAt: now,
+          version: const Value<int>(1),
+        ),
+      );
+      await _touchShoppingList(listId, now);
+      return ShoppingAddResult(item: item, created: true);
+    });
+  }
+
+  /// Edits planned item fields. Omitted optional fields keep their values;
+  /// passing `null` clears them. Lowering the quantity clamps `takenQty`.
+  Future<ShoppingItem> updateShoppingItem({
+    required String id,
+    int? qtyNeeded,
+    Object? unit = _unsetValue,
+    Object? note = _unsetValue,
+    Object? assigneeId = _unsetValue,
+  }) async {
+    return db.transaction(() async {
+      final ShoppingItemRow? row =
+          await (db.select(db.shoppingListItems)..where((t) => t.id.equals(id))).getSingleOrNull();
+      if (row == null) {
+        throw ArgumentError.value(id, 'id', 'unknown shopping item');
+      }
+      final int nextQty = qtyNeeded ?? row.qtyNeeded;
+      if (nextQty < 1) {
+        throw ArgumentError.value(qtyNeeded, 'qtyNeeded', 'must be >= 1');
+      }
+      final int nextTaken = row.takenQty > nextQty ? nextQty : row.takenQty;
+      final DateTime now = _now();
+      await (db.update(db.shoppingListItems)..where((t) => t.id.equals(id))).write(
+        ShoppingListItemsCompanion(
+          qtyNeeded: Value<int>(nextQty),
+          unit: identical(unit, _unsetValue)
+              ? const Value<String?>.absent()
+              : Value<String?>(_cleanOptional(unit as String?)),
+          note: identical(note, _unsetValue)
+              ? const Value<String?>.absent()
+              : Value<String?>(_cleanOptional(note as String?)),
+          assigneeId: identical(assigneeId, _unsetValue)
+              ? const Value<String?>.absent()
+              : Value<String?>(_cleanOptional(assigneeId as String?)),
+          takenQty: Value<int>(nextTaken),
+          updatedAt: Value<DateTime>(now),
+          version: Value<int>(row.version + 1),
+        ),
+      );
+      await _touchShoppingList(row.listId, now);
+      final ShoppingItemRow updated = await (db.select(db.shoppingListItems)
+            ..where((t) => t.id.equals(id)))
+          .getSingle();
+      return _shoppingItem(updated);
+    });
+  }
+
+  /// Local-only shopping progress; never exported/synced (ADR-035).
+  Future<ShoppingItem> setShoppingItemTaken(String id, int takenQty) async {
+    final ShoppingItemRow? row =
+        await (db.select(db.shoppingListItems)..where((t) => t.id.equals(id))).getSingleOrNull();
+    if (row == null) {
+      throw ArgumentError.value(id, 'id', 'unknown shopping item');
+    }
+    final int clamped = takenQty < 0 ? 0 : (takenQty > row.qtyNeeded ? row.qtyNeeded : takenQty);
+    if (clamped != row.takenQty) {
+      await (db.update(db.shoppingListItems)..where((t) => t.id.equals(id))).write(
+        ShoppingListItemsCompanion(takenQty: Value<int>(clamped)),
+      );
+    }
+    final ShoppingItemRow updated =
+        await (db.select(db.shoppingListItems)..where((t) => t.id.equals(id))).getSingle();
+    return _shoppingItem(updated);
+  }
+
+  Future<void> removeShoppingItem(String id) async {
+    await db.transaction(() async {
+      final ShoppingItemRow? row =
+          await (db.select(db.shoppingListItems)..where((t) => t.id.equals(id))).getSingleOrNull();
+      if (row == null) {
+        return;
+      }
+      await (db.delete(db.shoppingListItems)..where((t) => t.id.equals(id))).go();
+      await _touchShoppingList(row.listId, _now());
+    });
+  }
+}
