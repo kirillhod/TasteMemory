@@ -1141,6 +1141,59 @@ class AppLocalizationsRu extends AppLocalizations {
       'Фото в архиве не совпадает с SHA-256-хешем.';
 
   @override
+  String get importIssueGroupHasPersonalLists =>
+      'Экспорт группы содержит личные списки покупок.';
+
+  @override
+  String get importIssuePersonalHasLists =>
+      'Личный бэкап содержит списки покупок.';
+
+  @override
+  String get importIssueShoppingListWrongGroup =>
+      'Список покупок относится к другой группе.';
+
+  @override
+  String get importIssueShoppingListIdentity =>
+      'Список покупок без идентификатора или названия.';
+
+  @override
+  String get importIssueShoppingListVersion =>
+      'Список покупок с некорректной версией.';
+
+  @override
+  String get importIssueDuplicateShoppingList =>
+      'В файле есть повторяющийся список покупок.';
+
+  @override
+  String get importIssueShoppingItemIdentity =>
+      'Позиция списка без идентификатора, списка или товара.';
+
+  @override
+  String get importIssueShoppingItemMissingList =>
+      'Позиция списка ссылается на отсутствующий список.';
+
+  @override
+  String get importIssueShoppingItemMissingProduct =>
+      'Позиция списка ссылается на отсутствующий товар.';
+
+  @override
+  String get importIssueShoppingItemQty =>
+      'Позиция списка с некорректным количеством.';
+
+  @override
+  String get importIssueShoppingItemVersion =>
+      'Позиция списка с некорректной версией.';
+
+  @override
+  String get importIssueDuplicateShoppingItem =>
+      'В файле есть повторяющаяся позиция списка.';
+
+  @override
+  String importPreviewShoppingLists(int lists, int items) {
+    return 'Списки покупок: списков — $lists, позиций — $items';
+  }
+
+  @override
   String get settingsTitle => 'Настройки';
 
   @override

@@ -192,6 +192,8 @@ _ShoppingList _$ShoppingListFromJson(
   groupId: json['group_id'] as String? ?? '',
   createdAt: DateTime.parse(json['created_at'] as String),
   updatedAt: DateTime.parse(json['updated_at'] as String),
+  version: (json['version'] as num?)?.toInt() ?? 1,
+  deleted: json['deleted'] as bool? ?? false,
   schemaVersion: (json['schema_version'] as num?)?.toInt() ?? kSchemaVersion,
 );
 
@@ -203,6 +205,8 @@ Map<String, dynamic> _$ShoppingListToJson(_ShoppingList instance) =>
       'group_id': instance.groupId,
       'created_at': instance.createdAt.toIso8601String(),
       'updated_at': instance.updatedAt.toIso8601String(),
+      'version': instance.version,
+      'deleted': instance.deleted,
       'schema_version': instance.schemaVersion,
     };
 
@@ -219,6 +223,7 @@ _ShoppingItem _$ShoppingItemFromJson(Map<String, dynamic> json) =>
       createdAt: DateTime.parse(json['created_at'] as String),
       updatedAt: DateTime.parse(json['updated_at'] as String),
       version: (json['version'] as num?)?.toInt() ?? 1,
+      deleted: json['deleted'] as bool? ?? false,
       schemaVersion:
           (json['schema_version'] as num?)?.toInt() ?? kSchemaVersion,
     );
@@ -236,6 +241,7 @@ Map<String, dynamic> _$ShoppingItemToJson(_ShoppingItem instance) =>
       'created_at': instance.createdAt.toIso8601String(),
       'updated_at': instance.updatedAt.toIso8601String(),
       'version': instance.version,
+      'deleted': instance.deleted,
       'schema_version': instance.schemaVersion,
     };
 
@@ -269,6 +275,16 @@ _ExportBundle _$ExportBundleFromJson(Map<String, dynamic> json) =>
               ?.map((e) => Verdict.fromJson(e as Map<String, dynamic>))
               .toList() ??
           const <Verdict>[],
+      shoppingLists:
+          (json['shopping_lists'] as List<dynamic>?)
+              ?.map((e) => ShoppingList.fromJson(e as Map<String, dynamic>))
+              .toList() ??
+          const <ShoppingList>[],
+      shoppingItems:
+          (json['shopping_items'] as List<dynamic>?)
+              ?.map((e) => ShoppingItem.fromJson(e as Map<String, dynamic>))
+              .toList() ??
+          const <ShoppingItem>[],
     );
 
 Map<String, dynamic> _$ExportBundleToJson(_ExportBundle instance) =>
@@ -282,6 +298,8 @@ Map<String, dynamic> _$ExportBundleToJson(_ExportBundle instance) =>
       'products': instance.products.map((e) => e.toJson()).toList(),
       'aliases': instance.aliases.map((e) => e.toJson()).toList(),
       'verdicts': instance.verdicts.map((e) => e.toJson()).toList(),
+      'shopping_lists': instance.shoppingLists.map((e) => e.toJson()).toList(),
+      'shopping_items': instance.shoppingItems.map((e) => e.toJson()).toList(),
     };
 
 const _$ExportKindEnumMap = {

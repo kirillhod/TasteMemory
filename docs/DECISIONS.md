@@ -1008,6 +1008,62 @@ working assumptions were accepted. Disputed items go to "Open questions" for the
 - **Consequences:** one fewer step in scan → photo → product; direct `ManualAddScreen`
   keeps the same photo flow; test added in `catalog_and_card_test.dart`. 238 tests green.
 
+## ADR-040. Group shopping lists sync core: DB v9, bundle format, merge (S9 stage 2)
+
+- **Date:** 2026-12-25
+- **Status:** accepted/implemented (core: schema, export/import, merge, repository
+  tombstones; UI wiring for group lists/"for whom"/opinion hints and live two-phone
+  LAN check remain the next step of S9 stage 2)
+- **Decision:**
+  - **Identity and versions.** `ShoppingList` gets `version` (default 1) and
+    `deleted` (tombstone); `ShoppingItem` gets `deleted`. `takenQty` stays
+    local-only (`includeFromJson: false, includeToJson: false`) and is never part
+    of merge content. A line's logical key across devices is
+    `(listId, productRef)` — `id` is only the local line id, so concurrent adds
+    of the same product to one list converge to one deterministic line record.
+  - **Bundle format.** `ExportBundle` gains optional `shopping_lists` and
+    `shopping_items` (defaults empty, so older files stay valid). A group bundle
+    carries only lists with `space == group` and `groupId == manifest.groupId`
+    (tombstones included) plus the products/aliases referenced by list lines
+    (manual products included). Author/LAN bundles carry the same collaborative
+    group lists regardless of author. Personal lists are physically never read
+    into any bundle and the personal backup rejects lists/lines. Validation adds
+    structured `ImportIssue`s (`groupHasPersonalShoppingLists`,
+    `personalBackupHasShoppingLists`, `shoppingListWrongGroup`,
+    `shoppingListMissingIdentity/InvalidVersion`, `duplicateShoppingList`,
+    `shoppingItemMissingIdentity/MissingList/MissingProduct/InvalidQty/
+    InvalidVersion`, `duplicateShoppingItem`) with ru/en ARB texts.
+  - **Merge.** `mergeShoppingList` (by list id) and `mergeShoppingItem` (by
+    `(listId, productRef)`) use the same deterministic rule: higher version wins,
+    equal versions are resolved by `canonicalJson` tie-break, commutative and
+    idempotent. A foreign/gift group bundle is re-homed to the target group id
+    like verdicts. Import preserves local `takenQty` (clamped to the merged
+    quantity and reset for tombstones) and never overwrites it with remote
+    progress.
+  - **Repository.** Group-list delete/remove-item write tombstones
+    (list + its lines) and bump versions; re-adding a removed product resurrects
+    the same tombstone row; watchers hide tombstones. Personal lists keep
+    physical delete/cascade. `removeGroupFromDevice` drops that group's lists
+    and clears an active list setting. D4 `mergeProducts` moves/merges shopping
+    lines including tombstones so the dropped product row can be deleted under
+    the FK. `ImportPreview`/`ImportResult` report shopping counts and the preview
+    marks shopping-only changes as changes.
+  - **DB v9.** `shopping_lists.version`, `shopping_lists.deleted`,
+    `shopping_list_items.deleted` added in migration v8→v9 with defaults
+    (existing rows become version 1 / not deleted). Direct upgrades from v5 or
+    older guard `addColumn` by `PRAGMA table_info` because the new tables are
+    created with the current schema in the same migration.
+- **Why:** S9 stage 2 (ADR-035) needs group lists synced through existing group
+  bundles/LAN with per-item merge and privacy invariants while shopping progress
+  stays local-only.
+- **Consequences:** new `mergeShopping*` functions (tests in `merge_test`),
+  export/validation tests in `export_format_test`, DB v8→v9 migration test,
+  repository tests for privacy/tombstones/two-device merge/idempotency and
+  commutativity (`shopping_lists_test`, `repository_invariants_test`). 260 tests
+  green, `flutter analyze` clean. Remaining stage 2: UI for creating group lists
+  and choosing a list's space, "for whom" (`assigneeId`), group opinion hints
+  during shopping, live two-phone LAN check.
+
 ## Open questions to the maintainer
 
 | # | Question | When an answer is needed | What the agent does until then |

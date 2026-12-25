@@ -139,6 +139,8 @@ class ShoppingLists extends Table {
   TextColumn get groupId => text().withDefault(const Constant(''))();
   DateTimeColumn get createdAt => dateTime()();
   DateTimeColumn get updatedAt => dateTime()();
+  IntColumn get version => integer().withDefault(const Constant(1))();
+  BoolColumn get deleted => boolean().withDefault(const Constant(false))();
   IntColumn get schemaVersion => integer().withDefault(const Constant(1))();
 
   @override
@@ -163,6 +165,7 @@ class ShoppingListItems extends Table {
   DateTimeColumn get createdAt => dateTime()();
   DateTimeColumn get updatedAt => dateTime()();
   IntColumn get version => integer().withDefault(const Constant(1))();
+  BoolColumn get deleted => boolean().withDefault(const Constant(false))();
   IntColumn get schemaVersion => integer().withDefault(const Constant(1))();
 
   @override
@@ -194,7 +197,7 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase.memory() : super(NativeDatabase.memory());
 
   @override
-  int get schemaVersion => 8;
+  int get schemaVersion => 9;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -341,6 +344,29 @@ class AppDatabase extends _$AppDatabase {
             );
           }
           await customStatement("DELETE FROM settings WHERE key = 'group_manifest'");
+        }
+      }
+      if (from < 9) {
+        // v9: syncable group shopping lists (ADR-040): list version + tombstone
+        // for lists, tombstone for lines; taken_qty stays local-only.
+        // A direct upgrade from v5 or older created these tables above with
+        // the current schema, so add a column only when it is really missing.
+        Future<Set<String>> columnsOf(String table) async {
+          final List<QueryRow> rows =
+              await customSelect('PRAGMA table_info($table)').get();
+          return rows.map((QueryRow r) => r.data['name'] as String).toSet();
+        }
+
+        final Set<String> listColumns = await columnsOf('shopping_lists');
+        if (!listColumns.contains('version')) {
+          await m.addColumn(shoppingLists, shoppingLists.version);
+        }
+        if (!listColumns.contains('deleted')) {
+          await m.addColumn(shoppingLists, shoppingLists.deleted);
+        }
+        final Set<String> itemColumns = await columnsOf('shopping_list_items');
+        if (!itemColumns.contains('deleted')) {
+          await m.addColumn(shoppingListItems, shoppingListItems.deleted);
         }
       }
     },

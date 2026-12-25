@@ -354,4 +354,128 @@ void main() {
       expect(merged.memberById('stranger')!.role, MemberRole.editor);
     });
   });
+
+  group('shopping list merge (ADR-040)', () {
+    test('mergeShoppingList: version wins, tombstone and resurrection, tie-break is commutative', () {
+      final ShoppingList older = shoppingList(name: 'Старое', version: 1);
+      final ShoppingList newer = shoppingList(name: 'Новое', version: 2, updatedAt: at(-100));
+      expect(mergeShoppingList(null, null), isNull);
+      expect(mergeShoppingList(older, newer), newer);
+      expect(mergeShoppingList(newer, older), newer);
+
+      final ShoppingList tombstone =
+          shoppingList(name: 'Новое', version: 3, deleted: true);
+      expect(mergeShoppingList(newer, tombstone)!.deleted, isTrue);
+      final ShoppingList back = shoppingList(name: 'Снова', version: 4);
+      expect(mergeShoppingList(tombstone, back)!.deleted, isFalse);
+
+      final ShoppingList a = shoppingList(name: 'Альфа', version: 5);
+      final ShoppingList b = shoppingList(name: 'Бета', version: 5);
+      expect(mergeShoppingList(a, b), mergeShoppingList(b, a));
+      expect(
+        canonicalJson(mergeShoppingList(a, b)!.toJson()),
+        canonicalJson(mergeShoppingList(b, a)!.toJson()),
+      );
+      expect(
+        () => mergeShoppingList(shoppingList(id: 'a'), shoppingList(id: 'b')),
+        throwsArgumentError,
+      );
+    });
+
+    test('mergeShoppingItem: version wins, takenQty is not part of merge content, ids may differ', () {
+      final ShoppingItem local = shoppingItem(
+        id: 'local-uuid',
+        productRef: 'p',
+        qtyNeeded: 1,
+        takenQty: 1,
+        version: 1,
+      );
+      final ShoppingItem remoteSame = shoppingItem(
+        id: 'remote-uuid',
+        productRef: 'p',
+        qtyNeeded: 1,
+        version: 1,
+      );
+      final ShoppingItem mergedTie = mergeShoppingItem(local, remoteSame)!;
+      expect(mergeShoppingItem(remoteSame, local), mergedTie);
+      expect(canonicalJson(mergedTie.toJson()), canonicalJson(remoteSame.toJson()));
+      // Identical planned content returns the local record, keeping progress.
+      final ShoppingItem sameId = shoppingItem(
+        id: 'local-uuid',
+        productRef: 'p',
+        qtyNeeded: 1,
+        version: 1,
+      );
+      expect(mergeShoppingItem(local, sameId), local);
+
+      final ShoppingItem remoteNewer = shoppingItem(
+        id: 'remote-uuid',
+        productRef: 'p',
+        qtyNeeded: 5,
+        version: 2,
+      );
+      expect(mergeShoppingItem(local, remoteNewer), remoteNewer);
+      expect(mergeShoppingItem(remoteNewer, local), remoteNewer);
+
+      final ShoppingItem tombstone = shoppingItem(
+        id: 'remote-uuid',
+        productRef: 'p',
+        version: 3,
+        deleted: true,
+      );
+      expect(mergeShoppingItem(remoteNewer, tombstone)!.deleted, isTrue);
+      expect(
+        () => mergeShoppingItem(
+          local,
+          shoppingItem(productRef: 'q', version: 2),
+        ),
+        throwsArgumentError,
+      );
+    });
+
+    test('mergeShoppingLists/Items are commutative and idempotent', () {
+      List<ShoppingList> listsA() => <ShoppingList>[
+        shoppingList(id: 'l1', name: 'А', version: 2),
+        shoppingList(id: 'l2', name: 'Б', version: 1, deleted: true),
+      ];
+      List<ShoppingList> listsB() => <ShoppingList>[
+        shoppingList(id: 'l1', name: 'В', version: 3),
+        shoppingList(id: 'l3', name: 'Г', version: 1),
+      ];
+      String canonLists(Map<String, ShoppingList> m) => (m.entries
+            .map((MapEntry<String, ShoppingList> e) =>
+                '${e.key}=${canonicalJson(e.value.toJson())}')
+            .toList()
+          ..sort())
+          .join('\n');
+      final Map<String, ShoppingList> ab = mergeShoppingLists(listsA(), listsB());
+      final Map<String, ShoppingList> ba = mergeShoppingLists(listsB(), listsA());
+      expect(canonLists(ab), canonLists(ba));
+      expect(canonLists(mergeShoppingLists(ab.values, listsB())), canonLists(ab));
+      expect(ab['l1']!.name, 'В');
+      expect(ab['l2']!.deleted, isTrue);
+
+      List<ShoppingItem> itemsA() => <ShoppingItem>[
+        shoppingItem(id: 'i1', listId: 'l1', productRef: 'p1', qtyNeeded: 1, version: 2),
+        shoppingItem(id: 'i2', listId: 'l1', productRef: 'p2', qtyNeeded: 1, version: 1, deleted: true),
+      ];
+      List<ShoppingItem> itemsB() => <ShoppingItem>[
+        shoppingItem(id: 'i1', listId: 'l1', productRef: 'p1', qtyNeeded: 4, version: 3),
+        shoppingItem(id: 'other-id', listId: 'l1', productRef: 'p2', qtyNeeded: 2, version: 2),
+        shoppingItem(id: 'i3', listId: 'l1', productRef: 'p3', qtyNeeded: 1, version: 1),
+      ];
+      String canonItems(Map<String, ShoppingItem> m) => (m.entries
+            .map((MapEntry<String, ShoppingItem> e) =>
+                '${e.key}=${canonicalJson(e.value.toJson())}')
+            .toList()
+          ..sort())
+          .join('\n');
+      final Map<String, ShoppingItem> itemsAb = mergeShoppingItems(itemsA(), itemsB());
+      final Map<String, ShoppingItem> itemsBa = mergeShoppingItems(itemsB(), itemsA());
+      expect(canonItems(itemsAb), canonItems(itemsBa));
+      expect(canonItems(mergeShoppingItems(itemsAb.values, itemsB())), canonItems(itemsAb));
+      expect(itemsAb[shoppingItemKey('l1', 'p2')]!.deleted, isFalse);
+      expect(itemsAb[shoppingItemKey('l1', 'p2')]!.qtyNeeded, 2);
+    });
+  });
 }

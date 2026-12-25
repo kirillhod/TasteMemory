@@ -394,6 +394,25 @@
   "importIssueAliasMissingProduct": "A code references a missing product.",
   "importIssueDuplicateAlias": "The file contains a duplicate code.",
   "importIssueArchivePhotoHash": "A photo in the archive does not match its SHA-256 hash.",
+  "importIssueGroupHasPersonalLists": "The group export contains personal shopping lists.",
+  "importIssuePersonalHasLists": "The personal backup contains shopping lists.",
+  "importIssueShoppingListWrongGroup": "A shopping list belongs to another group.",
+  "importIssueShoppingListIdentity": "A shopping list has no identifier or name.",
+  "importIssueShoppingListVersion": "A shopping list has an invalid version.",
+  "importIssueDuplicateShoppingList": "The file contains a duplicate shopping list.",
+  "importIssueShoppingItemIdentity": "A shopping list line has no identifier, list or product.",
+  "importIssueShoppingItemMissingList": "A shopping list line references a missing list.",
+  "importIssueShoppingItemMissingProduct": "A shopping list line references a missing product.",
+  "importIssueShoppingItemQty": "A shopping list line has an invalid quantity.",
+  "importIssueShoppingItemVersion": "A shopping list line has an invalid version.",
+  "importIssueDuplicateShoppingItem": "The file contains a duplicate shopping list line.",
+  "importPreviewShoppingLists": "Shopping lists: {lists} lists, {items} items",
+  "@importPreviewShoppingLists": {
+    "placeholders": {
+      "lists": { "type": "int" },
+      "items": { "type": "int" }
+    }
+  },
 
   "settingsTitle": "Settings",
   "settingsProfileSection": "Profile",

@@ -765,6 +765,136 @@ void main() {
       expect(bVerdict.value, VerdictValue.neutral);
     });
 
+    test('shopping lists merge commutatively and idempotently at repository level (ADR-040)', () async {
+      Future<String> dumpShoppingRows(Harness h) async {
+        final List<String> lines = <String>[];
+        for (final ShoppingListRow row in await h.db.select(h.db.shoppingLists).get()) {
+          final ShoppingList list = ShoppingList(
+            id: row.id,
+            name: row.name,
+            space: row.space,
+            groupId: row.groupId,
+            createdAt: row.createdAt.toUtc(),
+            updatedAt: row.updatedAt.toUtc(),
+            version: row.version,
+            deleted: row.deleted,
+          );
+          lines.add('L:${canonicalJson(list.toJson())}');
+        }
+        for (final ShoppingItemRow row in await h.db.select(h.db.shoppingListItems).get()) {
+          final ShoppingItem item = ShoppingItem(
+            id: row.id,
+            listId: row.listId,
+            productRef: row.productRef,
+            qtyNeeded: row.qtyNeeded,
+            unit: row.unit,
+            assigneeId: row.assigneeId,
+            note: row.note,
+            sortOrder: row.sortOrder,
+            takenQty: row.takenQty,
+            createdAt: row.createdAt.toUtc(),
+            updatedAt: row.updatedAt.toUtc(),
+            version: row.version,
+            deleted: row.deleted,
+          );
+          lines.add('I:${canonicalJson(item.toJson())}');
+        }
+        lines.sort();
+        return lines.join('\n');
+      }
+
+      final Harness x = await Harness().start(name: 'X', withFamily: true);
+      final Harness y = await Harness().start(name: 'Y', withFamily: true);
+      addTearDown(x.close);
+      addTearDown(y.close);
+      final GroupManifest m = manifest(
+        groupId: 'g1',
+        members: <GroupMember>[
+          member('me', name: 'Я', role: MemberRole.owner),
+          member('mom', name: 'Мама', role: MemberRole.editor),
+        ],
+      );
+      final ExportBundle bundleA = ExportBundle(
+        exportedAt: t0,
+        exportKind: ExportKind.group,
+        manifest: m,
+        authors: <AuthorProfile>[author('me', name: 'Я')],
+        products: <Product>[
+          gtinProduct(gtinA, name: 'Йогурт'),
+          gtinProduct(gtinB, name: 'Кефир'),
+        ],
+        shoppingLists: <ShoppingList>[
+          shoppingList(id: 'l1', name: 'От А', groupId: 'g1', version: 2),
+        ],
+        shoppingItems: <ShoppingItem>[
+          shoppingItem(
+            id: 'i-x',
+            listId: 'l1',
+            productRef: gtinA,
+            qtyNeeded: 2,
+            version: 2,
+          ),
+          shoppingItem(
+            id: 'i-y',
+            listId: 'l1',
+            productRef: gtinB,
+            qtyNeeded: 1,
+            version: 1,
+            deleted: true,
+          ),
+        ],
+      );
+      final ExportBundle bundleB = ExportBundle(
+        exportedAt: t0,
+        exportKind: ExportKind.group,
+        manifest: m,
+        authors: <AuthorProfile>[author('me', name: 'Я')],
+        products: <Product>[
+          gtinProduct(gtinA, name: 'Йогурт'),
+          gtinProduct(gtinB, name: 'Кефир'),
+        ],
+        shoppingLists: <ShoppingList>[
+          shoppingList(id: 'l1', name: 'От Б', groupId: 'g1', version: 3),
+        ],
+        shoppingItems: <ShoppingItem>[
+          shoppingItem(
+            id: 'i-x',
+            listId: 'l1',
+            productRef: gtinA,
+            qtyNeeded: 1,
+            version: 3,
+          ),
+          shoppingItem(
+            id: 'i-y',
+            listId: 'l1',
+            productRef: gtinB,
+            qtyNeeded: 4,
+            version: 2,
+          ),
+        ],
+      );
+
+      await x.repo.importBundle(bundleA);
+      await x.repo.importBundle(bundleB);
+      await y.repo.importBundle(bundleB);
+      await y.repo.importBundle(bundleA);
+
+      expect(await dumpShoppingRows(x), await dumpShoppingRows(y));
+      final ShoppingList list =
+          (await x.repo.watchShoppingLists(space: Space.group).first).single;
+      expect(list.name, 'От Б');
+      expect(list.version, 3);
+      final List<ShoppingItem> items = await x.repo.shoppingItemsForList('l1');
+      expect(items.singleWhere((ShoppingItem i) => i.productRef == gtinA).qtyNeeded, 1);
+      expect(items.singleWhere((ShoppingItem i) => i.productRef == gtinB).qtyNeeded, 4);
+
+      // Re-import is idempotent.
+      final ImportResult again = await x.repo.importBundle(bundleB);
+      expect(again.shoppingListsChanged, 0);
+      expect(again.shoppingItemsChanged, 0);
+      expect(await dumpShoppingRows(x), await dumpShoppingRows(y));
+    });
+
     test('schema, broken and invalid files are refused atomically (test 16)', () async {
       final Harness h = await Harness().start(withFamily: true);
       addTearDown(h.close);

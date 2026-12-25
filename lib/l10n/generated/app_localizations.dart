@@ -2050,6 +2050,84 @@ abstract class AppLocalizations {
   /// **'Фото в архиве не совпадает с SHA-256-хешем.'**
   String get importIssueArchivePhotoHash;
 
+  /// No description provided for @importIssueGroupHasPersonalLists.
+  ///
+  /// In ru, this message translates to:
+  /// **'Экспорт группы содержит личные списки покупок.'**
+  String get importIssueGroupHasPersonalLists;
+
+  /// No description provided for @importIssuePersonalHasLists.
+  ///
+  /// In ru, this message translates to:
+  /// **'Личный бэкап содержит списки покупок.'**
+  String get importIssuePersonalHasLists;
+
+  /// No description provided for @importIssueShoppingListWrongGroup.
+  ///
+  /// In ru, this message translates to:
+  /// **'Список покупок относится к другой группе.'**
+  String get importIssueShoppingListWrongGroup;
+
+  /// No description provided for @importIssueShoppingListIdentity.
+  ///
+  /// In ru, this message translates to:
+  /// **'Список покупок без идентификатора или названия.'**
+  String get importIssueShoppingListIdentity;
+
+  /// No description provided for @importIssueShoppingListVersion.
+  ///
+  /// In ru, this message translates to:
+  /// **'Список покупок с некорректной версией.'**
+  String get importIssueShoppingListVersion;
+
+  /// No description provided for @importIssueDuplicateShoppingList.
+  ///
+  /// In ru, this message translates to:
+  /// **'В файле есть повторяющийся список покупок.'**
+  String get importIssueDuplicateShoppingList;
+
+  /// No description provided for @importIssueShoppingItemIdentity.
+  ///
+  /// In ru, this message translates to:
+  /// **'Позиция списка без идентификатора, списка или товара.'**
+  String get importIssueShoppingItemIdentity;
+
+  /// No description provided for @importIssueShoppingItemMissingList.
+  ///
+  /// In ru, this message translates to:
+  /// **'Позиция списка ссылается на отсутствующий список.'**
+  String get importIssueShoppingItemMissingList;
+
+  /// No description provided for @importIssueShoppingItemMissingProduct.
+  ///
+  /// In ru, this message translates to:
+  /// **'Позиция списка ссылается на отсутствующий товар.'**
+  String get importIssueShoppingItemMissingProduct;
+
+  /// No description provided for @importIssueShoppingItemQty.
+  ///
+  /// In ru, this message translates to:
+  /// **'Позиция списка с некорректным количеством.'**
+  String get importIssueShoppingItemQty;
+
+  /// No description provided for @importIssueShoppingItemVersion.
+  ///
+  /// In ru, this message translates to:
+  /// **'Позиция списка с некорректной версией.'**
+  String get importIssueShoppingItemVersion;
+
+  /// No description provided for @importIssueDuplicateShoppingItem.
+  ///
+  /// In ru, this message translates to:
+  /// **'В файле есть повторяющаяся позиция списка.'**
+  String get importIssueDuplicateShoppingItem;
+
+  /// No description provided for @importPreviewShoppingLists.
+  ///
+  /// In ru, this message translates to:
+  /// **'Списки покупок: списков — {lists}, позиций — {items}'**
+  String importPreviewShoppingLists(int lists, int items);
+
   /// No description provided for @settingsTitle.
   ///
   /// In ru, this message translates to:

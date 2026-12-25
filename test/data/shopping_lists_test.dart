@@ -1,10 +1,50 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:tastememory/core/data/setting_keys.dart';
 import 'package:tastememory/core/data/tastememory_repository.dart';
+import 'package:tastememory/core/db/app_database.dart';
 import 'package:tastememory/core/models/models.dart';
 import 'package:tastememory/core/sync_core/export_format.dart';
 
 import '../support/test_harness.dart';
+
+/// Canonical dump of every stored shopping row (tombstones included, placement
+/// group id normalized, local takenQty ignored) for convergence assertions.
+Future<String> dumpShopping(TestHarness h) async {
+  final List<String> lines = <String>[];
+  for (final ShoppingListRow row in await h.db.select(h.db.shoppingLists).get()) {
+    final ShoppingList list = ShoppingList(
+      id: row.id,
+      name: row.name,
+      space: row.space,
+      groupId: '',
+      createdAt: row.createdAt.toUtc(),
+      updatedAt: row.updatedAt.toUtc(),
+      version: row.version,
+      deleted: row.deleted,
+    );
+    lines.add('L:${canonicalJson(list.toJson())}');
+  }
+  for (final ShoppingItemRow row in await h.db.select(h.db.shoppingListItems).get()) {
+    final ShoppingItem item = ShoppingItem(
+      id: row.id,
+      listId: row.listId,
+      productRef: row.productRef,
+      qtyNeeded: row.qtyNeeded,
+      unit: row.unit,
+      assigneeId: row.assigneeId,
+      note: row.note,
+      sortOrder: row.sortOrder,
+      takenQty: row.takenQty,
+      createdAt: row.createdAt.toUtc(),
+      updatedAt: row.updatedAt.toUtc(),
+      version: row.version,
+      deleted: row.deleted,
+    );
+    lines.add('I:${canonicalJson(item.toJson())}');
+  }
+  lines.sort();
+  return lines.join('\n');
+}
 
 void main() {
   setUpTestHarness();
@@ -147,5 +187,311 @@ void main() {
     expect(await h.repo.watchShoppingItems().first, isEmpty);
     // The catalog product itself stays.
     expect(await h.repo.productByRef(p.ref), isNotNull);
+  });
+
+  test('group lists travel in group/author bundles; personal lists never leak (ADR-040)', () async {
+    final TestHarness h = TestHarness();
+    addTearDown(h.close);
+    await h.onboard(name: 'Алиса', withFamily: true);
+    final GroupManifest group = await h.repo.createGroup(name: 'Семья');
+    final Product yogurt =
+        await h.repo.quickAddProduct(gtin14: '04605825007430', name: 'Йогурт');
+    final Product apples = await h.repo.createManualProduct(name: 'Яблоки Гала');
+    final ShoppingList personal =
+        await h.repo.createShoppingList(name: 'Личный список');
+    final ShoppingList groupList = await h.repo.createShoppingList(
+      name: 'Групповой список',
+      space: Space.group,
+    );
+    expect(groupList.groupId, group.groupId);
+    final String me = await h.myId();
+    await h.repo.addShoppingItem(
+      listId: groupList.id,
+      productRef: yogurt.ref,
+      qtyNeeded: 2,
+      unit: 'шт',
+    );
+    final ShoppingItem appleItem = (await h.repo.addShoppingItem(
+      listId: groupList.id,
+      productRef: apples.ref,
+      qtyNeeded: 3,
+      unit: 'кг',
+      assigneeId: me,
+      note: 'Сорт Гала',
+    ))
+        .item;
+    await h.repo.addShoppingItem(listId: personal.id, productRef: yogurt.ref);
+    await h.repo.setShoppingItemTaken(appleItem.id, 1);
+
+    final ExportBundle bundle = await h.repo.buildGroupExportBundle();
+    expect(bundle.shoppingLists.map((ShoppingList l) => l.id), <String>[groupList.id]);
+    expect(bundle.shoppingItems, hasLength(2));
+    // Products referenced only by group list lines travel with the bundle,
+    // including manual products without a barcode.
+    expect(
+      bundle.products.map((Product p) => p.ref),
+      containsAll(<String>[yogurt.ref, apples.ref]),
+    );
+    final String json = encodeExportBundle(bundle);
+    expect(json, contains('Групповой список'));
+    expect(json, isNot(contains('Личный список')));
+    expect(json, isNot(contains('taken_qty')));
+    final ShoppingItem appleJson = bundle.shoppingItems
+        .singleWhere((ShoppingItem i) => i.productRef == apples.ref);
+    expect(appleJson.assigneeId, me);
+    expect(appleJson.note, 'Сорт Гала');
+
+    // Author/LAN bundles carry the same collaborative group lists.
+    final ExportBundle author = await h.repo.buildAuthorExportBundle();
+    expect(author.shoppingLists.map((ShoppingList l) => l.id), <String>[groupList.id]);
+    expect(author.shoppingItems, hasLength(2));
+
+    // Personal backup never carries any shopping list.
+    final String personalJson =
+        encodeExportBundle(await h.repo.buildPersonalBackupBundle());
+    expect(personalJson, isNot(contains('Групповой список')));
+    expect(personalJson, isNot(contains('Личный список')));
+  });
+
+  test('group list/line deletion keeps tombstones; personal deletion stays physical', () async {
+    final TestHarness h = TestHarness();
+    addTearDown(h.close);
+    await h.onboard(name: 'Алиса', withFamily: true);
+    await h.repo.createGroup(name: 'Семья');
+    final Product yogurt =
+        await h.repo.quickAddProduct(gtin14: '04605825007430', name: 'Йогурт');
+
+    // Personal list: physical delete as before.
+    final ShoppingList personal = await h.repo.createShoppingList(name: 'Личный');
+    await h.repo.addShoppingItem(listId: personal.id, productRef: yogurt.ref);
+    await h.repo.deleteShoppingList(personal.id);
+    expect(await h.db.select(h.db.shoppingLists).get(), isEmpty);
+    expect(await h.db.select(h.db.shoppingListItems).get(), isEmpty);
+
+    // Group list: list and line tombstones with bumped versions.
+    final ShoppingList groupList = await h.repo.createShoppingList(
+      name: 'Групповой',
+      space: Space.group,
+    );
+    final ShoppingItem line = (await h.repo.addShoppingItem(
+      listId: groupList.id,
+      productRef: yogurt.ref,
+      qtyNeeded: 2,
+    ))
+        .item;
+    await h.repo.removeShoppingItem(line.id);
+    expect(await h.repo.shoppingItemsForList(groupList.id), isEmpty);
+    expect(await h.repo.shoppingItemForProduct(groupList.id, yogurt.ref), isNull);
+    ShoppingItemRow itemRow = await h.db.select(h.db.shoppingListItems).getSingle();
+    expect(itemRow.deleted, isTrue);
+    expect(itemRow.version, 2);
+
+    // Re-adding the product resurrects the same tombstone row with version+1.
+    final ShoppingAddResult revived = await h.repo.addShoppingItem(
+      listId: groupList.id,
+      productRef: yogurt.ref,
+      qtyNeeded: 4,
+    );
+    expect(revived.created, isFalse);
+    expect(revived.item.id, line.id);
+    expect(revived.item.deleted, isFalse);
+    expect(revived.item.version, 3);
+    expect(revived.item.qtyNeeded, 4);
+
+    // Deleting a group list tombstones both the list and its lines.
+    await h.repo.startShoppingList(groupList.id);
+    await h.repo.deleteShoppingList(groupList.id);
+    expect(await h.repo.shoppingListById(groupList.id), isNull);
+    expect(await h.repo.watchShoppingLists(space: Space.group).first, isEmpty);
+    expect(await h.repo.watchShoppingItems().first, isEmpty);
+    final ShoppingListRow listRow = await h.db.select(h.db.shoppingLists).getSingle();
+    expect(listRow.deleted, isTrue);
+    expect(listRow.version, 2);
+    itemRow = await h.db.select(h.db.shoppingListItems).getSingle();
+    expect(itemRow.deleted, isTrue);
+    expect(itemRow.version, 4);
+    expect(await h.repo.getSetting(SettingKeys.activeShoppingListId), '');
+  });
+
+  test('two devices merge offline edits of group lists; tombstones sync; takenQty stays local (ADR-040)', () async {
+    final TestHarness alice = TestHarness();
+    final TestHarness bob = TestHarness();
+    addTearDown(alice.close);
+    addTearDown(bob.close);
+    await alice.onboard(name: 'Алиса', withFamily: true);
+    await bob.onboard(name: 'Боб', withFamily: true);
+    await alice.repo.createGroup(name: 'Семья Алисы');
+    await bob.repo.createGroup(name: 'Семья Боба');
+
+    const String cheeseGtin = '05449000000996';
+    const String milkGtin = '04610003252786';
+    final Product yogurt = await alice.repo.quickAddProduct(
+      gtin14: '04605825007430',
+      name: 'Йогурт',
+    );
+    final Product cheese =
+        await alice.repo.quickAddProduct(gtin14: cheeseGtin, name: 'Сыр');
+    final ShoppingList list = await alice.repo.createShoppingList(
+      name: 'Выходные',
+      space: Space.group,
+    );
+    final ShoppingItem yogurtItem = (await alice.repo.addShoppingItem(
+      listId: list.id,
+      productRef: yogurt.ref,
+      qtyNeeded: 2,
+    ))
+        .item;
+    await alice.repo.addShoppingItem(
+      listId: list.id,
+      productRef: cheese.ref,
+      qtyNeeded: 1,
+    );
+
+    // Initial sync Alice -> Bob brings the group list, lines and products.
+    final ExportBundle initial = await alice.repo.buildGroupExportBundle();
+    final ImportPreview preview = await bob.repo.previewImportBundle(initial);
+    expect(preview.newShoppingLists, 1);
+    expect(preview.newShoppingItems, 2);
+    await bob.repo.importBundle(initial);
+    expect(
+      (await bob.repo.watchShoppingLists(space: Space.group).first).single.name,
+      'Выходные',
+    );
+    List<ShoppingItem> bobItems = await bob.repo.shoppingItemsForList(list.id);
+    expect(
+      bobItems.map((ShoppingItem i) => i.productRef),
+      containsAll(<String>[yogurt.ref, cheese.ref]),
+    );
+    expect(bobItems.every((ShoppingItem i) => i.takenQty == 0), isTrue);
+
+    // Offline edits on both devices. Bob creates the same catalog product
+    // independently and adds it to the same list (different line UUIDs).
+    final Product bobMilk = await bob.repo.quickAddProduct(
+      gtin14: milkGtin,
+      name: 'Молоко',
+    );
+    final Product aliceMilk = await alice.repo.quickAddProduct(
+      gtin14: milkGtin,
+      name: 'Молоко',
+    );
+    expect(bobMilk.ref, aliceMilk.ref);
+
+    await alice.repo.renameShoppingList(list.id, 'Пикник');
+    await alice.repo.removeShoppingItem(yogurtItem.id);
+    final ShoppingItem aliceCheese =
+        (await alice.repo.shoppingItemForProduct(list.id, cheese.ref))!;
+    await alice.repo.updateShoppingItem(id: aliceCheese.id, qtyNeeded: 3);
+    final Product apples = await alice.repo.createManualProduct(name: 'Яблоки Гала');
+    await alice.repo.addShoppingItem(
+      listId: list.id,
+      productRef: apples.ref,
+      qtyNeeded: 2,
+      unit: 'шт',
+    );
+    await alice.repo.addShoppingItem(
+      listId: list.id,
+      productRef: aliceMilk.ref,
+      qtyNeeded: 2,
+    );
+
+    // Bob: local taken progress, re-add of the yogurt line (tie with Alice's
+    // tombstone at version 2), quantity bump of cheese, independent milk line.
+    final ShoppingItem bobCheese =
+        (await bob.repo.shoppingItemForProduct(list.id, cheese.ref))!;
+    await bob.repo.addShoppingItem(
+      listId: list.id,
+      productRef: cheese.ref,
+      qtyNeeded: 1,
+    );
+    await bob.repo.setShoppingItemTaken(bobCheese.id, 1);
+    await bob.repo.addShoppingItem(
+      listId: list.id,
+      productRef: yogurt.ref,
+      qtyNeeded: 2,
+    );
+    await bob.repo.addShoppingItem(
+      listId: list.id,
+      productRef: bobMilk.ref,
+      qtyNeeded: 5,
+    );
+    bobItems = await bob.repo.shoppingItemsForList(list.id);
+    expect(bobItems.singleWhere((ShoppingItem i) => i.productRef == cheese.ref).qtyNeeded, 2);
+
+    final ExportBundle aliceBundle = await alice.repo.buildGroupExportBundle();
+    final ExportBundle bobBundle = await bob.repo.buildGroupExportBundle();
+    await bob.repo.importBundle(aliceBundle);
+    await alice.repo.importBundle(bobBundle);
+
+    // Both devices converge to identical planned state.
+    expect(await dumpShopping(alice), await dumpShopping(bob));
+    for (final TestHarness h in <TestHarness>[alice, bob]) {
+      final List<ShoppingList> lists =
+          await h.repo.watchShoppingLists(space: Space.group).first;
+      expect(lists.single.name, 'Пикник');
+      final List<ShoppingItem> items = await h.repo.shoppingItemsForList(list.id);
+      final Map<String, int> needed = <String, int>{
+        for (final ShoppingItem i in items) i.productRef: i.qtyNeeded,
+      };
+      // Removed line stays removed; cheese winner is qty 3; one milk line
+      // (concurrent adds collapse to the same list+product line).
+      expect(needed.containsKey(yogurt.ref), isFalse);
+      expect(needed[cheese.ref], 3);
+      expect(needed[apples.ref], 2);
+      expect(needed[milkGtin], isNotNull);
+      expect(items.where((ShoppingItem i) => i.productRef == milkGtin), hasLength(1));
+      expect(
+        (await h.repo.watchShoppingLists(space: Space.personal).first),
+        isEmpty,
+      );
+    }
+    // Local taken progress is never transferred/overwritten by imports; it is
+    // preserved on the device where it was made (and clamped to the new qty).
+    expect(
+      (await bob.repo.shoppingItemForProduct(list.id, cheese.ref))!.takenQty,
+      1,
+    );
+    expect(
+      (await alice.repo.shoppingItemForProduct(list.id, cheese.ref))!.takenQty,
+      0,
+    );
+
+    // Re-importing the same bundle is a no-op for preview and import.
+    final ImportPreview again = await alice.repo.previewImportBundle(bobBundle);
+    expect(again.newShoppingLists, 0);
+    expect(again.updatedShoppingLists, 0);
+    expect(again.newShoppingItems, 0);
+    expect(again.updatedShoppingItems, 0);
+    final String before = await dumpShopping(alice);
+    final ImportResult result = await alice.repo.importBundle(bobBundle);
+    expect(result.shoppingListsChanged, 0);
+    expect(result.shoppingItemsChanged, 0);
+    expect(await dumpShopping(alice), before);
+  });
+
+  test('removeGroupFromDevice drops group lists and keeps personal lists', () async {
+    final TestHarness h = TestHarness();
+    addTearDown(h.close);
+    await h.onboard(name: 'Алиса', withFamily: true);
+    final GroupManifest group = await h.repo.createGroup(name: 'Семья');
+    final Product p = await h.repo.createManualProduct(name: 'Хлеб');
+    final ShoppingList personal = await h.repo.createShoppingList(name: 'Личный');
+    await h.repo.addShoppingItem(listId: personal.id, productRef: p.ref);
+    final ShoppingList groupList = await h.repo.createShoppingList(
+      name: 'Групповой',
+      space: Space.group,
+    );
+    await h.repo.addShoppingItem(listId: groupList.id, productRef: p.ref);
+    await h.repo.startShoppingList(groupList.id);
+
+    await h.repo.removeGroupFromDevice(group.groupId);
+
+    expect(await h.repo.shoppingListById(groupList.id), isNull);
+    expect(await h.repo.shoppingListById(personal.id), isNotNull);
+    expect(await h.repo.shoppingItemsForList(personal.id), hasLength(1));
+    expect(await h.repo.getSetting(SettingKeys.activeShoppingListId), '');
+    final List<ShoppingListRow> listRows = await h.db.select(h.db.shoppingLists).get();
+    expect(listRows.map((ShoppingListRow r) => r.id), <String>[personal.id]);
+    final List<ShoppingItemRow> itemRows = await h.db.select(h.db.shoppingListItems).get();
+    expect(itemRows.map((ShoppingItemRow r) => r.listId), <String>[personal.id]);
   });
 }

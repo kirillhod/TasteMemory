@@ -1148,6 +1148,59 @@ class AppLocalizationsEn extends AppLocalizations {
       'A photo in the archive does not match its SHA-256 hash.';
 
   @override
+  String get importIssueGroupHasPersonalLists =>
+      'The group export contains personal shopping lists.';
+
+  @override
+  String get importIssuePersonalHasLists =>
+      'The personal backup contains shopping lists.';
+
+  @override
+  String get importIssueShoppingListWrongGroup =>
+      'A shopping list belongs to another group.';
+
+  @override
+  String get importIssueShoppingListIdentity =>
+      'A shopping list has no identifier or name.';
+
+  @override
+  String get importIssueShoppingListVersion =>
+      'A shopping list has an invalid version.';
+
+  @override
+  String get importIssueDuplicateShoppingList =>
+      'The file contains a duplicate shopping list.';
+
+  @override
+  String get importIssueShoppingItemIdentity =>
+      'A shopping list line has no identifier, list or product.';
+
+  @override
+  String get importIssueShoppingItemMissingList =>
+      'A shopping list line references a missing list.';
+
+  @override
+  String get importIssueShoppingItemMissingProduct =>
+      'A shopping list line references a missing product.';
+
+  @override
+  String get importIssueShoppingItemQty =>
+      'A shopping list line has an invalid quantity.';
+
+  @override
+  String get importIssueShoppingItemVersion =>
+      'A shopping list line has an invalid version.';
+
+  @override
+  String get importIssueDuplicateShoppingItem =>
+      'The file contains a duplicate shopping list line.';
+
+  @override
+  String importPreviewShoppingLists(int lists, int items) {
+    return 'Shopping lists: $lists lists, $items items';
+  }
+
+  @override
   String get settingsTitle => 'Settings';
 
   @override

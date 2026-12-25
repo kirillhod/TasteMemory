@@ -45,6 +45,18 @@ enum ImportIssue {
   aliasMissingProduct,
   duplicateAlias,
   archivePhotoHashMismatch,
+  groupHasPersonalShoppingLists,
+  personalBackupHasShoppingLists,
+  shoppingListWrongGroup,
+  shoppingListMissingIdentity,
+  shoppingListInvalidVersion,
+  duplicateShoppingList,
+  shoppingItemMissingIdentity,
+  shoppingItemMissingList,
+  shoppingItemMissingProduct,
+  shoppingItemInvalidQty,
+  shoppingItemInvalidVersion,
+  duplicateShoppingItem,
 }
 
 class ImportFormatException implements Exception {
@@ -148,6 +160,8 @@ void _validateBundle(ExportBundle bundle) {
       bundle.products.any((Product p) => p.schemaVersion != kSchemaVersion) ||
       bundle.verdicts.any((Verdict v) => v.schemaVersion != kSchemaVersion) ||
       bundle.authors.any((AuthorProfile a) => a.schemaVersion != kSchemaVersion) ||
+      bundle.shoppingLists.any((ShoppingList l) => l.schemaVersion != kSchemaVersion) ||
+      bundle.shoppingItems.any((ShoppingItem i) => i.schemaVersion != kSchemaVersion) ||
       (bundle.manifest != null &&
           bundle.manifest!.schemaVersion != kSchemaVersion)) {
     fail(ImportIssue.incompatibleSchema);
@@ -162,12 +176,23 @@ void _validateBundle(ExportBundle bundle) {
         // Physical privacy: a group bundle with personal verdicts is malformed.
         fail(ImportIssue.groupHasPersonalVerdicts);
       }
+      if (bundle.shoppingLists.any((ShoppingList l) => l.space != Space.group)) {
+        fail(ImportIssue.groupHasPersonalShoppingLists);
+      }
+      if (bundle.shoppingLists.any(
+        (ShoppingList l) => l.groupId != bundle.manifest!.groupId,
+      )) {
+        fail(ImportIssue.shoppingListWrongGroup);
+      }
     case ExportKind.personalBackup:
       if (bundle.manifest != null) {
         fail(ImportIssue.personalBackupHasManifest);
       }
       if (bundle.verdicts.any((Verdict v) => v.space != Space.personal)) {
         fail(ImportIssue.personalBackupHasGroupVerdicts);
+      }
+      if (bundle.shoppingLists.isNotEmpty || bundle.shoppingItems.isNotEmpty) {
+        fail(ImportIssue.personalBackupHasShoppingLists);
       }
   }
 
@@ -261,6 +286,46 @@ void _validateBundle(ExportBundle bundle) {
     }
     if (!aliasCodes.add(alias.code)) {
       fail(ImportIssue.duplicateAlias, alias.code);
+    }
+  }
+
+  // --- Shopping lists (group bundles only, ADR-040) ------------------------
+  final Set<String> listIds = <String>{};
+  for (final ShoppingList list in bundle.shoppingLists) {
+    if (list.id.isEmpty || list.name.trim().isEmpty) {
+      fail(ImportIssue.shoppingListMissingIdentity, list.id);
+    }
+    if (list.version < 1) {
+      fail(ImportIssue.shoppingListInvalidVersion, list.id);
+    }
+    if (!listIds.add(list.id)) {
+      fail(ImportIssue.duplicateShoppingList, list.id);
+    }
+  }
+
+  final Set<String> itemIds = <String>{};
+  final Set<String> itemLineKeys = <String>{};
+  for (final ShoppingItem item in bundle.shoppingItems) {
+    if (item.id.isEmpty || item.listId.isEmpty || item.productRef.isEmpty) {
+      fail(ImportIssue.shoppingItemMissingIdentity, item.id);
+    }
+    if (!listIds.contains(item.listId)) {
+      fail(ImportIssue.shoppingItemMissingList, item.id);
+    }
+    if (!productRefs.contains(item.productRef)) {
+      fail(ImportIssue.shoppingItemMissingProduct, item.productRef);
+    }
+    if (item.qtyNeeded < 1) {
+      fail(ImportIssue.shoppingItemInvalidQty, item.id);
+    }
+    if (item.version < 1) {
+      fail(ImportIssue.shoppingItemInvalidVersion, item.id);
+    }
+    if (!itemIds.add(item.id)) {
+      fail(ImportIssue.duplicateShoppingItem, item.id);
+    }
+    if (!itemLineKeys.add('${item.listId}|${item.productRef}')) {
+      fail(ImportIssue.duplicateShoppingItem, item.id);
     }
   }
 }

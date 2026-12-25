@@ -1806,7 +1806,7 @@ as int,
 /// @nodoc
 mixin _$ShoppingList {
 
- String get id; String get name; Space get space;@JsonKey(name: 'group_id') String get groupId;@JsonKey(name: 'created_at') DateTime get createdAt;@JsonKey(name: 'updated_at') DateTime get updatedAt;@JsonKey(name: 'schema_version') int get schemaVersion;
+ String get id; String get name; Space get space;@JsonKey(name: 'group_id') String get groupId;@JsonKey(name: 'created_at') DateTime get createdAt;@JsonKey(name: 'updated_at') DateTime get updatedAt; int get version; bool get deleted;@JsonKey(name: 'schema_version') int get schemaVersion;
 /// Create a copy of ShoppingList
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -1820,20 +1820,20 @@ $ShoppingListCopyWith<ShoppingList> get copyWith => _$ShoppingListCopyWithImpl<S
 @override
 bool operator ==(Object other) {
   final _this = this as ShoppingList;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is ShoppingList&&(identical(other.id, _this.id) || other.id == _this.id)&&(identical(other.name, _this.name) || other.name == _this.name)&&(identical(other.space, _this.space) || other.space == _this.space)&&(identical(other.groupId, _this.groupId) || other.groupId == _this.groupId)&&(identical(other.createdAt, _this.createdAt) || other.createdAt == _this.createdAt)&&(identical(other.updatedAt, _this.updatedAt) || other.updatedAt == _this.updatedAt)&&(identical(other.schemaVersion, _this.schemaVersion) || other.schemaVersion == _this.schemaVersion));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is ShoppingList&&(identical(other.id, _this.id) || other.id == _this.id)&&(identical(other.name, _this.name) || other.name == _this.name)&&(identical(other.space, _this.space) || other.space == _this.space)&&(identical(other.groupId, _this.groupId) || other.groupId == _this.groupId)&&(identical(other.createdAt, _this.createdAt) || other.createdAt == _this.createdAt)&&(identical(other.updatedAt, _this.updatedAt) || other.updatedAt == _this.updatedAt)&&(identical(other.version, _this.version) || other.version == _this.version)&&(identical(other.deleted, _this.deleted) || other.deleted == _this.deleted)&&(identical(other.schemaVersion, _this.schemaVersion) || other.schemaVersion == _this.schemaVersion));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
   final _this = this as ShoppingList;
-  return Object.hash(runtimeType,_this.id,_this.name,_this.space,_this.groupId,_this.createdAt,_this.updatedAt,_this.schemaVersion);
+  return Object.hash(runtimeType,_this.id,_this.name,_this.space,_this.groupId,_this.createdAt,_this.updatedAt,_this.version,_this.deleted,_this.schemaVersion);
 }
 
 @override
 String toString() {
   final _this = this as ShoppingList;
-  return 'ShoppingList(id: ${_this.id}, name: ${_this.name}, space: ${_this.space}, groupId: ${_this.groupId}, createdAt: ${_this.createdAt}, updatedAt: ${_this.updatedAt}, schemaVersion: ${_this.schemaVersion})';
+  return 'ShoppingList(id: ${_this.id}, name: ${_this.name}, space: ${_this.space}, groupId: ${_this.groupId}, createdAt: ${_this.createdAt}, updatedAt: ${_this.updatedAt}, version: ${_this.version}, deleted: ${_this.deleted}, schemaVersion: ${_this.schemaVersion})';
 }
 
 
@@ -1844,7 +1844,7 @@ abstract mixin class $ShoppingListCopyWith<$Res>  {
   factory $ShoppingListCopyWith(ShoppingList value, $Res Function(ShoppingList) _then) = _$ShoppingListCopyWithImpl;
 @useResult
 $Res call({
- String id, String name, Space space,@JsonKey(name: 'group_id') String groupId,@JsonKey(name: 'created_at') DateTime createdAt,@JsonKey(name: 'updated_at') DateTime updatedAt,@JsonKey(name: 'schema_version') int schemaVersion
+ String id, String name, Space space,@JsonKey(name: 'group_id') String groupId,@JsonKey(name: 'created_at') DateTime createdAt,@JsonKey(name: 'updated_at') DateTime updatedAt, int version, bool deleted,@JsonKey(name: 'schema_version') int schemaVersion
 });
 
 
@@ -1861,7 +1861,7 @@ class _$ShoppingListCopyWithImpl<$Res>
 
 /// Create a copy of ShoppingList
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? name = null,Object? space = null,Object? groupId = null,Object? createdAt = null,Object? updatedAt = null,Object? schemaVersion = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? name = null,Object? space = null,Object? groupId = null,Object? createdAt = null,Object? updatedAt = null,Object? version = null,Object? deleted = null,Object? schemaVersion = null,}) {
   return _then(ShoppingList(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as String,name: null == name ? _self.name : name // ignore: cast_nullable_to_non_nullable
@@ -1869,7 +1869,9 @@ as String,space: null == space ? _self.space : space // ignore: cast_nullable_to
 as Space,groupId: null == groupId ? _self.groupId : groupId // ignore: cast_nullable_to_non_nullable
 as String,createdAt: null == createdAt ? _self.createdAt : createdAt // ignore: cast_nullable_to_non_nullable
 as DateTime,updatedAt: null == updatedAt ? _self.updatedAt : updatedAt // ignore: cast_nullable_to_non_nullable
-as DateTime,schemaVersion: null == schemaVersion ? _self.schemaVersion : schemaVersion // ignore: cast_nullable_to_non_nullable
+as DateTime,version: null == version ? _self.version : version // ignore: cast_nullable_to_non_nullable
+as int,deleted: null == deleted ? _self.deleted : deleted // ignore: cast_nullable_to_non_nullable
+as bool,schemaVersion: null == schemaVersion ? _self.schemaVersion : schemaVersion // ignore: cast_nullable_to_non_nullable
 as int,
   ));
 }
@@ -1955,10 +1957,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String id,  String name,  Space space, @JsonKey(name: 'group_id')  String groupId, @JsonKey(name: 'created_at')  DateTime createdAt, @JsonKey(name: 'updated_at')  DateTime updatedAt, @JsonKey(name: 'schema_version')  int schemaVersion)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String id,  String name,  Space space, @JsonKey(name: 'group_id')  String groupId, @JsonKey(name: 'created_at')  DateTime createdAt, @JsonKey(name: 'updated_at')  DateTime updatedAt,  int version,  bool deleted, @JsonKey(name: 'schema_version')  int schemaVersion)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _ShoppingList() when $default != null:
-return $default(_that.id,_that.name,_that.space,_that.groupId,_that.createdAt,_that.updatedAt,_that.schemaVersion);case _:
+return $default(_that.id,_that.name,_that.space,_that.groupId,_that.createdAt,_that.updatedAt,_that.version,_that.deleted,_that.schemaVersion);case _:
   return orElse();
 
 }
@@ -1976,10 +1978,10 @@ return $default(_that.id,_that.name,_that.space,_that.groupId,_that.createdAt,_t
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String id,  String name,  Space space, @JsonKey(name: 'group_id')  String groupId, @JsonKey(name: 'created_at')  DateTime createdAt, @JsonKey(name: 'updated_at')  DateTime updatedAt, @JsonKey(name: 'schema_version')  int schemaVersion)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String id,  String name,  Space space, @JsonKey(name: 'group_id')  String groupId, @JsonKey(name: 'created_at')  DateTime createdAt, @JsonKey(name: 'updated_at')  DateTime updatedAt,  int version,  bool deleted, @JsonKey(name: 'schema_version')  int schemaVersion)  $default,) {final _that = this;
 switch (_that) {
 case _ShoppingList():
-return $default(_that.id,_that.name,_that.space,_that.groupId,_that.createdAt,_that.updatedAt,_that.schemaVersion);case _:
+return $default(_that.id,_that.name,_that.space,_that.groupId,_that.createdAt,_that.updatedAt,_that.version,_that.deleted,_that.schemaVersion);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -1996,10 +1998,10 @@ return $default(_that.id,_that.name,_that.space,_that.groupId,_that.createdAt,_t
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String id,  String name,  Space space, @JsonKey(name: 'group_id')  String groupId, @JsonKey(name: 'created_at')  DateTime createdAt, @JsonKey(name: 'updated_at')  DateTime updatedAt, @JsonKey(name: 'schema_version')  int schemaVersion)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String id,  String name,  Space space, @JsonKey(name: 'group_id')  String groupId, @JsonKey(name: 'created_at')  DateTime createdAt, @JsonKey(name: 'updated_at')  DateTime updatedAt,  int version,  bool deleted, @JsonKey(name: 'schema_version')  int schemaVersion)?  $default,) {final _that = this;
 switch (_that) {
 case _ShoppingList() when $default != null:
-return $default(_that.id,_that.name,_that.space,_that.groupId,_that.createdAt,_that.updatedAt,_that.schemaVersion);case _:
+return $default(_that.id,_that.name,_that.space,_that.groupId,_that.createdAt,_that.updatedAt,_that.version,_that.deleted,_that.schemaVersion);case _:
   return null;
 
 }
@@ -2011,7 +2013,7 @@ return $default(_that.id,_that.name,_that.space,_that.groupId,_that.createdAt,_t
 @JsonSerializable()
 
 class _ShoppingList implements ShoppingList {
-  const _ShoppingList({required this.id, required this.name, this.space = Space.personal, @JsonKey(name: 'group_id') this.groupId = '', @JsonKey(name: 'created_at') required this.createdAt, @JsonKey(name: 'updated_at') required this.updatedAt, @JsonKey(name: 'schema_version') this.schemaVersion = kSchemaVersion});
+  const _ShoppingList({required this.id, required this.name, this.space = Space.personal, @JsonKey(name: 'group_id') this.groupId = '', @JsonKey(name: 'created_at') required this.createdAt, @JsonKey(name: 'updated_at') required this.updatedAt, this.version = 1, this.deleted = false, @JsonKey(name: 'schema_version') this.schemaVersion = kSchemaVersion});
   factory _ShoppingList.fromJson(Map<String, dynamic> json) => _$ShoppingListFromJson(json);
 
 @override final  String id;
@@ -2020,6 +2022,8 @@ class _ShoppingList implements ShoppingList {
 @override@JsonKey(name: 'group_id') final  String groupId;
 @override@JsonKey(name: 'created_at') final  DateTime createdAt;
 @override@JsonKey(name: 'updated_at') final  DateTime updatedAt;
+@override@JsonKey() final  int version;
+@override@JsonKey() final  bool deleted;
 @override@JsonKey(name: 'schema_version') final  int schemaVersion;
 
 /// Create a copy of ShoppingList
@@ -2035,18 +2039,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _ShoppingList&&(identical(other.id, id) || other.id == id)&&(identical(other.name, name) || other.name == name)&&(identical(other.space, space) || other.space == space)&&(identical(other.groupId, groupId) || other.groupId == groupId)&&(identical(other.createdAt, createdAt) || other.createdAt == createdAt)&&(identical(other.updatedAt, updatedAt) || other.updatedAt == updatedAt)&&(identical(other.schemaVersion, schemaVersion) || other.schemaVersion == schemaVersion));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _ShoppingList&&(identical(other.id, id) || other.id == id)&&(identical(other.name, name) || other.name == name)&&(identical(other.space, space) || other.space == space)&&(identical(other.groupId, groupId) || other.groupId == groupId)&&(identical(other.createdAt, createdAt) || other.createdAt == createdAt)&&(identical(other.updatedAt, updatedAt) || other.updatedAt == updatedAt)&&(identical(other.version, version) || other.version == version)&&(identical(other.deleted, deleted) || other.deleted == deleted)&&(identical(other.schemaVersion, schemaVersion) || other.schemaVersion == schemaVersion));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
-    return Object.hash(runtimeType,id,name,space,groupId,createdAt,updatedAt,schemaVersion);
+    return Object.hash(runtimeType,id,name,space,groupId,createdAt,updatedAt,version,deleted,schemaVersion);
 }
 
 @override
 String toString() {
-    return 'ShoppingList(id: $id, name: $name, space: $space, groupId: $groupId, createdAt: $createdAt, updatedAt: $updatedAt, schemaVersion: $schemaVersion)';
+    return 'ShoppingList(id: $id, name: $name, space: $space, groupId: $groupId, createdAt: $createdAt, updatedAt: $updatedAt, version: $version, deleted: $deleted, schemaVersion: $schemaVersion)';
 }
 
 
@@ -2057,7 +2061,7 @@ abstract mixin class _$ShoppingListCopyWith<$Res> implements $ShoppingListCopyWi
   factory _$ShoppingListCopyWith(_ShoppingList value, $Res Function(_ShoppingList) _then) = __$ShoppingListCopyWithImpl;
 @override @useResult
 $Res call({
- String id, String name, Space space,@JsonKey(name: 'group_id') String groupId,@JsonKey(name: 'created_at') DateTime createdAt,@JsonKey(name: 'updated_at') DateTime updatedAt,@JsonKey(name: 'schema_version') int schemaVersion
+ String id, String name, Space space,@JsonKey(name: 'group_id') String groupId,@JsonKey(name: 'created_at') DateTime createdAt,@JsonKey(name: 'updated_at') DateTime updatedAt, int version, bool deleted,@JsonKey(name: 'schema_version') int schemaVersion
 });
 
 
@@ -2074,7 +2078,7 @@ class __$ShoppingListCopyWithImpl<$Res>
 
 /// Create a copy of ShoppingList
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? name = null,Object? space = null,Object? groupId = null,Object? createdAt = null,Object? updatedAt = null,Object? schemaVersion = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? name = null,Object? space = null,Object? groupId = null,Object? createdAt = null,Object? updatedAt = null,Object? version = null,Object? deleted = null,Object? schemaVersion = null,}) {
   return _then(_ShoppingList(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as String,name: null == name ? _self.name : name // ignore: cast_nullable_to_non_nullable
@@ -2082,7 +2086,9 @@ as String,space: null == space ? _self.space : space // ignore: cast_nullable_to
 as Space,groupId: null == groupId ? _self.groupId : groupId // ignore: cast_nullable_to_non_nullable
 as String,createdAt: null == createdAt ? _self.createdAt : createdAt // ignore: cast_nullable_to_non_nullable
 as DateTime,updatedAt: null == updatedAt ? _self.updatedAt : updatedAt // ignore: cast_nullable_to_non_nullable
-as DateTime,schemaVersion: null == schemaVersion ? _self.schemaVersion : schemaVersion // ignore: cast_nullable_to_non_nullable
+as DateTime,version: null == version ? _self.version : version // ignore: cast_nullable_to_non_nullable
+as int,deleted: null == deleted ? _self.deleted : deleted // ignore: cast_nullable_to_non_nullable
+as bool,schemaVersion: null == schemaVersion ? _self.schemaVersion : schemaVersion // ignore: cast_nullable_to_non_nullable
 as int,
   ));
 }
@@ -2094,7 +2100,7 @@ as int,
 /// @nodoc
 mixin _$ShoppingItem {
 
- String get id;@JsonKey(name: 'list_id') String get listId;@JsonKey(name: 'product_ref') String get productRef;@JsonKey(name: 'qty_needed') int get qtyNeeded; String? get unit;@JsonKey(name: 'assignee_id') String? get assigneeId; String? get note;@JsonKey(name: 'sort_order') int get sortOrder;@JsonKey(includeFromJson: false, includeToJson: false) int get takenQty;@JsonKey(name: 'created_at') DateTime get createdAt;@JsonKey(name: 'updated_at') DateTime get updatedAt; int get version;@JsonKey(name: 'schema_version') int get schemaVersion;
+ String get id;@JsonKey(name: 'list_id') String get listId;@JsonKey(name: 'product_ref') String get productRef;@JsonKey(name: 'qty_needed') int get qtyNeeded; String? get unit;@JsonKey(name: 'assignee_id') String? get assigneeId; String? get note;@JsonKey(name: 'sort_order') int get sortOrder;@JsonKey(includeFromJson: false, includeToJson: false) int get takenQty;@JsonKey(name: 'created_at') DateTime get createdAt;@JsonKey(name: 'updated_at') DateTime get updatedAt; int get version; bool get deleted;@JsonKey(name: 'schema_version') int get schemaVersion;
 /// Create a copy of ShoppingItem
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -2108,20 +2114,20 @@ $ShoppingItemCopyWith<ShoppingItem> get copyWith => _$ShoppingItemCopyWithImpl<S
 @override
 bool operator ==(Object other) {
   final _this = this as ShoppingItem;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is ShoppingItem&&(identical(other.id, _this.id) || other.id == _this.id)&&(identical(other.listId, _this.listId) || other.listId == _this.listId)&&(identical(other.productRef, _this.productRef) || other.productRef == _this.productRef)&&(identical(other.qtyNeeded, _this.qtyNeeded) || other.qtyNeeded == _this.qtyNeeded)&&(identical(other.unit, _this.unit) || other.unit == _this.unit)&&(identical(other.assigneeId, _this.assigneeId) || other.assigneeId == _this.assigneeId)&&(identical(other.note, _this.note) || other.note == _this.note)&&(identical(other.sortOrder, _this.sortOrder) || other.sortOrder == _this.sortOrder)&&(identical(other.takenQty, _this.takenQty) || other.takenQty == _this.takenQty)&&(identical(other.createdAt, _this.createdAt) || other.createdAt == _this.createdAt)&&(identical(other.updatedAt, _this.updatedAt) || other.updatedAt == _this.updatedAt)&&(identical(other.version, _this.version) || other.version == _this.version)&&(identical(other.schemaVersion, _this.schemaVersion) || other.schemaVersion == _this.schemaVersion));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is ShoppingItem&&(identical(other.id, _this.id) || other.id == _this.id)&&(identical(other.listId, _this.listId) || other.listId == _this.listId)&&(identical(other.productRef, _this.productRef) || other.productRef == _this.productRef)&&(identical(other.qtyNeeded, _this.qtyNeeded) || other.qtyNeeded == _this.qtyNeeded)&&(identical(other.unit, _this.unit) || other.unit == _this.unit)&&(identical(other.assigneeId, _this.assigneeId) || other.assigneeId == _this.assigneeId)&&(identical(other.note, _this.note) || other.note == _this.note)&&(identical(other.sortOrder, _this.sortOrder) || other.sortOrder == _this.sortOrder)&&(identical(other.takenQty, _this.takenQty) || other.takenQty == _this.takenQty)&&(identical(other.createdAt, _this.createdAt) || other.createdAt == _this.createdAt)&&(identical(other.updatedAt, _this.updatedAt) || other.updatedAt == _this.updatedAt)&&(identical(other.version, _this.version) || other.version == _this.version)&&(identical(other.deleted, _this.deleted) || other.deleted == _this.deleted)&&(identical(other.schemaVersion, _this.schemaVersion) || other.schemaVersion == _this.schemaVersion));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
   final _this = this as ShoppingItem;
-  return Object.hash(runtimeType,_this.id,_this.listId,_this.productRef,_this.qtyNeeded,_this.unit,_this.assigneeId,_this.note,_this.sortOrder,_this.takenQty,_this.createdAt,_this.updatedAt,_this.version,_this.schemaVersion);
+  return Object.hash(runtimeType,_this.id,_this.listId,_this.productRef,_this.qtyNeeded,_this.unit,_this.assigneeId,_this.note,_this.sortOrder,_this.takenQty,_this.createdAt,_this.updatedAt,_this.version,_this.deleted,_this.schemaVersion);
 }
 
 @override
 String toString() {
   final _this = this as ShoppingItem;
-  return 'ShoppingItem(id: ${_this.id}, listId: ${_this.listId}, productRef: ${_this.productRef}, qtyNeeded: ${_this.qtyNeeded}, unit: ${_this.unit}, assigneeId: ${_this.assigneeId}, note: ${_this.note}, sortOrder: ${_this.sortOrder}, takenQty: ${_this.takenQty}, createdAt: ${_this.createdAt}, updatedAt: ${_this.updatedAt}, version: ${_this.version}, schemaVersion: ${_this.schemaVersion})';
+  return 'ShoppingItem(id: ${_this.id}, listId: ${_this.listId}, productRef: ${_this.productRef}, qtyNeeded: ${_this.qtyNeeded}, unit: ${_this.unit}, assigneeId: ${_this.assigneeId}, note: ${_this.note}, sortOrder: ${_this.sortOrder}, takenQty: ${_this.takenQty}, createdAt: ${_this.createdAt}, updatedAt: ${_this.updatedAt}, version: ${_this.version}, deleted: ${_this.deleted}, schemaVersion: ${_this.schemaVersion})';
 }
 
 
@@ -2132,7 +2138,7 @@ abstract mixin class $ShoppingItemCopyWith<$Res>  {
   factory $ShoppingItemCopyWith(ShoppingItem value, $Res Function(ShoppingItem) _then) = _$ShoppingItemCopyWithImpl;
 @useResult
 $Res call({
- String id,@JsonKey(name: 'list_id') String listId,@JsonKey(name: 'product_ref') String productRef,@JsonKey(name: 'qty_needed') int qtyNeeded, String? unit,@JsonKey(name: 'assignee_id') String? assigneeId, String? note,@JsonKey(name: 'sort_order') int sortOrder,@JsonKey(includeFromJson: false, includeToJson: false) int takenQty,@JsonKey(name: 'created_at') DateTime createdAt,@JsonKey(name: 'updated_at') DateTime updatedAt, int version,@JsonKey(name: 'schema_version') int schemaVersion
+ String id,@JsonKey(name: 'list_id') String listId,@JsonKey(name: 'product_ref') String productRef,@JsonKey(name: 'qty_needed') int qtyNeeded, String? unit,@JsonKey(name: 'assignee_id') String? assigneeId, String? note,@JsonKey(name: 'sort_order') int sortOrder,@JsonKey(includeFromJson: false, includeToJson: false) int takenQty,@JsonKey(name: 'created_at') DateTime createdAt,@JsonKey(name: 'updated_at') DateTime updatedAt, int version, bool deleted,@JsonKey(name: 'schema_version') int schemaVersion
 });
 
 
@@ -2149,7 +2155,7 @@ class _$ShoppingItemCopyWithImpl<$Res>
 
 /// Create a copy of ShoppingItem
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? listId = null,Object? productRef = null,Object? qtyNeeded = null,Object? unit = freezed,Object? assigneeId = freezed,Object? note = freezed,Object? sortOrder = null,Object? takenQty = null,Object? createdAt = null,Object? updatedAt = null,Object? version = null,Object? schemaVersion = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? listId = null,Object? productRef = null,Object? qtyNeeded = null,Object? unit = freezed,Object? assigneeId = freezed,Object? note = freezed,Object? sortOrder = null,Object? takenQty = null,Object? createdAt = null,Object? updatedAt = null,Object? version = null,Object? deleted = null,Object? schemaVersion = null,}) {
   return _then(ShoppingItem(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as String,listId: null == listId ? _self.listId : listId // ignore: cast_nullable_to_non_nullable
@@ -2163,7 +2169,8 @@ as int,takenQty: null == takenQty ? _self.takenQty : takenQty // ignore: cast_nu
 as int,createdAt: null == createdAt ? _self.createdAt : createdAt // ignore: cast_nullable_to_non_nullable
 as DateTime,updatedAt: null == updatedAt ? _self.updatedAt : updatedAt // ignore: cast_nullable_to_non_nullable
 as DateTime,version: null == version ? _self.version : version // ignore: cast_nullable_to_non_nullable
-as int,schemaVersion: null == schemaVersion ? _self.schemaVersion : schemaVersion // ignore: cast_nullable_to_non_nullable
+as int,deleted: null == deleted ? _self.deleted : deleted // ignore: cast_nullable_to_non_nullable
+as bool,schemaVersion: null == schemaVersion ? _self.schemaVersion : schemaVersion // ignore: cast_nullable_to_non_nullable
 as int,
   ));
 }
@@ -2249,10 +2256,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String id, @JsonKey(name: 'list_id')  String listId, @JsonKey(name: 'product_ref')  String productRef, @JsonKey(name: 'qty_needed')  int qtyNeeded,  String? unit, @JsonKey(name: 'assignee_id')  String? assigneeId,  String? note, @JsonKey(name: 'sort_order')  int sortOrder, @JsonKey(includeFromJson: false, includeToJson: false)  int takenQty, @JsonKey(name: 'created_at')  DateTime createdAt, @JsonKey(name: 'updated_at')  DateTime updatedAt,  int version, @JsonKey(name: 'schema_version')  int schemaVersion)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String id, @JsonKey(name: 'list_id')  String listId, @JsonKey(name: 'product_ref')  String productRef, @JsonKey(name: 'qty_needed')  int qtyNeeded,  String? unit, @JsonKey(name: 'assignee_id')  String? assigneeId,  String? note, @JsonKey(name: 'sort_order')  int sortOrder, @JsonKey(includeFromJson: false, includeToJson: false)  int takenQty, @JsonKey(name: 'created_at')  DateTime createdAt, @JsonKey(name: 'updated_at')  DateTime updatedAt,  int version,  bool deleted, @JsonKey(name: 'schema_version')  int schemaVersion)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _ShoppingItem() when $default != null:
-return $default(_that.id,_that.listId,_that.productRef,_that.qtyNeeded,_that.unit,_that.assigneeId,_that.note,_that.sortOrder,_that.takenQty,_that.createdAt,_that.updatedAt,_that.version,_that.schemaVersion);case _:
+return $default(_that.id,_that.listId,_that.productRef,_that.qtyNeeded,_that.unit,_that.assigneeId,_that.note,_that.sortOrder,_that.takenQty,_that.createdAt,_that.updatedAt,_that.version,_that.deleted,_that.schemaVersion);case _:
   return orElse();
 
 }
@@ -2270,10 +2277,10 @@ return $default(_that.id,_that.listId,_that.productRef,_that.qtyNeeded,_that.uni
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String id, @JsonKey(name: 'list_id')  String listId, @JsonKey(name: 'product_ref')  String productRef, @JsonKey(name: 'qty_needed')  int qtyNeeded,  String? unit, @JsonKey(name: 'assignee_id')  String? assigneeId,  String? note, @JsonKey(name: 'sort_order')  int sortOrder, @JsonKey(includeFromJson: false, includeToJson: false)  int takenQty, @JsonKey(name: 'created_at')  DateTime createdAt, @JsonKey(name: 'updated_at')  DateTime updatedAt,  int version, @JsonKey(name: 'schema_version')  int schemaVersion)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String id, @JsonKey(name: 'list_id')  String listId, @JsonKey(name: 'product_ref')  String productRef, @JsonKey(name: 'qty_needed')  int qtyNeeded,  String? unit, @JsonKey(name: 'assignee_id')  String? assigneeId,  String? note, @JsonKey(name: 'sort_order')  int sortOrder, @JsonKey(includeFromJson: false, includeToJson: false)  int takenQty, @JsonKey(name: 'created_at')  DateTime createdAt, @JsonKey(name: 'updated_at')  DateTime updatedAt,  int version,  bool deleted, @JsonKey(name: 'schema_version')  int schemaVersion)  $default,) {final _that = this;
 switch (_that) {
 case _ShoppingItem():
-return $default(_that.id,_that.listId,_that.productRef,_that.qtyNeeded,_that.unit,_that.assigneeId,_that.note,_that.sortOrder,_that.takenQty,_that.createdAt,_that.updatedAt,_that.version,_that.schemaVersion);case _:
+return $default(_that.id,_that.listId,_that.productRef,_that.qtyNeeded,_that.unit,_that.assigneeId,_that.note,_that.sortOrder,_that.takenQty,_that.createdAt,_that.updatedAt,_that.version,_that.deleted,_that.schemaVersion);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -2290,10 +2297,10 @@ return $default(_that.id,_that.listId,_that.productRef,_that.qtyNeeded,_that.uni
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String id, @JsonKey(name: 'list_id')  String listId, @JsonKey(name: 'product_ref')  String productRef, @JsonKey(name: 'qty_needed')  int qtyNeeded,  String? unit, @JsonKey(name: 'assignee_id')  String? assigneeId,  String? note, @JsonKey(name: 'sort_order')  int sortOrder, @JsonKey(includeFromJson: false, includeToJson: false)  int takenQty, @JsonKey(name: 'created_at')  DateTime createdAt, @JsonKey(name: 'updated_at')  DateTime updatedAt,  int version, @JsonKey(name: 'schema_version')  int schemaVersion)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String id, @JsonKey(name: 'list_id')  String listId, @JsonKey(name: 'product_ref')  String productRef, @JsonKey(name: 'qty_needed')  int qtyNeeded,  String? unit, @JsonKey(name: 'assignee_id')  String? assigneeId,  String? note, @JsonKey(name: 'sort_order')  int sortOrder, @JsonKey(includeFromJson: false, includeToJson: false)  int takenQty, @JsonKey(name: 'created_at')  DateTime createdAt, @JsonKey(name: 'updated_at')  DateTime updatedAt,  int version,  bool deleted, @JsonKey(name: 'schema_version')  int schemaVersion)?  $default,) {final _that = this;
 switch (_that) {
 case _ShoppingItem() when $default != null:
-return $default(_that.id,_that.listId,_that.productRef,_that.qtyNeeded,_that.unit,_that.assigneeId,_that.note,_that.sortOrder,_that.takenQty,_that.createdAt,_that.updatedAt,_that.version,_that.schemaVersion);case _:
+return $default(_that.id,_that.listId,_that.productRef,_that.qtyNeeded,_that.unit,_that.assigneeId,_that.note,_that.sortOrder,_that.takenQty,_that.createdAt,_that.updatedAt,_that.version,_that.deleted,_that.schemaVersion);case _:
   return null;
 
 }
@@ -2305,7 +2312,7 @@ return $default(_that.id,_that.listId,_that.productRef,_that.qtyNeeded,_that.uni
 @JsonSerializable()
 
 class _ShoppingItem extends ShoppingItem {
-  const _ShoppingItem({required this.id, @JsonKey(name: 'list_id') required this.listId, @JsonKey(name: 'product_ref') required this.productRef, @JsonKey(name: 'qty_needed') this.qtyNeeded = 1, this.unit, @JsonKey(name: 'assignee_id') this.assigneeId, this.note, @JsonKey(name: 'sort_order') this.sortOrder = 0, @JsonKey(includeFromJson: false, includeToJson: false) this.takenQty = 0, @JsonKey(name: 'created_at') required this.createdAt, @JsonKey(name: 'updated_at') required this.updatedAt, this.version = 1, @JsonKey(name: 'schema_version') this.schemaVersion = kSchemaVersion}): super._();
+  const _ShoppingItem({required this.id, @JsonKey(name: 'list_id') required this.listId, @JsonKey(name: 'product_ref') required this.productRef, @JsonKey(name: 'qty_needed') this.qtyNeeded = 1, this.unit, @JsonKey(name: 'assignee_id') this.assigneeId, this.note, @JsonKey(name: 'sort_order') this.sortOrder = 0, @JsonKey(includeFromJson: false, includeToJson: false) this.takenQty = 0, @JsonKey(name: 'created_at') required this.createdAt, @JsonKey(name: 'updated_at') required this.updatedAt, this.version = 1, this.deleted = false, @JsonKey(name: 'schema_version') this.schemaVersion = kSchemaVersion}): super._();
   factory _ShoppingItem.fromJson(Map<String, dynamic> json) => _$ShoppingItemFromJson(json);
 
 @override final  String id;
@@ -2320,6 +2327,7 @@ class _ShoppingItem extends ShoppingItem {
 @override@JsonKey(name: 'created_at') final  DateTime createdAt;
 @override@JsonKey(name: 'updated_at') final  DateTime updatedAt;
 @override@JsonKey() final  int version;
+@override@JsonKey() final  bool deleted;
 @override@JsonKey(name: 'schema_version') final  int schemaVersion;
 
 /// Create a copy of ShoppingItem
@@ -2335,18 +2343,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _ShoppingItem&&(identical(other.id, id) || other.id == id)&&(identical(other.listId, listId) || other.listId == listId)&&(identical(other.productRef, productRef) || other.productRef == productRef)&&(identical(other.qtyNeeded, qtyNeeded) || other.qtyNeeded == qtyNeeded)&&(identical(other.unit, unit) || other.unit == unit)&&(identical(other.assigneeId, assigneeId) || other.assigneeId == assigneeId)&&(identical(other.note, note) || other.note == note)&&(identical(other.sortOrder, sortOrder) || other.sortOrder == sortOrder)&&(identical(other.takenQty, takenQty) || other.takenQty == takenQty)&&(identical(other.createdAt, createdAt) || other.createdAt == createdAt)&&(identical(other.updatedAt, updatedAt) || other.updatedAt == updatedAt)&&(identical(other.version, version) || other.version == version)&&(identical(other.schemaVersion, schemaVersion) || other.schemaVersion == schemaVersion));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _ShoppingItem&&(identical(other.id, id) || other.id == id)&&(identical(other.listId, listId) || other.listId == listId)&&(identical(other.productRef, productRef) || other.productRef == productRef)&&(identical(other.qtyNeeded, qtyNeeded) || other.qtyNeeded == qtyNeeded)&&(identical(other.unit, unit) || other.unit == unit)&&(identical(other.assigneeId, assigneeId) || other.assigneeId == assigneeId)&&(identical(other.note, note) || other.note == note)&&(identical(other.sortOrder, sortOrder) || other.sortOrder == sortOrder)&&(identical(other.takenQty, takenQty) || other.takenQty == takenQty)&&(identical(other.createdAt, createdAt) || other.createdAt == createdAt)&&(identical(other.updatedAt, updatedAt) || other.updatedAt == updatedAt)&&(identical(other.version, version) || other.version == version)&&(identical(other.deleted, deleted) || other.deleted == deleted)&&(identical(other.schemaVersion, schemaVersion) || other.schemaVersion == schemaVersion));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
-    return Object.hash(runtimeType,id,listId,productRef,qtyNeeded,unit,assigneeId,note,sortOrder,takenQty,createdAt,updatedAt,version,schemaVersion);
+    return Object.hash(runtimeType,id,listId,productRef,qtyNeeded,unit,assigneeId,note,sortOrder,takenQty,createdAt,updatedAt,version,deleted,schemaVersion);
 }
 
 @override
 String toString() {
-    return 'ShoppingItem(id: $id, listId: $listId, productRef: $productRef, qtyNeeded: $qtyNeeded, unit: $unit, assigneeId: $assigneeId, note: $note, sortOrder: $sortOrder, takenQty: $takenQty, createdAt: $createdAt, updatedAt: $updatedAt, version: $version, schemaVersion: $schemaVersion)';
+    return 'ShoppingItem(id: $id, listId: $listId, productRef: $productRef, qtyNeeded: $qtyNeeded, unit: $unit, assigneeId: $assigneeId, note: $note, sortOrder: $sortOrder, takenQty: $takenQty, createdAt: $createdAt, updatedAt: $updatedAt, version: $version, deleted: $deleted, schemaVersion: $schemaVersion)';
 }
 
 
@@ -2357,7 +2365,7 @@ abstract mixin class _$ShoppingItemCopyWith<$Res> implements $ShoppingItemCopyWi
   factory _$ShoppingItemCopyWith(_ShoppingItem value, $Res Function(_ShoppingItem) _then) = __$ShoppingItemCopyWithImpl;
 @override @useResult
 $Res call({
- String id,@JsonKey(name: 'list_id') String listId,@JsonKey(name: 'product_ref') String productRef,@JsonKey(name: 'qty_needed') int qtyNeeded, String? unit,@JsonKey(name: 'assignee_id') String? assigneeId, String? note,@JsonKey(name: 'sort_order') int sortOrder,@JsonKey(includeFromJson: false, includeToJson: false) int takenQty,@JsonKey(name: 'created_at') DateTime createdAt,@JsonKey(name: 'updated_at') DateTime updatedAt, int version,@JsonKey(name: 'schema_version') int schemaVersion
+ String id,@JsonKey(name: 'list_id') String listId,@JsonKey(name: 'product_ref') String productRef,@JsonKey(name: 'qty_needed') int qtyNeeded, String? unit,@JsonKey(name: 'assignee_id') String? assigneeId, String? note,@JsonKey(name: 'sort_order') int sortOrder,@JsonKey(includeFromJson: false, includeToJson: false) int takenQty,@JsonKey(name: 'created_at') DateTime createdAt,@JsonKey(name: 'updated_at') DateTime updatedAt, int version, bool deleted,@JsonKey(name: 'schema_version') int schemaVersion
 });
 
 
@@ -2374,7 +2382,7 @@ class __$ShoppingItemCopyWithImpl<$Res>
 
 /// Create a copy of ShoppingItem
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? listId = null,Object? productRef = null,Object? qtyNeeded = null,Object? unit = freezed,Object? assigneeId = freezed,Object? note = freezed,Object? sortOrder = null,Object? takenQty = null,Object? createdAt = null,Object? updatedAt = null,Object? version = null,Object? schemaVersion = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? listId = null,Object? productRef = null,Object? qtyNeeded = null,Object? unit = freezed,Object? assigneeId = freezed,Object? note = freezed,Object? sortOrder = null,Object? takenQty = null,Object? createdAt = null,Object? updatedAt = null,Object? version = null,Object? deleted = null,Object? schemaVersion = null,}) {
   return _then(_ShoppingItem(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as String,listId: null == listId ? _self.listId : listId // ignore: cast_nullable_to_non_nullable
@@ -2388,7 +2396,8 @@ as int,takenQty: null == takenQty ? _self.takenQty : takenQty // ignore: cast_nu
 as int,createdAt: null == createdAt ? _self.createdAt : createdAt // ignore: cast_nullable_to_non_nullable
 as DateTime,updatedAt: null == updatedAt ? _self.updatedAt : updatedAt // ignore: cast_nullable_to_non_nullable
 as DateTime,version: null == version ? _self.version : version // ignore: cast_nullable_to_non_nullable
-as int,schemaVersion: null == schemaVersion ? _self.schemaVersion : schemaVersion // ignore: cast_nullable_to_non_nullable
+as int,deleted: null == deleted ? _self.deleted : deleted // ignore: cast_nullable_to_non_nullable
+as bool,schemaVersion: null == schemaVersion ? _self.schemaVersion : schemaVersion // ignore: cast_nullable_to_non_nullable
 as int,
   ));
 }
@@ -2400,7 +2409,9 @@ as int,
 /// @nodoc
 mixin _$ExportBundle {
 
- String get format;@JsonKey(name: 'schema_version') int get schemaVersion;@JsonKey(name: 'exported_at') DateTime get exportedAt;@JsonKey(name: 'export_kind') ExportKind get exportKind; GroupManifest? get manifest; List<AuthorProfile> get authors; List<Product> get products; List<CodeAlias> get aliases; List<Verdict> get verdicts;
+ String get format;@JsonKey(name: 'schema_version') int get schemaVersion;@JsonKey(name: 'exported_at') DateTime get exportedAt;@JsonKey(name: 'export_kind') ExportKind get exportKind; GroupManifest? get manifest; List<AuthorProfile> get authors; List<Product> get products; List<CodeAlias> get aliases; List<Verdict> get verdicts;/// Group shopping lists and their lines (ADR-040). Personal lists are
+/// never exported; `takenQty` is local-only and never serialized.
+@JsonKey(name: 'shopping_lists') List<ShoppingList> get shoppingLists;@JsonKey(name: 'shopping_items') List<ShoppingItem> get shoppingItems;
 /// Create a copy of ExportBundle
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -2414,20 +2425,20 @@ $ExportBundleCopyWith<ExportBundle> get copyWith => _$ExportBundleCopyWithImpl<E
 @override
 bool operator ==(Object other) {
   final _this = this as ExportBundle;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is ExportBundle&&(identical(other.format, _this.format) || other.format == _this.format)&&(identical(other.schemaVersion, _this.schemaVersion) || other.schemaVersion == _this.schemaVersion)&&(identical(other.exportedAt, _this.exportedAt) || other.exportedAt == _this.exportedAt)&&(identical(other.exportKind, _this.exportKind) || other.exportKind == _this.exportKind)&&(identical(other.manifest, _this.manifest) || other.manifest == _this.manifest)&&const DeepCollectionEquality().equals(other.authors, _this.authors)&&const DeepCollectionEquality().equals(other.products, _this.products)&&const DeepCollectionEquality().equals(other.aliases, _this.aliases)&&const DeepCollectionEquality().equals(other.verdicts, _this.verdicts));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is ExportBundle&&(identical(other.format, _this.format) || other.format == _this.format)&&(identical(other.schemaVersion, _this.schemaVersion) || other.schemaVersion == _this.schemaVersion)&&(identical(other.exportedAt, _this.exportedAt) || other.exportedAt == _this.exportedAt)&&(identical(other.exportKind, _this.exportKind) || other.exportKind == _this.exportKind)&&(identical(other.manifest, _this.manifest) || other.manifest == _this.manifest)&&const DeepCollectionEquality().equals(other.authors, _this.authors)&&const DeepCollectionEquality().equals(other.products, _this.products)&&const DeepCollectionEquality().equals(other.aliases, _this.aliases)&&const DeepCollectionEquality().equals(other.verdicts, _this.verdicts)&&const DeepCollectionEquality().equals(other.shoppingLists, _this.shoppingLists)&&const DeepCollectionEquality().equals(other.shoppingItems, _this.shoppingItems));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
   final _this = this as ExportBundle;
-  return Object.hash(runtimeType,_this.format,_this.schemaVersion,_this.exportedAt,_this.exportKind,_this.manifest,const DeepCollectionEquality().hash(_this.authors),const DeepCollectionEquality().hash(_this.products),const DeepCollectionEquality().hash(_this.aliases),const DeepCollectionEquality().hash(_this.verdicts));
+  return Object.hash(runtimeType,_this.format,_this.schemaVersion,_this.exportedAt,_this.exportKind,_this.manifest,const DeepCollectionEquality().hash(_this.authors),const DeepCollectionEquality().hash(_this.products),const DeepCollectionEquality().hash(_this.aliases),const DeepCollectionEquality().hash(_this.verdicts),const DeepCollectionEquality().hash(_this.shoppingLists),const DeepCollectionEquality().hash(_this.shoppingItems));
 }
 
 @override
 String toString() {
   final _this = this as ExportBundle;
-  return 'ExportBundle(format: ${_this.format}, schemaVersion: ${_this.schemaVersion}, exportedAt: ${_this.exportedAt}, exportKind: ${_this.exportKind}, manifest: ${_this.manifest}, authors: ${_this.authors}, products: ${_this.products}, aliases: ${_this.aliases}, verdicts: ${_this.verdicts})';
+  return 'ExportBundle(format: ${_this.format}, schemaVersion: ${_this.schemaVersion}, exportedAt: ${_this.exportedAt}, exportKind: ${_this.exportKind}, manifest: ${_this.manifest}, authors: ${_this.authors}, products: ${_this.products}, aliases: ${_this.aliases}, verdicts: ${_this.verdicts}, shoppingLists: ${_this.shoppingLists}, shoppingItems: ${_this.shoppingItems})';
 }
 
 
@@ -2438,7 +2449,7 @@ abstract mixin class $ExportBundleCopyWith<$Res>  {
   factory $ExportBundleCopyWith(ExportBundle value, $Res Function(ExportBundle) _then) = _$ExportBundleCopyWithImpl;
 @useResult
 $Res call({
- String format,@JsonKey(name: 'schema_version') int schemaVersion,@JsonKey(name: 'exported_at') DateTime exportedAt,@JsonKey(name: 'export_kind') ExportKind exportKind, GroupManifest? manifest, List<AuthorProfile> authors, List<Product> products, List<CodeAlias> aliases, List<Verdict> verdicts
+ String format,@JsonKey(name: 'schema_version') int schemaVersion,@JsonKey(name: 'exported_at') DateTime exportedAt,@JsonKey(name: 'export_kind') ExportKind exportKind, GroupManifest? manifest, List<AuthorProfile> authors, List<Product> products, List<CodeAlias> aliases, List<Verdict> verdicts,@JsonKey(name: 'shopping_lists') List<ShoppingList> shoppingLists,@JsonKey(name: 'shopping_items') List<ShoppingItem> shoppingItems
 });
 
 
@@ -2455,7 +2466,7 @@ class _$ExportBundleCopyWithImpl<$Res>
 
 /// Create a copy of ExportBundle
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? format = null,Object? schemaVersion = null,Object? exportedAt = null,Object? exportKind = null,Object? manifest = freezed,Object? authors = null,Object? products = null,Object? aliases = null,Object? verdicts = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? format = null,Object? schemaVersion = null,Object? exportedAt = null,Object? exportKind = null,Object? manifest = freezed,Object? authors = null,Object? products = null,Object? aliases = null,Object? verdicts = null,Object? shoppingLists = null,Object? shoppingItems = null,}) {
   return _then(ExportBundle(
 format: null == format ? _self.format : format // ignore: cast_nullable_to_non_nullable
 as String,schemaVersion: null == schemaVersion ? _self.schemaVersion : schemaVersion // ignore: cast_nullable_to_non_nullable
@@ -2466,7 +2477,9 @@ as GroupManifest?,authors: null == authors ? _self.authors : authors // ignore: 
 as List<AuthorProfile>,products: null == products ? _self.products : products // ignore: cast_nullable_to_non_nullable
 as List<Product>,aliases: null == aliases ? _self.aliases : aliases // ignore: cast_nullable_to_non_nullable
 as List<CodeAlias>,verdicts: null == verdicts ? _self.verdicts : verdicts // ignore: cast_nullable_to_non_nullable
-as List<Verdict>,
+as List<Verdict>,shoppingLists: null == shoppingLists ? _self.shoppingLists : shoppingLists // ignore: cast_nullable_to_non_nullable
+as List<ShoppingList>,shoppingItems: null == shoppingItems ? _self.shoppingItems : shoppingItems // ignore: cast_nullable_to_non_nullable
+as List<ShoppingItem>,
   ));
 }
 /// Create a copy of ExportBundle
@@ -2563,10 +2576,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String format, @JsonKey(name: 'schema_version')  int schemaVersion, @JsonKey(name: 'exported_at')  DateTime exportedAt, @JsonKey(name: 'export_kind')  ExportKind exportKind,  GroupManifest? manifest,  List<AuthorProfile> authors,  List<Product> products,  List<CodeAlias> aliases,  List<Verdict> verdicts)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String format, @JsonKey(name: 'schema_version')  int schemaVersion, @JsonKey(name: 'exported_at')  DateTime exportedAt, @JsonKey(name: 'export_kind')  ExportKind exportKind,  GroupManifest? manifest,  List<AuthorProfile> authors,  List<Product> products,  List<CodeAlias> aliases,  List<Verdict> verdicts, @JsonKey(name: 'shopping_lists')  List<ShoppingList> shoppingLists, @JsonKey(name: 'shopping_items')  List<ShoppingItem> shoppingItems)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _ExportBundle() when $default != null:
-return $default(_that.format,_that.schemaVersion,_that.exportedAt,_that.exportKind,_that.manifest,_that.authors,_that.products,_that.aliases,_that.verdicts);case _:
+return $default(_that.format,_that.schemaVersion,_that.exportedAt,_that.exportKind,_that.manifest,_that.authors,_that.products,_that.aliases,_that.verdicts,_that.shoppingLists,_that.shoppingItems);case _:
   return orElse();
 
 }
@@ -2584,10 +2597,10 @@ return $default(_that.format,_that.schemaVersion,_that.exportedAt,_that.exportKi
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String format, @JsonKey(name: 'schema_version')  int schemaVersion, @JsonKey(name: 'exported_at')  DateTime exportedAt, @JsonKey(name: 'export_kind')  ExportKind exportKind,  GroupManifest? manifest,  List<AuthorProfile> authors,  List<Product> products,  List<CodeAlias> aliases,  List<Verdict> verdicts)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String format, @JsonKey(name: 'schema_version')  int schemaVersion, @JsonKey(name: 'exported_at')  DateTime exportedAt, @JsonKey(name: 'export_kind')  ExportKind exportKind,  GroupManifest? manifest,  List<AuthorProfile> authors,  List<Product> products,  List<CodeAlias> aliases,  List<Verdict> verdicts, @JsonKey(name: 'shopping_lists')  List<ShoppingList> shoppingLists, @JsonKey(name: 'shopping_items')  List<ShoppingItem> shoppingItems)  $default,) {final _that = this;
 switch (_that) {
 case _ExportBundle():
-return $default(_that.format,_that.schemaVersion,_that.exportedAt,_that.exportKind,_that.manifest,_that.authors,_that.products,_that.aliases,_that.verdicts);case _:
+return $default(_that.format,_that.schemaVersion,_that.exportedAt,_that.exportKind,_that.manifest,_that.authors,_that.products,_that.aliases,_that.verdicts,_that.shoppingLists,_that.shoppingItems);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -2604,10 +2617,10 @@ return $default(_that.format,_that.schemaVersion,_that.exportedAt,_that.exportKi
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String format, @JsonKey(name: 'schema_version')  int schemaVersion, @JsonKey(name: 'exported_at')  DateTime exportedAt, @JsonKey(name: 'export_kind')  ExportKind exportKind,  GroupManifest? manifest,  List<AuthorProfile> authors,  List<Product> products,  List<CodeAlias> aliases,  List<Verdict> verdicts)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String format, @JsonKey(name: 'schema_version')  int schemaVersion, @JsonKey(name: 'exported_at')  DateTime exportedAt, @JsonKey(name: 'export_kind')  ExportKind exportKind,  GroupManifest? manifest,  List<AuthorProfile> authors,  List<Product> products,  List<CodeAlias> aliases,  List<Verdict> verdicts, @JsonKey(name: 'shopping_lists')  List<ShoppingList> shoppingLists, @JsonKey(name: 'shopping_items')  List<ShoppingItem> shoppingItems)?  $default,) {final _that = this;
 switch (_that) {
 case _ExportBundle() when $default != null:
-return $default(_that.format,_that.schemaVersion,_that.exportedAt,_that.exportKind,_that.manifest,_that.authors,_that.products,_that.aliases,_that.verdicts);case _:
+return $default(_that.format,_that.schemaVersion,_that.exportedAt,_that.exportKind,_that.manifest,_that.authors,_that.products,_that.aliases,_that.verdicts,_that.shoppingLists,_that.shoppingItems);case _:
   return null;
 
 }
@@ -2619,7 +2632,7 @@ return $default(_that.format,_that.schemaVersion,_that.exportedAt,_that.exportKi
 @JsonSerializable()
 
 class _ExportBundle implements ExportBundle {
-  const _ExportBundle({this.format = kExportFormat, @JsonKey(name: 'schema_version') this.schemaVersion = kSchemaVersion, @JsonKey(name: 'exported_at') required this.exportedAt, @JsonKey(name: 'export_kind') required this.exportKind, this.manifest,  List<AuthorProfile> authors = const <AuthorProfile>[],  List<Product> products = const <Product>[],  List<CodeAlias> aliases = const <CodeAlias>[],  List<Verdict> verdicts = const <Verdict>[]}): _authors = authors,_products = products,_aliases = aliases,_verdicts = verdicts;
+  const _ExportBundle({this.format = kExportFormat, @JsonKey(name: 'schema_version') this.schemaVersion = kSchemaVersion, @JsonKey(name: 'exported_at') required this.exportedAt, @JsonKey(name: 'export_kind') required this.exportKind, this.manifest,  List<AuthorProfile> authors = const <AuthorProfile>[],  List<Product> products = const <Product>[],  List<CodeAlias> aliases = const <CodeAlias>[],  List<Verdict> verdicts = const <Verdict>[], @JsonKey(name: 'shopping_lists')  List<ShoppingList> shoppingLists = const <ShoppingList>[], @JsonKey(name: 'shopping_items')  List<ShoppingItem> shoppingItems = const <ShoppingItem>[]}): _authors = authors,_products = products,_aliases = aliases,_verdicts = verdicts,_shoppingLists = shoppingLists,_shoppingItems = shoppingItems;
   factory _ExportBundle.fromJson(Map<String, dynamic> json) => _$ExportBundleFromJson(json);
 
 @override@JsonKey() final  String format;
@@ -2655,6 +2668,24 @@ class _ExportBundle implements ExportBundle {
   return EqualUnmodifiableListView(_verdicts);
 }
 
+/// Group shopping lists and their lines (ADR-040). Personal lists are
+/// never exported; `takenQty` is local-only and never serialized.
+ final  List<ShoppingList> _shoppingLists;
+/// Group shopping lists and their lines (ADR-040). Personal lists are
+/// never exported; `takenQty` is local-only and never serialized.
+@override@JsonKey(name: 'shopping_lists') List<ShoppingList> get shoppingLists {
+  if (_shoppingLists is EqualUnmodifiableListView) return _shoppingLists;
+  // ignore: implicit_dynamic_type
+  return EqualUnmodifiableListView(_shoppingLists);
+}
+
+ final  List<ShoppingItem> _shoppingItems;
+@override@JsonKey(name: 'shopping_items') List<ShoppingItem> get shoppingItems {
+  if (_shoppingItems is EqualUnmodifiableListView) return _shoppingItems;
+  // ignore: implicit_dynamic_type
+  return EqualUnmodifiableListView(_shoppingItems);
+}
+
 
 /// Create a copy of ExportBundle
 /// with the given fields replaced by the non-null parameter values.
@@ -2669,18 +2700,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _ExportBundle&&(identical(other.format, format) || other.format == format)&&(identical(other.schemaVersion, schemaVersion) || other.schemaVersion == schemaVersion)&&(identical(other.exportedAt, exportedAt) || other.exportedAt == exportedAt)&&(identical(other.exportKind, exportKind) || other.exportKind == exportKind)&&(identical(other.manifest, manifest) || other.manifest == manifest)&&const DeepCollectionEquality().equals(other.authors, _authors)&&const DeepCollectionEquality().equals(other.products, _products)&&const DeepCollectionEquality().equals(other.aliases, _aliases)&&const DeepCollectionEquality().equals(other.verdicts, _verdicts));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _ExportBundle&&(identical(other.format, format) || other.format == format)&&(identical(other.schemaVersion, schemaVersion) || other.schemaVersion == schemaVersion)&&(identical(other.exportedAt, exportedAt) || other.exportedAt == exportedAt)&&(identical(other.exportKind, exportKind) || other.exportKind == exportKind)&&(identical(other.manifest, manifest) || other.manifest == manifest)&&const DeepCollectionEquality().equals(other.authors, _authors)&&const DeepCollectionEquality().equals(other.products, _products)&&const DeepCollectionEquality().equals(other.aliases, _aliases)&&const DeepCollectionEquality().equals(other.verdicts, _verdicts)&&const DeepCollectionEquality().equals(other.shoppingLists, _shoppingLists)&&const DeepCollectionEquality().equals(other.shoppingItems, _shoppingItems));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
-    return Object.hash(runtimeType,format,schemaVersion,exportedAt,exportKind,manifest,const DeepCollectionEquality().hash(_authors),const DeepCollectionEquality().hash(_products),const DeepCollectionEquality().hash(_aliases),const DeepCollectionEquality().hash(_verdicts));
+    return Object.hash(runtimeType,format,schemaVersion,exportedAt,exportKind,manifest,const DeepCollectionEquality().hash(_authors),const DeepCollectionEquality().hash(_products),const DeepCollectionEquality().hash(_aliases),const DeepCollectionEquality().hash(_verdicts),const DeepCollectionEquality().hash(_shoppingLists),const DeepCollectionEquality().hash(_shoppingItems));
 }
 
 @override
 String toString() {
-    return 'ExportBundle(format: $format, schemaVersion: $schemaVersion, exportedAt: $exportedAt, exportKind: $exportKind, manifest: $manifest, authors: $authors, products: $products, aliases: $aliases, verdicts: $verdicts)';
+    return 'ExportBundle(format: $format, schemaVersion: $schemaVersion, exportedAt: $exportedAt, exportKind: $exportKind, manifest: $manifest, authors: $authors, products: $products, aliases: $aliases, verdicts: $verdicts, shoppingLists: $shoppingLists, shoppingItems: $shoppingItems)';
 }
 
 
@@ -2691,7 +2722,7 @@ abstract mixin class _$ExportBundleCopyWith<$Res> implements $ExportBundleCopyWi
   factory _$ExportBundleCopyWith(_ExportBundle value, $Res Function(_ExportBundle) _then) = __$ExportBundleCopyWithImpl;
 @override @useResult
 $Res call({
- String format,@JsonKey(name: 'schema_version') int schemaVersion,@JsonKey(name: 'exported_at') DateTime exportedAt,@JsonKey(name: 'export_kind') ExportKind exportKind, GroupManifest? manifest, List<AuthorProfile> authors, List<Product> products, List<CodeAlias> aliases, List<Verdict> verdicts
+ String format,@JsonKey(name: 'schema_version') int schemaVersion,@JsonKey(name: 'exported_at') DateTime exportedAt,@JsonKey(name: 'export_kind') ExportKind exportKind, GroupManifest? manifest, List<AuthorProfile> authors, List<Product> products, List<CodeAlias> aliases, List<Verdict> verdicts,@JsonKey(name: 'shopping_lists') List<ShoppingList> shoppingLists,@JsonKey(name: 'shopping_items') List<ShoppingItem> shoppingItems
 });
 
 
@@ -2708,7 +2739,7 @@ class __$ExportBundleCopyWithImpl<$Res>
 
 /// Create a copy of ExportBundle
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? format = null,Object? schemaVersion = null,Object? exportedAt = null,Object? exportKind = null,Object? manifest = freezed,Object? authors = null,Object? products = null,Object? aliases = null,Object? verdicts = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? format = null,Object? schemaVersion = null,Object? exportedAt = null,Object? exportKind = null,Object? manifest = freezed,Object? authors = null,Object? products = null,Object? aliases = null,Object? verdicts = null,Object? shoppingLists = null,Object? shoppingItems = null,}) {
   return _then(_ExportBundle(
 format: null == format ? _self.format : format // ignore: cast_nullable_to_non_nullable
 as String,schemaVersion: null == schemaVersion ? _self.schemaVersion : schemaVersion // ignore: cast_nullable_to_non_nullable
@@ -2719,7 +2750,9 @@ as GroupManifest?,authors: null == authors ? _self._authors : authors // ignore:
 as List<AuthorProfile>,products: null == products ? _self._products : products // ignore: cast_nullable_to_non_nullable
 as List<Product>,aliases: null == aliases ? _self._aliases : aliases // ignore: cast_nullable_to_non_nullable
 as List<CodeAlias>,verdicts: null == verdicts ? _self._verdicts : verdicts // ignore: cast_nullable_to_non_nullable
-as List<Verdict>,
+as List<Verdict>,shoppingLists: null == shoppingLists ? _self._shoppingLists : shoppingLists // ignore: cast_nullable_to_non_nullable
+as List<ShoppingList>,shoppingItems: null == shoppingItems ? _self._shoppingItems : shoppingItems // ignore: cast_nullable_to_non_nullable
+as List<ShoppingItem>,
   ));
 }
 

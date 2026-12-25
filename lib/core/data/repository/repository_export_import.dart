@@ -38,10 +38,34 @@ mixin _ExportOps on _RepositoryCore, _GroupOps, _ProductOps {
           }))
         .get();
     final List<Verdict> verdicts = rows.map(_verdict).toList();
+    // Group shopping lists travel with every group bundle (full export and
+    // author/LAN bundles alike): they are collaborative group data, not tied
+    // to one author. Personal lists are never read here (ADR-040).
+    final List<ShoppingList> shoppingLists = (await (db.select(db.shoppingLists)
+              ..where(
+                (t) =>
+                    t.space.equalsValue(Space.group) &
+                    t.groupId.equals(manifest.groupId),
+              ))
+            .get())
+        .map(_shoppingList)
+        .toList();
+    List<ShoppingItem> shoppingItems = const <ShoppingItem>[];
+    if (shoppingLists.isNotEmpty) {
+      final Set<String> listIds = shoppingLists.map((ShoppingList l) => l.id).toSet();
+      shoppingItems = (await db.select(db.shoppingListItems).get())
+          .where((ShoppingItemRow r) => listIds.contains(r.listId))
+          .map(_shoppingItem)
+          .toList();
+    }
+    final Set<String> refs = <String>{
+      ...verdicts.map((Verdict v) => v.productRef),
+      ...shoppingItems.map((ShoppingItem i) => i.productRef),
+    };
     final (List<Product> products, List<CodeAlias> aliases) =
-        await _collectProductsAndAliases(verdicts);
+        await _collectProductsAndAliases(refs);
     // Invariant 2 (physical privacy): a group bundle is built ONLY from rows
-    // with space == group. Personal verdicts are never even read here.
+    // with space == group. Personal verdicts/lists are never even read here.
     final ExportBundle bundle = ExportBundle(
       exportedAt: _now(),
       exportKind: ExportKind.group,
@@ -52,15 +76,16 @@ mixin _ExportOps on _RepositoryCore, _GroupOps, _ProductOps {
       products: products,
       aliases: aliases,
       verdicts: verdicts,
+      shoppingLists: shoppingLists,
+      shoppingItems: shoppingItems,
     );
     validateExportMap(bundle.toJson());
     return bundle;
   }
 
   Future<(List<Product>, List<CodeAlias>)> _collectProductsAndAliases(
-    List<Verdict> verdicts,
+    Set<String> refs,
   ) async {
-    final Set<String> refs = verdicts.map((Verdict v) => v.productRef).toSet();
     final List<Product> products =
         (await db.select(db.products).get()).map(_product).where((Product p) => refs.contains(p.ref)).toList();
     final List<CodeAlias> aliases =
@@ -74,7 +99,7 @@ mixin _ExportOps on _RepositoryCore, _GroupOps, _ProductOps {
         .get();
     final List<Verdict> verdicts = rows.map(_verdict).toList();
     final (List<Product> products, List<CodeAlias> aliases) =
-        await _collectProductsAndAliases(verdicts);
+        await _collectProductsAndAliases(verdicts.map((Verdict v) => v.productRef).toSet());
     final Set<String> verdictAuthors = verdicts.map((Verdict v) => v.authorId).toSet();
     final Map<String, AuthorProfile> authors = <String, AuthorProfile>{
       for (final String id in verdictAuthors) id: AuthorProfile(id: id, name: id, emoji: '🙂'),
@@ -205,6 +230,46 @@ mixin _ExportOps on _RepositoryCore, _GroupOps, _ProductOps {
       }
     }
 
+    int newShoppingLists = 0, updatedShoppingLists = 0;
+    int newShoppingItems = 0, updatedShoppingItems = 0;
+    if (hasManifest && targetGroupId.isNotEmpty) {
+      final Map<String, ShoppingList> localLists = <String, ShoppingList>{
+        for (final ShoppingListRow r in await db.select(db.shoppingLists).get())
+          r.id: _shoppingList(r),
+      };
+      for (final ShoppingList incomingRaw in bundle.shoppingLists) {
+        final ShoppingList incoming =
+            incomingRaw.copyWith(space: Space.group, groupId: targetGroupId);
+        final ShoppingList? existing = localLists[incoming.id];
+        final ShoppingList merged = mergeShoppingList(existing, incoming)!;
+        final ShoppingList normalized =
+            merged.copyWith(space: Space.group, groupId: targetGroupId);
+        if (existing == null) {
+          newShoppingLists++;
+          localLists[incoming.id] = normalized;
+        } else if (normalized != existing) {
+          updatedShoppingLists++;
+          localLists[incoming.id] = normalized;
+        }
+      }
+      final Map<String, ShoppingItem> localItems = <String, ShoppingItem>{
+        for (final ShoppingItemRow r in await db.select(db.shoppingListItems).get())
+          shoppingItemKey(r.listId, r.productRef): _shoppingItem(r),
+      };
+      for (final ShoppingItem incoming in bundle.shoppingItems) {
+        final String key = shoppingItemKey(incoming.listId, incoming.productRef);
+        final ShoppingItem? existing = localItems[key];
+        final ShoppingItem merged = mergeShoppingItem(existing, incoming)!;
+        if (existing == null) {
+          newShoppingItems++;
+          localItems[key] = merged;
+        } else if (canonicalJson(merged.toJson()) != canonicalJson(existing.toJson())) {
+          updatedShoppingItems++;
+          localItems[key] = merged;
+        }
+      }
+    }
+
     return ImportPreview(
       bundle: bundle,
       newProducts: newProducts,
@@ -216,6 +281,10 @@ mixin _ExportOps on _RepositoryCore, _GroupOps, _ProductOps {
       changedAliases: changedAliases,
       createsGroup: createsGroup,
       mergesForeignGroup: mergesForeignGroup,
+      newShoppingLists: newShoppingLists,
+      updatedShoppingLists: updatedShoppingLists,
+      newShoppingItems: newShoppingItems,
+      updatedShoppingItems: updatedShoppingItems,
     );
   }
 
@@ -452,6 +521,80 @@ mixin _ExportOps on _RepositoryCore, _GroupOps, _ProductOps {
         existingVerdicts[key] = winner;
       }
 
+      // --- Group shopping lists (ADR-040) ------------------------------------
+      // Personal lists are never in bundles (validated); group lists of a
+      // foreign/gift bundle are re-homed to the target group like verdicts.
+      // Local `takenQty` progress is preserved and clamped to the new quantity.
+      int shoppingListsChanged = 0, shoppingItemsChanged = 0;
+      if (incomingManifest != null && targetGroupId.isNotEmpty) {
+        final Map<String, ShoppingList> localLists = <String, ShoppingList>{
+          for (final ShoppingListRow r in await db.select(db.shoppingLists).get())
+            r.id: _shoppingList(r),
+        };
+        for (final ShoppingList incomingRaw in bundle.shoppingLists) {
+          final ShoppingList incoming =
+              incomingRaw.copyWith(space: Space.group, groupId: targetGroupId);
+          final ShoppingList? existing = localLists[incoming.id];
+          final ShoppingList winner = mergeShoppingList(existing, incoming)!;
+          final ShoppingList normalized =
+              winner.copyWith(space: Space.group, groupId: targetGroupId);
+          if (existing == null) {
+            await db.into(db.shoppingLists).insert(_shoppingListCompanion(normalized));
+            localLists[normalized.id] = normalized;
+            shoppingListsChanged++;
+          } else if (normalized != existing) {
+            await db
+                .into(db.shoppingLists)
+                .insertOnConflictUpdate(_shoppingListCompanion(normalized));
+            localLists[normalized.id] = normalized;
+            shoppingListsChanged++;
+          }
+        }
+
+        final Map<String, ShoppingItem> localItemsByKey = <String, ShoppingItem>{};
+        final Map<String, ShoppingItem> localItemsById = <String, ShoppingItem>{};
+        for (final ShoppingItemRow r in await db.select(db.shoppingListItems).get()) {
+          final ShoppingItem item = _shoppingItem(r);
+          localItemsByKey[shoppingItemKey(item.listId, item.productRef)] = item;
+          localItemsById[item.id] = item;
+        }
+        for (final ShoppingItem incoming in bundle.shoppingItems) {
+          final String key = shoppingItemKey(incoming.listId, incoming.productRef);
+          final ShoppingItem? existing = localItemsByKey[key];
+          final ShoppingItem winner = mergeShoppingItem(existing, incoming)!;
+          int nextTaken = 0;
+          if (existing != null && !winner.deleted) {
+            nextTaken = existing.takenQty > winner.qtyNeeded ? winner.qtyNeeded : existing.takenQty;
+          }
+          final ShoppingItem toStore = winner.copyWith(
+            takenQty: winner.deleted ? 0 : nextTaken,
+          );
+          final bool same = existing != null &&
+              existing.id == toStore.id &&
+              canonicalJson(existing.toJson()) == canonicalJson(toStore.toJson());
+          if (same) {
+            continue;
+          }
+          shoppingItemsChanged++;
+          if (existing != null && existing.id != toStore.id) {
+            // The winning record carries another device's line id; replace the
+            // local row so both devices converge to the same line id.
+            await (db.delete(db.shoppingListItems)..where((t) => t.id.equals(existing.id))).go();
+            localItemsById.remove(existing.id);
+          }
+          final ShoppingItem? idClash = localItemsById[toStore.id];
+          if (idClash != null &&
+              shoppingItemKey(idClash.listId, idClash.productRef) != key) {
+            await (db.delete(db.shoppingListItems)..where((t) => t.id.equals(toStore.id))).go();
+            localItemsByKey.remove(shoppingItemKey(idClash.listId, idClash.productRef));
+            localItemsById.remove(toStore.id);
+          }
+          await db.into(db.shoppingListItems).insertOnConflictUpdate(_shoppingItemCompanion(toStore));
+          localItemsByKey[key] = toStore;
+          localItemsById[toStore.id] = toStore;
+        }
+      }
+
       await setSetting(SettingKeys.lastImportAt, now.toIso8601String());
 
       return ImportResult(
@@ -463,6 +606,8 @@ mixin _ExportOps on _RepositoryCore, _GroupOps, _ProductOps {
         aliasesChanged: aliasesChanged,
         groupCreated: groupCreated,
         groupMerged: groupMerged,
+        shoppingListsChanged: shoppingListsChanged,
+        shoppingItemsChanged: shoppingItemsChanged,
       );
     });
   }
@@ -527,6 +672,27 @@ mixin _ExportOps on _RepositoryCore, _GroupOps, _ProductOps {
       await (db.delete(db.verdicts)
             ..where((t) => t.space.equalsValue(Space.group) & t.groupId.equals(groupId)))
           .go();
+      // Group shopping lists belong to the group; leaving/removing the group
+      // drops them from this device (personal lists are untouched, ADR-040).
+      final List<ShoppingListRow> groupLists = await (db.select(db.shoppingLists)
+            ..where(
+              (t) => t.space.equalsValue(Space.group) & t.groupId.equals(groupId),
+            ))
+          .get();
+      final Set<String> groupListIds =
+          groupLists.map((ShoppingListRow r) => r.id).toSet();
+      if (groupListIds.isNotEmpty) {
+        await (db.delete(db.shoppingListItems)
+              ..where((t) => t.listId.isIn(groupListIds)))
+            .go();
+        await (db.delete(db.shoppingLists)
+              ..where((t) => t.id.isIn(groupListIds)))
+            .go();
+        final String? active = await getSetting(SettingKeys.activeShoppingListId);
+        if (active != null && groupListIds.contains(active)) {
+          await setSetting(SettingKeys.activeShoppingListId, '');
+        }
+      }
       await (db.delete(db.groupFreshness)..where((t) => t.groupId.equals(groupId))).go();
       final Map<String, String> s = await _settingsMap();
       if ((s[SettingKeys.activeGroupId] ?? '') == groupId) {

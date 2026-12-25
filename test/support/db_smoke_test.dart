@@ -221,4 +221,73 @@ void main() {
     expect(manifests.keys.toSet(), <String>{'g1', 'g2'});
     expect((manifests['g2'] as Map)['name'], 'Старая');
   });
+
+  test('v8 -> v9 migration adds shopping list version/tombstone columns and keeps rows', () async {
+    final Directory dir = Directory.systemTemp.createTempSync('tm_mig_v9_');
+    addTearDown(() {
+      try {
+        dir.deleteSync(recursive: true);
+      } on Object {
+        // best-effort cleanup
+      }
+    });
+    final File file = File('${dir.path}/tastememory.sqlite');
+    final AppDatabase setup = AppDatabase(openAppDatabaseFile(file));
+    final DateTime created = DateTime.utc(2026, 12, 25, 10);
+    await setup.into(setup.products).insert(
+      ProductsCompanion.insert(
+        ref: '04605825007430',
+        localId: 'local-1',
+        gtin: const Value<String?>('04605825007430'),
+        name: 'Йогурт',
+        source: ProductSource.off,
+        createdAt: created,
+      ),
+    );
+    await setup.into(setup.shoppingLists).insert(
+      ShoppingListsCompanion.insert(
+        id: 'list-1',
+        name: 'Продукты',
+        space: Space.group,
+        groupId: const Value<String>('g1'),
+        createdAt: created,
+        updatedAt: created,
+      ),
+    );
+    await setup.into(setup.shoppingListItems).insert(
+      ShoppingListItemsCompanion.insert(
+        id: 'item-1',
+        listId: 'list-1',
+        productRef: '04605825007430',
+        qtyNeeded: const Value<int>(3),
+        takenQty: const Value<int>(1),
+        createdAt: created,
+        updatedAt: created,
+      ),
+    );
+    // Simulate a v8 database: remove the v9 sync columns and lower user_version.
+    await setup.customStatement('ALTER TABLE shopping_lists DROP COLUMN version');
+    await setup.customStatement('ALTER TABLE shopping_lists DROP COLUMN deleted');
+    await setup.customStatement('ALTER TABLE shopping_list_items DROP COLUMN deleted');
+    await setup.customStatement('PRAGMA user_version = 8');
+    await setup.close();
+
+    final AppDatabase reopened = AppDatabase(openAppDatabaseFile(file));
+    addTearDown(reopened.close);
+    final ShoppingListRow list = await reopened.select(reopened.shoppingLists).getSingle();
+    expect(list.id, 'list-1');
+    expect(list.name, 'Продукты');
+    expect(list.version, 1);
+    expect(list.deleted, isFalse);
+    final ShoppingItemRow item = await reopened.select(reopened.shoppingListItems).getSingle();
+    expect(item.qtyNeeded, 3);
+    expect(item.takenQty, 1);
+    expect(item.deleted, isFalse);
+    // The new columns are writable after migration.
+    await (reopened.update(reopened.shoppingLists)..where((t) => t.id.equals('list-1')))
+        .write(const ShoppingListsCompanion(version: Value<int>(2), deleted: Value<bool>(true)));
+    final ShoppingListRow updated = await reopened.select(reopened.shoppingLists).getSingle();
+    expect(updated.version, 2);
+    expect(updated.deleted, isTrue);
+  });
 }

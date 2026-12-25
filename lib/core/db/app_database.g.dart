@@ -3260,6 +3260,33 @@ class $ShoppingListsTable extends ShoppingLists
     type: DriftSqlType.dateTime,
     requiredDuringInsert: true,
   );
+  static const VerificationMeta _versionMeta = const VerificationMeta(
+    'version',
+  );
+  @override
+  late final GeneratedColumn<int> version = GeneratedColumn<int>(
+    'version',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(1),
+  );
+  static const VerificationMeta _deletedMeta = const VerificationMeta(
+    'deleted',
+  );
+  @override
+  late final GeneratedColumn<bool> deleted = GeneratedColumn<bool>(
+    'deleted',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("deleted" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
   static const VerificationMeta _schemaVersionMeta = const VerificationMeta(
     'schemaVersion',
   );
@@ -3280,6 +3307,8 @@ class $ShoppingListsTable extends ShoppingLists
     groupId,
     createdAt,
     updatedAt,
+    version,
+    deleted,
     schemaVersion,
   ];
   @override
@@ -3329,6 +3358,18 @@ class $ShoppingListsTable extends ShoppingLists
     } else if (isInserting) {
       context.missing(_updatedAtMeta);
     }
+    if (data.containsKey('version')) {
+      context.handle(
+        _versionMeta,
+        version.isAcceptableOrUnknown(data['version']!, _versionMeta),
+      );
+    }
+    if (data.containsKey('deleted')) {
+      context.handle(
+        _deletedMeta,
+        deleted.isAcceptableOrUnknown(data['deleted']!, _deletedMeta),
+      );
+    }
     if (data.containsKey('schema_version')) {
       context.handle(
         _schemaVersionMeta,
@@ -3373,6 +3414,14 @@ class $ShoppingListsTable extends ShoppingLists
         DriftSqlType.dateTime,
         data['${effectivePrefix}updated_at'],
       )!,
+      version: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}version'],
+      )!,
+      deleted: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}deleted'],
+      )!,
       schemaVersion: attachedDatabase.typeMapping.read(
         DriftSqlType.int,
         data['${effectivePrefix}schema_version'],
@@ -3396,6 +3445,8 @@ class ShoppingListRow extends DataClass implements Insertable<ShoppingListRow> {
   final String groupId;
   final DateTime createdAt;
   final DateTime updatedAt;
+  final int version;
+  final bool deleted;
   final int schemaVersion;
   const ShoppingListRow({
     required this.id,
@@ -3404,6 +3455,8 @@ class ShoppingListRow extends DataClass implements Insertable<ShoppingListRow> {
     required this.groupId,
     required this.createdAt,
     required this.updatedAt,
+    required this.version,
+    required this.deleted,
     required this.schemaVersion,
   });
   @override
@@ -3419,6 +3472,8 @@ class ShoppingListRow extends DataClass implements Insertable<ShoppingListRow> {
     map['group_id'] = Variable<String>(groupId);
     map['created_at'] = Variable<DateTime>(createdAt);
     map['updated_at'] = Variable<DateTime>(updatedAt);
+    map['version'] = Variable<int>(version);
+    map['deleted'] = Variable<bool>(deleted);
     map['schema_version'] = Variable<int>(schemaVersion);
     return map;
   }
@@ -3431,6 +3486,8 @@ class ShoppingListRow extends DataClass implements Insertable<ShoppingListRow> {
       groupId: Value(groupId),
       createdAt: Value(createdAt),
       updatedAt: Value(updatedAt),
+      version: Value(version),
+      deleted: Value(deleted),
       schemaVersion: Value(schemaVersion),
     );
   }
@@ -3449,6 +3506,8 @@ class ShoppingListRow extends DataClass implements Insertable<ShoppingListRow> {
       groupId: serializer.fromJson<String>(json['groupId']),
       createdAt: serializer.fromJson<DateTime>(json['createdAt']),
       updatedAt: serializer.fromJson<DateTime>(json['updatedAt']),
+      version: serializer.fromJson<int>(json['version']),
+      deleted: serializer.fromJson<bool>(json['deleted']),
       schemaVersion: serializer.fromJson<int>(json['schemaVersion']),
     );
   }
@@ -3464,6 +3523,8 @@ class ShoppingListRow extends DataClass implements Insertable<ShoppingListRow> {
       'groupId': serializer.toJson<String>(groupId),
       'createdAt': serializer.toJson<DateTime>(createdAt),
       'updatedAt': serializer.toJson<DateTime>(updatedAt),
+      'version': serializer.toJson<int>(version),
+      'deleted': serializer.toJson<bool>(deleted),
       'schemaVersion': serializer.toJson<int>(schemaVersion),
     };
   }
@@ -3475,6 +3536,8 @@ class ShoppingListRow extends DataClass implements Insertable<ShoppingListRow> {
     String? groupId,
     DateTime? createdAt,
     DateTime? updatedAt,
+    int? version,
+    bool? deleted,
     int? schemaVersion,
   }) => ShoppingListRow(
     id: id ?? this.id,
@@ -3483,6 +3546,8 @@ class ShoppingListRow extends DataClass implements Insertable<ShoppingListRow> {
     groupId: groupId ?? this.groupId,
     createdAt: createdAt ?? this.createdAt,
     updatedAt: updatedAt ?? this.updatedAt,
+    version: version ?? this.version,
+    deleted: deleted ?? this.deleted,
     schemaVersion: schemaVersion ?? this.schemaVersion,
   );
   ShoppingListRow copyWithCompanion(ShoppingListsCompanion data) {
@@ -3493,6 +3558,8 @@ class ShoppingListRow extends DataClass implements Insertable<ShoppingListRow> {
       groupId: data.groupId.present ? data.groupId.value : this.groupId,
       createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
       updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
+      version: data.version.present ? data.version.value : this.version,
+      deleted: data.deleted.present ? data.deleted.value : this.deleted,
       schemaVersion: data.schemaVersion.present
           ? data.schemaVersion.value
           : this.schemaVersion,
@@ -3508,6 +3575,8 @@ class ShoppingListRow extends DataClass implements Insertable<ShoppingListRow> {
           ..write('groupId: $groupId, ')
           ..write('createdAt: $createdAt, ')
           ..write('updatedAt: $updatedAt, ')
+          ..write('version: $version, ')
+          ..write('deleted: $deleted, ')
           ..write('schemaVersion: $schemaVersion')
           ..write(')'))
         .toString();
@@ -3521,6 +3590,8 @@ class ShoppingListRow extends DataClass implements Insertable<ShoppingListRow> {
     groupId,
     createdAt,
     updatedAt,
+    version,
+    deleted,
     schemaVersion,
   );
   @override
@@ -3533,6 +3604,8 @@ class ShoppingListRow extends DataClass implements Insertable<ShoppingListRow> {
           other.groupId == this.groupId &&
           other.createdAt == this.createdAt &&
           other.updatedAt == this.updatedAt &&
+          other.version == this.version &&
+          other.deleted == this.deleted &&
           other.schemaVersion == this.schemaVersion);
 }
 
@@ -3543,6 +3616,8 @@ class ShoppingListsCompanion extends UpdateCompanion<ShoppingListRow> {
   final Value<String> groupId;
   final Value<DateTime> createdAt;
   final Value<DateTime> updatedAt;
+  final Value<int> version;
+  final Value<bool> deleted;
   final Value<int> schemaVersion;
   final Value<int> rowid;
   const ShoppingListsCompanion({
@@ -3552,6 +3627,8 @@ class ShoppingListsCompanion extends UpdateCompanion<ShoppingListRow> {
     this.groupId = const Value.absent(),
     this.createdAt = const Value.absent(),
     this.updatedAt = const Value.absent(),
+    this.version = const Value.absent(),
+    this.deleted = const Value.absent(),
     this.schemaVersion = const Value.absent(),
     this.rowid = const Value.absent(),
   });
@@ -3562,6 +3639,8 @@ class ShoppingListsCompanion extends UpdateCompanion<ShoppingListRow> {
     this.groupId = const Value.absent(),
     required DateTime createdAt,
     required DateTime updatedAt,
+    this.version = const Value.absent(),
+    this.deleted = const Value.absent(),
     this.schemaVersion = const Value.absent(),
     this.rowid = const Value.absent(),
   }) : id = Value(id),
@@ -3576,6 +3655,8 @@ class ShoppingListsCompanion extends UpdateCompanion<ShoppingListRow> {
     Expression<String>? groupId,
     Expression<DateTime>? createdAt,
     Expression<DateTime>? updatedAt,
+    Expression<int>? version,
+    Expression<bool>? deleted,
     Expression<int>? schemaVersion,
     Expression<int>? rowid,
   }) {
@@ -3586,6 +3667,8 @@ class ShoppingListsCompanion extends UpdateCompanion<ShoppingListRow> {
       if (groupId != null) 'group_id': groupId,
       if (createdAt != null) 'created_at': createdAt,
       if (updatedAt != null) 'updated_at': updatedAt,
+      if (version != null) 'version': version,
+      if (deleted != null) 'deleted': deleted,
       if (schemaVersion != null) 'schema_version': schemaVersion,
       if (rowid != null) 'rowid': rowid,
     });
@@ -3598,6 +3681,8 @@ class ShoppingListsCompanion extends UpdateCompanion<ShoppingListRow> {
     Value<String>? groupId,
     Value<DateTime>? createdAt,
     Value<DateTime>? updatedAt,
+    Value<int>? version,
+    Value<bool>? deleted,
     Value<int>? schemaVersion,
     Value<int>? rowid,
   }) {
@@ -3608,6 +3693,8 @@ class ShoppingListsCompanion extends UpdateCompanion<ShoppingListRow> {
       groupId: groupId ?? this.groupId,
       createdAt: createdAt ?? this.createdAt,
       updatedAt: updatedAt ?? this.updatedAt,
+      version: version ?? this.version,
+      deleted: deleted ?? this.deleted,
       schemaVersion: schemaVersion ?? this.schemaVersion,
       rowid: rowid ?? this.rowid,
     );
@@ -3636,6 +3723,12 @@ class ShoppingListsCompanion extends UpdateCompanion<ShoppingListRow> {
     if (updatedAt.present) {
       map['updated_at'] = Variable<DateTime>(updatedAt.value);
     }
+    if (version.present) {
+      map['version'] = Variable<int>(version.value);
+    }
+    if (deleted.present) {
+      map['deleted'] = Variable<bool>(deleted.value);
+    }
     if (schemaVersion.present) {
       map['schema_version'] = Variable<int>(schemaVersion.value);
     }
@@ -3654,6 +3747,8 @@ class ShoppingListsCompanion extends UpdateCompanion<ShoppingListRow> {
           ..write('groupId: $groupId, ')
           ..write('createdAt: $createdAt, ')
           ..write('updatedAt: $updatedAt, ')
+          ..write('version: $version, ')
+          ..write('deleted: $deleted, ')
           ..write('schemaVersion: $schemaVersion, ')
           ..write('rowid: $rowid')
           ..write(')'))
@@ -3801,6 +3896,21 @@ class $ShoppingListItemsTable extends ShoppingListItems
     requiredDuringInsert: false,
     defaultValue: const Constant(1),
   );
+  static const VerificationMeta _deletedMeta = const VerificationMeta(
+    'deleted',
+  );
+  @override
+  late final GeneratedColumn<bool> deleted = GeneratedColumn<bool>(
+    'deleted',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("deleted" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
   static const VerificationMeta _schemaVersionMeta = const VerificationMeta(
     'schemaVersion',
   );
@@ -3827,6 +3937,7 @@ class $ShoppingListItemsTable extends ShoppingListItems
     createdAt,
     updatedAt,
     version,
+    deleted,
     schemaVersion,
   ];
   @override
@@ -3920,6 +4031,12 @@ class $ShoppingListItemsTable extends ShoppingListItems
         version.isAcceptableOrUnknown(data['version']!, _versionMeta),
       );
     }
+    if (data.containsKey('deleted')) {
+      context.handle(
+        _deletedMeta,
+        deleted.isAcceptableOrUnknown(data['deleted']!, _deletedMeta),
+      );
+    }
     if (data.containsKey('schema_version')) {
       context.handle(
         _schemaVersionMeta,
@@ -3990,6 +4107,10 @@ class $ShoppingListItemsTable extends ShoppingListItems
         DriftSqlType.int,
         data['${effectivePrefix}version'],
       )!,
+      deleted: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}deleted'],
+      )!,
       schemaVersion: attachedDatabase.typeMapping.read(
         DriftSqlType.int,
         data['${effectivePrefix}schema_version'],
@@ -4016,6 +4137,7 @@ class ShoppingItemRow extends DataClass implements Insertable<ShoppingItemRow> {
   final DateTime createdAt;
   final DateTime updatedAt;
   final int version;
+  final bool deleted;
   final int schemaVersion;
   const ShoppingItemRow({
     required this.id,
@@ -4030,6 +4152,7 @@ class ShoppingItemRow extends DataClass implements Insertable<ShoppingItemRow> {
     required this.createdAt,
     required this.updatedAt,
     required this.version,
+    required this.deleted,
     required this.schemaVersion,
   });
   @override
@@ -4053,6 +4176,7 @@ class ShoppingItemRow extends DataClass implements Insertable<ShoppingItemRow> {
     map['created_at'] = Variable<DateTime>(createdAt);
     map['updated_at'] = Variable<DateTime>(updatedAt);
     map['version'] = Variable<int>(version);
+    map['deleted'] = Variable<bool>(deleted);
     map['schema_version'] = Variable<int>(schemaVersion);
     return map;
   }
@@ -4073,6 +4197,7 @@ class ShoppingItemRow extends DataClass implements Insertable<ShoppingItemRow> {
       createdAt: Value(createdAt),
       updatedAt: Value(updatedAt),
       version: Value(version),
+      deleted: Value(deleted),
       schemaVersion: Value(schemaVersion),
     );
   }
@@ -4095,6 +4220,7 @@ class ShoppingItemRow extends DataClass implements Insertable<ShoppingItemRow> {
       createdAt: serializer.fromJson<DateTime>(json['createdAt']),
       updatedAt: serializer.fromJson<DateTime>(json['updatedAt']),
       version: serializer.fromJson<int>(json['version']),
+      deleted: serializer.fromJson<bool>(json['deleted']),
       schemaVersion: serializer.fromJson<int>(json['schemaVersion']),
     );
   }
@@ -4114,6 +4240,7 @@ class ShoppingItemRow extends DataClass implements Insertable<ShoppingItemRow> {
       'createdAt': serializer.toJson<DateTime>(createdAt),
       'updatedAt': serializer.toJson<DateTime>(updatedAt),
       'version': serializer.toJson<int>(version),
+      'deleted': serializer.toJson<bool>(deleted),
       'schemaVersion': serializer.toJson<int>(schemaVersion),
     };
   }
@@ -4131,6 +4258,7 @@ class ShoppingItemRow extends DataClass implements Insertable<ShoppingItemRow> {
     DateTime? createdAt,
     DateTime? updatedAt,
     int? version,
+    bool? deleted,
     int? schemaVersion,
   }) => ShoppingItemRow(
     id: id ?? this.id,
@@ -4145,6 +4273,7 @@ class ShoppingItemRow extends DataClass implements Insertable<ShoppingItemRow> {
     createdAt: createdAt ?? this.createdAt,
     updatedAt: updatedAt ?? this.updatedAt,
     version: version ?? this.version,
+    deleted: deleted ?? this.deleted,
     schemaVersion: schemaVersion ?? this.schemaVersion,
   );
   ShoppingItemRow copyWithCompanion(ShoppingListItemsCompanion data) {
@@ -4165,6 +4294,7 @@ class ShoppingItemRow extends DataClass implements Insertable<ShoppingItemRow> {
       createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
       updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
       version: data.version.present ? data.version.value : this.version,
+      deleted: data.deleted.present ? data.deleted.value : this.deleted,
       schemaVersion: data.schemaVersion.present
           ? data.schemaVersion.value
           : this.schemaVersion,
@@ -4186,6 +4316,7 @@ class ShoppingItemRow extends DataClass implements Insertable<ShoppingItemRow> {
           ..write('createdAt: $createdAt, ')
           ..write('updatedAt: $updatedAt, ')
           ..write('version: $version, ')
+          ..write('deleted: $deleted, ')
           ..write('schemaVersion: $schemaVersion')
           ..write(')'))
         .toString();
@@ -4205,6 +4336,7 @@ class ShoppingItemRow extends DataClass implements Insertable<ShoppingItemRow> {
     createdAt,
     updatedAt,
     version,
+    deleted,
     schemaVersion,
   );
   @override
@@ -4223,6 +4355,7 @@ class ShoppingItemRow extends DataClass implements Insertable<ShoppingItemRow> {
           other.createdAt == this.createdAt &&
           other.updatedAt == this.updatedAt &&
           other.version == this.version &&
+          other.deleted == this.deleted &&
           other.schemaVersion == this.schemaVersion);
 }
 
@@ -4239,6 +4372,7 @@ class ShoppingListItemsCompanion extends UpdateCompanion<ShoppingItemRow> {
   final Value<DateTime> createdAt;
   final Value<DateTime> updatedAt;
   final Value<int> version;
+  final Value<bool> deleted;
   final Value<int> schemaVersion;
   final Value<int> rowid;
   const ShoppingListItemsCompanion({
@@ -4254,6 +4388,7 @@ class ShoppingListItemsCompanion extends UpdateCompanion<ShoppingItemRow> {
     this.createdAt = const Value.absent(),
     this.updatedAt = const Value.absent(),
     this.version = const Value.absent(),
+    this.deleted = const Value.absent(),
     this.schemaVersion = const Value.absent(),
     this.rowid = const Value.absent(),
   });
@@ -4270,6 +4405,7 @@ class ShoppingListItemsCompanion extends UpdateCompanion<ShoppingItemRow> {
     required DateTime createdAt,
     required DateTime updatedAt,
     this.version = const Value.absent(),
+    this.deleted = const Value.absent(),
     this.schemaVersion = const Value.absent(),
     this.rowid = const Value.absent(),
   }) : id = Value(id),
@@ -4290,6 +4426,7 @@ class ShoppingListItemsCompanion extends UpdateCompanion<ShoppingItemRow> {
     Expression<DateTime>? createdAt,
     Expression<DateTime>? updatedAt,
     Expression<int>? version,
+    Expression<bool>? deleted,
     Expression<int>? schemaVersion,
     Expression<int>? rowid,
   }) {
@@ -4306,6 +4443,7 @@ class ShoppingListItemsCompanion extends UpdateCompanion<ShoppingItemRow> {
       if (createdAt != null) 'created_at': createdAt,
       if (updatedAt != null) 'updated_at': updatedAt,
       if (version != null) 'version': version,
+      if (deleted != null) 'deleted': deleted,
       if (schemaVersion != null) 'schema_version': schemaVersion,
       if (rowid != null) 'rowid': rowid,
     });
@@ -4324,6 +4462,7 @@ class ShoppingListItemsCompanion extends UpdateCompanion<ShoppingItemRow> {
     Value<DateTime>? createdAt,
     Value<DateTime>? updatedAt,
     Value<int>? version,
+    Value<bool>? deleted,
     Value<int>? schemaVersion,
     Value<int>? rowid,
   }) {
@@ -4340,6 +4479,7 @@ class ShoppingListItemsCompanion extends UpdateCompanion<ShoppingItemRow> {
       createdAt: createdAt ?? this.createdAt,
       updatedAt: updatedAt ?? this.updatedAt,
       version: version ?? this.version,
+      deleted: deleted ?? this.deleted,
       schemaVersion: schemaVersion ?? this.schemaVersion,
       rowid: rowid ?? this.rowid,
     );
@@ -4384,6 +4524,9 @@ class ShoppingListItemsCompanion extends UpdateCompanion<ShoppingItemRow> {
     if (version.present) {
       map['version'] = Variable<int>(version.value);
     }
+    if (deleted.present) {
+      map['deleted'] = Variable<bool>(deleted.value);
+    }
     if (schemaVersion.present) {
       map['schema_version'] = Variable<int>(schemaVersion.value);
     }
@@ -4408,6 +4551,7 @@ class ShoppingListItemsCompanion extends UpdateCompanion<ShoppingItemRow> {
           ..write('createdAt: $createdAt, ')
           ..write('updatedAt: $updatedAt, ')
           ..write('version: $version, ')
+          ..write('deleted: $deleted, ')
           ..write('schemaVersion: $schemaVersion, ')
           ..write('rowid: $rowid')
           ..write(')'))
@@ -6877,6 +7021,8 @@ typedef $$ShoppingListsTableCreateCompanionBuilder =
       Value<String> groupId,
       required DateTime createdAt,
       required DateTime updatedAt,
+      Value<int> version,
+      Value<bool> deleted,
       Value<int> schemaVersion,
       Value<int> rowid,
     });
@@ -6888,6 +7034,8 @@ typedef $$ShoppingListsTableUpdateCompanionBuilder =
       Value<String> groupId,
       Value<DateTime> createdAt,
       Value<DateTime> updatedAt,
+      Value<int> version,
+      Value<bool> deleted,
       Value<int> schemaVersion,
       Value<int> rowid,
     });
@@ -6963,6 +7111,16 @@ class $$ShoppingListsTableFilterComposer
     builder: (column) => ColumnFilters(column),
   );
 
+  ColumnFilters<int> get version => $composableBuilder(
+    column: $table.version,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get deleted => $composableBuilder(
+    column: $table.deleted,
+    builder: (column) => ColumnFilters(column),
+  );
+
   ColumnFilters<int> get schemaVersion => $composableBuilder(
     column: $table.schemaVersion,
     builder: (column) => ColumnFilters(column),
@@ -7033,6 +7191,16 @@ class $$ShoppingListsTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<int> get version => $composableBuilder(
+    column: $table.version,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get deleted => $composableBuilder(
+    column: $table.deleted,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<int> get schemaVersion => $composableBuilder(
     column: $table.schemaVersion,
     builder: (column) => ColumnOrderings(column),
@@ -7065,6 +7233,12 @@ class $$ShoppingListsTableAnnotationComposer
 
   GeneratedColumn<DateTime> get updatedAt =>
       $composableBuilder(column: $table.updatedAt, builder: (column) => column);
+
+  GeneratedColumn<int> get version =>
+      $composableBuilder(column: $table.version, builder: (column) => column);
+
+  GeneratedColumn<bool> get deleted =>
+      $composableBuilder(column: $table.deleted, builder: (column) => column);
 
   GeneratedColumn<int> get schemaVersion => $composableBuilder(
     column: $table.schemaVersion,
@@ -7132,6 +7306,8 @@ class $$ShoppingListsTableTableManager
                 Value<String> groupId = const Value.absent(),
                 Value<DateTime> createdAt = const Value.absent(),
                 Value<DateTime> updatedAt = const Value.absent(),
+                Value<int> version = const Value.absent(),
+                Value<bool> deleted = const Value.absent(),
                 Value<int> schemaVersion = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => ShoppingListsCompanion(
@@ -7141,6 +7317,8 @@ class $$ShoppingListsTableTableManager
                 groupId: groupId,
                 createdAt: createdAt,
                 updatedAt: updatedAt,
+                version: version,
+                deleted: deleted,
                 schemaVersion: schemaVersion,
                 rowid: rowid,
               ),
@@ -7152,6 +7330,8 @@ class $$ShoppingListsTableTableManager
                 Value<String> groupId = const Value.absent(),
                 required DateTime createdAt,
                 required DateTime updatedAt,
+                Value<int> version = const Value.absent(),
+                Value<bool> deleted = const Value.absent(),
                 Value<int> schemaVersion = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => ShoppingListsCompanion.insert(
@@ -7161,6 +7341,8 @@ class $$ShoppingListsTableTableManager
                 groupId: groupId,
                 createdAt: createdAt,
                 updatedAt: updatedAt,
+                version: version,
+                deleted: deleted,
                 schemaVersion: schemaVersion,
                 rowid: rowid,
               ),
@@ -7237,6 +7419,7 @@ typedef $$ShoppingListItemsTableCreateCompanionBuilder =
       required DateTime createdAt,
       required DateTime updatedAt,
       Value<int> version,
+      Value<bool> deleted,
       Value<int> schemaVersion,
       Value<int> rowid,
     });
@@ -7254,6 +7437,7 @@ typedef $$ShoppingListItemsTableUpdateCompanionBuilder =
       Value<DateTime> createdAt,
       Value<DateTime> updatedAt,
       Value<int> version,
+      Value<bool> deleted,
       Value<int> schemaVersion,
       Value<int> rowid,
     });
@@ -7362,6 +7546,11 @@ class $$ShoppingListItemsTableFilterComposer
 
   ColumnFilters<int> get version => $composableBuilder(
     column: $table.version,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get deleted => $composableBuilder(
+    column: $table.deleted,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -7476,6 +7665,11 @@ class $$ShoppingListItemsTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<bool> get deleted => $composableBuilder(
+    column: $table.deleted,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<int> get schemaVersion => $composableBuilder(
     column: $table.schemaVersion,
     builder: (column) => ColumnOrderings(column),
@@ -7568,6 +7762,9 @@ class $$ShoppingListItemsTableAnnotationComposer
 
   GeneratedColumn<int> get version =>
       $composableBuilder(column: $table.version, builder: (column) => column);
+
+  GeneratedColumn<bool> get deleted =>
+      $composableBuilder(column: $table.deleted, builder: (column) => column);
 
   GeneratedColumn<int> get schemaVersion => $composableBuilder(
     column: $table.schemaVersion,
@@ -7666,6 +7863,7 @@ class $$ShoppingListItemsTableTableManager
                 Value<DateTime> createdAt = const Value.absent(),
                 Value<DateTime> updatedAt = const Value.absent(),
                 Value<int> version = const Value.absent(),
+                Value<bool> deleted = const Value.absent(),
                 Value<int> schemaVersion = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => ShoppingListItemsCompanion(
@@ -7681,6 +7879,7 @@ class $$ShoppingListItemsTableTableManager
                 createdAt: createdAt,
                 updatedAt: updatedAt,
                 version: version,
+                deleted: deleted,
                 schemaVersion: schemaVersion,
                 rowid: rowid,
               ),
@@ -7698,6 +7897,7 @@ class $$ShoppingListItemsTableTableManager
                 required DateTime createdAt,
                 required DateTime updatedAt,
                 Value<int> version = const Value.absent(),
+                Value<bool> deleted = const Value.absent(),
                 Value<int> schemaVersion = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => ShoppingListItemsCompanion.insert(
@@ -7713,6 +7913,7 @@ class $$ShoppingListItemsTableTableManager
                 createdAt: createdAt,
                 updatedAt: updatedAt,
                 version: version,
+                deleted: deleted,
                 schemaVersion: schemaVersion,
                 rowid: rowid,
               ),

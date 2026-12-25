@@ -30,16 +30,16 @@ tables → targeted grep by symbol**. Canon: `docs/SPEC.md`.
 
 | File | Key symbols | Read/change when |
 |---|---|---|
-| `models/models.dart` | `Product` (`ref = gtin ?? localId`, `photoHash`), `Verdict`, `AuthorProfile`, `GroupManifest`, `CodeAlias`, `ShoppingList`/`ShoppingItem`, `ExportBundle`, `TryEntry`, enums, `kSchemaVersion` | JSON formats/fields; `build_runner` after edits |
+| `models/models.dart` | `Product` (`ref = gtin ?? localId`, `photoHash`), `Verdict`, `AuthorProfile`, `GroupManifest`, `CodeAlias`, `ShoppingList`/`ShoppingItem` (v9 tombstones), `ExportBundle`, `TryEntry`, enums, `kSchemaVersion` | JSON formats/fields; `build_runner` after edits |
 | `gtin/gtin.dart` | `validateGtin`, `isValidGtin`, `normalizeToGtin14`, `GtinError` | GS1 check digit |
 | `gs1/gs1.dart` | `parseGs1Gtin` | DataMatrix "Chestny ZNAK" (AI 01; AI 21 dropped) |
 | `barcode/code_resolver.dart` | `resolveBarcode`, `ResolvedCode` → `GtinProductCode` / `WeightProductCode` / `InviteQrCode` / `UnknownCode`, `expandUpcEToUpcA` | classification of any scanned/entered code |
-| `db/app_database.dart` | tables `Products`, `Verdicts` (+`group_id` PK), `ProductCodes`, `TryItems`, `KnownAuthors`, `Settings`, `GroupFreshness`, `ShoppingLists`, `ShoppingListItems`; `memory()`, `openAppDatabaseFile()`; `schemaVersion = 8` (v5–v8 migrations) | DB schema/`build_runner` after edits |
+| `db/app_database.dart` | tables `Products`, `Verdicts` (+`group_id` PK), `ProductCodes`, `TryItems`, `KnownAuthors`, `Settings`, `GroupFreshness`, `ShoppingLists`, `ShoppingListItems` (+v9 tombstones); `memory()`, `openAppDatabaseFile()`; `schemaVersion = 9` | DB schema/`build_runner` after edits |
 | `data/tastememory_repository.dart`, `data/repository/*` | `TasteMemoryRepository` (core/groups/products/verdicts/export-import/shopping parts): streams, profile/settings, groups/roles/freshness, products/verdicts (D2/D4, aliases, try, OFF), shopping (`shopping_*`, local `takenQty`), photos, export/import/transfer/remove | any data operation |
 | `data/setting_keys.dart` | `SettingKeys.*` (`profileId`, `onboardingDone`, `defaultSpace`, `appLanguage`, `reminder*`, `lockWarned`, `groupManifests`, `activeGroupId`, `activeSpace`, `activeShoppingListId`) | new local settings |
 | `data/view_models.dart` | `ProductCardData`, `TryQueueItem` | UI models derived from streams |
 | `sync_core/export_format.dart` | `encodeExportBundle`, `decodeExportBundle`, `validateExportMap`, `canonicalJson`, `ImportProblem`, `ImportIssue`, `ImportFormatException` | export/import, validation, rejections |
-| `sync_core/merge.dart` | `mergeVerdict(s)`, `mergeProduct`, `mergeMember`, `mergeManifest` | merge rules (per-author versions, `canonicalJson` tie-break) |
+| `sync_core/merge.dart` | `mergeVerdict(s)`, `mergeProduct`, `mergeMember`, `mergeManifest`, `mergeShoppingList(s)/Item(s)` | merge rules (`canonicalJson` tie-break; shopping lists ADR-040) |
 | `sync_core/invite.dart` | `Invite` (`toUri`, `tryParse`, `toJson`, `fromManifest`) | QR/file invite `tastememory://invite?...` |
 | `sync_core/photo_archive.dart`, `photo_hash.dart` | `photoHashHex`/`isPhotoHashHex`, `encodeExportZip`, `decodeExportZip`, `decodeExportBytes`, `DecodedExportArchive` | ZIP "JSON + `photos/<sha256>.webp`" (Q7/ADR-026) |
 | `sync_core/lan_sync.dart`, `background_sync.dart`, `hotspot.dart` | `LanSyncServer`, `LanSyncNode`, `exchangeWithPeer`, `LanPeer`, `LanSyncService`; `BackgroundSyncCoordinator`, `runBackgroundLanSync`; `HotspotService`/`MethodChannelHotspotService` | LAN sync, hotspot, workmanager (ADR-028) |
@@ -60,7 +60,7 @@ tables → targeted grep by symbol**. Canon: `docs/SPEC.md`.
 | S2 Scanner | `scanner/presentation/scanner_tab.dart`, `unknown_product_screen.dart`, `widgets/{manual_code_dialog,scanner_overlay}.dart`; `scanner/domain/{scan_formats,scan_debounce,scan_code,scanner_wake_policy}.dart`; `scanner/application/{scanner_providers,startup_channel}.dart` | `_onDetect` → `pickScannedCode` → `ScanDebouncer` → `resolveBarcode`; camera policy ADR-027; `UnknownProductScreen` = S3c/D5 (photo first, ADR-036) |
 | S3 Product card | `verdict/presentation/product_card_screen.dart`, `product_card/*`, `manual/product_edit_screen.dart` | `_put`, `_delete` (D3), `_lock` (D2), `_toggleTry`, `_mergeInto` (D4), edit incl. `deleteProduct` (ADR-038); parts `_VerdictEditor`/`_ProductDetailsCard`/`_FamilyOpinion`; states (a)/(b) |
 | S8 Manual add / edit | `manual/manual_add_screen.dart`, `manual/product_edit_screen.dart` | pops `productRef`; optional photo; duplicate hint; edit name/brand/photo |
-| S9 Shopping lists | `shopping/presentation/{shopping_lists_page,shopping_list_screen,shopping_actions,shopping_scan_flow}.dart`, `shopping/domain/shopping_scan.dart` | `Lists` inline (bottom nav; active replaces overview; context); plan `N unit` vs `taken/needed`+/−; finish confirm; unlisted scan takes; local `takenQty`; sync stage 2 |
+| S9 Shopping lists | `shopping/presentation/{shopping_lists_page,shopping_list_screen,shopping_actions,shopping_scan_flow}.dart`, `shopping/domain/shopping_scan.dart` | `Lists` inline (bottom nav; active replaces overview; context); plan `N unit` vs `taken/needed`+/−; finish confirm; scan auto-takes; local `takenQty`; group sync core ADR-040 (UI next) |
 | S4 Try queue | `try_queue/try_queue_page.dart` | `Dismissible` (`confirmDismiss` always `false`, list driven by stream), reminder banners |
 | S6 Group | `group/{family_page,family_empty_state,create_family_screen,invite_screen,join_group_screen,join_pairing_screen,sync_now_screen,groups_screen,group_actions,import_flow,import_preview_screen,group_export}.dart`, `widgets/{d1_dialog,hotspot_section,context_switcher,profile_fields}.dart` | S6.0–6.5/6.7/6.8; context switcher + `GroupsScreen`; roles/leave/sync; shared profile/actions |
 | S7 Settings | `settings/settings_screen.dart`, `settings/trust_info_screen.dart` | profile, window 19–21, notifications, language, OFF/ODbL, personal backup, group name/ID |
@@ -108,7 +108,7 @@ restarts on switch; stops in Personal), `hotspotProvider`,
 | Manual add / D4 / D5 | `manual_add_screen.dart`, `unknown_product_screen.dart`, `repository.mergeProducts/bindCode` | `catalog_and_card_test` (D5), `repository_invariants_test` (D4) | D4 manual products only (`gtin == null`) |
 | Group: create, D1, QR, join, LAN, roles | `family_page.dart`, `groups_screen.dart`, `join_*screen.dart`, `sync_now_screen.dart`, `lan_sync.dart`, `background_sync.dart`, `hotspot.dart` | `group_settings_try_test`, `qr_join_lan_test`, `lan_sync_test`, `group_roles_*`, `groups_screen_test`, `group_management_test` | D1 both sides; own verdicts only; key header; viewer/left read-only; LAN/background active group only (stop in Personal); per-group freshness |
 | Settings, OFF, backup | `settings_screen.dart`, `providers.dart`, `off_client.dart` | `group_settings_try_test` (S7), `off_test` | OFF/ODbL attribution always present |
-| Shopping lists (S9) | `shopping/presentation/*`, `shopping/domain/shopping_scan.dart`, `repository_shopping.dart`, `scanner_tab.dart` | `shopping_lists_test`, `shopping_test` | `takenQty` local; finish reset; no prices/recipes/stock |
+| Shopping lists (S9) | `shopping/presentation/*`, `shopping/domain/shopping_scan.dart`, `repository_shopping.dart`, `scanner_tab.dart` | `shopping_lists_test`, `shopping_test` | `takenQty` local; finish reset; no prices/recipes/stock; group sync ADR-040 |
 | Try queue, reminders | `try_queue_page.dart`, `reminder_gateway.dart`, `reminder_coordinator.dart`, `settings_screen.dart` | `group_settings_try_test` (S4), `platform_invariants_test` | inexact alarms only; boot receiver; honest banners |
 | Texts/localization | `lib/l10n/app_ru.arb`, `app_en.arb` | `locale_test`, widget tests by text | ru is template; keys with placeholders have `@key.placeholders` |
 | Manifest/platform | `android/app/src/main/AndroidManifest.xml`, `MainActivity.kt`, `platform_invariants_test.dart` | `platform_invariants_test` | no `SCHEDULE_EXACT_ALARM`, storage permissions, full-screen/foreground |
@@ -118,17 +118,15 @@ restarts on switch; stops in Personal), `hotspotProvider`,
 
 - **LAN (D):** `bonsoir` `_tastememory._tcp` + `shelf` HTTP `/bundle`, `/photos/<sha256>`
   (`x-tm-key`, push then pull, merge via `importBundle`); hotspot in `MainActivity.kt`.
-- **SAF (C):** postponed by maintainer 2026-12-24 (`saf_util`/`saf_stream`; only `group/…`,
-  never personal).
+- **SAF (C):** postponed by maintainer 2026-12-24 (`saf_util`/`saf_stream`; group only, never personal).
 - **Roles/background:** `role_updated_at`, viewer/left read-only, leave/rejoin; workmanager
   15-min task; `patrol_test/smoke_test.dart`.
-- **Inverted 2D codes:** `invertImage: true` in `scanner_providers.dart`; verify only on a
-  live device (affects CPU).
+- **Inverted 2D codes:** `invertImage: true` in `scanner_providers.dart`; verify on device (CPU).
 
 ## 7. Quick search (instead of reading big files)
 
 - Symbol/class: grep `lib/` (`class TasteMemoryRepository`, `mergeVerdict(`).
-- Test by meaning: grep `test/` (test name strings like "group bundle", "offline edits").
+- Test by meaning: grep `test/` for test name strings.
 - L10n key: grep `lib/l10n/app_ru.arb` → getter in `lib/l10n/generated/`.
 - Provider: grep `lib/core/providers.dart` → usages in `lib/features/`.
 - Drift column/table: grep `lib/core/db/app_database.g.dart` for `GeneratedColumn`.

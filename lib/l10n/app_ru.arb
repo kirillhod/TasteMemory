@@ -500,6 +500,25 @@
   "importIssueAliasMissingProduct": "Код ссылается на отсутствующий товар.",
   "importIssueDuplicateAlias": "В файле есть повторяющийся код.",
   "importIssueArchivePhotoHash": "Фото в архиве не совпадает с SHA-256-хешем.",
+  "importIssueGroupHasPersonalLists": "Экспорт группы содержит личные списки покупок.",
+  "importIssuePersonalHasLists": "Личный бэкап содержит списки покупок.",
+  "importIssueShoppingListWrongGroup": "Список покупок относится к другой группе.",
+  "importIssueShoppingListIdentity": "Список покупок без идентификатора или названия.",
+  "importIssueShoppingListVersion": "Список покупок с некорректной версией.",
+  "importIssueDuplicateShoppingList": "В файле есть повторяющийся список покупок.",
+  "importIssueShoppingItemIdentity": "Позиция списка без идентификатора, списка или товара.",
+  "importIssueShoppingItemMissingList": "Позиция списка ссылается на отсутствующий список.",
+  "importIssueShoppingItemMissingProduct": "Позиция списка ссылается на отсутствующий товар.",
+  "importIssueShoppingItemQty": "Позиция списка с некорректным количеством.",
+  "importIssueShoppingItemVersion": "Позиция списка с некорректной версией.",
+  "importIssueDuplicateShoppingItem": "В файле есть повторяющаяся позиция списка.",
+  "importPreviewShoppingLists": "Списки покупок: списков — {lists}, позиций — {items}",
+  "@importPreviewShoppingLists": {
+    "placeholders": {
+      "lists": { "type": "int" },
+      "items": { "type": "int" }
+    }
+  },
 
   "settingsTitle": "Настройки",
   "settingsProfileSection": "Профиль",

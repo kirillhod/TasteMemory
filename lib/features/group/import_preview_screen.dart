@@ -94,13 +94,19 @@ class _ImportPreviewScreenState extends ConsumerState<ImportPreviewScreen> {
     final ThemeData theme = Theme.of(context);
     final ImportPreview preview = widget.preview;
     final ExportBundle bundle = preview.bundle;
+    final int shoppingListsChanged =
+        preview.newShoppingLists + preview.updatedShoppingLists;
+    final int shoppingItemsChanged =
+        preview.newShoppingItems + preview.updatedShoppingItems;
     final bool hasChanges =
         preview.newProducts +
             preview.updatedProducts +
             preview.newVerdicts +
             preview.updatedVerdicts +
             preview.newAuthors +
-            preview.changedAliases >
+            preview.changedAliases +
+            shoppingListsChanged +
+            shoppingItemsChanged >
         0;
     final bool nothingToDo = !hasChanges && !preview.createsGroup && !preview.mergesForeignGroup;
 
@@ -156,6 +162,16 @@ class _ImportPreviewScreenState extends ConsumerState<ImportPreviewScreen> {
                     const SizedBox(height: 6),
                     Text(
                       l10n.importPreviewUnchanged(preview.unchangedVerdicts),
+                      style: theme.textTheme.bodySmall,
+                    ),
+                  ],
+                  if (shoppingListsChanged + shoppingItemsChanged > 0) ...<Widget>[
+                    const SizedBox(height: 6),
+                    Text(
+                      l10n.importPreviewShoppingLists(
+                        shoppingListsChanged,
+                        shoppingItemsChanged,
+                      ),
                       style: theme.textTheme.bodySmall,
                     ),
                   ],

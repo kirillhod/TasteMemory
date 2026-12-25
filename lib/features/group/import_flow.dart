@@ -49,6 +49,18 @@ String _importIssueText(AppLocalizations l10n, ImportIssue? issue) {
     ImportIssue.aliasMissingProduct => l10n.importIssueAliasMissingProduct,
     ImportIssue.duplicateAlias => l10n.importIssueDuplicateAlias,
     ImportIssue.archivePhotoHashMismatch => l10n.importIssueArchivePhotoHash,
+    ImportIssue.groupHasPersonalShoppingLists => l10n.importIssueGroupHasPersonalLists,
+    ImportIssue.personalBackupHasShoppingLists => l10n.importIssuePersonalHasLists,
+    ImportIssue.shoppingListWrongGroup => l10n.importIssueShoppingListWrongGroup,
+    ImportIssue.shoppingListMissingIdentity => l10n.importIssueShoppingListIdentity,
+    ImportIssue.shoppingListInvalidVersion => l10n.importIssueShoppingListVersion,
+    ImportIssue.duplicateShoppingList => l10n.importIssueDuplicateShoppingList,
+    ImportIssue.shoppingItemMissingIdentity => l10n.importIssueShoppingItemIdentity,
+    ImportIssue.shoppingItemMissingList => l10n.importIssueShoppingItemMissingList,
+    ImportIssue.shoppingItemMissingProduct => l10n.importIssueShoppingItemMissingProduct,
+    ImportIssue.shoppingItemInvalidQty => l10n.importIssueShoppingItemQty,
+    ImportIssue.shoppingItemInvalidVersion => l10n.importIssueShoppingItemVersion,
+    ImportIssue.duplicateShoppingItem => l10n.importIssueDuplicateShoppingItem,
     null => l10n.importIssueGeneric,
   };
 }

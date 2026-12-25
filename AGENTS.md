@@ -22,16 +22,11 @@ SPEC wins. Decisions in SPEC §2 are fixed; new or disputed points go to
 
 ## 2. Current state (2026-12-25)
 
-- `v0.6.x`–`v0.8.0` (ADR-028–034): LAN sync/hotspot/roles/icons; multi-group stages 1–2
-  (`GroupsScreen`, per-group freshness DB v5, context-scoped LAN/background, share-to-group,
-  note guard, honest no-change sync; tags `v0.7.0`–`v0.8.0`).
-- `v0.9.0`–`v0.10.2`: inline `Lists` (bottom nav; active replaces overview;
-  context), plan `N unit` vs `taken/needed` +/-, finish confirm, scan auto-add/take;
-  v0.9.4 card back, v0.9.5 scan photo; v0.10.0 OFF details `ExpansionTile` (ADR-037),
-  DB v7; v0.10.1 verdict delete keeps product, `deleteProduct` button (ADR-038);
-  v0.10.2 DB v8 legacy cleanup + localized import issues (ADR-039); 246 tests; tags to
-  `v0.10.2`. Group lists — stage 2.
-- Remaining: shopping group sync, SAF S6.6, live hotspot/Patrol/workmanager.
+- `v0.6.x`–`v0.8.0` (ADR-028–034): LAN/hotspot/roles, multi-group stages 1–2 (DB v5).
+- `v0.9.0`–`v0.10.2` (ADR-035–039): inline Lists, OFF details, verdict/product delete
+  (keeps product), DB v8 legacy cleanup + localized import issues; ADR-040 group-list
+  sync core (DB v9). Tags to `v0.10.2`.
+- Remaining: S9 group-list UI + live LAN check, SAF S6.6, live hotspot/Patrol/workmanager.
 - Branch `main`; push only by owner.
 
 ## 3. Scope guard (SPEC §1, §11)
@@ -142,7 +137,10 @@ manual, try_queue, group, settings); `lib/l10n/` (ARB + generated). Symbols and 
   (compressed ≤256 px WebP, JPEG fallback), included in manifest and export; fallback
   emoji. `updateProfile(avatar: ...)`: omitted = keep, `null` = remove. DB columns:
   v2 avatar, v3 `products.photo_hash`, v4 `verdicts.group_id`, v5 `group_freshness`,
-  v6 `shopping_lists`/`shopping_list_items`.
+  v6 `shopping_lists`/`shopping_list_items`, v9 list `version`/`deleted` + item `deleted`.
+- **Group shopping lists (ADR-040):** list PK `id`, line logical key `(listId, productRef)`;
+  `takenQty` local-only never serialized; merge by version + `canonicalJson`; group bundle
+  lists only `space==group && groupId==manifest.groupId`; personal lists never exported.
 - **Product edit:** `updateProduct(ref, name, brand, photoPath)` changes metadata only;
   ref/verdicts/aliases untouched; `updatedAt` bumped (wins in merge); `OffEnricher` never
   overwrites a user-entered name (only fallback "Product NNNN"/"Товар NNNN").

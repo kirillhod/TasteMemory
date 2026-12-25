@@ -17,7 +17,7 @@ mixin _ShoppingOps on _RepositoryCore, _GroupOps, _ProductOps {
     return db.select(db.shoppingLists).watch().map((List<ShoppingListRow> rows) {
       final List<ShoppingList> lists = <ShoppingList>[];
       for (final ShoppingListRow row in rows) {
-        if (row.space != space) {
+        if (row.deleted || row.space != space) {
           continue;
         }
         if (space == Space.group && groupId != null && row.groupId != groupId) {
@@ -47,7 +47,8 @@ mixin _ShoppingOps on _RepositoryCore, _GroupOps, _ProductOps {
         ? db.select(db.shoppingListItems)
         : (db.select(db.shoppingListItems)..where((t) => t.listId.equals(listId)));
     return query.watch().map((List<ShoppingItemRow> rows) {
-      final List<ShoppingItem> items = rows.map(_shoppingItem).toList();
+      final List<ShoppingItem> items =
+          rows.where((ShoppingItemRow r) => !r.deleted).map(_shoppingItem).toList();
       items.sort(_compareShoppingItems);
       return items;
     });
@@ -56,12 +57,15 @@ mixin _ShoppingOps on _RepositoryCore, _GroupOps, _ProductOps {
   Future<ShoppingList?> shoppingListById(String id) async {
     final ShoppingListRow? row =
         await (db.select(db.shoppingLists)..where((t) => t.id.equals(id))).getSingleOrNull();
-    return row == null ? null : _shoppingList(row);
+    return row == null || row.deleted ? null : _shoppingList(row);
   }
 
   Future<List<ShoppingItem>> shoppingItemsForList(String listId) async {
-    final List<ShoppingItemRow> rows =
-        await (db.select(db.shoppingListItems)..where((t) => t.listId.equals(listId))).get();
+    final List<ShoppingItemRow> rows = (await (db.select(db.shoppingListItems)
+          ..where((t) => t.listId.equals(listId)))
+        .get())
+        .where((ShoppingItemRow r) => !r.deleted)
+        .toList();
     final List<ShoppingItem> items = rows.map(_shoppingItem).toList();
     items.sort(_compareShoppingItems);
     return items;
@@ -71,7 +75,7 @@ mixin _ShoppingOps on _RepositoryCore, _GroupOps, _ProductOps {
     final ShoppingItemRow? row = await (db.select(db.shoppingListItems)
           ..where((t) => t.listId.equals(listId) & t.productRef.equals(productRef)))
         .getSingleOrNull();
-    return row == null ? null : _shoppingItem(row);
+    return row == null || row.deleted ? null : _shoppingItem(row);
   }
 
   Future<ShoppingList> createShoppingList({
@@ -125,19 +129,53 @@ mixin _ShoppingOps on _RepositoryCore, _GroupOps, _ProductOps {
         throw ArgumentError.value(id, 'id', 'unknown shopping list');
       }
       final DateTime now = _now();
+      final int nextVersion = existing.version + 1;
       await (db.update(db.shoppingLists)..where((t) => t.id.equals(id))).write(
         ShoppingListsCompanion(
           name: Value<String>(clean),
           updatedAt: Value<DateTime>(now),
+          version: Value<int>(nextVersion),
         ),
       );
-      return existing.copyWith(name: clean, updatedAt: now);
+      return existing.copyWith(name: clean, updatedAt: now, version: nextVersion);
     });
   }
 
+  /// Deletes a list. Personal lists are device-local and removed physically
+  /// (items cascade). Group lists keep a tombstone (list + its lines) so the
+  /// deletion propagates through group sync (ADR-040).
   Future<void> deleteShoppingList(String id) async {
     await db.transaction(() async {
-      await (db.delete(db.shoppingLists)..where((t) => t.id.equals(id))).go();
+      final ShoppingListRow? row =
+          (await (db.select(db.shoppingLists)..where((t) => t.id.equals(id))).getSingleOrNull());
+      if (row != null) {
+        final DateTime now = _now();
+        if (row.space == Space.personal) {
+          await (db.delete(db.shoppingLists)..where((t) => t.id.equals(id))).go();
+        } else if (!row.deleted) {
+          await (db.update(db.shoppingLists)..where((t) => t.id.equals(id))).write(
+            ShoppingListsCompanion(
+              deleted: const Value<bool>(true),
+              updatedAt: Value<DateTime>(now),
+              version: Value<int>(row.version + 1),
+            ),
+          );
+          final List<ShoppingItemRow> items =
+              await (db.select(db.shoppingListItems)..where((t) => t.listId.equals(id))).get();
+          for (final ShoppingItemRow item in items) {
+            if (item.deleted) {
+              continue;
+            }
+            await (db.update(db.shoppingListItems)..where((t) => t.id.equals(item.id))).write(
+              ShoppingListItemsCompanion(
+                deleted: const Value<bool>(true),
+                updatedAt: Value<DateTime>(now),
+                version: Value<int>(item.version + 1),
+              ),
+            );
+          }
+        }
+      }
       final String? active = await getSetting(SettingKeys.activeShoppingListId);
       if (active == id) {
         await setSetting(SettingKeys.activeShoppingListId, '');
@@ -207,6 +245,28 @@ mixin _ShoppingOps on _RepositoryCore, _GroupOps, _ProductOps {
       final ShoppingItemRow? existing = await (db.select(db.shoppingListItems)
             ..where((t) => t.listId.equals(listId) & t.productRef.equals(productRef)))
           .getSingleOrNull();
+      if (existing != null && existing.deleted) {
+        // Re-adding a previously removed line resurrects its tombstone row
+        // (the unique key list_id + product_ref stays stable, ADR-040).
+        final String? cleanUnit = _cleanOptional(unit);
+        await (db.update(db.shoppingListItems)..where((t) => t.id.equals(existing.id))).write(
+          ShoppingListItemsCompanion(
+            qtyNeeded: Value<int>(qtyNeeded),
+            unit: Value<String?>(cleanUnit ?? existing.unit),
+            assigneeId: Value<String?>(_cleanOptional(assigneeId) ?? existing.assigneeId),
+            note: Value<String?>(_cleanOptional(note) ?? existing.note),
+            takenQty: const Value<int>(0),
+            deleted: const Value<bool>(false),
+            updatedAt: Value<DateTime>(now),
+            version: Value<int>(existing.version + 1),
+          ),
+        );
+        await _touchShoppingList(listId, now);
+        final ShoppingItemRow row = await (db.select(db.shoppingListItems)
+              ..where((t) => t.id.equals(existing.id)))
+            .getSingle();
+        return ShoppingAddResult(item: _shoppingItem(row), created: false);
+      }
       if (existing != null) {
         final int needed = existing.qtyNeeded + qtyNeeded;
         final int taken = existing.takenQty > needed ? needed : existing.takenQty;
@@ -282,7 +342,7 @@ mixin _ShoppingOps on _RepositoryCore, _GroupOps, _ProductOps {
     return db.transaction(() async {
       final ShoppingItemRow? row =
           await (db.select(db.shoppingListItems)..where((t) => t.id.equals(id))).getSingleOrNull();
-      if (row == null) {
+      if (row == null || row.deleted) {
         throw ArgumentError.value(id, 'id', 'unknown shopping item');
       }
       final int nextQty = qtyNeeded ?? row.qtyNeeded;
@@ -320,7 +380,7 @@ mixin _ShoppingOps on _RepositoryCore, _GroupOps, _ProductOps {
   Future<ShoppingItem> setShoppingItemTaken(String id, int takenQty) async {
     final ShoppingItemRow? row =
         await (db.select(db.shoppingListItems)..where((t) => t.id.equals(id))).getSingleOrNull();
-    if (row == null) {
+    if (row == null || row.deleted) {
       throw ArgumentError.value(id, 'id', 'unknown shopping item');
     }
     final int clamped = takenQty < 0 ? 0 : (takenQty > row.qtyNeeded ? row.qtyNeeded : takenQty);
@@ -334,15 +394,31 @@ mixin _ShoppingOps on _RepositoryCore, _GroupOps, _ProductOps {
     return _shoppingItem(updated);
   }
 
+  /// Removes a line. Personal-list lines are deleted physically (device-local);
+  /// group-list lines keep a tombstone so the removal syncs (ADR-040).
   Future<void> removeShoppingItem(String id) async {
     await db.transaction(() async {
       final ShoppingItemRow? row =
           await (db.select(db.shoppingListItems)..where((t) => t.id.equals(id))).getSingleOrNull();
-      if (row == null) {
+      if (row == null || row.deleted) {
         return;
       }
-      await (db.delete(db.shoppingListItems)..where((t) => t.id.equals(id))).go();
-      await _touchShoppingList(row.listId, _now());
+      final ShoppingListRow? list = await (db.select(db.shoppingLists)
+            ..where((t) => t.id.equals(row.listId)))
+          .getSingleOrNull();
+      final DateTime now = _now();
+      if (list != null && list.space == Space.group) {
+        await (db.update(db.shoppingListItems)..where((t) => t.id.equals(id))).write(
+          ShoppingListItemsCompanion(
+            deleted: const Value<bool>(true),
+            updatedAt: Value<DateTime>(now),
+            version: Value<int>(row.version + 1),
+          ),
+        );
+      } else {
+        await (db.delete(db.shoppingListItems)..where((t) => t.id.equals(id))).go();
+      }
+      await _touchShoppingList(row.listId, now);
     });
   }
 }

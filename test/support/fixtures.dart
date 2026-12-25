@@ -85,3 +85,53 @@ GroupManifest manifest({
 
 AuthorProfile author(String id, {String? name, String emoji = '🙂'}) =>
     AuthorProfile(id: id, name: name ?? 'Автор $id', emoji: emoji);
+
+ShoppingList shoppingList({
+  String id = 'list-1',
+  String name = 'Продукты',
+  Space space = Space.group,
+  String groupId = 'group-1',
+  int version = 1,
+  bool deleted = false,
+  DateTime? createdAt,
+  DateTime? updatedAt,
+}) => ShoppingList(
+  id: id,
+  name: name,
+  space: space,
+  groupId: groupId,
+  createdAt: createdAt ?? t0,
+  updatedAt: updatedAt ?? t0,
+  version: version,
+  deleted: deleted,
+);
+
+ShoppingItem shoppingItem({
+  String id = 'item-1',
+  String listId = 'list-1',
+  String productRef = '04605825007430',
+  int qtyNeeded = 1,
+  String? unit,
+  String? assigneeId,
+  String? note,
+  int sortOrder = 0,
+  int takenQty = 0,
+  int version = 1,
+  bool deleted = false,
+  DateTime? createdAt,
+  DateTime? updatedAt,
+}) => ShoppingItem(
+  id: id,
+  listId: listId,
+  productRef: productRef,
+  qtyNeeded: qtyNeeded,
+  unit: unit,
+  assigneeId: assigneeId,
+  note: note,
+  sortOrder: sortOrder,
+  takenQty: takenQty,
+  createdAt: createdAt ?? t0,
+  updatedAt: updatedAt ?? t0,
+  version: version,
+  deleted: deleted,
+);

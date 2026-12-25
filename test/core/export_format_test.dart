@@ -15,6 +15,8 @@ void main() {
     List<CodeAlias>? aliases,
     List<AuthorProfile>? authors,
     GroupManifest? manifestOverride,
+    List<ShoppingList>? shoppingLists,
+    List<ShoppingItem>? shoppingItems,
   }) {
     final GroupManifest m = manifestOverride ??
         manifest(
@@ -44,6 +46,8 @@ void main() {
             verdict(author: 'me', productRef: gtin, stars: 5, note: 'Клубничный'),
             verdict(author: 'mom', productRef: gtin, value: VerdictValue.never),
           ],
+      shoppingLists: shoppingLists ?? const <ShoppingList>[],
+      shoppingItems: shoppingItems ?? const <ShoppingItem>[],
     );
   }
 
@@ -110,6 +114,50 @@ void main() {
       expect(verdictJson['value'], 'buy');
       expect(verdictJson['schema_version'], 1);
       expect(verdictJson.containsKey('updated_at'), isTrue);
+    });
+
+    test('group bundle round trip keeps shopping lists and lines without takenQty (ADR-040)', () {
+      final ExportBundle original = groupBundle(
+        shoppingLists: <ShoppingList>[
+          shoppingList(name: 'Выходные', version: 2),
+        ],
+        shoppingItems: <ShoppingItem>[
+          shoppingItem(
+            id: 'item-1',
+            productRef: gtin,
+            qtyNeeded: 3,
+            unit: 'шт',
+            assigneeId: 'mom',
+            note: 'Клубника',
+            sortOrder: 1,
+          ),
+        ],
+      );
+      final String encoded = encodeExportBundle(original);
+      final ExportBundle decoded = decodeExportBundle(encoded);
+      expect(decoded, original);
+      final Map<String, dynamic> json = mapOf(original);
+      expect(json.containsKey('shopping_lists'), isTrue);
+      expect(json.containsKey('shopping_items'), isTrue);
+      final Map<String, dynamic> listJson =
+          (json['shopping_lists'] as List<dynamic>).single as Map<String, dynamic>;
+      expect(listJson['group_id'], 'group-1');
+      expect(listJson['version'], 2);
+      expect(listJson['deleted'], isFalse);
+      final Map<String, dynamic> itemJson =
+          (json['shopping_items'] as List<dynamic>).single as Map<String, dynamic>;
+      expect(itemJson['list_id'], 'list-1');
+      expect(itemJson['assignee_id'], 'mom');
+      expect(itemJson['qty_needed'], 3);
+      expect(itemJson.containsKey('taken_qty'), isFalse);
+
+      // Even a hand-built item with local progress never serializes takenQty.
+      final ExportBundle withProgress = groupBundle(
+        shoppingItems: <ShoppingItem>[
+          shoppingItem(productRef: gtin, takenQty: 2),
+        ],
+      );
+      expect(encodeExportBundle(withProgress), isNot(contains('taken_qty')));
     });
 
     test('canonicalJson sorts keys recursively', () {
@@ -202,6 +250,63 @@ void main() {
         verdicts: <Verdict>[verdict(author: 'me', productRef: gtin)],
       );
       expect(problemOf(encodeExportBundle(bundle)), ImportProblem.invalidData);
+    });
+
+    test('a group bundle containing a personal shopping list is malformed (ADR-040)', () {
+      final ExportBundle bundle = groupBundle(
+        shoppingLists: <ShoppingList>[
+          shoppingList(space: Space.personal, groupId: ''),
+        ],
+      );
+      expect(
+        issueOf(encodeExportBundle(bundle)),
+        ImportIssue.groupHasPersonalShoppingLists,
+      );
+    });
+
+    test('a group bundle list of another group is malformed (ADR-040)', () {
+      final ExportBundle bundle = groupBundle(
+        shoppingLists: <ShoppingList>[
+          shoppingList(groupId: 'other-group'),
+        ],
+      );
+      expect(
+        issueOf(encodeExportBundle(bundle)),
+        ImportIssue.shoppingListWrongGroup,
+      );
+    });
+
+    test('a personal backup containing shopping lists or lines is malformed (ADR-040)', () {
+      final ExportBundle withList = ExportBundle(
+        exportedAt: t0,
+        exportKind: ExportKind.personalBackup,
+        authors: <AuthorProfile>[author('me')],
+        products: <Product>[gtinProduct(gtin)],
+        verdicts: <Verdict>[
+          verdict(author: 'me', productRef: gtin, space: Space.personal),
+        ],
+        shoppingLists: <ShoppingList>[
+          shoppingList(space: Space.personal, groupId: ''),
+        ],
+      );
+      expect(
+        issueOf(encodeExportBundle(withList)),
+        ImportIssue.personalBackupHasShoppingLists,
+      );
+      final ExportBundle withItem = ExportBundle(
+        exportedAt: t0,
+        exportKind: ExportKind.personalBackup,
+        authors: <AuthorProfile>[author('me')],
+        products: <Product>[gtinProduct(gtin)],
+        verdicts: <Verdict>[
+          verdict(author: 'me', productRef: gtin, space: Space.personal),
+        ],
+        shoppingItems: <ShoppingItem>[shoppingItem(productRef: gtin)],
+      );
+      expect(
+        issueOf(encodeExportBundle(withItem)),
+        ImportIssue.personalBackupHasShoppingLists,
+      );
     });
 
     test('a personal backup with a manifest is malformed', () {
@@ -323,6 +428,89 @@ void main() {
       expect(
         problemOf(encodeExportBundle(groupBundle(aliases: <CodeAlias>[good, good]))),
         ImportProblem.invalidData,
+      );
+    });
+
+    test('shopping list and line references are validated with structured issues', () {
+      expect(
+        issueOf(encodeExportBundle(groupBundle(
+          shoppingLists: <ShoppingList>[shoppingList(name: '  ')],
+        ))),
+        ImportIssue.shoppingListMissingIdentity,
+      );
+      expect(
+        issueOf(encodeExportBundle(groupBundle(
+          shoppingLists: <ShoppingList>[shoppingList(version: 0)],
+        ))),
+        ImportIssue.shoppingListInvalidVersion,
+      );
+      expect(
+        issueOf(encodeExportBundle(groupBundle(
+          shoppingLists: <ShoppingList>[shoppingList(), shoppingList(name: 'Другой')],
+        ))),
+        ImportIssue.duplicateShoppingList,
+      );
+      // A line must reference a list and a product that are in the file.
+      expect(
+        issueOf(encodeExportBundle(groupBundle(
+          shoppingLists: <ShoppingList>[shoppingList()],
+          shoppingItems: <ShoppingItem>[shoppingItem(listId: 'missing-list', productRef: gtin)],
+        ))),
+        ImportIssue.shoppingItemMissingList,
+      );
+      expect(
+        issueOf(encodeExportBundle(groupBundle(
+          shoppingLists: <ShoppingList>[shoppingList()],
+          shoppingItems: <ShoppingItem>[
+            shoppingItem(productRef: '00000000000000'),
+          ],
+        ))),
+        ImportIssue.shoppingItemMissingProduct,
+      );
+      expect(
+        issueOf(encodeExportBundle(groupBundle(
+          shoppingLists: <ShoppingList>[shoppingList()],
+          shoppingItems: <ShoppingItem>[shoppingItem(productRef: gtin, qtyNeeded: 0)],
+        ))),
+        ImportIssue.shoppingItemInvalidQty,
+      );
+      expect(
+        issueOf(encodeExportBundle(groupBundle(
+          shoppingLists: <ShoppingList>[shoppingList()],
+          shoppingItems: <ShoppingItem>[shoppingItem(productRef: gtin, version: 0)],
+        ))),
+        ImportIssue.shoppingItemInvalidVersion,
+      );
+      // Duplicate line ids and duplicate (list_id, product_ref) lines are rejected.
+      expect(
+        issueOf(encodeExportBundle(groupBundle(
+          shoppingLists: <ShoppingList>[shoppingList()],
+          shoppingItems: <ShoppingItem>[
+            shoppingItem(id: 'same', productRef: gtin),
+            shoppingItem(id: 'same', productRef: gtin, version: 2),
+          ],
+        ))),
+        ImportIssue.duplicateShoppingItem,
+      );
+      expect(
+        issueOf(encodeExportBundle(groupBundle(
+          shoppingLists: <ShoppingList>[shoppingList()],
+          shoppingItems: <ShoppingItem>[
+            shoppingItem(id: 'a', productRef: gtin),
+            shoppingItem(id: 'b', productRef: gtin),
+          ],
+        ))),
+        ImportIssue.duplicateShoppingItem,
+      );
+      // Product metadata referenced only by a list line is valid in the file.
+      expect(
+        decodeExportBundle(encodeExportBundle(groupBundle(
+          shoppingLists: <ShoppingList>[shoppingList()],
+          shoppingItems: <ShoppingItem>[
+            shoppingItem(productRef: '04605825007430'),
+          ],
+        ))).shoppingItems,
+        hasLength(1),
       );
     });
 

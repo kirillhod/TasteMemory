@@ -214,6 +214,8 @@ class _RepositoryCore {
     groupId: r.groupId,
     createdAt: r.createdAt.toUtc(),
     updatedAt: r.updatedAt.toUtc(),
+    version: r.version,
+    deleted: r.deleted,
     schemaVersion: r.schemaVersion,
   );
 
@@ -230,8 +232,40 @@ class _RepositoryCore {
     createdAt: r.createdAt.toUtc(),
     updatedAt: r.updatedAt.toUtc(),
     version: r.version,
+    deleted: r.deleted,
     schemaVersion: r.schemaVersion,
   );
+
+  ShoppingListsCompanion _shoppingListCompanion(ShoppingList l) =>
+      ShoppingListsCompanion.insert(
+        id: l.id,
+        name: l.name,
+        space: l.space,
+        groupId: Value<String>(l.groupId),
+        createdAt: l.createdAt,
+        updatedAt: l.updatedAt,
+        version: Value<int>(l.version),
+        deleted: Value<bool>(l.deleted),
+        schemaVersion: Value<int>(l.schemaVersion),
+      );
+
+  ShoppingListItemsCompanion _shoppingItemCompanion(ShoppingItem i) =>
+      ShoppingListItemsCompanion.insert(
+        id: i.id,
+        listId: i.listId,
+        productRef: i.productRef,
+        qtyNeeded: Value<int>(i.qtyNeeded),
+        unit: Value<String?>(i.unit),
+        assigneeId: Value<String?>(i.assigneeId),
+        note: Value<String?>(i.note),
+        sortOrder: Value<int>(i.sortOrder),
+        takenQty: Value<int>(i.takenQty),
+        createdAt: i.createdAt,
+        updatedAt: i.updatedAt,
+        version: Value<int>(i.version),
+        deleted: Value<bool>(i.deleted),
+        schemaVersion: Value<int>(i.schemaVersion),
+      );
 
   ProductsCompanion _productCompanion(Product p) => ProductsCompanion.insert(
     ref: p.ref,

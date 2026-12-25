@@ -128,8 +128,10 @@ Modern features (phase 1 + 0.9.0):
   "Яблоки Гала"); quantities with optional unit; local "taken" progress; compact rows
   with quick `+`/`−` and `taken/needed`; unbought on top, bought at the bottom during
   shopping; sorting; reusable list resets on finish; scanner shopping mode with last-unit
-  auto-take + Undo and confirmation sheet for partial quantities; group lists/sync are
-  the next stage.
+  auto-take + Undo and confirmation sheet for partial quantities. Group-list sync core
+  (ADR-040, DB v9): group lists travel in group/author bundles, deletions are tombstones,
+  per-line merge by version + canonical tie-break; local taken progress stays local. UI
+  wiring for group lists, "for whom" and live two-phone LAN check are the next step.
 
 **v0.10.0 — Open Food Facts details (ADR-037):** the product card has a collapsed
 "Состав и характеристики" section showing ingredients, allergens, weight, category,
@@ -189,9 +191,9 @@ lib/
   core/
     models/                 freezed models + JSON (Product, Verdict, GroupManifest, ExportBundle…)
     gtin/ gs1/ barcode/     GTIN-14, GS1 AI 01, code resolver (EAN/UPC-E/weight/QR invite)
-    db/                     drift schema v6 (products+photo_hash, verdicts+group_id, product_codes,
-                            try_items, authors+avatar, settings, group_freshness,
-                            shopping_lists, shopping_list_items)
+    db/                     drift schema v9 (products+photo_hash+OFF details, verdicts+group_id,
+                            product_codes, try_items, authors+avatar, settings, group_freshness,
+                            shopping_lists+version/deleted, shopping_list_items+deleted)
     data/                   TasteMemoryRepository, setting keys, view models
     sync_core/              export format, merge, Invite, photo_archive (ZIP with photos)
     off/                    Open Food Facts (dio) + async OffEnricher

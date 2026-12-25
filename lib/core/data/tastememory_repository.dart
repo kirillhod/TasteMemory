@@ -36,6 +36,10 @@ class ImportPreview {
     required this.changedAliases,
     required this.createsGroup,
     required this.mergesForeignGroup,
+    this.newShoppingLists = 0,
+    this.updatedShoppingLists = 0,
+    this.newShoppingItems = 0,
+    this.updatedShoppingItems = 0,
   });
 
   final ExportBundle bundle;
@@ -46,6 +50,10 @@ class ImportPreview {
   final int unchangedVerdicts;
   final int newAuthors;
   final int changedAliases;
+  final int newShoppingLists;
+  final int updatedShoppingLists;
+  final int newShoppingItems;
+  final int updatedShoppingItems;
 
   /// No local group yet: the imported manifest will be adopted (me → owner).
   final bool createsGroup;
@@ -69,6 +77,8 @@ class ImportResult {
     required this.aliasesChanged,
     required this.groupCreated,
     required this.groupMerged,
+    this.shoppingListsChanged = 0,
+    this.shoppingItemsChanged = 0,
   });
 
   final int productsAdded;
@@ -79,6 +89,8 @@ class ImportResult {
   final int aliasesChanged;
   final bool groupCreated;
   final bool groupMerged;
+  final int shoppingListsChanged;
+  final int shoppingItemsChanged;
 }
 
 /// Result of adding a product to a shopping list: either a new line was

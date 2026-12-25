@@ -247,7 +247,9 @@ abstract class CodeAlias with _$CodeAlias {
 }
 
 /// A shopping list (S9/ADR-035). Personal lists have `space == personal` and
-/// empty `groupId` and never leave the device; group lists belong to one group.
+/// empty `groupId` and never leave the device; group lists belong to one group
+/// and sync through group bundles (ADR-040). Group deletion is a tombstone:
+/// [deleted] == true with a higher [version].
 @freezed
 abstract class ShoppingList with _$ShoppingList {
   const factory ShoppingList({
@@ -257,6 +259,8 @@ abstract class ShoppingList with _$ShoppingList {
     @JsonKey(name: 'group_id') @Default('') String groupId,
     @JsonKey(name: 'created_at') required DateTime createdAt,
     @JsonKey(name: 'updated_at') required DateTime updatedAt,
+    @Default(1) int version,
+    @Default(false) bool deleted,
     @JsonKey(name: 'schema_version') @Default(kSchemaVersion) int schemaVersion,
   }) = _ShoppingList;
 
@@ -284,6 +288,7 @@ abstract class ShoppingItem with _$ShoppingItem {
     @JsonKey(name: 'created_at') required DateTime createdAt,
     @JsonKey(name: 'updated_at') required DateTime updatedAt,
     @Default(1) int version,
+    @Default(false) bool deleted,
     @JsonKey(name: 'schema_version') @Default(kSchemaVersion) int schemaVersion,
   }) = _ShoppingItem;
 
@@ -310,6 +315,13 @@ abstract class ExportBundle with _$ExportBundle {
     @Default(<Product>[]) List<Product> products,
     @Default(<CodeAlias>[]) List<CodeAlias> aliases,
     @Default(<Verdict>[]) List<Verdict> verdicts,
+
+    /// Group shopping lists and their lines (ADR-040). Personal lists are
+    /// never exported; `takenQty` is local-only and never serialized.
+    @JsonKey(name: 'shopping_lists')
+    @Default(<ShoppingList>[]) List<ShoppingList> shoppingLists,
+    @JsonKey(name: 'shopping_items')
+    @Default(<ShoppingItem>[]) List<ShoppingItem> shoppingItems,
   }) = _ExportBundle;
 
   factory ExportBundle.fromJson(Map<String, dynamic> json) =>

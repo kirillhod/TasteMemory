@@ -356,6 +356,8 @@ mixin _ProductOps on _RepositoryCore {
               ))
             .getSingleOrNull();
         if (existing == null) {
+          // Also moves tombstones: the row must leave dropRef before the
+          // dropped product row is deleted (FK restrict).
           await (db.update(db.shoppingListItems)..where((t) => t.id.equals(row.id))).write(
             ShoppingListItemsCompanion(
               productRef: Value<String>(keepRef),
@@ -363,7 +365,11 @@ mixin _ProductOps on _RepositoryCore {
               version: Value<int>(row.version + 1),
             ),
           );
-        } else {
+          continue;
+        }
+        final int nextVersion =
+            (existing.version >= row.version ? existing.version : row.version) + 1;
+        if (!existing.deleted && !row.deleted) {
           final int needed = existing.qtyNeeded + row.qtyNeeded;
           int taken = existing.takenQty + row.takenQty;
           if (taken > needed) {
@@ -374,11 +380,36 @@ mixin _ProductOps on _RepositoryCore {
               qtyNeeded: Value<int>(needed),
               takenQty: Value<int>(taken),
               updatedAt: Value<DateTime>(mergeNow),
-              version: Value<int>(existing.version + 1),
+              version: Value<int>(nextVersion),
             ),
           );
-          await (db.delete(db.shoppingListItems)..where((t) => t.id.equals(row.id))).go();
+        } else if (existing.deleted && !row.deleted) {
+          // The active line survives; its data replaces the kept tombstone.
+          await (db.update(db.shoppingListItems)..where((t) => t.id.equals(existing.id))).write(
+            ShoppingListItemsCompanion(
+              qtyNeeded: Value<int>(row.qtyNeeded),
+              unit: Value<String?>(row.unit ?? existing.unit),
+              assigneeId: Value<String?>(row.assigneeId ?? existing.assigneeId),
+              note: Value<String?>(row.note ?? existing.note),
+              takenQty: Value<int>(row.takenQty),
+              deleted: const Value<bool>(false),
+              updatedAt: Value<DateTime>(mergeNow),
+              version: Value<int>(nextVersion),
+            ),
+          );
+        } else if (existing.deleted && row.deleted) {
+          // Both lines were removed: keep one tombstone.
+          await (db.update(db.shoppingListItems)..where((t) => t.id.equals(existing.id))).write(
+            ShoppingListItemsCompanion(
+              deleted: const Value<bool>(true),
+              updatedAt: Value<DateTime>(mergeNow),
+              version: Value<int>(nextVersion),
+            ),
+          );
         }
+        // In the remaining cases the kept line stays as is; the dropped row
+        // is always deleted below.
+        await (db.delete(db.shoppingListItems)..where((t) => t.id.equals(row.id))).go();
       }
 
       await (db.delete(db.products)..where((t) => t.ref.equals(dropRef))).go();

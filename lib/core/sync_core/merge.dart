@@ -47,6 +47,87 @@ Map<String, Verdict> mergeVerdicts(Iterable<Verdict> local, Iterable<Verdict> in
   return result;
 }
 
+/// Logical key of a shopping-list line. `id` is only a local line key; across
+/// devices the same planned product in one list is one line (ADR-040).
+String shoppingItemKey(String listId, String productRef) => '$listId|$productRef';
+
+/// Merges two versions of the same shopping list (same [ShoppingList.id]).
+///
+/// Higher [ShoppingList.version] wins; equal versions are resolved by a total
+/// order on canonical JSON, so merging stays commutative and idempotent. A
+/// deletion tombstone is an ordinary higher-version record.
+ShoppingList? mergeShoppingList(ShoppingList? local, ShoppingList? incoming) {
+  if (local == null) {
+    return incoming;
+  }
+  if (incoming == null) {
+    return local;
+  }
+  if (local.id != incoming.id) {
+    throw ArgumentError('mergeShoppingList called for different list ids');
+  }
+  if (local.version != incoming.version) {
+    return incoming.version > local.version ? incoming : local;
+  }
+  final String a = canonicalJson(local.toJson());
+  final String b = canonicalJson(incoming.toJson());
+  return b.compareTo(a) > 0 ? incoming : local;
+}
+
+/// Merges any number of shopping lists into one map keyed by list id.
+Map<String, ShoppingList> mergeShoppingLists(
+  Iterable<ShoppingList> local,
+  Iterable<ShoppingList> incoming,
+) {
+  final Map<String, ShoppingList> result = <String, ShoppingList>{
+    for (final ShoppingList list in local) list.id: list,
+  };
+  for (final ShoppingList list in incoming) {
+    result[list.id] = mergeShoppingList(result[list.id], list)!;
+  }
+  return result;
+}
+
+/// Merges two versions of the same shopping-list line (same list and product).
+///
+/// Version wins, then canonical JSON (which never contains local `takenQty`).
+/// The winner keeps its own `id`: concurrent adds of the same product on two
+/// devices converge to one deterministic line record.
+ShoppingItem? mergeShoppingItem(ShoppingItem? local, ShoppingItem? incoming) {
+  if (local == null) {
+    return incoming;
+  }
+  if (incoming == null) {
+    return local;
+  }
+  if (local.listId != incoming.listId || local.productRef != incoming.productRef) {
+    throw ArgumentError('mergeShoppingItem called for different line keys');
+  }
+  if (local.version != incoming.version) {
+    return incoming.version > local.version ? incoming : local;
+  }
+  final String a = canonicalJson(local.toJson());
+  final String b = canonicalJson(incoming.toJson());
+  return b.compareTo(a) > 0 ? incoming : local;
+}
+
+/// Merges any number of shopping-list lines into one map keyed by
+/// [shoppingItemKey] (list id + product ref).
+Map<String, ShoppingItem> mergeShoppingItems(
+  Iterable<ShoppingItem> local,
+  Iterable<ShoppingItem> incoming,
+) {
+  final Map<String, ShoppingItem> result = <String, ShoppingItem>{
+    for (final ShoppingItem item in local)
+      shoppingItemKey(item.listId, item.productRef): item,
+  };
+  for (final ShoppingItem item in incoming) {
+    final String key = shoppingItemKey(item.listId, item.productRef);
+    result[key] = mergeShoppingItem(result[key], item)!;
+  }
+  return result;
+}
+
 bool _isBlank(String? value) => value == null || value.trim().isEmpty;
 
 int _compareDates(DateTime? a, DateTime? b) {
