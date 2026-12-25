@@ -97,6 +97,51 @@ class _ProductEditScreenState extends ConsumerState<ProductEditScreen> {
     }
   }
 
+  Future<void> _deleteProduct() async {
+    if (_busy) {
+      return;
+    }
+    final AppLocalizations l10n = AppLocalizations.of(context);
+    final ScaffoldMessengerState messenger = ScaffoldMessenger.of(context);
+    final NavigatorState navigator = Navigator.of(context);
+    final bool? confirmed = await showDialog<bool>(
+      context: context,
+      builder: (BuildContext ctx) => AlertDialog(
+        title: Text(l10n.productDeleteTitle),
+        content: Text(l10n.productDeleteBody),
+        actions: <Widget>[
+          TextButton(
+            onPressed: () => Navigator.of(ctx).pop(false),
+            child: Text(l10n.cancel),
+          ),
+          FilledButton(
+            style: FilledButton.styleFrom(backgroundColor: Theme.of(ctx).colorScheme.error),
+            onPressed: () => Navigator.of(ctx).pop(true),
+            child: Text(l10n.productDeleteConfirm),
+          ),
+        ],
+      ),
+    );
+    if (confirmed != true || !mounted) {
+      return;
+    }
+    setState(() => _busy = true);
+    try {
+      await ref.read(repositoryProvider).deleteProduct(widget.productRef);
+      if (!mounted) {
+        return;
+      }
+      messenger.showSnackBar(SnackBar(content: Text(l10n.productDeleted)));
+      navigator.pop(true);
+    } on Object catch (error) {
+      if (!mounted) {
+        return;
+      }
+      setState(() => _busy = false);
+      messenger.showSnackBar(SnackBar(content: Text(error.toString())));
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final AppLocalizations l10n = AppLocalizations.of(context);
@@ -180,6 +225,13 @@ class _ProductEditScreenState extends ConsumerState<ProductEditScreen> {
             onPressed: _busy ? null : _save,
             icon: const Icon(Icons.check),
             label: Text(l10n.productEditSave),
+          ),
+          const SizedBox(height: 12),
+          OutlinedButton.icon(
+            onPressed: _busy ? null : _deleteProduct,
+            style: OutlinedButton.styleFrom(foregroundColor: theme.colorScheme.error),
+            icon: const Icon(Icons.delete_outline),
+            label: Text(l10n.productDeleteAction),
           ),
         ],
       ),

@@ -209,6 +209,11 @@
   "productEditBrandLabel": "Brand (optional)",
   "productEditSave": "Save changes",
   "productEditSaved": "Product saved",
+  "productDeleteAction": "Delete product",
+  "productDeleteTitle": "Delete product?",
+  "productDeleteBody": "The product, all verdicts about it, bound codes, the \"To try\" queue entry and shopping-list items will be deleted from this phone. If the product is in a group base on other members' devices, a sync may bring it back.",
+  "productDeleteConfirm": "Delete",
+  "productDeleted": "Product deleted",
 
   "tryTitle": "To try",
   "tryEmptyTitle": "The queue is empty",
@@ -449,10 +454,10 @@
   "@shoppingScannerBanner": {
     "placeholders": { "name": { "type": "String" } }
   },
-  "shoppingProgressLabel": "Bought {bought} of {total}",
+  "shoppingProgressLabel": "Taken {taken} of {total}",
   "@shoppingProgressLabel": {
     "placeholders": {
-      "bought": { "type": "int" },
+      "taken": { "type": "int" },
       "total": { "type": "int" }
     }
   },
@@ -493,22 +498,22 @@
       "needed": { "type": "int" }
     }
   },
-  "shoppingBoughtSection": "Bought ({count})",
-  "@shoppingBoughtSection": {
+  "shoppingTakenSection": "Taken ({count})",
+  "@shoppingTakenSection": {
     "placeholders": { "count": { "type": "int" } }
   },
   "shoppingToBuySection": "To buy",
   "shoppingFilterToBuy": "To buy",
-  "shoppingFilterBought": "Bought",
+  "shoppingFilterTaken": "Taken",
   "shoppingFilterEmpty": "Nothing here yet",
   "shoppingSortAdded": "By addition order",
   "shoppingSortAlpha": "Alphabetically",
   "shoppingSortTooltip": "Sort",
-  "shoppingClearBoughtAction": "Clear bought",
-  "shoppingClearBoughtTitle": "Clear bought items?",
-  "shoppingClearBoughtBody": "Bought items will be removed from the list.",
-  "shoppingClearBoughtConfirm": "Clear",
-  "shoppingCleared": "Bought items cleared",
+  "shoppingClearTakenAction": "Clear taken",
+  "shoppingClearTakenTitle": "Clear taken items?",
+  "shoppingClearTakenBody": "Taken items will be removed from the list.",
+  "shoppingClearTakenConfirm": "Clear",
+  "shoppingCleared": "Taken items cleared",
   "shoppingEditItemTitle": "List item",
   "shoppingTakenLabel": "Taken",
   "shoppingOpenProduct": "Open product card",

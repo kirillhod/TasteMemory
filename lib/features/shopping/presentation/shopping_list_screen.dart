@@ -158,7 +158,7 @@ class _ShoppingListScreenState extends ConsumerState<ShoppingListScreen> {
     final List<ShoppingItem> unbought = <ShoppingItem>[];
     final List<ShoppingItem> bought = <ShoppingItem>[];
     for (final ShoppingItem item in items) {
-      if (isActive && item.isBought) {
+      if (isActive && item.isTaken) {
         bought.add(item);
       } else {
         unbought.add(item);
@@ -280,7 +280,7 @@ class _ShoppingListScreenState extends ConsumerState<ShoppingListScreen> {
                           ),
                         ),
                       if (bought.isNotEmpty) ...<Widget>[
-                        _SectionHeader(label: l10n.shoppingBoughtSection(bought.length)),
+                        _SectionHeader(label: l10n.shoppingTakenSection(bought.length)),
                         for (final ShoppingItem item in bought)
                           _ShoppingItemTile(
                             product: productsByRef[item.productRef],

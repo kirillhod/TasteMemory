@@ -1156,6 +1156,40 @@ class TasteMemoryRepository {
     return updated;
   }
 
+  /// Deletes the product row and everything attached to it on this device:
+  /// all verdicts (including tombstones), bound codes, try-queue entries and
+  /// shopping-list lines. Unlike verdict deletion (D3 tombstone), this removes
+  /// the catalog product itself; a later group sync/import can bring it back
+  /// if another member still has it.
+  Future<void> deleteProduct(String ref) async {
+    final Product? existing = await productByRef(ref);
+    if (existing == null) {
+      throw ArgumentError.value(ref, 'ref', 'unknown product');
+    }
+    await db.transaction(() async {
+      await (db.delete(db.shoppingListItems)..where((t) => t.productRef.equals(ref))).go();
+      await (db.delete(db.tryItems)..where((t) => t.productRef.equals(ref))).go();
+      await (db.delete(db.productCodes)..where((t) => t.productRef.equals(ref))).go();
+      await (db.delete(db.verdicts)..where((t) => t.productRef.equals(ref))).go();
+      await (db.delete(db.products)..where((t) => t.ref.equals(ref))).go();
+    });
+    final String? photoPath = existing.photoPath;
+    if (photoPath != null && photoPath.isNotEmpty) {
+      final List<ProductRow> remaining =
+          await (db.select(db.products)..where((t) => t.photoPath.equals(photoPath))).get();
+      if (remaining.isEmpty) {
+        try {
+          final File file = File(photoPath);
+          if (file.existsSync()) {
+            file.deleteSync();
+          }
+        } on Object {
+          // Orphan photo cleanup is best-effort; the DB row is already gone.
+        }
+      }
+    }
+  }
+
   /// Explicit merge of two manual duplicates (D4, S8).
   ///
   /// All verdicts of all authors, aliases and the try-queue entry are moved to

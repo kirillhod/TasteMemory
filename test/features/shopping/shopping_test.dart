@@ -254,7 +254,7 @@ void main() {
     );
     await settleDatabase(tester);
     expect(find.text('3 шт'), findsOneWidget);
-    expect(find.text('Куплено (1)'), findsNothing);
+    expect(find.text('Взято (1)'), findsNothing);
     List<ShoppingItem> current =
         await tester.runAsync(() => h.repo.shoppingItemsForList(list.id)) ?? <ShoppingItem>[];
     ShoppingItem orangesItem =
@@ -276,7 +276,7 @@ void main() {
     expect(find.text('Добавить товар'), findsNothing);
     expect(find.text('0/3'), findsOneWidget);
     expect(find.text('0/1'), findsOneWidget);
-    expect(find.text('Куплено (1)'), findsNothing);
+    expect(find.text('Взято (1)'), findsNothing);
 
     // Active shopping: quick + now tracks taken 0/3 -> 1/3 -> 2/3 -> 3/3
     // and moves the item to the bottom "Bought" section without changing qty.
@@ -287,7 +287,7 @@ void main() {
       await settleDatabase(tester);
     }
     expect(find.text('3/3'), findsOneWidget);
-    expect(find.text('Куплено (1)'), findsOneWidget);
+    expect(find.text('Взято (1)'), findsOneWidget);
     current =
         await tester.runAsync(() => h.repo.shoppingItemsForList(list.id)) ?? <ShoppingItem>[];
     orangesItem = current.singleWhere((ShoppingItem item) => item.productRef == oranges.ref);
@@ -300,7 +300,7 @@ void main() {
     );
     await settleDatabase(tester);
     expect(find.text('2/3'), findsOneWidget);
-    expect(find.text('Куплено (1)'), findsNothing);
+    expect(find.text('Взято (1)'), findsNothing);
 
     // Finish asks for confirmation; cancel keeps the active trip and progress.
     await tester.tap(find.byTooltip('Завершить покупки'));
@@ -323,7 +323,7 @@ void main() {
     expect(find.text('Покупки не начаты'), findsOneWidget);
     expect(find.text('Покупки начаты'), findsNothing);
     expect(find.text('Добавить товар'), findsOneWidget);
-    expect(find.text('Куплено (1)'), findsNothing);
+    expect(find.text('Взято (1)'), findsNothing);
     expect(find.text('1 шт'), findsOneWidget);
     expect(find.text('3 шт'), findsOneWidget);
     expect(find.text('Бананы'), findsOneWidget);

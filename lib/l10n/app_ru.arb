@@ -254,6 +254,11 @@
   "productEditBrandLabel": "Бренд (необязательно)",
   "productEditSave": "Сохранить изменения",
   "productEditSaved": "Товар сохранён",
+  "productDeleteAction": "Удалить товар",
+  "productDeleteTitle": "Удалить товар?",
+  "productDeleteBody": "Товар, все вердикты о нём, привязанные коды, очередь «На пробу» и позиции в списках будут удалены с этого телефона. Если товар есть в групповой базе у других участников, при синхронизации он может вернуться.",
+  "productDeleteConfirm": "Удалить",
+  "productDeleted": "Товар удалён",
   "@manualBindExisting": {
     "placeholders": { "name": { "type": "String" } }
   },
@@ -561,10 +566,10 @@
   "@shoppingScannerBanner": {
     "placeholders": { "name": { "type": "String" } }
   },
-  "shoppingProgressLabel": "Куплено {bought} из {total}",
+  "shoppingProgressLabel": "Взято {taken} из {total}",
   "@shoppingProgressLabel": {
     "placeholders": {
-      "bought": { "type": "int" },
+      "taken": { "type": "int" },
       "total": { "type": "int" }
     }
   },
@@ -605,22 +610,22 @@
       "needed": { "type": "int" }
     }
   },
-  "shoppingBoughtSection": "Куплено ({count})",
-  "@shoppingBoughtSection": {
+  "shoppingTakenSection": "Взято ({count})",
+  "@shoppingTakenSection": {
     "placeholders": { "count": { "type": "int" } }
   },
   "shoppingToBuySection": "Купить",
   "shoppingFilterToBuy": "Купить",
-  "shoppingFilterBought": "Куплено",
+  "shoppingFilterTaken": "Взято",
   "shoppingFilterEmpty": "Здесь пока пусто",
   "shoppingSortAdded": "По порядку добавления",
   "shoppingSortAlpha": "По алфавиту",
   "shoppingSortTooltip": "Сортировка",
-  "shoppingClearBoughtAction": "Очистить купленное",
-  "shoppingClearBoughtTitle": "Очистить купленное?",
-  "shoppingClearBoughtBody": "Купленные позиции будут удалены из списка.",
-  "shoppingClearBoughtConfirm": "Очистить",
-  "shoppingCleared": "Купленное очищено",
+  "shoppingClearTakenAction": "Очистить взятое",
+  "shoppingClearTakenTitle": "Очистить взятое?",
+  "shoppingClearTakenBody": "Взятые позиции будут удалены из списка.",
+  "shoppingClearTakenConfirm": "Очистить",
+  "shoppingCleared": "Взятое очищено",
   "shoppingEditItemTitle": "Позиция списка",
   "shoppingTakenLabel": "Взято",
   "shoppingOpenProduct": "Открыть карточку",

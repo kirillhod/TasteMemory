@@ -631,6 +631,22 @@ class AppLocalizationsRu extends AppLocalizations {
   String get productEditSaved => 'Товар сохранён';
 
   @override
+  String get productDeleteAction => 'Удалить товар';
+
+  @override
+  String get productDeleteTitle => 'Удалить товар?';
+
+  @override
+  String get productDeleteBody =>
+      'Товар, все вердикты о нём, привязанные коды, очередь «На пробу» и позиции в списках будут удалены с этого телефона. Если товар есть в групповой базе у других участников, при синхронизации он может вернуться.';
+
+  @override
+  String get productDeleteConfirm => 'Удалить';
+
+  @override
+  String get productDeleted => 'Товар удалён';
+
+  @override
   String get tryTitle => 'На пробу';
 
   @override
@@ -1286,8 +1302,8 @@ class AppLocalizationsRu extends AppLocalizations {
   }
 
   @override
-  String shoppingProgressLabel(int bought, int total) {
-    return 'Куплено $bought из $total';
+  String shoppingProgressLabel(int taken, int total) {
+    return 'Взято $taken из $total';
   }
 
   @override
@@ -1356,8 +1372,8 @@ class AppLocalizationsRu extends AppLocalizations {
   }
 
   @override
-  String shoppingBoughtSection(int count) {
-    return 'Куплено ($count)';
+  String shoppingTakenSection(int count) {
+    return 'Взято ($count)';
   }
 
   @override
@@ -1367,7 +1383,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get shoppingFilterToBuy => 'Купить';
 
   @override
-  String get shoppingFilterBought => 'Куплено';
+  String get shoppingFilterTaken => 'Взято';
 
   @override
   String get shoppingFilterEmpty => 'Здесь пока пусто';
@@ -1382,20 +1398,20 @@ class AppLocalizationsRu extends AppLocalizations {
   String get shoppingSortTooltip => 'Сортировка';
 
   @override
-  String get shoppingClearBoughtAction => 'Очистить купленное';
+  String get shoppingClearTakenAction => 'Очистить взятое';
 
   @override
-  String get shoppingClearBoughtTitle => 'Очистить купленное?';
+  String get shoppingClearTakenTitle => 'Очистить взятое?';
 
   @override
-  String get shoppingClearBoughtBody =>
-      'Купленные позиции будут удалены из списка.';
+  String get shoppingClearTakenBody =>
+      'Взятые позиции будут удалены из списка.';
 
   @override
-  String get shoppingClearBoughtConfirm => 'Очистить';
+  String get shoppingClearTakenConfirm => 'Очистить';
 
   @override
-  String get shoppingCleared => 'Купленное очищено';
+  String get shoppingCleared => 'Взятое очищено';
 
   @override
   String get shoppingEditItemTitle => 'Позиция списка';

@@ -669,7 +669,8 @@ void main() {
       expect(afterLock.verdicts.single.deleted, isTrue);
       await bob.repo.importBundle(afterLock);
 
-      // At Bob the verdict is now a tombstone: it disappears from his catalog.
+      // At Bob the verdict is now a tombstone: the product stays in the base
+      // with no active verdict, myValue null and no family opinions.
       final List<Verdict> atBob = await bob.repo.watchVerdicts().first;
       expect(atBob.single.deleted, isTrue);
       final List<CatalogRow> rows = buildCatalog(
@@ -679,7 +680,9 @@ void main() {
         space: Space.group,
         manifest: await bob.repo.readManifest(),
       );
-      expect(rows, isEmpty);
+      expect(rows, hasLength(1));
+      expect(rows.single.myValue, isNull);
+      expect(rows.single.familyCounts, isEmpty);
 
       // Alice's personal copy exists locally but is not part of any group file.
       final List<Verdict> atAlice = await alice.repo.watchVerdicts().first;
@@ -1080,6 +1083,63 @@ void main() {
       );
       expect(red, hasLength(500));
       expect(red.every((CatalogRow r) => r.myValue == VerdictValue.never), isTrue);
+    });
+  });
+
+  group('product deletion and verdict tombstones', () {
+    test('deleteVerdict keeps the product and its catalog row', () async {
+      final Harness h = await Harness().start(withFamily: true);
+      addTearDown(h.close);
+      await h.repo.createGroup(name: 'Семья');
+      final Product p = await h.repo.quickAddProduct(gtin14: gtinA, name: 'Йогурт');
+      await h.repo.putVerdict(
+        productRef: p.ref,
+        space: Space.personal,
+        value: VerdictValue.buy,
+        note: 'вкусный',
+      );
+      await h.repo.deleteVerdict(productRef: p.ref, space: Space.personal);
+      final List<Verdict> verdicts = await h.repo.watchVerdicts().first;
+      expect(verdicts.single.deleted, isTrue);
+      expect(await h.repo.productByRef(p.ref), isNotNull);
+      final List<CatalogRow> rows = buildCatalog(
+        products: await h.repo.watchProducts().first,
+        verdicts: verdicts,
+        myId: (await h.repo.myProfile())!.id,
+        space: Space.personal,
+        manifest: null,
+      );
+      expect(rows, hasLength(1));
+      expect(rows.single.product.ref, p.ref);
+      expect(rows.single.myValue, isNull);
+      expect(rows.single.myNote, isNull);
+    });
+
+    test('deleteProduct removes product, verdicts, codes, try item and shopping lines', () async {
+      final Harness h = await Harness().start(withFamily: true);
+      addTearDown(h.close);
+      await h.repo.createGroup(name: 'Семья');
+      final Product p = await h.repo.quickAddProduct(gtin14: gtinA, name: 'Йогурт');
+      final Product other = await h.repo.createManualProduct(name: 'Другой товар');
+      await h.repo.putVerdict(productRef: p.ref, space: Space.personal, value: VerdictValue.buy);
+      await h.repo.putVerdict(productRef: p.ref, space: Space.group, value: VerdictValue.never);
+      await h.repo.bindCode(code: '2010003007911', productRef: p.ref, kind: CodeKind.weight);
+      await h.repo.addTryItem(p.ref);
+      final ShoppingList list = await h.repo.createShoppingList(name: 'На неделю');
+      await h.repo.addShoppingItem(listId: list.id, productRef: p.ref, qtyNeeded: 1, unit: 'шт');
+      await h.repo.addShoppingItem(listId: list.id, productRef: other.ref, qtyNeeded: 1, unit: 'шт');
+
+      await h.repo.deleteProduct(p.ref);
+
+      expect(await h.repo.productByRef(p.ref), isNull);
+      expect(await h.repo.productByRef(other.ref), isNotNull);
+      expect(await h.repo.watchVerdicts().first, isEmpty);
+      expect(await h.repo.watchAliases().first, isEmpty);
+      expect(await h.repo.watchTryItems().first, isEmpty);
+      final List<ShoppingItem> items = await h.repo.shoppingItemsForList(list.id);
+      expect(items, hasLength(1));
+      expect(items.single.productRef, other.ref);
+      await expectLater(() => h.repo.deleteProduct(p.ref), throwsArgumentError);
     });
   });
 }

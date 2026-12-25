@@ -237,7 +237,7 @@ class _ShoppingListCard extends StatelessWidget {
     final AppLocalizations l10n = AppLocalizations.of(context);
     final ThemeData theme = Theme.of(context);
     final int total = items.length;
-    final int bought = items.where((ShoppingItem item) => item.isBought).length;
+    final int taken = items.where((ShoppingItem item) => item.isTaken).length;
     return Card(
       margin: const EdgeInsets.only(bottom: 10),
       child: ListTile(
@@ -277,7 +277,7 @@ class _ShoppingListCard extends StatelessWidget {
           ],
         ),
         subtitle: Text(
-          total == 0 ? l10n.shoppingNoItemsTitle : l10n.shoppingProgressLabel(bought, total),
+          total == 0 ? l10n.shoppingNoItemsTitle : l10n.shoppingProgressLabel(taken, total),
         ),
         trailing: PopupMenuButton<_ListMenuAction>(
           onSelected: (_ListMenuAction action) {

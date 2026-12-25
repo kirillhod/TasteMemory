@@ -45,8 +45,16 @@ List<CatalogRow> buildCatalog({
   CatalogFilter filter = CatalogFilter.all,
 }) {
   final Map<String, List<Verdict>> byProduct = <String, List<Verdict>>{};
+  final Set<String> knownRefs = <String>{};
   for (final Verdict v in verdicts) {
-    if (v.deleted || v.space != space) {
+    if (v.space != space) {
+      continue;
+    }
+    // A product stays in the catalog even when only a verdict tombstone
+    // remains ("delete verdict" / D2 lock): the catalog row is independent of
+    // opinions and is removed only by the explicit "delete product" action.
+    knownRefs.add(v.productRef);
+    if (v.deleted) {
       continue;
     }
     (byProduct[v.productRef] ??= <Verdict>[]).add(v);
@@ -56,10 +64,10 @@ List<CatalogRow> buildCatalog({
   final List<CatalogRow> rows = <CatalogRow>[];
 
   for (final Product product in products) {
-    final List<Verdict>? list = byProduct[product.ref];
-    if (list == null || list.isEmpty) {
+    if (!knownRefs.contains(product.ref)) {
       continue;
     }
+    final List<Verdict> list = byProduct[product.ref] ?? const <Verdict>[];
 
     Verdict? mine;
     final Map<VerdictValue, int> familyCounts = <VerdictValue, int>{};

@@ -1223,6 +1223,36 @@ abstract class AppLocalizations {
   /// **'Товар сохранён'**
   String get productEditSaved;
 
+  /// No description provided for @productDeleteAction.
+  ///
+  /// In ru, this message translates to:
+  /// **'Удалить товар'**
+  String get productDeleteAction;
+
+  /// No description provided for @productDeleteTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Удалить товар?'**
+  String get productDeleteTitle;
+
+  /// No description provided for @productDeleteBody.
+  ///
+  /// In ru, this message translates to:
+  /// **'Товар, все вердикты о нём, привязанные коды, очередь «На пробу» и позиции в списках будут удалены с этого телефона. Если товар есть в групповой базе у других участников, при синхронизации он может вернуться.'**
+  String get productDeleteBody;
+
+  /// No description provided for @productDeleteConfirm.
+  ///
+  /// In ru, this message translates to:
+  /// **'Удалить'**
+  String get productDeleteConfirm;
+
+  /// No description provided for @productDeleted.
+  ///
+  /// In ru, this message translates to:
+  /// **'Товар удалён'**
+  String get productDeleted;
+
   /// No description provided for @tryTitle.
   ///
   /// In ru, this message translates to:
@@ -2335,8 +2365,8 @@ abstract class AppLocalizations {
   /// No description provided for @shoppingProgressLabel.
   ///
   /// In ru, this message translates to:
-  /// **'Куплено {bought} из {total}'**
-  String shoppingProgressLabel(int bought, int total);
+  /// **'Взято {taken} из {total}'**
+  String shoppingProgressLabel(int taken, int total);
 
   /// No description provided for @shoppingAddItemAction.
   ///
@@ -2452,11 +2482,11 @@ abstract class AppLocalizations {
   /// **'Взято: {taken} из {needed}'**
   String shoppingTakenQty(int taken, int needed);
 
-  /// No description provided for @shoppingBoughtSection.
+  /// No description provided for @shoppingTakenSection.
   ///
   /// In ru, this message translates to:
-  /// **'Куплено ({count})'**
-  String shoppingBoughtSection(int count);
+  /// **'Взято ({count})'**
+  String shoppingTakenSection(int count);
 
   /// No description provided for @shoppingToBuySection.
   ///
@@ -2470,11 +2500,11 @@ abstract class AppLocalizations {
   /// **'Купить'**
   String get shoppingFilterToBuy;
 
-  /// No description provided for @shoppingFilterBought.
+  /// No description provided for @shoppingFilterTaken.
   ///
   /// In ru, this message translates to:
-  /// **'Куплено'**
-  String get shoppingFilterBought;
+  /// **'Взято'**
+  String get shoppingFilterTaken;
 
   /// No description provided for @shoppingFilterEmpty.
   ///
@@ -2500,34 +2530,34 @@ abstract class AppLocalizations {
   /// **'Сортировка'**
   String get shoppingSortTooltip;
 
-  /// No description provided for @shoppingClearBoughtAction.
+  /// No description provided for @shoppingClearTakenAction.
   ///
   /// In ru, this message translates to:
-  /// **'Очистить купленное'**
-  String get shoppingClearBoughtAction;
+  /// **'Очистить взятое'**
+  String get shoppingClearTakenAction;
 
-  /// No description provided for @shoppingClearBoughtTitle.
+  /// No description provided for @shoppingClearTakenTitle.
   ///
   /// In ru, this message translates to:
-  /// **'Очистить купленное?'**
-  String get shoppingClearBoughtTitle;
+  /// **'Очистить взятое?'**
+  String get shoppingClearTakenTitle;
 
-  /// No description provided for @shoppingClearBoughtBody.
+  /// No description provided for @shoppingClearTakenBody.
   ///
   /// In ru, this message translates to:
-  /// **'Купленные позиции будут удалены из списка.'**
-  String get shoppingClearBoughtBody;
+  /// **'Взятые позиции будут удалены из списка.'**
+  String get shoppingClearTakenBody;
 
-  /// No description provided for @shoppingClearBoughtConfirm.
+  /// No description provided for @shoppingClearTakenConfirm.
   ///
   /// In ru, this message translates to:
   /// **'Очистить'**
-  String get shoppingClearBoughtConfirm;
+  String get shoppingClearTakenConfirm;
 
   /// No description provided for @shoppingCleared.
   ///
   /// In ru, this message translates to:
-  /// **'Купленное очищено'**
+  /// **'Взятое очищено'**
   String get shoppingCleared;
 
   /// No description provided for @shoppingEditItemTitle.

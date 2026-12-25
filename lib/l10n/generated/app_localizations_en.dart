@@ -631,6 +631,22 @@ class AppLocalizationsEn extends AppLocalizations {
   String get productEditSaved => 'Product saved';
 
   @override
+  String get productDeleteAction => 'Delete product';
+
+  @override
+  String get productDeleteTitle => 'Delete product?';
+
+  @override
+  String get productDeleteBody =>
+      'The product, all verdicts about it, bound codes, the \"To try\" queue entry and shopping-list items will be deleted from this phone. If the product is in a group base on other members\' devices, a sync may bring it back.';
+
+  @override
+  String get productDeleteConfirm => 'Delete';
+
+  @override
+  String get productDeleted => 'Product deleted';
+
+  @override
   String get tryTitle => 'To try';
 
   @override
@@ -1287,8 +1303,8 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String shoppingProgressLabel(int bought, int total) {
-    return 'Bought $bought of $total';
+  String shoppingProgressLabel(int taken, int total) {
+    return 'Taken $taken of $total';
   }
 
   @override
@@ -1357,8 +1373,8 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String shoppingBoughtSection(int count) {
-    return 'Bought ($count)';
+  String shoppingTakenSection(int count) {
+    return 'Taken ($count)';
   }
 
   @override
@@ -1368,7 +1384,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get shoppingFilterToBuy => 'To buy';
 
   @override
-  String get shoppingFilterBought => 'Bought';
+  String get shoppingFilterTaken => 'Taken';
 
   @override
   String get shoppingFilterEmpty => 'Nothing here yet';
@@ -1383,20 +1399,20 @@ class AppLocalizationsEn extends AppLocalizations {
   String get shoppingSortTooltip => 'Sort';
 
   @override
-  String get shoppingClearBoughtAction => 'Clear bought';
+  String get shoppingClearTakenAction => 'Clear taken';
 
   @override
-  String get shoppingClearBoughtTitle => 'Clear bought items?';
+  String get shoppingClearTakenTitle => 'Clear taken items?';
 
   @override
-  String get shoppingClearBoughtBody =>
-      'Bought items will be removed from the list.';
+  String get shoppingClearTakenBody =>
+      'Taken items will be removed from the list.';
 
   @override
-  String get shoppingClearBoughtConfirm => 'Clear';
+  String get shoppingClearTakenConfirm => 'Clear';
 
   @override
-  String get shoppingCleared => 'Bought items cleared';
+  String get shoppingCleared => 'Taken items cleared';
 
   @override
   String get shoppingEditItemTitle => 'List item';

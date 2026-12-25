@@ -53,11 +53,11 @@ void main() {
     // Local taken progress is clamped to the needed quantity.
     ShoppingItem taken = await h.repo.setShoppingItemTaken(second.item.id, 2);
     expect(taken.takenQty, 2);
-    expect(taken.isBought, isFalse);
+    expect(taken.isTaken, isFalse);
     expect(taken.remaining, 1);
     taken = await h.repo.setShoppingItemTaken(second.item.id, 99);
     expect(taken.takenQty, 3);
-    expect(taken.isBought, isTrue);
+    expect(taken.isTaken, isTrue);
 
     // Editing the planned quantity clamps takenQty; omitting unit keeps it, null clears.
     ShoppingItem updated = await h.repo.updateShoppingItem(

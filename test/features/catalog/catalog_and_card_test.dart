@@ -238,6 +238,67 @@ void main() {
       await unmountApp(tester);
     });
 
+    testWidgets('delete verdict keeps the catalog row; delete product removes it via edit screen', (
+      WidgetTester tester,
+    ) async {
+      useTallViewport(tester);
+      final TestHarness h = TestHarness();
+      addTearDown(h.close);
+      await h.onboard(withFamily: false);
+      final Product p = await h.repo.quickAddProduct(gtin14: gtinYogurt, name: 'Йогурт клубничный');
+      await h.repo.putVerdict(
+        productRef: p.ref,
+        space: Space.personal,
+        value: VerdictValue.buy,
+        stars: 5,
+        note: 'вкусно',
+      );
+
+      await tester.pumpWidget(wrapApp(h, const CatalogPage()));
+      await settleDatabase(tester);
+      expect(find.text('Йогурт клубничный'), findsOneWidget);
+
+      // Open the card and delete only my verdict.
+      await tester.tap(find.text('Йогурт клубничный'));
+      await tester.pumpAndSettle();
+      await settleDatabase(tester);
+      await tester.tap(find.text('Удалить вердикт'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.widgetWithText(FilledButton, 'Удалить'));
+      await settleDatabase(tester);
+      expect(find.text('Вашего вердикта пока нет'), findsOneWidget);
+
+      // Back in the catalog the product remains, without my dot.
+      await tester.tap(find.byType(BackButton));
+      await tester.pumpAndSettle();
+      await settleDatabase(tester);
+      expect(find.text('Йогурт клубничный'), findsOneWidget);
+      expect(_rowDot(VerdictValue.buy), findsNothing);
+      expect(_rowDot(VerdictValue.never), findsNothing);
+
+      // Edit pencil → "Удалить товар" with confirmation removes the product.
+      await tester.tap(find.text('Йогурт клубничный'));
+      await tester.pumpAndSettle();
+      await settleDatabase(tester);
+      await tester.tap(find.byTooltip('Редактировать товар'));
+      await tester.pumpAndSettle();
+      await tester.ensureVisible(find.text('Удалить товар'));
+      await tester.tap(find.text('Удалить товар'));
+      await tester.pumpAndSettle();
+      expect(find.text('Удалить товар?'), findsOneWidget);
+      await tester.tap(find.widgetWithText(FilledButton, 'Удалить'));
+      await settleDatabase(tester);
+      await tester.pumpAndSettle();
+
+      expect(await h.repo.productByRef(p.ref), isNull);
+      expect(find.byType(ProductCardScreen), findsNothing);
+      expect(find.text('Йогурт клубничный'), findsNothing);
+      expect(find.text('Пока пусто'), findsOneWidget);
+
+      await drainSnackBars(tester);
+      await unmountApp(tester);
+    });
+
     testWidgets('lock in the group space: D2 only the first time, then personal copy + group tombstone', (
       WidgetTester tester,
     ) async {

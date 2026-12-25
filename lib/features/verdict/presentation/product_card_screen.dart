@@ -260,6 +260,17 @@ class _ProductCardScreenState extends ConsumerState<ProductCardScreen> {
     }
   }
 
+  Future<void> _openEdit(Product product) async {
+    final bool? deleted = await Navigator.of(context).push<bool>(
+      MaterialPageRoute<bool>(
+        builder: (BuildContext _) => ProductEditScreen(productRef: product.ref),
+      ),
+    );
+    if (deleted == true && mounted && Navigator.of(context).canPop()) {
+      Navigator.of(context).pop();
+    }
+  }
+
   Future<void> _delete(Space space) async {
     final AppLocalizations l10n = AppLocalizations.of(context);
     final bool? confirmed = await showDialog<bool>(
@@ -480,11 +491,7 @@ class _ProductCardScreenState extends ConsumerState<ProductCardScreen> {
           IconButton(
             tooltip: l10n.productEditTitle,
             icon: const Icon(Icons.edit_outlined),
-            onPressed: () => Navigator.of(context).push(
-              MaterialPageRoute<void>(
-                builder: (BuildContext _) => ProductEditScreen(productRef: product.ref),
-              ),
-            ),
+            onPressed: () => unawaited(_openEdit(product)),
           ),
           if (product.gtin == null || canTransfer)
             PopupMenuButton<String>(

@@ -292,7 +292,7 @@ abstract class ShoppingItem with _$ShoppingItem {
       _$ShoppingItemFromJson(json);
 
   int get remaining => qtyNeeded > takenQty ? qtyNeeded - takenQty : 0;
-  bool get isBought => qtyNeeded > 0 && takenQty >= qtyNeeded;
+  bool get isTaken => qtyNeeded > 0 && takenQty >= qtyNeeded;
 }
 
 /// Self-contained JSON bundle for "подарок базы" (export / import, S6.8).
