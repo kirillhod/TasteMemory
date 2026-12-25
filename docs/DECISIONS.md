@@ -1214,6 +1214,29 @@ working assumptions were accepted. Disputed items go to "Open questions" for the
   `backup_reminder_test`, data + widget `personal_backup_test`, filename guard tests;
   no DB/export-format schema change.
 
+## ADR-047. Pre-release cleanup: DB schema v1, no migrations until release
+
+- **Date:** 2026-12-25
+- **Status:** accepted/implemented (pre-release, no version bump)
+- **Decision:**
+  - The app is not released yet, so there are no users with old databases. The drift
+    schema is reset to `schemaVersion = 1`: `migration` has only `onCreate` (`createAll`)
+    and `beforeOpen` (`PRAGMA foreign_keys = ON`); the whole `onUpgrade` chain v1→v10 is
+    removed. Current tables/columns are unchanged in the fresh schema.
+  - The six schema-migration tests in `test/support/db_smoke_test.dart` are removed; the
+    file keeps one host smoke test (in-memory DB, schema v1, insert/select).
+  - `ensureBackupReminderBaseline()` and its `HomeShell` call are removed: the reminder
+    baseline is set at onboarding only (ADR-046), no backfill for pre-release profiles.
+  - Export-format rules stay: `schema_version` checks (honest refusal of newer/older/
+    broken files) and optional-field defaults are format validation, not DB migrations.
+  - **From first release onward:** every DB schema change bumps `schemaVersion` and adds
+    a sequential `onUpgrade` step plus a migration test (like the removed ones).
+- **Why:** it was confirmed there is no released app and asked to drop migration baggage
+  now; migrations will be added when the app is actually released.
+- **Consequences:** existing dev installs must clear app data/reinstall (old
+  `user_version` is 10, new code creates v1). Removed ~181 lines of `onUpgrade`, ~300
+  lines of migration tests and ~10 lines of runtime backfill; no UI/APK changes.
+
 ## Open questions to the maintainer
 
 | # | Question | When an answer is needed | What the agent does until then |

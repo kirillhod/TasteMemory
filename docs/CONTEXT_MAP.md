@@ -30,11 +30,11 @@ tables → targeted grep by symbol**. Canon: `docs/SPEC.md`.
 
 | File | Key symbols | Read/change when |
 |---|---|---|
-| `models/models.dart` | `Product` (`ref = gtin ?? localId`, `photoHash`), `Verdict`, `AuthorProfile`, `GroupManifest`, `CodeAlias`, `ShoppingList`/`ShoppingItem` (v9 tombstones), `ExportBundle`, `TryEntry`, enums, `kSchemaVersion` | JSON formats/fields; `build_runner` after edits |
+| `models/models.dart` | `Product` (`ref = gtin ?? localId`, `photoHash`), `Verdict`, `AuthorProfile`, `GroupManifest`, `CodeAlias`, `ShoppingList`/`ShoppingItem` (tombstones), `ExportBundle`, `TryEntry`, enums, `kSchemaVersion` | JSON formats/fields; `build_runner` after edits |
 | `gtin/gtin.dart` | `validateGtin`, `isValidGtin`, `normalizeToGtin14`, `GtinError` | GS1 check digit |
 | `gs1/gs1.dart` | `parseGs1Gtin` | DataMatrix "Chestny ZNAK" (AI 01; AI 21 dropped) |
 | `barcode/code_resolver.dart` | `resolveBarcode`, `ResolvedCode` → `GtinProductCode` / `WeightProductCode` / `InviteQrCode` / `UnknownCode`, `expandUpcEToUpcA` | classification of any scanned/entered code |
-| `db/app_database.dart` | tables `Products`, `Verdicts` (+`group_id` PK), `ProductCodes`, `TryItems`, `KnownAuthors`, `Settings`, `GroupFreshness`, `ShoppingLists`, `ShoppingListItems` (+v9 tombstones); `memory()`, `openAppDatabaseFile()`; `schemaVersion = 10` | DB schema/`build_runner` after edits |
+| `db/app_database.dart` | tables `Products`, `Verdicts` (+`group_id` PK), `ProductCodes`, `TryItems`, `KnownAuthors`, `Settings`, `GroupFreshness`, `ShoppingLists`, `ShoppingListItems`; `memory()`, `openAppDatabaseFile()`; `schemaVersion = 1` | DB schema/`build_runner` after edits |
 | `data/tastememory_repository.dart`, `data/repository/*` | `TasteMemoryRepository` (core/groups/products/verdicts/export-import/shopping parts): streams, profile/settings, groups/roles/freshness, products/verdicts (D2/D4, aliases, try, OFF), shopping (`shopping_*`, local `takenQty`), photos, export/import/transfer/remove | any data operation |
 | `data/setting_keys.dart` | `SettingKeys.*` (`profileId`, `onboardingDone`, `defaultSpace`, `appLanguage`, `reminder*`, `lockWarned`, `groupManifests`, `activeGroupId`, `activeSpace`, `activeShoppingListId`) | new local settings |
 | `data/view_models.dart` | `ProductCardData`, `TryQueueItem` | UI models derived from streams |
@@ -101,7 +101,7 @@ restarts on switch; stops in Personal), `hotspotProvider`,
 |---|---|---|---|
 | Add/change a model or JSON field | `models.dart`, `export_format.dart` (`_validateBundle`), `merge.dart`, `repository` mappers/companions | `export_format_test`, `merge_test`, `repository_invariants_test` | do not change `schema_version` without maintainer; `build_runner` after edits |
 | Merge/import rules | `merge.dart`, `export_format.dart`, `repository.importBundle` | `merge_test`, `repository_invariants_test` (import sections) | no cross-author LWW; keep idempotent/commutative |
-| New drift table/column | `db/app_database.dart` → `build_runner` → `repository` (streams/mappers) | `db_smoke_test`, `repository_invariants_test` | `schemaVersion=8`, migration in `onUpgrade` |
+| New drift table/column | `db/app_database.dart` → `build_runner` → `repository` (streams/mappers) | `db_smoke_test`, `repository_invariants_test` | pre-release v1; no `onUpgrade` (ADR-047) |
 | UI screen/flow | the `features/…` file + `providers.dart` + ARB | widget test under `test/features/…` using `test_harness` | all strings in ARB (ru template + en), `gen-l10n`; not `flutter/material.dart` |
 | Scanner, formats, codes | `scan_formats.dart` (`kScanFormats`), `scanner_tab.dart`, `scanner_wake_policy.dart`, `code_resolver.dart` | `scan_formats_test`, `code_resolver_test`, `scan_debounce_test`, `scanner_wake_policy_test` | fixed 6 formats; camera on demand + 12 s grace (ADR-027) |
 | Product card (S3) | `product_card_screen.dart` + `product_card/*`, `verdict_style.dart`, `freshness.dart` | `catalog_and_card_test` | D2 once; verdict delete=tombstone; product delete local (ADR-038) |

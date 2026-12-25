@@ -1,7 +1,6 @@
 part of '../tastememory_repository.dart';
 
-/// Parses all local group manifests from settings (ADR-031). The legacy
-/// single-manifest key is normalized into this map by DB migration v8.
+/// Parses all local group manifests from settings (ADR-031).
 List<GroupManifest> _manifestsFromSettings(Map<String, String> s) {
   final String? raw = s[SettingKeys.groupManifests];
   final List<GroupManifest> result = <GroupManifest>[];

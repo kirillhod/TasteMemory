@@ -421,15 +421,6 @@ class _RepositoryCore {
     }
   }
 
-  /// Existing profiles upgraded from older versions get a backup-reminder
-  /// baseline once, so the first reminder does not fire immediately (ADR-046).
-  Future<void> ensureBackupReminderBaseline() async {
-    await _setDefault(
-      SettingKeys.backupReminderBaseline,
-      _now().toUtc().toIso8601String(),
-    );
-  }
-
   Future<AuthorProfile?> myProfile() async {
     final String? id = await getSetting(SettingKeys.profileId);
     if (id == null) {

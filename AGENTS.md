@@ -22,12 +22,11 @@ SPEC wins. Decisions in SPEC §2 are fixed; new or disputed points go to
 
 ## 2. Current state (2026-12-25)
 
-- `v0.6.x`–`v0.8.0` (ADR-028–034): LAN/hotspot/roles, multi-group stages 1–2 (DB v5).
-- `v0.9.0`–`v0.10.2` (ADR-035–039): inline Lists, OFF details, verdict/product delete
-  (keeps product), DB v8 legacy cleanup + localized import issues; ADR-040 group lists
-  (DB v9 + UI, assignee, hints); ADR-041–044 product edit/appearance/photo/emoji/shopping
-  review (DB v10); ADR-045 open-with; ADR-046 personal ZIP+reminder. Tags to `v0.15.0`.
-- Remaining: live two-phone LAN, SAF S6.6, hotspot/Patrol/workmanager.
+- `v0.6.x`–`v0.15.0` (ADR-028–046): LAN/hotspot/roles, multi-group, Lists/OFF details,
+  shopping sync/review, product edit/appearance, open-with, personal ZIP backup+reminder.
+- Pre-release ADR-047: DB schema reset to v1 (fresh `onCreate` only, no `onUpgrade`);
+  add migrations + migration tests only from first release. Dev installs: clear data.
+- Remaining: live two-phone LAN, SAF S6.6, hotspot/Patrol/workmanager, stable device ID.
 - Branch `main`; push only by owner.
 
 ## 3. Scope guard (SPEC §1, §11)
@@ -137,9 +136,9 @@ manual, try_queue, group, settings); `lib/l10n/` (ARB + generated). Symbols and 
   `name_updated_at`; `updateGroupName` changes only name + timestamp, id/key stable.
 - **Profile/avatar:** `AuthorProfile.avatar` / `GroupMember.avatar` is an optional data URI
   (compressed ≤256 px WebP, JPEG fallback), included in manifest and export; fallback
-  emoji. `updateProfile(avatar: ...)`: omitted = keep, `null` = remove. DB columns:
-  v2 avatar, v3 `products.photo_hash`, v4 `verdicts.group_id`, v5 `group_freshness`,
-  v6 shopping tables, v9 shopping tombstones, v10 `products.user_edited`.
+  emoji. `updateProfile(avatar: ...)`: omitted = keep, `null` = remove. DB schema v1
+  (pre-release, ADR-047): `known_authors.avatar`, `products.photo_hash`/OFF details/
+  `user_edited`, `verdicts.group_id`, `group_freshness`, shopping tables/tombstones.
 - **Group shopping lists (ADR-040):** list PK `id`, line logical key `(listId, productRef)`;
   `takenQty` local-only never serialized; merge by version + `canonicalJson`; group bundle
   lists only `space==group && groupId==manifest.groupId`; personal lists never exported.
@@ -167,7 +166,7 @@ manual, try_queue, group, settings); `lib/l10n/` (ARB + generated). Symbols and 
   selects/renames/leaves/rejoins/removes (`updateGroupName/leaveGroup/rejoinGroup({groupId})`).
   Viewer/left cannot write/delete/lock; `updateMemberRole`; `transferProductToGroup` copies
   only my verdict; `removeGroupFromDevice` local (also freshness); foreign import merges
-  into active group (S6.8); freshness per group (`group_freshness`, v5 backfill).
+  into active group (S6.8); freshness per group (`group_freshness` table).
 - **Providers:** Riverpod 3 only — `NotifierProvider`/`Provider`/`StreamProvider`/
   `FutureProvider` (no legacy `StateProvider`). Whole-table drift streams + in-memory
   filtering are intentional at personal scale (1000 products < 200 ms).

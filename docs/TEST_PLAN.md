@@ -35,7 +35,7 @@ SPEC §11).
 
 ## 2. Automated tests (actually in the repository)
 
-`flutter test` — **294 tests, all green** (2026-12-25; after v0.3.0–v0.10.2 + ADR-040–046):
+`flutter test` — **288 tests, all green** (2026-12-25; after v0.3.0–v0.10.2 + ADR-040–046, pre-release DB cleanup ADR-047):
 
 | File | What it verifies |
 |---|---|
@@ -54,7 +54,7 @@ SPEC §11).
 | `test/features/group/multi_group_ui_test.dart` | v0.7.0–v0.9.4: header context switcher (Personal/groups), product card context label + share-to-group sheet, unsaved-note guard stay/discard/save, unchanged note closes without dialog |
 | `test/data/group_management_test.dart` | v0.8.0: per-group freshness isolation, rename/leave/rejoin by explicit group id without switching active group, `activeSyncGroupId` follows active space, remove group deletes only its freshness |
 | `test/features/group/groups_screen_test.dart` | v0.8.0: groups management list/select/rename/leave/rejoin/remove, switcher opens management screen, product card per-group freshness, LAN coordinator starts for active group, restarts on group switch and stops in Personal |
-| `test/support/db_smoke_test.dart` | host drift DB smoke; v0.8.0: v4→v5 migration creates `group_freshness` and backfills known authors; v0.9.0: v5→v6 creates shopping tables; v0.10.0: v6→v7 adds OFF detail columns; v0.10.2: v7→v8 drops legacy `known_authors.last_received_at` (data kept) and migrates `group_manifest` into `group_manifests`; ADR-040: v8→v9 adds shopping list `version`/`deleted` + item `deleted` and keeps rows; ADR-041: v9→v10 adds `products.user_edited` and keeps rows |
+| `test/support/db_smoke_test.dart` | host drift DB smoke: fresh schema v1 opens in memory and supports insert/select; no onUpgrade/migration tests until release (ADR-047) |
 | `test/data/shopping_lists_test.dart` | v0.9.0/0.9.1: personal list CRUD, catalog + manual product items, add increments quantity, taken clamp/update, start/finish reset taken progress (items kept), list delete cascade, active session setting, personal lists absent from exports, D4 merge moves/merges shopping lines; ADR-040: group lists only in group/author bundles with referenced manual products, tombstones + resurrection, two-device merge convergence/idempotency, local `takenQty` preserved, removeGroup cleans group lists, viewer cannot write group lists (personal still works) |
 | `test/features/shopping/shopping_test.dart` | v0.9.0–v0.10.1: Lists tab create/rename/delete inline with bottom nav, add catalog/manual item with quantity + duplicate manual reuse, plan mode `N unit` + quick +/- editing `qtyNeeded` (no taken/Taken), active `taken/needed` + quick +/- taken, active/planned labels, taken bottom section (v0.10.1 wording "Взято"), sort/edit, reusable start/finish with confirmation and reset, active list replaces overview, no add button while active, scan flow (last-unit auto + Undo, partial sheet, already taken, unlisted product auto-adds as taken + Undo), product card add to existing/new list, HomeShell bottom navigation preserved for one-tap Scan; ADR-040: Lists tab follows active context, group list created in group with group badge/delete wording, item editor "Для кого" assignee chips, group opinion dots + pinned assignee verdict in shopping mode |
 | `test/features/shopping/shopping_review_test.dart` | ADR-044: finish with fully taken items opens post-purchase review; verdict change preserves stars/note; Try pending → verdict marks it done; group-list review writes verdict to that group's space |

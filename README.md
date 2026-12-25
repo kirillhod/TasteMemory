@@ -265,10 +265,11 @@ lib/
   core/
     models/                 freezed models + JSON (Product, Verdict, GroupManifest, ExportBundle…)
     gtin/ gs1/ barcode/     GTIN-14, GS1 AI 01, code resolver (EAN/UPC-E/weight/QR invite)
-    db/                     drift schema v10 (products+photo_hash+OFF details+user_edited,
+    db/                     drift schema v1 pre-release (ADR-047; fresh onCreate, no
+                            migrations yet): products+photo_hash+OFF details+user_edited,
                             verdicts+group_id, product_codes, try_items, authors+avatar,
                             settings, group_freshness, shopping_lists+version/deleted,
-                            shopping_list_items+deleted)
+                            shopping_list_items+deleted
     data/                   TasteMemoryRepository, setting keys, view models
     sync_core/              export format, merge, Invite, photo_archive (ZIP with photos)
     off/                    Open Food Facts (dio) + async OffEnricher
