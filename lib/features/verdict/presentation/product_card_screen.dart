@@ -42,9 +42,23 @@ class _ProductCardScreenState extends ConsumerState<ProductCardScreen> {
       _noteLoaded && _note.text.trim() != _savedNote.trim();
 
   @override
+  void initState() {
+    super.initState();
+    _note.addListener(_onNoteChanged);
+  }
+
+  @override
   void dispose() {
+    _note.removeListener(_onNoteChanged);
     _note.dispose();
     super.dispose();
+  }
+
+  /// Keeps PopScope.canPop in sync while the user types in the note field.
+  void _onNoteChanged() {
+    if (mounted) {
+      setState(() {});
+    }
   }
 
   /// Loads the note from the verdict once per space (or when data first
@@ -61,13 +75,17 @@ class _ProductCardScreenState extends ConsumerState<ProductCardScreen> {
     _noteLoaded = true;
     _savedNote = text.trim();
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (!mounted || _note.text == text) {
+      if (!mounted) {
         return;
       }
-      _note.value = TextEditingValue(
-        text: text,
-        selection: TextSelection.collapsed(offset: text.length),
-      );
+      if (_note.text != text) {
+        _note.value = TextEditingValue(
+          text: text,
+          selection: TextSelection.collapsed(offset: text.length),
+        );
+        // The controller listener rebuilds so PopScope.canPop reflects the
+        // freshly loaded note.
+      }
     });
   }
 
@@ -142,6 +160,14 @@ class _ProductCardScreenState extends ConsumerState<ProductCardScreen> {
   }
 
   Future<void> _confirmLeave(Verdict? mine) async {
+    // PopScope's canPop may be stale for a frame; never ask about a note that
+    // matches the loaded/saved text.
+    if (!_hasUnsavedNote) {
+      if (mounted) {
+        Navigator.of(context).pop();
+      }
+      return;
+    }
     final String? action = await _askUnsavedNote(hasVerdict: mine != null);
     if (!mounted || action == null || action == 'stay') {
       return;

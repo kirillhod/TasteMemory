@@ -137,6 +137,7 @@ void main() {
     await settleDatabase(tester);
 
     await tester.enterText(find.byType(TextField), 'новая заметка');
+    await tester.pump();
     await tester.tap(find.byType(BackButton));
     await tester.pumpAndSettle();
     expect(find.text('Несохранённая заметка'), findsOneWidget);
@@ -158,12 +159,44 @@ void main() {
     await tester.tap(find.text('open'));
     await settleDatabase(tester);
     await tester.enterText(find.byType(TextField), 'сохранённая');
+    await tester.pump();
     await tester.tap(find.byType(BackButton));
     await tester.pumpAndSettle();
     await tester.tap(find.widgetWithText(FilledButton, 'Сохранить заметку'));
     await settleDatabase(tester);
     expect(find.byType(ProductCardScreen), findsNothing);
     expect((await repoVerdicts(tester, h)).single.note, 'сохранённая');
+    await drainSnackBars(tester);
+    await unmountApp(tester);
+  });
+
+  testWidgets('product card closes without unsaved dialog when note is unchanged', (
+    WidgetTester tester,
+  ) async {
+    useTallViewport(tester);
+    final TestHarness h = TestHarness();
+    addTearDown(h.close);
+    await h.onboard(withFamily: false);
+    final Product p = await h.repo.quickAddProduct(gtin14: '04605825007430', name: 'Йогурт');
+    await h.repo.putVerdict(
+      productRef: p.ref,
+      space: Space.personal,
+      value: VerdictValue.buy,
+      note: 'старая',
+    );
+
+    await tester.pumpWidget(wrapApp(h, _OpenCardHost(p.ref)));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('open'));
+    await settleDatabase(tester);
+    expect(find.byType(ProductCardScreen), findsOneWidget);
+    expect(find.text('старая'), findsOneWidget);
+
+    // Simply viewing the card and going back must not ask to save a note.
+    await tester.tap(find.byType(BackButton));
+    await tester.pumpAndSettle();
+    expect(find.text('Несохранённая заметка'), findsNothing);
+    expect(find.byType(ProductCardScreen), findsNothing);
     await drainSnackBars(tester);
     await unmountApp(tester);
   });
