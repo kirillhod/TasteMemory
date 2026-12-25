@@ -17,7 +17,7 @@ Full specification — [docs/SPEC.md](docs/SPEC.md). Decision registry —
 For agents and new contributors: [AGENTS.md](AGENTS.md) and
 [docs/CONTEXT_MAP.md](docs/CONTEXT_MAP.md). All project documentation is in English.
 
-## Current status: phase 2 + multi-group + shopping lists stage 1; v0.9.2
+## Current status: phase 2 + multi-group + shopping lists stage 1; v0.9.3
 
 Phase 0 gate accepted on device 1 (ADR-014); phase 1 (local MVP + manual
 file exchange) is complete; tags `v0.2.0`–`v0.5.1`.
@@ -37,18 +37,21 @@ filtering (stable peer list), refresh discovery without changing the HTTP port, 
 filters use app-drawn `VerdictDot` / Material icons, reliable on old Android fonts;
 user avatar emoji remain.
 
-**v0.9.0–v0.9.1 — shopping lists stage 1 (S9/ADR-035):** new `Lists` tab with personal
+**v0.9.0–v0.9.3 — shopping lists stage 1 (S9/ADR-035):** new `Lists` tab with personal
 shopping lists, catalog search + manual products without a barcode, quantities/units,
-local taken progress; compact rows with quick taken `+`/`−` and `taken/needed` counter
-(no text labels); reusable list — "Start shopping" stays on the list screen (scanner
-banner still appears), "Finish shopping" resets taken progress and never deletes items;
-bought items move to a bottom section during shopping; sort by addition order/alphabet;
-scanning auto-takes when 1 remains (Undo) or opens a confirmation sheet, prevents silent
-double add, offers already-taken notice and a not-in-list sheet; product card "В список
-покупок"; DB schema v6; progress stays local. v0.9.1 is the UX revision of 0.9.0;
-v0.9.2 fixes plan mode: outside shopping quick `+`/`−` edits needed quantity (`N unit`),
-taken `+`/`−` and the Bought section work only during an active trip.
-(quick +/-, compact header without filter chips, reusable reset on finish).
+local taken progress; compact rows: outside shopping `+`/`−` edits needed quantity
+(`N unit`), during shopping `+`/`−` marks taken with a `taken/needed` counter (no text
+labels); reusable list — "Start shopping" stays on the list screen (scanner banner still
+appears), "Finish shopping" asks for confirmation, resets taken progress and never
+deletes items; bought items move to a bottom section during shopping; sort by addition
+order/alphabet; scanning auto-takes when 1 remains (Undo) or opens a confirmation sheet,
+prevents silent double add, shows already-taken notice, and auto-adds+ takes an unlisted
+catalog product (needed 1, Undo); product card "В список покупок"; DB schema v6;
+progress stays local. v0.9.1 is the UX revision of 0.9.0; v0.9.2 fixes plan mode;
+v0.9.3 keeps the bottom navigation visible (lists open inline in the tab, an active trip
+replaces the overview, one-tap Scan), labels active/planned state, hides manual "Add
+product" while shopping, removes redundant privacy banners, and shows the active
+context switcher in the Lists tab.
 
 **v0.8.0 — multi-group stage 2 (ADR-034):** group management screen (all local groups,
 active badge, select, rename, leave/rejoin, remove local copy; create/QR/import), per-group
@@ -127,22 +130,23 @@ Modern features (phase 1 + 0.9.0):
 Verified (2026-12-24):
 
 - `flutter analyze` — clean;
-- `flutter test` — 234 tests, all green (core, drift DB + v4→v5/v5→v6 migrations and
+- `flutter test` — 236 tests, all green (core, drift DB + v4→v5/v5→v6 migrations and
   invariants 1–7, OFF, LAN loopback exchange, roles/leave, multi-group isolation/context
   switcher/transfer, group management/per-group freshness/active-context LAN coordinator,
-  shopping lists/personal progress/manual products/scan flow, unsaved-note guard, widget
-  tests for onboarding, catalog, card, group/import/QR-join/sync/hotspot, settings, try
-  queue, product editing, avatar and photo source, manifest invariants);
-- `flutter build apk --release --split-per-abi` — APK 0.9.2: `arm64-v8a` 29.6 MB,
-  `armeabi-v7a` 26.4 MB, `x86_64` 31.9 MB (versionName 0.9.2, versionCode 2018). `aapt2`:
+  shopping lists/personal progress/manual products/scan flow/inline tab with bottom
+  navigation/active list replacing overview/finish confirmation/unlisted scan auto-take,
+  unsaved-note guard, widget tests for onboarding, catalog, card,
+  group/import/QR-join/sync/hotspot, settings, try queue, product editing, avatar and
+  photo source, manifest invariants);
+- `flutter build apk --release --split-per-abi` — APK 0.9.3: `arm64-v8a` 29.6 MB,
+  `armeabi-v7a` 26.4 MB, `x86_64` 31.9 MB (versionName 0.9.3, versionCode 2019). `aapt2`:
   `com.kirillhod.tastememory`, label `TasteMemory`, minSdk 24, targetSdk 36, compileSdk
   37, permissions without `SCHEDULE_EXACT_ALARM`, storage, location or
   `FOREGROUND_SERVICE*` (workmanager foreground permissions explicitly removed via
   `tools:node="remove"`; `VIBRATE`, `WAKE_LOCK` and `CHANGE_WIFI_STATE` remain normal
   permissions; `NEARBY_WIFI_DEVICES` has `neverForLocation`), reminder receivers in
-  place. 0.9.2 installed on the test phone (launch clean, five tabs visible; interactive check
-  manual because the device blocks adb input); copies `TasteMemory-0.9.2-<abi>.apk` are next to
-  the build output.
+  place. 0.9.3 installed on the test phone (launch clean; interactive check manual because the device
+  blocks adb input); copies `TasteMemory-0.9.3-<abi>.apk` are next to the build output.
 - APK size: `arm64-v8a` 29.4 MB is above the ~25 MB target (23.1 MB in phase 0; +0.8 MB
   in 0.5.0 from `archive`/`crypto`). Weight added by SQLite (`sqlite3`),
   `flutter_local_notifications`, `image_picker`, `flutter_image_compress`,

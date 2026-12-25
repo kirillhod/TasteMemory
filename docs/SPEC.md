@@ -129,7 +129,7 @@ verdict is written.
 | S6.8 | Export/import | JSON (group/my opinions) → share; import → preview → merge with dedup; foreign group → authors into mine |
 | S7 | Settings | Profile, reminder window (default 19–21), personal backup, trust model, OFF attribution (ODbL) |
 | S8 | Manual add | Photo+name, compression, extra code binding, duplicate merge suggestion |
-| S9 | Shopping lists | Personal/group lists; every item references a catalog product (`Product.ref`): barcoded or manual product without a barcode (S8 manual product, `gtin == null`, `ref = localId` UUID; variants are separate products like "Яблоки Гала" / "Яблоки зелёные", no taxonomy; product metadata syncs with the group list so other members see and can rate it); compact rows: outside shopping `+`/`−` edits the needed quantity and the row shows `N unit`, during shopping `+`/`−` marks taken and the row shows a compact `taken/needed` counter (e.g. `1/2`, no text labels); reusable list: "Start shopping" stays on the list screen, "Finish shopping" resets local taken progress and never deletes items; during shopping unbought stay on top, bought move to a bottom "Bought" section; sort added/alphabetical; scan: if 1 remains → mark taken immediately + Undo snackbar (2 s duplicate guard), otherwise confirmation sheet ("Took 1 / Took all / Cancel"); shopping mode shows all active group members' verdicts by default, optional "for whom" per item; group sync covers only planned list content (products, quantities, units, "for whom", notes); taken/bought progress is local-only and never exported. No prices, calories, recipes, stock or general list-app features |
+| S9 | Shopping lists | Personal/group lists; every item references a catalog product (`Product.ref`): barcoded or manual product without a barcode (S8 manual product, `gtin == null`, `ref = localId` UUID; variants are separate products like "Яблоки Гала" / "Яблоки зелёные", no taxonomy; product metadata syncs with the group list so other members see and can rate it); `Lists` tab shows the active context switcher like other tabs and opens lists inline so the bottom navigation stays visible (one-tap Scan); while a trip is active its list replaces the list overview; the active state is clearly labelled ("Shopping started" / "Shopping not started"); compact rows: outside shopping `+`/`−` edits the needed quantity and the row shows `N unit`, during shopping `+`/`−` marks taken and the row shows a compact `taken/needed` counter (e.g. `1/2`, no text labels); reusable list: "Start shopping" stays on the list screen, "Finish shopping" asks for confirmation, resets local taken progress and never deletes items; during shopping unbought stay on top, bought move to a bottom "Bought" section and manual "Add product" is hidden; sort added/alphabetical; scan: if 1 remains → mark taken immediately + Undo snackbar (2 s duplicate guard), otherwise confirmation sheet ("Took 1 / Took all / Cancel"); scanning a catalog product not in the active list adds it (needed 1) and marks it taken immediately + Undo; shopping mode shows all active group members' verdicts by default, optional "for whom" per item; group sync covers only planned list content (products, quantities, units, "for whom", notes); taken/bought progress is local-only and never exported. No prices, calories, recipes, stock or general list-app features |
 
 **Dialogs:** D1 "What others will see" (on creation AND on join, explicit confirmation);
 D2 "Can't unsee" (first lock: copies are already on others' devices, they will be
@@ -165,13 +165,18 @@ shop and sees "Dad 🟢 buy the strawberry one". Fully offline.
 - S8: photo is compressed; merge preserves verdicts of all authors.
 - S9: scanning never changes quantity silently when more than 1 remains; remaining 1
   marks taken immediately with Undo; a repeated scan/debounce cannot add the same pack
-  twice; manual products without a barcode are created as catalog products (`ref` UUID)
-  and reach other members with the group list; taken/bought progress is local to the
-  device and never appears in export/sync; personal lists never leave the device; group
-  lists sync only their planned content within their group; shopping mode shows group
-  opinions (and the target person's verdict when "for whom" is set); list screen stays
-  open on Start, has quick taken +/- and compact `taken/needed`, never deletes bought
-  items, and Finish resets taken progress for the next trip.
+  twice; scanning a catalog product missing from the active list adds it (needed 1) and
+  marks it taken immediately with Undo; manual products without a barcode are created as
+  catalog products (`ref` UUID) and reach other members with the group list; taken/bought
+  progress is local to the device and never appears in export/sync; personal lists never
+  leave the device; group lists sync only their planned content within their group;
+  shopping mode shows group opinions (and the target person's verdict when "for whom" is
+  set); Lists tab opens lists inline with the bottom navigation visible and shows the
+  active context; an active trip replaces the list overview; list screen clearly labels
+  active/planned state, stays open on Start, has quick taken +/- and compact
+  `taken/needed`, never deletes bought items, and Finish asks for confirmation then
+  resets taken progress for the next trip. Personal-data reminders live in privacy
+  information, not as banners in Catalog/Lists tabs.
 
 **Non-functional gates:**
 | Metric | Threshold |

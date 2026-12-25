@@ -901,7 +901,16 @@ working assumptions were accepted. Disputed items go to "Open questions" for the
     edits the planned `qtyNeeded` (row shows `N unit`, no Bought section, no Taken
     stepper in the item editor); during an active session quick `+`/`−` marks taken
     quantity and the row shows `taken/needed` with the Bought bottom section.
-  - Tests: 234 green; stage 2 (group lists and sync) is next.
+  - **UX revision v0.9.3 (feedback):** Lists open inline inside the tab so the
+    bottom navigation stays visible (one-tap Scan); an active trip replaces the list
+    overview (Back still shows the overview with the "shopping started" badge); the list
+    AppBar labels "Shopping started / Shopping not started"; manual "Add product" is
+    hidden while shopping; scanning a catalog product missing from the active list
+    auto-adds it (needed 1) and takes it with Undo (not-in-list sheet removed); Finish
+    asks for confirmation before resetting; Catalog/Lists privacy banners removed
+    (privacy info stays in Settings); the Lists overview AppBar uses
+    `GroupContextSwitcher` like other tabs.
+  - Tests: 236 green; stage 2 (group lists and sync) is next.
 
 ## Open questions to the maintainer
 
