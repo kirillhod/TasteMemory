@@ -23,6 +23,7 @@ class ManualAddScreen extends ConsumerStatefulWidget {
     this.initialCode,
     this.initialCodeKind = CodeKind.extra,
     this.codeLocked = false,
+    this.initialPhotoPath,
   });
 
   final String initialName;
@@ -35,6 +36,9 @@ class ManualAddScreen extends ConsumerStatefulWidget {
   final String? initialCode;
   final CodeKind initialCodeKind;
   final bool codeLocked;
+
+  /// Photo already picked before opening the form (e.g. scan → add with photo).
+  final String? initialPhotoPath;
 
   @override
   ConsumerState<ManualAddScreen> createState() => _ManualAddScreenState();
@@ -52,6 +56,7 @@ class _ManualAddScreenState extends ConsumerState<ManualAddScreen> {
     super.initState();
     _name = TextEditingController(text: widget.initialName);
     _code = TextEditingController(text: widget.initialCode ?? '');
+    _photoPath = widget.initialPhotoPath;
   }
 
   @override

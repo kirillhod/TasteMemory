@@ -4,8 +4,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/barcode/code_resolver.dart';
+import '../../../core/files/photo_picker.dart';
 import '../../../core/models/models.dart';
 import '../../../core/providers.dart';
+import '../../../core/ui/photo_source_sheet.dart';
 import '../../../core/ui/product_thumb.dart';
 import '../../../l10n/generated/app_localizations.dart';
 import '../../manual/manual_add_screen.dart';
@@ -78,16 +80,43 @@ class _UnknownProductScreenState extends ConsumerState<UnknownProductScreen> {
 
   Future<void> _addGtinWithPhoto() async {
     final GtinProductCode code = widget.code as GtinProductCode;
+    final AppLocalizations l10n = AppLocalizations.of(context);
+    final ScaffoldMessengerState messenger = ScaffoldMessenger.of(context);
+    // Pick the photo right here so the manual form opens with it already attached.
+    final PhotoSource? source = await showPhotoSourceSheet(context);
+    if (source == null || !mounted) {
+      return;
+    }
+    final String? picked = await _pickPhoto(source, messenger, l10n);
+    if (picked == null || !mounted) {
+      return;
+    }
     final String? created = await Navigator.of(context).push<String>(
       MaterialPageRoute<String>(
         builder: (BuildContext _) => ManualAddScreen(
           initialGtin: code.gtin14,
           initialName: _name.text.trim(),
+          initialPhotoPath: picked,
         ),
       ),
     );
     if (created != null && mounted) {
       await _openProduct(created);
+    }
+  }
+
+  Future<String?> _pickPhoto(
+    PhotoSource source,
+    ScaffoldMessengerState messenger,
+    AppLocalizations l10n,
+  ) async {
+    try {
+      return await ref.read(photoPickerProvider).pickAndCompress(source: source);
+    } on Object {
+      if (mounted) {
+        messenger.showSnackBar(SnackBar(content: Text(l10n.manualPhotoFailed)));
+      }
+      return null;
     }
   }
 

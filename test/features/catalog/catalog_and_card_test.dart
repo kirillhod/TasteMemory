@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:mobile_scanner/mobile_scanner.dart';
 import 'package:tastememory/core/barcode/code_resolver.dart';
 import 'package:tastememory/core/data/setting_keys.dart';
+import 'package:tastememory/core/files/photo_picker.dart';
 import 'package:tastememory/core/models/models.dart';
 import 'package:tastememory/core/off/off_client.dart';
 import 'package:tastememory/core/ui/verdict_style.dart';
@@ -408,6 +409,53 @@ void main() {
       expect(find.text('Йогурт клубничный'), findsOneWidget);
       expect(find.text('Вашего вердикта пока нет'), findsOneWidget);
 
+      await drainSnackBars(tester);
+      await unmountApp(tester);
+    });
+
+    testWidgets('add with photo picks the photo immediately and opens the form with it attached', (
+      WidgetTester tester,
+    ) async {
+      useTallViewport(tester);
+      final TestHarness h = TestHarness();
+      addTearDown(h.close);
+      await h.onboard(withFamily: false);
+      h.photos.nextPath = 'picked-photo.webp';
+
+      await tester.pumpWidget(
+        wrapApp(
+          h,
+          const UnknownProductScreen(
+            code: GtinProductCode(gtinYogurt, sourceFormat: BarcodeFormat.ean13),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      await tester.enterText(find.byType(TextField), 'Йогурт с фото');
+
+      await tester.tap(find.text('Добавить с фото…'));
+      await tester.pumpAndSettle();
+      expect(find.text('Откуда взять фото?'), findsOneWidget);
+      await tester.tap(find.text('Сделать фото'));
+      await tester.pumpAndSettle();
+
+      // Photo was picked before the form opened; no second "Choose photo" tap.
+      expect(h.photos.calls, 1);
+      expect(h.photos.lastSource, PhotoSource.camera);
+      expect(find.text('Заменить фото'), findsOneWidget);
+      expect(find.text('Убрать фото'), findsOneWidget);
+      expect(find.text('Выбрать фото'), findsNothing);
+      expect(tester.widgetList<TextField>(find.byType(TextField)).first.controller!.text, 'Йогурт с фото');
+
+      await tester.tap(find.text('Добавить товар'));
+      await tester.pumpAndSettle();
+      await settleDatabase(tester);
+
+      final Product product = (await h.repo.productByRef(gtinYogurt))!;
+      expect(product.name, 'Йогурт с фото');
+      expect(product.gtin, gtinYogurt);
+      expect(product.photoPath, 'picked-photo.webp');
+      expect(find.byType(ProductCardScreen), findsOneWidget);
       await drainSnackBars(tester);
       await unmountApp(tester);
     });
