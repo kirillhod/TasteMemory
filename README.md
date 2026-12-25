@@ -137,8 +137,9 @@ Modern features (phase 1 + 0.9.0):
   travel in group/author bundles with tombstones and per-line merge by version +
   canonical tie-break; local taken progress stays local. The item editor sets "для кого"
   (assignee) and shopping mode shows all active group members' opinions, pinning the
-  assignee's verdict/warning; viewer/left members are read-only. Live two-phone LAN
-  check is the next step.
+  assignee's verdict/warning; viewer/left members are read-only. Finishing a shopping
+  trip with taken items opens a post-purchase review: quick verdict in the list's space
+  or add to «Попробовать» (ADR-044). Live two-phone LAN check is the next step.
 
 **v0.10.0 — Open Food Facts details (ADR-037):** the product card has a collapsed
 "Состав и характеристики" section showing ingredients, allergens, weight, category,
@@ -159,6 +160,14 @@ migrates the old single `group_manifest` setting into `group_manifests` (existin
 entries win, legacy key removed), and import validation errors use structured
 `ImportIssue` codes mapped to ru/en ARB texts instead of Russian strings in core. 246
 tests green.
+
+**v0.13.0 — S9 stage 3: post-purchase review (ADR-044):** after "Finish shopping" with
+fully taken items, a review sheet lists them with quick verdict buttons (written into the
+list's space, preserving existing stars/note) and "В «Попробовать»" (rate → Try entry
+done). Group lists write into their group; viewer/left stay read-only. Verified
+(2026-12-25): `flutter analyze` clean; 282 tests green; APK 0.13.0 (versionCode 2029)
+built; installation over 0.12.1 on the test phone — pending phone connection; copies
+`TasteMemory-0.13.0-<abi>.apk`.
 
 **v0.12.1 — readable verdict button colors:** unselected "Беру / Не беру / Нейтрально"
 buttons now use deep ink (light theme) or light ink (dark theme) on a softer tint; selected
