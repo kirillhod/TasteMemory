@@ -489,7 +489,3 @@ final Provider<List<TryQueueItem>> tryQueueProvider = Provider<List<TryQueueItem
   items.sort((TryQueueItem a, TryQueueItem b) => b.entry.addedAt.compareTo(a.entry.addedAt));
   return items;
 });
-
-final Provider<String> myAuthorIdProvider = Provider<String>((Ref ref) {
-  return ref.watch(myProfileProvider)?.id ?? '';
-});

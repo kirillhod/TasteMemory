@@ -22,7 +22,6 @@ LanSyncResult _result(LanPeer peer, {int products = 0, int verdicts = 0, int pho
       aliasesChanged: 0,
       groupMerged: false,
       photosReceived: photos,
-      pushed: true,
     );
 
 void main() {

@@ -1,7 +1,6 @@
 {
   "@@locale": "ru",
   "appTitle": "TasteMemory",
-  "scannerTitle": "Сканер",
   "cameraStarting": "Запуск камеры…",
   "cameraErrorTitle": "Камера недоступна",
   "cameraPermissionDenied": "Нет доступа к камере. Разрешите камеру в настройках или введите код вручную.",
@@ -13,7 +12,6 @@
   "enterCode": "Ввести код",
   "scanHint": "Наведите камеру на штрихкод",
   "tapToFocusHint": "Тап по кадру — фокус",
-  "formatManual": "Ввод вручную",
   "torchOn": "Фонарик",
   "torchOff": "Выключить фонарик",
   "zoomPercent": "Зум: {percent}%",
@@ -67,7 +65,6 @@
   "navTry": "На пробу",
   "navGroup": "Группа",
 
-  "catalogTitle": "Товары",
   "searchHint": "Поиск по названию, бренду или коду",
   "filterAll": "Все",
   "filterBuy": "Беру",
@@ -76,8 +73,6 @@
   "catalogEmptyTitle": "Пока пусто",
   "catalogEmptyBody": "Отсканируйте первый товар или добавьте его вручную — вердикт появится здесь.",
   "catalogNoMatches": "Ничего не найдено",
-  "catalogEmptyGroupTitle": "Групповой базы ещё нет",
-  "catalogEmptyGroupBody": "Создайте группу или импортируйте файл, чтобы вести общую базу. Личные вердикты остаются только на этом телефоне.",
   "groupCreateAction": "Создать группу",
   "groupImportAction": "Импорт файла",
   "groupJoinQrAction": "Войти по QR",
@@ -117,12 +112,10 @@
   "groupRemoveDone": "Группа убрана с устройства",
   "joinGroupTitle": "Вход в группу",
   "joinGroupSubmit": "Войти в группу",
-  "joinGroupAlreadyIn": "Вы уже в другой группе. Выйдите из текущей, чтобы войти в новую.",
   "joinInviteConfirm": "Войти",
 
   "scanOrManual": "Не сканируется? Введите код или вручную",
   "scanManualAction": "Вручную",
-  "scanUnknownTitle": "Это не код товара",
   "scanUnknownBody": "Код не похож на штрихкод товара: {value}",
   "@scanUnknownBody": {
     "placeholders": { "value": { "type": "String" } }
@@ -263,7 +256,6 @@
     "placeholders": { "name": { "type": "String" } }
   },
 
-  "tryTitle": "На пробу",
   "tryEmptyTitle": "Очередь пуста",
   "tryEmptyBody": "Добавляйте товары кнопкой «На пробу» в карточке товара, когда сомневаетесь в покупке.",
   "tryReminderOn": "Напоминаем вечером в окне {start}–{end}",
@@ -306,7 +298,6 @@
   "@inviteSaved": {
     "placeholders": { "name": { "type": "String" } }
   },
-  "inviteFileTitle": "Приглашение в группу TasteMemory",
   "groupMembersTitle": "Участники",
   "groupMeBadge": "это вы",
   "groupLeftBadge": "вышел",
@@ -561,7 +552,6 @@
   "shoppingFinishConfirmTitle": "Завершить покупки?",
   "shoppingFinishConfirmBody": "Взятое будет сброшено, а список и товары останутся для следующих покупок.",
   "shoppingFinishConfirm": "Завершить",
-  "shoppingStartHint": "Сканируйте товары в режиме покупок: если осталось взять 1 — возьмётся сразу (с «Отменить»), иначе откроется подтверждение.",
   "shoppingScannerBanner": "Покупки: {name}",
   "@shoppingScannerBanner": {
     "placeholders": { "name": { "type": "String" } }
@@ -596,36 +586,13 @@
   "@shoppingQuantityIncreased": {
     "placeholders": { "name": { "type": "String" } }
   },
-  "shoppingNeedQty": "Нужно: {qty} {unit}",
-  "@shoppingNeedQty": {
-    "placeholders": {
-      "qty": { "type": "int" },
-      "unit": { "type": "String" }
-    }
-  },
-  "shoppingTakenQty": "Взято: {taken} из {needed}",
-  "@shoppingTakenQty": {
-    "placeholders": {
-      "taken": { "type": "int" },
-      "needed": { "type": "int" }
-    }
-  },
   "shoppingTakenSection": "Взято ({count})",
   "@shoppingTakenSection": {
     "placeholders": { "count": { "type": "int" } }
   },
-  "shoppingToBuySection": "Купить",
-  "shoppingFilterToBuy": "Купить",
-  "shoppingFilterTaken": "Взято",
-  "shoppingFilterEmpty": "Здесь пока пусто",
   "shoppingSortAdded": "По порядку добавления",
   "shoppingSortAlpha": "По алфавиту",
   "shoppingSortTooltip": "Сортировка",
-  "shoppingClearTakenAction": "Очистить взятое",
-  "shoppingClearTakenTitle": "Очистить взятое?",
-  "shoppingClearTakenBody": "Взятые позиции будут удалены из списка.",
-  "shoppingClearTakenConfirm": "Очистить",
-  "shoppingCleared": "Взятое очищено",
   "shoppingEditItemTitle": "Позиция списка",
   "shoppingTakenLabel": "Взято",
   "shoppingOpenProduct": "Открыть карточку",
@@ -635,11 +602,6 @@
   "shoppingNoItemsBody": "Добавьте товары из каталога или создайте товар без кода.",
   "shoppingActiveEmptyBody": "Сканируйте товары — они добавятся в список и отметятся взятыми.",
   "shoppingScanSheetTitle": "Товар из списка",
-  "shoppingScanNotInListTitle": "Товара нет в списке",
-  "shoppingScanNotInListBody": "«{name}» нет в активном списке.",
-  "@shoppingScanNotInListBody": {
-    "placeholders": { "name": { "type": "String" } }
-  },
   "shoppingScanTakenNow": "Взято: {name}",
   "@shoppingScanTakenNow": {
     "placeholders": { "name": { "type": "String" } }
@@ -656,7 +618,5 @@
   "shoppingScanTakeAll": "Взял(а) всё ({remaining})",
   "@shoppingScanTakeAll": {
     "placeholders": { "remaining": { "type": "int" } }
-  },
-  "shoppingScanAddOnly": "Добавить в список",
-  "shoppingScanAddAndTake": "Добавить и взять 1"
+  }
 }

@@ -466,23 +466,6 @@ class TasteMemoryRepository {
     return manifests.first.groupId;
   }
 
-  Stream<GroupManifest?> watchManifest() =>
-      watchSettings().map((Map<String, String> s) => _manifestFromSettings(s));
-
-  GroupManifest? _manifestFromSettings(Map<String, String> s) {
-    final List<GroupManifest> all = manifestsFromSettings(s);
-    if (all.isEmpty) {
-      return null;
-    }
-    final String? active = activeGroupIdFromSettings(s);
-    for (final GroupManifest m in all) {
-      if (m.groupId == active) {
-        return m;
-      }
-    }
-    return all.first;
-  }
-
   // ---------------------------------------------------------------------------
   // Settings & profile
   // ---------------------------------------------------------------------------
@@ -1966,8 +1949,6 @@ class TasteMemoryRepository {
     });
   }
 
-  /// Convenience used by tests and debug tools: current local state as a
-  /// bundle of the given kind (validates invariants).
   /// S6.7/ADR-031: shares one product card into another group.
   ///
   /// Only the product metadata already in the global catalog and MY active
@@ -2093,12 +2074,6 @@ class TasteMemoryRepository {
     final ShoppingListRow? row =
         await (db.select(db.shoppingLists)..where((t) => t.id.equals(id))).getSingleOrNull();
     return row == null ? null : _shoppingList(row);
-  }
-
-  Future<ShoppingItem?> shoppingItemById(String id) async {
-    final ShoppingItemRow? row =
-        await (db.select(db.shoppingListItems)..where((t) => t.id.equals(id))).getSingleOrNull();
-    return row == null ? null : _shoppingItem(row);
   }
 
   Future<List<ShoppingItem>> shoppingItemsForList(String listId) async {
@@ -2394,7 +2369,4 @@ class TasteMemoryRepository {
       await _touchShoppingList(row.listId, _now());
     });
   }
-
-  Future<ExportBundle> exportBundle(ExportKind kind) =>
-      kind == ExportKind.group ? buildGroupExportBundle() : buildPersonalBackupBundle();
 }

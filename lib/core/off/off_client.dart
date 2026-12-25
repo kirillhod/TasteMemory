@@ -1,5 +1,7 @@
 import 'package:dio/dio.dart';
 
+import '../app_info.dart';
+
 /// Product data from Open Food Facts (ODbL). Only used for async enrichment;
 /// the app is fully functional without it (SPEC S3, test case 20).
 class OffProduct {
@@ -37,7 +39,7 @@ class OffClient {
               receiveTimeout: const Duration(seconds: 6),
               responseType: ResponseType.json,
               headers: const <String, String>{
-                'User-Agent': 'TasteMemory/0.5.0 (Android; personal taste memory)',
+                'User-Agent': 'TasteMemory/$kAppVersion (Android; personal taste memory)',
               },
             ),
           );

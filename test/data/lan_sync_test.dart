@@ -172,7 +172,6 @@ void main() {
     );
 
     final LanSyncResult result = await exchangeWithPeer(repo: bob.repo, peer: alicePeer);
-    expect(result.pushed, isTrue);
     expect(result.photosReceived, 1);
     expect(result.verdictsAdded, 1);
     expect(result.hasChanges, isTrue);

@@ -50,7 +50,6 @@ class LanSyncResult {
     required this.aliasesChanged,
     required this.groupMerged,
     required this.photosReceived,
-    required this.pushed,
   });
 
   final LanPeer peer;
@@ -62,7 +61,6 @@ class LanSyncResult {
   final int aliasesChanged;
   final bool groupMerged;
   final int photosReceived;
-  final bool pushed;
 
   bool get hasChanges =>
       productsAdded +
@@ -192,8 +190,6 @@ class LanSyncServer {
     final ExportBundle bundle;
     try {
       bundle = decodeExportBundle(await request.readAsString());
-    } on ImportFormatException catch (error) {
-      return Response.badRequest(body: error.toString());
     } on Object catch (error) {
       return Response.badRequest(body: error.toString());
     }
@@ -242,12 +238,9 @@ class LanSyncServer {
 }
 
 class _HttpReply {
-  const _HttpReply(this.statusCode, this.body);
+  const _HttpReply(this.body);
 
-  final int statusCode;
   final List<int> body;
-
-  String get text => utf8.decode(body);
 }
 
 /// Exchanges author bundles and photos with [peer] over LAN.
@@ -289,7 +282,7 @@ Future<LanSyncResult> exchangeWithPeer({
         '${peer.authorName}: HTTP ${resp.statusCode} ${_short(utf8.decode(bytes, allowMalformed: true))}',
       );
     }
-    return _HttpReply(resp.statusCode, bytes);
+    return _HttpReply(bytes);
   }
 
   try {
@@ -359,7 +352,6 @@ Future<LanSyncResult> exchangeWithPeer({
       aliasesChanged: imported.aliasesChanged,
       groupMerged: imported.groupMerged,
       photosReceived: receivedPhotos.length,
-      pushed: true,
     );
   } on SocketException catch (error) {
     throw LanSyncUnreachableException(

@@ -13,9 +13,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get appTitle => 'TasteMemory';
 
   @override
-  String get scannerTitle => 'Scanner';
-
-  @override
   String get cameraStarting => 'Starting camera…';
 
   @override
@@ -41,9 +38,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get tapToFocusHint => 'Tap the frame to focus';
-
-  @override
-  String get formatManual => 'Manual entry';
 
   @override
   String get torchOn => 'Flashlight';
@@ -184,9 +178,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get navGroup => 'Group';
 
   @override
-  String get catalogTitle => 'Products';
-
-  @override
   String get searchHint => 'Search by name, brand or code';
 
   @override
@@ -210,13 +201,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get catalogNoMatches => 'Nothing found';
-
-  @override
-  String get catalogEmptyGroupTitle => 'No group base yet';
-
-  @override
-  String get catalogEmptyGroupBody =>
-      'Create a group or import a file to keep a shared base. Personal verdicts stay on this phone only.';
 
   @override
   String get groupCreateAction => 'Create group';
@@ -310,10 +294,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get joinGroupSubmit => 'Join group';
 
   @override
-  String get joinGroupAlreadyIn =>
-      'You are already in another group. Leave it before joining a new one.';
-
-  @override
   String get joinInviteConfirm => 'Join';
 
   @override
@@ -321,9 +301,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get scanManualAction => 'Manually';
-
-  @override
-  String get scanUnknownTitle => 'Not a product code';
 
   @override
   String scanUnknownBody(String value) {
@@ -647,9 +624,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get productDeleted => 'Product deleted';
 
   @override
-  String get tryTitle => 'To try';
-
-  @override
   String get tryEmptyTitle => 'The queue is empty';
 
   @override
@@ -758,9 +732,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String inviteSaved(String name) {
     return 'Invite file saved: $name';
   }
-
-  @override
-  String get inviteFileTitle => 'TasteMemory group invite';
 
   @override
   String get groupMembersTitle => 'Members';
@@ -1294,10 +1265,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get shoppingFinishConfirm => 'Finish';
 
   @override
-  String get shoppingStartHint =>
-      'Scan products while shopping: when 1 remains it is taken immediately (with Undo), otherwise a confirmation opens.';
-
-  @override
   String shoppingScannerBanner(String name) {
     return 'Shopping: $name';
   }
@@ -1363,31 +1330,9 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String shoppingNeedQty(int qty, String unit) {
-    return 'Need: $qty $unit';
-  }
-
-  @override
-  String shoppingTakenQty(int taken, int needed) {
-    return 'Taken: $taken of $needed';
-  }
-
-  @override
   String shoppingTakenSection(int count) {
     return 'Taken ($count)';
   }
-
-  @override
-  String get shoppingToBuySection => 'To buy';
-
-  @override
-  String get shoppingFilterToBuy => 'To buy';
-
-  @override
-  String get shoppingFilterTaken => 'Taken';
-
-  @override
-  String get shoppingFilterEmpty => 'Nothing here yet';
 
   @override
   String get shoppingSortAdded => 'By addition order';
@@ -1397,22 +1342,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get shoppingSortTooltip => 'Sort';
-
-  @override
-  String get shoppingClearTakenAction => 'Clear taken';
-
-  @override
-  String get shoppingClearTakenTitle => 'Clear taken items?';
-
-  @override
-  String get shoppingClearTakenBody =>
-      'Taken items will be removed from the list.';
-
-  @override
-  String get shoppingClearTakenConfirm => 'Clear';
-
-  @override
-  String get shoppingCleared => 'Taken items cleared';
 
   @override
   String get shoppingEditItemTitle => 'List item';
@@ -1444,14 +1373,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get shoppingScanSheetTitle => 'Product from the list';
 
   @override
-  String get shoppingScanNotInListTitle => 'Not in the list';
-
-  @override
-  String shoppingScanNotInListBody(String name) {
-    return '“$name” is not in the active list.';
-  }
-
-  @override
   String shoppingScanTakenNow(String name) {
     return 'Taken: $name';
   }
@@ -1473,10 +1394,4 @@ class AppLocalizationsEn extends AppLocalizations {
   String shoppingScanTakeAll(int remaining) {
     return 'Took all ($remaining)';
   }
-
-  @override
-  String get shoppingScanAddOnly => 'Add to list';
-
-  @override
-  String get shoppingScanAddAndTake => 'Add and take 1';
 }

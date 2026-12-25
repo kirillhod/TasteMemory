@@ -9,7 +9,6 @@ import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:tastememory/core/data/tastememory_repository.dart';
-import 'package:tastememory/core/data/setting_keys.dart';
 import 'package:tastememory/core/db/app_database.dart';
 import 'package:tastememory/core/files/file_transfer.dart';
 import 'package:tastememory/core/files/photo_picker.dart';
@@ -239,7 +238,6 @@ class FakeLanSyncService implements LanSyncService {
       aliasesChanged: 0,
       groupMerged: false,
       photosReceived: 0,
-      pushed: true,
     );
   }
 }
@@ -474,15 +472,4 @@ Future<void> seedFamilyOpinion(
   } finally {
     h.clock = () => savedClock;
   }
-}
-
-/// A valid group invite payload for import tests.
-Future<String> currentInviteFile(TestHarness h) async {
-  final GroupManifest? manifest = await h.repo.readManifest();
-  return '{"format":"tastememory.invite","schema_version":1,"group_id":"${manifest?.groupId ?? 'g'}","name":"${manifest?.name ?? 'Семья'}","key":"${manifest?.key ?? 'k'}"}';
-}
-
-/// Default reminder settings seeded by onboarding.
-Future<void> ensureOnboardingDefaults(TestHarness h) async {
-  await h.repo.setSetting(SettingKeys.onboardingDone, '1');
 }

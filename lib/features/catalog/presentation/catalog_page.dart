@@ -146,21 +146,15 @@ class _CatalogPageState extends ConsumerState<CatalogPage> {
 }
 
 Widget _filterChipLabel(AppLocalizations l10n, CatalogFilter option) {
-  if (option == CatalogFilter.all) {
-    return Text(l10n.filterAll);
-  }
-  final VerdictValue value = switch (option) {
-    CatalogFilter.buy => VerdictValue.buy,
-    CatalogFilter.never => VerdictValue.never,
-    CatalogFilter.neutral => VerdictValue.neutral,
-    CatalogFilter.all => VerdictValue.neutral,
+  return switch (option) {
+    CatalogFilter.all => Text(l10n.filterAll),
+    CatalogFilter.buy => _verdictFilterChip(VerdictValue.buy, l10n.filterBuy),
+    CatalogFilter.never => _verdictFilterChip(VerdictValue.never, l10n.filterNever),
+    CatalogFilter.neutral => _verdictFilterChip(VerdictValue.neutral, l10n.filterNeutral),
   };
-  final String label = switch (option) {
-    CatalogFilter.buy => l10n.filterBuy,
-    CatalogFilter.never => l10n.filterNever,
-    CatalogFilter.neutral => l10n.filterNeutral,
-    CatalogFilter.all => l10n.filterAll,
-  };
+}
+
+Widget _verdictFilterChip(VerdictValue value, String label) {
   return Row(
     mainAxisSize: MainAxisSize.min,
     children: <Widget>[

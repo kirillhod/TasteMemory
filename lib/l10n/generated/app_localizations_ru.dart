@@ -13,9 +13,6 @@ class AppLocalizationsRu extends AppLocalizations {
   String get appTitle => 'TasteMemory';
 
   @override
-  String get scannerTitle => 'Сканер';
-
-  @override
   String get cameraStarting => 'Запуск камеры…';
 
   @override
@@ -41,9 +38,6 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get tapToFocusHint => 'Тап по кадру — фокус';
-
-  @override
-  String get formatManual => 'Ввод вручную';
 
   @override
   String get torchOn => 'Фонарик';
@@ -184,9 +178,6 @@ class AppLocalizationsRu extends AppLocalizations {
   String get navGroup => 'Группа';
 
   @override
-  String get catalogTitle => 'Товары';
-
-  @override
   String get searchHint => 'Поиск по названию, бренду или коду';
 
   @override
@@ -210,13 +201,6 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get catalogNoMatches => 'Ничего не найдено';
-
-  @override
-  String get catalogEmptyGroupTitle => 'Групповой базы ещё нет';
-
-  @override
-  String get catalogEmptyGroupBody =>
-      'Создайте группу или импортируйте файл, чтобы вести общую базу. Личные вердикты остаются только на этом телефоне.';
 
   @override
   String get groupCreateAction => 'Создать группу';
@@ -310,10 +294,6 @@ class AppLocalizationsRu extends AppLocalizations {
   String get joinGroupSubmit => 'Войти в группу';
 
   @override
-  String get joinGroupAlreadyIn =>
-      'Вы уже в другой группе. Выйдите из текущей, чтобы войти в новую.';
-
-  @override
   String get joinInviteConfirm => 'Войти';
 
   @override
@@ -321,9 +301,6 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get scanManualAction => 'Вручную';
-
-  @override
-  String get scanUnknownTitle => 'Это не код товара';
 
   @override
   String scanUnknownBody(String value) {
@@ -647,9 +624,6 @@ class AppLocalizationsRu extends AppLocalizations {
   String get productDeleted => 'Товар удалён';
 
   @override
-  String get tryTitle => 'На пробу';
-
-  @override
   String get tryEmptyTitle => 'Очередь пуста';
 
   @override
@@ -758,9 +732,6 @@ class AppLocalizationsRu extends AppLocalizations {
   String inviteSaved(String name) {
     return 'Файл-приглашение сохранён: $name';
   }
-
-  @override
-  String get inviteFileTitle => 'Приглашение в группу TasteMemory';
 
   @override
   String get groupMembersTitle => 'Участники';
@@ -1293,10 +1264,6 @@ class AppLocalizationsRu extends AppLocalizations {
   String get shoppingFinishConfirm => 'Завершить';
 
   @override
-  String get shoppingStartHint =>
-      'Сканируйте товары в режиме покупок: если осталось взять 1 — возьмётся сразу (с «Отменить»), иначе откроется подтверждение.';
-
-  @override
   String shoppingScannerBanner(String name) {
     return 'Покупки: $name';
   }
@@ -1362,31 +1329,9 @@ class AppLocalizationsRu extends AppLocalizations {
   }
 
   @override
-  String shoppingNeedQty(int qty, String unit) {
-    return 'Нужно: $qty $unit';
-  }
-
-  @override
-  String shoppingTakenQty(int taken, int needed) {
-    return 'Взято: $taken из $needed';
-  }
-
-  @override
   String shoppingTakenSection(int count) {
     return 'Взято ($count)';
   }
-
-  @override
-  String get shoppingToBuySection => 'Купить';
-
-  @override
-  String get shoppingFilterToBuy => 'Купить';
-
-  @override
-  String get shoppingFilterTaken => 'Взято';
-
-  @override
-  String get shoppingFilterEmpty => 'Здесь пока пусто';
 
   @override
   String get shoppingSortAdded => 'По порядку добавления';
@@ -1396,22 +1341,6 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get shoppingSortTooltip => 'Сортировка';
-
-  @override
-  String get shoppingClearTakenAction => 'Очистить взятое';
-
-  @override
-  String get shoppingClearTakenTitle => 'Очистить взятое?';
-
-  @override
-  String get shoppingClearTakenBody =>
-      'Взятые позиции будут удалены из списка.';
-
-  @override
-  String get shoppingClearTakenConfirm => 'Очистить';
-
-  @override
-  String get shoppingCleared => 'Взятое очищено';
 
   @override
   String get shoppingEditItemTitle => 'Позиция списка';
@@ -1443,14 +1372,6 @@ class AppLocalizationsRu extends AppLocalizations {
   String get shoppingScanSheetTitle => 'Товар из списка';
 
   @override
-  String get shoppingScanNotInListTitle => 'Товара нет в списке';
-
-  @override
-  String shoppingScanNotInListBody(String name) {
-    return '«$name» нет в активном списке.';
-  }
-
-  @override
   String shoppingScanTakenNow(String name) {
     return 'Взято: $name';
   }
@@ -1472,10 +1393,4 @@ class AppLocalizationsRu extends AppLocalizations {
   String shoppingScanTakeAll(int remaining) {
     return 'Взял(а) всё ($remaining)';
   }
-
-  @override
-  String get shoppingScanAddOnly => 'Добавить в список';
-
-  @override
-  String get shoppingScanAddAndTake => 'Добавить и взять 1';
 }

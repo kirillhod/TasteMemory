@@ -1,7 +1,6 @@
 {
   "@@locale": "en",
   "appTitle": "TasteMemory",
-  "scannerTitle": "Scanner",
   "cameraStarting": "Starting camera…",
   "cameraErrorTitle": "Camera unavailable",
   "cameraPermissionDenied": "No camera access. Allow the camera in settings or enter the code manually.",
@@ -10,7 +9,6 @@
   "enterCode": "Enter code",
   "scanHint": "Point the camera at a barcode",
   "tapToFocusHint": "Tap the frame to focus",
-  "formatManual": "Manual entry",
   "torchOn": "Flashlight",
   "torchOff": "Turn off flashlight",
   "zoomPercent": "Zoom: {percent}%",
@@ -58,7 +56,6 @@
   "navTry": "To try",
   "navGroup": "Group",
 
-  "catalogTitle": "Products",
   "searchHint": "Search by name, brand or code",
   "filterAll": "All",
   "filterBuy": "Buy",
@@ -67,8 +64,6 @@
   "catalogEmptyTitle": "Nothing here yet",
   "catalogEmptyBody": "Scan your first product or add one manually — its verdict will appear here.",
   "catalogNoMatches": "Nothing found",
-  "catalogEmptyGroupTitle": "No group base yet",
-  "catalogEmptyGroupBody": "Create a group or import a file to keep a shared base. Personal verdicts stay on this phone only.",
   "groupCreateAction": "Create group",
   "groupImportAction": "Import file",
   "groupJoinQrAction": "Join by QR",
@@ -108,12 +103,10 @@
   "groupRemoveDone": "Group removed from device",
   "joinGroupTitle": "Join group",
   "joinGroupSubmit": "Join group",
-  "joinGroupAlreadyIn": "You are already in another group. Leave it before joining a new one.",
   "joinInviteConfirm": "Join",
 
   "scanOrManual": "Not scanning? Enter code or add manually",
   "scanManualAction": "Manually",
-  "scanUnknownTitle": "Not a product code",
   "scanUnknownBody": "This code does not look like a product barcode: {value}",
   "scanInviteTitle": "Group invite",
   "scanInviteBody": "This is a QR invite to the group “{name}”. Join to set up your profile and connect to the group.",
@@ -215,7 +208,6 @@
   "productDeleteConfirm": "Delete",
   "productDeleted": "Product deleted",
 
-  "tryTitle": "To try",
   "tryEmptyTitle": "The queue is empty",
   "tryEmptyBody": "Add products with the “To try” button on a product card when you are unsure about buying.",
   "tryReminderOn": "We remind you in the evening between {start} and {end}",
@@ -249,7 +241,6 @@
   "inviteBody": "Show this QR to the person you invite. It contains the group ID and the open invite key.",
   "inviteSaveFile": "Save invite file",
   "inviteSaved": "Invite file saved: {name}",
-  "inviteFileTitle": "TasteMemory group invite",
   "groupMembersTitle": "Members",
   "groupMeBadge": "you",
   "groupLeftBadge": "left",
@@ -449,7 +440,6 @@
   "shoppingFinishConfirmTitle": "Finish shopping?",
   "shoppingFinishConfirmBody": "Taken progress will be reset; the list and its products stay for next time.",
   "shoppingFinishConfirm": "Finish",
-  "shoppingStartHint": "Scan products while shopping: when 1 remains it is taken immediately (with Undo), otherwise a confirmation opens.",
   "shoppingScannerBanner": "Shopping: {name}",
   "@shoppingScannerBanner": {
     "placeholders": { "name": { "type": "String" } }
@@ -484,36 +474,13 @@
   "@shoppingQuantityIncreased": {
     "placeholders": { "name": { "type": "String" } }
   },
-  "shoppingNeedQty": "Need: {qty} {unit}",
-  "@shoppingNeedQty": {
-    "placeholders": {
-      "qty": { "type": "int" },
-      "unit": { "type": "String" }
-    }
-  },
-  "shoppingTakenQty": "Taken: {taken} of {needed}",
-  "@shoppingTakenQty": {
-    "placeholders": {
-      "taken": { "type": "int" },
-      "needed": { "type": "int" }
-    }
-  },
   "shoppingTakenSection": "Taken ({count})",
   "@shoppingTakenSection": {
     "placeholders": { "count": { "type": "int" } }
   },
-  "shoppingToBuySection": "To buy",
-  "shoppingFilterToBuy": "To buy",
-  "shoppingFilterTaken": "Taken",
-  "shoppingFilterEmpty": "Nothing here yet",
   "shoppingSortAdded": "By addition order",
   "shoppingSortAlpha": "Alphabetically",
   "shoppingSortTooltip": "Sort",
-  "shoppingClearTakenAction": "Clear taken",
-  "shoppingClearTakenTitle": "Clear taken items?",
-  "shoppingClearTakenBody": "Taken items will be removed from the list.",
-  "shoppingClearTakenConfirm": "Clear",
-  "shoppingCleared": "Taken items cleared",
   "shoppingEditItemTitle": "List item",
   "shoppingTakenLabel": "Taken",
   "shoppingOpenProduct": "Open product card",
@@ -523,11 +490,6 @@
   "shoppingNoItemsBody": "Add products from the catalog or create a product without a code.",
   "shoppingActiveEmptyBody": "Scan products — they will be added to the list and marked as taken.",
   "shoppingScanSheetTitle": "Product from the list",
-  "shoppingScanNotInListTitle": "Not in the list",
-  "shoppingScanNotInListBody": "“{name}” is not in the active list.",
-  "@shoppingScanNotInListBody": {
-    "placeholders": { "name": { "type": "String" } }
-  },
   "shoppingScanTakenNow": "Taken: {name}",
   "@shoppingScanTakenNow": {
     "placeholders": { "name": { "type": "String" } }
@@ -544,7 +506,5 @@
   "shoppingScanTakeAll": "Took all ({remaining})",
   "@shoppingScanTakeAll": {
     "placeholders": { "remaining": { "type": "int" } }
-  },
-  "shoppingScanAddOnly": "Add to list",
-  "shoppingScanAddAndTake": "Add and take 1"
+  }
 }

@@ -29,7 +29,7 @@ SPEC wins. Decisions in SPEC §2 are fixed; new or disputed points go to
   context), plan `N unit` vs `taken/needed` +/-, finish confirm, scan auto-add/take;
   v0.9.4 card back, v0.9.5 scan photo; v0.10.0 OFF details `ExpansionTile` (ADR-037),
   DB v7; v0.10.1 verdict delete keeps product, `deleteProduct` + edit screen button
-  (ADR-038), "взято" wording; 245 tests; tags to `v0.10.1`. Group lists — stage 2.
+  (ADR-038), "взято" wording; 244 tests; tags to `v0.10.1`. Group lists — stage 2.
 - Remaining: shopping group sync, SAF S6.6, live hotspot/Patrol/workmanager.
 - Branch `main`; push only by owner.
 

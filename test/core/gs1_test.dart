@@ -67,11 +67,5 @@ void main() {
       expect(parseGs1Gtin('https://team-clean.ru/products/vernel'), isNull);
       expect(parseGs1Gtin('4605825007430'), isNull); // plain EAN without AI
     });
-
-    test('looksLikeGs1 recognises element strings', () {
-      expect(looksLikeGs1('0104605825007430'), isTrue);
-      expect(looksLikeGs1('\u001D10LOT'), isTrue);
-      expect(looksLikeGs1('https://example.org'), isFalse);
-    });
   });
 }

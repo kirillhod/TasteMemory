@@ -35,7 +35,7 @@ SPEC §11).
 
 ## 2. Automated tests (actually in the repository)
 
-`flutter test` — **245 tests, all green** (2026-12-25; after v0.3.0–v0.10.1 changes):
+`flutter test` — **244 tests, all green** (2026-12-25; after v0.3.0–v0.10.1 changes):
 
 | File | What it verifies |
 |---|---|

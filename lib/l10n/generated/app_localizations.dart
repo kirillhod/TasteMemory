@@ -101,12 +101,6 @@ abstract class AppLocalizations {
   /// **'TasteMemory'**
   String get appTitle;
 
-  /// No description provided for @scannerTitle.
-  ///
-  /// In ru, this message translates to:
-  /// **'Сканер'**
-  String get scannerTitle;
-
   /// No description provided for @cameraStarting.
   ///
   /// In ru, this message translates to:
@@ -154,12 +148,6 @@ abstract class AppLocalizations {
   /// In ru, this message translates to:
   /// **'Тап по кадру — фокус'**
   String get tapToFocusHint;
-
-  /// No description provided for @formatManual.
-  ///
-  /// In ru, this message translates to:
-  /// **'Ввод вручную'**
-  String get formatManual;
 
   /// No description provided for @torchOn.
   ///
@@ -419,12 +407,6 @@ abstract class AppLocalizations {
   /// **'Группа'**
   String get navGroup;
 
-  /// No description provided for @catalogTitle.
-  ///
-  /// In ru, this message translates to:
-  /// **'Товары'**
-  String get catalogTitle;
-
   /// No description provided for @searchHint.
   ///
   /// In ru, this message translates to:
@@ -472,18 +454,6 @@ abstract class AppLocalizations {
   /// In ru, this message translates to:
   /// **'Ничего не найдено'**
   String get catalogNoMatches;
-
-  /// No description provided for @catalogEmptyGroupTitle.
-  ///
-  /// In ru, this message translates to:
-  /// **'Групповой базы ещё нет'**
-  String get catalogEmptyGroupTitle;
-
-  /// No description provided for @catalogEmptyGroupBody.
-  ///
-  /// In ru, this message translates to:
-  /// **'Создайте группу или импортируйте файл, чтобы вести общую базу. Личные вердикты остаются только на этом телефоне.'**
-  String get catalogEmptyGroupBody;
 
   /// No description provided for @groupCreateAction.
   ///
@@ -647,12 +617,6 @@ abstract class AppLocalizations {
   /// **'Войти в группу'**
   String get joinGroupSubmit;
 
-  /// No description provided for @joinGroupAlreadyIn.
-  ///
-  /// In ru, this message translates to:
-  /// **'Вы уже в другой группе. Выйдите из текущей, чтобы войти в новую.'**
-  String get joinGroupAlreadyIn;
-
   /// No description provided for @joinInviteConfirm.
   ///
   /// In ru, this message translates to:
@@ -670,12 +634,6 @@ abstract class AppLocalizations {
   /// In ru, this message translates to:
   /// **'Вручную'**
   String get scanManualAction;
-
-  /// No description provided for @scanUnknownTitle.
-  ///
-  /// In ru, this message translates to:
-  /// **'Это не код товара'**
-  String get scanUnknownTitle;
 
   /// No description provided for @scanUnknownBody.
   ///
@@ -1253,12 +1211,6 @@ abstract class AppLocalizations {
   /// **'Товар удалён'**
   String get productDeleted;
 
-  /// No description provided for @tryTitle.
-  ///
-  /// In ru, this message translates to:
-  /// **'На пробу'**
-  String get tryTitle;
-
   /// No description provided for @tryEmptyTitle.
   ///
   /// In ru, this message translates to:
@@ -1450,12 +1402,6 @@ abstract class AppLocalizations {
   /// In ru, this message translates to:
   /// **'Файл-приглашение сохранён: {name}'**
   String inviteSaved(String name);
-
-  /// No description provided for @inviteFileTitle.
-  ///
-  /// In ru, this message translates to:
-  /// **'Приглашение в группу TasteMemory'**
-  String get inviteFileTitle;
 
   /// No description provided for @groupMembersTitle.
   ///
@@ -2350,12 +2296,6 @@ abstract class AppLocalizations {
   /// **'Завершить'**
   String get shoppingFinishConfirm;
 
-  /// No description provided for @shoppingStartHint.
-  ///
-  /// In ru, this message translates to:
-  /// **'Сканируйте товары в режиме покупок: если осталось взять 1 — возьмётся сразу (с «Отменить»), иначе откроется подтверждение.'**
-  String get shoppingStartHint;
-
   /// No description provided for @shoppingScannerBanner.
   ///
   /// In ru, this message translates to:
@@ -2470,47 +2410,11 @@ abstract class AppLocalizations {
   /// **'Количество увеличено в «{name}»'**
   String shoppingQuantityIncreased(String name);
 
-  /// No description provided for @shoppingNeedQty.
-  ///
-  /// In ru, this message translates to:
-  /// **'Нужно: {qty} {unit}'**
-  String shoppingNeedQty(int qty, String unit);
-
-  /// No description provided for @shoppingTakenQty.
-  ///
-  /// In ru, this message translates to:
-  /// **'Взято: {taken} из {needed}'**
-  String shoppingTakenQty(int taken, int needed);
-
   /// No description provided for @shoppingTakenSection.
   ///
   /// In ru, this message translates to:
   /// **'Взято ({count})'**
   String shoppingTakenSection(int count);
-
-  /// No description provided for @shoppingToBuySection.
-  ///
-  /// In ru, this message translates to:
-  /// **'Купить'**
-  String get shoppingToBuySection;
-
-  /// No description provided for @shoppingFilterToBuy.
-  ///
-  /// In ru, this message translates to:
-  /// **'Купить'**
-  String get shoppingFilterToBuy;
-
-  /// No description provided for @shoppingFilterTaken.
-  ///
-  /// In ru, this message translates to:
-  /// **'Взято'**
-  String get shoppingFilterTaken;
-
-  /// No description provided for @shoppingFilterEmpty.
-  ///
-  /// In ru, this message translates to:
-  /// **'Здесь пока пусто'**
-  String get shoppingFilterEmpty;
 
   /// No description provided for @shoppingSortAdded.
   ///
@@ -2529,36 +2433,6 @@ abstract class AppLocalizations {
   /// In ru, this message translates to:
   /// **'Сортировка'**
   String get shoppingSortTooltip;
-
-  /// No description provided for @shoppingClearTakenAction.
-  ///
-  /// In ru, this message translates to:
-  /// **'Очистить взятое'**
-  String get shoppingClearTakenAction;
-
-  /// No description provided for @shoppingClearTakenTitle.
-  ///
-  /// In ru, this message translates to:
-  /// **'Очистить взятое?'**
-  String get shoppingClearTakenTitle;
-
-  /// No description provided for @shoppingClearTakenBody.
-  ///
-  /// In ru, this message translates to:
-  /// **'Взятые позиции будут удалены из списка.'**
-  String get shoppingClearTakenBody;
-
-  /// No description provided for @shoppingClearTakenConfirm.
-  ///
-  /// In ru, this message translates to:
-  /// **'Очистить'**
-  String get shoppingClearTakenConfirm;
-
-  /// No description provided for @shoppingCleared.
-  ///
-  /// In ru, this message translates to:
-  /// **'Взятое очищено'**
-  String get shoppingCleared;
 
   /// No description provided for @shoppingEditItemTitle.
   ///
@@ -2614,18 +2488,6 @@ abstract class AppLocalizations {
   /// **'Товар из списка'**
   String get shoppingScanSheetTitle;
 
-  /// No description provided for @shoppingScanNotInListTitle.
-  ///
-  /// In ru, this message translates to:
-  /// **'Товара нет в списке'**
-  String get shoppingScanNotInListTitle;
-
-  /// No description provided for @shoppingScanNotInListBody.
-  ///
-  /// In ru, this message translates to:
-  /// **'«{name}» нет в активном списке.'**
-  String shoppingScanNotInListBody(String name);
-
   /// No description provided for @shoppingScanTakenNow.
   ///
   /// In ru, this message translates to:
@@ -2655,18 +2517,6 @@ abstract class AppLocalizations {
   /// In ru, this message translates to:
   /// **'Взял(а) всё ({remaining})'**
   String shoppingScanTakeAll(int remaining);
-
-  /// No description provided for @shoppingScanAddOnly.
-  ///
-  /// In ru, this message translates to:
-  /// **'Добавить в список'**
-  String get shoppingScanAddOnly;
-
-  /// No description provided for @shoppingScanAddAndTake.
-  ///
-  /// In ru, this message translates to:
-  /// **'Добавить и взять 1'**
-  String get shoppingScanAddAndTake;
 }
 
 class _AppLocalizationsDelegate

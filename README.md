@@ -142,12 +142,12 @@ clears only my verdict/comment/stars and keeps the product visible in the catalo
 confirms and deletes the product row with all locally attached verdicts, codes, try
 entry and shopping-list lines (a group sync can bring it back from other members).
 Shopping lists say "взято" instead of "куплено" (progress, section, filter, clear).
-245 tests green.
+244 tests green.
 
 Verified (2026-12-25):
 
 - `flutter analyze` — clean;
-- `flutter test` — 245 tests, all green (core, drift DB + v4→v5/v5→v6/v6→v7 migrations and
+- `flutter test` — 244 tests, all green (core, drift DB + v4→v5/v5→v6/v6→v7 migrations and
   invariants 1–7, OFF, LAN loopback exchange, roles/leave, multi-group isolation/context
   switcher/transfer, group management/per-group freshness/active-context LAN coordinator,
   shopping lists/personal progress/manual products/scan flow/inline tab with bottom

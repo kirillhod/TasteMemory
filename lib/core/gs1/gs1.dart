@@ -36,8 +36,4 @@ String? parseGs1Gtin(String raw) {
   return validateGtin(candidate) == null ? candidate : null;
 }
 
-/// Whether [raw] looks like a GS1 element string (starts with AI or carries FNC1).
-bool looksLikeGs1(String raw) =>
-    raw.startsWith('01') || raw.contains(_gs);
-
 final RegExp _digits14 = RegExp(r'^[0-9]{14}$');

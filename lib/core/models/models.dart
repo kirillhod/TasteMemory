@@ -214,8 +214,6 @@ extension GroupManifestX on GroupManifest {
     }
     return null;
   }
-
-  bool get hasActiveMembers => members.any((GroupMember m) => m.leftAt == null);
 }
 
 /// Entry of the local "На пробу" queue (device-only, never exported).

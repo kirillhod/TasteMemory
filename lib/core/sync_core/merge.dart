@@ -141,8 +141,6 @@ GroupMember mergeMember(GroupMember local, GroupMember incoming) {
     role = incoming.role;
   } else if (local.role == incoming.role) {
     role = local.role;
-  } else if (local.role == MemberRole.viewer && incoming.role == MemberRole.viewer) {
-    role = MemberRole.viewer;
   } else {
     // Legacy manifests without role_updated_at: deterministic editor wins.
     role = MemberRole.editor;

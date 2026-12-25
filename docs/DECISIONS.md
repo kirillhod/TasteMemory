@@ -964,7 +964,7 @@ working assumptions were accepted. Disputed items go to "Open questions" for the
   `repository_invariants_test` and `catalog_and_card_test`); new `deleteProduct`
   tests and a widget flow test through the edit screen; ARB keys renamed
   `shoppingTakenSection` / `shoppingFilterTaken` / `shoppingClearTaken*` and
-  `ShoppingItem.isTaken`; 245 tests green.
+  `ShoppingItem.isTaken`; 244 tests green (after dead-code cleanup).
 
 ## ADR-036. Unknown product "add with photo" picks the photo first (v0.9.5)
 
@@ -985,7 +985,7 @@ working assumptions were accepted. Disputed items go to "Open questions" for the
 |---|---|---|---|
 | Q1 | ~~Benchmark runs on 3 devices and gate decision~~ — **closed 2026-12-24:** gate accepted on device 1 (ADR-014) | — | — |
 | Q2 | Upload-keystore and signing maintainer for RuStore/Play | **Deferred by maintainer (2026-12-24)** — return before store builds | Debug signing for internal builds only |
-| Q3 | ~~OFF: confirm parameters~~ — **closed 2026-12-24:** maintainer said "set it like that for now" — keep `world.openfoodfacts.org` API v2, timeouts 4/6 s, User-Agent `TasteMemory/0.3.2 (Android; personal taste memory)`. v0.10.0 adds detail fields (ADR-037). Revisit contact/domain if needed | — | Current values; network only for enrichment |
+| Q3 | ~~OFF: confirm parameters~~ — **closed 2026-12-24:** maintainer said "set it like that for now" — keep `world.openfoodfacts.org` API v2, timeouts 4/6 s, User-Agent `TasteMemory/<app version> (Android; personal taste memory)` (specified as `0.3.2`; since v0.10.1 it follows `kAppVersion` in `lib/core/app_info.dart`). v0.10.0 adds detail fields (ADR-037). Revisit contact/domain if needed | — | Current values; network only for enrichment |
 | Q4 | ~~Copyright and license~~ — **closed 2026-12-24:** it was decided to choose **GPL-3.0-or-later** (free app on Google Play/RuStore + open GitHub repo; closed forks prohibited). Copyright: `2026 Khodyrev Kirill`. `LICENSE` replaced with full GPLv3 text, README got a "License" section (including the TasteMemory name/logo note) — ADR-023 | — | Implemented |
 | Q5 | ~~English draft~~ — **in progress:** maintainer (2026-12-24) asked for a language switch in settings to review the en text and give feedback. In 0.3.2 the language choice "System / Русский / English" (`app_language`) was added, notifications follow it. en text remains a draft until review | After review | en draft used only when en is selected / system is English |
 | Q6 | `path_provider` added beyond §7 (needed by drift for DB/photo/export paths). OK? | Non-blocking | Used |

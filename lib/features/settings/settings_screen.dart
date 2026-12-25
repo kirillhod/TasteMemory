@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../core/app_info.dart';
 import '../../core/data/setting_keys.dart';
 import '../../core/l10n/app_locale.dart';
 import '../../core/models/models.dart';
@@ -398,7 +399,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
           const Divider(height: 32),
 
           _SectionTitle(l10n.settingsAbout),
-          Text(l10n.settingsVersion('0.5.0'), style: theme.textTheme.bodySmall),
+          Text(l10n.settingsVersion(kAppVersion), style: theme.textTheme.bodySmall),
         ],
       ),
     );
