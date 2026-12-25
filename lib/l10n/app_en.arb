@@ -478,6 +478,7 @@
   "shoppingDeleteAction": "Delete list",
   "shoppingDeleteTitle": "Delete list?",
   "shoppingDeleteBody": "The list and all its items will be deleted from this phone, including shopping progress.",
+  "shoppingDeleteGroupBody": "The list and all its items will be removed for all group members on the next sync. Shopping progress on this phone is reset too.",
   "shoppingDeleteConfirm": "Delete",
   "shoppingActiveBadge": "shopping started",
   "shoppingStatusActive": "Shopping started",
@@ -530,6 +531,21 @@
   "shoppingSortTooltip": "Sort",
   "shoppingEditItemTitle": "List item",
   "shoppingTakenLabel": "Taken",
+  "shoppingAssigneeLabel": "For whom",
+  "shoppingAssigneeAnyone": "For everyone",
+  "shoppingAssigneeChip": "For: {name}",
+  "@shoppingAssigneeChip": {
+    "placeholders": { "name": { "type": "String" } }
+  },
+  "shoppingAssigneeOpinion": "For: {name} — {verdict}",
+  "@shoppingAssigneeOpinion": {
+    "placeholders": {
+      "name": { "type": "String" },
+      "verdict": { "type": "String" }
+    }
+  },
+  "shoppingAssigneeNoOpinion": "no opinion",
+  "shoppingNoGroupOpinions": "No group opinions yet",
   "shoppingOpenProduct": "Open product card",
   "shoppingRemoveItem": "Remove from list",
   "shoppingItemRemoved": "Item removed",

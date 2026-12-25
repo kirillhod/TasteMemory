@@ -24,8 +24,11 @@ Future<String?> showShoppingListNameDialog(
   );
 }
 
-/// Creates a new personal shopping list through a name dialog.
-Future<ShoppingList?> createPersonalShoppingList(BuildContext context, WidgetRef ref) async {
+/// Creates a shopping list in the active context (personal or the active group).
+Future<ShoppingList?> createShoppingListForContext(
+  BuildContext context,
+  WidgetRef ref,
+) async {
   final AppLocalizations l10n = AppLocalizations.of(context);
   final ScaffoldMessengerState messenger = ScaffoldMessenger.of(context);
   final String? name = await showShoppingListNameDialog(
@@ -38,7 +41,13 @@ Future<ShoppingList?> createPersonalShoppingList(BuildContext context, WidgetRef
     return null;
   }
   try {
-    return await ref.read(repositoryProvider).createShoppingList(name: name);
+    final Space space = ref.read(writeSpaceProvider);
+    final String? groupId = space == Space.group ? ref.read(activeGroupIdProvider) : null;
+    return await ref.read(repositoryProvider).createShoppingList(
+      name: name,
+      space: space,
+      groupId: groupId,
+    );
   } on Object catch (error) {
     messenger.showSnackBar(SnackBar(content: Text(error.toString())));
     return null;
@@ -152,7 +161,11 @@ Future<void> addProductToShoppingListFlow(
             ),
           for (final ShoppingList list in lists)
             ListTile(
-              leading: const Icon(Icons.shopping_basket_outlined),
+              leading: Icon(
+                list.space == Space.group
+                    ? Icons.group_outlined
+                    : Icons.shopping_basket_outlined,
+              ),
               title: Text(list.name, overflow: TextOverflow.ellipsis),
               onTap: () => Navigator.of(sheetContext).pop(list.id),
             ),
@@ -173,7 +186,7 @@ Future<void> addProductToShoppingListFlow(
   late String listId;
   String listName = '';
   if (choice == '__new__') {
-    final ShoppingList? created = await createPersonalShoppingList(context, ref);
+    final ShoppingList? created = await createShoppingListForContext(context, ref);
     if (created == null) {
       return;
     }

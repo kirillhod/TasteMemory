@@ -6,6 +6,7 @@ import '../../../core/models/models.dart';
 import '../../../core/providers.dart';
 import '../../../core/ui/confirm_dialog.dart';
 import '../../../core/ui/product_thumb.dart';
+import '../../../core/ui/verdict_style.dart';
 import '../../../l10n/generated/app_localizations.dart';
 import '../../verdict/presentation/product_card_screen.dart';
 import 'shopping_actions.dart';
@@ -79,7 +80,12 @@ class _ShoppingListScreenState extends ConsumerState<ShoppingListScreen> {
     );
   }
 
-  Future<void> _openItemEditor(ShoppingItem item, Product? product, bool showTaken) async {
+  Future<void> _openItemEditor(
+    ShoppingItem item,
+    Product? product,
+    bool showTaken, {
+    List<GroupMember> members = const <GroupMember>[],
+  }) async {
     final _ItemEditResult? result = await showModalBottomSheet<_ItemEditResult>(
       context: context,
       isScrollControlled: true,
@@ -88,6 +94,7 @@ class _ShoppingListScreenState extends ConsumerState<ShoppingListScreen> {
         item: item,
         product: product,
         showTaken: showTaken,
+        members: members,
       ),
     );
     if (result == null || !mounted) {
@@ -96,23 +103,28 @@ class _ShoppingListScreenState extends ConsumerState<ShoppingListScreen> {
     final AppLocalizations l10n = AppLocalizations.of(context);
     final TasteMemoryRepository repo = ref.read(repositoryProvider);
     final ScaffoldMessengerState messenger = ScaffoldMessenger.of(context);
-    switch (result.kind) {
-      case _ItemEditKind.openProduct:
-        await Navigator.of(context).push(
-          MaterialPageRoute<void>(
-            builder: (BuildContext _) => ProductCardScreen(productRef: item.productRef),
-          ),
-        );
-      case _ItemEditKind.remove:
-        await repo.removeShoppingItem(item.id);
-        messenger.showSnackBar(SnackBar(content: Text(l10n.shoppingItemRemoved)));
-      case _ItemEditKind.save:
-        await repo.updateShoppingItem(
-          id: item.id,
-          qtyNeeded: result.qtyNeeded,
-          unit: result.unit,
-        );
-        await repo.setShoppingItemTaken(item.id, result.takenQty);
+    try {
+      switch (result.kind) {
+        case _ItemEditKind.openProduct:
+          await Navigator.of(context).push(
+            MaterialPageRoute<void>(
+              builder: (BuildContext _) => ProductCardScreen(productRef: item.productRef),
+            ),
+          );
+        case _ItemEditKind.remove:
+          await repo.removeShoppingItem(item.id);
+          messenger.showSnackBar(SnackBar(content: Text(l10n.shoppingItemRemoved)));
+        case _ItemEditKind.save:
+          await repo.updateShoppingItem(
+            id: item.id,
+            qtyNeeded: result.qtyNeeded,
+            unit: result.unit,
+            assigneeId: result.assigneeId,
+          );
+          await repo.setShoppingItemTaken(item.id, result.takenQty);
+      }
+    } on Object catch (error) {
+      messenger.showSnackBar(SnackBar(content: Text(error.toString())));
     }
   }
 
@@ -120,7 +132,8 @@ class _ShoppingListScreenState extends ConsumerState<ShoppingListScreen> {
   Widget build(BuildContext context) {
     final AppLocalizations l10n = AppLocalizations.of(context);
     final ThemeData theme = Theme.of(context);
-    final List<ShoppingList> lists = ref.watch(shoppingListsProvider).value ?? const <ShoppingList>[];
+    final List<ShoppingList> lists =
+        ref.watch(allShoppingListsProvider).value ?? const <ShoppingList>[];
     ShoppingList? list;
     for (final ShoppingList candidate in lists) {
       if (candidate.id == widget.listId) {
@@ -142,6 +155,42 @@ class _ShoppingListScreenState extends ConsumerState<ShoppingListScreen> {
     };
     final String? activeId = ref.watch(activeShoppingListIdProvider);
     final bool isActive = activeId == widget.listId;
+    final bool isGroupList = list.space == Space.group;
+    // Group list: active members, group manifest and their verdicts for hints.
+    final List<GroupManifest> manifests = ref.watch(manifestsProvider);
+    GroupManifest? groupManifest;
+    if (isGroupList) {
+      for (final GroupManifest m in manifests) {
+        if (m.groupId == list.groupId) {
+          groupManifest = m;
+          break;
+        }
+      }
+    }
+    final List<GroupMember> groupMembers = groupManifest == null
+        ? const <GroupMember>[]
+        : groupManifest.members
+            .where((GroupMember m) => m.leftAt == null)
+            .toList();
+    final List<Verdict> groupVerdicts = isGroupList
+        ? (ref.watch(shoppingListVerdictsProvider(list.groupId)).value ??
+            const <Verdict>[])
+        : const <Verdict>[];
+    final String? activeGroupId = ref.watch(activeGroupIdProvider);
+    final bool canWrite = !isGroupList ||
+        (list.groupId != activeGroupId || ref.watch(canWriteGroupProvider));
+    String? assigneeLabel(String? assigneeId) {
+      final String? id = assigneeId == null || assigneeId.isEmpty ? null : assigneeId;
+      if (id == null) {
+        return null;
+      }
+      for (final GroupMember m in groupMembers) {
+        if (m.id == id) {
+          return '${m.emoji} ${m.name}';
+        }
+      }
+      return id;
+    }
 
     // Bought grouping only exists during an active trip: outside shopping the
     // list shows its planned quantities and +/- edits qtyNeeded.
@@ -244,7 +293,7 @@ class _ShoppingListScreenState extends ConsumerState<ShoppingListScreen> {
             child: items.isEmpty
                 ? _EmptyList(
                     active: isActive,
-                    onAdd: isActive
+                    onAdd: isActive || !canWrite
                         ? null
                         : () => showAddShoppingItemSheet(context, ref, listId: widget.listId),
                   )
@@ -252,44 +301,80 @@ class _ShoppingListScreenState extends ConsumerState<ShoppingListScreen> {
                     padding: const EdgeInsets.fromLTRB(8, 6, 8, 16),
                     children: <Widget>[
                       for (final ShoppingItem item in unbought)
-                        _ShoppingItemTile(
-                          product: productsByRef[item.productRef],
-                          fallback: item.productRef,
-                          bought: false,
-                          counter: isActive ? '${item.takenQty}/${item.qtyNeeded}' : plannedLabel(item),
-                          onMinus: isActive
-                              ? (item.takenQty > 0 ? () => _changeTaken(item, -1) : null)
-                              : (item.qtyNeeded > 1 ? () => _changeNeeded(item, -1) : null),
-                          onPlus: isActive
-                              ? (item.takenQty < item.qtyNeeded ? () => _changeTaken(item, 1) : null)
-                              : () => _changeNeeded(item, 1),
-                          onTap: () => _openItemEditor(
-                            item,
-                            productsByRef[item.productRef],
-                            isActive,
-                          ),
+                        Builder(
+                          builder: (BuildContext _) {
+                            final String? aLabel = assigneeLabel(item.assigneeId);
+                            final Widget? hint = isActive && isGroupList && groupMembers.isNotEmpty
+                                ? _GroupOpinionHints(
+                                    productRef: item.productRef,
+                                    members: groupMembers,
+                                    verdicts: groupVerdicts,
+                                    assigneeId: item.assigneeId,
+                                  )
+                                : null;
+                            return _ShoppingItemTile(
+                              product: productsByRef[item.productRef],
+                              fallback: item.productRef,
+                              bought: false,
+                              counter:
+                                  isActive ? '${item.takenQty}/${item.qtyNeeded}' : plannedLabel(item),
+                              assigneeLabel: hint == null ? aLabel : null,
+                              hint: hint,
+                              onMinus: isActive
+                                  ? (item.takenQty > 0 ? () => _changeTaken(item, -1) : null)
+                                  : (canWrite && item.qtyNeeded > 1
+                                      ? () => _changeNeeded(item, -1)
+                                      : null),
+                              onPlus: isActive
+                                  ? (item.takenQty < item.qtyNeeded ? () => _changeTaken(item, 1) : null)
+                                  : (canWrite ? () => _changeNeeded(item, 1) : null),
+                              onTap: () => _openItemEditor(
+                                item,
+                                productsByRef[item.productRef],
+                                isActive,
+                                members: isGroupList ? groupMembers : const <GroupMember>[],
+                              ),
+                            );
+                          },
                         ),
                       if (bought.isNotEmpty) ...<Widget>[
                         _SectionHeader(label: l10n.shoppingTakenSection(bought.length)),
                         for (final ShoppingItem item in bought)
-                          _ShoppingItemTile(
-                            product: productsByRef[item.productRef],
-                            fallback: item.productRef,
-                            bought: true,
-                            counter: '${item.takenQty}/${item.qtyNeeded}',
-                            onMinus: item.takenQty > 0 ? () => _changeTaken(item, -1) : null,
-                            onPlus: null,
-                            onTap: () => _openItemEditor(
-                              item,
-                              productsByRef[item.productRef],
-                              isActive,
-                            ),
+                          Builder(
+                            builder: (BuildContext _) {
+                              final String? aLabel = assigneeLabel(item.assigneeId);
+                              final Widget? hint =
+                                  isActive && isGroupList && groupMembers.isNotEmpty
+                                      ? _GroupOpinionHints(
+                                          productRef: item.productRef,
+                                          members: groupMembers,
+                                          verdicts: groupVerdicts,
+                                          assigneeId: item.assigneeId,
+                                        )
+                                      : null;
+                              return _ShoppingItemTile(
+                                product: productsByRef[item.productRef],
+                                fallback: item.productRef,
+                                bought: true,
+                                counter: '${item.takenQty}/${item.qtyNeeded}',
+                                assigneeLabel: hint == null ? aLabel : null,
+                                hint: hint,
+                                onMinus: item.takenQty > 0 ? () => _changeTaken(item, -1) : null,
+                                onPlus: null,
+                                onTap: () => _openItemEditor(
+                                  item,
+                                  productsByRef[item.productRef],
+                                  isActive,
+                                  members: isGroupList ? groupMembers : const <GroupMember>[],
+                                ),
+                              );
+                            },
                           ),
                       ],
                     ],
                   ),
           ),
-          if (!isActive && items.isNotEmpty)
+          if (!isActive && items.isNotEmpty && canWrite)
             SafeArea(
               top: false,
               child: Padding(
@@ -341,6 +426,8 @@ class _ShoppingItemTile extends StatelessWidget {
     required this.onMinus,
     required this.onPlus,
     required this.onTap,
+    this.assigneeLabel,
+    this.hint,
   });
 
   final Product? product;
@@ -350,9 +437,12 @@ class _ShoppingItemTile extends StatelessWidget {
   final VoidCallback? onMinus;
   final VoidCallback? onPlus;
   final VoidCallback onTap;
+  final String? assigneeLabel;
+  final Widget? hint;
 
   @override
   Widget build(BuildContext context) {
+    final AppLocalizations l10n = AppLocalizations.of(context);
     final ThemeData theme = Theme.of(context);
     return Card(
       margin: const EdgeInsets.symmetric(horizontal: 8, vertical: 1),
@@ -373,15 +463,39 @@ class _ShoppingItemTile extends StatelessWidget {
                 const SizedBox(width: 8),
               ],
               Expanded(
-                child: Text(
-                  product?.name ?? fallback,
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
-                  style: theme.textTheme.bodyLarge?.copyWith(
-                    fontWeight: FontWeight.w600,
-                    decoration: bought ? TextDecoration.lineThrough : null,
-                    color: bought ? theme.colorScheme.outline : null,
-                  ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisSize: MainAxisSize.min,
+                  children: <Widget>[
+                    Text(
+                      product?.name ?? fallback,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: theme.textTheme.bodyLarge?.copyWith(
+                        fontWeight: FontWeight.w600,
+                        decoration: bought ? TextDecoration.lineThrough : null,
+                        color: bought ? theme.colorScheme.outline : null,
+                      ),
+                    ),
+                    if (assigneeLabel != null)
+                      Padding(
+                        padding: const EdgeInsets.only(top: 1),
+                        child: Text(
+                          l10n.shoppingAssigneeChip(assigneeLabel!),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: theme.textTheme.labelSmall?.copyWith(
+                            color: theme.colorScheme.primary,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                      ),
+                    if (hint != null)
+                      Padding(
+                        padding: const EdgeInsets.only(top: 2),
+                        child: hint!,
+                      ),
+                  ],
                 ),
               ),
               IconButton(
@@ -415,6 +529,98 @@ class _ShoppingItemTile extends StatelessWidget {
           ),
         ),
       ),
+    );
+  }
+}
+
+/// Group opinions shown while shopping a group list (ADR-035): all active
+/// members' verdicts as tiny dots, plus a pinned verdict/warning for the
+/// item's "for whom" assignee.
+class _GroupOpinionHints extends StatelessWidget {
+  const _GroupOpinionHints({
+    required this.productRef,
+    required this.members,
+    required this.verdicts,
+    required this.assigneeId,
+  });
+
+  final String productRef;
+  final List<GroupMember> members;
+  final List<Verdict> verdicts;
+  final String? assigneeId;
+
+  @override
+  Widget build(BuildContext context) {
+    final AppLocalizations l10n = AppLocalizations.of(context);
+    final ThemeData theme = Theme.of(context);
+    final Map<String, Verdict> byAuthor = <String, Verdict>{
+      for (final Verdict v in verdicts)
+        if (v.productRef == productRef && !v.deleted) v.authorId: v,
+    };
+    final List<GroupMember> withVotes =
+        members.where((GroupMember m) => byAuthor.containsKey(m.id)).toList();
+    GroupMember? assignee;
+    final String? aid = assigneeId == null || assigneeId!.isEmpty ? null : assigneeId;
+    if (aid != null) {
+      for (final GroupMember m in members) {
+        if (m.id == aid) {
+          assignee = m;
+          break;
+        }
+      }
+    }
+    final Verdict? assigneeVerdict = assignee == null ? null : byAuthor[assignee.id];
+    final bool assigneeNever = assigneeVerdict?.value == VerdictValue.never;
+    final TextStyle? small = theme.textTheme.labelSmall;
+
+    return Wrap(
+      spacing: 8,
+      runSpacing: 2,
+      crossAxisAlignment: WrapCrossAlignment.center,
+      children: <Widget>[
+        if (assignee != null)
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1),
+            decoration: BoxDecoration(
+              color: assigneeNever
+                  ? theme.colorScheme.errorContainer
+                  : theme.colorScheme.surfaceContainerHighest,
+              borderRadius: BorderRadius.circular(999),
+            ),
+            child: Text(
+              l10n.shoppingAssigneeOpinion(
+                assignee.name,
+                assigneeVerdict == null
+                    ? l10n.shoppingAssigneeNoOpinion
+                    : verdictShort(l10n, assigneeVerdict.value),
+              ),
+              style: small?.copyWith(
+                fontWeight: FontWeight.w600,
+                color: assigneeNever
+                    ? theme.colorScheme.onErrorContainer
+                    : theme.colorScheme.onSurfaceVariant,
+              ),
+            ),
+          ),
+        for (final GroupMember member in withVotes)
+          Tooltip(
+            message:
+                '${member.name}: ${verdictShort(l10n, byAuthor[member.id]!.value)}',
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: <Widget>[
+                Text(member.emoji, style: const TextStyle(fontSize: 12)),
+                const SizedBox(width: 2),
+                VerdictDot(value: byAuthor[member.id]!.value, size: 11),
+              ],
+            ),
+          ),
+        if (withVotes.isEmpty)
+          Text(
+            l10n.shoppingNoGroupOpinions,
+            style: small?.copyWith(color: theme.colorScheme.onSurfaceVariant),
+          ),
+      ],
     );
   }
 }
@@ -469,12 +675,14 @@ class _ItemEditResult {
     this.qtyNeeded = 1,
     this.takenQty = 0,
     this.unit,
+    this.assigneeId,
   });
 
   final _ItemEditKind kind;
   final int qtyNeeded;
   final int takenQty;
   final String? unit;
+  final String? assigneeId;
 }
 
 class _ShoppingItemEditSheet extends StatefulWidget {
@@ -482,11 +690,13 @@ class _ShoppingItemEditSheet extends StatefulWidget {
     required this.item,
     required this.product,
     required this.showTaken,
+    this.members = const <GroupMember>[],
   });
 
   final ShoppingItem item;
   final Product? product;
   final bool showTaken;
+  final List<GroupMember> members;
 
   @override
   State<_ShoppingItemEditSheet> createState() => _ShoppingItemEditSheetState();
@@ -496,6 +706,7 @@ class _ShoppingItemEditSheetState extends State<_ShoppingItemEditSheet> {
   late final TextEditingController _unit;
   late int _qty;
   late int _taken;
+  late String _assigneeId;
 
   @override
   void initState() {
@@ -503,6 +714,7 @@ class _ShoppingItemEditSheetState extends State<_ShoppingItemEditSheet> {
     _unit = TextEditingController(text: widget.item.unit ?? '');
     _qty = widget.item.qtyNeeded;
     _taken = widget.item.takenQty;
+    _assigneeId = widget.item.assigneeId ?? '';
   }
 
   @override
@@ -585,6 +797,31 @@ class _ShoppingItemEditSheetState extends State<_ShoppingItemEditSheet> {
                   onMinus: _taken > 0 ? () => _changeTaken(-1) : null,
                   onPlus: _taken < _qty ? () => _changeTaken(1) : null,
                 ),
+              if (widget.members.isNotEmpty) ...<Widget>[
+                const SizedBox(height: 8),
+                Text(
+                  l10n.shoppingAssigneeLabel,
+                  style: theme.textTheme.labelLarge?.copyWith(fontWeight: FontWeight.w600),
+                ),
+                const SizedBox(height: 4),
+                Wrap(
+                  spacing: 6,
+                  runSpacing: 4,
+                  children: <Widget>[
+                    ChoiceChip(
+                      label: Text(l10n.shoppingAssigneeAnyone),
+                      selected: _assigneeId.isEmpty,
+                      onSelected: (_) => setState(() => _assigneeId = ''),
+                    ),
+                    for (final GroupMember member in widget.members)
+                      ChoiceChip(
+                        label: Text('${member.emoji} ${member.name}'),
+                        selected: _assigneeId == member.id,
+                        onSelected: (_) => setState(() => _assigneeId = member.id),
+                      ),
+                  ],
+                ),
+              ],
               const SizedBox(height: 8),
               TextField(
                 controller: _unit,
@@ -632,6 +869,7 @@ class _ShoppingItemEditSheetState extends State<_ShoppingItemEditSheet> {
                           qtyNeeded: _qty,
                           takenQty: _taken,
                           unit: _unit.text.trim(),
+                          assigneeId: _assigneeId.isEmpty ? null : _assigneeId,
                         ),
                       ),
                       child: Text(l10n.save),

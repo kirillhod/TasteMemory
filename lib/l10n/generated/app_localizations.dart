@@ -2488,6 +2488,12 @@ abstract class AppLocalizations {
   /// **'Список и все его позиции будут удалены с этого телефона. Прогресс покупок тоже.'**
   String get shoppingDeleteBody;
 
+  /// No description provided for @shoppingDeleteGroupBody.
+  ///
+  /// In ru, this message translates to:
+  /// **'Список и все его позиции будут удалены у всех участников группы при следующей синхронизации. Прогресс покупок на этом телефоне тоже.'**
+  String get shoppingDeleteGroupBody;
+
   /// No description provided for @shoppingDeleteConfirm.
   ///
   /// In ru, this message translates to:
@@ -2691,6 +2697,42 @@ abstract class AppLocalizations {
   /// In ru, this message translates to:
   /// **'Взято'**
   String get shoppingTakenLabel;
+
+  /// No description provided for @shoppingAssigneeLabel.
+  ///
+  /// In ru, this message translates to:
+  /// **'Для кого'**
+  String get shoppingAssigneeLabel;
+
+  /// No description provided for @shoppingAssigneeAnyone.
+  ///
+  /// In ru, this message translates to:
+  /// **'Для всех'**
+  String get shoppingAssigneeAnyone;
+
+  /// No description provided for @shoppingAssigneeChip.
+  ///
+  /// In ru, this message translates to:
+  /// **'Для: {name}'**
+  String shoppingAssigneeChip(String name);
+
+  /// No description provided for @shoppingAssigneeOpinion.
+  ///
+  /// In ru, this message translates to:
+  /// **'Для: {name} — {verdict}'**
+  String shoppingAssigneeOpinion(String name, String verdict);
+
+  /// No description provided for @shoppingAssigneeNoOpinion.
+  ///
+  /// In ru, this message translates to:
+  /// **'нет мнения'**
+  String get shoppingAssigneeNoOpinion;
+
+  /// No description provided for @shoppingNoGroupOpinions.
+  ///
+  /// In ru, this message translates to:
+  /// **'Мнений в группе пока нет'**
+  String get shoppingNoGroupOpinions;
 
   /// No description provided for @shoppingOpenProduct.
   ///

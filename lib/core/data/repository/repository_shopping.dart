@@ -10,27 +10,57 @@ mixin _ShoppingOps on _RepositoryCore, _GroupOps, _ProductOps {
     return clean == null || clean.isEmpty ? null : clean;
   }
 
+  List<ShoppingList> _mapShoppingLists(
+    Iterable<ShoppingListRow> rows, {
+    Space? space,
+    String? groupId,
+  }) {
+    final List<ShoppingList> lists = <ShoppingList>[];
+    for (final ShoppingListRow row in rows) {
+      if (row.deleted) {
+        continue;
+      }
+      if (space != null && row.space != space) {
+        continue;
+      }
+      if (space == Space.group && groupId != null && row.groupId != groupId) {
+        continue;
+      }
+      lists.add(_shoppingList(row));
+    }
+    lists.sort((ShoppingList a, ShoppingList b) {
+      final int byDate = a.createdAt.compareTo(b.createdAt);
+      return byDate != 0 ? byDate : a.id.compareTo(b.id);
+    });
+    return lists;
+  }
+
   Stream<List<ShoppingList>> watchShoppingLists({
     Space space = Space.personal,
     String? groupId,
   }) {
-    return db.select(db.shoppingLists).watch().map((List<ShoppingListRow> rows) {
-      final List<ShoppingList> lists = <ShoppingList>[];
-      for (final ShoppingListRow row in rows) {
-        if (row.deleted || row.space != space) {
-          continue;
-        }
-        if (space == Space.group && groupId != null && row.groupId != groupId) {
-          continue;
-        }
-        lists.add(_shoppingList(row));
-      }
-      lists.sort((ShoppingList a, ShoppingList b) {
-        final int byDate = a.createdAt.compareTo(b.createdAt);
-        return byDate != 0 ? byDate : a.id.compareTo(b.id);
-      });
-      return lists;
-    });
+    return db
+        .select(db.shoppingLists)
+        .watch()
+        .map((List<ShoppingListRow> rows) =>
+            _mapShoppingLists(rows, space: space, groupId: groupId));
+  }
+
+  /// Every active shopping list across all spaces/groups (used to resolve the
+  /// active shopping trip and the list screen regardless of the current context).
+  Stream<List<ShoppingList>> watchAllShoppingLists() {
+    return db
+        .select(db.shoppingLists)
+        .watch()
+        .map((List<ShoppingListRow> rows) => _mapShoppingLists(rows));
+  }
+
+  Future<void> _ensureCanWriteShoppingList(ShoppingListRow? list) async {
+    if (list == null || list.space != Space.group) {
+      return;
+    }
+    final AuthorProfile me = await _requireProfile();
+    await _ensureCanWriteGroup(me, list.groupId);
   }
 
   int _compareShoppingItems(ShoppingItem a, ShoppingItem b) {
@@ -95,6 +125,8 @@ mixin _ShoppingOps on _RepositoryCore, _GroupOps, _ProductOps {
         if (gid.isEmpty) {
           throw StateError('No group yet');
         }
+        final AuthorProfile me = await _requireProfile();
+        await _ensureCanWriteGroup(me, gid);
       }
       final ShoppingList list = ShoppingList(
         id: _uuid.v4(),
@@ -128,6 +160,10 @@ mixin _ShoppingOps on _RepositoryCore, _GroupOps, _ProductOps {
       if (existing == null) {
         throw ArgumentError.value(id, 'id', 'unknown shopping list');
       }
+      if (existing.space == Space.group) {
+        final AuthorProfile me = await _requireProfile();
+        await _ensureCanWriteGroup(me, existing.groupId);
+      }
       final DateTime now = _now();
       final int nextVersion = existing.version + 1;
       await (db.update(db.shoppingLists)..where((t) => t.id.equals(id))).write(
@@ -153,6 +189,7 @@ mixin _ShoppingOps on _RepositoryCore, _GroupOps, _ProductOps {
         if (row.space == Space.personal) {
           await (db.delete(db.shoppingLists)..where((t) => t.id.equals(id))).go();
         } else if (!row.deleted) {
+          await _ensureCanWriteShoppingList(row);
           await (db.update(db.shoppingLists)..where((t) => t.id.equals(id))).write(
             ShoppingListsCompanion(
               deleted: const Value<bool>(true),
@@ -236,6 +273,10 @@ mixin _ShoppingOps on _RepositoryCore, _GroupOps, _ProductOps {
       final ShoppingList? list = await shoppingListById(listId);
       if (list == null) {
         throw ArgumentError.value(listId, 'listId', 'unknown shopping list');
+      }
+      if (list.space == Space.group) {
+        final AuthorProfile me = await _requireProfile();
+        await _ensureCanWriteGroup(me, list.groupId);
       }
       final Product? product = await productByRef(productRef);
       if (product == null) {
@@ -345,6 +386,10 @@ mixin _ShoppingOps on _RepositoryCore, _GroupOps, _ProductOps {
       if (row == null || row.deleted) {
         throw ArgumentError.value(id, 'id', 'unknown shopping item');
       }
+      final ShoppingListRow? listRow = await (db.select(db.shoppingLists)
+            ..where((t) => t.id.equals(row.listId)))
+          .getSingleOrNull();
+      await _ensureCanWriteShoppingList(listRow);
       final int nextQty = qtyNeeded ?? row.qtyNeeded;
       if (nextQty < 1) {
         throw ArgumentError.value(qtyNeeded, 'qtyNeeded', 'must be >= 1');
@@ -406,6 +451,7 @@ mixin _ShoppingOps on _RepositoryCore, _GroupOps, _ProductOps {
       final ShoppingListRow? list = await (db.select(db.shoppingLists)
             ..where((t) => t.id.equals(row.listId)))
           .getSingleOrNull();
+      await _ensureCanWriteShoppingList(list);
       final DateTime now = _now();
       if (list != null && list.space == Space.group) {
         await (db.update(db.shoppingListItems)..where((t) => t.id.equals(id))).write(

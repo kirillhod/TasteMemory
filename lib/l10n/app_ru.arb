@@ -590,6 +590,7 @@
   "shoppingDeleteAction": "Удалить список",
   "shoppingDeleteTitle": "Удалить список?",
   "shoppingDeleteBody": "Список и все его позиции будут удалены с этого телефона. Прогресс покупок тоже.",
+  "shoppingDeleteGroupBody": "Список и все его позиции будут удалены у всех участников группы при следующей синхронизации. Прогресс покупок на этом телефоне тоже.",
   "shoppingDeleteConfirm": "Удалить",
   "shoppingActiveBadge": "покупки начаты",
   "shoppingStatusActive": "Покупки начаты",
@@ -642,6 +643,21 @@
   "shoppingSortTooltip": "Сортировка",
   "shoppingEditItemTitle": "Позиция списка",
   "shoppingTakenLabel": "Взято",
+  "shoppingAssigneeLabel": "Для кого",
+  "shoppingAssigneeAnyone": "Для всех",
+  "shoppingAssigneeChip": "Для: {name}",
+  "@shoppingAssigneeChip": {
+    "placeholders": { "name": { "type": "String" } }
+  },
+  "shoppingAssigneeOpinion": "Для: {name} — {verdict}",
+  "@shoppingAssigneeOpinion": {
+    "placeholders": {
+      "name": { "type": "String" },
+      "verdict": { "type": "String" }
+    }
+  },
+  "shoppingAssigneeNoOpinion": "нет мнения",
+  "shoppingNoGroupOpinions": "Мнений в группе пока нет",
   "shoppingOpenProduct": "Открыть карточку",
   "shoppingRemoveItem": "Удалить из списка",
   "shoppingItemRemoved": "Позиция удалена",

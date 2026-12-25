@@ -4,6 +4,7 @@ import 'package:tastememory/core/data/tastememory_repository.dart';
 import 'package:tastememory/core/db/app_database.dart';
 import 'package:tastememory/core/models/models.dart';
 import 'package:tastememory/core/sync_core/export_format.dart';
+import 'package:tastememory/core/sync_core/invite.dart';
 
 import '../support/test_harness.dart';
 
@@ -466,6 +467,67 @@ void main() {
     expect(result.shoppingListsChanged, 0);
     expect(result.shoppingItemsChanged, 0);
     expect(await dumpShopping(alice), before);
+  });
+
+  test('viewer cannot write group shopping lists; personal lists still work (ADR-029/040)', () async {
+    final TestHarness alice = TestHarness();
+    final TestHarness bob = TestHarness();
+    addTearDown(alice.close);
+    addTearDown(bob.close);
+    await alice.onboard(name: 'Алиса', withFamily: true);
+    final GroupManifest group = await alice.repo.createGroup(name: 'Семья');
+    await bob.onboard(name: 'Боб');
+    await bob.repo.joinGroup(Invite.fromManifest(group));
+    final String bobId = (await bob.repo.myProfile())!.id;
+    // Exchange author bundles: Alice learns Bob is an editor.
+    await alice.repo.importBundle(await bob.repo.buildAuthorExportBundle());
+
+    final Product p =
+        await alice.repo.quickAddProduct(gtin14: '04605825007430', name: 'Йогурт');
+    final ShoppingList list = await alice.repo.createShoppingList(
+      name: 'Семья',
+      space: Space.group,
+    );
+    final ShoppingItem item = (await alice.repo.addShoppingItem(
+      listId: list.id,
+      productRef: p.ref,
+      qtyNeeded: 1,
+    ))
+        .item;
+    // Bob receives the group list, its line and the product metadata.
+    await bob.repo.importBundle(await alice.repo.buildGroupExportBundle());
+
+    // Owner demotes Bob to viewer and Bob syncs the manifest.
+    alice.setClock(DateTime.utc(2026, 12, 25, 13));
+    await alice.repo.updateMemberRole(memberId: bobId, role: MemberRole.viewer);
+    await bob.repo.importBundle(await alice.repo.buildAuthorExportBundle());
+    expect((await bob.repo.readManifest())!.memberById(bobId)!.role, MemberRole.viewer);
+
+    await expectLater(bob.repo.renameShoppingList(list.id, 'Новое'), throwsStateError);
+    await expectLater(
+      bob.repo.addShoppingItem(listId: list.id, productRef: p.ref, qtyNeeded: 1),
+      throwsStateError,
+    );
+    await expectLater(
+      bob.repo.updateShoppingItem(id: item.id, qtyNeeded: 3),
+      throwsStateError,
+    );
+    await expectLater(bob.repo.removeShoppingItem(item.id), throwsStateError);
+    await expectLater(bob.repo.deleteShoppingList(list.id), throwsStateError);
+    await expectLater(
+      bob.repo.createShoppingList(name: 'Ещё', space: Space.group),
+      throwsStateError,
+    );
+    // Local taken progress is device-local and still allowed for a viewer.
+    await bob.repo.setShoppingItemTaken(item.id, 1);
+    expect(
+      (await bob.repo.shoppingItemForProduct(list.id, p.ref))!.takenQty,
+      1,
+    );
+    // Personal lists stay fully editable in Personal for a viewer.
+    final ShoppingList personal = await bob.repo.createShoppingList(name: 'Личный');
+    await bob.repo.renameShoppingList(personal.id, 'Личный 2');
+    expect((await bob.repo.shoppingListById(personal.id))!.name, 'Личный 2');
   });
 
   test('removeGroupFromDevice drops group lists and keeps personal lists', () async {

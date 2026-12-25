@@ -128,10 +128,13 @@ Modern features (phase 1 + 0.9.0):
   "Яблоки Гала"); quantities with optional unit; local "taken" progress; compact rows
   with quick `+`/`−` and `taken/needed`; unbought on top, bought at the bottom during
   shopping; sorting; reusable list resets on finish; scanner shopping mode with last-unit
-  auto-take + Undo and confirmation sheet for partial quantities. Group-list sync core
-  (ADR-040, DB v9): group lists travel in group/author bundles, deletions are tombstones,
-  per-line merge by version + canonical tie-break; local taken progress stays local. UI
-  wiring for group lists, "for whom" and live two-phone LAN check are the next step.
+  auto-take + Undo and confirmation sheet for partial quantities. Group lists (ADR-040,
+  DB v9): lists follow the active context (Personal or the active group), group lists
+  travel in group/author bundles with tombstones and per-line merge by version +
+  canonical tie-break; local taken progress stays local. The item editor sets "для кого"
+  (assignee) and shopping mode shows all active group members' opinions, pinning the
+  assignee's verdict/warning; viewer/left members are read-only. Live two-phone LAN
+  check is the next step.
 
 **v0.10.0 — Open Food Facts details (ADR-037):** the product card has a collapsed
 "Состав и характеристики" section showing ingredients, allergens, weight, category,

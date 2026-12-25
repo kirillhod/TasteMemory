@@ -1011,9 +1011,9 @@ working assumptions were accepted. Disputed items go to "Open questions" for the
 ## ADR-040. Group shopping lists sync core: DB v9, bundle format, merge (S9 stage 2)
 
 - **Date:** 2026-12-25
-- **Status:** accepted/implemented (core: schema, export/import, merge, repository
-  tombstones; UI wiring for group lists/"for whom"/opinion hints and live two-phone
-  LAN check remain the next step of S9 stage 2)
+- **Status:** accepted/implemented (schema, export/import, merge, repository
+  tombstones, Lists-tab group context, assignee "for whom" and group opinion hints;
+  live two-phone LAN check remains)
 - **Decision:**
   - **Identity and versions.** `ShoppingList` gets `version` (default 1) and
     `deleted` (tombstone); `ShoppingItem` gets `deleted`. `takenQty` stays
@@ -1053,16 +1053,28 @@ working assumptions were accepted. Disputed items go to "Open questions" for the
     (existing rows become version 1 / not deleted). Direct upgrades from v5 or
     older guard `addColumn` by `PRAGMA table_info` because the new tables are
     created with the current schema in the same migration.
+  - **UI (Lists tab).** Lists are scoped to the active context (`shoppingListsProvider`
+    follows `writeSpaceProvider`; personal lists in Personal, active group lists in
+    Group). The context switcher in the Lists tab decides where a new list and a
+    new line from the product card go; group cards carry a "Группа" badge and group
+    delete wording. The item editor shows "Для кого" chips for active group members
+    (`assigneeId`, "Для всех" clears it); the tile shows the assignee chip. In
+    shopping mode a group list shows all active members' verdicts as dots
+    (tooltip "name: verdict") and pins the assignee's verdict/warning in a chip.
+    Viewer/left members cannot rename/delete group lists or add/edit/remove lines
+    in the repository (`_ensureCanWriteGroup`); local `takenQty` progress stays
+    allowed. UI hides create/manage/add/plan-`+/-` actions for a read-only context.
 - **Why:** S9 stage 2 (ADR-035) needs group lists synced through existing group
   bundles/LAN with per-item merge and privacy invariants while shopping progress
   stays local-only.
 - **Consequences:** new `mergeShopping*` functions (tests in `merge_test`),
   export/validation tests in `export_format_test`, DB v8→v9 migration test,
-  repository tests for privacy/tombstones/two-device merge/idempotency and
-  commutativity (`shopping_lists_test`, `repository_invariants_test`). 260 tests
-  green, `flutter analyze` clean. Remaining stage 2: UI for creating group lists
-  and choosing a list's space, "for whom" (`assigneeId`), group opinion hints
-  during shopping, live two-phone LAN check.
+  repository tests for privacy/tombstones/two-device merge/idempotency,
+  commutativity and viewer guard (`shopping_lists_test`,
+  `repository_invariants_test`), widget tests for group context lists/delete
+  wording and assignee + group opinion hints (`shopping_test`). 263 tests green,
+  `flutter analyze` clean. Remaining: live two-phone LAN check and S9 stage 3
+  polish/verdict-queue linkage.
 
 ## Open questions to the maintainer
 

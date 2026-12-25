@@ -1396,6 +1396,10 @@ class AppLocalizationsEn extends AppLocalizations {
       'The list and all its items will be deleted from this phone, including shopping progress.';
 
   @override
+  String get shoppingDeleteGroupBody =>
+      'The list and all its items will be removed for all group members on the next sync. Shopping progress on this phone is reset too.';
+
+  @override
   String get shoppingDeleteConfirm => 'Delete';
 
   @override
@@ -1507,6 +1511,28 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get shoppingTakenLabel => 'Taken';
+
+  @override
+  String get shoppingAssigneeLabel => 'For whom';
+
+  @override
+  String get shoppingAssigneeAnyone => 'For everyone';
+
+  @override
+  String shoppingAssigneeChip(String name) {
+    return 'For: $name';
+  }
+
+  @override
+  String shoppingAssigneeOpinion(String name, String verdict) {
+    return 'For: $name — $verdict';
+  }
+
+  @override
+  String get shoppingAssigneeNoOpinion => 'no opinion';
+
+  @override
+  String get shoppingNoGroupOpinions => 'No group opinions yet';
 
   @override
   String get shoppingOpenProduct => 'Open product card';

@@ -1389,6 +1389,10 @@ class AppLocalizationsRu extends AppLocalizations {
       'Список и все его позиции будут удалены с этого телефона. Прогресс покупок тоже.';
 
   @override
+  String get shoppingDeleteGroupBody =>
+      'Список и все его позиции будут удалены у всех участников группы при следующей синхронизации. Прогресс покупок на этом телефоне тоже.';
+
+  @override
   String get shoppingDeleteConfirm => 'Удалить';
 
   @override
@@ -1500,6 +1504,28 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get shoppingTakenLabel => 'Взято';
+
+  @override
+  String get shoppingAssigneeLabel => 'Для кого';
+
+  @override
+  String get shoppingAssigneeAnyone => 'Для всех';
+
+  @override
+  String shoppingAssigneeChip(String name) {
+    return 'Для: $name';
+  }
+
+  @override
+  String shoppingAssigneeOpinion(String name, String verdict) {
+    return 'Для: $name — $verdict';
+  }
+
+  @override
+  String get shoppingAssigneeNoOpinion => 'нет мнения';
+
+  @override
+  String get shoppingNoGroupOpinions => 'Мнений в группе пока нет';
 
   @override
   String get shoppingOpenProduct => 'Открыть карточку';

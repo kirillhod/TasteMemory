@@ -179,11 +179,20 @@ final StreamProvider<Map<String, Map<String, DateTime>>> freshnessProvider =
       (Ref ref) => ref.watch(repositoryProvider).watchGroupFreshness(),
     );
 
-/// Personal shopping lists (S9/ADR-035); group lists arrive in stage 2.
-final StreamProvider<List<ShoppingList>> shoppingListsProvider =
+/// Every active shopping list on the device, across spaces and groups.
+final StreamProvider<List<ShoppingList>> allShoppingListsProvider =
     StreamProvider<List<ShoppingList>>(
-      (Ref ref) => ref.watch(repositoryProvider).watchShoppingLists(space: Space.personal),
+      (Ref ref) => ref.watch(repositoryProvider).watchAllShoppingLists(),
     );
+
+/// Shopping lists of the active context: personal lists in Personal, the
+/// active group's lists in Group (S9/ADR-035, ADR-040).
+final StreamProvider<List<ShoppingList>> shoppingListsProvider =
+    StreamProvider<List<ShoppingList>>((Ref ref) {
+      final Space space = ref.watch(writeSpaceProvider);
+      final String? groupId = space == Space.group ? ref.watch(activeGroupIdProvider) : null;
+      return ref.watch(repositoryProvider).watchShoppingLists(space: space, groupId: groupId);
+    });
 
 /// All local shopping-list lines (used for list summaries/progress).
 final StreamProvider<List<ShoppingItem>> shoppingItemsProvider =
@@ -197,6 +206,14 @@ final shoppingListItemsProvider = StreamProvider.family<List<ShoppingItem>, Stri
       ref.watch(repositoryProvider).watchShoppingItems(listId: listId),
 );
 
+/// Non-deleted group verdicts of one group (all members) for shopping hints.
+final shoppingListVerdictsProvider = StreamProvider.family<List<Verdict>, String>(
+  (Ref ref, String groupId) => ref
+      .watch(repositoryProvider)
+      .watchVerdictsFor(space: Space.group, groupId: groupId)
+      .map((List<Verdict> rows) => rows.where((Verdict v) => !v.deleted).toList()),
+);
+
 final Provider<String?> activeShoppingListIdProvider = Provider<String?>((Ref ref) {
   final String? raw = ref.watch(settingsProvider).value?[SettingKeys.activeShoppingListId];
   return raw == null || raw.isEmpty ? null : raw;
@@ -207,7 +224,8 @@ final Provider<ShoppingList?> activeShoppingListProvider = Provider<ShoppingList
   if (id == null) {
     return null;
   }
-  final List<ShoppingList> lists = ref.watch(shoppingListsProvider).value ?? const <ShoppingList>[];
+  final List<ShoppingList> lists =
+      ref.watch(allShoppingListsProvider).value ?? const <ShoppingList>[];
   for (final ShoppingList list in lists) {
     if (list.id == id) {
       return list;
@@ -228,6 +246,7 @@ final Provider<bool> dataReadyProvider = Provider<bool>((Ref ref) {
       ref.watch(tryItemsProvider).value != null &&
       ref.watch(authorsProvider).value != null &&
       ref.watch(freshnessProvider).value != null &&
+      ref.watch(allShoppingListsProvider).value != null &&
       ref.watch(shoppingListsProvider).value != null &&
       ref.watch(shoppingItemsProvider).value != null &&
       ref.watch(settingsProvider).value != null;

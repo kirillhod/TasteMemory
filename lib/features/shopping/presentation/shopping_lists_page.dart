@@ -9,11 +9,10 @@ import '../../group/widgets/context_switcher.dart';
 import 'shopping_actions.dart';
 import 'shopping_list_screen.dart';
 
-/// S9 tab: personal shopping lists (local-only in stage 1).
-///
-/// Lists open inside the tab so the bottom navigation stays visible (quick
-/// switch to Scan). While a shopping trip is active, the tab shows that list
-/// directly instead of the list overview.
+/// S9 tab: shopping lists of the active context (Personal or the active group,
+/// ADR-040). Lists open inside the tab so the bottom navigation stays visible
+/// (quick switch to Scan). While a shopping trip is active, the tab shows that
+/// list directly instead of the list overview.
 class ShoppingListsPage extends ConsumerStatefulWidget {
   const ShoppingListsPage({super.key});
 
@@ -51,10 +50,14 @@ class _ShoppingListsPageState extends ConsumerState<ShoppingListsPage> {
     final AppLocalizations l10n = AppLocalizations.of(context);
     final List<ShoppingList> lists =
         ref.watch(shoppingListsProvider).value ?? const <ShoppingList>[];
-    final String? activeId = ref.watch(activeShoppingListIdProvider);
+    final ShoppingList? activeList = ref.watch(activeShoppingListProvider);
+    final String? activeId = activeList?.id;
     final String? shownId =
         _selectedListId ?? (activeId != null && !_browsingWhileActive ? activeId : null);
-    if (shownId != null && lists.any((ShoppingList list) => list.id == shownId)) {
+    final bool shownExists = shownId != null &&
+        (activeList?.id == shownId ||
+            lists.any((ShoppingList list) => list.id == shownId));
+    if (shownId != null && shownExists) {
       return ShoppingListScreen(
         key: ValueKey<String>('shoppingListScreen-$shownId'),
         listId: shownId,
@@ -69,6 +72,9 @@ class _ShoppingListsPageState extends ConsumerState<ShoppingListsPage> {
     for (final ShoppingItem item in items) {
       (byList[item.listId] ??= <ShoppingItem>[]).add(item);
     }
+    final bool groupContext = ref.watch(writeSpaceProvider) == Space.group;
+    final bool canWriteGroup = ref.watch(canWriteGroupProvider);
+    final bool canCreate = !groupContext || canWriteGroup;
 
     return Scaffold(
       appBar: AppBar(title: const GroupContextSwitcher()),
@@ -76,7 +82,7 @@ class _ShoppingListsPageState extends ConsumerState<ShoppingListsPage> {
         children: <Widget>[
           Expanded(
             child: lists.isEmpty
-                ? _EmptyShoppingLists(onCreate: _create)
+                ? _EmptyShoppingLists(onCreate: canCreate ? _create : null)
                 : ListView(
                     padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
                     children: <Widget>[
@@ -85,6 +91,7 @@ class _ShoppingListsPageState extends ConsumerState<ShoppingListsPage> {
                           list: list,
                           items: byList[list.id] ?? const <ShoppingItem>[],
                           isActive: activeId == list.id,
+                          canManage: list.space != Space.group || canWriteGroup,
                           onOpen: () => _openList(list),
                           onRename: () => _rename(list),
                           onDelete: () => _delete(list),
@@ -92,7 +99,7 @@ class _ShoppingListsPageState extends ConsumerState<ShoppingListsPage> {
                     ],
                   ),
           ),
-          if (lists.isNotEmpty)
+          if (lists.isNotEmpty && canCreate)
             SafeArea(
               top: false,
               child: Padding(
@@ -113,7 +120,7 @@ class _ShoppingListsPageState extends ConsumerState<ShoppingListsPage> {
   }
 
   Future<void> _create() async {
-    final ShoppingList? created = await createPersonalShoppingList(context, ref);
+    final ShoppingList? created = await createShoppingListForContext(context, ref);
     if (created == null || !mounted) {
       return;
     }
@@ -145,7 +152,7 @@ class _ShoppingListsPageState extends ConsumerState<ShoppingListsPage> {
     final bool confirmed = await showConfirmDialog(
       context,
       title: l10n.shoppingDeleteTitle,
-      body: l10n.shoppingDeleteBody,
+      body: list.space == Space.group ? l10n.shoppingDeleteGroupBody : l10n.shoppingDeleteBody,
       confirmLabel: l10n.shoppingDeleteConfirm,
     );
     if (!confirmed) {
@@ -165,7 +172,7 @@ class _ShoppingListsPageState extends ConsumerState<ShoppingListsPage> {
 class _EmptyShoppingLists extends StatelessWidget {
   const _EmptyShoppingLists({required this.onCreate});
 
-  final VoidCallback onCreate;
+  final VoidCallback? onCreate;
 
   @override
   Widget build(BuildContext context) {
@@ -190,12 +197,14 @@ class _EmptyShoppingLists extends StatelessWidget {
               style: theme.textTheme.bodyMedium,
               textAlign: TextAlign.center,
             ),
-            const SizedBox(height: 20),
-            FilledButton.icon(
-              onPressed: onCreate,
-              icon: const Icon(Icons.playlist_add),
-              label: Text(l10n.shoppingCreateAction),
-            ),
+            if (onCreate != null) ...<Widget>[
+              const SizedBox(height: 20),
+              FilledButton.icon(
+                onPressed: onCreate,
+                icon: const Icon(Icons.playlist_add),
+                label: Text(l10n.shoppingCreateAction),
+              ),
+            ],
           ],
         ),
       ),
@@ -210,6 +219,7 @@ class _ShoppingListCard extends StatelessWidget {
     required this.list,
     required this.items,
     required this.isActive,
+    required this.canManage,
     required this.onOpen,
     required this.onRename,
     required this.onDelete,
@@ -218,6 +228,7 @@ class _ShoppingListCard extends StatelessWidget {
   final ShoppingList list;
   final List<ShoppingItem> items;
   final bool isActive;
+  final bool canManage;
   final VoidCallback onOpen;
   final VoidCallback onRename;
   final VoidCallback onDelete;
@@ -238,7 +249,9 @@ class _ShoppingListCard extends StatelessWidget {
               ? theme.colorScheme.primaryContainer
               : theme.colorScheme.surfaceContainerHighest,
           child: Icon(
-            Icons.shopping_basket_outlined,
+            list.space == Space.group
+                ? Icons.group_outlined
+                : Icons.shopping_basket_outlined,
             color: isActive ? theme.colorScheme.onPrimaryContainer : theme.colorScheme.onSurfaceVariant,
           ),
         ),
@@ -248,6 +261,22 @@ class _ShoppingListCard extends StatelessWidget {
           crossAxisAlignment: WrapCrossAlignment.center,
           children: <Widget>[
             Text(list.name, style: theme.textTheme.titleMedium),
+            if (list.space == Space.group)
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                decoration: BoxDecoration(
+                  color: theme.colorScheme.secondaryContainer,
+                  borderRadius: BorderRadius.circular(999),
+                ),
+                child: Text(
+                  l10n.spaceGroup,
+                  style: TextStyle(
+                    fontSize: 11,
+                    fontWeight: FontWeight.w600,
+                    color: theme.colorScheme.onSecondaryContainer,
+                  ),
+                ),
+              ),
             if (isActive)
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
@@ -269,34 +298,36 @@ class _ShoppingListCard extends StatelessWidget {
         subtitle: Text(
           total == 0 ? l10n.shoppingNoItemsTitle : l10n.shoppingProgressLabel(taken, total),
         ),
-        trailing: PopupMenuButton<_ListMenuAction>(
-          onSelected: (_ListMenuAction action) {
-            switch (action) {
-              case _ListMenuAction.rename:
-                onRename();
-              case _ListMenuAction.delete:
-                onDelete();
-            }
-          },
-          itemBuilder: (BuildContext context) => <PopupMenuEntry<_ListMenuAction>>[
-            PopupMenuItem<_ListMenuAction>(
-              value: _ListMenuAction.rename,
-              child: ListTile(
-                contentPadding: EdgeInsets.zero,
-                leading: const Icon(Icons.edit_outlined),
-                title: Text(l10n.shoppingRenameAction),
+        trailing: !canManage
+            ? null
+            : PopupMenuButton<_ListMenuAction>(
+                onSelected: (_ListMenuAction action) {
+                  switch (action) {
+                    case _ListMenuAction.rename:
+                      onRename();
+                    case _ListMenuAction.delete:
+                      onDelete();
+                  }
+                },
+                itemBuilder: (BuildContext context) => <PopupMenuEntry<_ListMenuAction>>[
+                  PopupMenuItem<_ListMenuAction>(
+                    value: _ListMenuAction.rename,
+                    child: ListTile(
+                      contentPadding: EdgeInsets.zero,
+                      leading: const Icon(Icons.edit_outlined),
+                      title: Text(l10n.shoppingRenameAction),
+                    ),
+                  ),
+                  PopupMenuItem<_ListMenuAction>(
+                    value: _ListMenuAction.delete,
+                    child: ListTile(
+                      contentPadding: EdgeInsets.zero,
+                      leading: const Icon(Icons.delete_outline),
+                      title: Text(l10n.shoppingDeleteAction),
+                    ),
+                  ),
+                ],
               ),
-            ),
-            PopupMenuItem<_ListMenuAction>(
-              value: _ListMenuAction.delete,
-              child: ListTile(
-                contentPadding: EdgeInsets.zero,
-                leading: const Icon(Icons.delete_outline),
-                title: Text(l10n.shoppingDeleteAction),
-              ),
-            ),
-          ],
-        ),
       ),
     );
   }

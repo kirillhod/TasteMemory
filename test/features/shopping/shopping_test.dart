@@ -520,6 +520,128 @@ void main() {
     await unmountApp(tester);
   });
 
+  testWidgets('lists tab follows the active context; group lists are created in the group (ADR-040)', (
+    WidgetTester tester,
+  ) async {
+    useTallViewport(tester);
+    final TestHarness h = TestHarness();
+    addTearDown(h.close);
+    await h.onboard(withFamily: true);
+    final GroupManifest group = await h.repo.createGroup(name: 'Семья');
+    final ShoppingList personal = await h.repo.createShoppingList(name: 'Личный список');
+
+    await tester.pumpWidget(wrapApp(h, const ShoppingListsPage()));
+    await settleDatabase(tester);
+    // Group context: the context switcher shows the group, personal lists are hidden.
+    expect(find.text('Семья'), findsOneWidget);
+    expect(find.text('Личный список'), findsNothing);
+    expect(find.text('Списков пока нет'), findsOneWidget);
+
+    await tester.tap(find.text('Создать список'));
+    await tester.pumpAndSettle();
+    await tester.enterText(
+      find.descendant(of: find.byType(AlertDialog), matching: find.byType(TextField)),
+      'Групповой',
+    );
+    await tester.tap(find.widgetWithText(FilledButton, 'Сохранить'));
+    await tester.pumpAndSettle();
+    await settleDatabase(tester);
+    expect(find.byType(ShoppingListScreen), findsOneWidget);
+    final List<ShoppingList> groupLists =
+        (await tester.runAsync(() => h.repo.watchShoppingLists(space: Space.group, groupId: group.groupId).first))!;
+    expect(groupLists.single.name, 'Групповой');
+    expect(groupLists.single.groupId, group.groupId);
+
+    await tester.tap(find.byType(BackButton));
+    await tester.pumpAndSettle();
+    await settleDatabase(tester);
+    expect(find.text('Групповой'), findsOneWidget);
+    // Group lists carry a group badge in the overview.
+    expect(find.text('Группа'), findsOneWidget);
+
+    await tester.tap(find.byIcon(Icons.more_vert));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Удалить список'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('у всех участников группы'), findsOneWidget);
+    await tester.tap(find.widgetWithText(FilledButton, 'Удалить'));
+    await tester.pumpAndSettle();
+    await settleDatabase(tester);
+    expect(find.text('Списков пока нет'), findsOneWidget);
+    // Personal list survives the group list tombstone and is still local.
+    final List<ShoppingList>? personalLists = await tester.runAsync(
+      () => h.repo.watchShoppingLists(space: Space.personal).first,
+    );
+    expect(personalLists, hasLength(1));
+    expect((await h.repo.shoppingListById(personal.id)), isNotNull);
+    await unmountApp(tester);
+  });
+
+  testWidgets('group list: "for whom" assignee and group opinion hints in shopping mode (ADR-040)', (
+    WidgetTester tester,
+  ) async {
+    useTallViewport(tester);
+    final TestHarness h = TestHarness();
+    addTearDown(h.close);
+    await h.onboard(name: 'Я', withFamily: true);
+    await h.repo.createGroup(name: 'Семья');
+    final Product cheese =
+        await h.repo.quickAddProduct(gtin14: '05449000000996', name: 'Сыр');
+    await h.repo.putVerdict(
+      productRef: cheese.ref,
+      space: Space.group,
+      value: VerdictValue.buy,
+    );
+    await seedFamilyOpinion(
+      h,
+      productRef: cheese.ref,
+      productName: 'Сыр',
+      value: VerdictValue.never,
+      note: 'Не любит',
+    );
+    final ShoppingList list = await h.repo.createShoppingList(
+      name: 'Пикник',
+      space: Space.group,
+    );
+    await h.repo.addShoppingItem(
+      listId: list.id,
+      productRef: cheese.ref,
+      qtyNeeded: 2,
+      unit: 'шт',
+    );
+
+    await tester.pumpWidget(wrapApp(h, ShoppingListScreen(listId: list.id)));
+    await settleDatabase(tester);
+
+    // Plan mode: the item editor offers the group members ("for whom").
+    await tester.tap(find.text('Сыр'));
+    await tester.pumpAndSettle();
+    expect(find.text('Для кого'), findsOneWidget);
+    expect(find.text('Для всех'), findsOneWidget);
+    await tester.tap(find.text('👩 Мама'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.widgetWithText(FilledButton, 'Сохранить'));
+    await tester.pumpAndSettle();
+    await settleDatabase(tester);
+    expect(
+      (await h.repo.shoppingItemForProduct(list.id, cheese.ref))!.assigneeId,
+      'mom',
+    );
+    expect(find.text('Для: 👩 Мама'), findsOneWidget);
+    // Group opinions are shown in shopping mode, not in plan mode.
+    expect(find.textContaining('Для: Мама —'), findsNothing);
+
+    await tester.tap(find.byIcon(Icons.shopping_cart_checkout));
+    await tester.pumpAndSettle();
+    await settleDatabase(tester);
+    expect(find.text('Покупки начаты'), findsOneWidget);
+    // Pinned assignee verdict (never) + all active members' opinions.
+    expect(find.text('Для: Мама — Не беру'), findsOneWidget);
+    expect(find.byTooltip('Мама: Не беру'), findsOneWidget);
+    expect(find.byTooltip('Я: Беру'), findsOneWidget);
+    await unmountApp(tester);
+  });
+
   testWidgets('shopping list opens inside the Lists tab keeping bottom navigation for quick scan', (
     WidgetTester tester,
   ) async {
