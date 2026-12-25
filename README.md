@@ -124,6 +124,9 @@ Modern features (phase 1 + 0.9.0):
   theme mode + 5 accent palettes: forest, ocean, plum, terracotta, graphite; ADR-042),
   notification permission, trust model (what others see, soft roles, open JSON), Open
   Food Facts attribution (ODbL), personal backup (JSON/ZIP via SAF), group name and ID.
+  TasteMemory exports (ZIP/JSON) can also be opened from a file manager/messenger via
+  Android "Open with": filename structure is checked before reading, then the normal
+  preview/confirm import opens (ADR-045).
 - **S8 Manual add:** photo from gallery or camera (`flutter_image_compress`, stored only
   on the device) + name, extra code, duplicate suggestion, D4 merge preserving all
   authors' verdicts, aliases and try queue.
@@ -160,6 +163,15 @@ migrates the old single `group_manifest` setting into `group_manifests` (existin
 entries win, legacy key removed), and import validation errors use structured
 `ImportIssue` codes mapped to ru/en ARB texts instead of Russian strings in core. 246
 tests green.
+
+**v0.14.0 — "Open with" for exports (ADR-045):** Android offers TasteMemory for
+ZIP/JSON exports opened from a file manager or messenger. The filename structure is
+validated before reading (group JSON, group-with-photos ZIP, personal backup JSON;
+copy suffix ` (n)` allowed); invalid/foreign names are refused with the standard import
+dialog; valid files go through the usual preview → confirm → atomic import, including
+when the app was already running. No storage permissions, no size cap. Verified
+(2026-12-25): `flutter analyze` clean; 287 tests green; APK 0.14.0 (versionCode 2030)
+built; installation/device check over 0.13.0 — see below (supersedes 0.13.0).
 
 **v0.13.0 — S9 stage 3: post-purchase review (ADR-044):** after "Finish shopping" with
 fully taken items, a review sheet lists them with quick verdict buttons (written into the

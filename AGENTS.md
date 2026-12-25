@@ -26,8 +26,8 @@ SPEC wins. Decisions in SPEC §2 are fixed; new or disputed points go to
 - `v0.9.0`–`v0.10.2` (ADR-035–039): inline Lists, OFF details, verdict/product delete
   (keeps product), DB v8 legacy cleanup + localized import issues; ADR-040 group lists
   (DB v9 + UI, assignee, hints); ADR-041–044 product edit/appearance/photo/emoji/shopping
-  review (DB v10). Tags to `v0.13.0`.
-- Remaining: S9 live two-phone LAN check, SAF S6.6, live hotspot/Patrol/workmanager.
+  review (DB v10); ADR-045 open-with exports. Tags to `v0.14.0`.
+- Remaining: live two-phone LAN, SAF S6.6, hotspot/Patrol/workmanager.
 - Branch `main`; push only by owner.
 
 ## 3. Scope guard (SPEC §1, §11)
@@ -171,7 +171,7 @@ manual, try_queue, group, settings); `lib/l10n/` (ARB + generated). Symbols and 
 - **Providers:** Riverpod 3 only — `NotifierProvider`/`Provider`/`StreamProvider`/
   `FutureProvider` (no legacy `StateProvider`). Whole-table drift streams + in-memory
   filtering are intentional at personal scale (1000 products < 200 ms).
-- **UI:** Material import `package:material_ui/material_ui.dart` (not flutter/material).
+- **UI:** Material import `material_ui` (not flutter/material).
   All strings via `AppLocalizations` (ARB ru template + en; `flutter gen-l10n`). `HomeShell`
   keeps `IndexedStack` of 5 tabs (Products, Scan, Try, Lists, Group) via `homeTabProvider`;
   scanner stays mounted, camera on demand (Scan tab, 12 s sleep, background stop; ADR-027),
