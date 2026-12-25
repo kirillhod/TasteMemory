@@ -102,7 +102,10 @@ Modern features (phase 1 + 0.9.0):
 - **S3 Product card:** (a) my verdict — banner, verdict change, stars 1–5, note, group
   opinions (avatar/emoji) with > 24 h freshness and "left" badge, lock (D2 "Can't
   unsee") and delete (D3, tombstone; keeps the product in the catalog), product editing
-  (name, brand, photo) and explicit "Delete product" (local, confirmation);
+  (name, brand, photo, ingredients, allergens, quantity, categories, manufacturer,
+  origin; user edits are permanent and protected from OFF/merge, ADR-041), tap thumbnail
+  → full-screen zoomable photo (ADR-043) and explicit "Delete product" (local,
+  confirmation);
   (b) no verdict — 3 one-tap buttons + "Try"; (c) unknown product — quick add, async OFF
   enrichment, DataMatrix → GTIN-14 silently, weight code (prefix 2) → bind/create (D5).
 - **S4 Try queue:** queue, swipe "Rate" / "Remove", inexact daily reminder in the
@@ -116,10 +119,11 @@ Modern features (phase 1 + 0.9.0):
   leave/rejoin badge (S6.7), viewer/left read-only guard, group export (never personal)
   and "base gift" file import with preview and atomic merge. SAF folder (S6.6) is
   postponed; manual files remain the fallback.
-- **S7 Settings:** profile (name, emoji, avatar from gallery/camera), reminder window
-  (default 19–21), language (system / ru / en), notification permission, trust model
-  (what others see, soft roles, open JSON), Open Food Facts attribution (ODbL), personal
-  backup (JSON/ZIP via SAF), group name and ID.
+- **S7 Settings:** profile (name, single emoji, avatar from gallery/camera), reminder
+  window (default 19–21), language (system / ru / en), appearance (system/light/dark
+  theme mode + 5 accent palettes: forest, ocean, plum, terracotta, graphite; ADR-042),
+  notification permission, trust model (what others see, soft roles, open JSON), Open
+  Food Facts attribution (ODbL), personal backup (JSON/ZIP via SAF), group name and ID.
 - **S8 Manual add:** photo from gallery or camera (`flutter_image_compress`, stored only
   on the device) + name, extra code, duplicate suggestion, D4 merge preserving all
   authors' verdicts, aliases and try queue.
@@ -210,9 +214,10 @@ lib/
   core/
     models/                 freezed models + JSON (Product, Verdict, GroupManifest, ExportBundle…)
     gtin/ gs1/ barcode/     GTIN-14, GS1 AI 01, code resolver (EAN/UPC-E/weight/QR invite)
-    db/                     drift schema v9 (products+photo_hash+OFF details, verdicts+group_id,
-                            product_codes, try_items, authors+avatar, settings, group_freshness,
-                            shopping_lists+version/deleted, shopping_list_items+deleted)
+    db/                     drift schema v10 (products+photo_hash+OFF details+user_edited,
+                            verdicts+group_id, product_codes, try_items, authors+avatar,
+                            settings, group_freshness, shopping_lists+version/deleted,
+                            shopping_list_items+deleted)
     data/                   TasteMemoryRepository, setting keys, view models
     sync_core/              export format, merge, Invite, photo_archive (ZIP with photos)
     off/                    Open Food Facts (dio) + async OffEnricher

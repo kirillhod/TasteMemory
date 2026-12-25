@@ -322,26 +322,53 @@ void setUpTestHarness() {
   driftRuntimeOptions.dontWarnAboutMultipleDatabases = true;
 }
 
-Widget wrapApp(TestHarness h, Widget home, {List<Override> overrides = const <Override>[]}) {
+Widget wrapApp(
+  TestHarness h,
+  Widget home, {
+  List<Override> overrides = const <Override>[],
+  bool reactiveTheme = false,
+}) {
+  final List<Override> allOverrides = [
+    databaseProvider.overrideWithValue(h.db),
+    repositoryProvider.overrideWithValue(h.repo),
+    reminderGatewayProvider.overrideWithValue(h.reminders),
+    fileTransferProvider.overrideWithValue(h.files),
+    offClientProvider.overrideWithValue(h.off),
+    photoPickerProvider.overrideWithValue(h.photos),
+    lanSyncProvider.overrideWithValue(h.lan),
+    hotspotProvider.overrideWithValue(h.hotspot),
+    ...overrides,
+  ];
+  if (!reactiveTheme) {
+    return ProviderScope(
+      overrides: allOverrides,
+      child: MaterialApp(
+        debugShowCheckedModeBanner: false,
+        theme: AppTheme.light(),
+        locale: const Locale('ru'),
+        supportedLocales: AppLocalizations.supportedLocales,
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        home: home,
+      ),
+    );
+  }
   return ProviderScope(
-    overrides: [
-      databaseProvider.overrideWithValue(h.db),
-      repositoryProvider.overrideWithValue(h.repo),
-      reminderGatewayProvider.overrideWithValue(h.reminders),
-      fileTransferProvider.overrideWithValue(h.files),
-      offClientProvider.overrideWithValue(h.off),
-      photoPickerProvider.overrideWithValue(h.photos),
-      lanSyncProvider.overrideWithValue(h.lan),
-      hotspotProvider.overrideWithValue(h.hotspot),
-      ...overrides,
-    ],
-    child: MaterialApp(
-      debugShowCheckedModeBanner: false,
-      theme: AppTheme.light(),
-      locale: const Locale('ru'),
-      supportedLocales: AppLocalizations.supportedLocales,
-      localizationsDelegates: AppLocalizations.localizationsDelegates,
-      home: home,
+    overrides: allOverrides,
+    child: Consumer(
+      builder: (BuildContext context, WidgetRef ref, Widget? _) {
+        final AppAccent accent = ref.watch(appAccentProvider);
+        final ThemeMode themeMode = ref.watch(appThemeModeProvider);
+        return MaterialApp(
+          debugShowCheckedModeBanner: false,
+          theme: AppTheme.light(accent: accent),
+          darkTheme: AppTheme.dark(accent: accent),
+          themeMode: themeMode,
+          locale: const Locale('ru'),
+          supportedLocales: AppLocalizations.supportedLocales,
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          home: home,
+        );
+      },
     ),
   );
 }

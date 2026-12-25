@@ -8,8 +8,9 @@ import '../../core/ui/photo_pick_flow.dart';
 import '../../core/ui/product_thumb.dart';
 import '../../l10n/generated/app_localizations.dart';
 
-/// Edits product info after creation: name, brand and photo (camera or gallery).
-/// The product key (`ref`) never changes, so verdicts and codes stay attached.
+/// Edits product info after creation: name, brand, photo (camera or gallery) and
+/// all composition/characteristic fields. The product key (`ref`) never changes,
+/// so verdicts and codes stay attached.
 class ProductEditScreen extends ConsumerStatefulWidget {
   const ProductEditScreen({super.key, required this.productRef});
 
@@ -22,6 +23,12 @@ class ProductEditScreen extends ConsumerStatefulWidget {
 class _ProductEditScreenState extends ConsumerState<ProductEditScreen> {
   final TextEditingController _name = TextEditingController();
   final TextEditingController _brand = TextEditingController();
+  final TextEditingController _ingredients = TextEditingController();
+  final TextEditingController _allergens = TextEditingController();
+  final TextEditingController _quantity = TextEditingController();
+  final TextEditingController _categories = TextEditingController();
+  final TextEditingController _manufacturer = TextEditingController();
+  final TextEditingController _origin = TextEditingController();
   bool _seeded = false;
   String? _photoPath;
   bool _nameError = false;
@@ -31,6 +38,12 @@ class _ProductEditScreenState extends ConsumerState<ProductEditScreen> {
   void dispose() {
     _name.dispose();
     _brand.dispose();
+    _ingredients.dispose();
+    _allergens.dispose();
+    _quantity.dispose();
+    _categories.dispose();
+    _manufacturer.dispose();
+    _origin.dispose();
     super.dispose();
   }
 
@@ -41,6 +54,12 @@ class _ProductEditScreenState extends ConsumerState<ProductEditScreen> {
     _seeded = true;
     _name.text = product.name;
     _brand.text = product.brand ?? '';
+    _ingredients.text = product.ingredients ?? '';
+    _allergens.text = product.allergens ?? '';
+    _quantity.text = product.quantity ?? '';
+    _categories.text = product.categories ?? '';
+    _manufacturer.text = product.manufacturer ?? '';
+    _origin.text = product.origin ?? '';
     _photoPath = product.photoPath;
   }
 
@@ -72,6 +91,12 @@ class _ProductEditScreenState extends ConsumerState<ProductEditScreen> {
         name: _name.text,
         brand: _brand.text,
         photoPath: _photoPath,
+        ingredients: _ingredients.text,
+        allergens: _allergens.text,
+        quantity: _quantity.text,
+        categories: _categories.text,
+        manufacturer: _manufacturer.text,
+        origin: _origin.text,
       );
       if (!mounted) {
         return;
@@ -196,6 +221,66 @@ class _ProductEditScreenState extends ConsumerState<ProductEditScreen> {
             textCapitalization: TextCapitalization.words,
             decoration: InputDecoration(
               labelText: l10n.productEditBrandLabel,
+              border: const OutlineInputBorder(),
+            ),
+          ),
+          const SizedBox(height: 20),
+          Text(
+            l10n.cardDetailsTitle,
+            style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700),
+          ),
+          const SizedBox(height: 10),
+          TextField(
+            controller: _ingredients,
+            textCapitalization: TextCapitalization.sentences,
+            minLines: 1,
+            maxLines: 4,
+            decoration: InputDecoration(
+              labelText: l10n.cardDetailsIngredients,
+              border: const OutlineInputBorder(),
+            ),
+          ),
+          const SizedBox(height: 12),
+          TextField(
+            controller: _allergens,
+            textCapitalization: TextCapitalization.sentences,
+            decoration: InputDecoration(
+              labelText: l10n.cardDetailsAllergens,
+              border: const OutlineInputBorder(),
+            ),
+          ),
+          const SizedBox(height: 12),
+          TextField(
+            controller: _quantity,
+            decoration: InputDecoration(
+              labelText: l10n.cardDetailsQuantity,
+              border: const OutlineInputBorder(),
+            ),
+          ),
+          const SizedBox(height: 12),
+          TextField(
+            controller: _categories,
+            textCapitalization: TextCapitalization.sentences,
+            decoration: InputDecoration(
+              labelText: l10n.cardDetailsCategories,
+              border: const OutlineInputBorder(),
+            ),
+          ),
+          const SizedBox(height: 12),
+          TextField(
+            controller: _manufacturer,
+            textCapitalization: TextCapitalization.words,
+            decoration: InputDecoration(
+              labelText: l10n.cardDetailsManufacturer,
+              border: const OutlineInputBorder(),
+            ),
+          ),
+          const SizedBox(height: 12),
+          TextField(
+            controller: _origin,
+            textCapitalization: TextCapitalization.sentences,
+            decoration: InputDecoration(
+              labelText: l10n.cardDetailsOrigin,
               border: const OutlineInputBorder(),
             ),
           ),

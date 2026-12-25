@@ -503,6 +503,9 @@ class AppLocalizationsRu extends AppLocalizations {
       'Бренд, фото и характеристики: Open Food Facts (ODbL)';
 
   @override
+  String get cardPhotoOpen => 'Открыть фото';
+
+  @override
   String get cardDetailsTitle => 'Состав и характеристики';
 
   @override
@@ -1237,6 +1240,39 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get settingsLanguageSection => 'Язык';
+
+  @override
+  String get settingsAppearanceSection => 'Оформление';
+
+  @override
+  String get settingsThemeModeLabel => 'Тема';
+
+  @override
+  String get themeModeSystem => 'Системная';
+
+  @override
+  String get themeModeLight => 'Светлая';
+
+  @override
+  String get themeModeDark => 'Тёмная';
+
+  @override
+  String get settingsAccentLabel => 'Акцентный цвет';
+
+  @override
+  String get accentForest => 'Лес';
+
+  @override
+  String get accentOcean => 'Океан';
+
+  @override
+  String get accentPlum => 'Слива';
+
+  @override
+  String get accentTerracotta => 'Терракота';
+
+  @override
+  String get accentGraphite => 'Графит';
 
   @override
   String get languageSystem => 'Как в системе';

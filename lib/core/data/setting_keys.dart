@@ -6,6 +6,12 @@ abstract final class SettingKeys {
 
   /// UI / notification language: 'system' (default), 'ru' or 'en'.
   static const String appLanguage = 'app_language';
+
+  /// Accent palette id (AppAccent.id; default 'forest').
+  static const String appAccent = 'app_accent';
+
+  /// Theme mode: 'system' (default), 'light' or 'dark'.
+  static const String appThemeMode = 'app_theme_mode';
   static const String reminderEnabled = 'reminder_enabled';
   static const String reminderStartHour = 'reminder_start_hour';
   static const String reminderEndHour = 'reminder_end_hour';

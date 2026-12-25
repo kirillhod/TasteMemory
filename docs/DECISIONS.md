@@ -1076,6 +1076,62 @@ working assumptions were accepted. Disputed items go to "Open questions" for the
   `flutter analyze` clean. Remaining: live two-phone LAN check and S9 stage 3
   polish/verdict-queue linkage.
 
+## ADR-041. Editable product characteristics with permanent user-edited protection
+
+- **Date:** 2026-12-25
+- **Status:** accepted/implemented (v0.12.0)
+- **Decision:** `ProductEditScreen` edits all product fields: name, brand, photo,
+  ingredients, allergens, quantity, categories, manufacturer, origin (the product key
+  `ref`/GTIN never changes). `updateProduct` takes optional `ingredients`, `allergens`,
+  `quantity`, `categories`, `manufacturer`, `origin`; omitted keeps the value, `null`/
+  blank clears it to `null`. Every `updateProduct` call sets `Product.userEdited`
+  (JSON `user_edited`, default false for old files; DB v10 `products.user_edited`).
+  OFF enrichment refuses to touch a `userEdited` product (no overwrite, no refill of
+  cleared fields). `mergeProduct`: a `userEdited` record wins over an OFF-only record
+  regardless of `updatedAt`, its blank fields stay blank, and `userEdited` is OR-ed;
+  two unedited records keep the old later-`updatedAt` + blank-fill rule. Any user edit
+  (including clearing a field or photo) is therefore permanent across OFF and sync.
+- **Why:** OFF data is often incomplete/outdated; the maintainer wants to build and maintain
+  an authoritative personal product base, with intentional clears surviving sync.
+- **Consequences:** `Product`/DB v10 migration (guarded `add_column`), export/import
+  compatibility (optional `user_edited`), OFF skip, merge rule change (tests in
+  `merge_test`, `export_format_test`, `editing_avatar_test`, `repository_invariants_test`,
+  `db_smoke_test`, widget test `product_edit_fields_test`). Non-edited OFF products keep
+  filling as before.
+
+## ADR-042. Appearance: accent palettes and theme mode
+
+- **Date:** 2026-12-25
+- **Status:** accepted/implemented (v0.12.0)
+- **Decision:** five curated accent seeds (`AppAccent`: forest #006D4E, ocean #1565C0,
+  plum #6A3D9A, terracotta #B0512F, graphite #455A64) generate Material 3 light/dark
+  schemes via `ColorScheme.fromSeed`; `AppTheme.light/dark(accent:)` keeps forest as
+  default. Settings keys `app_accent` (default `forest`) and `app_theme_mode`
+  (`system`/`light`/`dark`, default `system`); providers feed `MaterialApp` in `app.dart`.
+  Settings "Appearance" section has a theme-mode segmented button and accent chips with
+  live preview; both settings are local-only and never exported. No free color picker.
+- **Why:** maintainer wanted real, well-matched accent choices and explicit system/light/dark
+  control while preserving automatic system theme as the default.
+- **Consequences:** `app_theme_test` checks palette distinctness and WCAG contrast
+  (≥4.5) in both brightnesses; widget test `settings_appearance_test` checks persistence
+  and live theme application; settings remain device-local.
+
+## ADR-043. Full-screen product photo viewer and single-emoji profile input
+
+- **Date:** 2026-12-25
+- **Status:** accepted/implemented (v0.12.0)
+- **Decision:** tapping the product-card thumbnail (when a local photo or OFF image URL
+  exists) opens `ProductPhotoViewer` full-screen with pinch-zoom (`InteractiveViewer`);
+  no photo means no tap target. Multiple photos per product are deferred (agreed
+  2026-12-25): single content-addressed photo keeps the export/ZIP/merge invariants
+  simple. Profile/avatar emoji is limited to one grapheme cluster (`normalizeEmoji`,
+  `SingleEmojiInputFormatter`, `characters` from Flutter), applies at input/save and at
+  avatar render for legacy/foreign values; empty falls back to `🙂`.
+- **Why:** maintainer wanted to inspect product photos closely and reported that arbitrary
+  long text in the emoji field broke the avatar preview.
+- **Consequences:** new `product_photo_viewer.dart`, `emoji_input.dart`, tests
+  `product_photo_viewer_test`, `emoji_input_test`, `settings_appearance_test`.
+
 ## Open questions to the maintainer
 
 | # | Question | When an answer is needed | What the agent does until then |

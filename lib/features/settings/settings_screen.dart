@@ -1,3 +1,4 @@
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -7,7 +8,9 @@ import '../../core/l10n/app_locale.dart';
 import '../../core/models/models.dart';
 import '../../core/providers.dart';
 import '../../core/sync_core/export_format.dart';
+import '../../core/theme/app_theme.dart';
 import '../../core/ui/avatar_picker.dart';
+import '../../core/ui/emoji_input.dart';
 import '../../l10n/generated/app_localizations.dart';
 import '../group/group_export.dart';
 import 'trust_info_screen.dart';
@@ -56,9 +59,12 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     _busy = true;
     final AppLocalizations l10n = AppLocalizations.of(context);
     try {
+      final String emoji = _emoji.text.trim().isEmpty
+          ? normalizeEmoji(me.emoji)
+          : normalizeEmoji(_emoji.text);
       await ref.read(repositoryProvider).updateProfile(
         name: _name.text,
-        emoji: _emoji.text.trim().isEmpty ? me.emoji : _emoji.text.trim(),
+        emoji: emoji,
         avatar: _avatar,
       );
       _snack(l10n.settingsProfileSaved);
@@ -98,6 +104,19 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
 
   Future<void> _setLanguage(String value) async {
     await ref.read(repositoryProvider).setSetting(SettingKeys.appLanguage, value);
+  }
+
+  Future<void> _setThemeMode(ThemeMode mode) async {
+    final String value = switch (mode) {
+      ThemeMode.light => 'light',
+      ThemeMode.dark => 'dark',
+      ThemeMode.system => 'system',
+    };
+    await ref.read(repositoryProvider).setSetting(SettingKeys.appThemeMode, value);
+  }
+
+  Future<void> _setAccent(AppAccent accent) async {
+    await ref.read(repositoryProvider).setSetting(SettingKeys.appAccent, accent.id);
   }
 
   Future<void> _saveGroupName() async {
@@ -154,7 +173,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     if (!_seeded && me != null) {
       _seeded = true;
       _name.text = me.name;
-      _emoji.text = me.emoji;
+      _emoji.text = normalizeEmoji(me.emoji);
       _avatar = me.avatar;
     }
     final Map<String, String> settings = ref.watch(settingsProvider).value ?? const <String, String>{};
@@ -164,6 +183,8 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     final bool? notificationsAllowed = ref.watch(notificationsEnabledProvider).value;
     final String rawLanguage = settings[SettingKeys.appLanguage] ?? appLanguageSystem;
     final String language = rawLanguage == 'ru' || rawLanguage == 'en' ? rawLanguage : appLanguageSystem;
+    final ThemeMode themeMode = ref.watch(appThemeModeProvider);
+    final AppAccent currentAccent = ref.watch(appAccentProvider);
 
     return Scaffold(
       appBar: AppBar(title: Text(l10n.settingsTitle)),
@@ -174,7 +195,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
           Text(l10n.avatarLabel, style: theme.textTheme.titleSmall),
           const SizedBox(height: 8),
           AvatarPicker(
-            emoji: _emoji.text.trim().isEmpty ? '🙂' : _emoji.text.trim(),
+            emoji: normalizeEmoji(_emoji.text),
             avatar: _avatar,
             onChanged: (String? value) => setState(() => _avatar = value),
           ),
@@ -198,6 +219,9 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                 width: 88,
                 child: TextField(
                   controller: _emoji,
+                  inputFormatters: const <TextInputFormatter>[
+                    SingleEmojiInputFormatter(),
+                  ],
                   onChanged: (_) => setState(() {}),
                   decoration: InputDecoration(
                     labelText: l10n.settingsEmojiLabel,
@@ -272,6 +296,45 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
             ],
             selected: <String>{language},
             onSelectionChanged: (Set<String> selection) => _setLanguage(selection.first),
+          ),
+          const Divider(height: 32),
+
+          _SectionTitle(l10n.settingsAppearanceSection),
+          Text(l10n.settingsThemeModeLabel, style: theme.textTheme.titleSmall),
+          const SizedBox(height: 6),
+          SegmentedButton<ThemeMode>(
+            segments: <ButtonSegment<ThemeMode>>[
+              ButtonSegment<ThemeMode>(
+                value: ThemeMode.system,
+                label: Text(l10n.themeModeSystem),
+              ),
+              ButtonSegment<ThemeMode>(
+                value: ThemeMode.light,
+                label: Text(l10n.themeModeLight),
+              ),
+              ButtonSegment<ThemeMode>(
+                value: ThemeMode.dark,
+                label: Text(l10n.themeModeDark),
+              ),
+            ],
+            selected: <ThemeMode>{themeMode},
+            onSelectionChanged: (Set<ThemeMode> selection) =>
+                _setThemeMode(selection.first),
+          ),
+          const SizedBox(height: 14),
+          Text(l10n.settingsAccentLabel, style: theme.textTheme.titleSmall),
+          const SizedBox(height: 8),
+          Wrap(
+            spacing: 8,
+            runSpacing: 8,
+            children: <Widget>[
+              for (final AppAccent accent in AppAccent.values)
+                _AccentChoice(
+                  accent: accent,
+                  selected: accent == currentAccent,
+                  onTap: () => _setAccent(accent),
+                ),
+            ],
           ),
           const Divider(height: 32),
 
@@ -402,6 +465,39 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
           Text(l10n.settingsVersion(kAppVersion), style: theme.textTheme.bodySmall),
         ],
       ),
+    );
+  }
+}
+
+class _AccentChoice extends StatelessWidget {
+  const _AccentChoice({
+    required this.accent,
+    required this.selected,
+    required this.onTap,
+  });
+
+  final AppAccent accent;
+  final bool selected;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final AppLocalizations l10n = AppLocalizations.of(context);
+    final Brightness brightness = Theme.of(context).brightness;
+    final Color swatch =
+        ColorScheme.fromSeed(seedColor: accent.seed, brightness: brightness).primary;
+    final String label = switch (accent) {
+      AppAccent.forest => l10n.accentForest,
+      AppAccent.ocean => l10n.accentOcean,
+      AppAccent.plum => l10n.accentPlum,
+      AppAccent.terracotta => l10n.accentTerracotta,
+      AppAccent.graphite => l10n.accentGraphite,
+    };
+    return ChoiceChip(
+      avatar: CircleAvatar(backgroundColor: swatch, radius: 9),
+      label: Text(label),
+      selected: selected,
+      onSelected: (_) => onTap(),
     );
   }
 }

@@ -8,6 +8,7 @@ import '../../../core/data/view_models.dart';
 import '../../../core/models/models.dart';
 import '../../../core/providers.dart';
 import '../../../core/ui/confirm_dialog.dart';
+import '../../../core/ui/product_photo_viewer.dart';
 import '../../../core/ui/product_thumb.dart';
 import '../../../core/ui/profile_avatar.dart';
 import '../../../core/ui/status_badge.dart';
@@ -476,7 +477,16 @@ class _ProductCardScreenState extends ConsumerState<ProductCardScreen> {
           Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: <Widget>[
-              ProductThumb(product: product, size: 72),
+              if (productHasPhoto(product))
+                Tooltip(
+                  message: l10n.cardPhotoOpen,
+                  child: GestureDetector(
+                    onTap: () => unawaited(showProductPhotoViewer(context, product)),
+                    child: ProductThumb(product: product, size: 72),
+                  ),
+                )
+              else
+                ProductThumb(product: product, size: 72),
               const SizedBox(width: 14),
               Expanded(
                 child: Column(

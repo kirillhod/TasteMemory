@@ -25,7 +25,8 @@ SPEC wins. Decisions in SPEC §2 are fixed; new or disputed points go to
 - `v0.6.x`–`v0.8.0` (ADR-028–034): LAN/hotspot/roles, multi-group stages 1–2 (DB v5).
 - `v0.9.0`–`v0.10.2` (ADR-035–039): inline Lists, OFF details, verdict/product delete
   (keeps product), DB v8 legacy cleanup + localized import issues; ADR-040 group lists
-  (sync core DB v9 + UI, assignee, opinion hints). Tags to `v0.11.1`.
+  (DB v9 + UI, assignee, hints); ADR-041–043 product edit/appearance/photo/emoji
+  (DB v10). Tags to `v0.11.1`.
 - Remaining: S9 live two-phone LAN check, SAF S6.6, live hotspot/Patrol/workmanager.
 - Branch `main`; push only by owner.
 
@@ -115,8 +116,9 @@ manual, try_queue, group, settings); `lib/l10n/` (ARB + generated). Symbols and 
   GTIN). Decode before any write; import is one transaction (`importBundle`).
 - **Merge** (`core/sync_core/merge.dart`): `mergeVerdict` — higher version wins; equal
   versions — deterministic tie-break by `canonicalJson` (commutative/idempotent); never
-  cross-author LWW by time. `mergeProduct` — by ref, later `updatedAt` wins, empty fields
-  filled. `mergeManifest(local, incoming)`: own group keeps id/name/key, foreign authors
+  cross-author LWW by time. `mergeProduct` — by ref, user-edited wins, else later
+  `updatedAt`, blanks filled (ADR-041). `mergeManifest(local, incoming)`: own group keeps
+  id/name/key, foreign authors
   added, foreign `owner` → `editor`; own group id takes the later name by
   `name_updated_at`; no local group → adopt manifest, me as `owner`. Changing merge
   rules requires updating `test/core/merge_test.dart` and `repository_invariants_test`.
@@ -129,27 +131,28 @@ manual, try_queue, group, settings); `lib/l10n/` (ARB + generated). Symbols and 
   QR `tastememory://invite?...` → `InviteQrCode` (never a product card); else
   `UnknownCode`. Unverified check digit is rejected.
 - **Settings:** `settings` table keys in `core/data/setting_keys.dart` (profile,
-  `app_language` system/ru/en, reminder window 19–21, flags, manifest JSON). Never
-  exported.
+  `app_language`, `app_accent`/`app_theme_mode`, reminder window 19–21, flags, manifests).
+  Never exported.
 - **Group manifest:** `group_id` UUID v4, `name`, 128-bit hex `key`, `members`,
   `name_updated_at`; `updateGroupName` changes only name + timestamp, id/key stable.
 - **Profile/avatar:** `AuthorProfile.avatar` / `GroupMember.avatar` is an optional data URI
   (compressed ≤256 px WebP, JPEG fallback), included in manifest and export; fallback
   emoji. `updateProfile(avatar: ...)`: omitted = keep, `null` = remove. DB columns:
   v2 avatar, v3 `products.photo_hash`, v4 `verdicts.group_id`, v5 `group_freshness`,
-  v6 `shopping_lists`/`shopping_list_items`, v9 list `version`/`deleted` + item `deleted`.
+  v6 shopping tables, v9 shopping tombstones, v10 `products.user_edited`.
 - **Group shopping lists (ADR-040):** list PK `id`, line logical key `(listId, productRef)`;
   `takenQty` local-only never serialized; merge by version + `canonicalJson`; group bundle
   lists only `space==group && groupId==manifest.groupId`; personal lists never exported.
-- **Product edit:** `updateProduct(ref, name, brand, photoPath)` changes metadata only;
-  ref/verdicts/aliases untouched; `updatedAt` bumped (wins in merge); `OffEnricher` never
-  overwrites a user-entered name (only fallback "Product NNNN"/"Товар NNNN").
+- **Product edit (ADR-041):** `updateProduct` edits name, brand, photo and all OFF
+  details (omitted keeps, null/blank clears); ref/verdicts/aliases untouched; marks
+  `userEdited` — OFF skips it and merge prefers edited record keeping blanks;
+  `updatedAt` bumped. OFF fallback names "Product NNNN"/"Товар NNNN" only.
 - **Photo transfer (Q7/ADR-026):** `Product.photoHash` = SHA-256 of the local file; JSON
   export is metadata only; ZIP "export with photos" (`core/sync_core/photo_archive.dart`)
   contains `tastememory-export.json` + `photos/<sha256>.webp`; `importBundle(bundle,
   photos:)` writes `docs/photos/<hash>.<ext>` and updates `photoPath` only if the winning
   product's `photoHash` matches; an older photo never overwrites a newer one.
-  `TasteMemoryRepository.collectPhotoBytes` collects bytes for export.
+  `collectPhotoBytes` collects bytes for export.
 - **Photo picking:** `PhotoPicker.pickAndCompress({source})` / `pickAvatar({source})`;
   `PhotoSource.gallery | camera`; UI sheet `showPhotoSourceSheet`.
 - **Shopping lists (S9/ADR-035):** every item references a catalog product (manual product
@@ -168,20 +171,18 @@ manual, try_queue, group, settings); `lib/l10n/` (ARB + generated). Symbols and 
 - **Providers:** Riverpod 3 only — `NotifierProvider`/`Provider`/`StreamProvider`/
   `FutureProvider` (no legacy `StateProvider`). Whole-table drift streams + in-memory
   filtering are intentional at personal scale (1000 products < 200 ms).
-- **UI:** Material import is `package:material_ui/material_ui.dart` (not
-  `flutter/material.dart`). All user strings via `AppLocalizations` (ARB ru template + en
-  in sync; `flutter gen-l10n` after ARB edits). `HomeShell` keeps `IndexedStack` of 5 tabs
-  (Products, Scan, Try, Lists, Group) driven by `homeTabProvider`; scanner stays mounted,
-  camera on demand (active Scan tab, 12 s sleep after leaving, stops in background;
-  ADR-027), callbacks only when tab active, route current, `_busy` false; `ScanDebouncer`.
-  Scanner is always dark (`AppTheme.dark()` + `ScannerColors`). S3 card: (a) my verdict, (b) 3 buttons,
-  (c) unknown → `UnknownProductScreen`. Freshness > 24 h only for foreign data of active
-  group; "left" from `manifest.member.leftAt`. `ManualAddScreen` pops `productRef`; caller
-  opens card. OFF is fire-and-forget; photos `image_picker` → `flutter_image_compress`
-  (quality 80, ≤1024 px) → `docs/photos/`. Reminders: only
-  `AndroidScheduleMode.inexactAllowWhileIdle`, one daily repeat at `startHour`;
-  `SCHEDULE_EXACT_ALARM`/`USE_EXACT_ALARM`/full-screen/foreground forbidden (invariant test);
-  texts follow `app_language` (ru/en).
+- **UI:** Material import `package:material_ui/material_ui.dart` (not flutter/material).
+  All strings via `AppLocalizations` (ARB ru template + en; `flutter gen-l10n`). `HomeShell`
+  keeps `IndexedStack` of 5 tabs (Products, Scan, Try, Lists, Group) via `homeTabProvider`;
+  scanner stays mounted, camera on demand (Scan tab, 12 s sleep, background stop; ADR-027),
+  callbacks only when active/current and `_busy` false; `ScanDebouncer`. Scanner is always
+  dark (`AppTheme.dark()` + `ScannerColors`). S3 card: (a) my verdict, (b) 3 buttons,
+  (c) unknown → `UnknownProductScreen`. Freshness > 24 h only foreign data of active group;
+  "left" from `manifest.member.leftAt`. `ManualAddScreen` pops `productRef`; caller opens
+  card. OFF fire-and-forget; photos `image_picker` → `flutter_image_compress` (quality 80,
+  ≤1024 px) → `docs/photos/`. Reminders: `inexactAllowWhileIdle` only, once daily at
+  `startHour`; exact alarms/full-screen/foreground forbidden (invariant test); texts follow
+  `app_language` (ru/en).
 
 Invariant tests: `test/data/repository_invariants_test.dart`, `test/core/merge_test.dart`,
 `test/core/export_format_test.dart`, `test/invariants/platform_invariants_test.dart`.

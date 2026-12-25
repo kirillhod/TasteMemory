@@ -290,4 +290,41 @@ void main() {
     expect(updated.version, 2);
     expect(updated.deleted, isTrue);
   });
+
+  test('v9 -> v10 migration adds products.user_edited and keeps rows', () async {
+    final Directory dir = Directory.systemTemp.createTempSync('tm_mig_v10_');
+    addTearDown(() {
+      try {
+        dir.deleteSync(recursive: true);
+      } on Object {
+        // best-effort cleanup
+      }
+    });
+    final File file = File('${dir.path}/tastememory.sqlite');
+    final AppDatabase setup = AppDatabase(openAppDatabaseFile(file));
+    await setup.into(setup.products).insert(
+      ProductsCompanion.insert(
+        ref: '04605825007430',
+        localId: 'local-1',
+        gtin: const Value<String?>('04605825007430'),
+        name: 'Йогурт',
+        source: ProductSource.off,
+        createdAt: DateTime.utc(2026, 12, 25),
+      ),
+    );
+    // Simulate a v9 database: remove the v10 column and lower user_version.
+    await setup.customStatement('ALTER TABLE products DROP COLUMN user_edited');
+    await setup.customStatement('PRAGMA user_version = 9');
+    await setup.close();
+
+    final AppDatabase reopened = AppDatabase(openAppDatabaseFile(file));
+    addTearDown(reopened.close);
+    final ProductRow product = await reopened.select(reopened.products).getSingle();
+    expect(product.name, 'Йогурт');
+    expect(product.userEdited, isFalse);
+    await (reopened.update(reopened.products)
+          ..where((t) => t.ref.equals('04605825007430')))
+        .write(const ProductsCompanion(userEdited: Value<bool>(true)));
+    expect((await reopened.select(reopened.products).getSingle()).userEdited, isTrue);
+  });
 }

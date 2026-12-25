@@ -25,14 +25,16 @@ class TasteMemoryApp extends ConsumerWidget {
     final bool onboarded = ref.watch(onboardedProvider);
     final String? language = ref.watch(appLanguageProvider);
     final Locale? forcedLocale = language == 'ru' || language == 'en' ? Locale(language!) : null;
+    final AppAccent accent = ref.watch(appAccentProvider);
+    final ThemeMode themeMode = ref.watch(appThemeModeProvider);
 
     return MaterialApp(
       onGenerateTitle: (BuildContext context) =>
           AppLocalizations.of(context).appTitle,
       debugShowCheckedModeBanner: false,
-      theme: AppTheme.light(),
-      darkTheme: AppTheme.dark(),
-      themeMode: ThemeMode.system,
+      theme: AppTheme.light(accent: accent),
+      darkTheme: AppTheme.dark(accent: accent),
+      themeMode: themeMode,
       locale: forcedLocale,
       localeResolutionCallback: resolveAppLocale,
       supportedLocales: AppLocalizations.supportedLocales,

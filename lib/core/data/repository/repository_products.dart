@@ -149,6 +149,10 @@ mixin _ProductOps on _RepositoryCore {
     if (existing == null) {
       return;
     }
+    // The user took ownership of this card: OFF never overwrites/refills it.
+    if (existing.userEdited) {
+      return;
+    }
     String? cleanOrKeep(String? incoming, String? current) {
       if (incoming == null) {
         return current;
@@ -193,13 +197,21 @@ mixin _ProductOps on _RepositoryCore {
     await db.into(db.products).insertOnConflictUpdate(_productCompanion(updated));
   }
 
-  /// Edits product info (name, brand, photo). Never changes the product key.
-  /// Omitted optional fields keep their current values; pass `null` to clear.
+  /// Edits product info and all characteristics (name, brand, photo, composition
+  /// and details). Never changes the product key. Omitted optional fields keep
+  /// their current values; pass `null` or a blank string to clear. Any call
+  /// marks the product as user-edited, so OFF enrichment stops touching it.
   Future<Product> updateProduct({
     required String ref,
     required String name,
     Object? brand = _unsetValue,
     Object? photoPath = _unsetValue,
+    Object? ingredients = _unsetValue,
+    Object? allergens = _unsetValue,
+    Object? quantity = _unsetValue,
+    Object? categories = _unsetValue,
+    Object? manufacturer = _unsetValue,
+    Object? origin = _unsetValue,
   }) async {
     final Product? existing = await productByRef(ref);
     if (existing == null) {
@@ -209,17 +221,33 @@ mixin _ProductOps on _RepositoryCore {
     if (cleanName.isEmpty) {
       throw ArgumentError.value(name, 'name', 'empty product name');
     }
-    final String? rawBrand = identical(brand, _unsetValue) ? existing.brand : brand as String?;
-    final String? cleanBrand = rawBrand == null || rawBrand.trim().isEmpty ? null : rawBrand.trim();
+    String? cleanOrKeep(Object? raw, String? current) {
+      if (identical(raw, _unsetValue)) {
+        return current;
+      }
+      final String? value = raw as String?;
+      if (value == null || value.trim().isEmpty) {
+        return null;
+      }
+      return value.trim();
+    }
+
     final String? nextPhoto = identical(photoPath, _unsetValue) ? existing.photoPath : photoPath as String?;
     final String? nextPhotoHash = nextPhoto == existing.photoPath
         ? existing.photoHash ?? _RepositoryCore.photoHashForPath(nextPhoto)
         : _RepositoryCore.photoHashForPath(nextPhoto);
     final Product updated = existing.copyWith(
       name: cleanName,
-      brand: cleanBrand,
+      brand: cleanOrKeep(brand, existing.brand),
       photoPath: nextPhoto,
       photoHash: nextPhotoHash,
+      ingredients: cleanOrKeep(ingredients, existing.ingredients),
+      allergens: cleanOrKeep(allergens, existing.allergens),
+      quantity: cleanOrKeep(quantity, existing.quantity),
+      categories: cleanOrKeep(categories, existing.categories),
+      manufacturer: cleanOrKeep(manufacturer, existing.manufacturer),
+      origin: cleanOrKeep(origin, existing.origin),
+      userEdited: true,
       updatedAt: _now(),
     );
     await db.into(db.products).insertOnConflictUpdate(_productCompanion(updated));

@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_ui/material_ui.dart' show ThemeMode;
 
 import 'data/tastememory_repository.dart';
 import 'data/setting_keys.dart';
@@ -16,6 +17,7 @@ import 'reminders/reminder_gateway.dart';
 import 'sync_core/background_sync.dart';
 import 'sync_core/hotspot.dart';
 import 'sync_core/lan_sync.dart';
+import 'theme/app_theme.dart';
 import '../features/catalog/domain/catalog_view.dart';
 
 // -----------------------------------------------------------------------------
@@ -278,6 +280,21 @@ final Provider<AuthorProfile?> myProfileProvider = Provider<AuthorProfile?>((Ref
 /// In-app language setting ('system' when unset, or 'ru'/'en').
 final Provider<String?> appLanguageProvider = Provider<String?>((Ref ref) {
   return ref.watch(settingsProvider).value?[SettingKeys.appLanguage];
+});
+
+/// Selected accent palette (defaults to [AppAccent.forest]).
+final Provider<AppAccent> appAccentProvider = Provider<AppAccent>((Ref ref) {
+  return AppAccent.fromId(ref.watch(settingsProvider).value?[SettingKeys.appAccent]);
+});
+
+/// Selected theme mode (defaults to [ThemeMode.system]).
+final Provider<ThemeMode> appThemeModeProvider = Provider<ThemeMode>((Ref ref) {
+  final String? raw = ref.watch(settingsProvider).value?[SettingKeys.appThemeMode];
+  return switch (raw) {
+    'light' => ThemeMode.light,
+    'dark' => ThemeMode.dark,
+    _ => ThemeMode.system,
+  };
 });
 
 final Provider<List<GroupManifest>> manifestsProvider = Provider<List<GroupManifest>>((Ref ref) {

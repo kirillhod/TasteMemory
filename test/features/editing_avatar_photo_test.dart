@@ -110,9 +110,12 @@ void main() {
       expect(find.byType(ProductEditScreen), findsOneWidget);
       expect(find.text('Редактировать товар'), findsOneWidget);
       final List<TextField> fields = tester.widgetList<TextField>(find.byType(TextField)).toList();
-      expect(fields, hasLength(2));
+      expect(fields, hasLength(8));
       expect(fields[0].controller!.text, 'Товар 7430');
       expect(fields[1].controller!.text, isEmpty);
+      for (final TextField detail in fields.skip(2)) {
+        expect(detail.controller!.text, isEmpty);
+      }
 
       await tester.enterText(find.byType(TextField).at(0), 'Йогурт клубничный');
       await tester.enterText(find.byType(TextField).at(1), 'Молочная ферма');

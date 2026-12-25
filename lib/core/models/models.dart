@@ -103,6 +103,11 @@ abstract class Product with _$Product {
     String? manufacturer,
     String? origin,
     required ProductSource source,
+
+    /// True once the user edited the product card by hand: OFF enrichment must
+    /// never overwrite or refill its fields, and merge treats the edited record
+    /// as authoritative (ADR-041).
+    @JsonKey(name: 'user_edited') @Default(false) bool userEdited,
     @JsonKey(name: 'schema_version') @Default(kSchemaVersion) int schemaVersion,
     @JsonKey(name: 'created_at') required DateTime createdAt,
     @JsonKey(name: 'updated_at') DateTime? updatedAt,

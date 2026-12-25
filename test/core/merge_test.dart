@@ -223,6 +223,31 @@ void main() {
         throwsArgumentError,
       );
     });
+
+    test('user-edited record wins over a newer OFF-only record and keeps intentional blanks (ADR-041)', () {
+      final Product edited = gtinProduct('04605825007430', name: 'Мой йогурт').copyWith(
+        brand: 'Мой бренд',
+        ingredients: null,
+        allergens: null,
+        userEdited: true,
+        updatedAt: at(1),
+      );
+      final Product offNewer = gtinProduct('04605825007430', name: 'Йогурт OFF').copyWith(
+        brand: 'OFF',
+        ingredients: 'Молоко',
+        allergens: 'молоко',
+        updatedAt: at(100),
+      );
+      final Product ab = mergeProduct(edited, offNewer);
+      final Product ba = mergeProduct(offNewer, edited);
+      expect(ab.userEdited, isTrue);
+      expect(ab.name, 'Мой йогурт');
+      expect(ab.brand, 'Мой бренд');
+      expect(ab.ingredients, isNull);
+      expect(ab.allergens, isNull);
+      expect(canonicalJson(ab.toJson()), canonicalJson(ba.toJson()));
+      expect(mergeProduct(ab, offNewer), ab);
+    });
   });
 
   group('mergeMember & mergeManifest', () {

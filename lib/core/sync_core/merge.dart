@@ -145,9 +145,11 @@ int _compareDates(DateTime? a, DateTime? b) {
 
 /// Merges two records of the same product (same `ref`).
 ///
-/// Scalar metadata is taken from the record with the later `updatedAt`; blank
-/// fields are filled from the other record. The result does not depend on
-/// argument order.
+/// A user-edited record (`userEdited`) wins over an OFF-only record regardless
+/// of timestamps, and its blank fields are preserved (an intentional clear is
+/// permanent, ADR-041). Otherwise the record with the later `updatedAt` is the
+/// base and blank fields are filled from the other record. The result does not
+/// depend on argument order.
 Product mergeProduct(Product local, Product incoming) {
   if (local.ref != incoming.ref) {
     throw ArgumentError('mergeProduct called for different product refs');
@@ -155,23 +157,43 @@ Product mergeProduct(Product local, Product incoming) {
   if (local == incoming) {
     return local;
   }
-  // Pick the "base" record by updatedAt, with a deterministic tie-break.
-  final int byDate = _compareDates(local.updatedAt, incoming.updatedAt);
-  final bool localIsBase = byDate != 0
-      ? byDate > 0
-      : canonicalJson(local.toJson()).compareTo(canonicalJson(incoming.toJson())) >= 0;
+  // Pick the "base" record: a user-edited record is authoritative; otherwise
+  // later updatedAt wins, with a deterministic tie-break.
+  final bool localIsBase;
+  if (local.userEdited != incoming.userEdited) {
+    localIsBase = local.userEdited;
+  } else {
+    final int byDate = _compareDates(local.updatedAt, incoming.updatedAt);
+    localIsBase = byDate != 0
+        ? byDate > 0
+        : canonicalJson(local.toJson()).compareTo(canonicalJson(incoming.toJson())) >= 0;
+  }
   final Product base = localIsBase ? local : incoming;
   final Product other = localIsBase ? incoming : local;
+  final bool preserveCleared = base.userEdited;
 
-  String? pick(String? baseValue, String? otherValue) =>
-      _isBlank(baseValue) ? otherValue : baseValue;
+  String? pick(String? baseValue, String? otherValue) => preserveCleared
+      ? baseValue
+      : (_isBlank(baseValue) ? otherValue : baseValue);
 
-  final String? nextPhotoPath = pick(base.photoPath, other.photoPath);
-  final String? nextPhotoHash = _isBlank(nextPhotoPath)
-      ? pick(base.photoHash, other.photoHash)
-      : (nextPhotoPath == base.photoPath
-            ? (base.photoHash ?? other.photoHash)
-            : (other.photoHash ?? base.photoHash));
+  final String? nextPhotoPath =
+      preserveCleared ? base.photoPath : pick(base.photoPath, other.photoPath);
+  final String? nextPhotoHash;
+  if (preserveCleared) {
+    if (_isBlank(nextPhotoPath)) {
+      nextPhotoHash = null;
+    } else if (base.photoHash != null) {
+      nextPhotoHash = base.photoHash;
+    } else {
+      nextPhotoHash = base.photoPath == other.photoPath ? other.photoHash : null;
+    }
+  } else {
+    nextPhotoHash = _isBlank(nextPhotoPath)
+        ? pick(base.photoHash, other.photoHash)
+        : (nextPhotoPath == base.photoPath
+              ? (base.photoHash ?? other.photoHash)
+              : (other.photoHash ?? base.photoHash));
+  }
 
   return base.copyWith(
     localId: base.localId,
@@ -187,6 +209,7 @@ Product mergeProduct(Product local, Product incoming) {
     categories: pick(base.categories, other.categories),
     manufacturer: pick(base.manufacturer, other.manufacturer),
     origin: pick(base.origin, other.origin),
+    userEdited: local.userEdited || incoming.userEdited,
     createdAt: _compareDates(local.createdAt, incoming.createdAt) <= 0
         ? local.createdAt
         : incoming.createdAt,

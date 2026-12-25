@@ -160,6 +160,31 @@ void main() {
       expect(encodeExportBundle(withProgress), isNot(contains('taken_qty')));
     });
 
+    test('user_edited product flag round trips and defaults false in old files (ADR-041)', () {
+      final Product edited = gtinProduct(gtin, name: 'Мой йогурт').copyWith(
+        ingredients: 'Молоко',
+        userEdited: true,
+      );
+      final ExportBundle bundle = groupBundle(
+        products: <Product>[edited],
+        aliases: <CodeAlias>[],
+        verdicts: <Verdict>[verdict(author: 'me', productRef: gtin)],
+      );
+      final String encoded = encodeExportBundle(bundle);
+      final ExportBundle decoded = decodeExportBundle(encoded);
+      expect(decoded.products.single.userEdited, isTrue);
+      expect(decoded.products.single.ingredients, 'Молоко');
+      expect(mapOf(bundle)['products'][0]['user_edited'], isTrue);
+
+      // An older file without the field parses with the safe default.
+      final Map<String, dynamic> legacy = mapOf(groupBundle());
+      ((legacy['products'] as List<dynamic>).single as Map<String, dynamic>)
+          .remove('user_edited');
+      final ExportBundle legacyDecoded =
+          decodeExportBundle(jsonEncode(legacy));
+      expect(legacyDecoded.products.single.userEdited, isFalse);
+    });
+
     test('canonicalJson sorts keys recursively', () {
       expect(
         canonicalJson(<String, Object?>{

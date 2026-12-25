@@ -3,6 +3,8 @@ import 'dart:typed_data';
 
 import 'package:material_ui/material_ui.dart';
 
+import 'emoji_input.dart';
+
 /// Decodes an avatar data URI (`data:image/...;base64,...`) into bytes.
 /// Returns `null` when there is no avatar or it is not a valid data URI.
 Uint8List? decodeAvatarBytes(String? avatar) {
@@ -62,7 +64,7 @@ class ProfileAvatar extends StatelessWidget {
 
   Widget _emoji(ColorScheme scheme) {
     return Text(
-      emoji.isEmpty ? '🙂' : emoji,
+      normalizeEmoji(emoji),
       style: TextStyle(fontSize: size * 0.5, color: scheme.onPrimaryContainer),
     );
   }

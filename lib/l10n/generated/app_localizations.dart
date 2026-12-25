@@ -983,6 +983,12 @@ abstract class AppLocalizations {
   /// **'Бренд, фото и характеристики: Open Food Facts (ODbL)'**
   String get cardOffAttribution;
 
+  /// No description provided for @cardPhotoOpen.
+  ///
+  /// In ru, this message translates to:
+  /// **'Открыть фото'**
+  String get cardPhotoOpen;
+
   /// No description provided for @cardDetailsTitle.
   ///
   /// In ru, this message translates to:
@@ -2211,6 +2217,72 @@ abstract class AppLocalizations {
   /// In ru, this message translates to:
   /// **'Язык'**
   String get settingsLanguageSection;
+
+  /// No description provided for @settingsAppearanceSection.
+  ///
+  /// In ru, this message translates to:
+  /// **'Оформление'**
+  String get settingsAppearanceSection;
+
+  /// No description provided for @settingsThemeModeLabel.
+  ///
+  /// In ru, this message translates to:
+  /// **'Тема'**
+  String get settingsThemeModeLabel;
+
+  /// No description provided for @themeModeSystem.
+  ///
+  /// In ru, this message translates to:
+  /// **'Системная'**
+  String get themeModeSystem;
+
+  /// No description provided for @themeModeLight.
+  ///
+  /// In ru, this message translates to:
+  /// **'Светлая'**
+  String get themeModeLight;
+
+  /// No description provided for @themeModeDark.
+  ///
+  /// In ru, this message translates to:
+  /// **'Тёмная'**
+  String get themeModeDark;
+
+  /// No description provided for @settingsAccentLabel.
+  ///
+  /// In ru, this message translates to:
+  /// **'Акцентный цвет'**
+  String get settingsAccentLabel;
+
+  /// No description provided for @accentForest.
+  ///
+  /// In ru, this message translates to:
+  /// **'Лес'**
+  String get accentForest;
+
+  /// No description provided for @accentOcean.
+  ///
+  /// In ru, this message translates to:
+  /// **'Океан'**
+  String get accentOcean;
+
+  /// No description provided for @accentPlum.
+  ///
+  /// In ru, this message translates to:
+  /// **'Слива'**
+  String get accentPlum;
+
+  /// No description provided for @accentTerracotta.
+  ///
+  /// In ru, this message translates to:
+  /// **'Терракота'**
+  String get accentTerracotta;
+
+  /// No description provided for @accentGraphite.
+  ///
+  /// In ru, this message translates to:
+  /// **'Графит'**
+  String get accentGraphite;
 
   /// No description provided for @languageSystem.
   ///

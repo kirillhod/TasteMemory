@@ -21,6 +21,7 @@ _Product _$ProductFromJson(Map<String, dynamic> json) => _Product(
   manufacturer: json['manufacturer'] as String?,
   origin: json['origin'] as String?,
   source: $enumDecode(_$ProductSourceEnumMap, json['source']),
+  userEdited: json['user_edited'] as bool? ?? false,
   schemaVersion: (json['schema_version'] as num?)?.toInt() ?? kSchemaVersion,
   createdAt: DateTime.parse(json['created_at'] as String),
   updatedAt: json['updated_at'] == null
@@ -43,6 +44,7 @@ Map<String, dynamic> _$ProductToJson(_Product instance) => <String, dynamic>{
   'manufacturer': instance.manufacturer,
   'origin': instance.origin,
   'source': _$ProductSourceEnumMap[instance.source]!,
+  'user_edited': instance.userEdited,
   'schema_version': instance.schemaVersion,
   'created_at': instance.createdAt.toIso8601String(),
   'updated_at': instance.updatedAt?.toIso8601String(),

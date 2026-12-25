@@ -503,6 +503,9 @@ class AppLocalizationsEn extends AppLocalizations {
       'Brand, photo and details: Open Food Facts (ODbL)';
 
   @override
+  String get cardPhotoOpen => 'Open photo';
+
+  @override
   String get cardDetailsTitle => 'Ingredients and details';
 
   @override
@@ -1244,6 +1247,39 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get settingsLanguageSection => 'Language';
+
+  @override
+  String get settingsAppearanceSection => 'Appearance';
+
+  @override
+  String get settingsThemeModeLabel => 'Theme';
+
+  @override
+  String get themeModeSystem => 'System';
+
+  @override
+  String get themeModeLight => 'Light';
+
+  @override
+  String get themeModeDark => 'Dark';
+
+  @override
+  String get settingsAccentLabel => 'Accent color';
+
+  @override
+  String get accentForest => 'Forest';
+
+  @override
+  String get accentOcean => 'Ocean';
+
+  @override
+  String get accentPlum => 'Plum';
+
+  @override
+  String get accentTerracotta => 'Terracotta';
+
+  @override
+  String get accentGraphite => 'Graphite';
 
   @override
   String get languageSystem => 'System';

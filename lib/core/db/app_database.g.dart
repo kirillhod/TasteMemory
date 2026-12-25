@@ -162,6 +162,21 @@ class $ProductsTable extends Products
         type: DriftSqlType.string,
         requiredDuringInsert: true,
       ).withConverter<ProductSource>($ProductsTable.$convertersource);
+  static const VerificationMeta _userEditedMeta = const VerificationMeta(
+    'userEdited',
+  );
+  @override
+  late final GeneratedColumn<bool> userEdited = GeneratedColumn<bool>(
+    'user_edited',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("user_edited" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
   static const VerificationMeta _schemaVersionMeta = const VerificationMeta(
     'schemaVersion',
   );
@@ -213,6 +228,7 @@ class $ProductsTable extends Products
     manufacturer,
     origin,
     source,
+    userEdited,
     schemaVersion,
     createdAt,
     updatedAt,
@@ -325,6 +341,12 @@ class $ProductsTable extends Products
         origin.isAcceptableOrUnknown(data['origin']!, _originMeta),
       );
     }
+    if (data.containsKey('user_edited')) {
+      context.handle(
+        _userEditedMeta,
+        userEdited.isAcceptableOrUnknown(data['user_edited']!, _userEditedMeta),
+      );
+    }
     if (data.containsKey('schema_version')) {
       context.handle(
         _schemaVersionMeta,
@@ -423,6 +445,10 @@ class $ProductsTable extends Products
           data['${effectivePrefix}source'],
         )!,
       ),
+      userEdited: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}user_edited'],
+      )!,
       schemaVersion: attachedDatabase.typeMapping.read(
         DriftSqlType.int,
         data['${effectivePrefix}schema_version'],
@@ -463,6 +489,9 @@ class ProductRow extends DataClass implements Insertable<ProductRow> {
   final String? manufacturer;
   final String? origin;
   final ProductSource source;
+
+  /// Set once the user edited the product by hand (ADR-041).
+  final bool userEdited;
   final int schemaVersion;
   final DateTime createdAt;
   final DateTime? updatedAt;
@@ -482,6 +511,7 @@ class ProductRow extends DataClass implements Insertable<ProductRow> {
     this.manufacturer,
     this.origin,
     required this.source,
+    required this.userEdited,
     required this.schemaVersion,
     required this.createdAt,
     this.updatedAt,
@@ -530,6 +560,7 @@ class ProductRow extends DataClass implements Insertable<ProductRow> {
         $ProductsTable.$convertersource.toSql(source),
       );
     }
+    map['user_edited'] = Variable<bool>(userEdited);
     map['schema_version'] = Variable<int>(schemaVersion);
     map['created_at'] = Variable<DateTime>(createdAt);
     if (!nullToAbsent || updatedAt != null) {
@@ -575,6 +606,7 @@ class ProductRow extends DataClass implements Insertable<ProductRow> {
           ? const Value.absent()
           : Value(origin),
       source: Value(source),
+      userEdited: Value(userEdited),
       schemaVersion: Value(schemaVersion),
       createdAt: Value(createdAt),
       updatedAt: updatedAt == null && nullToAbsent
@@ -606,6 +638,7 @@ class ProductRow extends DataClass implements Insertable<ProductRow> {
       source: $ProductsTable.$convertersource.fromJson(
         serializer.fromJson<String>(json['source']),
       ),
+      userEdited: serializer.fromJson<bool>(json['userEdited']),
       schemaVersion: serializer.fromJson<int>(json['schemaVersion']),
       createdAt: serializer.fromJson<DateTime>(json['createdAt']),
       updatedAt: serializer.fromJson<DateTime?>(json['updatedAt']),
@@ -632,6 +665,7 @@ class ProductRow extends DataClass implements Insertable<ProductRow> {
       'source': serializer.toJson<String>(
         $ProductsTable.$convertersource.toJson(source),
       ),
+      'userEdited': serializer.toJson<bool>(userEdited),
       'schemaVersion': serializer.toJson<int>(schemaVersion),
       'createdAt': serializer.toJson<DateTime>(createdAt),
       'updatedAt': serializer.toJson<DateTime?>(updatedAt),
@@ -654,6 +688,7 @@ class ProductRow extends DataClass implements Insertable<ProductRow> {
     Value<String?> manufacturer = const Value.absent(),
     Value<String?> origin = const Value.absent(),
     ProductSource? source,
+    bool? userEdited,
     int? schemaVersion,
     DateTime? createdAt,
     Value<DateTime?> updatedAt = const Value.absent(),
@@ -673,6 +708,7 @@ class ProductRow extends DataClass implements Insertable<ProductRow> {
     manufacturer: manufacturer.present ? manufacturer.value : this.manufacturer,
     origin: origin.present ? origin.value : this.origin,
     source: source ?? this.source,
+    userEdited: userEdited ?? this.userEdited,
     schemaVersion: schemaVersion ?? this.schemaVersion,
     createdAt: createdAt ?? this.createdAt,
     updatedAt: updatedAt.present ? updatedAt.value : this.updatedAt,
@@ -700,6 +736,9 @@ class ProductRow extends DataClass implements Insertable<ProductRow> {
           : this.manufacturer,
       origin: data.origin.present ? data.origin.value : this.origin,
       source: data.source.present ? data.source.value : this.source,
+      userEdited: data.userEdited.present
+          ? data.userEdited.value
+          : this.userEdited,
       schemaVersion: data.schemaVersion.present
           ? data.schemaVersion.value
           : this.schemaVersion,
@@ -726,6 +765,7 @@ class ProductRow extends DataClass implements Insertable<ProductRow> {
           ..write('manufacturer: $manufacturer, ')
           ..write('origin: $origin, ')
           ..write('source: $source, ')
+          ..write('userEdited: $userEdited, ')
           ..write('schemaVersion: $schemaVersion, ')
           ..write('createdAt: $createdAt, ')
           ..write('updatedAt: $updatedAt')
@@ -750,6 +790,7 @@ class ProductRow extends DataClass implements Insertable<ProductRow> {
     manufacturer,
     origin,
     source,
+    userEdited,
     schemaVersion,
     createdAt,
     updatedAt,
@@ -773,6 +814,7 @@ class ProductRow extends DataClass implements Insertable<ProductRow> {
           other.manufacturer == this.manufacturer &&
           other.origin == this.origin &&
           other.source == this.source &&
+          other.userEdited == this.userEdited &&
           other.schemaVersion == this.schemaVersion &&
           other.createdAt == this.createdAt &&
           other.updatedAt == this.updatedAt);
@@ -794,6 +836,7 @@ class ProductsCompanion extends UpdateCompanion<ProductRow> {
   final Value<String?> manufacturer;
   final Value<String?> origin;
   final Value<ProductSource> source;
+  final Value<bool> userEdited;
   final Value<int> schemaVersion;
   final Value<DateTime> createdAt;
   final Value<DateTime?> updatedAt;
@@ -814,6 +857,7 @@ class ProductsCompanion extends UpdateCompanion<ProductRow> {
     this.manufacturer = const Value.absent(),
     this.origin = const Value.absent(),
     this.source = const Value.absent(),
+    this.userEdited = const Value.absent(),
     this.schemaVersion = const Value.absent(),
     this.createdAt = const Value.absent(),
     this.updatedAt = const Value.absent(),
@@ -835,6 +879,7 @@ class ProductsCompanion extends UpdateCompanion<ProductRow> {
     this.manufacturer = const Value.absent(),
     this.origin = const Value.absent(),
     required ProductSource source,
+    this.userEdited = const Value.absent(),
     this.schemaVersion = const Value.absent(),
     required DateTime createdAt,
     this.updatedAt = const Value.absent(),
@@ -860,6 +905,7 @@ class ProductsCompanion extends UpdateCompanion<ProductRow> {
     Expression<String>? manufacturer,
     Expression<String>? origin,
     Expression<String>? source,
+    Expression<bool>? userEdited,
     Expression<int>? schemaVersion,
     Expression<DateTime>? createdAt,
     Expression<DateTime>? updatedAt,
@@ -881,6 +927,7 @@ class ProductsCompanion extends UpdateCompanion<ProductRow> {
       if (manufacturer != null) 'manufacturer': manufacturer,
       if (origin != null) 'origin': origin,
       if (source != null) 'source': source,
+      if (userEdited != null) 'user_edited': userEdited,
       if (schemaVersion != null) 'schema_version': schemaVersion,
       if (createdAt != null) 'created_at': createdAt,
       if (updatedAt != null) 'updated_at': updatedAt,
@@ -904,6 +951,7 @@ class ProductsCompanion extends UpdateCompanion<ProductRow> {
     Value<String?>? manufacturer,
     Value<String?>? origin,
     Value<ProductSource>? source,
+    Value<bool>? userEdited,
     Value<int>? schemaVersion,
     Value<DateTime>? createdAt,
     Value<DateTime?>? updatedAt,
@@ -925,6 +973,7 @@ class ProductsCompanion extends UpdateCompanion<ProductRow> {
       manufacturer: manufacturer ?? this.manufacturer,
       origin: origin ?? this.origin,
       source: source ?? this.source,
+      userEdited: userEdited ?? this.userEdited,
       schemaVersion: schemaVersion ?? this.schemaVersion,
       createdAt: createdAt ?? this.createdAt,
       updatedAt: updatedAt ?? this.updatedAt,
@@ -982,6 +1031,9 @@ class ProductsCompanion extends UpdateCompanion<ProductRow> {
         $ProductsTable.$convertersource.toSql(source.value),
       );
     }
+    if (userEdited.present) {
+      map['user_edited'] = Variable<bool>(userEdited.value);
+    }
     if (schemaVersion.present) {
       map['schema_version'] = Variable<int>(schemaVersion.value);
     }
@@ -1015,6 +1067,7 @@ class ProductsCompanion extends UpdateCompanion<ProductRow> {
           ..write('manufacturer: $manufacturer, ')
           ..write('origin: $origin, ')
           ..write('source: $source, ')
+          ..write('userEdited: $userEdited, ')
           ..write('schemaVersion: $schemaVersion, ')
           ..write('createdAt: $createdAt, ')
           ..write('updatedAt: $updatedAt, ')
@@ -4636,6 +4689,7 @@ typedef $$ProductsTableCreateCompanionBuilder = ProductsCompanion Function({
   Value<String?> manufacturer,
   Value<String?> origin,
   required ProductSource source,
+  Value<bool> userEdited,
   Value<int> schemaVersion,
   required DateTime createdAt,
   Value<DateTime?> updatedAt,
@@ -4657,6 +4711,7 @@ typedef $$ProductsTableUpdateCompanionBuilder = ProductsCompanion Function({
   Value<String?> manufacturer,
   Value<String?> origin,
   Value<ProductSource> source,
+  Value<bool> userEdited,
   Value<int> schemaVersion,
   Value<DateTime> createdAt,
   Value<DateTime?> updatedAt,
@@ -4827,6 +4882,11 @@ class $$ProductsTableFilterComposer
   get source => $composableBuilder(
     column: $table.source,
     builder: (column) => ColumnWithTypeConverterFilters(column),
+  );
+
+  ColumnFilters<bool> get userEdited => $composableBuilder(
+    column: $table.userEdited,
+    builder: (column) => ColumnFilters(column),
   );
 
   ColumnFilters<int> get schemaVersion => $composableBuilder(
@@ -5029,6 +5089,11 @@ class $$ProductsTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<bool> get userEdited => $composableBuilder(
+    column: $table.userEdited,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<int> get schemaVersion => $composableBuilder(
     column: $table.schemaVersion,
     builder: (column) => ColumnOrderings(column),
@@ -5104,6 +5169,11 @@ class $$ProductsTableAnnotationComposer
 
   GeneratedColumnWithTypeConverter<ProductSource, String> get source =>
       $composableBuilder(column: $table.source, builder: (column) => column);
+
+  GeneratedColumn<bool> get userEdited => $composableBuilder(
+    column: $table.userEdited,
+    builder: (column) => column,
+  );
 
   GeneratedColumn<int> get schemaVersion => $composableBuilder(
     column: $table.schemaVersion,
@@ -5266,6 +5336,7 @@ class $$ProductsTableTableManager
                 Value<String?> manufacturer = const Value.absent(),
                 Value<String?> origin = const Value.absent(),
                 Value<ProductSource> source = const Value.absent(),
+                Value<bool> userEdited = const Value.absent(),
                 Value<int> schemaVersion = const Value.absent(),
                 Value<DateTime> createdAt = const Value.absent(),
                 Value<DateTime?> updatedAt = const Value.absent(),
@@ -5286,6 +5357,7 @@ class $$ProductsTableTableManager
                 manufacturer: manufacturer,
                 origin: origin,
                 source: source,
+                userEdited: userEdited,
                 schemaVersion: schemaVersion,
                 createdAt: createdAt,
                 updatedAt: updatedAt,
@@ -5308,6 +5380,7 @@ class $$ProductsTableTableManager
                 Value<String?> manufacturer = const Value.absent(),
                 Value<String?> origin = const Value.absent(),
                 required ProductSource source,
+                Value<bool> userEdited = const Value.absent(),
                 Value<int> schemaVersion = const Value.absent(),
                 required DateTime createdAt,
                 Value<DateTime?> updatedAt = const Value.absent(),
@@ -5328,6 +5401,7 @@ class $$ProductsTableTableManager
                 manufacturer: manufacturer,
                 origin: origin,
                 source: source,
+                userEdited: userEdited,
                 schemaVersion: schemaVersion,
                 createdAt: createdAt,
                 updatedAt: updatedAt,

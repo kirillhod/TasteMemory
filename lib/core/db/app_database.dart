@@ -27,6 +27,9 @@ class Products extends Table {
   TextColumn get manufacturer => text().nullable()();
   TextColumn get origin => text().nullable()();
   TextColumn get source => textEnum<ProductSource>()();
+
+  /// Set once the user edited the product by hand (ADR-041).
+  BoolColumn get userEdited => boolean().withDefault(const Constant(false))();
   IntColumn get schemaVersion => integer().withDefault(const Constant(1))();
   DateTimeColumn get createdAt => dateTime()();
   DateTimeColumn get updatedAt => dateTime().nullable()();
@@ -197,7 +200,7 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase.memory() : super(NativeDatabase.memory());
 
   @override
-  int get schemaVersion => 9;
+  int get schemaVersion => 10;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -367,6 +370,17 @@ class AppDatabase extends _$AppDatabase {
         final Set<String> itemColumns = await columnsOf('shopping_list_items');
         if (!itemColumns.contains('deleted')) {
           await m.addColumn(shoppingListItems, shoppingListItems.deleted);
+        }
+      }
+      if (from < 10) {
+        // v10: user-edited product flag (ADR-041). Guarded like v9 because a
+        // direct upgrade from older versions creates products with this column.
+        final List<QueryRow> rows =
+            await customSelect('PRAGMA table_info(products)').get();
+        final Set<String> columns =
+            rows.map((QueryRow r) => r.data['name'] as String).toSet();
+        if (!columns.contains('user_edited')) {
+          await m.addColumn(products, products.userEdited);
         }
       }
     },

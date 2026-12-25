@@ -107,24 +107,187 @@ void main() {
       );
     });
 
-    test('product edits win over a later OFF arrival only when the name is custom', () async {
+    test('user-edited product is never touched by a later OFF arrival (ADR-041)', () async {
       final _RepoHarness h = _RepoHarness();
       addTearDown(h.close);
       await h.start();
       final Product p = await h.repo.quickAddProduct(gtin14: gtinA, name: 'Товар 7430');
       final Product edited = await h.repo.updateProduct(ref: p.ref, name: 'Йогурт из магазина');
       expect(edited.name, 'Йогурт из магазина');
+      expect(edited.userEdited, isTrue);
 
+      final DateTime editedAt = edited.updatedAt!;
       h.now = h.now.add(const Duration(minutes: 1));
       await h.repo.applyOffEnrichment(
         ref: p.ref,
         name: 'OFF name',
         brand: 'OFF brand',
-        overwriteName: false,
+        ingredients: 'Молоко',
+        imageUrl: 'https://images.off/yogurt.jpg',
+        overwriteName: true,
       );
       final Product after = (await h.repo.productByRef(p.ref))!;
       expect(after.name, 'Йогурт из магазина');
-      expect(after.brand, 'OFF brand');
+      expect(after.brand, isNull);
+      expect(after.ingredients, isNull);
+      expect(after.imageUrl, isNull);
+      expect(after.updatedAt, editedAt);
+      expect(after.userEdited, isTrue);
+    });
+
+    test('updateProduct edits and clears all characteristics; blank strings become null', () async {
+      final _RepoHarness h = _RepoHarness();
+      addTearDown(h.close);
+      await h.start();
+      final Product p = await h.repo.quickAddProduct(gtin14: gtinA, name: 'Товар 7430');
+      await h.repo.applyOffEnrichment(
+        ref: p.ref,
+        name: 'Йогурт',
+        brand: 'Бренд',
+        ingredients: 'Молоко, закваска',
+        allergens: 'молоко',
+        quantity: '500 г',
+        categories: 'Йогурты',
+        manufacturer: 'Ферма',
+        origin: 'Россия',
+        overwriteName: true,
+      );
+
+      final DateTime later = h.now.add(const Duration(minutes: 5));
+      h.now = later;
+      final Product edited = await h.repo.updateProduct(
+        ref: p.ref,
+        name: '  Йогурт мой ',
+        brand: 'Мой бренд',
+        ingredients: '  Молоко, моя закваска ',
+        allergens: 'лактоза',
+        quantity: '450 г',
+        categories: 'Молочное',
+        manufacturer: 'Моя ферма',
+        origin: 'Тверь',
+      );
+      expect(edited.name, 'Йогурт мой');
+      expect(edited.brand, 'Мой бренд');
+      expect(edited.ingredients, 'Молоко, моя закваска');
+      expect(edited.allergens, 'лактоза');
+      expect(edited.quantity, '450 г');
+      expect(edited.categories, 'Молочное');
+      expect(edited.manufacturer, 'Моя ферма');
+      expect(edited.origin, 'Тверь');
+      expect(edited.userEdited, isTrue);
+      expect(edited.updatedAt, later);
+      expect(edited.ref, p.ref);
+
+      // Omitted fields keep their values; empty/null clears them permanently.
+      final Product cleared = await h.repo.updateProduct(
+        ref: p.ref,
+        name: 'Йогурт мой',
+        ingredients: '',
+        allergens: null,
+        quantity: '   ',
+        categories: null,
+      );
+      expect(cleared.brand, 'Мой бренд');
+      expect(cleared.ingredients, isNull);
+      expect(cleared.allergens, isNull);
+      expect(cleared.quantity, isNull);
+      expect(cleared.categories, isNull);
+      expect(cleared.manufacturer, 'Моя ферма');
+      expect(cleared.origin, 'Тверь');
+
+      // Even a later OFF payload cannot bring the cleared fields back.
+      h.now = h.now.add(const Duration(minutes: 5));
+      await h.repo.applyOffEnrichment(
+        ref: p.ref,
+        name: 'OFF name',
+        brand: 'OFF brand',
+        ingredients: 'Старое молоко',
+        allergens: 'молоко',
+        quantity: '500 г',
+        categories: 'Йогурты',
+        overwriteName: true,
+      );
+      final Product after = (await h.repo.productByRef(p.ref))!;
+      expect(after.name, 'Йогурт мой');
+      expect(after.brand, 'Мой бренд');
+      expect(after.ingredients, isNull);
+      expect(after.allergens, isNull);
+      expect(after.quantity, isNull);
+      expect(after.categories, isNull);
+      expect(after.manufacturer, 'Моя ферма');
+      expect(after.origin, 'Тверь');
+    });
+
+    test('user-edited cleared fields survive sync against an older OFF record (ADR-041)', () async {
+      final _RepoHarness a = _RepoHarness();
+      final _RepoHarness b = _RepoHarness();
+      addTearDown(a.close);
+      addTearDown(b.close);
+      await a.start();
+      await b.start();
+      final Product pA = await a.repo.quickAddProduct(gtin14: gtinA, name: 'Товар 7430');
+      await a.repo.putVerdict(
+        productRef: pA.ref,
+        space: Space.personal,
+        value: VerdictValue.buy,
+      );
+      final Product pB = await b.repo.quickAddProduct(gtin14: gtinA, name: 'Товар 7430');
+      await b.repo.applyOffEnrichment(
+        ref: pB.ref,
+        name: 'Йогурт OFF',
+        brand: 'OFF',
+        ingredients: 'Молоко',
+        allergens: 'молоко',
+        quantity: '500 г',
+        overwriteName: true,
+      );
+      final ExportBundle oldOff = await b.repo.buildPersonalBackupBundle();
+
+      a.now = a.now.add(const Duration(minutes: 10));
+      await a.repo.updateProduct(
+        ref: pA.ref,
+        name: 'Мой йогурт',
+        brand: 'Мой',
+        ingredients: 'Только молоко',
+        allergens: null,
+        quantity: null,
+      );
+      final ExportBundle edited = await a.repo.buildPersonalBackupBundle();
+
+      await b.repo.importBundle(edited);
+      Product synced = (await b.repo.productByRef(pA.ref))!;
+      expect(synced.name, 'Мой йогурт');
+      expect(synced.brand, 'Мой');
+      expect(synced.ingredients, 'Только молоко');
+      expect(synced.allergens, isNull);
+      expect(synced.quantity, isNull);
+      expect(synced.userEdited, isTrue);
+
+      // Importing the older OFF-only record must not restore the cleared fields.
+      await b.repo.importBundle(oldOff);
+      synced = (await b.repo.productByRef(pA.ref))!;
+      expect(synced.name, 'Мой йогурт');
+      expect(synced.ingredients, 'Только молоко');
+      expect(synced.allergens, isNull);
+      expect(synced.quantity, isNull);
+      expect(synced.userEdited, isTrue);
+
+      // And OFF enrichment on this device no longer touches the product.
+      await b.repo.applyOffEnrichment(
+        ref: pA.ref,
+        name: 'OFF again',
+        brand: 'OFF again',
+        ingredients: 'Старое молоко',
+        allergens: 'молоко',
+        quantity: '500 г',
+        overwriteName: true,
+      );
+      synced = (await b.repo.productByRef(pA.ref))!;
+      expect(synced.name, 'Мой йогурт');
+      expect(synced.brand, 'Мой');
+      expect(synced.ingredients, 'Только молоко');
+      expect(synced.allergens, isNull);
+      expect(synced.quantity, isNull);
     });
   });
 
