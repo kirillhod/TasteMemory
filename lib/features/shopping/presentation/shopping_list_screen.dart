@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../core/data/tastememory_repository.dart';
 import '../../../core/models/models.dart';
 import '../../../core/providers.dart';
+import '../../../core/ui/confirm_dialog.dart';
 import '../../../core/ui/product_thumb.dart';
 import '../../../l10n/generated/app_localizations.dart';
 import '../../verdict/presentation/product_card_screen.dart';
@@ -44,24 +45,13 @@ class _ShoppingListScreenState extends ConsumerState<ShoppingListScreen> {
 
   Future<void> _finishShopping(ShoppingList list) async {
     final AppLocalizations l10n = AppLocalizations.of(context);
-    final bool? confirmed = await showDialog<bool>(
-      context: context,
-      builder: (BuildContext ctx) => AlertDialog(
-        title: Text(l10n.shoppingFinishConfirmTitle),
-        content: Text(l10n.shoppingFinishConfirmBody),
-        actions: <Widget>[
-          TextButton(
-            onPressed: () => Navigator.of(ctx).pop(false),
-            child: Text(l10n.cancel),
-          ),
-          FilledButton(
-            onPressed: () => Navigator.of(ctx).pop(true),
-            child: Text(l10n.shoppingFinishConfirm),
-          ),
-        ],
-      ),
+    final bool confirmed = await showConfirmDialog(
+      context,
+      title: l10n.shoppingFinishConfirmTitle,
+      body: l10n.shoppingFinishConfirmBody,
+      confirmLabel: l10n.shoppingFinishConfirm,
     );
-    if (confirmed != true || !mounted) {
+    if (!confirmed || !mounted) {
       return;
     }
     await ref.read(repositoryProvider).finishShoppingList(list.id);

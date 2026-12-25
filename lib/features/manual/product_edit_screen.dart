@@ -1,10 +1,10 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../../core/files/photo_picker.dart';
 import '../../core/models/models.dart';
 import '../../core/providers.dart';
-import '../../core/ui/photo_source_sheet.dart';
+import '../../core/ui/confirm_dialog.dart';
+import '../../core/ui/photo_pick_flow.dart';
 import '../../core/ui/product_thumb.dart';
 import '../../l10n/generated/app_localizations.dart';
 
@@ -45,19 +45,9 @@ class _ProductEditScreenState extends ConsumerState<ProductEditScreen> {
   }
 
   Future<void> _pickPhoto() async {
-    final AppLocalizations l10n = AppLocalizations.of(context);
-    final ScaffoldMessengerState messenger = ScaffoldMessenger.of(context);
-    final PhotoSource? source = await showPhotoSourceSheet(context);
-    if (source == null || !mounted) {
-      return;
-    }
-    try {
-      final String? path = await ref.read(photoPickerProvider).pickAndCompress(source: source);
-      if (path != null && mounted) {
-        setState(() => _photoPath = path);
-      }
-    } on Object {
-      messenger.showSnackBar(SnackBar(content: Text(l10n.manualPhotoFailed)));
+    final String? path = await pickProductPhotoFlow(context, ref);
+    if (path != null && mounted) {
+      setState(() => _photoPath = path);
     }
   }
 
@@ -104,25 +94,14 @@ class _ProductEditScreenState extends ConsumerState<ProductEditScreen> {
     final AppLocalizations l10n = AppLocalizations.of(context);
     final ScaffoldMessengerState messenger = ScaffoldMessenger.of(context);
     final NavigatorState navigator = Navigator.of(context);
-    final bool? confirmed = await showDialog<bool>(
-      context: context,
-      builder: (BuildContext ctx) => AlertDialog(
-        title: Text(l10n.productDeleteTitle),
-        content: Text(l10n.productDeleteBody),
-        actions: <Widget>[
-          TextButton(
-            onPressed: () => Navigator.of(ctx).pop(false),
-            child: Text(l10n.cancel),
-          ),
-          FilledButton(
-            style: FilledButton.styleFrom(backgroundColor: Theme.of(ctx).colorScheme.error),
-            onPressed: () => Navigator.of(ctx).pop(true),
-            child: Text(l10n.productDeleteConfirm),
-          ),
-        ],
-      ),
+    final bool confirmed = await showConfirmDialog(
+      context,
+      title: l10n.productDeleteTitle,
+      body: l10n.productDeleteBody,
+      confirmLabel: l10n.productDeleteConfirm,
+      confirmColor: Theme.of(context).colorScheme.error,
     );
-    if (confirmed != true || !mounted) {
+    if (!confirmed || !mounted) {
       return;
     }
     setState(() => _busy = true);

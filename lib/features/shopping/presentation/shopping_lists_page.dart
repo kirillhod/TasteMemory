@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../core/models/models.dart';
 import '../../../core/providers.dart';
+import '../../../core/ui/confirm_dialog.dart';
 import '../../../l10n/generated/app_localizations.dart';
 import '../../group/widgets/context_switcher.dart';
 import 'shopping_actions.dart';
@@ -141,24 +142,13 @@ class _ShoppingListsPageState extends ConsumerState<ShoppingListsPage> {
   Future<void> _delete(ShoppingList list) async {
     final AppLocalizations l10n = AppLocalizations.of(context);
     final ScaffoldMessengerState messenger = ScaffoldMessenger.of(context);
-    final bool? confirmed = await showDialog<bool>(
-      context: context,
-      builder: (BuildContext ctx) => AlertDialog(
-        title: Text(l10n.shoppingDeleteTitle),
-        content: Text(l10n.shoppingDeleteBody),
-        actions: <Widget>[
-          TextButton(
-            onPressed: () => Navigator.of(ctx).pop(false),
-            child: Text(l10n.cancel),
-          ),
-          FilledButton(
-            onPressed: () => Navigator.of(ctx).pop(true),
-            child: Text(l10n.shoppingDeleteConfirm),
-          ),
-        ],
-      ),
+    final bool confirmed = await showConfirmDialog(
+      context,
+      title: l10n.shoppingDeleteTitle,
+      body: l10n.shoppingDeleteBody,
+      confirmLabel: l10n.shoppingDeleteConfirm,
     );
-    if (confirmed != true) {
+    if (!confirmed) {
       return;
     }
     try {

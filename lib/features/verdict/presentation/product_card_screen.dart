@@ -7,8 +7,10 @@ import '../../../core/data/setting_keys.dart';
 import '../../../core/data/view_models.dart';
 import '../../../core/models/models.dart';
 import '../../../core/providers.dart';
+import '../../../core/ui/confirm_dialog.dart';
 import '../../../core/ui/product_thumb.dart';
 import '../../../core/ui/profile_avatar.dart';
+import '../../../core/ui/status_badge.dart';
 import '../../../core/ui/verdict_style.dart';
 import '../../../l10n/generated/app_localizations.dart';
 import '../../catalog/domain/catalog_view.dart';
@@ -273,25 +275,14 @@ class _ProductCardScreenState extends ConsumerState<ProductCardScreen> {
 
   Future<void> _delete(Space space) async {
     final AppLocalizations l10n = AppLocalizations.of(context);
-    final bool? confirmed = await showDialog<bool>(
-      context: context,
-      builder: (BuildContext ctx) => AlertDialog(
-        title: Text(l10n.cardDeleteTitle),
-        content: Text(l10n.cardDeleteBody(spaceLabel(l10n, space))),
-        actions: <Widget>[
-          TextButton(
-            onPressed: () => Navigator.of(ctx).pop(false),
-            child: Text(l10n.cancel),
-          ),
-          FilledButton(
-            style: FilledButton.styleFrom(backgroundColor: verdictColor(VerdictValue.never)),
-            onPressed: () => Navigator.of(ctx).pop(true),
-            child: Text(l10n.cardDeleteConfirm),
-          ),
-        ],
-      ),
+    final bool confirmed = await showConfirmDialog(
+      context,
+      title: l10n.cardDeleteTitle,
+      body: l10n.cardDeleteBody(spaceLabel(l10n, space)),
+      confirmLabel: l10n.cardDeleteConfirm,
+      confirmColor: verdictColor(VerdictValue.never),
     );
-    if (confirmed != true || !mounted) {
+    if (!confirmed || !mounted) {
       return;
     }
     await ref.read(repositoryProvider).deleteVerdict(productRef: widget.productRef, space: space);
@@ -304,25 +295,15 @@ class _ProductCardScreenState extends ConsumerState<ProductCardScreen> {
     final AppLocalizations l10n = AppLocalizations.of(context);
     final bool warned = ref.read(settingsProvider).value?[SettingKeys.lockWarned] == '1';
     if (!warned) {
-      final bool? confirmed = await showDialog<bool>(
-        context: context,
-        builder: (BuildContext ctx) => AlertDialog(
-          icon: const Icon(Icons.lock_outline),
-          title: Text(l10n.d2Title),
-          content: SingleChildScrollView(child: Text(l10n.d2Body, style: const TextStyle(height: 1.4))),
-          actions: <Widget>[
-            TextButton(
-              onPressed: () => Navigator.of(ctx).pop(false),
-              child: Text(l10n.cancel),
-            ),
-            FilledButton(
-              onPressed: () => Navigator.of(ctx).pop(true),
-              child: Text(l10n.d2Confirm),
-            ),
-          ],
-        ),
+      final bool confirmed = await showConfirmDialog(
+        context,
+        title: l10n.d2Title,
+        body: l10n.d2Body,
+        confirmLabel: l10n.d2Confirm,
+        icon: Icons.lock_outline,
+        bodyStyle: const TextStyle(height: 1.4),
       );
-      if (confirmed != true || !mounted) {
+      if (!confirmed || !mounted) {
         return;
       }
     }
@@ -388,24 +369,13 @@ class _ProductCardScreenState extends ConsumerState<ProductCardScreen> {
     if (drop == null || !mounted) {
       return;
     }
-    final bool? confirmed = await showDialog<bool>(
-      context: context,
-      builder: (BuildContext ctx) => AlertDialog(
-        title: Text(l10n.cardMergeConfirmTitle),
-        content: Text(l10n.cardMergeConfirmBody(drop.name, current.name)),
-        actions: <Widget>[
-          TextButton(
-            onPressed: () => Navigator.of(ctx).pop(false),
-            child: Text(l10n.cancel),
-          ),
-          FilledButton(
-            onPressed: () => Navigator.of(ctx).pop(true),
-            child: Text(l10n.cardMergeConfirm),
-          ),
-        ],
-      ),
+    final bool confirmed = await showConfirmDialog(
+      context,
+      title: l10n.cardMergeConfirmTitle,
+      body: l10n.cardMergeConfirmBody(drop.name, current.name),
+      confirmLabel: l10n.cardMergeConfirm,
     );
-    if (confirmed != true || !mounted) {
+    if (!confirmed || !mounted) {
       return;
     }
     try {
@@ -961,20 +931,10 @@ class _FamilyOpinion extends StatelessWidget {
                       style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700),
                     ),
                     if (left)
-                      Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
-                        decoration: BoxDecoration(
-                          color: theme.colorScheme.errorContainer,
-                          borderRadius: BorderRadius.circular(999),
-                        ),
-                        child: Text(
-                          l10n.cardLeftBadge,
-                          style: TextStyle(
-                            fontSize: 11,
-                            fontWeight: FontWeight.w600,
-                            color: theme.colorScheme.onErrorContainer,
-                          ),
-                        ),
+                      StatusBadge(
+                        text: l10n.cardLeftBadge,
+                        color: theme.colorScheme.errorContainer,
+                        onColor: theme.colorScheme.onErrorContainer,
                       ),
                   ],
                 ),

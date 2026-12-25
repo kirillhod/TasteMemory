@@ -4,10 +4,9 @@ import 'dart:io';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../../core/files/photo_picker.dart';
 import '../../core/models/models.dart';
 import '../../core/providers.dart';
-import '../../core/ui/photo_source_sheet.dart';
+import '../../core/ui/photo_pick_flow.dart';
 import '../../l10n/generated/app_localizations.dart';
 
 /// S8 "Ручное добавление": photo (compressed, optional) + name, optional extra
@@ -67,19 +66,9 @@ class _ManualAddScreenState extends ConsumerState<ManualAddScreen> {
   }
 
   Future<void> _pickPhoto() async {
-    final AppLocalizations l10n = AppLocalizations.of(context);
-    final ScaffoldMessengerState messenger = ScaffoldMessenger.of(context);
-    final PhotoSource? source = await showPhotoSourceSheet(context);
-    if (source == null || !mounted) {
-      return;
-    }
-    try {
-      final String? path = await ref.read(photoPickerProvider).pickAndCompress(source: source);
-      if (path != null && mounted) {
-        setState(() => _photoPath = path);
-      }
-    } on Object {
-      messenger.showSnackBar(SnackBar(content: Text(l10n.manualPhotoFailed)));
+    final String? path = await pickProductPhotoFlow(context, ref);
+    if (path != null && mounted) {
+      setState(() => _photoPath = path);
     }
   }
 

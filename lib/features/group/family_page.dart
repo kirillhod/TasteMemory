@@ -7,10 +7,12 @@ import '../../core/providers.dart';
 import '../../core/sync_core/invite.dart';
 import '../../core/ui/freshness.dart';
 import '../../core/ui/profile_avatar.dart';
+import '../../core/ui/status_badge.dart';
 import '../../core/ui/verdict_style.dart';
 import '../../l10n/generated/app_localizations.dart';
 import '../settings/settings_screen.dart';
 import 'family_empty_state.dart';
+import 'group_actions.dart';
 import 'group_export.dart';
 import 'groups_screen.dart';
 import 'import_flow.dart';
@@ -231,39 +233,12 @@ class FamilyPage extends ConsumerWidget {
                       runSpacing: 8,
                       children: <Widget>[
                         FilledButton.icon(
-                          onPressed: () async {
-                            final ScaffoldMessengerState messenger = ScaffoldMessenger.of(context);
-                            await ref.read(repositoryProvider).rejoinGroup();
-                            messenger.showSnackBar(SnackBar(content: Text(l10n.groupRejoined)));
-                          },
+                          onPressed: () => rejoinGroupFlow(context, ref, manifest),
                           icon: const Icon(Icons.login_outlined),
                           label: Text(l10n.groupRejoinAction),
                         ),
                         OutlinedButton.icon(
-                          onPressed: () async {
-                            final bool? confirmed = await showDialog<bool>(
-                              context: context,
-                              builder: (BuildContext ctx) => AlertDialog(
-                                title: Text(l10n.groupRemoveTitle),
-                                content: Text(l10n.groupRemoveBody),
-                                actions: <Widget>[
-                                  TextButton(
-                                    onPressed: () => Navigator.of(ctx).pop(false),
-                                    child: Text(l10n.cancel),
-                                  ),
-                                  FilledButton(
-                                    onPressed: () => Navigator.of(ctx).pop(true),
-                                    child: Text(l10n.groupRemoveAction),
-                                  ),
-                                ],
-                              ),
-                            );
-                            if (confirmed == true && context.mounted) {
-                              final ScaffoldMessengerState messenger = ScaffoldMessenger.of(context);
-                              await ref.read(repositoryProvider).removeGroupFromDevice(manifest.groupId);
-                              messenger.showSnackBar(SnackBar(content: Text(l10n.groupRemoveDone)));
-                            }
-                          },
+                          onPressed: () => removeGroupFlow(context, ref, manifest),
                           icon: const Icon(Icons.delete_outline),
                           label: Text(l10n.groupRemoveAction),
                         ),
@@ -271,30 +246,7 @@ class FamilyPage extends ConsumerWidget {
                     )
                   else if (myMember != null)
                     OutlinedButton.icon(
-                      onPressed: () async {
-                        final bool? confirmed = await showDialog<bool>(
-                          context: context,
-                          builder: (BuildContext ctx) => AlertDialog(
-                            title: Text(l10n.groupLeaveTitle),
-                            content: Text(l10n.groupLeaveBody),
-                            actions: <Widget>[
-                              TextButton(
-                                onPressed: () => Navigator.of(ctx).pop(false),
-                                child: Text(l10n.cancel),
-                              ),
-                              FilledButton(
-                                onPressed: () => Navigator.of(ctx).pop(true),
-                                child: Text(l10n.groupLeaveConfirm),
-                              ),
-                            ],
-                          ),
-                        );
-                        if (confirmed == true && context.mounted) {
-                          final ScaffoldMessengerState messenger = ScaffoldMessenger.of(context);
-                          await ref.read(repositoryProvider).leaveGroup();
-                          messenger.showSnackBar(SnackBar(content: Text(l10n.groupLeftDone)));
-                        }
-                      },
+                      onPressed: () => leaveGroupFlow(context, ref, manifest),
                       icon: const Icon(Icons.logout_outlined),
                       label: Text(l10n.groupLeaveAction),
                     ),
@@ -364,8 +316,8 @@ class _MemberTile extends StatelessWidget {
                         color: left ? theme.colorScheme.outline : null,
                       ),
                     ),
-                    if (isMe) _Badge(text: l10n.groupMeBadge, color: theme.colorScheme.primaryContainer, onColor: theme.colorScheme.onPrimaryContainer),
-                    if (left) _Badge(text: l10n.groupLeftBadge, color: theme.colorScheme.errorContainer, onColor: theme.colorScheme.onErrorContainer),
+                    if (isMe) StatusBadge(text: l10n.groupMeBadge, color: theme.colorScheme.primaryContainer, onColor: theme.colorScheme.onPrimaryContainer),
+                    if (left) StatusBadge(text: l10n.groupLeftBadge, color: theme.colorScheme.errorContainer, onColor: theme.colorScheme.onErrorContainer),
                   ],
                 ),
                 const SizedBox(height: 2),
@@ -396,23 +348,6 @@ class _MemberTile extends StatelessWidget {
             ),
         ],
       ),
-    );
-  }
-}
-
-class _Badge extends StatelessWidget {
-  const _Badge({required this.text, required this.color, required this.onColor});
-
-  final String text;
-  final Color color;
-  final Color onColor;
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
-      decoration: BoxDecoration(color: color, borderRadius: BorderRadius.circular(999)),
-      child: Text(text, style: TextStyle(fontSize: 11, fontWeight: FontWeight.w600, color: onColor)),
     );
   }
 }
