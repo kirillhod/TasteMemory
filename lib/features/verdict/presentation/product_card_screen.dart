@@ -18,6 +18,8 @@ import '../../group/widgets/context_switcher.dart';
 import '../../manual/product_edit_screen.dart';
 import '../../shopping/presentation/shopping_actions.dart';
 
+part 'product_card/product_card_widgets.dart';
+
 /// S3 product card.
 ///
 /// * (a) I have a verdict in the active space: banner, stars, note, family
@@ -94,11 +96,6 @@ class _ProductCardScreenState extends ConsumerState<ProductCardScreen> {
   String? get _noteText {
     final String text = _note.text.trim();
     return text.isEmpty ? null : text;
-  }
-
-  static String? _displayText(String? value) {
-    final String? trimmed = value?.trim();
-    return trimmed == null || trimmed.isEmpty ? null : trimmed;
   }
 
   void _snack(String text) {
@@ -424,21 +421,6 @@ class _ProductCardScreenState extends ConsumerState<ProductCardScreen> {
         .toList();
     final bool canTransfer = mine != null && transferTargets.isNotEmpty;
     final String contextName = activeContextName(context, space, manifest);
-    final String? detailIngredients = _displayText(product.ingredients);
-    final String? detailAllergens = _displayText(product.allergens);
-    final String? detailQuantity = _displayText(product.quantity);
-    final String? detailCategories = _displayText(product.categories);
-    final String? detailManufacturer =
-        _displayText(product.manufacturer) ?? _displayText(product.brand);
-    final String? detailOrigin = _displayText(product.origin);
-    final List<(String, String)> productDetails = <(String, String)>[
-      if (detailIngredients != null) (l10n.cardDetailsIngredients, detailIngredients),
-      if (detailAllergens != null) (l10n.cardDetailsAllergens, detailAllergens),
-      if (detailQuantity != null) (l10n.cardDetailsQuantity, detailQuantity),
-      if (detailCategories != null) (l10n.cardDetailsCategories, detailCategories),
-      if (detailManufacturer != null) (l10n.cardDetailsManufacturer, detailManufacturer),
-      if (detailOrigin != null) (l10n.cardDetailsOrigin, detailOrigin),
-    ];
 
     return PopScope(
       canPop: !_hasUnsavedNote,
@@ -582,46 +564,7 @@ class _ProductCardScreenState extends ConsumerState<ProductCardScreen> {
               ),
             ],
           ),
-          if (productDetails.isNotEmpty) ...<Widget>[
-            const SizedBox(height: 12),
-            Card(
-              margin: EdgeInsets.zero,
-              clipBehavior: Clip.antiAlias,
-              child: ExpansionTile(
-                tilePadding: const EdgeInsets.symmetric(horizontal: 12),
-                childrenPadding: const EdgeInsets.fromLTRB(12, 0, 12, 14),
-                leading: Icon(Icons.info_outline, color: theme.colorScheme.primary),
-                title: Text(
-                  l10n.cardDetailsTitle,
-                  style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700),
-                ),
-                children: <Widget>[
-                  for (var i = 0; i < productDetails.length; i++) ...<Widget>[
-                    if (i > 0) const SizedBox(height: 10),
-                    Align(
-                      alignment: Alignment.centerLeft,
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: <Widget>[
-                          Text(
-                            productDetails[i].$1,
-                            style: theme.textTheme.labelMedium?.copyWith(
-                              color: theme.colorScheme.outline,
-                            ),
-                          ),
-                          const SizedBox(height: 2),
-                          Text(
-                            productDetails[i].$2,
-                            style: theme.textTheme.bodyMedium?.copyWith(height: 1.35),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ],
-                ],
-              ),
-            ),
-          ],
+          _ProductDetailsCard(product: product),
           if (groupReadOnly) ...<Widget>[
             const SizedBox(height: 12),
             Container(
@@ -645,135 +588,13 @@ class _ProductCardScreenState extends ConsumerState<ProductCardScreen> {
             ),
           ],
           const SizedBox(height: 16),
-          if (mine != null) ...<Widget>[
-            Container(
-              padding: const EdgeInsets.all(16),
-              decoration: BoxDecoration(
-                color: verdictColor(mine.value),
-                borderRadius: BorderRadius.circular(16),
-              ),
-              child: Row(
-                children: <Widget>[
-                  Icon(verdictIcon(mine.value), color: Colors.white, size: 30),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: <Widget>[
-                        Text(
-                          l10n.cardMyVerdict,
-                          style: const TextStyle(color: Colors.white70, fontSize: 12),
-                        ),
-                        const SizedBox(height: 2),
-                        Text(
-                          verdictTitle(l10n, mine.value),
-                          style: const TextStyle(
-                            color: Colors.white,
-                            fontSize: 20,
-                            fontWeight: FontWeight.w700,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ],
-              ),
-            ),
-            const SizedBox(height: 14),
-            Text(l10n.cardChangeVerdict, style: theme.textTheme.labelLarge),
-            const SizedBox(height: 8),
-            Wrap(
-              spacing: 8,
-              runSpacing: 8,
-              children: <Widget>[
-                for (final VerdictValue value in VerdictValue.values)
-                  _VerdictButton(
-                    value: value,
-                    selected: mine.value == value,
-                    onTap: groupReadOnly ? null : () => _put(value, stars: mine.stars),
-                  ),
-              ],
-            ),
-            const SizedBox(height: 6),
-            Row(
-              children: <Widget>[
-                for (var star = 1; star <= 5; star++)
-                  IconButton(
-                    visualDensity: VisualDensity.compact,
-                    onPressed: groupReadOnly
-                        ? null
-                        : () => _put(mine.value, stars: mine.stars == star ? null : star),
-                    icon: Icon(
-                      star <= (mine.stars ?? 0) ? Icons.star_rounded : Icons.star_border_rounded,
-                      color: star <= (mine.stars ?? 0)
-                          ? const Color(0xFFF9A825)
-                          : theme.colorScheme.outline,
-                    ),
-                  ),
-                const SizedBox(width: 4),
-                Expanded(
-                  child: Text(
-                    '${mine.stars ?? 0}/5',
-                    style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.outline),
-                  ),
-                ),
-              ],
-            ),
-            TextField(
-              controller: _note,
-              enabled: !groupReadOnly,
-              minLines: 1,
-              maxLines: 3,
-              textCapitalization: TextCapitalization.sentences,
-              decoration: InputDecoration(
-                hintText: l10n.cardNoteHint,
-                border: const OutlineInputBorder(),
-                isDense: true,
-              ),
-            ),
-            Align(
-              alignment: Alignment.centerRight,
-              child: TextButton.icon(
-                onPressed: groupReadOnly ? null : () => _saveNote(mine),
-                icon: const Icon(Icons.save_outlined, size: 18),
-                label: Text(l10n.cardSaveNote),
-              ),
-            ),
-          ] else ...<Widget>[
-            Text(
-              l10n.cardNoVerdict,
-              style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700),
-            ),
-            const SizedBox(height: 4),
-            Text(l10n.cardChooseVerdict, style: theme.textTheme.bodySmall),
-            const SizedBox(height: 12),
-            Wrap(
-              spacing: 8,
-              runSpacing: 8,
-              children: <Widget>[
-                for (final VerdictValue value in VerdictValue.values)
-                  _VerdictButton(
-                    value: value,
-                    selected: false,
-                    onTap: groupReadOnly ? null : () => _put(value),
-                  ),
-              ],
-            ),
-            const SizedBox(height: 14),
-            TextField(
-              controller: _note,
-              enabled: !groupReadOnly,
-              minLines: 1,
-              maxLines: 3,
-              textCapitalization: TextCapitalization.sentences,
-              decoration: InputDecoration(
-                hintText: l10n.cardNoteHint,
-                border: const OutlineInputBorder(),
-                isDense: true,
-              ),
-            ),
-            const SizedBox(height: 6),
-          ],
+          _VerdictEditor(
+            mine: mine,
+            groupReadOnly: groupReadOnly,
+            noteController: _note,
+            onPut: (VerdictValue value, int? stars) => _put(value, stars: stars),
+            onSaveNote: _saveNote,
+          ),
           const SizedBox(height: 6),
           Align(
             alignment: Alignment.centerLeft,
@@ -844,142 +665,6 @@ class _ProductCardScreenState extends ConsumerState<ProductCardScreen> {
           ],
         ],
       ),
-      ),
-    );
-  }
-}
-
-class _VerdictButton extends StatelessWidget {
-  const _VerdictButton({required this.value, required this.selected, required this.onTap});
-
-  final VerdictValue value;
-  final bool selected;
-  final VoidCallback? onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final AppLocalizations l10n = AppLocalizations.of(context);
-    final bool dark = Theme.of(context).brightness == Brightness.dark;
-    final Color color = verdictColor(value);
-    return FilledButton.icon(
-      onPressed: onTap,
-      style: FilledButton.styleFrom(
-        backgroundColor: selected ? color : color.withValues(alpha: 0.14),
-        foregroundColor: selected || dark ? Colors.white : color,
-        side: BorderSide(color: color.withValues(alpha: 0.5)),
-        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-      ),
-      icon: Icon(verdictIcon(value), size: 18),
-      label: Text(
-        verdictShort(l10n, value),
-        style: const TextStyle(fontWeight: FontWeight.w700),
-      ),
-    );
-  }
-}
-
-class _FamilyOpinion extends StatelessWidget {
-  const _FamilyOpinion({
-    required this.verdict,
-    required this.author,
-    required this.member,
-    required this.now,
-  });
-
-  final Verdict verdict;
-  final AuthorProfile? author;
-  final GroupMember? member;
-  final DateTime now;
-
-  @override
-  Widget build(BuildContext context) {
-    final AppLocalizations l10n = AppLocalizations.of(context);
-    final ThemeData theme = Theme.of(context);
-    final String name = author?.name ?? member?.name ?? verdict.authorId;
-    final String emoji = author?.emoji ?? member?.emoji ?? '🙂';
-    final String? avatar = author?.avatar ?? member?.avatar;
-    final bool left = member?.leftAt != null;
-    final bool stale = isStaleAuthor(author, now);
-
-    return Container(
-      margin: const EdgeInsets.only(bottom: 8),
-      padding: const EdgeInsets.all(12),
-      decoration: BoxDecoration(
-        color: theme.colorScheme.surfaceContainerHighest,
-        borderRadius: BorderRadius.circular(14),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: <Widget>[
-          Row(
-            children: <Widget>[
-              ProfileAvatar(
-                emoji: emoji,
-                avatar: avatar,
-                size: 30,
-                backgroundColor: left ? theme.colorScheme.surfaceContainerHighest : null,
-              ),
-              const SizedBox(width: 8),
-              Expanded(
-                child: Wrap(
-                  spacing: 6,
-                  runSpacing: 4,
-                  crossAxisAlignment: WrapCrossAlignment.center,
-                  children: <Widget>[
-                    Text(
-                      name,
-                      style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700),
-                    ),
-                    if (left)
-                      StatusBadge(
-                        text: l10n.cardLeftBadge,
-                        color: theme.colorScheme.errorContainer,
-                        onColor: theme.colorScheme.onErrorContainer,
-                      ),
-                  ],
-                ),
-              ),
-              Row(
-                mainAxisSize: MainAxisSize.min,
-                children: <Widget>[
-                  VerdictDot(value: verdict.value, size: 10),
-                  const SizedBox(width: 5),
-                  Text(
-                    verdictShort(l10n, verdict.value),
-                    style: const TextStyle(fontWeight: FontWeight.w700),
-                  ),
-                ],
-              ),
-            ],
-          ),
-          if (verdict.stars != null) ...<Widget>[
-            const SizedBox(height: 4),
-            Text(
-              '${'★' * verdict.stars!}${'☆' * (5 - verdict.stars!)}',
-              style: const TextStyle(color: Color(0xFFF9A825), letterSpacing: 1, fontSize: 16),
-            ),
-          ],
-          if (verdict.note != null && verdict.note!.trim().isNotEmpty) ...<Widget>[
-            const SizedBox(height: 4),
-            Text('«${verdict.note!.trim()}»', style: theme.textTheme.bodyMedium),
-          ],
-          if (stale) ...<Widget>[
-            const SizedBox(height: 6),
-            Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: <Widget>[
-                const Icon(Icons.warning_amber_rounded, size: 16, color: Color(0xFFF9A825)),
-                const SizedBox(width: 6),
-                Expanded(
-                  child: Text(
-                    l10n.cardFreshnessStale(name),
-                    style: const TextStyle(fontSize: 12, color: Color(0xFFF9A825)),
-                  ),
-                ),
-              ],
-            ),
-          ],
-        ],
       ),
     );
   }
