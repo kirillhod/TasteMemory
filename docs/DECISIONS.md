@@ -990,7 +990,10 @@ working assumptions were accepted. Disputed items go to "Open questions" for the
 - **Consequences:** DB migration v8 (tested from v4/v6/v5/v7 paths in
   `db_smoke_test`); import errors are fully localized; `import_flow` owns the
   issue mapping; new import checks must add an `ImportIssue` + ARB key. 246
-  tests green.
+  tests green. Build/device (2026-12-25): APK 0.10.2 (`arm64-v8a` 29.8 MB,
+  `armeabi-v7a` 26.5 MB, `x86_64` 32.0 MB, versionCode 2024) installed over
+  0.10.1 on the test phone — launch clean, no app errors in logcat, existing catalog
+  and group (`ООО Праздник`) preserved across the live v7→v8 migration.
 
 ## ADR-036. Unknown product "add with photo" picks the photo first (v0.9.5)
 

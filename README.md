@@ -169,10 +169,11 @@ Verified (2026-12-25):
   `FOREGROUND_SERVICE*` (workmanager foreground permissions explicitly removed via
   `tools:node="remove"`; `VIBRATE`, `WAKE_LOCK` and `CHANGE_WIFI_STATE` remain normal
   permissions; `NEARBY_WIFI_DEVICES` has `neverForLocation`), reminder receivers in
-  place. 0.10.1 was installed on the test phone (launch clean; interactive check manual because
-  the device blocks adb input); the test phone was disconnected during the 0.10.2 build, so
-  install/upgrade of v8 on the live device is pending. Copies
-  `TasteMemory-0.10.2-<abi>.apk` are next to the build output.
+  place. 0.10.2 installed over 0.10.1 on the test phone (versionCode 2024): launch clean,
+  logcat without app errors, existing catalog/groups preserved across the live
+  v7→v8 migration (screenshot checked); interactive UI tap check manual because
+  the device blocks adb input. Copies `TasteMemory-0.10.2-<abi>.apk` are next to the build
+  output.
 - APK size: `arm64-v8a` 29.4 MB is above the ~25 MB target (23.1 MB in phase 0; +0.8 MB
   in 0.5.0 from `archive`/`crypto`). Weight added by SQLite (`sqlite3`),
   `flutter_local_notifications`, `image_picker`, `flutter_image_compress`,
