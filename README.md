@@ -160,6 +160,16 @@ entries win, legacy key removed), and import validation errors use structured
 `ImportIssue` codes mapped to ru/en ARB texts instead of Russian strings in core. 246
 tests green.
 
+**v0.12.0 — editable product details, appearance, photo viewer, single emoji (ADR-041..043):**
+product editing covers name, brand, photo, ingredients, allergens, quantity, categories,
+manufacturer and origin; user edits/clears set `user_edited` (DB v10) and are protected
+from OFF and preserved by merge. Settings add System/Light/Dark theme mode and five accent
+palettes (Forest, Ocean, Plum, Terracotta, Graphite). Tapping the product thumbnail opens
+a full-screen zoomable photo; profile emoji input is limited to one grapheme cluster.
+Verified (2026-12-25): `flutter analyze` clean; 279 tests green; APK 0.12.0 (versionCode
+2027; `arm64-v8a` 29.8 MB, `armeabi-v7a` 26.6 MB, `x86_64` 32.1 MB) installed over 0.11.1
+on the test phone — launch clean, no app errors in logcat; copies `TasteMemory-0.12.0-<abi>.apk`.
+
 **v0.11.1 — solid verdict dots:** `VerdictDot` (catalog filter chips and rows, group
 opinions, shopping hints) is drawn as a solid verdict color without the white outline.
 Verified (2026-12-25): `flutter analyze` clean; 264 tests green; APK 0.11.1 (versionCode
