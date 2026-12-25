@@ -104,6 +104,23 @@ void main() {
       expect(cameraFeature, isNotNull);
       expect(cameraFeature!.group(0), contains('android:required="false"'));
     });
+
+    test('export files can be opened with the app via ACTION_VIEW ZIP/JSON (ADR-045)', () {
+      expect(manifestXml, contains('android.intent.action.VIEW'));
+      for (final String mime in <String>[
+        'application/zip',
+        'application/x-zip-compressed',
+        'application/json',
+      ]) {
+        expect(
+          manifestXml,
+          contains('android:mimeType="$mime"'),
+          reason: mime,
+        );
+      }
+      expect(manifestXml, contains('android:scheme="content"'));
+      expect(manifestXml, contains('android:scheme="file"'));
+    });
   });
 
   group('build configuration', () {

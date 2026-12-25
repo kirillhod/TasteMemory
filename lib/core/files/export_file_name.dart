@@ -1,0 +1,17 @@
+/// File-name guard for "Open with" imports (ADR-045).
+///
+/// Only TasteMemory export names are accepted; the structure matches the export
+/// writers: `tastememory-group-YYYYMMDD-HHMM.json`,
+/// `tastememory-group-YYYYMMDD-HHMM-with-photos.zip` and
+/// `tastememory-personal-backup-YYYYMMDD-HHMM.json` (a browser copy suffix
+/// like ` (1)` before the extension is allowed). Keep in sync with
+/// `MainActivity.kt`'s `EXPORT_FILE_NAME_REGEX`.
+final RegExp _kExportFileName = RegExp(
+  r'^tastememory-(?:group-\d{8}-\d{4}-with-photos(?: \(\d+\))?\.zip|group-\d{8}-\d{4}(?: \(\d+\))?\.json|personal-backup-\d{8}-\d{4}(?: \(\d+\))?\.json)$',
+  caseSensitive: false,
+);
+
+bool isTasteMemoryExportFileName(String? name) {
+  final String trimmed = name?.trim() ?? '';
+  return trimmed.isNotEmpty && _kExportFileName.hasMatch(trimmed);
+}

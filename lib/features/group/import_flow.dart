@@ -1,3 +1,5 @@
+import 'dart:typed_data';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -87,7 +89,6 @@ Future<void> showImportErrorDialog(BuildContext context, ImportFormatException e
 Future<void> startImportFlow(BuildContext context, WidgetRef ref) async {
   final AppLocalizations l10n = AppLocalizations.of(context);
   final ScaffoldMessengerState messenger = ScaffoldMessenger.of(context);
-  final NavigatorState navigator = Navigator.of(context);
 
   final PickedFile? file;
   try {
@@ -96,14 +97,25 @@ Future<void> startImportFlow(BuildContext context, WidgetRef ref) async {
     messenger.showSnackBar(SnackBar(content: Text(l10n.importPickFailed(error.toString()))));
     return;
   }
-  if (file == null) {
+  if (file == null || !context.mounted) {
     return;
   }
+  await startImportBytesFlow(context, ref, name: file.name, bytes: file.bytes);
+}
 
+/// Shared import path for a picked or externally opened ("Open with") export
+/// file: decode + validate + dry-run preview before any write (ADR-045).
+Future<void> startImportBytesFlow(
+  BuildContext context,
+  WidgetRef ref, {
+  required String name,
+  required Uint8List bytes,
+}) async {
+  final NavigatorState navigator = Navigator.of(context);
   // Plain JSON export or a "with photos" ZIP (auto-detected by magic bytes).
   final DecodedExportArchive decoded;
   try {
-    decoded = decodeExportBytes(file.bytes);
+    decoded = decodeExportBytes(bytes);
   } on ImportFormatException catch (error) {
     if (context.mounted) {
       await showImportErrorDialog(context, error);
@@ -121,11 +133,14 @@ Future<void> startImportFlow(BuildContext context, WidgetRef ref) async {
     return;
   }
 
+  if (!context.mounted) {
+    return;
+  }
   await navigator.push(
     MaterialPageRoute<void>(
       builder: (BuildContext _) => ImportPreviewScreen(
         preview: preview,
-        fileName: file!.name,
+        fileName: name,
         photos: decoded.photos,
       ),
     ),

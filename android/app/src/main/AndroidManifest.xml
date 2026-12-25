@@ -69,6 +69,20 @@
                 <action android:name="android.intent.action.MAIN"/>
                 <category android:name="android.intent.category.LAUNCHER"/>
             </intent-filter>
+            <!-- "Open with" for TasteMemory export files shared via internet:
+                 ZIP (with photos) and JSON exports. The filename structure is
+                 validated natively/Dart before reading, so foreign files are
+                 refused honestly with the standard import error. -->
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW"/>
+                <category android:name="android.intent.category.DEFAULT"/>
+                <category android:name="android.intent.category.BROWSABLE"/>
+                <data android:scheme="content"/>
+                <data android:scheme="file"/>
+                <data android:mimeType="application/zip"/>
+                <data android:mimeType="application/x-zip-compressed"/>
+                <data android:mimeType="application/json"/>
+            </intent-filter>
         </activity>
         <!-- flutter_local_notifications: deliver scheduled reminders and reschedule
              them after reboot / app update (inexact alarms only, no exact-alarm

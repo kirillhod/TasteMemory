@@ -2,20 +2,53 @@ package com.kirillhod.tastememory
 
 import android.Manifest
 import android.content.Context
+import android.content.Intent
 import android.content.pm.PackageManager
+import android.net.Uri
 import android.net.wifi.WifiManager
 import android.os.Build
+import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
+import android.provider.OpenableColumns
 import io.flutter.embedding.android.FlutterActivity
 import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.plugin.common.MethodChannel
+import java.io.ByteArrayOutputStream
 import java.util.TimeZone
 
 class MainActivity : FlutterActivity() {
     private var hotspotReservation: WifiManager.LocalOnlyHotspotReservation? = null
     private var hotspotInfo: Map<String, String>? = null
     private var pendingHotspotResult: MethodChannel.Result? = null
+    private var pendingOpenUri: Uri? = null
+    private var openFileChannel: MethodChannel? = null
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        // Only the original launch intent may start an import; a restored
+        // activity after rotation/process recreation must not re-import it.
+        if (savedInstanceState == null) {
+            captureOpenIntent(intent)
+        }
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+        if (captureOpenIntent(intent)) {
+            openFileChannel?.invokeMethod("openedFileAvailable", null)
+        }
+    }
+
+    private fun captureOpenIntent(intent: Intent?): Boolean {
+        if (intent == null || intent.action != Intent.ACTION_VIEW) {
+            return false
+        }
+        val data = intent.data ?: return false
+        pendingOpenUri = data
+        return true
+    }
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
@@ -29,6 +62,16 @@ class MainActivity : FlutterActivity() {
                     else -> result.notImplemented()
                 }
             }
+
+        // "Open with" for shared export files (ZIP/JSON).
+        val fileChannel = MethodChannel(flutterEngine.dartExecutor.binaryMessenger, OPEN_FILE_CHANNEL)
+        openFileChannel = fileChannel
+        fileChannel.setMethodCallHandler { call, result ->
+            when (call.method) {
+                "takeOpenedFile" -> takeOpenedFile(result)
+                else -> result.notImplemented()
+            }
+        }
 
         // LAN sync hotspot fallback (SPEC §7): LocalOnlyHotspot, no internet
         // sharing and no location data usage.
@@ -138,6 +181,74 @@ class MainActivity : FlutterActivity() {
         result.success(null)
     }
 
+    private fun takeOpenedFile(result: MethodChannel.Result) {
+        val uri = pendingOpenUri
+        pendingOpenUri = null
+        if (uri == null) {
+            result.success(null)
+            return
+        }
+        try {
+            val name = resolveDisplayName(uri) ?: ""
+            // Protection by file naming structure (no size limit): only our
+            // exported ZIP/JSON backups are read; foreign files are refused
+            // before any bytes are loaded.
+            if (!isTasteMemoryExportName(name)) {
+                result.success(mapOf("status" to "unsupportedName", "name" to name))
+                return
+            }
+            val bytes = contentResolver.openInputStream(uri)?.use { input ->
+                val out = ByteArrayOutputStream()
+                val buffer = ByteArray(64 * 1024)
+                while (true) {
+                    val read = input.read(buffer)
+                    if (read < 0) break
+                    out.write(buffer, 0, read)
+                }
+                out.toByteArray()
+            }
+            if (bytes == null) {
+                result.error("unreadable", "Cannot open the file", null)
+                return
+            }
+            result.success(
+                mapOf(
+                    "status" to "ok",
+                    "name" to name,
+                    "bytes" to bytes,
+                ),
+            )
+        } catch (error: SecurityException) {
+            result.error("permissionDenied", error.message ?: "Permission denied", null)
+        } catch (error: Exception) {
+            result.error("readFailed", error.message ?: "Cannot read the file", null)
+        }
+    }
+
+    private fun resolveDisplayName(uri: Uri): String? {
+        if (uri.scheme == "content") {
+            contentResolver.query(
+                uri,
+                arrayOf(OpenableColumns.DISPLAY_NAME),
+                null,
+                null,
+                null,
+            )?.use { cursor ->
+                if (cursor.moveToFirst()) {
+                    val index = cursor.getColumnIndex(OpenableColumns.DISPLAY_NAME)
+                    if (index >= 0) {
+                        val value = cursor.getString(index)
+                        if (!value.isNullOrBlank()) return value
+                    }
+                }
+            }
+        }
+        return uri.lastPathSegment?.substringAfterLast('/')
+    }
+
+    private fun isTasteMemoryExportName(name: String): Boolean =
+        EXPORT_FILE_NAME_REGEX.matches(name.trim())
+
     override fun onRequestPermissionsResult(
         requestCode: Int,
         permissions: Array<out String>,
@@ -169,6 +280,14 @@ class MainActivity : FlutterActivity() {
     private companion object {
         const val STARTUP_CHANNEL = "com.kirillhod.tastememory/startup"
         const val HOTSPOT_CHANNEL = "com.kirillhod.tastememory/hotspot"
+        const val OPEN_FILE_CHANNEL = "com.kirillhod.tastememory/open_file"
         const val HOTSPOT_PERMISSION_REQUEST = 4107
+
+        // Must stay in sync with Dart exportFileName regex
+        // (lib/core/files/export_file_name.dart, ADR-045).
+        val EXPORT_FILE_NAME_REGEX = Regex(
+            "^tastememory-(?:group-\\d{8}-\\d{4}-with-photos(?: \\(\\d+\\))?\\.zip|group-\\d{8}-\\d{4}(?: \\(\\d+\\))?\\.json|personal-backup-\\d{8}-\\d{4}(?: \\(\\d+\\))?\\.json)$",
+            RegexOption.IGNORE_CASE,
+        )
     }
 }

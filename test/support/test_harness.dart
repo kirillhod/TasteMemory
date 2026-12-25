@@ -9,6 +9,7 @@ import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:tastememory/core/data/tastememory_repository.dart';
+import 'package:tastememory/core/files/opened_file.dart';
 import 'package:tastememory/core/db/app_database.dart';
 import 'package:tastememory/core/files/file_transfer.dart';
 import 'package:tastememory/core/files/photo_picker.dart';
@@ -162,6 +163,34 @@ class FakePhotoPicker implements PhotoPicker {
   }
 }
 
+class FakeOpenedFileGateway implements OpenedFileGateway {
+  OpenedFilePayload? pending;
+  void Function()? _handler;
+  int takeCalls = 0;
+
+  void enqueue(OpenedFilePayload payload, {bool notify = false}) {
+    pending = payload;
+    if (notify) {
+      _handler?.call();
+    }
+  }
+
+  void notifyAvailable() => _handler?.call();
+
+  @override
+  Future<OpenedFilePayload> takeOpenedFile() async {
+    takeCalls++;
+    final OpenedFilePayload? payload = pending;
+    pending = null;
+    return payload ?? const OpenedFilePayload(status: OpenedFileStatus.none);
+  }
+
+  @override
+  void setAvailableHandler(void Function()? handler) {
+    _handler = handler;
+  }
+}
+
 class FakeLanSyncService implements LanSyncService {
   bool _running = false;
   int startCalls = 0;
@@ -289,6 +318,7 @@ class TestHarness {
   FakeFileTransfer files = FakeFileTransfer();
   FakeOffClient off = FakeOffClient();
   FakePhotoPicker photos = FakePhotoPicker();
+  FakeOpenedFileGateway openedFiles = FakeOpenedFileGateway();
   FakeLanSyncService lan = FakeLanSyncService();
   FakeHotspotService hotspot = FakeHotspotService();
 
@@ -335,6 +365,7 @@ Widget wrapApp(
     fileTransferProvider.overrideWithValue(h.files),
     offClientProvider.overrideWithValue(h.off),
     photoPickerProvider.overrideWithValue(h.photos),
+    openedFileGatewayProvider.overrideWithValue(h.openedFiles),
     lanSyncProvider.overrideWithValue(h.lan),
     hotspotProvider.overrideWithValue(h.hotspot),
     ...overrides,

@@ -8,6 +8,7 @@ import 'data/setting_keys.dart';
 import 'data/view_models.dart';
 import 'db/app_database.dart';
 import 'files/file_transfer.dart';
+import 'files/opened_file.dart';
 import 'files/photo_picker.dart';
 import 'models/models.dart';
 import 'off/off_client.dart';
@@ -44,6 +45,10 @@ final Provider<OffEnricher> offEnricherProvider = Provider<OffEnricher>(
 final Provider<PhotoPicker> photoPickerProvider = Provider<PhotoPicker>(
   (Ref ref) => const DevicePhotoPicker(),
 );
+
+/// Native "Open with" file receiver (ACTION_VIEW ZIP/JSON, ADR-045).
+final Provider<OpenedFileGateway> openedFileGatewayProvider =
+    Provider<OpenedFileGateway>((Ref ref) => const MethodChannelOpenedFileGateway());
 
 final Provider<FileTransfer> fileTransferProvider = Provider<FileTransfer>(
   (Ref ref) => SafFileTransfer(),

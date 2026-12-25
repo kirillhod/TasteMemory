@@ -1,10 +1,16 @@
+import 'dart:typed_data';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../core/files/export_file_name.dart';
+import '../../core/files/opened_file.dart';
 import '../../core/providers.dart';
+import '../../core/sync_core/export_format.dart';
 import '../../l10n/generated/app_localizations.dart';
 import '../catalog/presentation/catalog_page.dart';
 import '../group/family_page.dart';
+import '../group/import_flow.dart';
 import '../scanner/presentation/scanner_tab.dart';
 import '../shopping/presentation/shopping_lists_page.dart';
 import '../try_queue/try_queue_page.dart';
@@ -24,6 +30,84 @@ class HomeShell extends ConsumerStatefulWidget {
 }
 
 class _HomeShellState extends ConsumerState<HomeShell> {
+  OpenedFileGateway? _openedFileGateway;
+  bool _openedFileBusy = false;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) {
+        return;
+      }
+      final OpenedFileGateway gateway = ref.read(openedFileGatewayProvider);
+      _openedFileGateway = gateway;
+      gateway.setAvailableHandler(_onOpenedFileAvailable);
+      _consumeOpenedFile();
+    });
+  }
+
+  @override
+  void dispose() {
+    _openedFileGateway?.setAvailableHandler(null);
+    super.dispose();
+  }
+
+  void _onOpenedFileAvailable() {
+    _consumeOpenedFile();
+  }
+
+  Future<void> _consumeOpenedFile() async {
+    if (_openedFileBusy || !mounted) {
+      return;
+    }
+    _openedFileBusy = true;
+    try {
+      final OpenedFileGateway gateway =
+          _openedFileGateway ?? ref.read(openedFileGatewayProvider);
+      final OpenedFilePayload payload = await gateway.takeOpenedFile();
+      if (!mounted) {
+        return;
+      }
+      switch (payload.status) {
+        case OpenedFileStatus.none:
+          return;
+        case OpenedFileStatus.error:
+          final AppLocalizations l10n = AppLocalizations.of(context);
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(content: Text(l10n.importPickFailed(payload.error ?? ''))),
+          );
+          return;
+        case OpenedFileStatus.unsupportedName:
+          await showImportErrorDialog(
+            context,
+            const ImportFormatException(ImportProblem.unsupportedFormat),
+          );
+          return;
+        case OpenedFileStatus.ok:
+          if (!isTasteMemoryExportFileName(payload.name)) {
+            await showImportErrorDialog(
+              context,
+              const ImportFormatException(ImportProblem.unsupportedFormat),
+            );
+            return;
+          }
+          final Uint8List? bytes = payload.bytes;
+          if (bytes == null) {
+            return;
+          }
+          await startImportBytesFlow(
+            context,
+            ref,
+            name: payload.name,
+            bytes: bytes,
+          );
+      }
+    } finally {
+      _openedFileBusy = false;
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final AppLocalizations l10n = AppLocalizations.of(context);

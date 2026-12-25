@@ -1152,6 +1152,38 @@ working assumptions were accepted. Disputed items go to "Open questions" for the
   `shopping_review_test` (personal verdict/Try linkage + group-space verdict target), no
   DB/format change. Remaining: polish and live two-phone LAN check.
 
+## ADR-045. "Open with" for TasteMemory exports (ZIP and JSON)
+
+- **Date:** 2026-12-25
+- **Status:** accepted/implemented (v0.14.0)
+- **Decision:** Android offers TasteMemory in "Open with" for `ACTION_VIEW` on
+  `content://`/`file://` with MIME `application/zip`, `application/x-zip-compressed` and
+  `application/json` (manifest intent-filter on `MainActivity`). `MainActivity` captures the
+  launch intent (`savedInstanceState == null` only) and `onNewIntent`, resolves the
+  display name via `ContentResolver`/`OpenableColumns`, and **before reading any bytes**
+  checks the filename structure: only `tastememory-group-YYYYMMDD-HHMM.json`,
+  `tastememory-group-YYYYMMDD-HHMM-with-photos.zip` and
+  `tastememory-personal-backup-YYYYMMDD-HHMM.json` (optional browser copy suffix ` (n)`
+  before the extension) are accepted. There is **no size limit** (decision
+  2026-12-25): protection is by filename structure. The native guard and Dart
+  `isTasteMemoryExportFileName` share the same regex (documented in both files). A valid
+  file is read through `ContentResolver.openInputStream` (no storage permissions) and
+  exposed over the `com.kirillhod.tastememory/open_file` method channel
+  (`takeOpenedFile` + `openedFileAvailable` event). Flutter (`HomeShell`) consumes a
+  pending file once the app is ready/onboarded and after `onNewIntent` notifications, then
+  runs the shared `startImportBytesFlow`: decode, validate, dry-run preview, explicit
+  confirmation, atomic merge — never auto-import. A foreign filename or invalid content is
+  refused with the standard import error dialog and nothing is written. The manual SAF
+  picker path is unchanged (still accepts renamed files chosen explicitly by the user).
+- **Why:** users share `tastememory-…zip`/`.json` via messengers/file managers and expect
+  "Open with" to hand them to TasteMemory; filename guard avoids reading arbitrary files
+  while no size cap is wanted.
+- **Consequences:** new `core/files/export_file_name.dart`, `opened_file.dart`,
+  `HomeShell` consumer, manifest intent-filter, MainActivity bridge; tests
+  `export_file_name_test`, `opened_file_import_test`, platform invariant for the manifest
+  filter; no storage permission and no format/DB change. Native Kotlin is compiled and
+  covered by the APK build; live "Open with" check on the phone is done after install.
+
 ## Open questions to the maintainer
 
 | # | Question | When an answer is needed | What the agent does until then |
