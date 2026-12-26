@@ -73,6 +73,58 @@ void main() {
     await unmountApp(tester);
   });
 
+  testWidgets('a new group catalog does not inherit products or opinions from another group (ADR-056)', (
+    WidgetTester tester,
+  ) async {
+    useTallViewport(tester);
+    final TestHarness h = TestHarness();
+    addTearDown(h.close);
+    await h.onboard(withFamily: true);
+    await h.repo.createGroup(name: 'Семья');
+    final Product yogurt = await h.repo.quickAddProduct(gtin14: '04605825007430', name: 'Йогурт');
+    await h.repo.putVerdict(
+      productRef: yogurt.ref,
+      space: Space.group,
+      value: VerdictValue.buy,
+      note: 'мой',
+    );
+    await seedFamilyOpinion(
+      h,
+      productRef: yogurt.ref,
+      productName: 'Йогурт',
+      value: VerdictValue.never,
+      note: 'маме не зашло',
+      receivedAgo: const Duration(hours: 2),
+    );
+    final GroupManifest friends = await h.repo.createGroup(name: 'Друзья', createNew: true);
+
+    await tester.pumpWidget(wrapApp(h, const CatalogPage()));
+    await settleDatabase(tester);
+
+    // The new group starts empty: the old group's product, my verdict and the
+    // old family aggregate must not leak into its catalog.
+    expect(find.text('Друзья'), findsOneWidget);
+    expect(find.text('Йогурт'), findsNothing);
+    expect(find.text('Пока пусто'), findsOneWidget);
+    final ProviderContainer container = ProviderScope.containerOf(
+      tester.element(find.byType(CatalogPage)),
+    );
+    expect(container.read(activeGroupIdProvider), friends.groupId);
+    expect(container.read(catalogRowsProvider), isEmpty);
+
+    // Switching to the old group still shows the product with its opinions.
+    await tester.tap(find.text('Друзья'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Семья').last);
+    await tester.pumpAndSettle();
+    await settleDatabase(tester);
+    expect(find.text('Семья'), findsOneWidget);
+    expect(find.text('Йогурт'), findsOneWidget);
+    expect(container.read(catalogRowsProvider).single.myValue, VerdictValue.buy);
+    expect(container.read(catalogRowsProvider).single.familyCount(VerdictValue.never), 1);
+    await unmountApp(tester);
+  });
+
   testWidgets('product card shows target context and shares card + my verdict to another group', (
     WidgetTester tester,
   ) async {

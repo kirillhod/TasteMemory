@@ -35,6 +35,13 @@ class CatalogRow {
 /// Builds the visible catalog for the active [space], search [query] and
 /// [filter]. Pure and synchronous: with ~1000 products it runs in single-digit
 /// milliseconds, well under the 200 ms budget (S1).
+///
+/// [verdicts] must be scoped to the active context: personal rows in Personal,
+/// or ONLY the active group's rows when [space] is [Space.group] (ADR-056).
+/// [otherVerdictRefs] lists product refs that have opinions in any other
+/// space/group; they stay hidden here unless they also have a verdict in the
+/// active context. Products with no opinions anywhere remain visible in "All"
+/// so a fresh scan/manual add is never hidden.
 List<CatalogRow> buildCatalog({
   required List<Product> products,
   required List<Verdict> verdicts,
@@ -43,10 +50,11 @@ List<CatalogRow> buildCatalog({
   required GroupManifest? manifest,
   String query = '',
   CatalogFilter filter = CatalogFilter.all,
+  Set<String> otherVerdictRefs = const <String>{},
 }) {
   final Map<String, List<Verdict>> byProduct = <String, List<Verdict>>{};
   final Set<String> knownRefs = <String>{};
-  final Set<String> anyVerdictRefs = <String>{};
+  final Set<String> anyVerdictRefs = <String>{...otherVerdictRefs};
   for (final Verdict v in verdicts) {
     anyVerdictRefs.add(v.productRef);
     if (v.space != space) {

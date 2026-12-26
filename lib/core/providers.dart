@@ -487,9 +487,12 @@ class CatalogFilterNotifier extends Notifier<CatalogFilter> {
 
 final Provider<List<CatalogRow>> catalogRowsProvider = Provider<List<CatalogRow>>((Ref ref) {
   final List<Product>? products = ref.watch(productsProvider).value;
-  final List<Verdict>? verdicts = ref.watch(allVerdictsProvider).value;
+  // Active-context verdicts only: a new group must not inherit another group's
+  // verdicts or family opinions (ADR-056).
+  final List<Verdict>? verdicts = ref.watch(verdictsProvider).value;
+  final List<Verdict>? allVerdicts = ref.watch(allVerdictsProvider).value;
   final AuthorProfile? me = ref.watch(myProfileProvider);
-  if (products == null || verdicts == null || me == null) {
+  if (products == null || verdicts == null || allVerdicts == null || me == null) {
     return const <CatalogRow>[];
   }
   final Space space = ref.watch(activeSpaceProvider);
@@ -500,6 +503,7 @@ final Provider<List<CatalogRow>> catalogRowsProvider = Provider<List<CatalogRow>
   return buildCatalog(
     products: products,
     verdicts: verdicts,
+    otherVerdictRefs: <String>{for (final Verdict v in allVerdicts) v.productRef},
     myId: me.id,
     space: space,
     manifest: manifest,
@@ -512,18 +516,24 @@ final Provider<List<CatalogRow>> catalogRowsProvider = Provider<List<CatalogRow>
 /// state decisions ("Пока пусто" vs "Ничего не найдено").
 final Provider<bool> catalogHasAnyRowsProvider = Provider<bool>((Ref ref) {
   final List<Product>? products = ref.watch(productsProvider).value;
-  final List<Verdict>? verdicts = ref.watch(allVerdictsProvider).value;
+  final List<Verdict>? verdicts = ref.watch(verdictsProvider).value;
+  final List<Verdict>? allVerdicts = ref.watch(allVerdictsProvider).value;
   final AuthorProfile? me = ref.watch(myProfileProvider);
-  if (products == null || verdicts == null || me == null) {
+  if (products == null || verdicts == null || allVerdicts == null || me == null) {
     return false;
   }
   final Space space = ref.watch(activeSpaceProvider);
+  final GroupManifest? manifest = ref.watch(manifestProvider);
+  if (space == Space.group && manifest == null) {
+    return false;
+  }
   return buildCatalog(
     products: products,
     verdicts: verdicts,
+    otherVerdictRefs: <String>{for (final Verdict v in allVerdicts) v.productRef},
     myId: me.id,
     space: space,
-    manifest: ref.watch(manifestProvider),
+    manifest: manifest,
   ).isNotEmpty;
 });
 
