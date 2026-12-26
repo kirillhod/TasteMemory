@@ -764,6 +764,21 @@ class AppLocalizationsRu extends AppLocalizations {
   String get createGroupNameRequired => 'Введите название группы и ваше имя';
 
   @override
+  String get createGroupBaseTitle => 'База новой группы';
+
+  @override
+  String get createGroupBaseEmpty => 'Пустая';
+
+  @override
+  String createGroupBaseFromGroup(String name) {
+    return 'Скопировать из «$name»';
+  }
+
+  @override
+  String get createGroupBaseNote =>
+      'Копируются товары, по которым у вас есть вердикт; мнения других участников не переносятся.';
+
+  @override
   String get d1Title => 'Что увидят другие';
 
   @override

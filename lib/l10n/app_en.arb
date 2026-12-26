@@ -252,6 +252,15 @@
   "createGroupEmojiLabel": "Emoji",
   "createGroupSubmit": "Create and show invite",
   "createGroupNameRequired": "Enter the group name and your name",
+  "createGroupBaseTitle": "New group base",
+  "createGroupBaseEmpty": "Empty",
+  "createGroupBaseFromGroup": "Copy from “{name}”",
+  "@createGroupBaseFromGroup": {
+    "placeholders": {
+      "name": { "type": "String" }
+    }
+  },
+  "createGroupBaseNote": "Products with your verdict are copied; other members’ opinions are not transferred.",
   "d1Title": "What others will see",
   "d1Body": "In the group members will see:\n• your name and avatar (emoji or photo);\n• your verdicts “Buy / Neutral / Never”, stars and notes in the group;\n• names, brands and photos of products from the group base.\n\nThey will NOT see your personal verdicts, notes or the “To try” queue.\n\nGroup files are open JSON without encryption: anyone who has the file or access to the sync folder can read the group data, including your avatar.",
   "d1Check": "I understand that this data will be available to the group members",

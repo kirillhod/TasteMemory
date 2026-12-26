@@ -26,6 +26,7 @@ class _CreateFamilyScreenState extends ConsumerState<CreateFamilyScreen> {
   bool _seeded = false;
   bool _error = false;
   bool _busy = false;
+  String? _sourceGroupId;
 
   @override
   void didChangeDependencies() {
@@ -79,7 +80,11 @@ class _CreateFamilyScreenState extends ConsumerState<CreateFamilyScreen> {
       } else {
         await repo.updateProfile(name: profileName, emoji: emoji);
       }
-      final GroupManifest manifest = await repo.createGroup(name: groupName, createNew: true);
+      final GroupManifest manifest = await repo.createGroup(
+        name: groupName,
+        createNew: true,
+        sourceGroupId: _sourceGroupId,
+      );
       if (!mounted) {
         return;
       }
@@ -99,6 +104,10 @@ class _CreateFamilyScreenState extends ConsumerState<CreateFamilyScreen> {
   Widget build(BuildContext context) {
     final AppLocalizations l10n = AppLocalizations.of(context);
     final ThemeData theme = Theme.of(context);
+    final List<GroupManifest> groups = ref.watch(manifestsProvider);
+    // Keep the selected source valid if that group was removed meanwhile.
+    final String? selectedSource =
+        groups.any((GroupManifest g) => g.groupId == _sourceGroupId) ? _sourceGroupId : null;
 
     return Scaffold(
       appBar: AppBar(title: Text(l10n.createGroupTitle)),
@@ -131,6 +140,30 @@ class _CreateFamilyScreenState extends ConsumerState<CreateFamilyScreen> {
             }),
             onChanged: () => setState(() {}),
           ),
+          if (groups.isNotEmpty) ...<Widget>[
+            const SizedBox(height: 20),
+            Text(l10n.createGroupBaseTitle, style: theme.textTheme.titleSmall),
+            const SizedBox(height: 8),
+            Wrap(
+              spacing: 8,
+              runSpacing: 8,
+              children: <Widget>[
+                ChoiceChip(
+                  label: Text(l10n.createGroupBaseEmpty),
+                  selected: selectedSource == null,
+                  onSelected: (_) => setState(() => _sourceGroupId = null),
+                ),
+                for (final GroupManifest group in groups)
+                  ChoiceChip(
+                    label: Text(l10n.createGroupBaseFromGroup(group.name)),
+                    selected: selectedSource == group.groupId,
+                    onSelected: (_) => setState(() => _sourceGroupId = group.groupId),
+                  ),
+              ],
+            ),
+            const SizedBox(height: 6),
+            Text(l10n.createGroupBaseNote, style: theme.textTheme.bodySmall),
+          ],
           const SizedBox(height: 24),
           FilledButton.icon(
             onPressed: _busy ? null : _submit,

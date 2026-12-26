@@ -6,6 +6,72 @@ import '../support/test_harness.dart';
 void main() {
   setUpTestHarness();
 
+  test('creating a group from another group copies only my verdicts, not other members (ADR-057)', () async {
+    final TestHarness h = TestHarness();
+    addTearDown(h.close);
+    await h.onboard(name: 'Я', withFamily: true);
+    final GroupManifest family = await h.repo.createGroup(name: 'Семья');
+    final String meId = (await h.repo.myProfile())!.id;
+    final Product yogurt = await h.repo.createManualProduct(name: 'Йогурт');
+    final Product kefir = await h.repo.createManualProduct(name: 'Кефир');
+    await h.repo.putVerdict(
+      productRef: yogurt.ref,
+      space: Space.group,
+      value: VerdictValue.buy,
+      stars: 4,
+      note: 'моё',
+    );
+    await seedFamilyOpinion(
+      h,
+      productRef: yogurt.ref,
+      productName: 'Йогурт',
+      value: VerdictValue.never,
+      note: 'мамино',
+    );
+    // Kefir has only someone else's opinion in the source group.
+    await seedFamilyOpinion(
+      h,
+      productRef: kefir.ref,
+      productName: 'Кефир',
+      value: VerdictValue.buy,
+      authorId: 'dad',
+      authorName: 'Папа',
+    );
+
+    final GroupManifest friends = await h.repo.createGroup(
+      name: 'Друзья',
+      createNew: true,
+      sourceGroupId: family.groupId,
+    );
+    expect(friends.members, hasLength(1));
+    expect(friends.members.single.id, meId);
+    expect(friends.members.single.role, MemberRole.owner);
+    expect(friends.groupId, isNot(family.groupId));
+
+    final List<Verdict> copied =
+        await h.repo.watchVerdictsFor(space: Space.group, groupId: friends.groupId).first;
+    expect(copied, hasLength(1));
+    expect(copied.single.authorId, meId);
+    expect(copied.single.productRef, yogurt.ref);
+    expect(copied.single.value, VerdictValue.buy);
+    expect(copied.single.stars, 4);
+    expect(copied.single.note, 'моё');
+    expect(copied.where((Verdict v) => v.authorId != meId), isEmpty);
+
+    // Source group keeps all its opinions.
+    final List<Verdict> source =
+        await h.repo.watchVerdictsFor(space: Space.group, groupId: family.groupId).first;
+    expect(source, hasLength(3));
+
+    // Exporting the new group carries only my copied verdict/product.
+    final ExportBundle bundle =
+        await h.repo.buildGroupExportBundle(groupId: friends.groupId);
+    expect(bundle.verdicts, hasLength(1));
+    expect(bundle.verdicts.single.authorId, meId);
+    expect(bundle.verdicts.single.productRef, yogurt.ref);
+    expect(bundle.products.map((Product p) => p.ref), <String>[yogurt.ref]);
+  });
+
   test('multiple groups isolate verdicts/exports; transfer copies only my verdict; remove group is local', () async {
     final TestHarness h = TestHarness();
     addTearDown(h.close);

@@ -1469,6 +1469,30 @@ abstract class AppLocalizations {
   /// **'Введите название группы и ваше имя'**
   String get createGroupNameRequired;
 
+  /// No description provided for @createGroupBaseTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'База новой группы'**
+  String get createGroupBaseTitle;
+
+  /// No description provided for @createGroupBaseEmpty.
+  ///
+  /// In ru, this message translates to:
+  /// **'Пустая'**
+  String get createGroupBaseEmpty;
+
+  /// No description provided for @createGroupBaseFromGroup.
+  ///
+  /// In ru, this message translates to:
+  /// **'Скопировать из «{name}»'**
+  String createGroupBaseFromGroup(String name);
+
+  /// No description provided for @createGroupBaseNote.
+  ///
+  /// In ru, this message translates to:
+  /// **'Копируются товары, по которым у вас есть вердикт; мнения других участников не переносятся.'**
+  String get createGroupBaseNote;
+
   /// No description provided for @d1Title.
   ///
   /// In ru, this message translates to:

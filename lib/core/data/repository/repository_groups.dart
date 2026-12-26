@@ -148,7 +148,15 @@ mixin _GroupOps on _RepositoryCore {
     return _activeGroupIdFromSettings(s);
   }
 
-  Future<GroupManifest> createGroup({required String name, bool createNew = false}) async {
+  /// Creates a new group. With [sourceGroupId] the new group starts from that
+  /// group's base: only MY non-deleted verdicts (value, stars, note) are copied
+  /// into the new group; other members' verdicts and opinions never transfer
+  /// (ADR-057). Product metadata/photos already live in the global catalog.
+  Future<GroupManifest> createGroup({
+    required String name,
+    bool createNew = false,
+    String? sourceGroupId,
+  }) async {
     return db.transaction(() async {
       if (!createNew) {
         final GroupManifest? existing = await readManifest();
@@ -157,6 +165,13 @@ mixin _GroupOps on _RepositoryCore {
         }
       }
       final AuthorProfile me = await _requireProfile();
+      final String sourceId = (sourceGroupId ?? '').trim();
+      if (sourceId.isNotEmpty) {
+        final List<GroupManifest> all = await readManifests();
+        if (!all.any((GroupManifest m) => m.groupId == sourceId)) {
+          throw ArgumentError.value(sourceGroupId, 'sourceGroupId', 'unknown source group');
+        }
+      }
       final DateTime now = _now();
       final GroupManifest manifest = GroupManifest(
         groupId: _uuid.v4(),
@@ -177,6 +192,35 @@ mixin _GroupOps on _RepositoryCore {
       await _saveManifest(manifest);
       await setSetting(SettingKeys.activeGroupId, manifest.groupId);
       await setActiveSpace(Space.group);
+      if (sourceId.isNotEmpty) {
+        final List<VerdictRow> sourceVerdicts = await (db.select(db.verdicts)
+              ..where(
+                (t) =>
+                    t.space.equalsValue(Space.group) &
+                    t.groupId.equals(sourceId) &
+                    t.authorId.equals(me.id) &
+                    t.deleted.equals(false),
+              ))
+            .get();
+        if (sourceVerdicts.isNotEmpty) {
+          final int version = await _nextVersion(null);
+          for (final VerdictRow row in sourceVerdicts) {
+            final Verdict copy = Verdict(
+              authorId: me.id,
+              productRef: row.productRef,
+              space: Space.group,
+              value: row.value,
+              stars: row.stars,
+              note: row.note,
+              updatedAt: now,
+              version: version,
+            );
+            await db.into(db.verdicts).insertOnConflictUpdate(
+              _verdictCompanion(copy, groupId: manifest.groupId),
+            );
+          }
+        }
+      }
       return manifest;
     });
   }

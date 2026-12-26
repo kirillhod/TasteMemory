@@ -134,6 +134,63 @@ void main() {
       await unmountApp(tester);
     });
 
+    testWidgets('create group from another group base copies only my verdicts (ADR-057)', (
+      WidgetTester tester,
+    ) async {
+      useTallViewport(tester);
+      final TestHarness h = TestHarness();
+      addTearDown(h.close);
+      await h.onboard(withFamily: true);
+      final GroupManifest family = await h.repo.createGroup(name: 'Семья');
+      final Product yogurt = await h.repo.createManualProduct(name: 'Йогурт');
+      await h.repo.putVerdict(
+        productRef: yogurt.ref,
+        space: Space.group,
+        value: VerdictValue.buy,
+        note: 'моё',
+      );
+      await seedFamilyOpinion(
+        h,
+        productRef: yogurt.ref,
+        productName: 'Йогурт',
+        value: VerdictValue.never,
+        note: 'мамино',
+      );
+
+      await tester.pumpWidget(wrapApp(h, const CreateFamilyScreen()));
+      await tester.pumpAndSettle();
+      expect(find.text('База новой группы'), findsOneWidget);
+      expect(find.text('Пустая'), findsOneWidget);
+      expect(find.text('Скопировать из «Семья»'), findsOneWidget);
+      final List<ChoiceChip> chips =
+          tester.widgetList<ChoiceChip>(find.byType(ChoiceChip)).toList();
+      expect(chips.first.selected, isTrue);
+      expect(chips[1].selected, isFalse);
+
+      await tester.enterText(find.byType(TextField).at(0), 'Друзья');
+      await tester.tap(find.text('Скопировать из «Семья»'));
+      await tester.pump();
+      await tester.tap(find.text('Создать и показать приглашение'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Я понимаю, что эти данные станут доступны участникам группы'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.widgetWithText(FilledButton, 'Продолжить'));
+      await tester.pumpAndSettle();
+
+      final GroupManifest created = (await h.repo.readManifest())!;
+      expect(created.name, 'Друзья');
+      expect(created.groupId, isNot(family.groupId));
+      expect(created.members, hasLength(1));
+      final List<Verdict>? copied = await tester.runAsync(
+        () => h.repo.watchVerdictsFor(space: Space.group, groupId: created.groupId).first,
+      );
+      expect(copied, hasLength(1));
+      expect(copied!.single.authorId, (await h.repo.myProfile())!.id);
+      expect(copied.single.note, 'моё');
+      expect(copied.where((Verdict v) => v.authorId != created.members.single.id), isEmpty);
+      await unmountApp(tester);
+    });
+
     testWidgets('invite share failure shows an honest snackbar', (
       WidgetTester tester,
     ) async {

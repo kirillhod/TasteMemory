@@ -763,6 +763,21 @@ class AppLocalizationsEn extends AppLocalizations {
   String get createGroupNameRequired => 'Enter the group name and your name';
 
   @override
+  String get createGroupBaseTitle => 'New group base';
+
+  @override
+  String get createGroupBaseEmpty => 'Empty';
+
+  @override
+  String createGroupBaseFromGroup(String name) {
+    return 'Copy from “$name”';
+  }
+
+  @override
+  String get createGroupBaseNote =>
+      'Products with your verdict are copied; other members’ opinions are not transferred.';
+
+  @override
   String get d1Title => 'What others will see';
 
   @override
