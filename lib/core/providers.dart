@@ -23,6 +23,7 @@ import 'sync_core/background_sync.dart';
 import 'sync_core/hotspot.dart';
 import 'sync_core/lan_sync.dart';
 import 'theme/app_theme.dart';
+import 'ui/reminder_time.dart';
 import '../features/catalog/domain/catalog_view.dart';
 import '../features/settings/backup_reminder.dart';
 
@@ -74,6 +75,10 @@ final Provider<FileTransfer> fileTransferProvider = Provider<FileTransfer>(
 final Provider<ReminderGateway> reminderGatewayProvider = Provider<ReminderGateway>(
   (Ref ref) => LocalReminderGateway(),
 );
+
+/// Material time picker for reminder times; overridden with a fake in tests.
+final Provider<ReminderTimePicker> reminderTimePickerProvider =
+    Provider<ReminderTimePicker>((Ref ref) => showReminderTimePicker);
 
 /// Native LocalOnlyHotspot fallback for LAN sync.
 final Provider<HotspotService> hotspotProvider = Provider<HotspotService>(

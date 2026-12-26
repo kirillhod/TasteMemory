@@ -10,6 +10,7 @@ import '../../core/providers.dart';
 import '../../core/reminders/reminder_window.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/ui/avatar_picker.dart';
+import '../../core/ui/reminder_time.dart';
 import '../../core/ui/emoji_input.dart';
 import '../../l10n/generated/app_localizations.dart';
 import 'backup_reminder.dart';
@@ -119,18 +120,35 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     }
   }
 
-  Future<void> _setReminderStart(int minutes) async {
-    final ReminderWindow next = ReminderWindow.fromSettings(
-      ref.read(settingsProvider).value,
-    ).withStart(minutes);
-    await _saveReminderWindow(next);
+  Future<void> _pickReminderStart(ReminderWindow window) async {
+    final TimeOfDay? picked = await ref.read(reminderTimePickerProvider)(
+      context,
+      initialMinutes: window.startMinutes,
+    );
+    if (picked == null || !mounted) {
+      return;
+    }
+    await _saveReminderWindow(window.withStart(picked.hour * 60 + picked.minute));
   }
 
-  Future<void> _setReminderEnd(int minutes) async {
-    final ReminderWindow next = ReminderWindow.fromSettings(
-      ref.read(settingsProvider).value,
-    ).withEnd(minutes);
-    await _saveReminderWindow(next);
+  Future<void> _pickReminderEnd(ReminderWindow window) async {
+    final TimeOfDay? picked = await ref.read(reminderTimePickerProvider)(
+      context,
+      initialMinutes: window.endMinutes,
+    );
+    if (picked == null || !mounted) {
+      return;
+    }
+    int minutes = picked.hour * 60 + picked.minute;
+    // Midnight picked as the end means the end of the same day (24:00).
+    if (minutes == 0 && window.startMinutes > 0) {
+      minutes = ReminderWindow.dayMinutes;
+    }
+    if (minutes <= window.startMinutes) {
+      _snack(AppLocalizations.of(context).settingsReminderEndAfterStart);
+      return;
+    }
+    await _saveReminderWindow(window.withEnd(minutes));
   }
 
   Future<void> _saveReminderWindow(ReminderWindow window) async {
@@ -233,57 +251,26 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
           ),
           const SizedBox(height: 4),
           Text(l10n.settingsReminderWindow, style: theme.textTheme.titleSmall),
-          const SizedBox(height: 4),
+          const SizedBox(height: 8),
           Wrap(
-            spacing: 20,
-            runSpacing: 4,
-            crossAxisAlignment: WrapCrossAlignment.center,
+            spacing: 12,
+            runSpacing: 8,
             children: <Widget>[
-              Row(
-                mainAxisSize: MainAxisSize.min,
-                children: <Widget>[
-                  Text(l10n.settingsReminderFrom),
-                  const SizedBox(width: 8),
-                  DropdownButton<int>(
-                    value: reminderWindow.startMinutes,
-                    items: <DropdownMenuItem<int>>[
-                      for (final int minutes in ReminderWindow.startOptions())
-                        DropdownMenuItem<int>(
-                          value: minutes,
-                          child: Text(ReminderWindow.formatMinutes(minutes)),
-                        ),
-                    ],
-                    onChanged: (int? value) {
-                      if (value != null) {
-                        _setReminderStart(value);
-                      }
-                    },
-                  ),
-                ],
+              OutlinedButton.icon(
+                key: const ValueKey<String>('reminderStartField'),
+                onPressed: () => _pickReminderStart(reminderWindow),
+                icon: const Icon(Icons.schedule),
+                label: Text(
+                  '${l10n.settingsReminderFrom} ${formatReminderTime(context, reminderWindow.startMinutes)}',
+                ),
               ),
-              Row(
-                mainAxisSize: MainAxisSize.min,
-                children: <Widget>[
-                  Text(l10n.settingsReminderTo),
-                  const SizedBox(width: 8),
-                  DropdownButton<int>(
-                    value: reminderWindow.endMinutes,
-                    items: <DropdownMenuItem<int>>[
-                      for (final int minutes in ReminderWindow.endOptions(
-                        reminderWindow.startMinutes,
-                      ))
-                        DropdownMenuItem<int>(
-                          value: minutes,
-                          child: Text(ReminderWindow.formatMinutes(minutes)),
-                        ),
-                    ],
-                    onChanged: (int? value) {
-                      if (value != null) {
-                        _setReminderEnd(value);
-                      }
-                    },
-                  ),
-                ],
+              OutlinedButton.icon(
+                key: const ValueKey<String>('reminderEndField'),
+                onPressed: () => _pickReminderEnd(reminderWindow),
+                icon: const Icon(Icons.schedule),
+                label: Text(
+                  '${l10n.settingsReminderTo} ${formatReminderTime(context, reminderWindow.endMinutes)}',
+                ),
               ),
             ],
           ),

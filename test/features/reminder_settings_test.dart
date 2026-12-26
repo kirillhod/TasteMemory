@@ -1,7 +1,10 @@
+import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:tastememory/core/data/setting_keys.dart';
 import 'package:tastememory/core/models/models.dart';
+import 'package:tastememory/core/providers.dart';
+import 'package:tastememory/core/ui/reminder_time.dart';
 import 'package:tastememory/features/settings/settings_screen.dart';
 import 'package:tastememory/features/try_queue/try_queue_page.dart';
 
@@ -24,6 +27,14 @@ Future<TestHarness> _prepare(WidgetTester tester, {Size? viewport}) async {
   return h;
 }
 
+List<Override> _fakePicker(TestHarness h) => <Override>[
+  reminderTimePickerProvider.overrideWithValue(h.timePicker.pick),
+];
+
+List<Override> _realPicker() => <Override>[
+  reminderTimePickerProvider.overrideWithValue(showReminderTimePicker),
+];
+
 void main() {
   setUpTestHarness();
 
@@ -32,7 +43,9 @@ void main() {
   ) async {
     final TestHarness h = await _prepare(tester, viewport: const Size(400, 800));
 
-    await tester.pumpWidget(wrapApp(h, const TryQueuePage()));
+    await tester.pumpWidget(
+      wrapApp(h, const TryQueuePage(), alwaysUse24HourFormat: true),
+    );
     await settleDatabase(tester);
     expect(find.text('Напоминаем с 19:00 до 21:00'), findsOneWidget);
     // The old duplicate bell in the app bar is gone; only the banner button remains.
@@ -59,7 +72,7 @@ void main() {
     await unmountApp(tester);
   });
 
-  testWidgets('settings allow morning and half-hour night reminder windows (ADR-055)', (
+  testWidgets('time fields open a picker and accept arbitrary minutes (ADR-058)', (
     WidgetTester tester,
   ) async {
     useTallViewport(tester);
@@ -67,35 +80,113 @@ void main() {
     await h.repo.setSetting(SettingKeys.reminderStartMinute, '${7 * 60}');
     await h.repo.setSetting(SettingKeys.reminderEndMinute, '${12 * 60}');
 
-    await tester.pumpWidget(wrapApp(h, const SettingsScreen()));
+    await tester.pumpWidget(
+      wrapApp(
+        h,
+        const SettingsScreen(),
+        alwaysUse24HourFormat: true,
+        overrides: _fakePicker(h),
+      ),
+    );
     await settleDatabase(tester);
 
-    List<DropdownButton<int>> dropdowns() =>
-        tester.widgetList<DropdownButton<int>>(find.byType(DropdownButton<int>)).toList();
-    expect(dropdowns(), hasLength(2));
-    expect(dropdowns()[0].value, 7 * 60);
-    expect(dropdowns()[1].value, 12 * 60);
-    expect(find.text('07:00'), findsOneWidget);
-    expect(find.text('12:00'), findsOneWidget);
+    expect(find.byType(DropdownButton<int>), findsNothing);
+    expect(find.text('с 07:00'), findsOneWidget);
+    expect(find.text('до 12:00'), findsOneWidget);
 
-    // Start 07:00 -> 07:30 is a half-hour slot.
-    await tester.tap(find.byType(DropdownButton<int>).first);
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('07:30').last);
+    // Start 07:00 -> 07:15 (arbitrary minute).
+    h.timePicker.nextTime = const TimeOfDay(hour: 7, minute: 15);
+    await tester.tap(find.byKey(const ValueKey<String>('reminderStartField')));
     await tester.pumpAndSettle();
     await settleDatabase(tester);
-    expect(await h.repo.getSetting(SettingKeys.reminderStartMinute), '${7 * 60 + 30}');
+    expect(h.timePicker.calls, 1);
+    expect(h.timePicker.lastInitialMinutes, 7 * 60);
+    expect(await h.repo.getSetting(SettingKeys.reminderStartMinute), '${7 * 60 + 15}');
     expect(await h.repo.getSetting(SettingKeys.reminderEndMinute), '${12 * 60}');
+    expect(find.text('с 07:15'), findsOneWidget);
 
-    // Moving the end before the start is not offered; changing it persists.
-    await tester.tap(find.byType(DropdownButton<int>).last);
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('12:30').last);
+    // End 12:00 -> 12:05.
+    h.timePicker.nextTime = const TimeOfDay(hour: 12, minute: 5);
+    await tester.tap(find.byKey(const ValueKey<String>('reminderEndField')));
     await tester.pumpAndSettle();
     await settleDatabase(tester);
-    expect(await h.repo.getSetting(SettingKeys.reminderEndMinute), '${12 * 60 + 30}');
-    expect(find.text('07:30'), findsOneWidget);
-    expect(find.text('12:30'), findsOneWidget);
+    expect(h.timePicker.lastInitialMinutes, 12 * 60);
+    expect(await h.repo.getSetting(SettingKeys.reminderEndMinute), '${12 * 60 + 5}');
+    expect(find.text('до 12:05'), findsOneWidget);
+
+    // An end before the start is rejected with an honest message.
+    h.timePicker.nextTime = const TimeOfDay(hour: 6, minute: 0);
+    await tester.tap(find.byKey(const ValueKey<String>('reminderEndField')));
+    await tester.pumpAndSettle();
+    expect(find.text('Время окончания должно быть позже времени начала'), findsOneWidget);
+    expect(await h.repo.getSetting(SettingKeys.reminderEndMinute), '${12 * 60 + 5}');
+    await drainSnackBars(tester);
+
+    // Midnight as end means 24:00 (end of the same day).
+    h.timePicker.nextTime = const TimeOfDay(hour: 0, minute: 0);
+    await tester.tap(find.byKey(const ValueKey<String>('reminderEndField')));
+    await tester.pumpAndSettle();
+    await settleDatabase(tester);
+    expect(await h.repo.getSetting(SettingKeys.reminderEndMinute), '1440');
+    expect(find.text('до 00:00'), findsOneWidget);
+    await unmountApp(tester);
+  });
+
+  testWidgets('phone 12-hour setting formats labels and opens a 12-hour picker even in Russian (ADR-058)', (
+    WidgetTester tester,
+  ) async {
+    useTallViewport(tester);
+    final TestHarness h = await _prepare(tester);
+    await tester.pumpWidget(
+      wrapApp(
+        h,
+        const TryQueuePage(),
+        alwaysUse24HourFormat: false,
+        overrides: _realPicker(),
+      ),
+    );
+    await settleDatabase(tester);
+    expect(find.text('Напоминаем с 7:00 PM до 9:00 PM'), findsOneWidget);
+
+    await tester.tap(find.text('Настройки напоминаний'));
+    await tester.pumpAndSettle();
+    await settleDatabase(tester);
+    expect(find.text('с 7:00 PM'), findsOneWidget);
+    expect(find.text('до 9:00 PM'), findsOneWidget);
+
+    await tester.tap(find.byKey(const ValueKey<String>('reminderStartField')));
+    await tester.pumpAndSettle();
+    // Material time picker shows AM/PM and localized Russian text in 12h mode.
+    expect(find.text('AM'), findsOneWidget);
+    expect(find.text('PM'), findsWidgets);
+    expect(find.textContaining('19:00'), findsNothing);
+    await tester.tap(find.text('Отмена'));
+    await tester.pumpAndSettle();
+    await unmountApp(tester);
+  });
+
+  testWidgets('phone 24-hour setting opens a 24-hour picker without AM/PM (ADR-058)', (
+    WidgetTester tester,
+  ) async {
+    useTallViewport(tester);
+    final TestHarness h = await _prepare(tester);
+    await tester.pumpWidget(
+      wrapApp(
+        h,
+        const SettingsScreen(),
+        alwaysUse24HourFormat: true,
+        overrides: _realPicker(),
+      ),
+    );
+    await settleDatabase(tester);
+    expect(find.text('с 19:00'), findsOneWidget);
+
+    await tester.tap(find.byKey(const ValueKey<String>('reminderStartField')));
+    await tester.pumpAndSettle();
+    expect(find.text('AM'), findsNothing);
+    expect(find.text('PM'), findsNothing);
+    await tester.tap(find.text('Отмена'));
+    await tester.pumpAndSettle();
     await unmountApp(tester);
   });
 
@@ -107,7 +198,9 @@ void main() {
     await h.repo.setSetting(SettingKeys.reminderStartMinute, '30');
     await h.repo.setSetting(SettingKeys.reminderEndMinute, '180');
 
-    await tester.pumpWidget(wrapApp(h, const TryQueuePage()));
+    await tester.pumpWidget(
+      wrapApp(h, const TryQueuePage(), alwaysUse24HourFormat: true),
+    );
     await settleDatabase(tester);
     expect(find.text('Напоминаем с 00:30 до 03:00'), findsOneWidget);
     expect(h.reminders.lastStartMinutes, 30);

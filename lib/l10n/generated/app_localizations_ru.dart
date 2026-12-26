@@ -1411,6 +1411,10 @@ class AppLocalizationsRu extends AppLocalizations {
       'Напоминание неточное: система доставит его в выбранном интервале, даже после перезапуска приложения или телефона.';
 
   @override
+  String get settingsReminderEndAfterStart =>
+      'Время окончания должно быть позже времени начала';
+
+  @override
   String get settingsNotificationsOn => 'Уведомления разрешены';
 
   @override

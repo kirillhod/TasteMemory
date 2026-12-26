@@ -1417,6 +1417,10 @@ class AppLocalizationsEn extends AppLocalizations {
       'The reminder is inexact: the system delivers it within the chosen range, even after an app restart or phone reboot.';
 
   @override
+  String get settingsReminderEndAfterStart =>
+      'End time must be later than start time';
+
+  @override
   String get settingsNotificationsOn => 'Notifications are allowed';
 
   @override

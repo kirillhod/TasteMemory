@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:tastememory/core/data/setting_keys.dart';
 import 'package:tastememory/core/files/share_gateway.dart';
 import 'package:tastememory/core/models/models.dart';
+import 'package:tastememory/core/providers.dart';
 import 'package:tastememory/core/sync_core/export_format.dart';
 import 'package:tastememory/core/sync_core/invite.dart';
 import 'package:tastememory/features/group/create_family_screen.dart';
@@ -375,7 +376,7 @@ void main() {
   });
 
   group('settings (S7)', () {
-    testWidgets('profile, reminder window 19–21, permission request, OFF attribution, personal backup', (
+    testWidgets('profile, reminder window 19-21, permission request, OFF attribution, personal backup', (
       WidgetTester tester,
     ) async {
       useTallViewport(tester);
@@ -398,7 +399,16 @@ void main() {
         note: 'ЛИЧНОЕ-СЕКРЕТ',
       );
 
-      await tester.pumpWidget(wrapApp(h, const SettingsScreen()));
+      await tester.pumpWidget(
+        wrapApp(
+          h,
+          const SettingsScreen(),
+          alwaysUse24HourFormat: true,
+          overrides: [
+            reminderTimePickerProvider.overrideWithValue(h.timePicker.pick),
+          ],
+        ),
+      );
       await settleDatabase(tester);
 
       // OFF attribution (ODbL) is present (S7).
@@ -414,12 +424,12 @@ void main() {
       await tester.pumpAndSettle();
 
       // Reminder window default 19:00–21:00 from onboarding defaults
-      // (minutes from midnight, half-hour slots, ADR-055).
-      List<DropdownButton<int>> dropdowns() =>
-          tester.widgetList<DropdownButton<int>>(find.byType(DropdownButton<int>)).toList();
-      expect(dropdowns(), hasLength(2));
-      expect(dropdowns()[0].value, 19 * 60);
-      expect(dropdowns()[1].value, 21 * 60);
+      // (minutes from midnight, ADR-055/058).
+      expect(find.byType(DropdownButton<int>), findsNothing);
+      expect(find.byKey(const ValueKey<String>('reminderStartField')), findsOneWidget);
+      expect(find.byKey(const ValueKey<String>('reminderEndField')), findsOneWidget);
+      expect(find.text('с 19:00'), findsOneWidget);
+      expect(find.text('до 21:00'), findsOneWidget);
 
       // Toggle reminders off, then on again (asks for notification permission).
       await tester.tap(find.byType(Switch));
@@ -432,10 +442,9 @@ void main() {
       expect(await h.repo.getSetting(SettingKeys.reminderEnabled), '1');
       expect(h.reminders.requestCalls, 1);
 
-      // Change the window start to 20:00.
-      await tester.tap(find.byType(DropdownButton<int>).first);
-      await tester.pumpAndSettle();
-      await tester.tap(find.text('20:00').last);
+      // Change the window start to 20:00 via the picker.
+      h.timePicker.nextTime = const TimeOfDay(hour: 20, minute: 0);
+      await tester.tap(find.byKey(const ValueKey<String>('reminderStartField')));
       await tester.pumpAndSettle();
       await settleDatabase(tester);
       expect(await h.repo.getSetting(SettingKeys.reminderStartMinute), '${20 * 60}');
@@ -558,7 +567,9 @@ void main() {
       await h.repo.addTryItem(yogurt.ref);
       await h.repo.addTryItem(kefir.ref);
 
-      await tester.pumpWidget(wrapApp(h, const TryQueuePage()));
+      await tester.pumpWidget(
+        wrapApp(h, const TryQueuePage(), alwaysUse24HourFormat: true),
+      );
       await settleDatabase(tester);
 
       expect(find.text('Йогурт'), findsOneWidget);

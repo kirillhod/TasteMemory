@@ -7,6 +7,7 @@ import '../../core/models/models.dart';
 import '../../core/providers.dart';
 import '../../core/reminders/reminder_window.dart';
 import '../../core/ui/product_thumb.dart';
+import '../../core/ui/reminder_time.dart';
 import '../../core/ui/verdict_style.dart';
 import '../../l10n/generated/app_localizations.dart';
 import '../group/widgets/context_switcher.dart';
@@ -87,7 +88,10 @@ class _ReminderBanner extends StatelessWidget {
       background = theme.colorScheme.secondaryContainer;
       foreground = theme.colorScheme.onSecondaryContainer;
       icon = Icons.notifications_active_outlined;
-      text = l10n.tryReminderOn(window.startLabel, window.endLabel);
+      text = l10n.tryReminderOn(
+        formatReminderTime(context, window.startMinutes),
+        formatReminderTime(context, window.endMinutes),
+      );
     }
 
     return Container(

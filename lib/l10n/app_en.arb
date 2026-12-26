@@ -496,6 +496,7 @@
   "settingsReminderFrom": "from",
   "settingsReminderTo": "to",
   "settingsReminderNote": "The reminder is inexact: the system delivers it within the chosen range, even after an app restart or phone reboot.",
+  "settingsReminderEndAfterStart": "End time must be later than start time",
   "settingsNotificationsOn": "Notifications are allowed",
   "settingsNotificationsOff": "Notifications are not allowed",
   "settingsRequestNotifications": "Allow notifications",

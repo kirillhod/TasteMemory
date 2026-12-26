@@ -394,6 +394,18 @@ class FakeHotspotService implements HotspotService {
   }
 }
 
+class FakeReminderTimePicker {
+  int calls = 0;
+  int? lastInitialMinutes;
+  TimeOfDay? nextTime;
+
+  Future<TimeOfDay?> pick(BuildContext context, {required int initialMinutes}) async {
+    calls++;
+    lastInitialMinutes = initialMinutes;
+    return nextTime;
+  }
+}
+
 /// Shared widget-test harness: an in-memory database, a real repository with a
 /// controllable clock, and fakes for every platform service.
 class TestHarness {
@@ -425,6 +437,7 @@ class TestHarness {
   FakeInviteLinkGateway inviteLinks = FakeInviteLinkGateway();
   FakeGalleryImagePicker gallery = FakeGalleryImagePicker();
   FakeImageCodeDecoder imageDecoder = FakeImageCodeDecoder();
+  FakeReminderTimePicker timePicker = FakeReminderTimePicker();
   FakeLanSyncService lan = FakeLanSyncService();
   FakeHotspotService hotspot = FakeHotspotService();
 
@@ -463,7 +476,18 @@ Widget wrapApp(
   Widget home, {
   List<Override> overrides = const <Override>[],
   bool reactiveTheme = false,
+  bool? alwaysUse24HourFormat,
 }) {
+  Widget mediaBuilder(BuildContext context, Widget? child) {
+    if (alwaysUse24HourFormat == null) {
+      return child!;
+    }
+    return MediaQuery(
+      data: MediaQuery.of(context).copyWith(alwaysUse24HourFormat: alwaysUse24HourFormat),
+      child: child!,
+    );
+  }
+
   final List<Override> allOverrides = [
     databaseProvider.overrideWithValue(h.db),
     repositoryProvider.overrideWithValue(h.repo),
@@ -489,6 +513,7 @@ Widget wrapApp(
         locale: const Locale('ru'),
         supportedLocales: AppLocalizations.supportedLocales,
         localizationsDelegates: AppLocalizations.localizationsDelegates,
+        builder: mediaBuilder,
         home: home,
       ),
     );
@@ -507,6 +532,7 @@ Widget wrapApp(
           locale: const Locale('ru'),
           supportedLocales: AppLocalizations.supportedLocales,
           localizationsDelegates: AppLocalizations.localizationsDelegates,
+          builder: mediaBuilder,
           home: home,
         );
       },

@@ -2536,6 +2536,12 @@ abstract class AppLocalizations {
   /// **'Напоминание неточное: система доставит его в выбранном интервале, даже после перезапуска приложения или телефона.'**
   String get settingsReminderNote;
 
+  /// No description provided for @settingsReminderEndAfterStart.
+  ///
+  /// In ru, this message translates to:
+  /// **'Время окончания должно быть позже времени начала'**
+  String get settingsReminderEndAfterStart;
+
   /// No description provided for @settingsNotificationsOn.
   ///
   /// In ru, this message translates to:

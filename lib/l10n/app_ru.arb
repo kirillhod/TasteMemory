@@ -599,6 +599,7 @@
   "settingsReminderFrom": "с",
   "settingsReminderTo": "до",
   "settingsReminderNote": "Напоминание неточное: система доставит его в выбранном интервале, даже после перезапуска приложения или телефона.",
+  "settingsReminderEndAfterStart": "Время окончания должно быть позже времени начала",
   "settingsNotificationsOn": "Уведомления разрешены",
   "settingsNotificationsOff": "Уведомления не разрешены",
   "settingsRequestNotifications": "Разрешить уведомления",
