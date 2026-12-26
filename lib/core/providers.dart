@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart' show ThemeMode;
 
+import 'data/active_shopping.dart';
 import 'data/tastememory_repository.dart';
 import 'data/setting_keys.dart';
 import 'data/view_models.dart';
@@ -256,9 +257,24 @@ final shoppingListSpaceVerdictsProvider =
           .map((List<Verdict> rows) => rows.where((Verdict v) => !v.deleted).toList()),
     );
 
+/// Every shopping list with an active trip on this device (ADR-055).
+final Provider<Set<String>> activeShoppingListIdsProvider = Provider<Set<String>>((Ref ref) {
+  final List<String> ids = activeShoppingListIdsFromSettings(ref.watch(settingsProvider).value);
+  return ids.toSet();
+});
+
+/// The active list targeted by the scanner (last started/focused active list).
 final Provider<String?> activeShoppingListIdProvider = Provider<String?>((Ref ref) {
-  final String? raw = ref.watch(settingsProvider).value?[SettingKeys.activeShoppingListId];
-  return raw == null || raw.isEmpty ? null : raw;
+  final Map<String, String>? settings = ref.watch(settingsProvider).value;
+  final List<String> ids = activeShoppingListIdsFromSettings(settings);
+  if (ids.isEmpty) {
+    return null;
+  }
+  final String? raw = settings?[SettingKeys.activeShoppingListId];
+  if (raw != null && ids.contains(raw)) {
+    return raw;
+  }
+  return ids.last;
 });
 
 final Provider<ShoppingList?> activeShoppingListProvider = Provider<ShoppingList?>((Ref ref) {

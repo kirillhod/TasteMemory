@@ -320,7 +320,7 @@ abstract class AppLocalizations {
   /// No description provided for @onboardingNotificationsBody.
   ///
   /// In ru, this message translates to:
-  /// **'Необязательно: одно неточное вечернее напоминание о товарах из очереди «На пробу».'**
+  /// **'Необязательно: одно неточное напоминание о товарах из очереди «На пробу».'**
   String get onboardingNotificationsBody;
 
   /// No description provided for @onboardingAllowNotifications.
@@ -1346,7 +1346,7 @@ abstract class AppLocalizations {
   /// No description provided for @tryReminderOn.
   ///
   /// In ru, this message translates to:
-  /// **'Напоминаем вечером, с {start} до {end}'**
+  /// **'Напоминаем с {start} до {end}'**
   String tryReminderOn(String start, String end);
 
   /// No description provided for @tryReminderOff.
@@ -1400,7 +1400,7 @@ abstract class AppLocalizations {
   /// No description provided for @reminderChannelDescription.
   ///
   /// In ru, this message translates to:
-  /// **'Неточное вечернее напоминание об очереди «На пробу»'**
+  /// **'Неточное напоминание об очереди «На пробу»'**
   String get reminderChannelDescription;
 
   /// No description provided for @groupTitle.

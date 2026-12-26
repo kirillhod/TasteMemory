@@ -51,8 +51,8 @@ void main() {
     expect(await h.repo.isOnboarded(), isTrue);
     expect(await h.repo.getSetting(SettingKeys.defaultSpace), 'personal');
     expect(await h.repo.getSetting(SettingKeys.reminderEnabled), '1');
-    expect(await h.repo.getSetting(SettingKeys.reminderStartHour), '19');
-    expect(await h.repo.getSetting(SettingKeys.reminderEndHour), '21');
+    expect(await h.repo.getSetting(SettingKeys.reminderStartMinute), '1140');
+    expect(await h.repo.getSetting(SettingKeys.reminderEndMinute), '1260');
     expect((await h.repo.myProfile())!.name, 'Я');
     expect(await h.repo.readManifest(), isNull);
     expect(h.reminders.scheduleCalls, 0);

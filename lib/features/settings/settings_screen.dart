@@ -7,6 +7,7 @@ import '../../core/data/setting_keys.dart';
 import '../../core/l10n/app_locale.dart';
 import '../../core/models/models.dart';
 import '../../core/providers.dart';
+import '../../core/reminders/reminder_window.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/ui/avatar_picker.dart';
 import '../../core/ui/emoji_input.dart';
@@ -16,10 +17,15 @@ import 'licenses_screen.dart';
 import 'personal_backup.dart';
 import 'trust_info_screen.dart';
 
+/// Optional landing section when opening settings from a shortcut (ADR-055).
+enum SettingsSection { top, reminders }
+
 /// S7 settings: profile, reminder window (default 19–21), trust model, OFF
 /// attribution and personal backup.
 class SettingsScreen extends ConsumerStatefulWidget {
-  const SettingsScreen({super.key});
+  const SettingsScreen({super.key, this.initialSection = SettingsSection.top});
+
+  final SettingsSection initialSection;
 
   @override
   ConsumerState<SettingsScreen> createState() => _SettingsScreenState();
@@ -29,19 +35,48 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
   final TextEditingController _name = TextEditingController();
   final TextEditingController _emoji = TextEditingController();
   final TextEditingController _groupName = TextEditingController();
+  final ScrollController _scroll = ScrollController();
+  final GlobalKey _remindersKey = GlobalKey();
   String? _avatar;
   String? _seededGroupId;
   bool _groupError = false;
   bool _groupBusy = false;
   bool _seeded = false;
   bool _busy = false;
+  bool _scrolledToInitialSection = false;
+
+  @override
+  void initState() {
+    super.initState();
+    if (widget.initialSection != SettingsSection.top) {
+      WidgetsBinding.instance.addPostFrameCallback((_) => _scrollToInitialSection());
+    }
+  }
 
   @override
   void dispose() {
     _name.dispose();
     _emoji.dispose();
     _groupName.dispose();
+    _scroll.dispose();
     super.dispose();
+  }
+
+  void _scrollToInitialSection() {
+    if (!mounted || _scrolledToInitialSection) {
+      return;
+    }
+    final BuildContext? target = _remindersKey.currentContext;
+    if (target == null) {
+      return;
+    }
+    _scrolledToInitialSection = true;
+    Scrollable.ensureVisible(
+      target,
+      alignment: 0.04,
+      duration: const Duration(milliseconds: 250),
+      curve: Curves.easeOutCubic,
+    );
   }
 
   void _snack(String text) {
@@ -84,18 +119,24 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     }
   }
 
-  Future<void> _setStartHour(int hour) async {
-    final repo = ref.read(repositoryProvider);
-    await repo.setSetting(SettingKeys.reminderStartHour, '$hour');
-    final Map<String, String>? settings = ref.read(settingsProvider).value;
-    final int end = int.tryParse(settings?[SettingKeys.reminderEndHour] ?? '') ?? 21;
-    if (end <= hour) {
-      await repo.setSetting(SettingKeys.reminderEndHour, '${hour + 1}');
-    }
+  Future<void> _setReminderStart(int minutes) async {
+    final ReminderWindow next = ReminderWindow.fromSettings(
+      ref.read(settingsProvider).value,
+    ).withStart(minutes);
+    await _saveReminderWindow(next);
   }
 
-  Future<void> _setEndHour(int hour) async {
-    await ref.read(repositoryProvider).setSetting(SettingKeys.reminderEndHour, '$hour');
+  Future<void> _setReminderEnd(int minutes) async {
+    final ReminderWindow next = ReminderWindow.fromSettings(
+      ref.read(settingsProvider).value,
+    ).withEnd(minutes);
+    await _saveReminderWindow(next);
+  }
+
+  Future<void> _saveReminderWindow(ReminderWindow window) async {
+    final repo = ref.read(repositoryProvider);
+    await repo.setSetting(SettingKeys.reminderStartMinute, '${window.startMinutes}');
+    await repo.setSetting(SettingKeys.reminderEndMinute, '${window.endMinutes}');
   }
 
   Future<void> _askNotifications() async {
@@ -171,8 +212,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     }
     final Map<String, String> settings = ref.watch(settingsProvider).value ?? const <String, String>{};
     final bool remindersEnabled = settings[SettingKeys.reminderEnabled] != '0';
-    final int startHour = int.tryParse(settings[SettingKeys.reminderStartHour] ?? '') ?? 19;
-    final int endHour = int.tryParse(settings[SettingKeys.reminderEndHour] ?? '') ?? 21;
+    final ReminderWindow reminderWindow = ReminderWindow.fromSettings(settings);
     final bool? notificationsAllowed = ref.watch(notificationsEnabledProvider).value;
     final String rawLanguage = settings[SettingKeys.appLanguage] ?? appLanguageSystem;
     final String language = rawLanguage == 'ru' || rawLanguage == 'en' ? rawLanguage : appLanguageSystem;
@@ -180,11 +220,117 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     final AppAccent currentAccent = ref.watch(appAccentProvider);
     final BackupReminderStatus backupReminder = ref.watch(backupReminderProvider);
 
+    Widget buildReminderSection() {
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: <Widget>[
+          _SectionTitle(l10n.settingsRemindersSection, key: _remindersKey),
+          SwitchListTile(
+            contentPadding: EdgeInsets.zero,
+            title: Text(l10n.settingsRemindersEnabled),
+            value: remindersEnabled,
+            onChanged: _setReminderEnabled,
+          ),
+          const SizedBox(height: 4),
+          Text(l10n.settingsReminderWindow, style: theme.textTheme.titleSmall),
+          const SizedBox(height: 4),
+          Wrap(
+            spacing: 20,
+            runSpacing: 4,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            children: <Widget>[
+              Row(
+                mainAxisSize: MainAxisSize.min,
+                children: <Widget>[
+                  Text(l10n.settingsReminderFrom),
+                  const SizedBox(width: 8),
+                  DropdownButton<int>(
+                    value: reminderWindow.startMinutes,
+                    items: <DropdownMenuItem<int>>[
+                      for (final int minutes in ReminderWindow.startOptions())
+                        DropdownMenuItem<int>(
+                          value: minutes,
+                          child: Text(ReminderWindow.formatMinutes(minutes)),
+                        ),
+                    ],
+                    onChanged: (int? value) {
+                      if (value != null) {
+                        _setReminderStart(value);
+                      }
+                    },
+                  ),
+                ],
+              ),
+              Row(
+                mainAxisSize: MainAxisSize.min,
+                children: <Widget>[
+                  Text(l10n.settingsReminderTo),
+                  const SizedBox(width: 8),
+                  DropdownButton<int>(
+                    value: reminderWindow.endMinutes,
+                    items: <DropdownMenuItem<int>>[
+                      for (final int minutes in ReminderWindow.endOptions(
+                        reminderWindow.startMinutes,
+                      ))
+                        DropdownMenuItem<int>(
+                          value: minutes,
+                          child: Text(ReminderWindow.formatMinutes(minutes)),
+                        ),
+                    ],
+                    onChanged: (int? value) {
+                      if (value != null) {
+                        _setReminderEnd(value);
+                      }
+                    },
+                  ),
+                ],
+              ),
+            ],
+          ),
+          const SizedBox(height: 6),
+          Row(
+            children: <Widget>[
+              Icon(
+                notificationsAllowed == true
+                    ? Icons.notifications_active_outlined
+                    : Icons.notifications_off_outlined,
+                size: 20,
+                color: theme.colorScheme.primary,
+              ),
+              const SizedBox(width: 8),
+              Expanded(
+                child: Text(
+                  notificationsAllowed == true
+                      ? l10n.settingsNotificationsOn
+                      : l10n.settingsNotificationsOff,
+                  style: theme.textTheme.bodyMedium,
+                ),
+              ),
+            ],
+          ),
+          if (notificationsAllowed != true)
+            Align(
+              alignment: Alignment.centerLeft,
+              child: TextButton(
+                onPressed: _askNotifications,
+                child: Text(l10n.settingsRequestNotifications),
+              ),
+            ),
+          const SizedBox(height: 4),
+          Text(l10n.settingsReminderNote, style: theme.textTheme.bodySmall?.copyWith(height: 1.35)),
+          const Divider(height: 32),
+        ],
+      );
+    }
+
     return Scaffold(
       appBar: AppBar(title: Text(l10n.settingsTitle)),
-      body: ListView(
+      body: SingleChildScrollView(
+        controller: _scroll,
         padding: const EdgeInsets.fromLTRB(16, 8, 16, 32),
-        children: <Widget>[
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: <Widget>[
           _SectionTitle(l10n.settingsProfileSection),
           Text(l10n.avatarLabel, style: theme.textTheme.titleSmall),
           const SizedBox(height: 8),
@@ -313,95 +459,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
           ),
           const Divider(height: 32),
 
-          _SectionTitle(l10n.settingsRemindersSection),
-          SwitchListTile(
-            contentPadding: EdgeInsets.zero,
-            title: Text(l10n.settingsRemindersEnabled),
-            value: remindersEnabled,
-            onChanged: _setReminderEnabled,
-          ),
-          const SizedBox(height: 4),
-          Text(l10n.settingsReminderWindow, style: theme.textTheme.titleSmall),
-          const SizedBox(height: 4),
-          Wrap(
-            spacing: 20,
-            runSpacing: 4,
-            crossAxisAlignment: WrapCrossAlignment.center,
-            children: <Widget>[
-              Row(
-                mainAxisSize: MainAxisSize.min,
-                children: <Widget>[
-                  Text(l10n.settingsReminderFrom),
-                  const SizedBox(width: 8),
-                  DropdownButton<int>(
-                    value: startHour.clamp(16, 21),
-                    items: <DropdownMenuItem<int>>[
-                      for (var hour = 16; hour <= 21; hour++)
-                        DropdownMenuItem<int>(value: hour, child: Text('$hour:00')),
-                    ],
-                    onChanged: (int? value) {
-                      if (value != null) {
-                        _setStartHour(value);
-                      }
-                    },
-                  ),
-                ],
-              ),
-              Row(
-                mainAxisSize: MainAxisSize.min,
-                children: <Widget>[
-                  Text(l10n.settingsReminderTo),
-                  const SizedBox(width: 8),
-                  DropdownButton<int>(
-                    value: endHour > startHour.clamp(16, 21) && endHour <= 23
-                        ? endHour
-                        : startHour.clamp(16, 21) + 1,
-                    items: <DropdownMenuItem<int>>[
-                      for (var hour = startHour.clamp(16, 21) + 1; hour <= 23; hour++)
-                        DropdownMenuItem<int>(value: hour, child: Text('$hour:00')),
-                    ],
-                    onChanged: (int? value) {
-                      if (value != null) {
-                        _setEndHour(value);
-                      }
-                    },
-                  ),
-                ],
-              ),
-            ],
-          ),
-          const SizedBox(height: 6),
-          Row(
-            children: <Widget>[
-              Icon(
-                notificationsAllowed == true
-                    ? Icons.notifications_active_outlined
-                    : Icons.notifications_off_outlined,
-                size: 20,
-                color: theme.colorScheme.primary,
-              ),
-              const SizedBox(width: 8),
-              Expanded(
-                child: Text(
-                  notificationsAllowed == true
-                      ? l10n.settingsNotificationsOn
-                      : l10n.settingsNotificationsOff,
-                  style: theme.textTheme.bodyMedium,
-                ),
-              ),
-            ],
-          ),
-          if (notificationsAllowed != true)
-            Align(
-              alignment: Alignment.centerLeft,
-              child: TextButton(
-                onPressed: _askNotifications,
-                child: Text(l10n.settingsRequestNotifications),
-              ),
-            ),
-          const SizedBox(height: 4),
-          Text(l10n.settingsReminderNote, style: theme.textTheme.bodySmall?.copyWith(height: 1.35)),
-          const Divider(height: 32),
+          buildReminderSection(),
 
           ListTile(
             contentPadding: EdgeInsets.zero,
@@ -495,7 +553,8 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
               MaterialPageRoute<void>(builder: (BuildContext _) => const LicensesScreen()),
             ),
           ),
-        ],
+          ],
+        ),
       ),
     );
   }
@@ -577,7 +636,7 @@ class _AccentChoice extends StatelessWidget {
 }
 
 class _SectionTitle extends StatelessWidget {
-  const _SectionTitle(this.text);
+  const _SectionTitle(this.text, {super.key});
 
   final String text;
 

@@ -13,12 +13,13 @@ abstract class ReminderGateway {
   /// Shows the system permission prompt (Android 13+). Returns the answer.
   Future<bool> requestPermission();
 
-  /// Schedules ONE daily INEXACT reminder inside the evening window with the
-  /// already localized [title]/[body] (the app language drives the text).
-  /// No exact-alarm permission is ever requested (SPEC S4, test case 14).
+  /// Schedules ONE daily INEXACT reminder at the start of the chosen window
+  /// (minutes from midnight, ADR-055) with the already localized [title]/[body]
+  /// (the app language drives the text). No exact-alarm permission is ever
+  /// requested (SPEC S4, test case 14).
   Future<void> scheduleDailyReminder({
-    required int startHour,
-    required int endHour,
+    required int startMinutes,
+    required int endMinutes,
     required String title,
     required String body,
     required String channelName,
@@ -32,8 +33,8 @@ abstract class ReminderGateway {
 ///
 /// The reminder is a repeating daily notification with
 /// [AndroidScheduleMode.inexactAllowWhileIdle]: Android may delay it, but never
-/// fires it before [startHour]. The plugin's boot receiver reschedules it after
-/// a reboot (see AndroidManifest.xml).
+/// fires it before the window start. The plugin's boot receiver reschedules it
+/// after a reboot (see AndroidManifest.xml).
 class LocalReminderGateway implements ReminderGateway {
   static const int reminderId = 1919;
   static const String _channelId = 'try_queue_reminder';
@@ -54,7 +55,7 @@ class LocalReminderGateway implements ReminderGateway {
           tz.setLocalLocation(tz.getLocation(name));
         }
       } on Object {
-        // Unknown zone name: keep UTC (only shifts the evening reminder time).
+        // Unknown zone name: keep UTC (only shifts the reminder time).
       }
       _tzReady = true;
     }
@@ -82,16 +83,25 @@ class LocalReminderGateway implements ReminderGateway {
 
   @override
   Future<void> scheduleDailyReminder({
-    required int startHour,
-    required int endHour,
+    required int startMinutes,
+    required int endMinutes,
     required String title,
     required String body,
     required String channelName,
     required String channelDescription,
   }) async {
     await _ensureInitialized();
+    final int startHour = startMinutes ~/ 60;
+    final int startMinute = startMinutes % 60;
     final tz.TZDateTime now = tz.TZDateTime.now(tz.local);
-    tz.TZDateTime next = tz.TZDateTime(tz.local, now.year, now.month, now.day, startHour);
+    tz.TZDateTime next = tz.TZDateTime(
+      tz.local,
+      now.year,
+      now.month,
+      now.day,
+      startHour,
+      startMinute,
+    );
     if (!next.isAfter(now)) {
       next = next.add(const Duration(days: 1));
     }

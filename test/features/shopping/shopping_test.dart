@@ -459,6 +459,58 @@ void main() {
     await unmountApp(tester);
   });
 
+  testWidgets('scan with several active lists updates a list that plans the product, else the current one (ADR-055)', (
+    WidgetTester tester,
+  ) async {
+    useTallViewport(tester);
+    final TestHarness h = TestHarness();
+    addTearDown(h.close);
+    await h.onboard(withFamily: false);
+    final Product chips = await h.repo.createManualProduct(name: 'Чипсы');
+    final Product cookies = await h.repo.createManualProduct(name: 'Печенье');
+    final Product water = await h.repo.createManualProduct(name: 'Вода');
+    final ShoppingList food = await h.repo.createShoppingList(name: 'Продукты');
+    final ShoppingList gifts = await h.repo.createShoppingList(name: 'Подарки');
+    await h.repo.addShoppingItem(listId: food.id, productRef: chips.ref, qtyNeeded: 1);
+    await h.repo.addShoppingItem(listId: gifts.id, productRef: cookies.ref, qtyNeeded: 1);
+    await h.repo.startShoppingList(food.id);
+    await h.repo.startShoppingList(gifts.id);
+
+    await tester.pumpWidget(
+      wrapApp(h, _ScanHost(<Product>[chips, water])),
+    );
+    await settleDatabase(tester);
+
+    // Chips belong to food, so scanning updates food even though gifts is current.
+    await tester.tap(find.text('scan:Чипсы'));
+    await tester.pumpAndSettle();
+    expect(
+      (await tester.runAsync<ShoppingItem?>(() => h.repo.shoppingItemForProduct(food.id, chips.ref)))!
+          .takenQty,
+      1,
+    );
+    expect(
+      await tester.runAsync<ShoppingItem?>(() => h.repo.shoppingItemForProduct(gifts.id, chips.ref)),
+      isNull,
+    );
+    await drainSnackBars(tester);
+
+    // A product in neither active list is added to the current list (gifts).
+    await tester.tap(find.text('scan:Вода'));
+    await tester.pumpAndSettle();
+    expect(
+      (await tester.runAsync<ShoppingItem?>(() => h.repo.shoppingItemForProduct(gifts.id, water.ref)))!
+          .takenQty,
+      1,
+    );
+    expect(
+      await tester.runAsync<ShoppingItem?>(() => h.repo.shoppingItemForProduct(food.id, water.ref)),
+      isNull,
+    );
+    await drainSnackBars(tester);
+    await unmountApp(tester);
+  });
+
   testWidgets('product card adds a product to an existing or a new shopping list', (
     WidgetTester tester,
   ) async {
@@ -538,6 +590,82 @@ void main() {
     await settleDatabase(tester);
     expect(find.byType(ShoppingListScreen), findsOneWidget);
     expect(find.text('Идёт покупка'), findsOneWidget);
+    await unmountApp(tester);
+  });
+
+  testWidgets('several lists can be in progress at once and keep taken progress when switching (ADR-055)', (
+    WidgetTester tester,
+  ) async {
+    useTallViewport(tester);
+    final TestHarness h = TestHarness();
+    addTearDown(h.close);
+    await h.onboard(withFamily: false);
+    final Product bread = await h.repo.createManualProduct(name: 'Хлеб');
+    final Product soap = await h.repo.createManualProduct(name: 'Мыло');
+    final ShoppingList food = await h.repo.createShoppingList(name: 'Продукты');
+    final ShoppingList gifts = await h.repo.createShoppingList(name: 'Подарки');
+    await h.repo.addShoppingItem(listId: food.id, productRef: bread.ref, qtyNeeded: 2, unit: 'шт');
+    await h.repo.addShoppingItem(listId: gifts.id, productRef: soap.ref, qtyNeeded: 1, unit: 'шт');
+
+    await tester.pumpWidget(wrapApp(h, const ShoppingListsPage()));
+    await settleDatabase(tester);
+
+    Finder itemCard(String name) =>
+        find.ancestor(of: find.text(name), matching: find.byType(Card));
+
+    // Store A: start food and take part of it.
+    await tester.tap(find.text('Продукты'));
+    await settleDatabase(tester);
+    await tester.tap(find.byTooltip('Начать покупки'));
+    await settleDatabase(tester);
+    await tester.tap(
+      find.descendant(of: itemCard('Хлеб'), matching: find.byIcon(Icons.add_circle_outline)),
+    );
+    await settleDatabase(tester);
+    expect(find.text('1/2'), findsOneWidget);
+
+    // Back to overview, open gifts and start it without finishing food.
+    await tester.tap(find.byType(BackButton));
+    await settleDatabase(tester);
+    expect(find.text('идёт покупка'), findsOneWidget);
+    await tester.tap(find.text('Подарки'));
+    await settleDatabase(tester);
+    await tester.tap(find.byTooltip('Начать покупки'));
+    await settleDatabase(tester);
+    await tester.tap(
+      find.descendant(of: itemCard('Мыло'), matching: find.byIcon(Icons.add_circle_outline)),
+    );
+    await settleDatabase(tester);
+    expect(find.text('1/1'), findsOneWidget);
+
+    // With two trips active the tab shows the overview; both carry the badge.
+    await tester.tap(find.byType(BackButton));
+    await settleDatabase(tester);
+    expect(find.byType(ShoppingListScreen), findsNothing);
+    expect(find.text('идёт покупка'), findsNWidgets(2));
+
+    // Store D: returning to food shows its saved progress, not a reset list.
+    await tester.tap(find.text('Продукты'));
+    await settleDatabase(tester);
+    expect(find.text('Идёт покупка'), findsOneWidget);
+    expect(find.text('1/2'), findsOneWidget);
+    expect(find.text('0/2'), findsNothing);
+    expect(find.text('Добавить товар'), findsNothing);
+
+    // Finishing food resets only food; gifts stays active and keeps progress.
+    await tester.tap(find.byTooltip('Завершить покупки'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.widgetWithText(FilledButton, 'Завершить'));
+    await tester.pumpAndSettle();
+    await settleDatabase(tester);
+    expect(find.text('Покупка не начата'), findsOneWidget);
+    await tester.tap(find.byType(BackButton));
+    await settleDatabase(tester);
+    expect(find.text('идёт покупка'), findsOneWidget);
+    await tester.tap(find.text('Подарки'));
+    await settleDatabase(tester);
+    expect(find.text('Идёт покупка'), findsOneWidget);
+    expect(find.text('1/1'), findsOneWidget);
     await unmountApp(tester);
   });
 

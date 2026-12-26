@@ -131,7 +131,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get onboardingNotificationsBody =>
-      'Optional: one inexact evening reminder about the “To try” queue.';
+      'Optional: one inexact reminder about the “To try” queue.';
 
   @override
   String get onboardingAllowNotifications => 'Allow notifications';
@@ -693,7 +693,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String tryReminderOn(String start, String end) {
-    return 'We remind you in the evening, from $start to $end';
+    return 'Reminder from $start to $end';
   }
 
   @override
@@ -725,7 +725,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get reminderChannelDescription =>
-      'Inexact evening reminder about the “To try” queue';
+      'Inexact reminder about the “To try” queue';
 
   @override
   String get groupTitle => 'Group';

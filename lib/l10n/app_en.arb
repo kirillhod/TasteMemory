@@ -39,7 +39,7 @@
   "onboardingCameraTitle": "Camera",
   "onboardingCameraBody": "Needed to scan barcodes. If you don’t allow it, code entry and manual adding still work.",
   "onboardingNotificationsTitle": "Notifications",
-  "onboardingNotificationsBody": "Optional: one inexact evening reminder about the “To try” queue.",
+  "onboardingNotificationsBody": "Optional: one inexact reminder about the “To try” queue.",
   "onboardingAllowNotifications": "Allow notifications",
   "onboardingNotificationsGranted": "Notifications are allowed",
   "onboardingNotificationsDenied": "Notifications are not allowed — you can enable them later in settings",
@@ -230,7 +230,7 @@
 
   "tryEmptyTitle": "The queue is empty",
   "tryEmptyBody": "Add products with the “To try” button on a product card when you are unsure about buying.",
-  "tryReminderOn": "We remind you in the evening, from {start} to {end}",
+  "tryReminderOn": "Reminder from {start} to {end}",
   "tryReminderOff": "Reminders are off — the queue works, but we won’t remind you.",
   "tryReminderDenied": "Notifications are blocked — no reminders will come. The queue works; you can enable notifications in the phone settings.",
   "trySwipeRate": "Rate",
@@ -239,7 +239,7 @@
   "reminderNotificationTitle": "Anything new to try?",
   "reminderNotificationBody": "Check “To try” and rate the products you have already tasted.",
   "reminderChannelName": "Tasting reminders",
-  "reminderChannelDescription": "Inexact evening reminder about the “To try” queue",
+  "reminderChannelDescription": "Inexact reminder about the “To try” queue",
 
   "groupTitle": "Group",
   "groupIntroTitle": "Group base",

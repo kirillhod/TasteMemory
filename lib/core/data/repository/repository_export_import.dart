@@ -971,9 +971,19 @@ mixin _ExportOps on _RepositoryCore, _GroupOps, _ProductOps {
         await (db.delete(db.shoppingLists)
               ..where((t) => t.id.isIn(groupListIds)))
             .go();
-        final String? active = await getSetting(SettingKeys.activeShoppingListId);
-        if (active != null && groupListIds.contains(active)) {
-          await setSetting(SettingKeys.activeShoppingListId, '');
+        final List<String> activeIds =
+            List<String>.of(activeShoppingListIdsFromSettings(await _settingsMap()));
+        if (activeIds.any(groupListIds.contains)) {
+          activeIds.removeWhere(groupListIds.contains);
+          final String current = (await getSetting(SettingKeys.activeShoppingListId)) ?? '';
+          final String normalized = current.isNotEmpty && activeIds.contains(current)
+              ? current
+              : (activeIds.isEmpty ? '' : activeIds.last);
+          await setSetting(
+            SettingKeys.activeShoppingListIds,
+            encodeActiveShoppingListIds(activeIds),
+          );
+          await setSetting(SettingKeys.activeShoppingListId, normalized);
         }
       }
       await (db.delete(db.groupFreshness)..where((t) => t.groupId.equals(groupId))).go();

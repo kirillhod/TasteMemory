@@ -48,7 +48,7 @@
   "onboardingCameraTitle": "Камера",
   "onboardingCameraBody": "Нужна для сканирования штрихкодов. Если не разрешите — останутся ввод кода и ручное добавление.",
   "onboardingNotificationsTitle": "Уведомления",
-  "onboardingNotificationsBody": "Необязательно: одно неточное вечернее напоминание о товарах из очереди «На пробу».",
+  "onboardingNotificationsBody": "Необязательно: одно неточное напоминание о товарах из очереди «На пробу».",
   "onboardingAllowNotifications": "Разрешить уведомления",
   "onboardingNotificationsGranted": "Уведомления разрешены",
   "onboardingNotificationsDenied": "Уведомления не разрешены — их можно включить позже в настройках",
@@ -275,7 +275,7 @@
 
   "tryEmptyTitle": "Очередь пуста",
   "tryEmptyBody": "Добавляйте товары кнопкой «На пробу» в карточке товара, когда сомневаетесь в покупке.",
-  "tryReminderOn": "Напоминаем вечером, с {start} до {end}",
+  "tryReminderOn": "Напоминаем с {start} до {end}",
   "@tryReminderOn": {
     "placeholders": {
       "start": { "type": "String" },
@@ -290,7 +290,7 @@
   "reminderNotificationTitle": "Что нового попробовать?",
   "reminderNotificationBody": "Загляните в «На пробу» и оцените товары, которые уже пробовали.",
   "reminderChannelName": "Напоминания о дегустации",
-  "reminderChannelDescription": "Неточное вечернее напоминание об очереди «На пробу»",
+  "reminderChannelDescription": "Неточное напоминание об очереди «На пробу»",
 
   "groupTitle": "Группа",
   "groupIntroTitle": "Групповая база",

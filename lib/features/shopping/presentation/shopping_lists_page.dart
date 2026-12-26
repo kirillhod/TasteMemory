@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -25,16 +27,20 @@ class _ShoppingListsPageState extends ConsumerState<ShoppingListsPage> {
   bool _browsingWhileActive = false;
 
   void _openList(ShoppingList list) {
+    final bool isActive = ref.read(activeShoppingListIdsProvider).contains(list.id);
     setState(() {
       _selectedListId = list.id;
       _browsingWhileActive = false;
     });
+    if (isActive) {
+      unawaited(ref.read(repositoryProvider).focusShoppingList(list.id));
+    }
   }
 
   void _backToOverview() {
     setState(() {
       _selectedListId = null;
-      _browsingWhileActive = ref.read(activeShoppingListIdProvider) != null;
+      _browsingWhileActive = ref.read(activeShoppingListIdsProvider).isNotEmpty;
     });
   }
 
@@ -51,9 +57,13 @@ class _ShoppingListsPageState extends ConsumerState<ShoppingListsPage> {
     final List<ShoppingList> lists =
         ref.watch(shoppingListsProvider).value ?? const <ShoppingList>[];
     final ShoppingList? activeList = ref.watch(activeShoppingListProvider);
+    final Set<String> activeIds = ref.watch(activeShoppingListIdsProvider);
     final String? activeId = activeList?.id;
-    final String? shownId =
-        _selectedListId ?? (activeId != null && !_browsingWhileActive ? activeId : null);
+    // With several trips in progress the overview stays visible so any active
+    // list can be opened; a single trip still opens straight into its list.
+    final bool autoOpenActive =
+        activeIds.length == 1 && activeId != null && !_browsingWhileActive;
+    final String? shownId = _selectedListId ?? (autoOpenActive ? activeId : null);
     final bool shownExists = shownId != null &&
         (activeList?.id == shownId ||
             lists.any((ShoppingList list) => list.id == shownId));
@@ -90,7 +100,7 @@ class _ShoppingListsPageState extends ConsumerState<ShoppingListsPage> {
                         _ShoppingListCard(
                           list: list,
                           items: byList[list.id] ?? const <ShoppingItem>[],
-                          isActive: activeId == list.id,
+                          isActive: activeIds.contains(list.id),
                           canManage: list.space != Space.group || canWriteGroup,
                           onOpen: () => _openList(list),
                           onRename: () => _rename(list),

@@ -131,7 +131,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get onboardingNotificationsBody =>
-      'Необязательно: одно неточное вечернее напоминание о товарах из очереди «На пробу».';
+      'Необязательно: одно неточное напоминание о товарах из очереди «На пробу».';
 
   @override
   String get onboardingAllowNotifications => 'Разрешить уведомления';
@@ -694,7 +694,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String tryReminderOn(String start, String end) {
-    return 'Напоминаем вечером, с $start до $end';
+    return 'Напоминаем с $start до $end';
   }
 
   @override
@@ -726,7 +726,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get reminderChannelDescription =>
-      'Неточное вечернее напоминание об очереди «На пробу»';
+      'Неточное напоминание об очереди «На пробу»';
 
   @override
   String get groupTitle => 'Группа';

@@ -116,17 +116,23 @@ void main() {
     );
     expect(clamped.takenQty, 1);
 
-    // Start/finish shopping reset local taken progress; items stay forever.
+    // Start preserves existing local taken progress (resume, ADR-055), and
+    // finish resets only this list; items stay forever.
     await h.repo.setShoppingItemTaken(applesItem.id, 1);
     await h.repo.startShoppingList(list.id);
     expect(await h.repo.getSetting(SettingKeys.activeShoppingListId), list.id);
-    List<ShoppingItem> reset = await h.repo.shoppingItemsForList(list.id);
-    expect(reset.every((ShoppingItem item) => item.takenQty == 0), isTrue);
+    expect(await h.repo.activeShoppingListIds(), <String>[list.id]);
+    List<ShoppingItem> started = await h.repo.shoppingItemsForList(list.id);
+    expect(
+      started.singleWhere((ShoppingItem item) => item.id == applesItem.id).takenQty,
+      1,
+    );
 
     await h.repo.setShoppingItemTaken(applesItem.id, 2);
     await h.repo.finishShoppingList(list.id);
     expect(await h.repo.getSetting(SettingKeys.activeShoppingListId), '');
-    reset = await h.repo.shoppingItemsForList(list.id);
+    expect(await h.repo.activeShoppingListIds(), isEmpty);
+    final List<ShoppingItem> reset = await h.repo.shoppingItemsForList(list.id);
     expect(reset, hasLength(2));
     expect(reset.every((ShoppingItem item) => item.takenQty == 0), isTrue);
 
@@ -143,6 +149,66 @@ void main() {
     final String personalJson =
         encodeExportBundle(await h.repo.buildPersonalBackupBundle());
     expect(personalJson, isNot(contains('Секретный список')));
+  });
+
+  test('several active shopping lists keep independent taken progress (ADR-055)', () async {
+    final TestHarness h = TestHarness();
+    addTearDown(h.close);
+    await h.onboard(name: 'Я', withFamily: false);
+    final Product bread = await h.repo.createManualProduct(name: 'Хлеб');
+    final Product soap = await h.repo.createManualProduct(name: 'Мыло');
+    final ShoppingList food = await h.repo.createShoppingList(name: 'Продукты');
+    final ShoppingList gifts = await h.repo.createShoppingList(name: 'Подарки');
+    final ShoppingItem breadItem = (await h.repo.addShoppingItem(
+      listId: food.id,
+      productRef: bread.ref,
+      qtyNeeded: 2,
+    ))
+        .item;
+    final ShoppingItem soapItem = (await h.repo.addShoppingItem(
+      listId: gifts.id,
+      productRef: soap.ref,
+      qtyNeeded: 1,
+    ))
+        .item;
+
+    // Store A: start food, take part of it, switch to gifts without finishing.
+    await h.repo.startShoppingList(food.id);
+    await h.repo.setShoppingItemTaken(breadItem.id, 1);
+    await h.repo.startShoppingList(gifts.id);
+    await h.repo.setShoppingItemTaken(soapItem.id, 1);
+    expect(await h.repo.activeShoppingListIds(), <String>[food.id, gifts.id]);
+    expect(await h.repo.getSetting(SettingKeys.activeShoppingListId), gifts.id);
+
+    // Focus food again (as opening it does) and stop; progress of both survives.
+    await h.repo.focusShoppingList(food.id);
+    expect(await h.repo.getSetting(SettingKeys.activeShoppingListId), food.id);
+    await h.repo.startShoppingList(food.id);
+    List<ShoppingItem> foodItems = await h.repo.shoppingItemsForList(food.id);
+    expect(foodItems.single.takenQty, 1);
+    List<ShoppingItem> giftItems = await h.repo.shoppingItemsForList(gifts.id);
+    expect(giftItems.single.takenQty, 1);
+
+    // Finishing gifts resets and deactivates only gifts; food stays in progress.
+    await h.repo.finishShoppingList(gifts.id);
+    expect(await h.repo.activeShoppingListIds(), <String>[food.id]);
+    expect(await h.repo.getSetting(SettingKeys.activeShoppingListId), food.id);
+    expect((await h.repo.shoppingItemsForList(gifts.id)).single.takenQty, 0);
+    expect((await h.repo.shoppingItemsForList(food.id)).single.takenQty, 1);
+
+    // Deleting an active list drops only its active entry.
+    await h.repo.deleteShoppingList(food.id);
+    expect(await h.repo.activeShoppingListIds(), isEmpty);
+    expect(await h.repo.getSetting(SettingKeys.activeShoppingListId), '');
+  });
+
+  test('legacy single active shopping list setting is read as a one-list set', () async {
+    final TestHarness h = TestHarness();
+    addTearDown(h.close);
+    await h.onboard(name: 'Я', withFamily: false);
+    final ShoppingList list = await h.repo.createShoppingList(name: 'Старый');
+    await h.repo.setSetting(SettingKeys.activeShoppingListId, list.id);
+    expect(await h.repo.activeShoppingListIds(), <String>[list.id]);
   });
 
   test('merging manual products moves/merges shopping list lines', () async {
@@ -518,7 +584,9 @@ void main() {
       bob.repo.createShoppingList(name: 'Ещё', space: Space.group),
       throwsStateError,
     );
-    // Local taken progress is device-local and still allowed for a viewer.
+    // Local taken progress is device-local and still allowed for a viewer;
+    // starting a trip on the group list is local too.
+    await bob.repo.startShoppingList(list.id);
     await bob.repo.setShoppingItemTaken(item.id, 1);
     expect(
       (await bob.repo.shoppingItemForProduct(list.id, p.ref))!.takenQty,

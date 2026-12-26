@@ -356,12 +356,13 @@ void main() {
       await tester.tap(find.byType(BackButton));
       await tester.pumpAndSettle();
 
-      // Reminder window default 19–21 from onboarding defaults.
+      // Reminder window default 19:00–21:00 from onboarding defaults
+      // (minutes from midnight, half-hour slots, ADR-055).
       List<DropdownButton<int>> dropdowns() =>
           tester.widgetList<DropdownButton<int>>(find.byType(DropdownButton<int>)).toList();
       expect(dropdowns(), hasLength(2));
-      expect(dropdowns()[0].value, 19);
-      expect(dropdowns()[1].value, 21);
+      expect(dropdowns()[0].value, 19 * 60);
+      expect(dropdowns()[1].value, 21 * 60);
 
       // Toggle reminders off, then on again (asks for notification permission).
       await tester.tap(find.byType(Switch));
@@ -380,8 +381,8 @@ void main() {
       await tester.tap(find.text('20:00').last);
       await tester.pumpAndSettle();
       await settleDatabase(tester);
-      expect(await h.repo.getSetting(SettingKeys.reminderStartHour), '20');
-      expect(await h.repo.getSetting(SettingKeys.reminderEndHour), '21');
+      expect(await h.repo.getSetting(SettingKeys.reminderStartMinute), '${20 * 60}');
+      expect(await h.repo.getSetting(SettingKeys.reminderEndMinute), '${21 * 60}');
 
       // Personal backup goes through SAF and contains personal data only.
       await tester.ensureVisible(find.text('Только JSON (без фото)'));
@@ -505,12 +506,12 @@ void main() {
 
       expect(find.text('Йогурт'), findsOneWidget);
       expect(find.text('Кефир'), findsOneWidget);
-      expect(find.textContaining('Напоминаем вечером, с 19:00 до 21:00'), findsOneWidget);
+      expect(find.textContaining('Напоминаем с 19:00 до 21:00'), findsOneWidget);
 
       // The coordinator scheduled one daily inexact reminder at the window start.
       expect(h.reminders.scheduleCalls, greaterThanOrEqualTo(1));
-      expect(h.reminders.lastStartHour, 19);
-      expect(h.reminders.lastEndHour, 21);
+      expect(h.reminders.lastStartMinutes, 19 * 60);
+      expect(h.reminders.lastEndMinutes, 21 * 60);
 
       // Swipe left → "Убрать": the product leaves the queue without a verdict.
       await tester.drag(find.text('Кефир'), const Offset(-600, 0));
@@ -556,7 +557,7 @@ void main() {
 
       await tester.pumpWidget(wrapApp(ru, const TryQueuePage()));
       await settleDatabase(tester);
-      expect(ru.reminders.lastStartHour, 19);
+      expect(ru.reminders.lastStartMinutes, 19 * 60);
       expect(ru.reminders.lastTitle, 'Что нового попробовать?');
       expect(ru.reminders.lastBody, contains('«На пробу»'));
       expect(ru.reminders.lastChannelName, 'Напоминания о дегустации');
@@ -578,7 +579,7 @@ void main() {
 
       await tester.pumpWidget(wrapApp(en, const TryQueuePage()));
       await settleDatabase(tester);
-      expect(en.reminders.lastStartHour, 19);
+      expect(en.reminders.lastStartMinutes, 19 * 60);
       expect(en.reminders.lastTitle, 'Anything new to try?');
       expect(en.reminders.lastBody, contains('“To try”'));
       expect(en.reminders.lastChannelName, 'Tasting reminders');

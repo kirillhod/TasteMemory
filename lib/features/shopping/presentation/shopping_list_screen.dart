@@ -169,8 +169,8 @@ class _ShoppingListScreenState extends ConsumerState<ShoppingListScreen> {
     final Map<String, Product> productsByRef = <String, Product>{
       for (final Product product in products) product.ref: product,
     };
-    final String? activeId = ref.watch(activeShoppingListIdProvider);
-    final bool isActive = activeId == widget.listId;
+    final Set<String> activeIds = ref.watch(activeShoppingListIdsProvider);
+    final bool isActive = activeIds.contains(widget.listId);
     final bool isGroupList = list.space == Space.group;
     // Group list: active members, group manifest and their verdicts for hints.
     final List<GroupManifest> manifests = ref.watch(manifestsProvider);

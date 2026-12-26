@@ -464,8 +464,8 @@ class _RepositoryCore {
       (withFamily ? Space.group : Space.personal).name,
     );
     await _setDefault(SettingKeys.reminderEnabled, '1');
-    await _setDefault(SettingKeys.reminderStartHour, '19');
-    await _setDefault(SettingKeys.reminderEndHour, '21');
+    await _setDefault(SettingKeys.reminderStartMinute, '${ReminderWindow.defaultStartMinutes}');
+    await _setDefault(SettingKeys.reminderEndMinute, '${ReminderWindow.defaultEndMinutes}');
     await _setDefault(
       SettingKeys.backupReminderBaseline,
       now.toUtc().toIso8601String(),

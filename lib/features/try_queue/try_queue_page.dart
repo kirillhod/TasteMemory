@@ -5,6 +5,7 @@ import '../../core/data/setting_keys.dart';
 import '../../core/data/view_models.dart';
 import '../../core/models/models.dart';
 import '../../core/providers.dart';
+import '../../core/reminders/reminder_window.dart';
 import '../../core/ui/product_thumb.dart';
 import '../../core/ui/verdict_style.dart';
 import '../../l10n/generated/app_localizations.dart';
@@ -19,27 +20,14 @@ class TryQueuePage extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final AppLocalizations l10n = AppLocalizations.of(context);
     final List<TryQueueItem> items = ref.watch(tryQueueProvider);
     final Map<String, String>? settings = ref.watch(settingsProvider).value;
     final bool remindersEnabled = settings?[SettingKeys.reminderEnabled] != '0';
-    final int startHour = int.tryParse(settings?[SettingKeys.reminderStartHour] ?? '') ?? 19;
-    final int endHour = int.tryParse(settings?[SettingKeys.reminderEndHour] ?? '') ?? 21;
+    final ReminderWindow reminderWindow = ReminderWindow.fromSettings(settings);
     final bool? notificationsAllowed = ref.watch(notificationsEnabledProvider).value;
 
     return Scaffold(
-      appBar: AppBar(
-        title: const GroupContextSwitcher(),
-        actions: <Widget>[
-          IconButton(
-            tooltip: l10n.tryReminderSettings,
-            icon: const Icon(Icons.notifications_outlined),
-            onPressed: () => Navigator.of(context).push(
-              MaterialPageRoute<void>(builder: (BuildContext _) => const SettingsScreen()),
-            ),
-          ),
-        ],
-      ),
+      appBar: AppBar(title: const GroupContextSwitcher()),
       body: items.isEmpty
           ? _EmptyQueue()
           : Column(
@@ -49,8 +37,7 @@ class TryQueuePage extends ConsumerWidget {
                   child: _ReminderBanner(
                     remindersEnabled: remindersEnabled,
                     notificationsAllowed: notificationsAllowed,
-                    startHour: startHour,
-                    endHour: endHour,
+                    window: reminderWindow,
                   ),
                 ),
                 Expanded(
@@ -70,14 +57,12 @@ class _ReminderBanner extends StatelessWidget {
   const _ReminderBanner({
     required this.remindersEnabled,
     required this.notificationsAllowed,
-    required this.startHour,
-    required this.endHour,
+    required this.window,
   });
 
   final bool remindersEnabled;
   final bool? notificationsAllowed;
-  final int startHour;
-  final int endHour;
+  final ReminderWindow window;
 
   @override
   Widget build(BuildContext context) {
@@ -102,7 +87,7 @@ class _ReminderBanner extends StatelessWidget {
       background = theme.colorScheme.secondaryContainer;
       foreground = theme.colorScheme.onSecondaryContainer;
       icon = Icons.notifications_active_outlined;
-      text = l10n.tryReminderOn('$startHour:00', '$endHour:00');
+      text = l10n.tryReminderOn(window.startLabel, window.endLabel);
     }
 
     return Container(
@@ -131,7 +116,10 @@ class _ReminderBanner extends StatelessWidget {
             alignment: Alignment.centerRight,
             child: TextButton(
               onPressed: () => Navigator.of(context).push(
-                MaterialPageRoute<void>(builder: (BuildContext _) => const SettingsScreen()),
+                MaterialPageRoute<void>(
+                  builder: (BuildContext _) =>
+                      const SettingsScreen(initialSection: SettingsSection.reminders),
+                ),
               ),
               child: Text(l10n.tryReminderSettings),
             ),

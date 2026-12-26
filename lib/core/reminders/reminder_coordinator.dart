@@ -9,9 +9,10 @@ import '../l10n/app_locale.dart';
 import '../models/models.dart';
 import '../providers.dart';
 import 'reminder_gateway.dart';
+import 'reminder_window.dart';
 
 /// Keeps the scheduled reminder in sync with settings and the try queue:
-/// one inexact daily reminder at the window start when reminders are enabled,
+/// one inexact daily reminder at the chosen window start when reminders are enabled,
 /// notifications are allowed and the queue is not empty; otherwise nothing.
 ///
 /// Not a background service: it runs whenever the app is in memory (on start,
@@ -59,8 +60,7 @@ class ReminderCoordinator {
     }
     final ReminderGateway gateway = _ref.read(reminderGatewayProvider);
     final bool enabled = settings[SettingKeys.reminderEnabled] != '0';
-    final int startHour = int.tryParse(settings[SettingKeys.reminderStartHour] ?? '') ?? 19;
-    final int endHour = int.tryParse(settings[SettingKeys.reminderEndHour] ?? '') ?? 21;
+    final ReminderWindow window = ReminderWindow.fromSettings(settings);
     final int pending = (_ref.read(tryItemsProvider).value ?? const <TryEntry>[])
         .where((TryEntry t) => t.status == TryStatus.pending)
         .length;
@@ -82,8 +82,8 @@ class ReminderCoordinator {
     );
     final AppLocalizations l10n = lookupAppLocalizations(locale);
     await gateway.scheduleDailyReminder(
-      startHour: startHour,
-      endHour: endHour,
+      startMinutes: window.startMinutes,
+      endMinutes: window.endMinutes,
       title: l10n.reminderNotificationTitle,
       body: l10n.reminderNotificationBody,
       channelName: l10n.reminderChannelName,

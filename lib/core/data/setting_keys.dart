@@ -18,6 +18,12 @@ abstract final class SettingKeys {
   /// Theme mode: 'system' (default), 'light' or 'dark'.
   static const String appThemeMode = 'app_theme_mode';
   static const String reminderEnabled = 'reminder_enabled';
+
+  /// Reminder window as minutes from midnight (half-hour slots, ADR-055).
+  static const String reminderStartMinute = 'reminder_start_minute';
+  static const String reminderEndMinute = 'reminder_end_minute';
+
+  /// Legacy hour-only window keys (pre-v0.21); read as a fallback only.
   static const String reminderStartHour = 'reminder_start_hour';
   static const String reminderEndHour = 'reminder_end_hour';
 
@@ -40,6 +46,10 @@ abstract final class SettingKeys {
   static const String activeSpace = 'active_space';
   static const String lastImportAt = 'last_import_at';
 
-  /// Locally active shopping list id (shopping mode, never exported).
+  /// Locally active shopping lists (JSON array of ids, never exported, ADR-055).
+  static const String activeShoppingListIds = 'active_shopping_list_ids';
+
+  /// Currently targeted active shopping list (scanner, never exported). Also
+  /// the legacy single-active value read as a fallback for old installs.
   static const String activeShoppingListId = 'active_shopping_list_id';
 }

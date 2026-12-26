@@ -26,11 +26,28 @@ Future<void> handleShoppingScanProduct({
   final AppLocalizations l10n = AppLocalizations.of(context);
   final ScaffoldMessengerState messenger = ScaffoldMessenger.of(context);
   final TasteMemoryRepository repo = ref.read(repositoryProvider);
-  final String activeId = (await repo.getSetting(SettingKeys.activeShoppingListId)) ?? '';
-  if (activeId.isEmpty) {
+  final List<String> activeIds = await repo.activeShoppingListIds();
+  if (activeIds.isEmpty) {
     return;
   }
-  final ShoppingList? list = await repo.shoppingListById(activeId);
+  String targetId = (await repo.getSetting(SettingKeys.activeShoppingListId)) ?? '';
+  if (!activeIds.contains(targetId)) {
+    targetId = activeIds.last;
+  }
+  // With several trips in progress, a product already planned in another
+  // active list updates that list instead of being added to the current one.
+  if (activeIds.length > 1) {
+    final List<String> containing = <String>[];
+    for (final String id in activeIds) {
+      if (await repo.shoppingItemForProduct(id, productRef) != null) {
+        containing.add(id);
+      }
+    }
+    if (containing.isNotEmpty && !containing.contains(targetId)) {
+      targetId = containing.first;
+    }
+  }
+  final ShoppingList? list = await repo.shoppingListById(targetId);
   if (list == null) {
     return;
   }

@@ -1,0 +1,45 @@
+import 'dart:convert';
+
+import 'setting_keys.dart';
+
+/// Parses the local set of shopping lists with an active trip (ADR-055).
+///
+/// Lists in progress are device-local and never exported. New installs use
+/// `active_shopping_list_ids` (JSON array); an install from before v0.21 only
+/// has the single `active_shopping_list_id` and is migrated lazily to a
+/// one-element set.
+List<String> activeShoppingListIdsFromSettings(Map<String, String>? settings) {
+  if (settings == null) {
+    return const <String>[];
+  }
+  final String? raw = settings[SettingKeys.activeShoppingListIds];
+  if (raw != null) {
+    try {
+      final Object? decoded = jsonDecode(raw);
+      if (decoded is List<Object?>) {
+        final List<String> ids = <String>[];
+        for (final Object? item in decoded) {
+          if (item is String && item.isNotEmpty && !ids.contains(item)) {
+            ids.add(item);
+          }
+        }
+        return ids;
+      }
+    } on FormatException {
+      // Broken value: fall through to the legacy single-id fallback.
+    }
+    return const <String>[];
+  }
+  final String legacy = settings[SettingKeys.activeShoppingListId] ?? '';
+  return legacy.isEmpty ? const <String>[] : <String>[legacy];
+}
+
+String encodeActiveShoppingListIds(Iterable<String> ids) {
+  final List<String> unique = <String>[];
+  for (final String id in ids) {
+    if (id.isNotEmpty && !unique.contains(id)) {
+      unique.add(id);
+    }
+  }
+  return jsonEncode(unique);
+}

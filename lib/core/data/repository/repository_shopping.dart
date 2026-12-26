@@ -180,6 +180,32 @@ mixin _ShoppingOps on _RepositoryCore, _GroupOps, _ProductOps {
   /// Deletes a list. Personal lists are device-local and removed physically
   /// (items cascade). Group lists keep a tombstone (list + its lines) so the
   /// deletion propagates through group sync (ADR-040).
+  /// Shopping lists with an active trip on this device (ADR-055). Several
+  /// lists can be in progress at once; falls back to the legacy single-id key.
+  Future<List<String>> activeShoppingListIds() async =>
+      List<String>.of(activeShoppingListIdsFromSettings(await _settingsMap()));
+
+  Future<void> _writeActiveShoppingLists(
+    List<String> ids, {
+    required String current,
+  }) async {
+    final String normalized = current.isNotEmpty && ids.contains(current)
+        ? current
+        : (ids.isEmpty ? '' : ids.last);
+    await setSetting(SettingKeys.activeShoppingListIds, encodeActiveShoppingListIds(ids));
+    await setSetting(SettingKeys.activeShoppingListId, normalized);
+  }
+
+  /// Removes [id] from the active trip set after deletion/group removal.
+  Future<void> _dropActiveShoppingList(String id) async {
+    final List<String> ids = await activeShoppingListIds();
+    if (!ids.remove(id)) {
+      return;
+    }
+    final String current = (await getSetting(SettingKeys.activeShoppingListId)) ?? '';
+    await _writeActiveShoppingLists(ids, current: current);
+  }
+
   Future<void> deleteShoppingList(String id) async {
     await db.transaction(() async {
       final ShoppingListRow? row =
@@ -213,10 +239,7 @@ mixin _ShoppingOps on _RepositoryCore, _GroupOps, _ProductOps {
           }
         }
       }
-      final String? active = await getSetting(SettingKeys.activeShoppingListId);
-      if (active == id) {
-        await setSetting(SettingKeys.activeShoppingListId, '');
-      }
+      await _dropActiveShoppingList(id);
     });
   }
 
@@ -225,29 +248,48 @@ mixin _ShoppingOps on _RepositoryCore, _GroupOps, _ProductOps {
         .write(const ShoppingListItemsCompanion(takenQty: Value<int>(0)));
   }
 
-  /// Starts a fresh shopping trip on [listId]: local taken progress is reset
-  /// (the list is reusable) and the list becomes the active shopping list.
+  /// Starts or resumes a shopping trip on [listId] (ADR-055). Other active
+  /// lists stay in progress with their taken marks; already taken marks on this
+  /// list are preserved. The list becomes the current scanner target.
   Future<void> startShoppingList(String listId) async {
     await db.transaction(() async {
       final ShoppingList? list = await shoppingListById(listId);
       if (list == null) {
         throw ArgumentError.value(listId, 'listId', 'unknown shopping list');
       }
-      await _resetShoppingProgressRows(listId);
-      await setSetting(SettingKeys.activeShoppingListId, listId);
+      final List<String> ids = await activeShoppingListIds();
+      ids.remove(listId);
+      ids.add(listId);
+      await _writeActiveShoppingLists(ids, current: listId);
     });
   }
 
-  /// Finishes shopping: clears the active session and resets local taken
-  /// progress so the same list can be reused next time.
+  /// Finishes only [listId]: removes it from the active set, clears its local
+  /// taken progress so it can be reused, and leaves other active lists intact.
   Future<void> finishShoppingList(String listId) async {
     await db.transaction(() async {
       await _resetShoppingProgressRows(listId);
-      final String? active = await getSetting(SettingKeys.activeShoppingListId);
-      if (active == listId) {
-        await setSetting(SettingKeys.activeShoppingListId, '');
-      }
+      final List<String> ids = await activeShoppingListIds();
+      ids.remove(listId);
+      final String current = (await getSetting(SettingKeys.activeShoppingListId)) ?? '';
+      await _writeActiveShoppingLists(ids, current: current);
     });
+  }
+
+  /// Makes an already active list the scanner target without changing the
+  /// active set or progress (used when the user opens that list).
+  Future<void> focusShoppingList(String listId) async {
+    final List<String> ids = await activeShoppingListIds();
+    if (!ids.contains(listId)) {
+      return;
+    }
+    final String current = (await getSetting(SettingKeys.activeShoppingListId)) ?? '';
+    if (current == listId) {
+      return;
+    }
+    ids.remove(listId);
+    ids.add(listId);
+    await _writeActiveShoppingLists(ids, current: listId);
   }
 
   Future<void> _touchShoppingList(String listId, DateTime now) async {
