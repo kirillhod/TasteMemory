@@ -339,7 +339,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get unknownNameHelper =>
-      'You can leave it empty — name, brand and photo will be fetched from Open Food Facts if online.';
+      'You can leave it empty — we will look up the name, brand and photo in Open Food Facts in the background. If we don’t find it, the product is saved as “Untitled” and you can add a name later.';
 
   @override
   String get unknownAddButton => 'Add product';
@@ -368,9 +368,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get unknownBindEmpty => 'There are no products to bind to yet.';
 
   @override
-  String fallbackProductName(String code) {
-    return 'Product $code';
-  }
+  String get fallbackProductName => 'Untitled';
 
   @override
   String codeBound(String name) {
@@ -390,6 +388,12 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get cardAddAnother => 'Add another';
+
+  @override
+  String get cardNameMissing => 'No name yet';
+
+  @override
+  String get cardNameMissingAction => 'Add a name';
 
   @override
   String get cardMyVerdict => 'My verdict';

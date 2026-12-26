@@ -46,9 +46,17 @@ class OffEnricher {
   }
 
   /// Whether [name] is a generated placeholder that OFF data may replace.
-  static bool isFallbackName(String name) =>
-      name == 'Товар' ||
-      name.startsWith('Товар ') ||
-      name == 'Product' ||
-      name.startsWith('Product ');
+  /// Recognises the current placeholders and legacy "Товар NNNN"/"Product NNNN".
+  static bool isFallbackName(String name) {
+    final String clean = name.trim().toLowerCase();
+    if (clean.isEmpty) {
+      return true;
+    }
+    return clean == 'без названия' ||
+        clean == 'untitled' ||
+        clean == 'товар' ||
+        clean.startsWith('товар ') ||
+        clean == 'product' ||
+        clean.startsWith('product ');
+  }
 }

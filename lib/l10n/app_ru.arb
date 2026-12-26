@@ -135,7 +135,7 @@
     "placeholders": { "code": { "type": "String" } }
   },
   "unknownNameHint": "Название товара",
-  "unknownNameHelper": "Можно оставить пустым — название, бренд и фото подтянутся из Open Food Facts, если есть интернет.",
+  "unknownNameHelper": "Можно оставить пустым — в фоне поищем название, бренд и фото в Open Food Facts. Если не найдём, товар сохранится как «Без названия» — название можно добавить позже.",
   "unknownAddButton": "Добавить товар",
   "unknownAddWithPhoto": "Добавить с фото…",
   "unknownWeightTitle": "Весовой код",
@@ -147,10 +147,7 @@
   "unknownCreateNew": "Создать новый товар",
   "unknownBindSearchHint": "Найти товар по названию",
   "unknownBindEmpty": "В каталоге пока нет товаров для привязки.",
-  "fallbackProductName": "Товар {code}",
-  "@fallbackProductName": {
-    "placeholders": { "code": { "type": "String" } }
-  },
+  "fallbackProductName": "Без названия",
   "codeBound": "Код привязан к товару «{name}»",
   "@codeBound": {
     "placeholders": { "name": { "type": "String" } }
@@ -163,6 +160,8 @@
   "cardTitle": "Карточка товара",
   "cardNotFound": "Товар не найден",
   "cardAddAnother": "Добавить ещё",
+  "cardNameMissing": "Название не указано",
+  "cardNameMissingAction": "Указать название",
   "cardMyVerdict": "Мой вердикт",
   "cardNoVerdict": "Вашего вердикта пока нет",
   "cardChooseVerdict": "Оцените товар — один тап, работает офлайн",

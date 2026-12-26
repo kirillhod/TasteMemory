@@ -340,7 +340,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get unknownNameHelper =>
-      'Можно оставить пустым — название, бренд и фото подтянутся из Open Food Facts, если есть интернет.';
+      'Можно оставить пустым — в фоне поищем название, бренд и фото в Open Food Facts. Если не найдём, товар сохранится как «Без названия» — название можно добавить позже.';
 
   @override
   String get unknownAddButton => 'Добавить товар';
@@ -369,9 +369,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get unknownBindEmpty => 'В каталоге пока нет товаров для привязки.';
 
   @override
-  String fallbackProductName(String code) {
-    return 'Товар $code';
-  }
+  String get fallbackProductName => 'Без названия';
 
   @override
   String codeBound(String name) {
@@ -391,6 +389,12 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get cardAddAnother => 'Добавить ещё';
+
+  @override
+  String get cardNameMissing => 'Название не указано';
+
+  @override
+  String get cardNameMissingAction => 'Указать название';
 
   @override
   String get cardMyVerdict => 'Мой вердикт';

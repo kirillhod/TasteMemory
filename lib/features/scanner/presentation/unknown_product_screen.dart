@@ -38,11 +38,7 @@ class _UnknownProductScreenState extends ConsumerState<UnknownProductScreen> {
     super.dispose();
   }
 
-  String _fallbackName(AppLocalizations l10n) {
-    final String key = widget.code.lookupKey;
-    final String suffix = key.length > 4 ? key.substring(key.length - 4) : key;
-    return l10n.fallbackProductName(suffix);
-  }
+  String _fallbackName(AppLocalizations l10n) => l10n.fallbackProductName;
 
   Future<void> _openProduct(String productRef) {
     return Navigator.of(context).pushReplacement(

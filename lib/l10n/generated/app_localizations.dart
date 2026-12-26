@@ -692,7 +692,7 @@ abstract class AppLocalizations {
   /// No description provided for @unknownNameHelper.
   ///
   /// In ru, this message translates to:
-  /// **'Можно оставить пустым — название, бренд и фото подтянутся из Open Food Facts, если есть интернет.'**
+  /// **'Можно оставить пустым — в фоне поищем название, бренд и фото в Open Food Facts. Если не найдём, товар сохранится как «Без названия» — название можно добавить позже.'**
   String get unknownNameHelper;
 
   /// No description provided for @unknownAddButton.
@@ -746,8 +746,8 @@ abstract class AppLocalizations {
   /// No description provided for @fallbackProductName.
   ///
   /// In ru, this message translates to:
-  /// **'Товар {code}'**
-  String fallbackProductName(String code);
+  /// **'Без названия'**
+  String get fallbackProductName;
 
   /// No description provided for @codeBound.
   ///
@@ -778,6 +778,18 @@ abstract class AppLocalizations {
   /// In ru, this message translates to:
   /// **'Добавить ещё'**
   String get cardAddAnother;
+
+  /// No description provided for @cardNameMissing.
+  ///
+  /// In ru, this message translates to:
+  /// **'Название не указано'**
+  String get cardNameMissing;
+
+  /// No description provided for @cardNameMissingAction.
+  ///
+  /// In ru, this message translates to:
+  /// **'Указать название'**
+  String get cardNameMissingAction;
 
   /// No description provided for @cardMyVerdict.
   ///

@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../core/data/setting_keys.dart';
 import '../../../core/data/view_models.dart';
 import '../../../core/models/models.dart';
+import '../../../core/off/off_enricher.dart';
 import '../../../core/providers.dart';
 import '../../../core/ui/confirm_dialog.dart';
 import '../../../core/ui/product_photo_viewer.dart';
@@ -539,6 +540,46 @@ class _ProductCardScreenState extends ConsumerState<ProductCardScreen> {
                   ),
                 ),
               ],
+            ),
+          ],
+          if (OffEnricher.isFallbackName(product.name)) ...<Widget>[
+            const SizedBox(height: 12),
+            Card(
+              margin: EdgeInsets.zero,
+              color: theme.colorScheme.secondaryContainer,
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(12, 10, 8, 6),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: <Widget>[
+                    Row(
+                      children: <Widget>[
+                        Icon(
+                          Icons.drive_file_rename_outline,
+                          size: 20,
+                          color: theme.colorScheme.onSecondaryContainer,
+                        ),
+                        const SizedBox(width: 8),
+                        Expanded(
+                          child: Text(
+                            l10n.cardNameMissing,
+                            style: theme.textTheme.titleSmall?.copyWith(
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                    Align(
+                      alignment: Alignment.centerRight,
+                      child: TextButton(
+                        onPressed: () => unawaited(_openEdit(product)),
+                        child: Text(l10n.cardNameMissingAction),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
             ),
           ],
           if (manifest != null) ...<Widget>[

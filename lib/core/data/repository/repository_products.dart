@@ -54,7 +54,7 @@ mixin _ProductOps on _RepositoryCore {
     final Product product = Product(
       localId: localId,
       gtin: gtin,
-      name: name.trim().isEmpty ? 'Товар' : name.trim(),
+      name: name.trim().isEmpty ? 'Без названия' : name.trim(),
       photoPath: photoPath,
       photoHash: _RepositoryCore.photoHashForPath(photoPath),
       source: gtin != null ? ProductSource.off : ProductSource.manual,
