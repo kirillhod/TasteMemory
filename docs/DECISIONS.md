@@ -1498,6 +1498,48 @@ working assumptions were accepted. Disputed items go to "Open questions" for the
   checks, updated catalog join flow. APKs built and arm64 installed on the test phone — launch
   clean, no app errors in logcat.
 
+## ADR-055. Feedback round 3: multi-list shopping progress, free reminder window, reminder settings anchor (v0.21.0)
+
+- **Date:** 2026-12-27
+- **Status:** accepted (feedback round 3)
+- **Decision:**
+  - **Shopping lists (multi-trip progress):** several lists can be in progress at once on
+    a device. The local active set lives in `active_shopping_list_ids` (JSON array of list
+    ids, never exported/synced); `active_shopping_list_id` stays the current scanner
+    target (last started/focused active list). `startShoppingList` adds or resumes a list
+    and never resets taken marks; `finishShoppingList` resets and removes only that list;
+    `focusShoppingList` retargets the scanner when an active list is opened; deleting a
+    list or removing a group drops its active entry. Legacy single-id settings are read
+    as a one-list set. The Lists tab opens directly into the list only when exactly one
+    trip is active; with 2+ active trips it shows the overview with the «Идёт покупка»
+    badge on every active card. While scanning with several active lists, a product
+    planned in another active list updates that list; otherwise the current target gets
+    it (unlisted product is added as taken).
+  - **Reminder window:** `ReminderWindow` (half-hour slots 00:00–24:00, default
+    19:00–21:00) is stored as minutes from midnight in `reminder_start_minute` /
+    `reminder_end_minute`; old hour keys are read as fallback. Settings offers all 48
+    start slots and later end slots (24:00 max; same-day windows only).
+    `ReminderGateway.scheduleDailyReminder` takes start/end minutes and
+    `LocalReminderGateway` schedules the daily inexact alarm at the exact start
+    hour+minute. Copy no longer says "вечернее/evening" (banner, channel, onboarding).
+    Exact-alarm/full-screen/foreground permissions remain forbidden.
+  - **Reminder settings entry:** the duplicate bell in the «На пробу» app bar is removed;
+    the banner button «Настройки напоминаний» is the single settings shortcut (not a
+    notification control). `SettingsScreen(initialSection: SettingsSection.reminders)`
+    scrolls to the Reminders section on open (`SingleChildScrollView` +
+    `Scrollable.ensureVisible` with a section key).
+- **Why:** feedback: partial progress was lost when switching between lists /
+  returning to a list reset it; the reminder was limited to 16–21 hours and could not
+  match shift work (07–12) or night (00:30–03:00); two duplicate buttons opened settings
+  at the top instead of the Reminders block.
+- **Consequences:** existing active-list settings migrate lazily (one-element set); old
+  taken progress is preserved and resumes when starting that list. Windows crossing
+  midnight (start > end) are not offered; the end remains informational (inexact alarm
+  at start, as in ADR-018). Version 0.21.0 (versionCode 2040/40). Tests: 346 green; new
+  `reminder_window_test`, `reminder_settings_test`, multi-active cases in
+  `shopping_lists_test` / `shopping_test`; updated S7/S4 expectations for minute keys
+  and neutral copy.
+
 ## Open questions to the maintainer
 
 | # | Question | When an answer is needed | What the agent does until then |

@@ -20,9 +20,9 @@ App strings live in ARB (`lib/l10n/app_ru.arb` template + `app_en.arb`).
 
 ## 2. Current state (2026-12-27)
 
-- `v0.6.x`–`v0.20.0` (ADR-028–054): LAN/roles, multi-group, Lists/OFF, edit/appearance,
+- `v0.6.x`–`v0.21.0` (ADR-028–055): LAN/roles, multi-group, Lists/OFF, edit/appearance,
   open-with, backup/reminder, identity/import, Apache-2.0+licenses, logo (ADR-051),
-  photo sync by hash (ADR-052), feedback polish (ADR-053).
+  photo sync by hash (ADR-052), feedback rounds (ADR-053–055).
 - ADR-047 pre-release: DB schema v1 (`onCreate`, no `onUpgrade`); migrations from
   first release; dev installs: clear data. Remaining: live two-phone LAN, SAF S6.6,
   hotspot/Patrol/workmanager. Branch `main`; push only by owner.
@@ -153,10 +153,9 @@ manual, try_queue, group, settings); `lib/l10n/` (ARB + generated). Symbols and 
   and updates `photoPath` only if the winning `photoHash` matches (older never overwrites
   newer); `collectPhotoBytes` feeds export.
 - **Photo picking:** `PhotoPicker.pickAndCompress/pickAvatar({source})`; `PhotoSource.gallery|camera`; sheet `showPhotoSourceSheet`.
-- **Shopping lists (S9/ADR-035):** every item references a catalog product (manual product
-  for no barcode); personal lists (`groupId=''`) never exported; `takenQty` local-only
-  never exported/synced; start/finish resets progress, list stays reusable; D4 merge
-  moves/merges lines; no prices/recipes/stock.
+- **Shopping lists (S9/ADR-035/055):** catalog items; personal lists never exported;
+  `takenQty` + `active_shopping_list_ids` local-only; multi-trip progress persists,
+  finish resets only that list; D4 merge moves lines; no prices/recipes/stock.
 - **LAN/roles (ADR-028/029/034):** `buildAuthorExportBundle()` = my group verdicts only;
   `LanSyncServer`/`exchangeWithPeer` use `x-tm-key`, group/key + photo SHA-256 checks.
   `LanSyncCoordinator` runs only in Group context (restarts on switch, stops in Personal);
@@ -178,8 +177,9 @@ manual, try_queue, group, settings); `lib/l10n/` (ARB + generated). Symbols and 
   → `UnknownProductScreen`. Freshness > 24 h only foreign data of active group; "left" from
   `manifest.member.leftAt`. `ManualAddScreen` pops `productRef`; caller opens card. OFF
   fire-and-forget; photos `image_picker` → `flutter_image_compress` (quality 80, ≤1024 px)
-  → `docs/photos/`. Reminders: `inexactAllowWhileIdle` only, once daily at `startHour`;
-  exact alarms/full-screen/foreground forbidden (invariant test); texts follow `app_language`.
+  → `docs/photos/`. Reminders: `ReminderWindow` half-hour slots 00:00–24:00 (default
+  19–21; legacy hours fallback), `inexactAllowWhileIdle` at start; no exact alarms/
+  full-screen/foreground (test); texts follow `app_language`.
 
 Invariant tests: `test/data/repository_invariants_test.dart`, `test/core/merge_test.dart`,
 `test/core/export_format_test.dart`, `test/invariants/platform_invariants_test.dart`.

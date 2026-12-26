@@ -3,6 +3,26 @@
 All release notes, verified build/test records and milestone history for TasteMemory.
 The product overview, setup and commands live in [README.md](README.md).
 
+## v0.21.0 — feedback round 3: multi-list shopping, free reminder window, reminders anchor (ADR-055)
+
+Shopping lists can now be in progress concurrently: partial taken progress survives
+switching to another list and coming back (starting a list resumes it instead of wiping
+it), finishing resets only that list, and the Lists tab shows the overview with «Идёт
+покупка» badges when 2+ lists are active (a single active list still opens directly).
+Scanning with several active lists updates a list that plans the product, otherwise the
+current target list. The reminder window is no longer limited to 16–21: settings offer
+all half-hour slots 00:00–24:00 (default 19–21, legacy hour settings migrate as a
+fallback), the daily inexact reminder fires at the chosen hour+minute, and copy no
+longer says "вечернее/evening". The duplicate bell on the «На пробу» screen is removed
+and its single «Настройки напоминаний» button opens Settings scrolled to the Reminders
+section. Verified (2026-12-27): `flutter analyze` clean; 346 tests green; APKs 0.21.0
+built — per-ABI (`arm64-v8a` 30.2 MB, `armeabi-v7a` 27.0 MB, `x86_64` 32.4 MB) and
+universal (`app-release.apk`, 83.9 MB); `arm64-v8a` installed on the test phone (over the
+previous build) — launch clean, no app errors in logcat; copies
+`TasteMemory-0.21.0-<abi>.apk` and `TasteMemory-0.21.0-universal.apk`. Reminder delivery
+at early/night windows and live shopping-list switching still need interactive device
+verification.
+
 ## v0.20.0 — feedback round 2: untitled products, QR from gallery, framed scanner + tap focus (ADR-054)
 
 Empty product names no longer become misleading «Товар 7430»: the quick-add screen saves
