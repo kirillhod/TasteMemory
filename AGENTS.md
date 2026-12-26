@@ -18,12 +18,12 @@ points go to `docs/DECISIONS.md` → Open questions (ask the owner, never decide
 **Language:** docs (`AGENTS.md`, nested `AGENTS.md`, `README.md`, `docs/*`) are English.
 App strings live in ARB (`lib/l10n/app_ru.arb` template + `app_en.arb`).
 
-## 2. Current state (2026-12-26)
+## 2. Current state (2026-12-27)
 
-- `v0.6.x`–`v0.18.1` (ADR-028–052): LAN/roles, multi-group, Lists/OFF, edit/appearance,
-  open-with, personal ZIP backup+reminder, identity/import, Apache-2.0 + licenses,
-  logo + launcher icons (ADR-051), photo sync by hash (ADR-052).
-- ADR-047 pre-release: DB schema v1 (fresh `onCreate`, no `onUpgrade`); migrations from
+- `v0.6.x`–`v0.19.0` (ADR-028–053): LAN/roles, multi-group, Lists/OFF, edit/appearance,
+  open-with, backup/reminder, identity/import, Apache-2.0+licenses, logo (ADR-051),
+  photo sync by hash (ADR-052), feedback polish (ADR-053).
+- ADR-047 pre-release: DB schema v1 (`onCreate`, no `onUpgrade`); migrations from
   first release; dev installs: clear data. Remaining: live two-phone LAN, SAF S6.6,
   hotspot/Patrol/workmanager. Branch `main`; push only by owner.
 
@@ -212,8 +212,8 @@ camera/notifications/SAF/LAN live-device only (SPEC §11); fakes in tests.
 
 - Conventional Commits (`feat(scope): …`, `fix(scope): …`, `chore: …`, `test: …`,
   `docs: …`, `refactor: …`). Small atomic commits — one per logical step, no piles of
-  files. Branches `feat/<short>`, `fix/<short>`; no force-push to `main`; remote/push
-  only by owner (currently none). Tags `v0.x` on milestones.
+  files. Branches `feat/<short>`, `fix/<short>`; no force-push to `main`; push only by
+  owner (no remote). Tags `v0.x` on milestones.
 - Never commit: keys, keystore/jks, `key.properties`, `local.properties`, build artifacts,
   secrets, personal data. Group keys are app data on the device.
 - **Deliver to phone:** user-visible changes end with a version bump (`pubspec.yaml`
@@ -229,12 +229,12 @@ camera/notifications/SAF/LAN live-device only (SPEC §11); fakes in tests.
 ## 9. Known limitations (phase 1/2, not bugs)
 
 - Inverted 2D codes (white-on-black): ML Kit skips by default; candidate
-  `invertImage: true` on `mobile_scanner` (test on device, CPU cost). ADR-014.
-- SAF folder (S6.6) postponed; LAN/hotspot/workmanager/Patrol need live two-phone checks.
+  `invertImage: true` on `mobile_scanner` (device/CPU check). ADR-014.
+- SAF (S6.6) postponed; LAN/hotspot/workmanager/Patrol need live two-phone checks.
 - Import of 5000 products is not benchmarked; JSON export reads whole tables into memory.
 - `spaceSelectionProvider` is not persisted between launches (default from onboarding).
 - APK size (`arm64-v8a` ~29 MB vs ~25 MB target) is not optimized — Q10, ADR-020.
-  APK files: `app-<abi>-release.apk`, `app-release.apk` (universal); copies
+  APK files: `app-<abi>-release.apk`, `app-release.apk`; copies
   `TasteMemory-<version>-<abi|universal>.apk` next to them.
 
 ## 10. Owner open questions (full table: `docs/DECISIONS.md`)

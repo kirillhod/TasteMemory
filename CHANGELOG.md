@@ -3,6 +3,28 @@
 All release notes, verified build/test records and milestone history for TasteMemory.
 The product overview, setup and commands live in [README.md](README.md).
 
+## v0.19.0 — feedback polish: copy, settings layout, invite share, Add another (ADR-053)
+
+Russian and English copy pass: canonical terms «На пробу», «резервная копия» and
+«Синхронизация» (instead of «Синк сейчас»), fixed grammar («об очереди»), shorter verbose
+onboarding/trust/import text, and the invite copy no longer mentions the "open key" —
+the key's role (LAN sync credential, not encryption) is explained in the Trust model
+screen. The add-to-list sheet now distinguishes an empty catalog from «Ничего не найдено»
+and offers to create the typed product without a code. Settings language/theme controls
+use wrapping choice chips instead of equal-width segmented buttons (no more broken
+«Системна/я»); reminder hour dropdowns wrap and the notification permission action sits
+under the status line; new narrow/large-text overflow test. The invite screen and group
+panel have a native system-share «Поделиться» button (`ACTION_SEND` via a platform
+channel, no new dependency) that sends a `tastememory://invite?...` link; the app
+registers that deep link and opens the join-group screen from launch/`onNewIntent`.
+Product cards opened from the scanner/add flow get a persistent bottom «Добавить ещё»
+button that returns to the warm camera (unsaved-note dialog preserved). Verified
+(2026-12-27): `flutter analyze` clean; 315 tests green; APKs 0.19.0 built — per-ABI
+(`arm64-v8a` 30.1 MB, `armeabi-v7a` 26.9 MB, `x86_64` 32.4 MB) and universal
+(`app-release.apk`, 83.7 MB, versionCode 38); copies `TasteMemory-0.19.0-<abi>.apk` and
+`TasteMemory-0.19.0-universal.apk`. No phone was connected during the build, so install +
+launch/logcat check is pending.
+
 ## v0.18.1 — logo icon DPI fix + photo sync keeps local photos (ADR-052)
 
 Launcher icons regenerated with the DPI fix in `tool/generate_icons.ps1`: the 144-DPI

@@ -8,7 +8,7 @@ tables → targeted grep by symbol**. Canon: `docs/SPEC.md`.
 1. `AGENTS.md` — rules, environment (`D:`), commands, test/build gotchas.
 2. This file — routing "task → files".
 3. Needed sections of `docs/SPEC.md` and/or one ADR from `docs/DECISIONS.md`.
-4. Sources from §2/§4; grep usages of the symbol before editing.
+4. Sources §2/§4; grep usages before editing.
 
 **Do not read whole** (grep, or `read` matching ranges only):
 - generated: `lib/core/models/*.freezed.dart`, `*.g.dart`, `lib/core/db/app_database.g.dart`,

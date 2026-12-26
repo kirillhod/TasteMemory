@@ -1398,6 +1398,50 @@ working assumptions were accepted. Disputed items go to "Open questions" for the
   stale-row repair), `lan_sync_test` (both phones keep valid local paths after
   re-sync), `repository_invariants_test`. Version 0.18.1 (versionCode 2037).
 
+## ADR-053. Feedback polish: copy, settings layout, invite share, invite key, Add another (v0.19.0)
+
+- **Date:** 2026-12-27
+- **Status:** accepted (feedback round; no new branch per maintainer)
+- **Decision:**
+  - **Copy (ru/en):** canonical Russian terms are «На пробу», «резервная копия» (instead of
+    «бэкап») and «Синхронизация» (instead of «Синк сейчас»); full ARB pass fixes grammar
+    («об очереди»), shortens verbose onboarding/trust/import text and removes the
+    "open invite key" jargon from user-facing text. The add-to-list sheet distinguishes
+    an empty catalog from "Ничего не найдено" and offers creating the typed product
+    without a code (`shoppingNoMatches`, `shoppingCreateFromQuery`).
+  - **Settings layout:** language/theme use wrapping `ChoiceChip`s instead of equal-width
+    `SegmentedButton`s; reminder hour dropdowns wrap; the notification permission button
+    moves under the status line. Regression test renders `SettingsScreen` at 320 px width
+    with text scale 1.6 and asserts no overflow.
+  - **Invite key:** `GroupManifest.key` stays in QR/link (needed as the LAN sync
+    `x-tm-key` group credential and stable group identity; it is not encryption). The
+    invite copy says only that the invite grants access to the group and should not be
+    sent to strangers; the Trust model screen has a new "Invite key" block explaining it.
+  - **Share invite:** zero new dependencies — native method channels
+    `com.kirillhod.tastememory/share` (`ACTION_SEND` `text/plain`) and
+    `com.kirillhod.tastememory/invite` (`takeInviteLink`), plus a manifest
+    `VIEW`/`BROWSABLE` filter for `tastememory://invite`. `InviteScreen` and the group panel
+    have a "Поделиться" button (`InviteScreen` primary action; invite file save is
+    secondary); `HomeShell` opens `JoinGroupScreen` for links at launch or via
+    `onNewIntent`. The earlier `open_file` intent capture now ignores non content/file
+    schemes so invite links are not mistaken for export files.
+  - **Add another:** when `ProductCardScreen` is opened from the scanner or an
+    add-product flow (`fromScanner: true`), a persistent bottom "Добавить ещё" button
+    returns to the warm scanner; it reuses the existing unsaved-note dialog. Cards opened
+    from catalog/list/try keep the regular back navigation only.
+- **Why:** feedback identified unnatural terms, overflowing settings controls, a
+  missing quick share path for invites, confusion about the key inside the QR, and a
+  right-thumb reachability problem after adding a product. Own platform channels avoid a
+  new package outside SPEC §7 and keep sharing offline/capability-based.
+- **Consequences:** invite messages are `tastememory://invite?...` text links (no file
+  attachments via share sheet; the saved invite file still exists as a fallback); deep
+  link tapping works only for this custom scheme, not an `https` App Link. Version 0.19.0
+  (versionCode 2038 on arm64 / 38 universal). Tests: 315 green; new
+  `settings_layout_test`, `invite_link_test`, `product_card_add_another_test`, plus invite
+  share assertions in `group_settings_try_test`, shopping empty-search assertions and the
+  manifest invariant for the deep link. APKs built; phone was not connected during the
+  build, so install/logcat verification is pending.
+
 ## Open questions to the maintainer
 
 | # | Question | When an answer is needed | What the agent does until then |
