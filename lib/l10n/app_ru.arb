@@ -162,6 +162,7 @@
 
   "cardTitle": "Карточка товара",
   "cardNotFound": "Товар не найден",
+  "cardAddAnother": "Добавить ещё",
   "cardMyVerdict": "Мой вердикт",
   "cardNoVerdict": "Вашего вердикта пока нет",
   "cardChooseVerdict": "Оцените товар — один тап, работает офлайн",
@@ -656,7 +657,7 @@
   "@shoppingReviewSubtitle": {
     "placeholders": { "count": { "type": "int" } }
   },
-  "shoppingReviewTryAction": "В «На пробу»",
+  "shoppingReviewTryAction": "Добавить в «На пробу»",
   "shoppingReviewInTry": "Уже в «На пробу»",
   "shoppingReviewDone": "Готово",
   "shoppingScannerBanner": "Покупки: {name}",
@@ -738,7 +739,7 @@
   "@shoppingScanAlreadyTaken": {
     "placeholders": { "name": { "type": "String" } }
   },
-  "shoppingScanTakeCount": "Отметить взятым: {count}",
+  "shoppingScanTakeCount": "Отметить взятыми: {count}",
   "@shoppingScanTakeCount": {
     "placeholders": { "count": { "type": "int" } }
   },

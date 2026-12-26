@@ -46,7 +46,12 @@ class _UnknownProductScreenState extends ConsumerState<UnknownProductScreen> {
 
   Future<void> _openProduct(String productRef) {
     return Navigator.of(context).pushReplacement(
-      MaterialPageRoute<void>(builder: (BuildContext _) => ProductCardScreen(productRef: productRef)),
+      MaterialPageRoute<void>(
+        builder: (BuildContext _) => ProductCardScreen(
+          productRef: productRef,
+          fromScanner: true,
+        ),
+      ),
     );
   }
 

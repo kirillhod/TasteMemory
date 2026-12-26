@@ -390,6 +390,9 @@ class AppLocalizationsRu extends AppLocalizations {
   String get cardNotFound => 'Товар не найден';
 
   @override
+  String get cardAddAnother => 'Добавить ещё';
+
+  @override
   String get cardMyVerdict => 'Мой вердикт';
 
   @override
@@ -1562,7 +1565,7 @@ class AppLocalizationsRu extends AppLocalizations {
   }
 
   @override
-  String get shoppingReviewTryAction => 'В «На пробу»';
+  String get shoppingReviewTryAction => 'Добавить в «На пробу»';
 
   @override
   String get shoppingReviewInTry => 'Уже в «На пробу»';
@@ -1723,7 +1726,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String shoppingScanTakeCount(int count) {
-    return 'Отметить взятым: $count';
+    return 'Отметить взятыми: $count';
   }
 
   @override

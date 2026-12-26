@@ -773,6 +773,12 @@ abstract class AppLocalizations {
   /// **'Товар не найден'**
   String get cardNotFound;
 
+  /// No description provided for @cardAddAnother.
+  ///
+  /// In ru, this message translates to:
+  /// **'Добавить ещё'**
+  String get cardAddAnother;
+
   /// No description provided for @cardMyVerdict.
   ///
   /// In ru, this message translates to:
@@ -2797,7 +2803,7 @@ abstract class AppLocalizations {
   /// No description provided for @shoppingReviewTryAction.
   ///
   /// In ru, this message translates to:
-  /// **'В «На пробу»'**
+  /// **'Добавить в «На пробу»'**
   String get shoppingReviewTryAction;
 
   /// No description provided for @shoppingReviewInTry.
@@ -3073,7 +3079,7 @@ abstract class AppLocalizations {
   /// No description provided for @shoppingScanTakeCount.
   ///
   /// In ru, this message translates to:
-  /// **'Отметить взятым: {count}'**
+  /// **'Отметить взятыми: {count}'**
   String shoppingScanTakeCount(int count);
 
   /// No description provided for @shoppingScanTakeAll.

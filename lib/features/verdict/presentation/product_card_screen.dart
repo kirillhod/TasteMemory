@@ -28,9 +28,17 @@ part 'product_card/product_card_widgets.dart';
 /// * (b) No verdict of mine: one-tap verdict buttons + "На пробу".
 /// * (c) Unknown product: [UnknownProductScreen] before this screen exists.
 class ProductCardScreen extends ConsumerStatefulWidget {
-  const ProductCardScreen({super.key, required this.productRef});
+  const ProductCardScreen({
+    super.key,
+    required this.productRef,
+    this.fromScanner = false,
+  });
 
   final String productRef;
+
+  /// Opened from the scanner/add-product flow: show a thumb-reachable
+  /// "Add another" action that returns to the warm camera.
+  final bool fromScanner;
 
   @override
   ConsumerState<ProductCardScreen> createState() => _ProductCardScreenState();
@@ -675,6 +683,18 @@ class _ProductCardScreenState extends ConsumerState<ProductCardScreen> {
           ],
         ],
       ),
+      bottomNavigationBar: widget.fromScanner
+          ? SafeArea(
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(16, 8, 16, 12),
+                child: FilledButton.icon(
+                  onPressed: () => unawaited(_confirmLeave(mine)),
+                  icon: const Icon(Icons.qr_code_scanner),
+                  label: Text(l10n.cardAddAnother),
+                ),
+              ),
+            )
+          : null,
       ),
     );
   }

@@ -410,7 +410,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Товар из списка'), findsOneWidget);
     expect(find.text('0/2'), findsOneWidget);
-    await tester.tap(find.widgetWithText(FilledButton, 'Отметить взятым: 1'));
+    await tester.tap(find.widgetWithText(FilledButton, 'Отметить взятыми: 1'));
     await tester.pumpAndSettle();
     item = (await tester.runAsync<ShoppingItem?>(() => h.repo.shoppingItemForProduct(list.id, cookies.ref)))!;
     expect(item.takenQty, 1);

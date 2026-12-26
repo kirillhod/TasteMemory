@@ -389,6 +389,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get cardNotFound => 'Product not found';
 
   @override
+  String get cardAddAnother => 'Add another';
+
+  @override
   String get cardMyVerdict => 'My verdict';
 
   @override
@@ -924,7 +927,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get syncDoneNoChanges =>
-      'Sync complete. Nothing new — everything is up to date.';
+      'Synchronization complete. Nothing new — everything is up to date.';
 
   @override
   String syncPeerChanged(String name, int products, int verdicts, int photos) {

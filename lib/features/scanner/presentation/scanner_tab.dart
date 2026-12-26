@@ -225,7 +225,10 @@ class _ScannerTabState extends ConsumerState<ScannerTab> with WidgetsBindingObse
   Future<void> _openCard(String productRef) {
     return Navigator.of(context).push(
       MaterialPageRoute<void>(
-        builder: (BuildContext _) => ProductCardScreen(productRef: productRef),
+        builder: (BuildContext _) => ProductCardScreen(
+          productRef: productRef,
+          fromScanner: true,
+        ),
       ),
     );
   }

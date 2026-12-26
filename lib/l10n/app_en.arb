@@ -132,6 +132,7 @@
 
   "cardTitle": "Product card",
   "cardNotFound": "Product not found",
+  "cardAddAnother": "Add another",
   "cardMyVerdict": "My verdict",
   "cardNoVerdict": "You have no verdict yet",
   "cardChooseVerdict": "Rate it — one tap, works offline",
@@ -321,7 +322,7 @@
   "@syncFailed": {
     "placeholders": { "error": { "type": "String" } }
   },
-  "syncDoneNoChanges": "Sync complete. Nothing new — everything is up to date.",
+  "syncDoneNoChanges": "Synchronization complete. Nothing new — everything is up to date.",
   "syncPeerChanged": "Received from {name}: {products} products, {verdicts} verdicts, {photos} photos",
   "@syncPeerChanged": {
     "placeholders": {
