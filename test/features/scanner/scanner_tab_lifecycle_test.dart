@@ -1,6 +1,8 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:mobile_scanner/mobile_scanner.dart';
 import 'package:tastememory/features/scanner/application/scanner_providers.dart';
+import 'package:tastememory/features/scanner/domain/scanner_frame.dart';
 import 'package:tastememory/features/scanner/presentation/scanner_tab.dart';
 import 'package:tastememory/features/shell/home_shell.dart';
 
@@ -11,6 +13,7 @@ class _FakeScannerController extends MobileScannerController {
 
   int startCalls = 0;
   int stopCalls = 0;
+  Offset? lastFocus;
 
   @override
   Future<void> start({CameraFacing? cameraDirection, CameraLensType? cameraLensType}) async {
@@ -20,6 +23,11 @@ class _FakeScannerController extends MobileScannerController {
   @override
   Future<void> stop() async {
     stopCalls++;
+  }
+
+  @override
+  Future<void> setFocusPoint(Offset position) async {
+    lastFocus = position;
   }
 }
 
@@ -76,6 +84,25 @@ void main() {
     await tester.tap(find.text('Скан'));
     await tester.pump();
     expect(camera.startCalls, 2);
+
+    // Scanner window follows the drawn frame + small margin, and tap-to-focus
+    // is handled by the app in widget-local coordinates.
+    final Finder scannerFinder = find.byType(MobileScanner, skipOffstage: false);
+    final Size scannerSize = tester.getSize(scannerFinder);
+    final MobileScanner scannerWidget = tester.widget<MobileScanner>(scannerFinder);
+    expect(scannerWidget.tapToFocus, isFalse);
+    expect(scannerWidget.scanWindow, scannerScanWindow(scannerSize));
+    expect(
+      scannerWidget.scanWindow!.width,
+      greaterThan(scannerOverlayWindow(scannerSize).width),
+    );
+
+    final Offset center = tester.getCenter(scannerFinder);
+    await tester.tapAt(center);
+    await tester.pump();
+    expect(camera.lastFocus, isNotNull);
+    expect(camera.lastFocus!.dx, closeTo(0.5, 0.01));
+    expect(camera.lastFocus!.dy, closeTo(0.5, 0.01));
 
     await unmountApp(tester);
   });

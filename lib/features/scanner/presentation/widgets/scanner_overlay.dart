@@ -1,13 +1,12 @@
-import 'dart:math' as math;
-
 import 'package:material_ui/material_ui.dart';
 
+import '../../domain/scanner_frame.dart';
 import '../scanner_colors.dart';
 
 /// Find-the-code frame drawn over the camera preview.
 ///
-/// The frame is purely visual: decoding uses the full camera frame, which is
-/// more reliable for damaged or curved packages (see docs/DECISIONS.md).
+/// Decoding uses the same frame geometry plus a small margin as the
+/// `MobileScanner.scanWindow` (see docs/DECISIONS.md, ADR-005/052).
 class ScannerOverlay extends StatelessWidget {
   const ScannerOverlay({super.key, this.hint, this.subHint});
 
@@ -18,15 +17,7 @@ class ScannerOverlay extends StatelessWidget {
   Widget build(BuildContext context) {
     return LayoutBuilder(
       builder: (BuildContext context, BoxConstraints constraints) {
-        final double width = constraints.maxWidth;
-        final double height = constraints.maxHeight;
-        final double windowWidth = math.min(width * 0.8, 320);
-        final double windowHeight = math.min(windowWidth * 0.62, height * 0.4);
-        final Rect window = Rect.fromCenter(
-          center: Offset(width / 2, height * 0.34),
-          width: windowWidth,
-          height: windowHeight,
-        );
+        final Rect window = scannerOverlayWindow(constraints.biggest);
 
         return Stack(
           children: <Widget>[

@@ -20,6 +20,7 @@ import '../application/scanner_providers.dart';
 import '../domain/scan_code.dart';
 import '../domain/scan_debounce.dart';
 import '../domain/scan_formats.dart';
+import '../domain/scanner_frame.dart';
 import '../domain/scanner_wake_policy.dart';
 import 'scanner_colors.dart';
 import 'unknown_product_screen.dart';
@@ -59,6 +60,8 @@ class _ScannerTabState extends ConsumerState<ScannerTab> with WidgetsBindingObse
   bool _busy = false;
   String? _lastUnknownValue;
   DateTime? _lastUnknownAt;
+  Offset? _focusTap;
+  Timer? _focusTimer;
 
   @override
   void initState() {
@@ -90,10 +93,32 @@ class _ScannerTabState extends ConsumerState<ScannerTab> with WidgetsBindingObse
 
   @override
   void dispose() {
+    _focusTimer?.cancel();
     WidgetsBinding.instance.removeObserver(this);
     _wakePolicy.dispose();
     unawaited(_stopCamera());
     super.dispose();
+  }
+
+  void _handleFocusTap(TapDownDetails details, Size widgetSize) {
+    if (!widget.active) {
+      return;
+    }
+    final MobileScannerState state = _controller.value;
+    final Offset point = focusPointForTap(
+      localPosition: details.localPosition,
+      widgetSize: widgetSize,
+      textureSize: state.size,
+      orientation: state.deviceOrientation,
+    );
+    unawaited(_controller.setFocusPoint(point).catchError((Object _) {}));
+    _focusTimer?.cancel();
+    setState(() => _focusTap = details.localPosition);
+    _focusTimer = Timer(const Duration(milliseconds: 750), () {
+      if (mounted) {
+        setState(() => _focusTap = null);
+      }
+    });
   }
 
   Future<void> _startCamera() async {
@@ -311,11 +336,21 @@ class _ScannerTabState extends ConsumerState<ScannerTab> with WidgetsBindingObse
         body: Stack(
           fit: StackFit.expand,
           children: <Widget>[
-            MobileScanner(
+            LayoutBuilder(
+              builder: (BuildContext context, BoxConstraints constraints) {
+                final Size scannerSize = constraints.biggest;
+                final Rect? scanWindow = scannerSize.isEmpty
+                    ? null
+                    : scannerScanWindow(scannerSize);
+                return Stack(
+                  fit: StackFit.expand,
+                  children: <Widget>[
+                    MobileScanner(
               controller: controller,
               onDetect: _onDetect,
               fit: BoxFit.cover,
-              tapToFocus: true,
+              tapToFocus: false,
+              scanWindow: scanWindow,
               placeholderBuilder: (BuildContext context) => const ColoredBox(color: Colors.black),
               errorBuilder: (BuildContext context, MobileScannerException error) => _CameraErrorView(
                 error: error,
@@ -373,6 +408,41 @@ class _ScannerTabState extends ConsumerState<ScannerTab> with WidgetsBindingObse
                 ],
               ),
             ),
+                    ValueListenableBuilder<MobileScannerState>(
+                      valueListenable: controller,
+                      builder: (BuildContext context, MobileScannerState camera, Widget? _) {
+                        if (camera.error != null && !camera.isRunning) {
+                          // Keep the camera error actions (Retry / Enter code /
+                          // Manually) tappable.
+                          return const SizedBox.shrink();
+                        }
+                        return GestureDetector(
+                          behavior: HitTestBehavior.opaque,
+                          onTapDown: (TapDownDetails details) =>
+                              _handleFocusTap(details, scannerSize),
+                          child: const SizedBox.expand(),
+                        );
+                      },
+                    ),
+                    if (_focusTap != null)
+                      Positioned(
+                        left: _focusTap!.dx - 24,
+                        top: _focusTap!.dy - 24,
+                        child: IgnorePointer(
+                          child: Container(
+                            width: 48,
+                            height: 48,
+                            decoration: BoxDecoration(
+                              shape: BoxShape.circle,
+                              border: Border.all(color: ScannerColors.accent, width: 2),
+                            ),
+                          ),
+                        ),
+                      ),
+                  ],
+                );
+              },
+            ),
             ValueListenableBuilder<MobileScannerState>(
               valueListenable: controller,
               builder: (BuildContext context, MobileScannerState camera, Widget? _) {
@@ -401,7 +471,11 @@ class _ScannerTabState extends ConsumerState<ScannerTab> with WidgetsBindingObse
                         ),
                       if (starting)
                         Positioned.fill(
-                          child: Center(child: _StartingIndicator(label: l10n.cameraStarting)),
+                          child: IgnorePointer(
+                            child: Center(
+                              child: _StartingIndicator(label: l10n.cameraStarting),
+                            ),
+                          ),
                         ),
                       Positioned(
                         left: 0,
