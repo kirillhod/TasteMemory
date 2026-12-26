@@ -3,6 +3,19 @@
 All release notes, verified build/test records and milestone history for TasteMemory.
 The product overview, setup and commands live in [README.md](README.md).
 
+## v0.21.1 — fix: new group no longer inherits another group's catalog rows (ADR-056)
+
+The catalog is now built from the active context's verdicts only, while products
+whose opinions exist only in another personal/group context stay out of the active
+catalog. Creating a new group therefore starts with an empty catalog instead of showing
+all products and verdicts/family dots from the previous group; switching back to the old
+group still shows its data. Products with no verdict anywhere remain in "All" (fresh
+scan/manual add/shopping product, per ADR-031). Verified (2026-12-27): `flutter analyze`
+clean; 347 tests green; APKs 0.21.1 built — per-ABI (`arm64-v8a` 30.2 MB, `armeabi-v7a`
+27.0 MB, `x86_64` 32.4 MB) and universal (`app-release.apk`, 83.9 MB); `arm64-v8a`
+installed on the test phone — launch clean; copies `TasteMemory-0.21.1-<abi>.apk` and
+`TasteMemory-0.21.1-universal.apk`.
+
 ## v0.21.0 — feedback round 3: multi-list shopping, free reminder window, reminders anchor (ADR-055)
 
 Shopping lists can now be in progress concurrently: partial taken progress survives

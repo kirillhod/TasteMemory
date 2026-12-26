@@ -1540,6 +1540,29 @@ working assumptions were accepted. Disputed items go to "Open questions" for the
   `shopping_lists_test` / `shopping_test`; updated S7/S4 expectations for minute keys
   and neutral copy.
 
+## ADR-056. Catalog respects active group verdicts; no cross-group leak (v0.21.1)
+
+- **Date:** 2026-12-27
+- **Status:** accepted (bugfix against ADR-031 after report)
+- **Decision:** product metadata/photos remain one global local catalog, but the
+  catalog view is built only from verdicts of the active context:
+  `catalogRowsProvider` / `catalogHasAnyRowsProvider` pass `verdictsProvider`
+  (personal rows or only the active group's rows) to `buildCatalog`, plus
+  `otherVerdictRefs` (all verdict refs on the device) so products with opinions
+  only in another space/group stay out of the active catalog. Products with no
+  opinions anywhere still appear in "All" (fresh scan/manual add/list product,
+  per ADR-031/buildCatalog rule).
+- **Why:** maintainer created a new group and saw products (and their old dots/family
+  aggregates) from the previous group; `buildCatalog` received `allVerdicts` and
+  treated every group's verdicts as current because the domain `Verdict` has no
+  `groupId`, leaking old-group products/opinions into a new group's catalog.
+- **Consequences:** a new group starts with an empty catalog for products that
+  have opinions in other contexts; switching back to the old group shows them
+  with their own verdicts/family counts. `catalogHasAnyRowsProvider` uses the
+  same scoped rule. Test: `multi_group_ui_test` new-group catalog case (347 tests).
+  No schema/export/model changes; product rows themselves remain shared metadata
+  by ADR-031.
+
 ## Open questions to the maintainer
 
 | # | Question | When an answer is needed | What the agent does until then |

@@ -35,7 +35,7 @@ SPEC §11).
 
 ## 2. Automated tests (actually in the repository)
 
-`flutter test` — **346 tests, all green** (2026-12-27; after v0.3.0–v0.10.2 + ADR-040–046, pre-release DB cleanup ADR-047, stable identity ADR-048, catalog v0.16.1, Apache-2.0 v0.17.x, compact licenses ADR-050, app logo ADR-051, photo path sync ADR-052, feedback polish v0.19.0 ADR-053, feedback round 2 v0.20.0 ADR-054, feedback round 3 v0.21.0 ADR-055):
+`flutter test` — **347 tests, all green** (2026-12-27; after v0.3.0–v0.10.2 + ADR-040–046, pre-release DB cleanup ADR-047, stable identity ADR-048, catalog v0.16.1, Apache-2.0 v0.17.x, compact licenses ADR-050, app logo ADR-051, photo path sync ADR-052, feedback polish v0.19.0 ADR-053, feedback round 2 v0.20.0 ADR-054, feedback round 3 v0.21.0 ADR-055, group catalog leakfix v0.21.1 ADR-056):
 
 | File | What it verifies |
 |---|---|
@@ -51,7 +51,7 @@ SPEC §11).
 | `test/data/lan_sync_test.dart` | v0.6.0/0.6.1: `joinGroup` manifest/rejoin/refuse foreign; loopback HTTP exchange pushes/pulls author bundles + photos, creator stays owner, viewer/editor merge, personal never travels, author bundle has own verdicts only, second exchange idempotent, `lastReceivedAt` freshness; connection refused → `LanSyncUnreachableException`; ADR-052 both phones keep valid local photo paths after re-sync |
 | `test/data/group_roles_test.dart` | v0.6.0: owner role changes sync via `role_updated_at`, viewer/left verdict guard, owner-only role changes, leave keeps data + badge, rejoin clears badge |
 | `test/data/multi_group_test.dart` | v0.7.0: two groups isolate verdicts/exports, active group switch, transfer copies my verdict only (never foreign opinion), remove group is local, personal untouched |
-| `test/features/group/multi_group_ui_test.dart` | v0.7.0–v0.9.4: header context switcher (Personal/groups), product card context label + share-to-group sheet, unsaved-note guard stay/discard/save, unchanged note closes without dialog |
+| `test/features/group/multi_group_ui_test.dart` | ADR-056: new group catalog does not inherit another group's products, my verdict or family aggregate; switching back shows the old group's rows; v0.7.0-v0.9.4: header context switcher (Personal/groups), product card context label + share-to-group sheet, unsaved-note guard stay/discard/save, unchanged note closes without dialog |
 | `test/data/group_management_test.dart` | v0.8.0: per-group freshness isolation, rename/leave/rejoin by explicit group id without switching active group, `activeSyncGroupId` follows active space, remove group deletes only its freshness |
 | `test/features/group/groups_screen_test.dart` | v0.8.0: groups management list/select/rename/leave/rejoin/remove, switcher opens management screen, product card per-group freshness, LAN coordinator starts for active group, restarts on group switch and stops in Personal |
 | `test/support/db_smoke_test.dart` | host drift DB smoke: fresh schema v1 opens in memory and supports insert/select; no onUpgrade/migration tests until release (ADR-047) |
