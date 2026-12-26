@@ -273,47 +273,28 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
           const Divider(height: 32),
 
           _SectionTitle(l10n.settingsLanguageSection),
-          SegmentedButton<String>(
-            segments: <ButtonSegment<String>>[
-              ButtonSegment<String>(
-                value: appLanguageSystem,
-                label: Text(l10n.languageSystem),
-              ),
-              ButtonSegment<String>(
-                value: 'ru',
-                label: Text(l10n.languageRussian),
-              ),
-              ButtonSegment<String>(
-                value: 'en',
-                label: Text(l10n.languageEnglish),
-              ),
+          _ChoiceWrap<String>(
+            selected: language,
+            onSelected: _setLanguage,
+            options: <_ChoiceOption<String>>[
+              _ChoiceOption<String>(appLanguageSystem, l10n.languageSystem),
+              _ChoiceOption<String>('ru', l10n.languageRussian),
+              _ChoiceOption<String>('en', l10n.languageEnglish),
             ],
-            selected: <String>{language},
-            onSelectionChanged: (Set<String> selection) => _setLanguage(selection.first),
           ),
           const Divider(height: 32),
 
           _SectionTitle(l10n.settingsAppearanceSection),
           Text(l10n.settingsThemeModeLabel, style: theme.textTheme.titleSmall),
           const SizedBox(height: 6),
-          SegmentedButton<ThemeMode>(
-            segments: <ButtonSegment<ThemeMode>>[
-              ButtonSegment<ThemeMode>(
-                value: ThemeMode.system,
-                label: Text(l10n.themeModeSystem),
-              ),
-              ButtonSegment<ThemeMode>(
-                value: ThemeMode.light,
-                label: Text(l10n.themeModeLight),
-              ),
-              ButtonSegment<ThemeMode>(
-                value: ThemeMode.dark,
-                label: Text(l10n.themeModeDark),
-              ),
+          _ChoiceWrap<ThemeMode>(
+            selected: themeMode,
+            onSelected: _setThemeMode,
+            options: <_ChoiceOption<ThemeMode>>[
+              _ChoiceOption<ThemeMode>(ThemeMode.system, l10n.themeModeSystem),
+              _ChoiceOption<ThemeMode>(ThemeMode.light, l10n.themeModeLight),
+              _ChoiceOption<ThemeMode>(ThemeMode.dark, l10n.themeModeDark),
             ],
-            selected: <ThemeMode>{themeMode},
-            onSelectionChanged: (Set<ThemeMode> selection) =>
-                _setThemeMode(selection.first),
           ),
           const SizedBox(height: 14),
           Text(l10n.settingsAccentLabel, style: theme.textTheme.titleSmall),
@@ -342,36 +323,50 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
           const SizedBox(height: 4),
           Text(l10n.settingsReminderWindow, style: theme.textTheme.titleSmall),
           const SizedBox(height: 4),
-          Row(
+          Wrap(
+            spacing: 20,
+            runSpacing: 4,
+            crossAxisAlignment: WrapCrossAlignment.center,
             children: <Widget>[
-              Text(l10n.settingsReminderFrom),
-              const SizedBox(width: 8),
-              DropdownButton<int>(
-                value: startHour.clamp(16, 21),
-                items: <DropdownMenuItem<int>>[
-                  for (var hour = 16; hour <= 21; hour++)
-                    DropdownMenuItem<int>(value: hour, child: Text('$hour:00')),
+              Row(
+                mainAxisSize: MainAxisSize.min,
+                children: <Widget>[
+                  Text(l10n.settingsReminderFrom),
+                  const SizedBox(width: 8),
+                  DropdownButton<int>(
+                    value: startHour.clamp(16, 21),
+                    items: <DropdownMenuItem<int>>[
+                      for (var hour = 16; hour <= 21; hour++)
+                        DropdownMenuItem<int>(value: hour, child: Text('$hour:00')),
+                    ],
+                    onChanged: (int? value) {
+                      if (value != null) {
+                        _setStartHour(value);
+                      }
+                    },
+                  ),
                 ],
-                onChanged: (int? value) {
-                  if (value != null) {
-                    _setStartHour(value);
-                  }
-                },
               ),
-              const SizedBox(width: 20),
-              Text(l10n.settingsReminderTo),
-              const SizedBox(width: 8),
-              DropdownButton<int>(
-                value: endHour > startHour.clamp(16, 21) && endHour <= 23 ? endHour : startHour.clamp(16, 21) + 1,
-                items: <DropdownMenuItem<int>>[
-                  for (var hour = startHour.clamp(16, 21) + 1; hour <= 23; hour++)
-                    DropdownMenuItem<int>(value: hour, child: Text('$hour:00')),
+              Row(
+                mainAxisSize: MainAxisSize.min,
+                children: <Widget>[
+                  Text(l10n.settingsReminderTo),
+                  const SizedBox(width: 8),
+                  DropdownButton<int>(
+                    value: endHour > startHour.clamp(16, 21) && endHour <= 23
+                        ? endHour
+                        : startHour.clamp(16, 21) + 1,
+                    items: <DropdownMenuItem<int>>[
+                      for (var hour = startHour.clamp(16, 21) + 1; hour <= 23; hour++)
+                        DropdownMenuItem<int>(value: hour, child: Text('$hour:00')),
+                    ],
+                    onChanged: (int? value) {
+                      if (value != null) {
+                        _setEndHour(value);
+                      }
+                    },
+                  ),
                 ],
-                onChanged: (int? value) {
-                  if (value != null) {
-                    _setEndHour(value);
-                  }
-                },
               ),
             ],
           ),
@@ -394,13 +389,16 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                   style: theme.textTheme.bodyMedium,
                 ),
               ),
-              if (notificationsAllowed != true)
-                TextButton(
-                  onPressed: _askNotifications,
-                  child: Text(l10n.settingsRequestNotifications),
-                ),
             ],
           ),
+          if (notificationsAllowed != true)
+            Align(
+              alignment: Alignment.centerLeft,
+              child: TextButton(
+                onPressed: _askNotifications,
+                child: Text(l10n.settingsRequestNotifications),
+              ),
+            ),
           const SizedBox(height: 4),
           Text(l10n.settingsReminderNote, style: theme.textTheme.bodySmall?.copyWith(height: 1.35)),
           const Divider(height: 32),
@@ -507,6 +505,43 @@ String _formatBackupDate(DateTime local) =>
     '${local.day.toString().padLeft(2, '0')}.'
     '${local.month.toString().padLeft(2, '0')}.'
     '${local.year}';
+
+class _ChoiceOption<T> {
+  const _ChoiceOption(this.value, this.label);
+
+  final T value;
+  final String label;
+}
+
+/// Wrapping pill choices instead of a fixed-width [SegmentedButton]: labels
+/// keep whole words on narrow screens and at large font scales.
+class _ChoiceWrap<T> extends StatelessWidget {
+  const _ChoiceWrap({
+    required this.options,
+    required this.selected,
+    required this.onSelected,
+  });
+
+  final List<_ChoiceOption<T>> options;
+  final T selected;
+  final ValueChanged<T> onSelected;
+
+  @override
+  Widget build(BuildContext context) {
+    return Wrap(
+      spacing: 8,
+      runSpacing: 8,
+      children: <Widget>[
+        for (final _ChoiceOption<T> option in options)
+          ChoiceChip(
+            label: Text(option.label),
+            selected: option.value == selected,
+            onSelected: (_) => onSelected(option.value),
+          ),
+      ],
+    );
+  }
+}
 
 class _AccentChoice extends StatelessWidget {
   const _AccentChoice({
