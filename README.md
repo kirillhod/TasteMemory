@@ -160,8 +160,9 @@ Artifacts: `build/app/outputs/flutter-apk/`.
 - Notifications: `flutter_local_notifications 23.2` requires compileSdk 37 —
   `android/app/build.gradle.kts` sets `compileSdk = 37` (targetSdk 36) and enables core
   library desugaring (`desugar_jdk_libs:2.1.4`); exact-alarm permissions are not used.
-- APK names: Flutter names artifacts after the Gradle module (`app-<abi>-release.apk`);
-  copies `TasteMemory-<version>-<abi>.apk` sit next to them after a build; the app label is
+- APK names: Flutter names artifacts after the Gradle module (`app-<abi>-release.apk`,
+  universal `app-release.apk`); copies `TasteMemory-<version>-<abi>.apk` and
+  `TasteMemory-<version>-universal.apk` sit next to them after a build; the app label is
   `TasteMemory`, package id `com.kirillhod.tastememory`.
 - Android SDK for builds: the separate SDK on `D:` (platforms 34/35/36/37.0, build-tools
   36.1.0/37.0.0, NDK 28.2.13676358); the system SDK on `C:` stays untouched.

@@ -1359,9 +1359,44 @@ working assumptions were accepted. Disputed items go to "Open questions" for the
   full-bleed art needs no new packages to generate Android icons or show in-app, so
   SPEC §7 dependencies are unchanged.
 - **Consequences:** Android-only for now (no iOS folder in the repo); re-run
-  `tool/generate_icons.ps1` after logo changes. Tests: existing onboarding and
+  `tool/generate_icons.ps1` after logo changes. The 144-DPI source PNG is normalised to
+  96 DPI in the script; v0.18.1 regenerated the icons after the first build drew them at
+  2/3 size in the top-left corner. Tests: existing onboarding and
   `settings_licenses_test` render both screens with the bundled asset. Version 0.18.0
   (versionCode 2036 on arm64).
+
+## ADR-052. Device-local photo paths: photos sync by hash only (v0.18.1)
+
+- **Date:** 2026-12-26
+- **Status:** accepted (bugfix + invariant)
+- **Problem:** `Product.photoPath` is an absolute file path on one phone. Bundles
+  exported it and `mergeProduct` treated it as mergeable content: two phones holding
+  the same photo bytes under different local names (`photos/<uuid>.webp` vs
+  `photos/<hash>.webp`) could pick the other phone's path in the canonical tie-break.
+  When the photo bytes were already stored locally, LAN sync skipped fetching them and
+  the import left the foreign path on the product — the thumbnail fell back to the
+  letter and the photo looked lost.
+- **Decision:** `photoPath` is device-local and never crosses devices:
+  `encodeExportBundle` writes `photo_path: null` (only `photo_hash` travels); imports
+  ignore incoming `photo_path` and bind `photoHash` to a local file resolved from
+  (1) an existing local product file with matching bytes, (2) supplied transfer bytes
+  stored content-addressed under `docs/photos/<hash>.<ext>`, (3) an already stored
+  content-addressed file. After merge the winning `photoHash` re-resolves its local
+  path (stale rows from the old bug are repaired on the next sync/import).
+  `mergeProduct` takes the photo pair (hash + path) from one record only: the newer
+  base photo wins when present, blanks fill from the other side, and user-edited
+  clear/blank is preserved; hash and path are never mixed across records.
+  `collectPhotoBytes` falls back to the stored content-addressed file when the row
+  path is missing.
+- **Why:** content hashes are portable; absolute paths are not. Fixes disappearing
+  photos after LAN/file sync without schema change or new dependencies.
+- **Consequences:** JSON/ZIP bundles carry `photo_path: null`; importing old bundles
+  with foreign paths is safe; photos not transferred (plain JSON export) stay hash-only
+  with no local path until bytes arrive via ZIP/LAN. Tests: `merge_test` (photo pair,
+  blank fill, user-edited clear), `export_format_test` and `photo_archive_test`
+  (`photo_path` stripped), `photo_transfer_test` (foreign path ignored, pending bytes,
+  stale-row repair), `lan_sync_test` (both phones keep valid local paths after
+  re-sync), `repository_invariants_test`. Version 0.18.1 (versionCode 2037).
 
 ## Open questions to the maintainer
 

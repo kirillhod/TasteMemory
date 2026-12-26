@@ -73,6 +73,37 @@ class _RepositoryCore {
     return file.path;
   }
 
+  /// Synchronous lookup of the content-addressed local file `docs/photos/<hash>.<ext>`
+  /// whose bytes match [hash]. Used inside the import transaction so a product
+  /// keeps its photo even when the bundle carries no foreign `photo_path`.
+  String? _storedPhotoPathSync(String? hash) {
+    if (hash == null || hash.isEmpty || !isPhotoHashHex(hash)) {
+      return null;
+    }
+    final Directory? docs = _docsDirCache;
+    if (docs == null) {
+      return null;
+    }
+    final Directory photosDir = Directory(p.join(docs.path, 'photos'));
+    if (!photosDir.existsSync()) {
+      return null;
+    }
+    for (final String ext in const <String>['webp', 'jpg', 'png', 'img']) {
+      final File file = File(p.join(photosDir.path, '$hash.$ext'));
+      if (!file.existsSync()) {
+        continue;
+      }
+      try {
+        if (photoHashHex(file.readAsBytesSync()) == hash) {
+          return file.path;
+        }
+      } on Object {
+        // Unreadable/corrupted photo: try the next extension.
+      }
+    }
+    return null;
+  }
+
   /// Reads stored photo bytes by their SHA-256 hash from `docs/photos/`.
   /// Returns `null` when the file is missing or its content no longer matches
   /// the hash (LAN sync serves photos by hash, ADR-026).
@@ -147,7 +178,13 @@ class _RepositoryCore {
         continue;
       }
       try {
-        final File file = File(path);
+        File file = File(path);
+        if (!file.existsSync()) {
+          final String? stored = _storedPhotoPathSync(hash);
+          if (stored != null) {
+            file = File(stored);
+          }
+        }
         if (file.existsSync()) {
           result[hash] = file.readAsBytesSync();
         }

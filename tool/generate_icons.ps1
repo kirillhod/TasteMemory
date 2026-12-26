@@ -37,11 +37,15 @@ public static class IconGen
     {
         using (Bitmap raw = new Bitmap(path))
         {
+            // The owner's PNG carries 144 DPI metadata; normalise to 96 DPI and
+            // draw into an explicit pixel rectangle so GDI+ never rescales it.
             Bitmap bmp = new Bitmap(raw.Width, raw.Height, PixelFormat.Format32bppArgb);
+            bmp.SetResolution(96, 96);
             using (Graphics g = Graphics.FromImage(bmp))
             {
+                g.PageUnit = GraphicsUnit.Pixel;
                 g.CompositingMode = CompositingMode.SourceCopy;
-                g.DrawImageUnscaled(raw, 0, 0);
+                g.DrawImage(raw, new Rectangle(0, 0, raw.Width, raw.Height));
             }
             return bmp;
         }
@@ -136,6 +140,7 @@ public static class IconGen
 
     static void Setup(Graphics g)
     {
+        g.PageUnit = GraphicsUnit.Pixel;
         g.Clear(Color.Transparent);
         g.CompositingMode = CompositingMode.SourceOver;
         g.CompositingQuality = CompositingQuality.HighQuality;

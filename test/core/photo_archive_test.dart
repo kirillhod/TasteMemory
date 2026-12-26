@@ -40,12 +40,20 @@ void main() {
 
   test('ZIP archive round-trips bundle + photos and auto-detects ZIP vs JSON', () {
     final ExportBundle bundle = groupBundle(photoHash: hash);
+    // photo_path is device-local and stripped from every encoded bundle
+    // (ADR-052); only photo_hash travels.
+    final ExportBundle portable = bundle.copyWith(
+      products: <Product>[
+        for (final Product p in bundle.products) p.copyWith(photoPath: null),
+      ],
+    );
     final Uint8List zip = encodeExportZip(bundle, <String, Uint8List>{hash: photoBytes});
     expect(looksLikeZip(zip), isTrue);
     expect(zip.sublist(0, 2), <int>[0x50, 0x4B]);
 
     final DecodedExportArchive decoded = decodeExportBytes(zip);
-    expect(decoded.bundle, bundle);
+    expect(decoded.bundle, portable);
+    expect(decoded.bundle.products.single.photoPath, isNull);
     expect(decoded.bundle.products.single.photoHash, hash);
     expect(decoded.photos.keys, <String>[hash]);
     expect(decoded.photos[hash], photoBytes);
@@ -53,7 +61,7 @@ void main() {
     final DecodedExportArchive plain = decodeExportBytes(
       Uint8List.fromList(utf8.encode(encodeExportBundle(bundle))),
     );
-    expect(plain.bundle, bundle);
+    expect(plain.bundle, portable);
     expect(plain.photos, isEmpty);
   });
 

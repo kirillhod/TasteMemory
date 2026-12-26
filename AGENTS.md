@@ -20,9 +20,9 @@ App strings live in ARB (`lib/l10n/app_ru.arb` template + `app_en.arb`).
 
 ## 2. Current state (2026-12-26)
 
-- `v0.6.x`–`v0.18.0` (ADR-028–051): LAN/roles, multi-group, Lists/OFF, edit/appearance,
-  open-with, personal ZIP backup+reminder, identity/import, Apache-2.0 + licenses, logo
-  + adaptive launcher icons (`tool/generate_icons.ps1`, ADR-051).
+- `v0.6.x`–`v0.18.1` (ADR-028–052): LAN/roles, multi-group, Lists/OFF, edit/appearance,
+  open-with, personal ZIP backup+reminder, identity/import, Apache-2.0 + licenses,
+  logo + launcher icons (ADR-051), photo sync by hash (ADR-052).
 - ADR-047 pre-release: DB schema v1 (fresh `onCreate`, no `onUpgrade`); migrations from
   first release; dev installs: clear data. Remaining: live two-phone LAN, SAF S6.6,
   hotspot/Patrol/workmanager. Branch `main`; push only by owner.
@@ -66,13 +66,13 @@ $env:Path="<flutter>\bin;$env:JAVA_HOME\bin;$env:Path"
   `<cache>\...` and read the tail; avoid long pipes (`| Select-String`) —
   they buffer. If flutter/dart/java hangs: `Get-Process dart,dartaotruntime,flutter_tester |
   Stop-Process -Force` (for `java` only your own gradle processes), then retry once.
-- `kotlin.incremental=false` in `android/gradle.properties` (Kotlin cache breaks on
-  Windows when pub cache and project are on different drives).
+- `kotlin.incremental=false` in `android/gradle.properties` (Windows: pub cache and
+  project on different drives break Kotlin cache).
   `flutter_local_notifications 23.2` needs `compileSdk = 37` + core library desugaring
   (`desugar_jdk_libs:2.1.4`, targetSdk stays 36). `flutter_image_compress_common` applies
-  KGP (warning only). Release builds use the debug key — internal builds only.
+  KGP (warning only). Release builds use the debug key (internal only).
 
-Commands (each with the preamble above):
+Commands (using the preamble):
 
 ```powershell
 flutter pub get [--offline]      # new packages only with owner approval
@@ -80,7 +80,7 @@ flutter gen-l10n                 # after ARB edits
 dart run build_runner build --delete-conflicting-outputs   # after model/drift edits
 flutter analyze                  # separate call, ~10 s
 flutter test --timeout 60s       # separate call, ~7 s; one file: flutter test test/... --timeout 60s
-flutter build apk --release --split-per-abi
+flutter build apk --release [--split-per-abi]   # universal + per-ABI APKs
 adb install -r build\app\outputs\flutter-apk\app-arm64-v8a-release.apk
 ```
 
@@ -190,7 +190,7 @@ New invariant or edge case → test first.
 Rules/pitfalls/helpers live in `test/AGENTS.md` (auto-loads under `test/`):
 `TestHarness`, `wrapApp`, fakes, `repo*` stream helpers, `settleDatabase`, `unmountApp`,
 `drainSnackBars`, `seed*`, `useTallViewport`. Full run: `flutter test --timeout 60s`;
-camera, notifications, SAF, LAN are live-device only (SPEC §11), fakes in tests.
+camera/notifications/SAF/LAN live-device only (SPEC §11); fakes in tests.
 
 ## 7. Context discipline (cheap sessions)
 
@@ -206,20 +206,21 @@ camera, notifications, SAF, LAN are live-device only (SPEC §11), fakes in tests
   after each logical step. Compaction is not a plan.
 - **Numbers that drift** are not hardcoded: run `tool/context_report.ps1` for counts
   and budgets (AGENTS.md ≤ 16 KB, CONTEXT_MAP.md ≤ 14 KB, test/AGENTS.md ≤ 3 KB);
-  keep them green when editing docs/files.
+  keep green when editing docs/files.
 
 ## 8. Git and documentation
 
 - Conventional Commits (`feat(scope): …`, `fix(scope): …`, `chore: …`, `test: …`,
   `docs: …`, `refactor: …`). Small atomic commits — one per logical step, no piles of
-  files. Branches `feat/<short>`, `fix/<short>`; no force-push to `main`; remote
-  and push only by owner decision (currently no remote). Tags `v0.x` on milestones.
+  files. Branches `feat/<short>`, `fix/<short>`; no force-push to `main`; remote/push
+  only by owner (currently none). Tags `v0.x` on milestones.
 - Never commit: keys, keystore/jks, `key.properties`, `local.properties`, build artifacts,
   secrets, personal data. Group keys are app data on the device.
 - **Deliver to phone:** user-visible changes end with a version bump (`pubspec.yaml`
   version+build and `kAppVersion` in `lib/core/app_info.dart`), analyze/test, build
-  split-per-abi, copy `TasteMemory-<ver>-<abi>.apk`, `adb install -r` on the connected
-  phone, launch/logcat check, commit + tag `v<ver>`.
+  split-per-abi + universal, copy `TasteMemory-<ver>-<abi>.apk` and
+  `TasteMemory-<ver>-universal.apk`, `adb install -r` on the connected phone,
+  launch/logcat check, commit + tag `v<ver>`.
 - Decision made → ADR-lite in `docs/DECISIONS.md` (date, status, decision, why,
   consequences) + open-questions row if needed. Capabilities/tests changed → update
   `docs/TEST_PLAN.md`; release notes/build checks → `CHANGELOG.md` (not `README.md`).
@@ -227,13 +228,14 @@ camera, notifications, SAF, LAN are live-device only (SPEC §11), fakes in tests
 
 ## 9. Known limitations (phase 1/2, not bugs)
 
-- Inverted 2D codes (white-on-black) are not decoded by ML Kit by default; candidate
-  `invertImage: true` on `mobile_scanner`, test on a live device (CPU cost). ADR-014.
+- Inverted 2D codes (white-on-black): ML Kit skips by default; candidate
+  `invertImage: true` on `mobile_scanner` (test on device, CPU cost). ADR-014.
 - SAF folder (S6.6) postponed; LAN/hotspot/workmanager/Patrol need live two-phone checks.
 - Import of 5000 products is not benchmarked; JSON export reads whole tables into memory.
 - `spaceSelectionProvider` is not persisted between launches (default from onboarding).
 - APK size (`arm64-v8a` ~29 MB vs ~25 MB target) is not optimized — Q10, ADR-020.
-  APK files: `app-<abi>-release.apk`, copies `TasteMemory-<version>-<abi>.apk` next to them.
+  APK files: `app-<abi>-release.apk`, `app-release.apk` (universal); copies
+  `TasteMemory-<version>-<abi|universal>.apk` next to them.
 
 ## 10. Owner open questions (full table: `docs/DECISIONS.md`)
 

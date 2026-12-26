@@ -98,6 +98,23 @@ void main() {
       expect(decodeExportBundle(encodeExportBundle(original)), original);
     });
 
+    test('device-local photo_path is never written to a bundle (ADR-052)', () {
+      final String hash = List<String>.filled(64, 'a').join();
+      final Product withPhoto = gtinProduct(gtin, name: 'Йогурт').copyWith(
+        photoPath: '/data/user/0/com.kirillhod.tastememory/app_flutter/photos/uuid.webp',
+        photoHash: hash,
+      );
+      final ExportBundle bundle = groupBundle(products: <Product>[withPhoto]);
+      final Map<String, dynamic> json = mapOf(bundle);
+      final Map<String, dynamic> product =
+          (json['products'] as List<dynamic>).single as Map<String, dynamic>;
+      expect(product['photo_path'], isNull);
+      expect(product['photo_hash'], hash);
+      final ExportBundle decoded = decodeExportBundle(encodeExportBundle(bundle));
+      expect(decoded.products.single.photoPath, isNull);
+      expect(decoded.products.single.photoHash, hash);
+    });
+
     test('uses snake_case keys and schema_version in files (invariant 5)', () {
       final Map<String, dynamic> json = mapOf(groupBundle());
       expect(json['format'], 'tastememory.export');

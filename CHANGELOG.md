@@ -3,6 +3,23 @@
 All release notes, verified build/test records and milestone history for TasteMemory.
 The product overview, setup and commands live in [README.md](README.md).
 
+## v0.18.1 — logo icon DPI fix + photo sync keeps local photos (ADR-052)
+
+Launcher icons regenerated with the DPI fix in `tool/generate_icons.ps1`: the 144-DPI
+source PNG was previously drawn at 2/3 size in the top-left corner (legacy/round icons
+had transparent margins, the adaptive foreground was tiny and off-center). Now all
+densities fill the canvas and the adaptive bookmark stays centered inside the 66dp safe
+zone. Sync bug fixed: a product photo could disappear after syncing with another phone
+when the same photo had different device-local paths. `photo_path` is no longer exported
+(only `photo_hash`), imports resolve the local path from existing/stored bytes or
+supplied transfer bytes, `mergeProduct` keeps photo hash+path from one record, and a
+re-import repairs a stale foreign path. Verified (2026-12-26): `flutter analyze` clean;
+307 tests green; APKs 0.18.1 built — per-ABI (versionCode 2037: `arm64-v8a` 30.1 MB,
+`armeabi-v7a` 26.9 MB, `x86_64` 32.4 MB) and universal (`app-release.apk`, 83.7 MB,
+versionCode 37); `arm64-v8a` installed over 0.18.0 on the test phone — launch clean, no app
+errors in logcat; copies `TasteMemory-0.18.1-<abi>.apk` and
+`TasteMemory-0.18.1-universal.apk`.
+
 ## v0.18.0 — app logo: launcher icons + in-app brand mark (ADR-051)
 
 The app now uses the the logo (`assets/branding/logo.svg` + `logo.png`, brand green

@@ -171,10 +171,111 @@ mixin _ExportOps on _RepositoryCore, _GroupOps, _ProductOps {
         !resolved.createdAt.isAtSameMomentAs(existing.createdAt);
   }
 
+  /// Local file path for a bundle product's [photoHash] on THIS device.
+  ///
+  /// Incoming `photo_path` values are another phone's path and are never
+  /// trusted. The photo is resolved from (1) an existing local product file
+  /// with the same hash, (2) supplied transfer bytes, or (3) the already stored
+  /// content-addressed file under `docs/photos/`. Returns null when the bytes
+  /// are not available locally yet (ADR-052).
+  String? _resolveLocalPhotoPath(
+    String? hash, {
+    required Iterable<Product> existingProducts,
+    required Map<String, Uint8List> photos,
+    required Map<String, String?> cache,
+  }) {
+    if (hash == null || hash.isEmpty) {
+      return null;
+    }
+    if (cache.containsKey(hash)) {
+      return cache[hash];
+    }
+    String? path;
+    if (isPhotoHashHex(hash)) {
+      for (final Product product in existingProducts) {
+        if (product.photoHash != hash) {
+          continue;
+        }
+        final String? candidate = product.photoPath;
+        if (candidate == null || candidate.isEmpty) {
+          continue;
+        }
+        try {
+          final File file = File(candidate);
+          if (file.existsSync() && photoHashHex(file.readAsBytesSync()) == hash) {
+            path = candidate;
+            break;
+          }
+        } on Object {
+          // Try the next product / source.
+        }
+      }
+      if (path == null) {
+        final Uint8List? bytes = photos[hash];
+        if (bytes != null) {
+          path = _storePhotoBytes(hash, bytes);
+        }
+      }
+      path ??= _storedPhotoPathSync(hash);
+    }
+    cache[hash] = path;
+    return path;
+  }
+
+  /// Drops a foreign device-local `photo_path` and binds the content hash to
+  /// its local file path on this device (if available).
+  Product _normalizeImportedProduct(
+    Product incoming, {
+    required Iterable<Product> existingProducts,
+    required Map<String, Uint8List> photos,
+    required Map<String, String?> cache,
+  }) {
+    final String? rawHash = incoming.photoHash;
+    final String? hash = (rawHash == null || rawHash.isEmpty) ? null : rawHash;
+    final String? localPath = hash == null
+        ? null
+        : _resolveLocalPhotoPath(
+            hash,
+            existingProducts: existingProducts,
+            photos: photos,
+            cache: cache,
+          );
+    return incoming.copyWith(photoPath: localPath, photoHash: hash);
+  }
+
+  /// After a merge the winning `photoHash` decides the photo; its local path
+  /// must be re-resolved on this device (the winner may be the local copy, or
+  /// the local file may be stale from an older sync).
+  Product _bindMergedPhotoPath(
+    Product merged, {
+    required Iterable<Product> existingProducts,
+    required Map<String, Uint8List> photos,
+    required Map<String, String?> cache,
+  }) {
+    final String? hash = merged.photoHash;
+    if (hash == null || hash.isEmpty) {
+      return merged;
+    }
+    final String? localPath = _resolveLocalPhotoPath(
+      hash,
+      existingProducts: existingProducts,
+      photos: photos,
+      cache: cache,
+    );
+    return merged.photoPath == localPath ? merged : merged.copyWith(photoPath: localPath);
+  }
+
+  bool _bundleCarriesPhotoHashes(ExportBundle bundle) =>
+      bundle.products.any((Product p) => p.photoHash != null && p.photoHash!.isNotEmpty);
+
   Future<ImportPreview> previewImportBundle(ExportBundle bundle) async {
     if (bundle.exportKind == ExportKind.personalBackup) {
       await _ensurePersonalBackupIdentityAllowed(bundle);
     }
+    if (_bundleCarriesPhotoHashes(bundle)) {
+      await _ensureDocsDir();
+    }
+    final Map<String, String?> photoPathCache = <String, String?>{};
     final List<Product> localProducts = (await db.select(db.products).get()).map(_product).toList();
     final Map<String, Product> productsByRef = <String, Product>{
       for (final Product p in localProducts) p.ref: p,
@@ -194,12 +295,26 @@ mixin _ExportOps on _RepositoryCore, _GroupOps, _ProductOps {
     final Set<String> localAuthors = (await db.select(db.knownAuthors).get()).map((AuthorRow a) => a.id).toSet();
 
     int newProducts = 0, updatedProducts = 0;
-    for (final Product incoming in bundle.products) {
+    for (final Product incomingRaw in bundle.products) {
+      final Product incoming = _normalizeImportedProduct(
+        incomingRaw,
+        existingProducts: productsByRef.values,
+        photos: const <String, Uint8List>{},
+        cache: photoPathCache,
+      );
       final Product? existing = productsByRef[incoming.ref];
       if (existing == null) {
         newProducts++;
-      } else if (mergeProduct(existing, incoming) != existing) {
-        updatedProducts++;
+      } else {
+        final Product merged = _bindMergedPhotoPath(
+          mergeProduct(existing, incoming),
+          existingProducts: productsByRef.values,
+          photos: const <String, Uint8List>{},
+          cache: photoPathCache,
+        );
+        if (merged != existing) {
+          updatedProducts++;
+        }
       }
     }
 
@@ -330,7 +445,7 @@ mixin _ExportOps on _RepositoryCore, _GroupOps, _ProductOps {
         'Personal backup expected for onboarding import',
       );
     }
-    if (photos.isNotEmpty) {
+    if (photos.isNotEmpty || _bundleCarriesPhotoHashes(bundle)) {
       await _ensureDocsDir();
     }
     return db.transaction(() async {
@@ -355,7 +470,7 @@ mixin _ExportOps on _RepositoryCore, _GroupOps, _ProductOps {
   }) async {
     // Re-validate even if the caller already decoded the bundle.
     validateExportMap(bundle.toJson());
-    if (photos.isNotEmpty) {
+    if (photos.isNotEmpty || _bundleCarriesPhotoHashes(bundle)) {
       await _ensureDocsDir();
     }
 
@@ -486,46 +601,36 @@ mixin _ExportOps on _RepositoryCore, _GroupOps, _ProductOps {
   }) async {
       final AuthorProfile me = await _requireProfile();
 
-      // --- Products ---------------------------------------------------------
+      // --- Products (photos resolved locally by content hash, ADR-052) ------
       final Map<String, Product> existingProducts = <String, Product>{
         for (final ProductRow r in await db.select(db.products).get()) r.ref: _product(r),
       };
+      final Map<String, String?> photoPathCache = <String, String?>{};
       int productsAdded = 0, productsUpdated = 0;
-      for (final Product incoming in bundle.products) {
+      for (final Product incomingRaw in bundle.products) {
+        final Product incoming = _normalizeImportedProduct(
+          incomingRaw,
+          existingProducts: existingProducts.values,
+          photos: photos,
+          cache: photoPathCache,
+        );
         final Product? existing = existingProducts[incoming.ref];
         if (existing == null) {
           await db.into(db.products).insert(_productCompanion(incoming));
           existingProducts[incoming.ref] = incoming;
           productsAdded++;
         } else {
-          final Product merged = mergeProduct(existing, incoming);
+          Product merged = mergeProduct(existing, incoming);
+          merged = _bindMergedPhotoPath(
+            merged,
+            existingProducts: existingProducts.values,
+            photos: photos,
+            cache: photoPathCache,
+          );
           if (merged != existing) {
             await db.into(db.products).insertOnConflictUpdate(_productCompanion(merged));
             existingProducts[incoming.ref] = merged;
             productsUpdated++;
-          }
-        }
-      }
-
-      // --- Photos (content-addressed files, ADR-026) -------------------------
-      // Only products whose winning photoHash matches the supplied bytes get a
-      // local photoPath; files are stored once as docs/photos/<hash>.<ext>.
-      if (photos.isNotEmpty) {
-        final Map<String, String> storedByHash = <String, String>{};
-        for (final Product incoming in bundle.products) {
-          final String? hash = incoming.photoHash;
-          if (hash == null || !photos.containsKey(hash)) {
-            continue;
-          }
-          final Product? current = existingProducts[incoming.ref];
-          if (current == null || current.photoHash != hash) {
-            continue;
-          }
-          final String localPath = storedByHash[hash] ??= _storePhotoBytes(hash, photos[hash]!);
-          if (current.photoPath != localPath) {
-            final Product withPhoto = current.copyWith(photoPath: localPath);
-            await db.into(db.products).insertOnConflictUpdate(_productCompanion(withPhoto));
-            existingProducts[incoming.ref] = withPhoto;
           }
         }
       }

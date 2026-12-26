@@ -238,5 +238,15 @@ void main() {
     expect(again.aliasesChanged, 0);
     expect(again.groupMerged, isFalse);
     expect(again.hasChanges, isFalse);
+
+    // Re-syncing must not leave either phone with a foreign/stale photo path.
+    final Product bobAgain = (await bob.repo.productByRef(shared.ref))!;
+    expect(bobAgain.photoHash, shared.photoHash);
+    expect(bobAgain.photoPath, startsWith(bobDocs.path));
+    expect(File(bobAgain.photoPath!).readAsBytesSync(), pngBytes);
+    final Product aliceAgain = (await alice.repo.productByRef(shared.ref))!;
+    expect(aliceAgain.photoHash, shared.photoHash);
+    expect(aliceAgain.photoPath, startsWith(aliceDocs.path));
+    expect(File(aliceAgain.photoPath!).readAsBytesSync(), pngBytes);
   });
 }

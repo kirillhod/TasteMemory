@@ -97,8 +97,19 @@ Object? _canonicalize(Object? value) {
 }
 
 /// Human-readable bundle encoding for files ("подарок базы").
-String encodeExportBundle(ExportBundle bundle) =>
-    const JsonEncoder.withIndent('  ').convert(bundle.toJson());
+///
+/// `photo_path` is device-local and meaningless on another phone (only
+/// `photo_hash` is portable, ADR-026/ADR-052), so it is never written out.
+String encodeExportBundle(ExportBundle bundle) {
+  final ExportBundle portable = bundle.products.any((Product p) => p.photoPath != null)
+      ? bundle.copyWith(
+          products: bundle.products
+              .map((Product p) => p.photoPath == null ? p : p.copyWith(photoPath: null))
+              .toList(),
+        )
+      : bundle;
+  return const JsonEncoder.withIndent('  ').convert(portable.toJson());
+}
 
 /// Decodes and fully validates a bundle. Pure: no database, no I/O side effects.
 ExportBundle decodeExportBundle(String source) {

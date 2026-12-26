@@ -176,24 +176,18 @@ Product mergeProduct(Product local, Product incoming) {
       ? baseValue
       : (_isBlank(baseValue) ? otherValue : baseValue);
 
-  final String? nextPhotoPath =
-      preserveCleared ? base.photoPath : pick(base.photoPath, other.photoPath);
-  final String? nextPhotoHash;
-  if (preserveCleared) {
-    if (_isBlank(nextPhotoPath)) {
-      nextPhotoHash = null;
-    } else if (base.photoHash != null) {
-      nextPhotoHash = base.photoHash;
-    } else {
-      nextPhotoHash = base.photoPath == other.photoPath ? other.photoHash : null;
-    }
-  } else {
-    nextPhotoHash = _isBlank(nextPhotoPath)
-        ? pick(base.photoHash, other.photoHash)
-        : (nextPhotoPath == base.photoPath
-              ? (base.photoHash ?? other.photoHash)
-              : (other.photoHash ?? base.photoHash));
-  }
+  // Photos are content-addressed by photoHash; photoPath is only the local file
+  // path on one device. Never pair a hash from one record with a path from the
+  // other (a remote path does not exist here and breaks the photo, ADR-052).
+  final bool baseHasPhoto = !_isBlank(base.photoHash) || !_isBlank(base.photoPath);
+  final bool otherHasPhoto = !_isBlank(other.photoHash) || !_isBlank(other.photoPath);
+  // An intentional edit/clear on the base wins (ADR-041); otherwise the newer
+  // base photo wins and a base without a photo is filled from the other side.
+  final Product photoSource = (preserveCleared || baseHasPhoto || !otherHasPhoto)
+      ? base
+      : other;
+  final String? nextPhotoPath = photoSource.photoPath;
+  final String? nextPhotoHash = photoSource.photoHash;
 
   return base.copyWith(
     localId: base.localId,

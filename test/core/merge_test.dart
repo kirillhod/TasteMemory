@@ -224,6 +224,59 @@ void main() {
       );
     });
 
+    test('photos merge by content hash; a newer hash is never paired with an old path', () {
+      final String oldHash = List<String>.filled(64, 'a').join();
+      final String newHash = List<String>.filled(64, 'b').join();
+      final Product local = gtinProduct('04605825007430', name: 'Йогурт').copyWith(
+        photoHash: oldHash,
+        photoPath: '/local/photos/old.webp',
+        updatedAt: at(5),
+      );
+      final Product incoming = gtinProduct('04605825007430', name: 'Йогурт').copyWith(
+        photoHash: newHash,
+        photoPath: null,
+        updatedAt: at(10),
+      );
+      final Product merged = mergeProduct(local, incoming);
+      expect(merged.photoHash, newHash);
+      expect(merged.photoPath, isNull);
+      expect(mergeProduct(incoming, local), merged);
+    });
+
+    test('a base without a photo is filled from the other record', () {
+      final String hash = List<String>.filled(64, 'c').join();
+      final Product newerWithoutPhoto = gtinProduct('04605825007430', name: 'Йогурт')
+          .copyWith(updatedAt: at(10));
+      final Product olderWithPhoto = gtinProduct('04605825007430', name: 'Йогурт').copyWith(
+        photoHash: hash,
+        photoPath: '/local/photos/p.webp',
+        updatedAt: at(1),
+      );
+      final Product merged = mergeProduct(newerWithoutPhoto, olderWithPhoto);
+      expect(merged.photoHash, hash);
+      expect(merged.photoPath, '/local/photos/p.webp');
+      expect(mergeProduct(olderWithPhoto, newerWithoutPhoto), merged);
+    });
+
+    test('user-edited clear keeps the photo empty even if the other record has one', () {
+      final String hash = List<String>.filled(64, 'd').join();
+      final Product cleared = gtinProduct('04605825007430', name: 'Йогурт').copyWith(
+        photoHash: null,
+        photoPath: null,
+        userEdited: true,
+        updatedAt: at(1),
+      );
+      final Product withPhoto = gtinProduct('04605825007430', name: 'Йогурт').copyWith(
+        photoHash: hash,
+        photoPath: '/local/photos/p.webp',
+        updatedAt: at(100),
+      );
+      final Product merged = mergeProduct(cleared, withPhoto);
+      expect(merged.photoHash, isNull);
+      expect(merged.photoPath, isNull);
+      expect(mergeProduct(withPhoto, cleared), merged);
+    });
+
     test('user-edited record wins over a newer OFF-only record and keeps intentional blanks (ADR-041)', () {
       final Product edited = gtinProduct('04605825007430', name: 'Мой йогурт').copyWith(
         brand: 'Мой бренд',
