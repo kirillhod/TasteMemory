@@ -24,13 +24,16 @@ class MainActivity : FlutterActivity() {
     private var pendingHotspotResult: MethodChannel.Result? = null
     private var pendingOpenUri: Uri? = null
     private var openFileChannel: MethodChannel? = null
+    private var pendingInviteUri: String? = null
+    private var inviteChannel: MethodChannel? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        // Only the original launch intent may start an import; a restored
-        // activity after rotation/process recreation must not re-import it.
+        // Only the original launch intent may start an import/join; a restored
+        // activity after rotation/process recreation must not re-run it.
         if (savedInstanceState == null) {
             captureOpenIntent(intent)
+            captureInviteIntent(intent)
         }
     }
 
@@ -40,6 +43,9 @@ class MainActivity : FlutterActivity() {
         if (captureOpenIntent(intent)) {
             openFileChannel?.invokeMethod("openedFileAvailable", null)
         }
+        if (captureInviteIntent(intent)) {
+            inviteChannel?.invokeMethod("inviteLinkAvailable", null)
+        }
     }
 
     private fun captureOpenIntent(intent: Intent?): Boolean {
@@ -47,7 +53,24 @@ class MainActivity : FlutterActivity() {
             return false
         }
         val data = intent.data ?: return false
+        // Export files come via content:// or file://; tastememory:// is an invite link.
+        val scheme = data.scheme ?: return false
+        if (scheme != "content" && scheme != "file") {
+            return false
+        }
         pendingOpenUri = data
+        return true
+    }
+
+    private fun captureInviteIntent(intent: Intent?): Boolean {
+        if (intent == null || intent.action != Intent.ACTION_VIEW) {
+            return false
+        }
+        val data = intent.data ?: return false
+        if (data.scheme != "tastememory" || data.host != "invite") {
+            return false
+        }
+        pendingInviteUri = data.toString()
         return true
     }
 
@@ -86,6 +109,33 @@ class MainActivity : FlutterActivity() {
             }
         }
 
+        // System share sheet for the invite link.
+        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, SHARE_CHANNEL)
+            .setMethodCallHandler { call, result ->
+                when (call.method) {
+                    "shareText" -> shareText(
+                        call.argument<String>("text"),
+                        call.argument<String>("subject"),
+                        result,
+                    )
+                    else -> result.notImplemented()
+                }
+            }
+
+        // Deep link receiver for tastememory://invite?... links.
+        val linkChannel = MethodChannel(flutterEngine.dartExecutor.binaryMessenger, INVITE_CHANNEL)
+        inviteChannel = linkChannel
+        linkChannel.setMethodCallHandler { call, result ->
+            when (call.method) {
+                "takeInviteLink" -> {
+                    val uri = pendingInviteUri
+                    pendingInviteUri = null
+                    result.success(uri)
+                }
+                else -> result.notImplemented()
+            }
+        }
+
         // LAN sync hotspot fallback (SPEC §7): LocalOnlyHotspot, no internet
         // sharing and no location data usage.
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, HOTSPOT_CHANNEL)
@@ -96,6 +146,26 @@ class MainActivity : FlutterActivity() {
                     else -> result.notImplemented()
                 }
             }
+    }
+
+    private fun shareText(text: String?, subject: String?, result: MethodChannel.Result) {
+        if (text.isNullOrBlank()) {
+            result.error("invalidArgs", "Text to share is empty", null)
+            return
+        }
+        try {
+            val send = Intent(Intent.ACTION_SEND).apply {
+                type = "text/plain"
+                putExtra(Intent.EXTRA_TEXT, text)
+                if (!subject.isNullOrBlank()) {
+                    putExtra(Intent.EXTRA_SUBJECT, subject)
+                }
+            }
+            startActivity(Intent.createChooser(send, null))
+            result.success(true)
+        } catch (error: Exception) {
+            result.error("shareFailed", error.message ?: "Cannot open share sheet", null)
+        }
     }
 
     private fun startHotspot(result: MethodChannel.Result) {
@@ -295,6 +365,8 @@ class MainActivity : FlutterActivity() {
         const val DEVICE_CHANNEL = "com.kirillhod.tastememory/device"
         const val HOTSPOT_CHANNEL = "com.kirillhod.tastememory/hotspot"
         const val OPEN_FILE_CHANNEL = "com.kirillhod.tastememory/open_file"
+        const val SHARE_CHANNEL = "com.kirillhod.tastememory/share"
+        const val INVITE_CHANNEL = "com.kirillhod.tastememory/invite"
         const val HOTSPOT_PERMISSION_REQUEST = 4107
 
         // Must stay in sync with Dart exportFileName regex

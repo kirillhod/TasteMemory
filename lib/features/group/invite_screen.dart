@@ -66,6 +66,12 @@ class InviteScreen extends ConsumerWidget {
                 ),
                 const SizedBox(height: 20),
                 FilledButton.icon(
+                  onPressed: () => shareInviteFlow(context, ref, manifest),
+                  icon: const Icon(Icons.share_outlined),
+                  label: Text(l10n.inviteShare),
+                ),
+                const SizedBox(height: 10),
+                OutlinedButton.icon(
                   onPressed: () => exportInviteFlow(context, ref, manifest),
                   icon: const Icon(Icons.save_alt),
                   label: Text(l10n.inviteSaveFile),

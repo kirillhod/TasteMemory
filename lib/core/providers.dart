@@ -8,8 +8,10 @@ import 'data/setting_keys.dart';
 import 'data/view_models.dart';
 import 'db/app_database.dart';
 import 'files/file_transfer.dart';
+import 'files/invite_link.dart';
 import 'files/opened_file.dart';
 import 'files/photo_picker.dart';
+import 'files/share_gateway.dart';
 import 'models/models.dart';
 import 'off/off_client.dart';
 import 'off/off_enricher.dart';
@@ -50,6 +52,14 @@ final Provider<PhotoPicker> photoPickerProvider = Provider<PhotoPicker>(
 /// Native "Open with" file receiver (ACTION_VIEW ZIP/JSON, ADR-045).
 final Provider<OpenedFileGateway> openedFileGatewayProvider =
     Provider<OpenedFileGateway>((Ref ref) => const MethodChannelOpenedFileGateway());
+
+/// Native `tastememory://invite?...` deep link receiver.
+final Provider<InviteLinkGateway> inviteLinkGatewayProvider =
+    Provider<InviteLinkGateway>((Ref ref) => const MethodChannelInviteLinkGateway());
+
+/// Native system share sheet (invite link).
+final Provider<ShareGateway> shareGatewayProvider =
+    Provider<ShareGateway>((Ref ref) => const MethodChannelShareGateway());
 
 final Provider<FileTransfer> fileTransferProvider = Provider<FileTransfer>(
   (Ref ref) => SafFileTransfer(),

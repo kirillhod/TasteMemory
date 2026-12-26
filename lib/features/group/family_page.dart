@@ -138,6 +138,11 @@ class FamilyPage extends ConsumerWidget {
                         label: Text(l10n.inviteTitle),
                       ),
                       OutlinedButton.icon(
+                        onPressed: () => shareInviteFlow(context, ref, manifest),
+                        icon: const Icon(Icons.share_outlined),
+                        label: Text(l10n.inviteShare),
+                      ),
+                      OutlinedButton.icon(
                         onPressed: () => exportInviteFlow(context, ref, manifest),
                         icon: const Icon(Icons.save_alt),
                         label: Text(l10n.inviteSaveFile),

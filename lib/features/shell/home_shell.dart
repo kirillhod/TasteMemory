@@ -1,16 +1,20 @@
+import 'dart:async';
 import 'dart:typed_data';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/files/export_file_name.dart';
+import '../../core/files/invite_link.dart';
 import '../../core/files/opened_file.dart';
 import '../../core/providers.dart';
 import '../../core/sync_core/export_format.dart';
+import '../../core/sync_core/invite.dart';
 import '../../l10n/generated/app_localizations.dart';
 import '../catalog/presentation/catalog_page.dart';
 import '../group/family_page.dart';
 import '../group/import_flow.dart';
+import '../group/join_group_screen.dart';
 import '../scanner/presentation/scanner_tab.dart';
 import '../shopping/presentation/shopping_lists_page.dart';
 import '../try_queue/try_queue_page.dart';
@@ -31,7 +35,9 @@ class HomeShell extends ConsumerStatefulWidget {
 
 class _HomeShellState extends ConsumerState<HomeShell> {
   OpenedFileGateway? _openedFileGateway;
+  InviteLinkGateway? _inviteLinkGateway;
   bool _openedFileBusy = false;
+  bool _inviteLinkBusy = false;
 
   @override
   void initState() {
@@ -43,18 +49,53 @@ class _HomeShellState extends ConsumerState<HomeShell> {
       final OpenedFileGateway gateway = ref.read(openedFileGatewayProvider);
       _openedFileGateway = gateway;
       gateway.setAvailableHandler(_onOpenedFileAvailable);
-      _consumeOpenedFile();
+      unawaited(_consumeOpenedFile());
+      final InviteLinkGateway inviteGateway = ref.read(inviteLinkGatewayProvider);
+      _inviteLinkGateway = inviteGateway;
+      inviteGateway.setAvailableHandler(_onInviteLinkAvailable);
+      unawaited(_consumeInviteLink());
     });
   }
 
   @override
   void dispose() {
     _openedFileGateway?.setAvailableHandler(null);
+    _inviteLinkGateway?.setAvailableHandler(null);
     super.dispose();
   }
 
   void _onOpenedFileAvailable() {
-    _consumeOpenedFile();
+    unawaited(_consumeOpenedFile());
+  }
+
+  void _onInviteLinkAvailable() {
+    unawaited(_consumeInviteLink());
+  }
+
+  Future<void> _consumeInviteLink() async {
+    if (_inviteLinkBusy || !mounted) {
+      return;
+    }
+    _inviteLinkBusy = true;
+    try {
+      final InviteLinkGateway gateway =
+          _inviteLinkGateway ?? ref.read(inviteLinkGatewayProvider);
+      final String? raw = await gateway.takeInviteLink();
+      if (raw == null || !mounted) {
+        return;
+      }
+      final Invite? invite = Invite.tryParse(raw);
+      if (invite == null) {
+        return;
+      }
+      await Navigator.of(context).push(
+        MaterialPageRoute<void>(
+          builder: (BuildContext _) => JoinGroupScreen(invite: invite),
+        ),
+      );
+    } finally {
+      _inviteLinkBusy = false;
+    }
   }
 
   Future<void> _consumeOpenedFile() async {

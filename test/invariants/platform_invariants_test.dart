@@ -121,6 +121,12 @@ void main() {
       expect(manifestXml, contains('android:scheme="content"'));
       expect(manifestXml, contains('android:scheme="file"'));
     });
+
+    test('invite links open the app via ACTION_VIEW tastememory://invite', () {
+      expect(manifestXml, contains('android:scheme="tastememory"'));
+      expect(manifestXml, contains('android:host="invite"'));
+      expect(manifestXml, contains('android.intent.category.BROWSABLE'));
+    });
   });
 
   group('build configuration', () {

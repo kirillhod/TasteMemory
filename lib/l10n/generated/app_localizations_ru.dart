@@ -744,6 +744,11 @@ class AppLocalizationsRu extends AppLocalizations {
   String get inviteShare => 'Поделиться';
 
   @override
+  String inviteShareText(String name, String link) {
+    return 'Приглашаю в группу «$name» в TasteMemory. Открыть приглашение: $link';
+  }
+
+  @override
   String get inviteShareFailed => 'Не удалось открыть меню «Поделиться»';
 
   @override

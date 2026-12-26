@@ -298,6 +298,13 @@
   "inviteTitle": "Приглашение в группу",
   "inviteBody": "Покажите QR или отправьте ссылку тому, кого приглашаете. Не пересылайте приглашение посторонним: оно открывает доступ к группе.",
   "inviteShare": "Поделиться",
+  "inviteShareText": "Приглашаю в группу «{name}» в TasteMemory. Открыть приглашение: {link}",
+  "@inviteShareText": {
+    "placeholders": {
+      "name": { "type": "String" },
+      "link": { "type": "String" }
+    }
+  },
   "inviteShareFailed": "Не удалось открыть меню «Поделиться»",
   "inviteSaveFile": "Сохранить файл-приглашение",
   "inviteSaved": "Файл-приглашение сохранён: {name}",

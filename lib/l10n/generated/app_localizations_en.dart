@@ -743,6 +743,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get inviteShare => 'Share';
 
   @override
+  String inviteShareText(String name, String link) {
+    return 'Join the group “$name” in TasteMemory. Open invite: $link';
+  }
+
+  @override
   String get inviteShareFailed => 'Could not open the share sheet';
 
   @override

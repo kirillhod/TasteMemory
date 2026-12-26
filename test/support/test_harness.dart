@@ -10,7 +10,9 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:tastememory/core/data/tastememory_repository.dart';
 import 'package:tastememory/core/files/device_identity.dart';
+import 'package:tastememory/core/files/invite_link.dart';
 import 'package:tastememory/core/files/opened_file.dart';
+import 'package:tastememory/core/files/share_gateway.dart';
 import 'package:tastememory/core/db/app_database.dart';
 import 'package:tastememory/core/files/file_transfer.dart';
 import 'package:tastememory/core/files/photo_picker.dart';
@@ -203,6 +205,51 @@ class FakeOpenedFileGateway implements OpenedFileGateway {
   }
 }
 
+class FakeShareGateway implements ShareGateway {
+  String? lastText;
+  String? lastSubject;
+  int calls = 0;
+  Object? nextError;
+
+  @override
+  Future<void> shareText({required String text, String? subject}) async {
+    calls++;
+    lastText = text;
+    lastSubject = subject;
+    final Object? error = nextError;
+    if (error != null) {
+      nextError = null;
+      throw error;
+    }
+  }
+}
+
+class FakeInviteLinkGateway implements InviteLinkGateway {
+  String? pending;
+  void Function()? _handler;
+  int takeCalls = 0;
+
+  void enqueue(String raw, {bool notify = false}) {
+    pending = raw;
+    if (notify) {
+      _handler?.call();
+    }
+  }
+
+  @override
+  Future<String?> takeInviteLink() async {
+    takeCalls++;
+    final String? raw = pending;
+    pending = null;
+    return raw;
+  }
+
+  @override
+  void setAvailableHandler(void Function()? handler) {
+    _handler = handler;
+  }
+}
+
 class FakeLanSyncService implements LanSyncService {
   bool _running = false;
   int startCalls = 0;
@@ -333,6 +380,8 @@ class TestHarness {
   FakeOffClient off = FakeOffClient();
   FakePhotoPicker photos = FakePhotoPicker();
   FakeOpenedFileGateway openedFiles = FakeOpenedFileGateway();
+  FakeShareGateway share = FakeShareGateway();
+  FakeInviteLinkGateway inviteLinks = FakeInviteLinkGateway();
   FakeLanSyncService lan = FakeLanSyncService();
   FakeHotspotService hotspot = FakeHotspotService();
 
@@ -380,6 +429,8 @@ Widget wrapApp(
     offClientProvider.overrideWithValue(h.off),
     photoPickerProvider.overrideWithValue(h.photos),
     openedFileGatewayProvider.overrideWithValue(h.openedFiles),
+    shareGatewayProvider.overrideWithValue(h.share),
+    inviteLinkGatewayProvider.overrideWithValue(h.inviteLinks),
     lanSyncProvider.overrideWithValue(h.lan),
     hotspotProvider.overrideWithValue(h.hotspot),
     ...overrides,

@@ -84,6 +84,14 @@
                 <data android:mimeType="application/x-zip-compressed"/>
                 <data android:mimeType="application/json"/>
             </intent-filter>
+            <!-- Invite links shared via the system share sheet or messengers:
+                 tastememory://invite?... opens the join-group flow. -->
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW"/>
+                <category android:name="android.intent.category.DEFAULT"/>
+                <category android:name="android.intent.category.BROWSABLE"/>
+                <data android:scheme="tastememory" android:host="invite"/>
+            </intent-filter>
         </activity>
         <!-- flutter_local_notifications: deliver scheduled reminders and reschedule
              them after reboot / app update (inexact alarms only, no exact-alarm

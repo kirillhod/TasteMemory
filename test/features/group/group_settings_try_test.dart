@@ -3,11 +3,14 @@ import 'dart:convert';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:tastememory/core/data/setting_keys.dart';
+import 'package:tastememory/core/files/share_gateway.dart';
 import 'package:tastememory/core/models/models.dart';
 import 'package:tastememory/core/sync_core/export_format.dart';
+import 'package:tastememory/core/sync_core/invite.dart';
 import 'package:tastememory/features/group/create_family_screen.dart';
 import 'package:tastememory/features/group/family_page.dart';
 import 'package:tastememory/features/group/import_preview_screen.dart';
+import 'package:tastememory/features/group/invite_screen.dart';
 import 'package:tastememory/features/settings/settings_screen.dart';
 import 'package:tastememory/features/try_queue/try_queue_page.dart';
 import 'package:tastememory/features/verdict/presentation/product_card_screen.dart';
@@ -110,6 +113,14 @@ void main() {
       expect(find.text('Приглашение в группу'), findsOneWidget);
       expect(find.byType(QrImageView), findsOneWidget);
 
+      final String inviteLink = Invite.fromManifest(manifest).toUri().toString();
+      await tester.tap(find.text('Поделиться'));
+      await tester.pumpAndSettle();
+      expect(h.share.calls, 1);
+      expect(h.share.lastSubject, 'Приглашение в группу');
+      expect(h.share.lastText, contains('«Наша семья»'));
+      expect(h.share.lastText, contains(inviteLink));
+
       await tester.tap(find.text('Сохранить файл-приглашение'));
       await tester.pumpAndSettle();
       expect(h.files.lastExportedName, startsWith('tastememory-invite-'));
@@ -119,6 +130,25 @@ void main() {
       expect(inviteJson['group_id'], manifest.groupId);
       expect(inviteJson['key'], manifest.key);
 
+      await drainSnackBars(tester);
+      await unmountApp(tester);
+    });
+
+    testWidgets('invite share failure shows an honest snackbar', (
+      WidgetTester tester,
+    ) async {
+      useTallViewport(tester);
+      final TestHarness h = TestHarness();
+      addTearDown(h.close);
+      await h.onboard(withFamily: true);
+      final GroupManifest manifest = await h.repo.createGroup(name: 'Наша семья');
+      h.share.nextError = const ShareUnavailableException();
+
+      await tester.pumpWidget(wrapApp(h, InviteScreen(manifest: manifest)));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Поделиться'));
+      await tester.pumpAndSettle();
+      expect(find.text('Не удалось открыть меню «Поделиться»'), findsOneWidget);
       await drainSnackBars(tester);
       await unmountApp(tester);
     });

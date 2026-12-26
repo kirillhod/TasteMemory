@@ -1421,6 +1421,12 @@ abstract class AppLocalizations {
   /// **'Поделиться'**
   String get inviteShare;
 
+  /// No description provided for @inviteShareText.
+  ///
+  /// In ru, this message translates to:
+  /// **'Приглашаю в группу «{name}» в TasteMemory. Открыть приглашение: {link}'**
+  String inviteShareText(String name, String link);
+
   /// No description provided for @inviteShareFailed.
   ///
   /// In ru, this message translates to:
