@@ -3,6 +3,27 @@
 All release notes, verified build/test records and milestone history for TasteMemory.
 The product overview, setup and commands live in [README.md](README.md).
 
+## v0.20.0 — feedback round 2: untitled products, QR from gallery, framed scanner + tap focus (ADR-054)
+
+Empty product names no longer become misleading «Товар 7430»: the quick-add screen saves
+a localized «Без названия» / “Untitled” placeholder, keeps looking up Open Food Facts in
+the background without blocking, and the product card shows a «Название не указано» banner
+with «Указать название» (OFF still overwrites new and legacy placeholders). «Войти по QR»
+now opens a dedicated Join-by-QR screen: pick a QR image from the gallery, scan with the
+camera in invite mode, or open a saved invite file; the normal scanner also has an
+«Из галереи» button. Invite JSON files parse back (`Invite.tryParse`), the filename guard
+(Dart + native) accepts `tastememory-invite-*.json` for "Open with", and invite mode
+rejects product codes with a clear hint. The scanner now decodes only inside the drawn
+frame plus a 10 px margin (`scanWindow`), and tap-to-focus uses a custom widget-local
+mapping through `BoxFit.cover`/orientation with a focus ring at the tapped point instead
+of the plugin's screen-relative coordinates. Verified (2026-12-27): `flutter analyze`
+clean; 335 tests green; APKs 0.20.0 built — per-ABI (`arm64-v8a` 30.2 MB, `armeabi-v7a`
+27.0 MB, `x86_64` 32.4 MB) and universal (`app-release.apk`, 83.8 MB); `arm64-v8a`
+installed on the test phone (over the previous build) — launch clean, no app errors in logcat;
+copies `TasteMemory-0.20.0-<abi>.apk` and `TasteMemory-0.20.0-universal.apk`. Live camera
+checks (framed decoding, tap focus, gallery picker) still need interactive device
+verification.
+
 ## v0.19.0 — feedback polish: copy, settings layout, invite share, Add another (ADR-053)
 
 Russian and English copy pass: canonical terms «На пробу», «резервная копия» and

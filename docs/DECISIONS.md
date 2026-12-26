@@ -110,8 +110,10 @@ working assumptions were accepted. Disputed items go to "Open questions" for the
     no events for them;
   - `DetectionSpeed.normal`, `detectionTimeoutMs: 250` (defaults);
   - decoding over the whole frame; the on-screen frame is only a visual guide (`scanWindow`
-    is not set) so crumpled/shifted barcodes are not lost;
-  - tap-focus — built-in `MobileScanner(tapToFocus: true)`;
+    is not set) so crumpled/shifted barcodes are not lost; **superseded by ADR-054**
+    (decoding is limited to the drawn frame + 10 px margin);
+  - tap-focus — built-in `MobileScanner(tapToFocus: true)`; **superseded by ADR-054**
+    (own widget-local mapping + visible focus ring);
   - torch — `controller.toggleTorch()`, zoom — `controller.setZoomScale(0.0…1.0)`, the
     slider shows 0…100 % of the zoom scale;
   - warm camera: controller created with `autoStart: true` at app start, scanner widget
@@ -1441,6 +1443,60 @@ working assumptions were accepted. Disputed items go to "Open questions" for the
   share assertions in `group_settings_try_test`, shopping empty-search assertions and the
   manifest invariant for the deep link. APKs built; phone was not connected during the
   build, so install/logcat verification is pending.
+
+## ADR-054. Feedback round 2: honest untitled products, QR from gallery/invite mode, framed scanner + tap focus (v0.20.0)
+
+- **Date:** 2026-12-27
+- **Status:** accepted (feedback round 2; no new branch per maintainer)
+- **Decision:**
+  - **Empty product name:** `UnknownProductScreen` saves a localized placeholder
+    `fallbackProductName` = «Без названия» / “Untitled” (no barcode digits); the helper
+    says honestly that OFF is tried in the background and the product stays «Без
+    названия» if not found. `OffEnricher.isFallbackName` recognises the new placeholders,
+    the legacy «Товар NNNN»/“Product NNNN” and empty names, so background OFF can still
+    replace them; the attempt stays fire-and-forget and never blocks the UI.
+    `ProductCardScreen` shows a "Название не указано" / "Укажите название" banner for
+    placeholder names (opens the edit screen). Repository empty fallback changed to
+    «Без названия».
+  - **Join group by QR:** all "Войти по QR" entry points (empty family, groups screen,
+    context switcher) open `JoinQrScreen` instead of the generic scanner. It offers:
+    pick a gallery image (`GalleryImagePicker` via `image_picker` → `ImageCodeDecoder`
+    via `MobileScannerController.analyzeImage(path, formats: kScanFormats)`; bundled ML
+    Kit, no new dependency), scan with the camera in invite mode, or open a saved invite
+    file via SAF. The normal Scan tab gets a "Из галереи" top-right button that decodes
+    product barcodes/QR from images and feeds the same resolution pipeline.
+    `scannerPurposeProvider` (`product`/`invite`) drives invite mode: overlay hint, badge,
+    no product controls, bottom Cancel + "Из галереи", non-invite codes rejected with
+    «Это не QR-приглашение»; mode resets when leaving the Scan tab, after confirming a
+    join, or via Cancel.
+  - **Invite files:** `Invite.tryParse` accepts both `tastememory://invite?...` URIs and
+    `tastememory.invite` JSON files. File-name guards in `export_file_name.dart` and
+    `MainActivity.kt` accept `tastememory-invite-YYYYMMDD-HHMM.json` (optional copy
+    suffix), so "Open with" opens `JoinGroupScreen`; the picker on `JoinQrScreen` also
+    accepts invite JSON and refuses other files honestly.
+  - **Scanner window & focus:** shared geometry in `scanner_frame.dart`:
+    `scannerOverlayWindow(size)` draws the frame and `scannerScanWindow(size)` is the
+    same rect inflated by `kScanWindowMargin = 10` logical px, clamped to widget bounds;
+    `ScannerOverlay` and `MobileScanner.scanWindow` both use them. Plugin `tapToFocus` is
+    disabled; a full-screen tap layer (hidden while the camera error view is shown) maps
+    the tap from widget coordinates to preview coordinates through `BoxFit.cover` and
+    orientation (`focusPointForTap`) and calls `controller.setFocusPoint`, showing a
+    750 ms accent focus ring at the tapped point.
+- **Why:** feedback: fake «Товар 7430» misleads and OFF sometimes does not fill it;
+  joining from a QR screenshot was impossible and "Войти по QR" dropped users into the
+  product scanner with no gallery path; invite files were saved but unusable; codes
+  outside the frame triggered and focus landed wrong due to screen-relative coordinates.
+- **Consequences:** scanner ignores codes whose bounds are outside the framed region +
+  10 px; focus accuracy still depends on CameraX/device autofocus and needs a live-device
+  check. `mobile_scanner.analyzeImage` requires the scanner controller/platform to be
+  attached (HomeShell mounts `ScannerTab` permanently), so gallery decoding goes through
+  the shared `scannerControllerProvider`; tests use fake gallery/decoder gateways.
+  Version 0.20.0 (versionCode 2039 arm64 / 39 universal). Tests: 335 green; new
+  `scanner_frame_test`, `product_name_placeholder_test`, `join_qr_test`,
+  `scanner_gallery_test`, invite-file cases in `export_file_name_test`,
+  `code_resolver_test`, `opened_file_import_test`, scanner lifecycle scanWindow/focus
+  checks, updated catalog join flow. APKs built and arm64 installed on the test phone — launch
+  clean, no app errors in logcat.
 
 ## Open questions to the maintainer
 

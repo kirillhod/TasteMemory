@@ -20,7 +20,7 @@ App strings live in ARB (`lib/l10n/app_ru.arb` template + `app_en.arb`).
 
 ## 2. Current state (2026-12-27)
 
-- `v0.6.x`–`v0.19.0` (ADR-028–053): LAN/roles, multi-group, Lists/OFF, edit/appearance,
+- `v0.6.x`–`v0.20.0` (ADR-028–054): LAN/roles, multi-group, Lists/OFF, edit/appearance,
   open-with, backup/reminder, identity/import, Apache-2.0+licenses, logo (ADR-051),
   photo sync by hash (ADR-052), feedback polish (ADR-053).
 - ADR-047 pre-release: DB schema v1 (`onCreate`, no `onUpgrade`); migrations from
