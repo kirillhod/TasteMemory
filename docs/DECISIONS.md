@@ -1338,6 +1338,31 @@ working assumptions were accepted. Disputed items go to "Open questions" for the
   covers the compact screen, full license text and third-party page. Version 0.17.1
   (versionCode 2035).
 
+## ADR-051. App logo: launcher icons and in-app brand mark (v0.18.0)
+
+- **Date:** 2026-12-26
+- **Status:** accepted (supplied `assets/branding/logo.svg` and `logo.png`)
+- **Decision:** `assets/branding/logo.png` (1024×1024, full-bleed brand green
+  `#006D4E`, off-white bookmark with cutlery) is the single source for Android
+  branding. `tool/generate_icons.ps1` derives legacy `mipmap-*/ic_launcher.png` and
+  `ic_launcher_round.png` (48–192 px), adaptive-icon foregrounds
+  `mipmap-*/ic_launcher_foreground.png` (108dp canvas, bookmark keyed out of the green
+  background and scaled to 0.69 so its corners stay inside the 66dp safe zone) and
+  writes `mipmap-anydpi-v26/ic_launcher{,_round}.xml` plus `values/colors.xml`
+  `ic_launcher_background = #006D4E`; `<monochrome>` reuses the foreground alpha mask.
+  The manifest declares `android:roundIcon`. In-app, `AppLogo`
+  (`lib/core/ui/app_logo.dart`) renders the bundled PNG
+  (`assets/branding/logo.png` in pubspec assets) on the first onboarding step
+  (replacing the `🛒` emoji) and in the licenses/About header. The SVG stays as the
+  vector source only; no `flutter_svg` dependency.
+- **Why:** the maintainer created a logo and placed SVG+PNG in `assets/branding/`. Flat
+  full-bleed art needs no new packages to generate Android icons or show in-app, so
+  SPEC §7 dependencies are unchanged.
+- **Consequences:** Android-only for now (no iOS folder in the repo); re-run
+  `tool/generate_icons.ps1` after logo changes. Tests: existing onboarding and
+  `settings_licenses_test` render both screens with the bundled asset. Version 0.18.0
+  (versionCode 2036 on arm64).
+
 ## Open questions to the maintainer
 
 | # | Question | When an answer is needed | What the agent does until then |

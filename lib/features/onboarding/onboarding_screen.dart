@@ -8,6 +8,7 @@ import '../../core/files/file_transfer.dart';
 import '../../core/models/models.dart';
 import '../../core/providers.dart';
 import '../../core/sync_core/export_format.dart';
+import '../../core/ui/app_logo.dart';
 import '../../core/sync_core/photo_archive.dart';
 import '../../l10n/generated/app_localizations.dart';
 import '../group/create_family_screen.dart';
@@ -177,7 +178,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: <Widget>[
             const Spacer(),
-            const Text('🛒', style: TextStyle(fontSize: 64)),
+            const AppLogo(size: 88),
             const SizedBox(height: 16),
             Text(l10n.onboardingTitle1, style: theme.textTheme.headlineMedium?.copyWith(fontWeight: FontWeight.w800)),
             const SizedBox(height: 12),

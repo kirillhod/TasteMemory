@@ -1,9 +1,8 @@
 # AGENTS.md — TasteMemory development guide
 
-Guide for agents (and humans) continuing this repository. Read this file, then
-`docs/CONTEXT_MAP.md`, before the first change. If code disagrees with `docs/SPEC.md`,
-SPEC wins. Decisions in SPEC §2 are fixed; new or disputed points go to
-`docs/DECISIONS.md` → Open questions and are asked of the owner, not decided silently.
+Read this file, then `docs/CONTEXT_MAP.md`, before the first change. If code
+disagrees with `docs/SPEC.md`, SPEC wins. SPEC §2 decisions are fixed; new/disputed
+points go to `docs/DECISIONS.md` → Open questions (ask the owner, never decide silently).
 
 ## 1. Sources of truth
 
@@ -16,14 +15,14 @@ SPEC wins. Decisions in SPEC §2 are fixed; new or disputed points go to
 | `docs/BENCHMARK.md` | Phase 0 protocol/results (historical; gate closed). |
 | `README.md` | Product one-pager, commands, structure. |
 
-**Language:** all project documentation (this file, nested `AGENTS.md`, `README.md`,
-`docs/*`) is written in English. User-facing app strings live in ARB
-(`lib/l10n/app_ru.arb` template + `app_en.arb`).
+**Language:** docs (`AGENTS.md`, nested `AGENTS.md`, `README.md`, `docs/*`) are English.
+App strings live in ARB (`lib/l10n/app_ru.arb` template + `app_en.arb`).
 
-## 2. Current state (2026-12-25)
+## 2. Current state (2026-12-26)
 
-- `v0.6.x`–`v0.17.1` (ADR-028–050): LAN/roles, multi-group, Lists/OFF, edit/appearance,
-  open-with, personal ZIP backup+reminder, identity/import, Apache-2.0 + licenses.
+- `v0.6.x`–`v0.18.0` (ADR-028–051): LAN/roles, multi-group, Lists/OFF, edit/appearance,
+  open-with, personal ZIP backup+reminder, identity/import, Apache-2.0 + licenses, logo
+  + adaptive launcher icons (`tool/generate_icons.ps1`, ADR-051).
 - ADR-047 pre-release: DB schema v1 (fresh `onCreate`, no `onUpgrade`); migrations from
   first release; dev installs: clear data. Remaining: live two-phone LAN, SAF S6.6,
   hotspot/Patrol/workmanager. Branch `main`; push only by owner.
@@ -32,11 +31,11 @@ SPEC wins. Decisions in SPEC §2 are fixed; new or disputed points go to
 
 Deliberately NOT doing: stock/expiry, calories/health, public reviews, price comparison;
 S9 lists are narrow (no prices/recipes/stock, ADR-035).
-Without owner approval do NOT add: backend, accounts,
-analytics, ads, paid SDKs, cloud sync, OCR, encryption, dependencies
-outside SPEC §7. Approved deviations: `sqlite3` instead of EOL `sqlite3_flutter_libs`
-and `path_provider` (ADR-015, Q6); `archive`, `crypto` for Q7 (ADR-026).
-Offline-first: core works without network; network only `OffEnricher`, errors swallowed.
+Without owner approval do NOT add: backend, accounts, analytics, ads, paid SDKs, cloud
+sync, OCR, encryption, dependencies outside SPEC §7. Approved deviations: `sqlite3`
+(not EOL `sqlite3_flutter_libs`), `path_provider` (ADR-015, Q6), `archive`+`crypto`
+(ADR-026). Offline-first: core works without network; network only `OffEnricher`,
+errors swallowed.
 
 ## 4. Environment and build (Windows + PowerShell)
 
@@ -195,17 +194,16 @@ camera, notifications, SAF, LAN are live-device only (SPEC §11), fakes in tests
 
 ## 7. Context discipline (cheap sessions)
 
-- **Search before read:** `grep` for the symbol/class/test name first, then `read` only
-  the matching range (`offset`/`limit`). Do not read a file over ~300 lines whole unless
-  the task really touches most of it; for big files (repository, product card, scanner
-  tab, big tests) read the method/section you need and grep for callers/tests.
+- **Search before read:** `grep` the symbol/class/test first, then `read` only the
+  matching range (`offset`/`limit`). Don't read >300-line files whole unless the task
+  touches most of it; for big files read the section you need and grep callers/tests.
 - **Never read** generated or build files whole: `*.freezed.dart`, `*.g.dart`,
   `lib/l10n/generated/*`, `build/`, `.dart_tool/`, `android/.gradle/`; `pubspec.lock`
   only via grep for a version. Grep them if you need a signature or column.
-- **Shell output:** redirect long command output to `<cache>\...` and read
-  only the tail/failures. One invocation per analyze or test.
-- **One task = one session:** knowledge lives in repo docs (readme/ADR/tests), not in chat
-  history. Commit after each logical step. Compaction is not a plan.
+- **Shell output:** redirect long output to `<cache>\...`; read only the
+  tail/failures. One invocation per analyze or test.
+- **One task = one session:** knowledge lives in repo docs, not chat history. Commit
+  after each logical step. Compaction is not a plan.
 - **Numbers that drift** are not hardcoded: run `tool/context_report.ps1` for counts
   and budgets (AGENTS.md ≤ 16 KB, CONTEXT_MAP.md ≤ 14 KB, test/AGENTS.md ≤ 3 KB);
   keep them green when editing docs/files.
@@ -234,14 +232,13 @@ camera, notifications, SAF, LAN are live-device only (SPEC §11), fakes in tests
 - SAF folder (S6.6) postponed; LAN/hotspot/workmanager/Patrol need live two-phone checks.
 - Import of 5000 products is not benchmarked; JSON export reads whole tables into memory.
 - `spaceSelectionProvider` is not persisted between launches (default from onboarding).
-- APK size (`arm64-v8a` ~29 MB vs ~25 MB target) is not optimized — owner decision Q10,
-  ADR-020. APK files are `app-<abi>-release.apk` with copies
-  `TasteMemory-<version>-<abi>.apk` next to them.
+- APK size (`arm64-v8a` ~29 MB vs ~25 MB target) is not optimized — Q10, ADR-020.
+  APK files: `app-<abi>-release.apk`, copies `TasteMemory-<version>-<abi>.apk` next to them.
 
 ## 10. Owner open questions (full table: `docs/DECISIONS.md`)
 
 Q2 upload-keystore for RuStore/Play (deferred by owner) · Q5 English draft (language
 switch exists; awaiting owner feedback) · Q6 `path_provider` beyond SPEC §7. Closed: Q1,
-Q3 (OFF as is), Q4 (Apache-2.0, ADR-049), Q7 (photos: WebP + content-addressed +
-ZIP + SAF folder, ADR-026), Q8 (notification language = app language), Q9 (C: cleanup),
-Q10 (APK size not optimized). Until answered, follow the defaults in the ADRs.
+Q3 (OFF as is), Q4 (Apache-2.0), Q7 (photos: WebP + content-addressed + ZIP + SAF
+folder), Q8 (notification language), Q9 (C: cleanup), Q10 (APK size). Unanswered: follow
+the ADR defaults.

@@ -2,6 +2,7 @@ import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/app_info.dart';
+import '../../core/ui/app_logo.dart';
 import '../../l10n/generated/app_localizations.dart';
 
 /// Compact licenses screen: own Apache-2.0 summary + full text, Open Food
@@ -19,12 +20,25 @@ class LicensesScreen extends StatelessWidget {
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: <Widget>[
-          Text(
-            'TasteMemory',
-            style: theme.textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w700),
+          Row(
+            children: <Widget>[
+              const AppLogo(size: 56),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: <Widget>[
+                    Text(
+                      'TasteMemory',
+                      style: theme.textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w700),
+                    ),
+                    const SizedBox(height: 4),
+                    Text(l10n.settingsVersion(kAppVersion), style: theme.textTheme.bodySmall),
+                  ],
+                ),
+              ),
+            ],
           ),
-          const SizedBox(height: 4),
-          Text(l10n.settingsVersion(kAppVersion), style: theme.textTheme.bodySmall),
           const SizedBox(height: 16),
           Text(
             l10n.licensesApache,
