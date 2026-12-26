@@ -1563,6 +1563,32 @@ working assumptions were accepted. Disputed items go to "Open questions" for the
   No schema/export/model changes; product rows themselves remain shared metadata
   by ADR-031.
 
+## ADR-057. Creating a group from another group's base without foreign verdicts (v0.22.0)
+
+- **Date:** 2026-12-27
+- **Status:** accepted (it was confirmed: new group is either empty or based
+  on another group's base, without other people's verdicts)
+- **Decision:** `createGroup` takes an optional `sourceGroupId`. With it, the new
+  group's manifest contains only the creator as owner and copies only the creator's
+  own non-deleted group verdicts (`authorId == me`, `space == group`,
+  `groupId == source`, same value/stars/note, fresh monotonic version) into the new
+  group; other members' verdicts are never copied. Product metadata/photos stay in
+  the global local catalog, so referenced products are already present; the new
+  group's bundle on export carries only the copied verdicts and their products.
+  `CreateFamilyScreen` shows a "New group base" choice when local groups exist:
+  "Empty" (default) or "Copy from «name»" for each group, with a note that only
+  products with my verdict are copied and other members' opinions are not
+  transferred. No source group data is changed; shopping lists are not copied.
+- **Why:** the maintainer wants to create a related group from an existing base without
+  rebuilding the product list, while keeping opinions private per group and never
+  inheriting other people's verdicts.
+- **Consequences:** default stays an empty group (ADR-056); copying is explicit and
+  one-time. Source selection lists existing local groups only (not Personal).
+  Tests: `multi_group_test` copy-only-my-verdicts/export case,
+  `group_settings_try_test` create-screen base flow, `multi_group_ui_test` copied
+  catalog/foreign-opinion case (350 tests green). Version 0.22.0 (versionCode
+  2042/42).
+
 ## Open questions to the maintainer
 
 | # | Question | When an answer is needed | What the agent does until then |

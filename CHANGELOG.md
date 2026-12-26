@@ -3,6 +3,20 @@
 All release notes, verified build/test records and milestone history for TasteMemory.
 The product overview, setup and commands live in [README.md](README.md).
 
+## v0.22.0 — create a group from another group's base without foreign verdicts (ADR-057)
+
+When local groups already exist, the «Новая группа» screen now offers a base choice:
+«Пустая» (default) or «Скопировать из «…»» for any existing group. Copying brings the
+products you have a verdict on together with only **your** verdicts (buy/neutral/never,
+stars, notes); other members' verdicts and opinions are never transferred, and the
+source group stays unchanged. The new group's manifest contains only you as owner, and
+its exports include only the copied verdicts and their products. Shopping lists and
+Personal space are not copied. Verified (2026-12-27): `flutter analyze` clean; 350 tests
+green; APKs 0.22.0 built — per-ABI (`arm64-v8a` 30.2 MB, `armeabi-v7a` 27.0 MB,
+`x86_64` 32.4 MB) and universal (`app-release.apk`, 83.9 MB); `arm64-v8a` installed on
+test phone — launch clean; copies `TasteMemory-0.22.0-<abi>.apk` and
+`TasteMemory-0.22.0-universal.apk`.
+
 ## v0.21.1 — fix: new group no longer inherits another group's catalog rows (ADR-056)
 
 The catalog is now built from the active context's verdicts only, while products
