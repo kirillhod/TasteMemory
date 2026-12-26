@@ -3,6 +3,22 @@
 All release notes, verified build/test records and milestone history for TasteMemory.
 The product overview, setup and commands live in [README.md](README.md).
 
+## v0.23.0 — reminder time picker with arbitrary minutes and device 12/24 format (ADR-058)
+
+The two long hour dropdowns in Settings are replaced by tappable start/end time
+fields that open Material's dial/keyboard time picker — any minute can be selected,
+the picker starts at the current value, and there is no long list to scroll. Times are
+shown and edited according to the phone's 12/24-hour setting: `7:00 PM` on a 12-hour
+phone (including Russian locale, with Russian picker labels/buttons and AM/PM), `19:00`
+on a 24-hour phone; the «На пробу» banner follows the same format. Picking midnight as
+the end means 24:00; an end earlier than the start is refused with an honest message;
+moving the start past the end automatically moves the end one hour later. Verified
+(2026-12-27): `flutter analyze` clean; 352 tests green; APKs 0.23.0 built — per-ABI
+(`arm64-v8a` 30.4 MB, `armeabi-v7a` 27.3 MB, `x86_64` 32.7 MB) and universal
+(`app-release.apk`, 84.6 MB); `arm64-v8a` installed on the test phone — launch clean; copies
+`TasteMemory-0.23.0-<abi>.apk` and `TasteMemory-0.23.0-universal.apk`. Live check of the
+picker on a 12h/24h phone still needs interactive device verification.
+
 ## v0.22.0 — create a group from another group's base without foreign verdicts (ADR-057)
 
 When local groups already exist, the «Новая группа» screen now offers a base choice:

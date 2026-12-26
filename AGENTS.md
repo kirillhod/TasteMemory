@@ -20,7 +20,7 @@ App strings live in ARB (`lib/l10n/app_ru.arb` template + `app_en.arb`).
 
 ## 2. Current state (2026-12-27)
 
-- `v0.6.x`–`v0.22.0` (ADR-028–057): LAN/roles, multi-group, Lists/OFF, edit/appearance,
+- `v0.6.x`–`v0.23.0` (ADR-028–058): LAN/roles, multi-group, Lists/OFF, edit/appearance,
   open-with, backup/reminder, identity/import, Apache-2.0+licenses, logo (ADR-051),
   photo sync by hash (ADR-052), feedback rounds (ADR-053–055).
 - ADR-047 pre-release: DB schema v1 (`onCreate`, no `onUpgrade`); migrations from
@@ -177,9 +177,9 @@ manual, try_queue, group, settings); `lib/l10n/` (ARB + generated). Symbols and 
   → `UnknownProductScreen`. Freshness > 24 h only foreign data of active group; "left" from
   `manifest.member.leftAt`. `ManualAddScreen` pops `productRef`; caller opens card. OFF
   fire-and-forget; photos `image_picker` → `flutter_image_compress` (quality 80, ≤1024 px)
-  → `docs/photos/`. Reminders: `ReminderWindow` half-hour slots 00:00–24:00 (default
-  19–21; legacy hours fallback), `inexactAllowWhileIdle` at start; no exact alarms/
-  full-screen/foreground (test); texts follow `app_language`.
+  → `docs/photos/`. Reminders: `ReminderWindow` any minute (picker/labels follow
+  device 12/24; default 19–21; legacy fallback), `inexactAllowWhileIdle` at start;
+  no exact alarms/full-screen/foreground (test); texts follow `app_language`.
 
 Invariant tests: `test/data/repository_invariants_test.dart`, `test/core/merge_test.dart`,
 `test/core/export_format_test.dart`, `test/invariants/platform_invariants_test.dart`.

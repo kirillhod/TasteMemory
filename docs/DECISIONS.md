@@ -1589,6 +1589,36 @@ working assumptions were accepted. Disputed items go to "Open questions" for the
   catalog/foreign-opinion case (350 tests green). Version 0.22.0 (versionCode
   2042/42).
 
+## ADR-058. Reminder time: Material time picker, arbitrary minutes, device 12/24 format (v0.23.0)
+
+- **Date:** 2026-12-27
+- **Status:** accepted (feedback: dropdowns inconvenient, minutes impossible,
+  phone 12/24 format ignored)
+- **Decision:** replace the two 48-item hour dropdowns in S7 with two tappable
+  outlined time fields (`reminderStartField` / `reminderEndField`) showing the
+  current start/end. Tapping opens Material's `showTimePicker` (dial + keyboard
+  toggle; arbitrary minutes). On 12-hour phones the picker is wrapped in
+  `Localizations.override(locale: en)` because Flutter falls back to the locale's
+  default (24h for Russian) when `alwaysUse24HourFormat` is false; all visible
+  strings (help, Cancel/OK, labels, invalid-time text) are passed from the app's
+  `MaterialLocalizations`, so the dialog stays Russian/English while using AM/PM.
+  `formatReminderTime(context, minutes)` formats labels and the Try banner
+  directly from `MediaQuery.alwaysUse24HourFormatOf(context)` (12h `7:00 PM`,
+  24h `19:00`). `ReminderWindow` now accepts any minute (`0..1439`, end
+  `1..1440`; legacy hour keys still fallback); moving the start past the end
+  auto-moves the end one hour later (or 24:00). Picking midnight as the end means
+  `24:00`; an end not later than the start is refused with an honest snackbar.
+  The picker is injectable via `reminderTimePickerProvider` (fake in tests).
+- **Why:** feedback after ADR-055: lists were inconvenient, minutes were
+  locked to half-hours, and hardcoded 24h labels/picker ignored a phone set to
+  12h (especially in Russian locale, where Flutter's picker forces 24h).
+- **Consequences:** no schema/settings-key change; existing stored minutes load
+  as-is. The end remains informational (inexact alarm at start, ADR-018). Tests:
+  `reminder_window_test` arbitrary minutes; `reminder_settings_test` picker
+  fields, 07:15/12:05, rejected reverse end, 24:00, ru 12h picker (AM/PM, Russian
+  button) and 24h picker (no AM/PM); 352 tests green. Version 0.23.0
+  (versionCode 2043/43).
+
 ## Open questions to the maintainer
 
 | # | Question | When an answer is needed | What the agent does until then |
