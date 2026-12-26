@@ -294,14 +294,17 @@ class _AddShoppingItemSheetState extends ConsumerState<_AddShoppingItemSheet> {
     }
   }
 
-  Future<void> _addManual(List<Product> products) async {
+  Future<void> _addManual(List<Product> products, {String initialName = ''}) async {
     if (_busy) {
       return;
     }
     final AppLocalizations l10n = AppLocalizations.of(context);
     final _ManualItemInput? input = await showDialog<_ManualItemInput>(
       context: context,
-      builder: (BuildContext ctx) => _ManualItemDialog(defaultUnit: l10n.shoppingUnitDefault),
+      builder: (BuildContext ctx) => _ManualItemDialog(
+        defaultUnit: l10n.shoppingUnitDefault,
+        initialName: initialName,
+      ),
     );
     if (input == null || !mounted) {
       return;
@@ -342,6 +345,7 @@ class _AddShoppingItemSheetState extends ConsumerState<_AddShoppingItemSheet> {
     final AppLocalizations l10n = AppLocalizations.of(context);
     final ThemeData theme = Theme.of(context);
     final List<Product> products = ref.watch(productsProvider).value ?? const <Product>[];
+    final String queryText = _search.text.trim();
     final String q = _query.trim().toLowerCase();
     final List<Product> filtered = <Product>[
       for (final Product p in products)
@@ -395,7 +399,25 @@ class _AddShoppingItemSheetState extends ConsumerState<_AddShoppingItemSheet> {
                   ? Center(
                       child: Padding(
                         padding: const EdgeInsets.all(24),
-                        child: Text(l10n.shoppingNoProducts, textAlign: TextAlign.center),
+                        child: Column(
+                          mainAxisSize: MainAxisSize.min,
+                          children: <Widget>[
+                            Text(
+                              products.isEmpty ? l10n.shoppingNoProducts : l10n.shoppingNoMatches,
+                              textAlign: TextAlign.center,
+                            ),
+                            if (queryText.isNotEmpty) ...<Widget>[
+                              const SizedBox(height: 12),
+                              OutlinedButton.icon(
+                                onPressed: _busy
+                                    ? null
+                                    : () => _addManual(products, initialName: queryText),
+                                icon: const Icon(Icons.add),
+                                label: Text(l10n.shoppingCreateFromQuery(queryText)),
+                              ),
+                            ],
+                          ],
+                        ),
                       ),
                     )
                   : ListView.builder(
@@ -431,9 +453,10 @@ class _ManualItemInput {
 }
 
 class _ManualItemDialog extends StatefulWidget {
-  const _ManualItemDialog({required this.defaultUnit});
+  const _ManualItemDialog({required this.defaultUnit, this.initialName = ''});
 
   final String defaultUnit;
+  final String initialName;
 
   @override
   State<_ManualItemDialog> createState() => _ManualItemDialogState();
@@ -448,7 +471,7 @@ class _ManualItemDialogState extends State<_ManualItemDialog> {
   @override
   void initState() {
     super.initState();
-    _name = TextEditingController();
+    _name = TextEditingController(text: widget.initialName);
     _unit = TextEditingController(text: widget.defaultUnit);
   }
 

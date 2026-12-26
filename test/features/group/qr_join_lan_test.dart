@@ -111,7 +111,7 @@ void main() {
 
     await tester.tap(find.widgetWithText(FilledButton, 'Обменяться'));
     await tester.pumpAndSettle();
-    expect(find.textContaining('Изменения с Мама: товаров 1, вердиктов 2, фото 0'), findsOneWidget);
+    expect(find.textContaining('Получено от Мама: товаров — 1, вердиктов — 2, фото — 0'), findsOneWidget);
     await drainSnackBars(tester);
 
     h.lan.onSync = (LanPeer p) => _result(p);
@@ -123,7 +123,7 @@ void main() {
     h.lan.nextSyncError = const LanSyncException('boom');
     await tester.tap(find.widgetWithText(FilledButton, 'Обменяться'));
     await tester.pumpAndSettle();
-    expect(find.textContaining('Не удалось синхронизироваться'), findsOneWidget);
+    expect(find.textContaining('Ошибка синхронизации'), findsOneWidget);
     await drainSnackBars(tester);
 
     // Hotspot fallback: native bridge fake shows SSID/password and can stop.

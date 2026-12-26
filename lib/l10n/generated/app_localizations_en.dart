@@ -124,7 +124,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get onboardingCameraBody =>
-      'Needed to scan barcodes. If you decline, code entry and manual adding still work.';
+      'Needed to scan barcodes. If you don’t allow it, code entry and manual adding still work.';
 
   @override
   String get onboardingNotificationsTitle => 'Notifications';
@@ -174,7 +174,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get onboardingImportOnlyPersonal =>
-      'First-launch import needs a TasteMemory personal backup (JSON or ZIP). A group export can be imported later in the Group section.';
+      'First-launch import needs a personal TasteMemory backup (JSON or ZIP). A group export can be imported later in the Group section.';
 
   @override
   String get navProducts => 'Products';
@@ -308,7 +308,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get joinInviteConfirm => 'Join';
 
   @override
-  String get scanOrManual => 'Not scanning? Enter code or add manually';
+  String get scanOrManual => 'Can’t scan? Enter the code or add manually';
 
   @override
   String get scanManualAction => 'Manually';
@@ -323,7 +323,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String scanInviteBody(String name) {
-    return 'This is a QR invite to the group “$name”. Join to set up your profile and connect to the group.';
+    return 'This is an invite to the group “$name”. Join to set up your profile and connect.';
   }
 
   @override
@@ -339,7 +339,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get unknownNameHelper =>
-      'You can leave it empty — name, brand and photo will be fetched from Open Food Facts in the background if online.';
+      'You can leave it empty — name, brand and photo will be fetched from Open Food Facts if online.';
 
   @override
   String get unknownAddButton => 'Add product';
@@ -646,16 +646,16 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String tryReminderOn(String start, String end) {
-    return 'We remind you in the evening between $start and $end';
+    return 'We remind you in the evening, from $start to $end';
   }
 
   @override
   String get tryReminderOff =>
-      'Reminders are off — the queue works, but we will not remind you.';
+      'Reminders are off — the queue works, but we won’t remind you.';
 
   @override
   String get tryReminderDenied =>
-      'Notifications are blocked — no reminders will come. The queue works; you can allow notifications in the phone settings.';
+      'Notifications are blocked — no reminders will come. The queue works; you can enable notifications in the phone settings.';
 
   @override
   String get trySwipeRate => 'Rate';
@@ -720,7 +720,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get d1Body =>
-      'In the group members will see:\n• your name and avatar (emoji or photo);\n• your verdicts “Buy / Neutral / Never”, stars and notes in the “Group” space;\n• names, brands and photos of products from the group base.\n\nThey will NOT see your personal verdicts, personal notes or the “To try” queue.\n\nFiles are open JSON without encryption: anyone who has the file or access to the sync folder can read the group data (including your avatar).';
+      'In the group members will see:\n• your name and avatar (emoji or photo);\n• your verdicts “Buy / Neutral / Never”, stars and notes in the group;\n• names, brands and photos of products from the group base.\n\nThey will NOT see your personal verdicts, notes or the “To try” queue.\n\nGroup files are open JSON without encryption: anyone who has the file or access to the sync folder can read the group data, including your avatar.';
 
   @override
   String get d1Check =>
@@ -737,7 +737,13 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get inviteBody =>
-      'Show this QR to the person you invite. It contains the group ID and the open invite key.';
+      'Show the QR code or send the link to the person you invite. Don’t forward the invite to strangers: it gives access to the group.';
+
+  @override
+  String get inviteShare => 'Share';
+
+  @override
+  String get inviteShareFailed => 'Could not open the share sheet';
 
   @override
   String get inviteSaveFile => 'Save invite file';
@@ -831,7 +837,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get groupInviteTitle => 'Invite members';
 
   @override
-  String get groupSyncAction => 'Sync now';
+  String get groupSyncAction => 'Sync';
 
   @override
   String get joinPairingTitle => 'Connect to group';
@@ -908,7 +914,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String syncFailed(String error) {
-    return 'Sync failed: $error';
+    return 'Synchronization error: $error';
   }
 
   @override
@@ -917,12 +923,12 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String syncPeerChanged(String name, int products, int verdicts, int photos) {
-    return 'Changes with $name: $products products, $verdicts verdicts, $photos photos';
+    return 'Received from $name: $products products, $verdicts verdicts, $photos photos';
   }
 
   @override
   String syncPeerNoChanges(String name) {
-    return 'With $name: everything is up to date — no changes';
+    return '$name: everything is up to date — no changes';
   }
 
   @override
@@ -935,7 +941,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'Keep TasteMemory open on both phones during sync.';
 
   @override
-  String get syncDoneTitle => 'Sync complete';
+  String get syncDoneTitle => 'Synchronization complete';
 
   @override
   String syncDoneBody(int products, int verdicts, int photos, int authors) {
@@ -950,7 +956,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get groupExportHint =>
-      'Exports group verdicts of all members. Personal data never gets into the file.';
+      'Only group verdicts of all members go into the file. Personal data never does.';
 
   @override
   String exportSaved(String name) {
@@ -984,7 +990,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String importPreviewForeign(String name) {
-    return 'The group “$name” is foreign — its authors and verdicts will merge into your group, while your group keeps its name and key.';
+    return 'This is the group “$name” from another device — its authors and verdicts will be added to your group, while your group keeps its name and key.';
   }
 
   @override
@@ -1331,7 +1337,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settingsRemindersEnabled => 'Remind me about the “To try” queue';
 
   @override
-  String get settingsReminderWindow => 'Reminder window';
+  String get settingsReminderWindow => 'When to remind';
 
   @override
   String get settingsReminderFrom => 'from';
@@ -1341,7 +1347,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get settingsReminderNote =>
-      'The reminder is inexact (no exact alarms): the system delivers it inside the chosen window. It survives app restarts and phone reboots.';
+      'The reminder is inexact: the system delivers it within the chosen range, even after an app restart or phone reboot.';
 
   @override
   String get settingsNotificationsOn => 'Notifications are allowed';
@@ -1373,28 +1379,26 @@ class AppLocalizationsEn extends AppLocalizations {
       'Personal data: verdicts, products and profile. ZIP with photos is a complete backup; JSON is metadata only. Keep the file in a safe place: it contains your personal notes.';
 
   @override
-  String get settingsBackupPersonalWithPhotos =>
-      'Personal backup with photos (ZIP)';
+  String get settingsBackupPersonalWithPhotos => 'Backup with photos (ZIP)';
 
   @override
   String get settingsBackupPersonalJson => 'JSON only (no photos)';
 
   @override
-  String get settingsBackupNever => 'No personal backup yet';
+  String get settingsBackupNever => 'No backup yet';
 
   @override
   String settingsBackupLast(String date) {
-    return 'Last personal backup: $date';
+    return 'Last backup: $date';
   }
 
   @override
   String settingsBackupLastOverdue(String date) {
-    return 'Last personal backup: $date — time to update';
+    return 'Last backup: $date — time to update';
   }
 
   @override
-  String get backupReminderTitle =>
-      'It\'s been a while since your last personal backup';
+  String get backupReminderTitle => 'It’s been a while since your last backup';
 
   @override
   String get backupReminderBody =>
@@ -1416,7 +1420,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String settingsVersion(String version) {
-    return 'TasteMemory $version · offline-first, no accounts, no servers';
+    return 'TasteMemory $version · works offline, no accounts, no servers';
   }
 
   @override
@@ -1450,7 +1454,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get licensesLoadFailed => 'Could not load the license text';
 
   @override
-  String get trustRolesTitle => 'Roles (soft)';
+  String get trustRolesTitle => 'Member roles';
 
   @override
   String get trustRolesBody =>
@@ -1462,6 +1466,13 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get trustOpenBody =>
       'The base is JSON files with a schema version. Anyone who has the file or access to the folder can read the group data. Personal data physically never leaves the phone: it is not part of group exports or sync.';
+
+  @override
+  String get trustInviteKeyTitle => 'Invite key';
+
+  @override
+  String get trustInviteKeyBody =>
+      'The QR code and invite link contain the group ID and an access key. It does not encrypt data; it confirms that devices sync the same group. Anyone who gets the invite gets access to the group — send it only to people you trust.';
 
   @override
   String get trustWhatTitle => 'What others see';
@@ -1512,16 +1523,16 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get shoppingDeleteGroupBody =>
-      'The list and all its items will be removed for all group members on the next sync. Shopping progress on this phone is reset too.';
+      'The list and all its items will be removed for all group members on the next sync. Progress on this phone is reset too.';
 
   @override
   String get shoppingDeleteConfirm => 'Delete';
 
   @override
-  String get shoppingActiveBadge => 'shopping started';
+  String get shoppingActiveBadge => 'shopping in progress';
 
   @override
-  String get shoppingStatusActive => 'Shopping started';
+  String get shoppingStatusActive => 'Shopping in progress';
 
   @override
   String get shoppingStatusPlanned => 'Shopping not started';
@@ -1537,7 +1548,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get shoppingFinishConfirmBody =>
-      'Taken progress will be reset; the list and its products stay for next time.';
+      'Taken marks will be reset; the list and its products stay for next time.';
 
   @override
   String get shoppingFinishConfirm => 'Finish';
@@ -1547,14 +1558,14 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String shoppingReviewSubtitle(int count) {
-    return 'Bought items: $count. Rate them right away or add them to Try.';
+    return 'Bought items: $count. Rate them right away or add them to “To try”.';
   }
 
   @override
-  String get shoppingReviewTryAction => 'Add to Try';
+  String get shoppingReviewTryAction => 'Add to “To try”';
 
   @override
-  String get shoppingReviewInTry => 'Already in Try';
+  String get shoppingReviewInTry => 'Already in “To try”';
 
   @override
   String get shoppingReviewDone => 'Done';
@@ -1580,6 +1591,14 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get shoppingNoProducts => 'No products in the catalog yet';
+
+  @override
+  String get shoppingNoMatches => 'Nothing found';
+
+  @override
+  String shoppingCreateFromQuery(String name) {
+    return 'Create “$name” without a code';
+  }
 
   @override
   String get shoppingManualAddAction => 'Create product without code';
@@ -1704,11 +1723,11 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String shoppingScanTakeCount(int count) {
-    return 'Took $count';
+    return 'Mark taken: $count';
   }
 
   @override
   String shoppingScanTakeAll(int remaining) {
-    return 'Took all ($remaining)';
+    return 'Mark all taken ($remaining)';
   }
 }

@@ -46,12 +46,12 @@
   "onboardingSkip": "Пропустить",
   "onboardingPermissionsTitle": "Что нужно приложению",
   "onboardingCameraTitle": "Камера",
-  "onboardingCameraBody": "Нужна для сканирования штрихкодов. Если откажете — останутся ввод кода и ручное добавление.",
+  "onboardingCameraBody": "Нужна для сканирования штрихкодов. Если не разрешите — останутся ввод кода и ручное добавление.",
   "onboardingNotificationsTitle": "Уведомления",
-  "onboardingNotificationsBody": "Необязательны: одно неточное напоминание вечером о товарах из очереди «На пробу».",
+  "onboardingNotificationsBody": "Необязательно: одно неточное вечернее напоминание о товарах из очереди «На пробу».",
   "onboardingAllowNotifications": "Разрешить уведомления",
   "onboardingNotificationsGranted": "Уведомления разрешены",
-  "onboardingNotificationsDenied": "Уведомления не разрешены — можно включить позже в настройках",
+  "onboardingNotificationsDenied": "Уведомления не разрешены — их можно включить позже в настройках",
   "onboardingContinue": "Продолжить",
   "onboardingChoiceTitle": "С кем вести базу?",
   "onboardingChoiceBody": "«Только я» — личные вердикты останутся только на этом телефоне. «С группой» — создадим группу и пригласим участников.",
@@ -59,9 +59,9 @@
   "onboardingWithGroup": "С группой",
   "onboardingSoloHint": "Без группы и лишних шагов",
   "onboardingGroupHint": "Создадим группу на следующем шаге",
-  "onboardingImport": "Импортировать бэкап",
+  "onboardingImport": "Импортировать резервную копию",
   "onboardingImportHint": "Восстановить профиль и личные данные из сохранённого файла",
-  "onboardingImportOnlyPersonal": "Для импорта при первом запуске нужен личный бэкап TasteMemory (JSON или ZIP). Экспорт группы можно импортировать позже в разделе «Группа».",
+  "onboardingImportOnlyPersonal": "Для импорта при первом запуске нужна личная резервная копия TasteMemory (JSON или ZIP). Экспорт группы можно импортировать позже в разделе «Группа».",
 
   "navProducts": "Товары",
   "navScan": "Скан",
@@ -117,14 +117,14 @@
   "joinGroupSubmit": "Войти в группу",
   "joinInviteConfirm": "Войти",
 
-  "scanOrManual": "Не сканируется? Введите код или вручную",
+  "scanOrManual": "Не получается отсканировать? Введите код или добавьте вручную",
   "scanManualAction": "Вручную",
   "scanUnknownBody": "Код не похож на штрихкод товара: {value}",
   "@scanUnknownBody": {
     "placeholders": { "value": { "type": "String" } }
   },
   "scanInviteTitle": "Приглашение в группу",
-  "scanInviteBody": "Это QR-приглашение в группу «{name}». Войдите, чтобы настроить профиль и подключиться к группе.",
+  "scanInviteBody": "Это приглашение в группу «{name}». Войдите, чтобы настроить профиль и подключиться.",
   "@scanInviteBody": {
     "placeholders": { "name": { "type": "String" } }
   },
@@ -135,7 +135,7 @@
     "placeholders": { "code": { "type": "String" } }
   },
   "unknownNameHint": "Название товара",
-  "unknownNameHelper": "Можно оставить пустым — название, бренд и фото подтянутся из Open Food Facts в фоне, если есть сеть.",
+  "unknownNameHelper": "Можно оставить пустым — название, бренд и фото подтянутся из Open Food Facts, если есть интернет.",
   "unknownAddButton": "Добавить товар",
   "unknownAddWithPhoto": "Добавить с фото…",
   "unknownWeightTitle": "Весовой код",
@@ -262,27 +262,27 @@
 
   "tryEmptyTitle": "Очередь пуста",
   "tryEmptyBody": "Добавляйте товары кнопкой «На пробу» в карточке товара, когда сомневаетесь в покупке.",
-  "tryReminderOn": "Напоминаем вечером в окне {start}–{end}",
+  "tryReminderOn": "Напоминаем вечером, с {start} до {end}",
   "@tryReminderOn": {
     "placeholders": {
       "start": { "type": "String" },
       "end": { "type": "String" }
     }
   },
-  "tryReminderOff": "Напоминания выключены — очередь работает, но мы не напомним.",
-  "tryReminderDenied": "Уведомления запрещены — напоминаний не будет. Очередь работает; разрешить уведомления можно в настройках телефона.",
+  "tryReminderOff": "Напоминания выключены — очередь работает, но напоминать не будем.",
+  "tryReminderDenied": "Уведомления запрещены — напоминаний не будет. Очередь работает; включить уведомления можно в настройках телефона.",
   "trySwipeRate": "Оценить",
   "trySwipeRemove": "Убрать",
   "tryReminderSettings": "Настройки напоминаний",
   "reminderNotificationTitle": "Что нового попробовать?",
   "reminderNotificationBody": "Загляните в «На пробу» и оцените товары, которые уже пробовали.",
   "reminderChannelName": "Напоминания о дегустации",
-  "reminderChannelDescription": "Неточное вечернее напоминание о очереди «На пробу»",
+  "reminderChannelDescription": "Неточное вечернее напоминание об очереди «На пробу»",
 
   "groupTitle": "Группа",
   "groupIntroTitle": "Групповая база",
   "groupIntroBody": "Создайте группу — семью, друзей или одноклассников — и делитесь вердиктами. Групп может быть несколько, а личные вердикты в них не попадают никогда.",
-  "groupImportHint": "Файл экспорта TasteMemory (JSON) — «подарок базы» от участников группы или ваш личный бэкап.",
+  "groupImportHint": "Файл экспорта TasteMemory (JSON) — «подарок базы» от участников группы или ваша личная резервная копия.",
   "createGroupTitle": "Новая группа",
   "createGroupNameLabel": "Название группы",
   "createGroupNameDefault": "Группа",
@@ -291,12 +291,14 @@
   "createGroupSubmit": "Создать и показать приглашение",
   "createGroupNameRequired": "Введите название группы и ваше имя",
   "d1Title": "Что увидят другие",
-  "d1Body": "В группе участники увидят:\n• ваше имя и аватар (эмодзи или фото);\n• ваши вердикты «Беру / Нейтрально / Не беру», звёзды и заметки в пространстве «Группа»;\n• названия, бренды и фото товаров из групповой базы.\n\nОни НЕ увидят ваши личные вердикты, личные заметки и очередь «На пробу».\n\nФайлы — открытый JSON без шифрования: любой, у кого есть файл или доступ к папке синхронизации, прочитает данные группы (включая ваш аватар).",
+  "d1Body": "В группе участники увидят:\n• ваше имя и аватар (эмодзи или фото);\n• ваши вердикты «Беру / Нейтрально / Не беру», звёзды и заметки в группе;\n• названия, бренды и фото товаров из групповой базы.\n\nОни НЕ увидят ваши личные вердикты, заметки и очередь «На пробу».\n\nГрупповые файлы — открытый JSON без шифрования: любой, у кого есть файл или доступ к папке синхронизации, прочитает данные группы, включая ваш аватар.",
   "d1Check": "Я понимаю, что эти данные станут доступны участникам группы",
   "d1Confirm": "Продолжить",
   "d1HintCheck": "Отметьте подтверждение, чтобы продолжить",
   "inviteTitle": "Приглашение в группу",
-  "inviteBody": "Покажите этот QR тому, кого приглашаете. Он содержит ID группы и открытый ключ приглашения.",
+  "inviteBody": "Покажите QR или отправьте ссылку тому, кого приглашаете. Не пересылайте приглашение посторонним: оно открывает доступ к группе.",
+  "inviteShare": "Поделиться",
+  "inviteShareFailed": "Не удалось открыть меню «Поделиться»",
   "inviteSaveFile": "Сохранить файл-приглашение",
   "inviteSaved": "Файл-приглашение сохранён: {name}",
   "@inviteSaved": {
@@ -341,7 +343,7 @@
     "placeholders": { "n": { "type": "int" } }
   },
   "groupInviteTitle": "Пригласить участников",
-  "groupSyncAction": "Синк сейчас",
+  "groupSyncAction": "Синхронизация",
   "joinPairingTitle": "Подключение к группе",
   "joinPairingIntro": "Вы в группе «{group}». Найдите устройство с той же группой в локальной сети Wi‑Fi и обменяйтесь данными. Если устройства не видят друг друга, используйте файл группы.",
   "@joinPairingIntro": {
@@ -374,12 +376,12 @@
   "@hotspotUnavailable": {
     "placeholders": { "error": { "type": "String" } }
   },
-  "syncFailed": "Не удалось синхронизироваться: {error}",
+  "syncFailed": "Ошибка синхронизации: {error}",
   "@syncFailed": {
     "placeholders": { "error": { "type": "String" } }
   },
   "syncDoneNoChanges": "Синхронизация завершена. Новых данных нет — всё уже актуально.",
-  "syncPeerChanged": "Изменения с {name}: товаров {products}, вердиктов {verdicts}, фото {photos}",
+  "syncPeerChanged": "Получено от {name}: товаров — {products}, вердиктов — {verdicts}, фото — {photos}",
   "@syncPeerChanged": {
     "placeholders": {
       "name": { "type": "String" },
@@ -409,7 +411,7 @@
   },
   "groupExportAction": "Экспорт группы",
   "groupExportWithPhotosAction": "Экспорт с фото",
-  "groupExportHint": "Экспортирует групповые вердикты всех участников. Личное в файл не попадёт.",
+  "groupExportHint": "В файл попадут только групповые вердикты всех участников. Личное не попадёт.",
   "exportSaved": "Файл сохранён: {name}",
   "@exportSaved": {
     "placeholders": { "name": { "type": "String" } }
@@ -428,8 +430,8 @@
   "@importPreviewKindGroup": {
     "placeholders": { "name": { "type": "String" } }
   },
-  "importPreviewKindPersonal": "Личный бэкап (только личные вердикты)",
-  "importPreviewForeign": "Группа «{name}» чужая — её авторы и вердикты вольются в вашу группу, а ваша группа сохранит своё название и ключ.",
+  "importPreviewKindPersonal": "Личная резервная копия (только личные вердикты)",
+  "importPreviewForeign": "Это группа «{name}» с другого устройства — её авторы и вердикты добавятся в вашу группу, а ваша группа сохранит название и ключ.",
   "@importPreviewForeign": {
     "placeholders": { "name": { "type": "String" } }
   },
@@ -482,9 +484,9 @@
   "importIssueIncompatibleSchema": "Файл содержит данные несовместимой версии схемы.",
   "importIssueGroupMissingManifest": "В экспорте группы нет манифеста.",
   "importIssueGroupHasPersonal": "Экспорт группы содержит личные вердикты.",
-  "importIssuePersonalHasManifest": "Личный бэкап содержит данные группы.",
-  "importIssuePersonalHasGroup": "Личный бэкап содержит групповые вердикты.",
-  "importIssuePersonalIdentityWithGroups": "Нельзя восстановить другой профиль из личного бэкапа, пока на устройстве есть группы. Сначала выйдите из групп и удалите их с устройства, затем повторите импорт.",
+  "importIssuePersonalHasManifest": "Личная резервная копия содержит данные группы.",
+  "importIssuePersonalHasGroup": "Личная резервная копия содержит групповые вердикты.",
+  "importIssuePersonalIdentityWithGroups": "Нельзя восстановить другой профиль из личной резервной копии, пока на устройстве есть группы. Сначала выйдите из групп и удалите их с устройства, затем повторите импорт.",
   "importIssueProductIdentity": "Товар без идентификатора или названия.",
   "importIssueProductGtin": "Товар содержит некорректный GTIN-14.",
   "importIssueProductPhotoHash": "Товар содержит некорректный photo_hash.",
@@ -506,7 +508,7 @@
   "importIssueDuplicateAlias": "В файле есть повторяющийся код.",
   "importIssueArchivePhotoHash": "Фото в архиве не совпадает с SHA-256-хешем.",
   "importIssueGroupHasPersonalLists": "Экспорт группы содержит личные списки покупок.",
-  "importIssuePersonalHasLists": "Личный бэкап содержит списки покупок.",
+  "importIssuePersonalHasLists": "Личная резервная копия содержит списки покупок.",
   "importIssueShoppingListWrongGroup": "Список покупок относится к другой группе.",
   "importIssueShoppingListIdentity": "Список покупок без идентификатора или названия.",
   "importIssueShoppingListVersion": "Список покупок с некорректной версией.",
@@ -563,11 +565,11 @@
   "avatarPickFailed": "Не удалось выбрать фото",
   "avatarNote": "Фото сжимается в маленький аватар и попадает в экспорт группы. Без фото показывается эмодзи.",
   "settingsRemindersSection": "Напоминания",
-  "settingsRemindersEnabled": "Напоминать о очереди «На пробу»",
-  "settingsReminderWindow": "Окно напоминания",
+  "settingsRemindersEnabled": "Напоминать об очереди «На пробу»",
+  "settingsReminderWindow": "Когда напоминать",
   "settingsReminderFrom": "с",
   "settingsReminderTo": "до",
-  "settingsReminderNote": "Напоминание неточное (без точных будильников): система доставит его в выбранном окне. Оно переживает перезапуск приложения и перезагрузку телефона.",
+  "settingsReminderNote": "Напоминание неточное: система доставит его в выбранном интервале, даже после перезапуска приложения или телефона.",
   "settingsNotificationsOn": "Уведомления разрешены",
   "settingsNotificationsOff": "Уведомления не разрешены",
   "settingsRequestNotifications": "Разрешить уведомления",
@@ -575,29 +577,29 @@
   "settingsTrustSubtitle": "Что увидят другие, роли, открытый JSON",
   "settingsOffTitle": "Данные о товарах — Open Food Facts",
   "settingsOffBody": "Названия, бренды и фото некоторых товаров приходят из Open Food Facts (openfoodfacts.org) под лицензией ODbL (opendatacommons.org/licenses/odbl). Приложение полностью работает и без сети.",
-  "settingsBackupPersonal": "Бэкап личного",
-  "settingsBackupPersonalNote": "Личное: вердикты, товары и профиль. ZIP с фото — полный бэкап; JSON — только метаданные. Храните файл в надёжном месте: в нём ваши личные заметки.",
-  "settingsBackupPersonalWithPhotos": "Личный бэкап с фото (ZIP)",
+  "settingsBackupPersonal": "Личная резервная копия",
+  "settingsBackupPersonalNote": "Личное: вердикты, товары и профиль. ZIP с фото — полная резервная копия; JSON — только метаданные. Храните файл в надёжном месте: в нём ваши личные заметки.",
+  "settingsBackupPersonalWithPhotos": "Резервная копия с фото (ZIP)",
   "settingsBackupPersonalJson": "Только JSON (без фото)",
-  "settingsBackupNever": "Личный бэкап ещё не делался",
-  "settingsBackupLast": "Последний личный бэкап: {date}",
+  "settingsBackupNever": "Резервная копия ещё не делалась",
+  "settingsBackupLast": "Последняя резервная копия: {date}",
   "@settingsBackupLast": {
     "placeholders": { "date": { "type": "String" } }
   },
-  "settingsBackupLastOverdue": "Последний личный бэкап: {date} — пора обновить",
+  "settingsBackupLastOverdue": "Последняя резервная копия: {date} — пора обновить",
   "@settingsBackupLastOverdue": {
     "placeholders": { "date": { "type": "String" } }
   },
-  "backupReminderTitle": "Давно не делали личный бэкап",
+  "backupReminderTitle": "Давно не делали резервную копию",
   "backupReminderBody": "Сохраните копию с фото — её можно будет открыть в TasteMemory даже после переустановки.",
-  "backupReminderAction": "Сохранить бэкап",
+  "backupReminderAction": "Сохранить резервную копию",
   "backupReminderLater": "Позже",
-  "settingsBackupSaved": "Бэкап сохранён: {name}",
+  "settingsBackupSaved": "Резервная копия сохранена: {name}",
   "@settingsBackupSaved": {
     "placeholders": { "name": { "type": "String" } }
   },
   "settingsAbout": "О приложении",
-  "settingsVersion": "TasteMemory {version} · офлайн-first, без аккаунтов и серверов",
+  "settingsVersion": "TasteMemory {version} · работает офлайн, без аккаунтов и серверов",
   "@settingsVersion": {
     "placeholders": { "version": { "type": "String" } }
   },
@@ -610,10 +612,12 @@
   "licensesThirdParty": "Сторонние библиотеки",
   "licensesThirdPartySubtitle": "Лицензии пакетов Flutter и зависимостей",
   "licensesLoadFailed": "Не удалось загрузить текст лицензии",
-  "trustRolesTitle": "Роли (мягкие)",
+  "trustRolesTitle": "Роли участников",
   "trustRolesBody": "Владелец и редактор пишут вердикты. Читатель получает базу, но его правки не принимаются. Роли — договорённость, а не защита: файлы открытые.",
   "trustOpenTitle": "Открытый JSON",
   "trustOpenBody": "База — это JSON-файлы с версией схемы. Любой, у кого есть файл или доступ к папке, может прочитать данные группы. Личное не покидает телефон физически: оно не попадает ни в экспорт группы, ни в синхронизацию.",
+  "trustInviteKeyTitle": "Ключ приглашения",
+  "trustInviteKeyBody": "В QR-коде и ссылке-приглашении есть ID группы и ключ доступа. Он не шифрует данные, а подтверждает, что устройства синхронизируют одну и ту же группу. Кто получил приглашение, получает доступ к группе — отправляйте его только своим.",
   "trustWhatTitle": "Что видят другие",
 
   "navShopping": "Списки",
@@ -630,23 +634,23 @@
   "shoppingDeleteAction": "Удалить список",
   "shoppingDeleteTitle": "Удалить список?",
   "shoppingDeleteBody": "Список и все его позиции будут удалены с этого телефона. Прогресс покупок тоже.",
-  "shoppingDeleteGroupBody": "Список и все его позиции будут удалены у всех участников группы при следующей синхронизации. Прогресс покупок на этом телефоне тоже.",
+  "shoppingDeleteGroupBody": "Список и все его позиции будут удалены у всех участников группы при следующей синхронизации. Прогресс на этом телефоне тоже сбросится.",
   "shoppingDeleteConfirm": "Удалить",
-  "shoppingActiveBadge": "покупки начаты",
-  "shoppingStatusActive": "Покупки начаты",
-  "shoppingStatusPlanned": "Покупки не начаты",
+  "shoppingActiveBadge": "идёт покупка",
+  "shoppingStatusActive": "Идёт покупка",
+  "shoppingStatusPlanned": "Покупка не начата",
   "shoppingStartAction": "Начать покупки",
   "shoppingFinishAction": "Завершить покупки",
   "shoppingFinishConfirmTitle": "Завершить покупки?",
-  "shoppingFinishConfirmBody": "Взятое будет сброшено, а список и товары останутся для следующих покупок.",
+  "shoppingFinishConfirmBody": "Отметки о взятом сбросятся, а список и товары останутся для следующих покупок.",
   "shoppingFinishConfirm": "Завершить",
   "shoppingReviewTitle": "Покупки завершены",
-  "shoppingReviewSubtitle": "Куплено позиций: {count}. Можно сразу оценить товары или добавить их в «Попробовать».",
+  "shoppingReviewSubtitle": "Куплено позиций: {count}. Можно сразу оценить товары или добавить их в «На пробу».",
   "@shoppingReviewSubtitle": {
     "placeholders": { "count": { "type": "int" } }
   },
-  "shoppingReviewTryAction": "В «Попробовать»",
-  "shoppingReviewInTry": "Уже в «Попробовать»",
+  "shoppingReviewTryAction": "В «На пробу»",
+  "shoppingReviewInTry": "Уже в «На пробу»",
   "shoppingReviewDone": "Готово",
   "shoppingScannerBanner": "Покупки: {name}",
   "@shoppingScannerBanner": {
@@ -663,6 +667,11 @@
   "shoppingAddTitle": "Добавить в список",
   "shoppingSearchCatalog": "Поиск по каталогу",
   "shoppingNoProducts": "В каталоге пока нет товаров",
+  "shoppingNoMatches": "Ничего не найдено",
+  "shoppingCreateFromQuery": "Создать «{name}» без кода",
+  "@shoppingCreateFromQuery": {
+    "placeholders": { "name": { "type": "String" } }
+  },
   "shoppingManualAddAction": "Создать товар без кода",
   "shoppingManualCreateTitle": "Товар без штрихкода",
   "shoppingManualNameLabel": "Название (например, Яблоки Гала)",
@@ -722,11 +731,11 @@
   "@shoppingScanAlreadyTaken": {
     "placeholders": { "name": { "type": "String" } }
   },
-  "shoppingScanTakeCount": "Взял(а) {count}",
+  "shoppingScanTakeCount": "Отметить взятым: {count}",
   "@shoppingScanTakeCount": {
     "placeholders": { "count": { "type": "int" } }
   },
-  "shoppingScanTakeAll": "Взял(а) всё ({remaining})",
+  "shoppingScanTakeAll": "Отметить всё ({remaining})",
   "@shoppingScanTakeAll": {
     "placeholders": { "remaining": { "type": "int" } }
   }

@@ -42,6 +42,7 @@ class TrustInfoScreen extends StatelessWidget {
         children: <Widget>[
           block(Icons.visibility_outlined, l10n.trustWhatTitle, l10n.d1Body),
           block(Icons.badge_outlined, l10n.trustRolesTitle, l10n.trustRolesBody),
+          block(Icons.key_outlined, l10n.trustInviteKeyTitle, l10n.trustInviteKeyBody),
           block(Icons.data_object, l10n.trustOpenTitle, l10n.trustOpenBody),
         ],
       ),

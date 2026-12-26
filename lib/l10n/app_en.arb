@@ -37,7 +37,7 @@
   "onboardingSkip": "Skip",
   "onboardingPermissionsTitle": "What the app needs",
   "onboardingCameraTitle": "Camera",
-  "onboardingCameraBody": "Needed to scan barcodes. If you decline, code entry and manual adding still work.",
+  "onboardingCameraBody": "Needed to scan barcodes. If you don’t allow it, code entry and manual adding still work.",
   "onboardingNotificationsTitle": "Notifications",
   "onboardingNotificationsBody": "Optional: one inexact evening reminder about the “To try” queue.",
   "onboardingAllowNotifications": "Allow notifications",
@@ -52,7 +52,7 @@
   "onboardingGroupHint": "We will create a group on the next step",
   "onboardingImport": "Import backup",
   "onboardingImportHint": "Restore your profile and personal data from a saved file",
-  "onboardingImportOnlyPersonal": "First-launch import needs a TasteMemory personal backup (JSON or ZIP). A group export can be imported later in the Group section.",
+  "onboardingImportOnlyPersonal": "First-launch import needs a personal TasteMemory backup (JSON or ZIP). A group export can be imported later in the Group section.",
 
   "navProducts": "Products",
   "navScan": "Scan",
@@ -108,16 +108,16 @@
   "joinGroupSubmit": "Join group",
   "joinInviteConfirm": "Join",
 
-  "scanOrManual": "Not scanning? Enter code or add manually",
+  "scanOrManual": "Can’t scan? Enter the code or add manually",
   "scanManualAction": "Manually",
   "scanUnknownBody": "This code does not look like a product barcode: {value}",
   "scanInviteTitle": "Group invite",
-  "scanInviteBody": "This is a QR invite to the group “{name}”. Join to set up your profile and connect to the group.",
+  "scanInviteBody": "This is an invite to the group “{name}”. Join to set up your profile and connect.",
 
   "unknownTitle": "New product",
   "unknownCodeLabel": "Barcode: {code}",
   "unknownNameHint": "Product name",
-  "unknownNameHelper": "You can leave it empty — name, brand and photo will be fetched from Open Food Facts in the background if online.",
+  "unknownNameHelper": "You can leave it empty — name, brand and photo will be fetched from Open Food Facts if online.",
   "unknownAddButton": "Add product",
   "unknownAddWithPhoto": "Add with photo…",
   "unknownWeightTitle": "Weighted code",
@@ -214,9 +214,9 @@
 
   "tryEmptyTitle": "The queue is empty",
   "tryEmptyBody": "Add products with the “To try” button on a product card when you are unsure about buying.",
-  "tryReminderOn": "We remind you in the evening between {start} and {end}",
-  "tryReminderOff": "Reminders are off — the queue works, but we will not remind you.",
-  "tryReminderDenied": "Notifications are blocked — no reminders will come. The queue works; you can allow notifications in the phone settings.",
+  "tryReminderOn": "We remind you in the evening, from {start} to {end}",
+  "tryReminderOff": "Reminders are off — the queue works, but we won’t remind you.",
+  "tryReminderDenied": "Notifications are blocked — no reminders will come. The queue works; you can enable notifications in the phone settings.",
   "trySwipeRate": "Rate",
   "trySwipeRemove": "Remove",
   "tryReminderSettings": "Reminder settings",
@@ -237,12 +237,14 @@
   "createGroupSubmit": "Create and show invite",
   "createGroupNameRequired": "Enter the group name and your name",
   "d1Title": "What others will see",
-  "d1Body": "In the group members will see:\n• your name and avatar (emoji or photo);\n• your verdicts “Buy / Neutral / Never”, stars and notes in the “Group” space;\n• names, brands and photos of products from the group base.\n\nThey will NOT see your personal verdicts, personal notes or the “To try” queue.\n\nFiles are open JSON without encryption: anyone who has the file or access to the sync folder can read the group data (including your avatar).",
+  "d1Body": "In the group members will see:\n• your name and avatar (emoji or photo);\n• your verdicts “Buy / Neutral / Never”, stars and notes in the group;\n• names, brands and photos of products from the group base.\n\nThey will NOT see your personal verdicts, notes or the “To try” queue.\n\nGroup files are open JSON without encryption: anyone who has the file or access to the sync folder can read the group data, including your avatar.",
   "d1Check": "I understand that this data will be available to the group members",
   "d1Confirm": "Continue",
   "d1HintCheck": "Tick the confirmation to continue",
   "inviteTitle": "Group invite",
-  "inviteBody": "Show this QR to the person you invite. It contains the group ID and the open invite key.",
+  "inviteBody": "Show the QR code or send the link to the person you invite. Don’t forward the invite to strangers: it gives access to the group.",
+  "inviteShare": "Share",
+  "inviteShareFailed": "Could not open the share sheet",
   "inviteSaveFile": "Save invite file",
   "inviteSaved": "Invite file saved: {name}",
   "groupMembersTitle": "Members",
@@ -275,7 +277,7 @@
   "freshnessHours": "{n} h ago",
   "freshnessDays": "{n} d ago",
   "groupInviteTitle": "Invite members",
-  "groupSyncAction": "Sync now",
+  "groupSyncAction": "Sync",
   "joinPairingTitle": "Connect to group",
   "joinPairingIntro": "You are in the group “{group}”. Find a device with the same group on the local Wi‑Fi network and exchange data. If the devices cannot see each other, use the group file.",
   "@joinPairingIntro": {
@@ -308,12 +310,12 @@
   "@hotspotUnavailable": {
     "placeholders": { "error": { "type": "String" } }
   },
-  "syncFailed": "Sync failed: {error}",
+  "syncFailed": "Synchronization error: {error}",
   "@syncFailed": {
     "placeholders": { "error": { "type": "String" } }
   },
   "syncDoneNoChanges": "Sync complete. Nothing new — everything is up to date.",
-  "syncPeerChanged": "Changes with {name}: {products} products, {verdicts} verdicts, {photos} photos",
+  "syncPeerChanged": "Received from {name}: {products} products, {verdicts} verdicts, {photos} photos",
   "@syncPeerChanged": {
     "placeholders": {
       "name": { "type": "String" },
@@ -322,7 +324,7 @@
       "photos": { "type": "int" }
     }
   },
-  "syncPeerNoChanges": "With {name}: everything is up to date — no changes",
+  "syncPeerNoChanges": "{name}: everything is up to date — no changes",
   "@syncPeerNoChanges": {
     "placeholders": { "name": { "type": "String" } }
   },
@@ -331,7 +333,7 @@
     "placeholders": { "name": { "type": "String" } }
   },
   "syncBothOpenHint": "Keep TasteMemory open on both phones during sync.",
-  "syncDoneTitle": "Sync complete",
+  "syncDoneTitle": "Synchronization complete",
   "syncDoneBody": "Products: {products}, verdicts: {verdicts}, photos: {photos}, new authors: {authors}.",
   "@syncDoneBody": {
     "placeholders": {
@@ -343,7 +345,7 @@
   },
   "groupExportAction": "Export group",
   "groupExportWithPhotosAction": "Export with photos",
-  "groupExportHint": "Exports group verdicts of all members. Personal data never gets into the file.",
+  "groupExportHint": "Only group verdicts of all members go into the file. Personal data never does.",
   "exportSaved": "File saved: {name}",
   "exportFailed": "Could not save the file: {error}",
   "importPickFailed": "Could not read the file: {error}",
@@ -351,7 +353,7 @@
   "importPreviewTitle": "Import preview",
   "importPreviewKindGroup": "Group export “{name}”",
   "importPreviewKindPersonal": "Personal backup (personal verdicts only)",
-  "importPreviewForeign": "The group “{name}” is foreign — its authors and verdicts will merge into your group, while your group keeps its name and key.",
+  "importPreviewForeign": "This is the group “{name}” from another device — its authors and verdicts will be added to your group, while your group keeps its name and key.",
   "importPreviewNewGroup": "The group “{name}” will be created and you will become its owner.",
   "importPreviewCounts": "New products: {products} · new verdicts: {verdicts} · verdicts updated: {updated} · new authors: {authors}",
   "importPreviewPhotos": "Photos in archive: {count}",
@@ -458,10 +460,10 @@
   "avatarNote": "The photo is compressed into a small avatar and included in group exports. Without a photo the emoji is shown.",
   "settingsRemindersSection": "Reminders",
   "settingsRemindersEnabled": "Remind me about the “To try” queue",
-  "settingsReminderWindow": "Reminder window",
+  "settingsReminderWindow": "When to remind",
   "settingsReminderFrom": "from",
   "settingsReminderTo": "to",
-  "settingsReminderNote": "The reminder is inexact (no exact alarms): the system delivers it inside the chosen window. It survives app restarts and phone reboots.",
+  "settingsReminderNote": "The reminder is inexact: the system delivers it within the chosen range, even after an app restart or phone reboot.",
   "settingsNotificationsOn": "Notifications are allowed",
   "settingsNotificationsOff": "Notifications are not allowed",
   "settingsRequestNotifications": "Allow notifications",
@@ -471,24 +473,24 @@
   "settingsOffBody": "Names, brands and photos of some products come from Open Food Facts (openfoodfacts.org) under the ODbL licence (opendatacommons.org/licenses/odbl). The app works fully offline.",
   "settingsBackupPersonal": "Personal backup",
   "settingsBackupPersonalNote": "Personal data: verdicts, products and profile. ZIP with photos is a complete backup; JSON is metadata only. Keep the file in a safe place: it contains your personal notes.",
-  "settingsBackupPersonalWithPhotos": "Personal backup with photos (ZIP)",
+  "settingsBackupPersonalWithPhotos": "Backup with photos (ZIP)",
   "settingsBackupPersonalJson": "JSON only (no photos)",
-  "settingsBackupNever": "No personal backup yet",
-  "settingsBackupLast": "Last personal backup: {date}",
+  "settingsBackupNever": "No backup yet",
+  "settingsBackupLast": "Last backup: {date}",
   "@settingsBackupLast": {
     "placeholders": { "date": { "type": "String" } }
   },
-  "settingsBackupLastOverdue": "Last personal backup: {date} — time to update",
+  "settingsBackupLastOverdue": "Last backup: {date} — time to update",
   "@settingsBackupLastOverdue": {
     "placeholders": { "date": { "type": "String" } }
   },
-  "backupReminderTitle": "It's been a while since your last personal backup",
+  "backupReminderTitle": "It’s been a while since your last backup",
   "backupReminderBody": "Save a copy with photos — it can be opened in TasteMemory even after reinstalling.",
   "backupReminderAction": "Save backup",
   "backupReminderLater": "Later",
   "settingsBackupSaved": "Backup saved: {name}",
   "settingsAbout": "About",
-  "settingsVersion": "TasteMemory {version} · offline-first, no accounts, no servers",
+  "settingsVersion": "TasteMemory {version} · works offline, no accounts, no servers",
   "settingsLicenses": "Open source licenses",
   "settingsLicensesSubtitle": "Apache-2.0 and third-party libraries",
   "settingsLicenseLegalese": "© 2026 Khodyrev Kirill · Apache License 2.0",
@@ -498,10 +500,12 @@
   "licensesThirdParty": "Third-party libraries",
   "licensesThirdPartySubtitle": "Licenses of Flutter packages and dependencies",
   "licensesLoadFailed": "Could not load the license text",
-  "trustRolesTitle": "Roles (soft)",
+  "trustRolesTitle": "Member roles",
   "trustRolesBody": "Owner and editor write verdicts. A viewer receives the base, but their edits are not accepted. Roles are an agreement, not protection: the files are open.",
   "trustOpenTitle": "Open JSON",
   "trustOpenBody": "The base is JSON files with a schema version. Anyone who has the file or access to the folder can read the group data. Personal data physically never leaves the phone: it is not part of group exports or sync.",
+  "trustInviteKeyTitle": "Invite key",
+  "trustInviteKeyBody": "The QR code and invite link contain the group ID and an access key. It does not encrypt data; it confirms that devices sync the same group. Anyone who gets the invite gets access to the group — send it only to people you trust.",
   "trustWhatTitle": "What others see",
 
   "navShopping": "Lists",
@@ -518,23 +522,23 @@
   "shoppingDeleteAction": "Delete list",
   "shoppingDeleteTitle": "Delete list?",
   "shoppingDeleteBody": "The list and all its items will be deleted from this phone, including shopping progress.",
-  "shoppingDeleteGroupBody": "The list and all its items will be removed for all group members on the next sync. Shopping progress on this phone is reset too.",
+  "shoppingDeleteGroupBody": "The list and all its items will be removed for all group members on the next sync. Progress on this phone is reset too.",
   "shoppingDeleteConfirm": "Delete",
-  "shoppingActiveBadge": "shopping started",
-  "shoppingStatusActive": "Shopping started",
+  "shoppingActiveBadge": "shopping in progress",
+  "shoppingStatusActive": "Shopping in progress",
   "shoppingStatusPlanned": "Shopping not started",
   "shoppingStartAction": "Start shopping",
   "shoppingFinishAction": "Finish shopping",
   "shoppingFinishConfirmTitle": "Finish shopping?",
-  "shoppingFinishConfirmBody": "Taken progress will be reset; the list and its products stay for next time.",
+  "shoppingFinishConfirmBody": "Taken marks will be reset; the list and its products stay for next time.",
   "shoppingFinishConfirm": "Finish",
   "shoppingReviewTitle": "Shopping finished",
-  "shoppingReviewSubtitle": "Bought items: {count}. Rate them right away or add them to Try.",
+  "shoppingReviewSubtitle": "Bought items: {count}. Rate them right away or add them to “To try”.",
   "@shoppingReviewSubtitle": {
     "placeholders": { "count": { "type": "int" } }
   },
-  "shoppingReviewTryAction": "Add to Try",
-  "shoppingReviewInTry": "Already in Try",
+  "shoppingReviewTryAction": "Add to “To try”",
+  "shoppingReviewInTry": "Already in “To try”",
   "shoppingReviewDone": "Done",
   "shoppingScannerBanner": "Shopping: {name}",
   "@shoppingScannerBanner": {
@@ -551,6 +555,11 @@
   "shoppingAddTitle": "Add to list",
   "shoppingSearchCatalog": "Search catalog",
   "shoppingNoProducts": "No products in the catalog yet",
+  "shoppingNoMatches": "Nothing found",
+  "shoppingCreateFromQuery": "Create “{name}” without a code",
+  "@shoppingCreateFromQuery": {
+    "placeholders": { "name": { "type": "String" } }
+  },
   "shoppingManualAddAction": "Create product without code",
   "shoppingManualCreateTitle": "Product without barcode",
   "shoppingManualNameLabel": "Name (e.g. Gala apples)",
@@ -610,11 +619,11 @@
   "@shoppingScanAlreadyTaken": {
     "placeholders": { "name": { "type": "String" } }
   },
-  "shoppingScanTakeCount": "Took {count}",
+  "shoppingScanTakeCount": "Mark taken: {count}",
   "@shoppingScanTakeCount": {
     "placeholders": { "count": { "type": "int" } }
   },
-  "shoppingScanTakeAll": "Took all ({remaining})",
+  "shoppingScanTakeAll": "Mark all taken ({remaining})",
   "@shoppingScanTakeAll": {
     "placeholders": { "remaining": { "type": "int" } }
   }

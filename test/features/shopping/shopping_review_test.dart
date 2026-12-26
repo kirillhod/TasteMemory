@@ -84,7 +84,7 @@ void main() {
       tryItems.singleWhere((TryEntry e) => e.productRef == oranges.ref).status,
       TryStatus.pending,
     );
-    expect(find.text('Уже в «Попробовать»'), findsOneWidget);
+    expect(find.text('Уже в «На пробу»'), findsOneWidget);
 
     await tester.tap(
       find.byKey(ValueKey<String>('shoppingReviewVerdict-${oranges.ref}-buy')),
@@ -107,7 +107,7 @@ void main() {
     await tester.pumpAndSettle();
     await settleDatabase(tester);
     expect(find.text('Покупки завершены'), findsNothing);
-    expect(find.text('Покупки не начаты'), findsOneWidget);
+    expect(find.text('Покупка не начата'), findsOneWidget);
     await unmountApp(tester);
   });
 

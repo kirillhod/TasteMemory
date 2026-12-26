@@ -46,10 +46,10 @@ void main() {
 
     await tester.pumpWidget(wrapApp(h, const SettingsScreen()));
     await settleDatabase(tester);
-    expect(find.text('Личный бэкап ещё не делался'), findsOneWidget);
-    await tester.ensureVisible(find.text('Личный бэкап с фото (ZIP)'));
+    expect(find.text('Резервная копия ещё не делалась'), findsOneWidget);
+    await tester.ensureVisible(find.text('Резервная копия с фото (ZIP)'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Личный бэкап с фото (ZIP)'));
+    await tester.tap(find.text('Резервная копия с фото (ZIP)'));
     await tester.pumpAndSettle();
     await settleDatabase(tester);
 
@@ -64,8 +64,8 @@ void main() {
     expect(archive.bundle.verdicts.single.productRef, product.ref);
     expect(archive.photos[photoHashHex(photoBytes)], photoBytes);
     expect(await h.repo.getSetting(SettingKeys.lastPersonalBackupAt), isNotNull);
-    expect(find.textContaining('Последний личный бэкап:'), findsOneWidget);
-    expect(find.text('Личный бэкап ещё не делался'), findsNothing);
+    expect(find.textContaining('Последняя резервная копия:'), findsOneWidget);
+    expect(find.text('Резервная копия ещё не делалась'), findsNothing);
     await drainSnackBars(tester);
     await unmountApp(tester);
   });
@@ -90,14 +90,14 @@ void main() {
 
     await tester.pumpWidget(wrapApp(h, const CatalogPage()));
     await settleDatabase(tester);
-    expect(find.text('Давно не делали личный бэкап'), findsOneWidget);
+    expect(find.text('Давно не делали резервную копию'), findsOneWidget);
     expect(find.textContaining('пора обновить'), findsNothing); // reminder card, not settings
 
     // "Later" snoozes the card for a week.
     await tester.tap(find.text('Позже'));
     await tester.pumpAndSettle();
     await settleDatabase(tester);
-    expect(find.text('Давно не делали личный бэкап'), findsNothing);
+    expect(find.text('Давно не делали резервную копию'), findsNothing);
     expect(
       await h.repo.getSetting(SettingKeys.backupReminderSnoozedUntil),
       isNotNull,
@@ -111,8 +111,8 @@ void main() {
     );
     await tester.pumpAndSettle();
     await settleDatabase(tester);
-    expect(find.text('Давно не делали личный бэкап'), findsOneWidget);
-    await tester.tap(find.text('Сохранить бэкап'));
+    expect(find.text('Давно не делали резервную копию'), findsOneWidget);
+    await tester.tap(find.text('Сохранить резервную копию'));
     await tester.pumpAndSettle();
     await settleDatabase(tester);
     expect(
@@ -120,7 +120,7 @@ void main() {
       startsWith('tastememory-personal-backup-'),
     );
     expect(h.files.lastExportedName, endsWith('-with-photos.zip'));
-    expect(find.text('Давно не делали личный бэкап'), findsNothing);
+    expect(find.text('Давно не делали резервную копию'), findsNothing);
     final String? savedAt =
         await h.repo.getSetting(SettingKeys.lastPersonalBackupAt);
     expect(savedAt, isNotNull);

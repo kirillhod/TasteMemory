@@ -176,8 +176,8 @@ void main() {
       expect(bundle.verdicts.every((Verdict v) => v.space == Space.group), isTrue);
       expect(bundle.products.map((Product p) => p.ref), <String>[shared.ref]);
 
-      // "Синк сейчас" opens the real LAN sync screen (fake LAN node in tests).
-      await tester.tap(find.text('Синк сейчас'));
+      // "Синхронизация" opens the real LAN sync screen (fake LAN node in tests).
+      await tester.tap(find.text('Синхронизация'));
       await tester.pumpAndSettle();
       expect(find.text('Синхронизация'), findsOneWidget);
       expect(find.textContaining('Пока никого не видно в локальной сети'), findsOneWidget);
@@ -318,6 +318,13 @@ void main() {
       expect(find.text('Данные о товарах — Open Food Facts'), findsOneWidget);
       expect(find.textContaining('ODbL'), findsWidgets);
       expect(find.text('Модель доверия'), findsOneWidget);
+      await tester.ensureVisible(find.text('Модель доверия'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Модель доверия'));
+      await tester.pumpAndSettle();
+      expect(find.text('Ключ приглашения'), findsOneWidget);
+      await tester.tap(find.byType(BackButton));
+      await tester.pumpAndSettle();
 
       // Reminder window default 19–21 from onboarding defaults.
       List<DropdownButton<int>> dropdowns() =>
@@ -468,7 +475,7 @@ void main() {
 
       expect(find.text('Йогурт'), findsOneWidget);
       expect(find.text('Кефир'), findsOneWidget);
-      expect(find.textContaining('Напоминаем вечером в окне 19:00–21:00'), findsOneWidget);
+      expect(find.textContaining('Напоминаем вечером, с 19:00 до 21:00'), findsOneWidget);
 
       // The coordinator scheduled one daily inexact reminder at the window start.
       expect(h.reminders.scheduleCalls, greaterThanOrEqualTo(1));
@@ -584,7 +591,7 @@ void main() {
       await tester.pumpWidget(wrapApp(h, const TryQueuePage()));
       await settleDatabase(tester);
 
-      expect(find.text('Напоминания выключены — очередь работает, но мы не напомним.'), findsOneWidget);
+      expect(find.text('Напоминания выключены — очередь работает, но напоминать не будем.'), findsOneWidget);
       expect(h.reminders.scheduleCalls, 0);
       expect(h.reminders.cancelCalls, greaterThanOrEqualTo(1));
 

@@ -87,7 +87,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(h.reminders.requestCalls, 1);
-    expect(find.text('Уведомления не разрешены — можно включить позже в настройках'), findsOneWidget);
+    expect(find.text('Уведомления не разрешены — их можно включить позже в настройках'), findsOneWidget);
 
     await tester.tap(find.text('Продолжить'));
     await tester.pumpAndSettle();
@@ -160,13 +160,13 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('Продолжить'));
     await tester.pumpAndSettle();
-    expect(find.text('Импортировать бэкап'), findsOneWidget);
+    expect(find.text('Импортировать резервную копию'), findsOneWidget);
 
-    await tester.tap(find.text('Импортировать бэкап'));
+    await tester.tap(find.text('Импортировать резервную копию'));
     await tester.pumpAndSettle();
     await settleDatabase(tester);
     expect(find.text('Проверка импорта'), findsOneWidget);
-    expect(find.textContaining('Личный бэкап'), findsOneWidget);
+    expect(find.textContaining('Личная резервная копия'), findsOneWidget);
 
     await tester.tap(find.text('Импортировать'));
     await tester.pumpAndSettle();
@@ -208,11 +208,11 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('Продолжить'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Импортировать бэкап'));
+    await tester.tap(find.text('Импортировать резервную копию'));
     await tester.pumpAndSettle();
 
     expect(find.text('Импорт невозможен'), findsOneWidget);
-    expect(find.textContaining('нужен личный бэкап'), findsOneWidget);
+    expect(find.textContaining('нужна личная резервная копия'), findsOneWidget);
     await tester.tap(find.text('Готово'));
     await tester.pumpAndSettle();
     expect(await h.repo.isOnboarded(), isFalse);

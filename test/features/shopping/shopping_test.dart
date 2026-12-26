@@ -199,6 +199,27 @@ void main() {
     expect(applesItem.qtyNeeded, 4);
     expect(find.text('4 шт'), findsOneWidget);
     await drainSnackBars(tester);
+
+    // Search with no matches distinguishes "nothing found" from an empty catalog
+    // and offers to create the typed product without a code.
+    await tester.tap(find.text('Добавить товар'));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextField), 'сыр');
+    await tester.pump();
+    expect(find.text('Ничего не найдено'), findsOneWidget);
+    expect(find.text('В каталоге пока нет товаров'), findsNothing);
+    expect(find.text('Создать «сыр» без кода'), findsOneWidget);
+    await tester.tap(find.text('Создать «сыр» без кода'));
+    await tester.pumpAndSettle();
+    final Finder createDialog = find.byType(AlertDialog);
+    expect(
+      tester.widget<TextField>(
+        find.descendant(of: createDialog, matching: find.byType(TextField)).first,
+      ).controller?.text,
+      'сыр',
+    );
+    await tester.tap(find.descendant(of: createDialog, matching: find.text('Отмена')));
+    await tester.pumpAndSettle();
     await unmountApp(tester);
   });
 
@@ -220,8 +241,8 @@ void main() {
     expect(find.text('Бананы'), findsOneWidget);
     expect(find.text('Апельсины'), findsOneWidget);
     // Outside shopping the row shows planned quantity, not taken/needed.
-    expect(find.text('Покупки не начаты'), findsOneWidget);
-    expect(find.text('Покупки начаты'), findsNothing);
+    expect(find.text('Покупка не начата'), findsOneWidget);
+    expect(find.text('Идёт покупка'), findsNothing);
     expect(find.text('Добавить товар'), findsOneWidget);
     expect(find.text('1 шт'), findsOneWidget);
     expect(find.text('2 шт'), findsOneWidget);
@@ -271,8 +292,8 @@ void main() {
     expect(container.read(activeShoppingListIdProvider), list.id);
     expect(find.byType(ShoppingListScreen), findsOneWidget);
     expect(find.byTooltip('Завершить покупки'), findsOneWidget);
-    expect(find.text('Покупки начаты'), findsOneWidget);
-    expect(find.text('Покупки не начаты'), findsNothing);
+    expect(find.text('Идёт покупка'), findsOneWidget);
+    expect(find.text('Покупка не начата'), findsNothing);
     expect(find.text('Добавить товар'), findsNothing);
     expect(find.text('0/3'), findsOneWidget);
     expect(find.text('0/1'), findsOneWidget);
@@ -309,7 +330,7 @@ void main() {
     await tester.tap(find.widgetWithText(TextButton, 'Отмена'));
     await tester.pumpAndSettle();
     expect(container.read(activeShoppingListIdProvider), list.id);
-    expect(find.text('Покупки начаты'), findsOneWidget);
+    expect(find.text('Идёт покупка'), findsOneWidget);
     expect(find.text('2/3'), findsOneWidget);
 
     // Confirmed finish resets taken progress, keeps planned quantities and items.
@@ -320,8 +341,8 @@ void main() {
     await settleDatabase(tester);
     expect(container.read(activeShoppingListIdProvider), isNull);
     expect(find.byTooltip('Начать покупки'), findsOneWidget);
-    expect(find.text('Покупки не начаты'), findsOneWidget);
-    expect(find.text('Покупки начаты'), findsNothing);
+    expect(find.text('Покупка не начата'), findsOneWidget);
+    expect(find.text('Идёт покупка'), findsNothing);
     expect(find.text('Добавить товар'), findsOneWidget);
     expect(find.text('Взято (1)'), findsNothing);
     expect(find.text('1 шт'), findsOneWidget);
@@ -389,7 +410,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Товар из списка'), findsOneWidget);
     expect(find.text('0/2'), findsOneWidget);
-    await tester.tap(find.widgetWithText(FilledButton, 'Взял(а) 1'));
+    await tester.tap(find.widgetWithText(FilledButton, 'Отметить взятым: 1'));
     await tester.pumpAndSettle();
     item = (await tester.runAsync<ShoppingItem?>(() => h.repo.shoppingItemForProduct(list.id, cookies.ref)))!;
     expect(item.takenQty, 1);
@@ -501,7 +522,7 @@ void main() {
     await settleDatabase(tester);
     // Active list replaces the overview without extra taps.
     expect(find.byType(ShoppingListScreen), findsOneWidget);
-    expect(find.text('Покупки начаты'), findsOneWidget);
+    expect(find.text('Идёт покупка'), findsOneWidget);
     expect(find.text('Создать список'), findsNothing);
     expect(find.text('Добавить товар'), findsNothing);
 
@@ -511,12 +532,12 @@ void main() {
     await settleDatabase(tester);
     expect(find.byType(ShoppingListScreen), findsNothing);
     expect(find.text('Создать список'), findsOneWidget);
-    expect(find.text('покупки начаты'), findsOneWidget);
+    expect(find.text('идёт покупка'), findsOneWidget);
     await tester.tap(find.text('Дом'));
     await tester.pumpAndSettle();
     await settleDatabase(tester);
     expect(find.byType(ShoppingListScreen), findsOneWidget);
-    expect(find.text('Покупки начаты'), findsOneWidget);
+    expect(find.text('Идёт покупка'), findsOneWidget);
     await unmountApp(tester);
   });
 
@@ -634,7 +655,7 @@ void main() {
     await tester.tap(find.byIcon(Icons.shopping_cart_checkout));
     await tester.pumpAndSettle();
     await settleDatabase(tester);
-    expect(find.text('Покупки начаты'), findsOneWidget);
+    expect(find.text('Идёт покупка'), findsOneWidget);
     // Pinned assignee verdict (never) + all active members' opinions.
     expect(find.text('Для: Мама — Не беру'), findsOneWidget);
     expect(find.byTooltip('Мама: Не беру'), findsOneWidget);
@@ -676,7 +697,7 @@ void main() {
     await pumpShell();
     expect(find.byType(ShoppingListsPage), findsOneWidget);
     expect(find.byType(ShoppingListScreen), findsOneWidget);
-    expect(find.text('Покупки не начаты'), findsOneWidget);
+    expect(find.text('Покупка не начата'), findsOneWidget);
     // The bottom navigation is still visible; one tap jumps to Scan.
     expect(find.byType(NavigationBar), findsOneWidget);
     await tester.tap(find.text('Скан'));

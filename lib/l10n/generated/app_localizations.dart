@@ -308,7 +308,7 @@ abstract class AppLocalizations {
   /// No description provided for @onboardingCameraBody.
   ///
   /// In ru, this message translates to:
-  /// **'Нужна для сканирования штрихкодов. Если откажете — останутся ввод кода и ручное добавление.'**
+  /// **'Нужна для сканирования штрихкодов. Если не разрешите — останутся ввод кода и ручное добавление.'**
   String get onboardingCameraBody;
 
   /// No description provided for @onboardingNotificationsTitle.
@@ -320,7 +320,7 @@ abstract class AppLocalizations {
   /// No description provided for @onboardingNotificationsBody.
   ///
   /// In ru, this message translates to:
-  /// **'Необязательны: одно неточное напоминание вечером о товарах из очереди «На пробу».'**
+  /// **'Необязательно: одно неточное вечернее напоминание о товарах из очереди «На пробу».'**
   String get onboardingNotificationsBody;
 
   /// No description provided for @onboardingAllowNotifications.
@@ -338,7 +338,7 @@ abstract class AppLocalizations {
   /// No description provided for @onboardingNotificationsDenied.
   ///
   /// In ru, this message translates to:
-  /// **'Уведомления не разрешены — можно включить позже в настройках'**
+  /// **'Уведомления не разрешены — их можно включить позже в настройках'**
   String get onboardingNotificationsDenied;
 
   /// No description provided for @onboardingContinue.
@@ -386,7 +386,7 @@ abstract class AppLocalizations {
   /// No description provided for @onboardingImport.
   ///
   /// In ru, this message translates to:
-  /// **'Импортировать бэкап'**
+  /// **'Импортировать резервную копию'**
   String get onboardingImport;
 
   /// No description provided for @onboardingImportHint.
@@ -398,7 +398,7 @@ abstract class AppLocalizations {
   /// No description provided for @onboardingImportOnlyPersonal.
   ///
   /// In ru, this message translates to:
-  /// **'Для импорта при первом запуске нужен личный бэкап TasteMemory (JSON или ZIP). Экспорт группы можно импортировать позже в разделе «Группа».'**
+  /// **'Для импорта при первом запуске нужна личная резервная копия TasteMemory (JSON или ZIP). Экспорт группы можно импортировать позже в разделе «Группа».'**
   String get onboardingImportOnlyPersonal;
 
   /// No description provided for @navProducts.
@@ -644,7 +644,7 @@ abstract class AppLocalizations {
   /// No description provided for @scanOrManual.
   ///
   /// In ru, this message translates to:
-  /// **'Не сканируется? Введите код или вручную'**
+  /// **'Не получается отсканировать? Введите код или добавьте вручную'**
   String get scanOrManual;
 
   /// No description provided for @scanManualAction.
@@ -668,7 +668,7 @@ abstract class AppLocalizations {
   /// No description provided for @scanInviteBody.
   ///
   /// In ru, this message translates to:
-  /// **'Это QR-приглашение в группу «{name}». Войдите, чтобы настроить профиль и подключиться к группе.'**
+  /// **'Это приглашение в группу «{name}». Войдите, чтобы настроить профиль и подключиться.'**
   String scanInviteBody(String name);
 
   /// No description provided for @unknownTitle.
@@ -692,7 +692,7 @@ abstract class AppLocalizations {
   /// No description provided for @unknownNameHelper.
   ///
   /// In ru, this message translates to:
-  /// **'Можно оставить пустым — название, бренд и фото подтянутся из Open Food Facts в фоне, если есть сеть.'**
+  /// **'Можно оставить пустым — название, бренд и фото подтянутся из Open Food Facts, если есть интернет.'**
   String get unknownNameHelper;
 
   /// No description provided for @unknownAddButton.
@@ -1250,19 +1250,19 @@ abstract class AppLocalizations {
   /// No description provided for @tryReminderOn.
   ///
   /// In ru, this message translates to:
-  /// **'Напоминаем вечером в окне {start}–{end}'**
+  /// **'Напоминаем вечером, с {start} до {end}'**
   String tryReminderOn(String start, String end);
 
   /// No description provided for @tryReminderOff.
   ///
   /// In ru, this message translates to:
-  /// **'Напоминания выключены — очередь работает, но мы не напомним.'**
+  /// **'Напоминания выключены — очередь работает, но напоминать не будем.'**
   String get tryReminderOff;
 
   /// No description provided for @tryReminderDenied.
   ///
   /// In ru, this message translates to:
-  /// **'Уведомления запрещены — напоминаний не будет. Очередь работает; разрешить уведомления можно в настройках телефона.'**
+  /// **'Уведомления запрещены — напоминаний не будет. Очередь работает; включить уведомления можно в настройках телефона.'**
   String get tryReminderDenied;
 
   /// No description provided for @trySwipeRate.
@@ -1304,7 +1304,7 @@ abstract class AppLocalizations {
   /// No description provided for @reminderChannelDescription.
   ///
   /// In ru, this message translates to:
-  /// **'Неточное вечернее напоминание о очереди «На пробу»'**
+  /// **'Неточное вечернее напоминание об очереди «На пробу»'**
   String get reminderChannelDescription;
 
   /// No description provided for @groupTitle.
@@ -1328,7 +1328,7 @@ abstract class AppLocalizations {
   /// No description provided for @groupImportHint.
   ///
   /// In ru, this message translates to:
-  /// **'Файл экспорта TasteMemory (JSON) — «подарок базы» от участников группы или ваш личный бэкап.'**
+  /// **'Файл экспорта TasteMemory (JSON) — «подарок базы» от участников группы или ваша личная резервная копия.'**
   String get groupImportHint;
 
   /// No description provided for @createGroupTitle.
@@ -1382,7 +1382,7 @@ abstract class AppLocalizations {
   /// No description provided for @d1Body.
   ///
   /// In ru, this message translates to:
-  /// **'В группе участники увидят:\n• ваше имя и аватар (эмодзи или фото);\n• ваши вердикты «Беру / Нейтрально / Не беру», звёзды и заметки в пространстве «Группа»;\n• названия, бренды и фото товаров из групповой базы.\n\nОни НЕ увидят ваши личные вердикты, личные заметки и очередь «На пробу».\n\nФайлы — открытый JSON без шифрования: любой, у кого есть файл или доступ к папке синхронизации, прочитает данные группы (включая ваш аватар).'**
+  /// **'В группе участники увидят:\n• ваше имя и аватар (эмодзи или фото);\n• ваши вердикты «Беру / Нейтрально / Не беру», звёзды и заметки в группе;\n• названия, бренды и фото товаров из групповой базы.\n\nОни НЕ увидят ваши личные вердикты, заметки и очередь «На пробу».\n\nГрупповые файлы — открытый JSON без шифрования: любой, у кого есть файл или доступ к папке синхронизации, прочитает данные группы, включая ваш аватар.'**
   String get d1Body;
 
   /// No description provided for @d1Check.
@@ -1412,8 +1412,20 @@ abstract class AppLocalizations {
   /// No description provided for @inviteBody.
   ///
   /// In ru, this message translates to:
-  /// **'Покажите этот QR тому, кого приглашаете. Он содержит ID группы и открытый ключ приглашения.'**
+  /// **'Покажите QR или отправьте ссылку тому, кого приглашаете. Не пересылайте приглашение посторонним: оно открывает доступ к группе.'**
   String get inviteBody;
+
+  /// No description provided for @inviteShare.
+  ///
+  /// In ru, this message translates to:
+  /// **'Поделиться'**
+  String get inviteShare;
+
+  /// No description provided for @inviteShareFailed.
+  ///
+  /// In ru, this message translates to:
+  /// **'Не удалось открыть меню «Поделиться»'**
+  String get inviteShareFailed;
 
   /// No description provided for @inviteSaveFile.
   ///
@@ -1574,7 +1586,7 @@ abstract class AppLocalizations {
   /// No description provided for @groupSyncAction.
   ///
   /// In ru, this message translates to:
-  /// **'Синк сейчас'**
+  /// **'Синхронизация'**
   String get groupSyncAction;
 
   /// No description provided for @joinPairingTitle.
@@ -1700,7 +1712,7 @@ abstract class AppLocalizations {
   /// No description provided for @syncFailed.
   ///
   /// In ru, this message translates to:
-  /// **'Не удалось синхронизироваться: {error}'**
+  /// **'Ошибка синхронизации: {error}'**
   String syncFailed(String error);
 
   /// No description provided for @syncDoneNoChanges.
@@ -1712,7 +1724,7 @@ abstract class AppLocalizations {
   /// No description provided for @syncPeerChanged.
   ///
   /// In ru, this message translates to:
-  /// **'Изменения с {name}: товаров {products}, вердиктов {verdicts}, фото {photos}'**
+  /// **'Получено от {name}: товаров — {products}, вердиктов — {verdicts}, фото — {photos}'**
   String syncPeerChanged(String name, int products, int verdicts, int photos);
 
   /// No description provided for @syncPeerNoChanges.
@@ -1760,7 +1772,7 @@ abstract class AppLocalizations {
   /// No description provided for @groupExportHint.
   ///
   /// In ru, this message translates to:
-  /// **'Экспортирует групповые вердикты всех участников. Личное в файл не попадёт.'**
+  /// **'В файл попадут только групповые вердикты всех участников. Личное не попадёт.'**
   String get groupExportHint;
 
   /// No description provided for @exportSaved.
@@ -1802,13 +1814,13 @@ abstract class AppLocalizations {
   /// No description provided for @importPreviewKindPersonal.
   ///
   /// In ru, this message translates to:
-  /// **'Личный бэкап (только личные вердикты)'**
+  /// **'Личная резервная копия (только личные вердикты)'**
   String get importPreviewKindPersonal;
 
   /// No description provided for @importPreviewForeign.
   ///
   /// In ru, this message translates to:
-  /// **'Группа «{name}» чужая — её авторы и вердикты вольются в вашу группу, а ваша группа сохранит своё название и ключ.'**
+  /// **'Это группа «{name}» с другого устройства — её авторы и вердикты добавятся в вашу группу, а ваша группа сохранит название и ключ.'**
   String importPreviewForeign(String name);
 
   /// No description provided for @importPreviewNewGroup.
@@ -1945,19 +1957,19 @@ abstract class AppLocalizations {
   /// No description provided for @importIssuePersonalHasManifest.
   ///
   /// In ru, this message translates to:
-  /// **'Личный бэкап содержит данные группы.'**
+  /// **'Личная резервная копия содержит данные группы.'**
   String get importIssuePersonalHasManifest;
 
   /// No description provided for @importIssuePersonalHasGroup.
   ///
   /// In ru, this message translates to:
-  /// **'Личный бэкап содержит групповые вердикты.'**
+  /// **'Личная резервная копия содержит групповые вердикты.'**
   String get importIssuePersonalHasGroup;
 
   /// No description provided for @importIssuePersonalIdentityWithGroups.
   ///
   /// In ru, this message translates to:
-  /// **'Нельзя восстановить другой профиль из личного бэкапа, пока на устройстве есть группы. Сначала выйдите из групп и удалите их с устройства, затем повторите импорт.'**
+  /// **'Нельзя восстановить другой профиль из личной резервной копии, пока на устройстве есть группы. Сначала выйдите из групп и удалите их с устройства, затем повторите импорт.'**
   String get importIssuePersonalIdentityWithGroups;
 
   /// No description provided for @importIssueProductIdentity.
@@ -2089,7 +2101,7 @@ abstract class AppLocalizations {
   /// No description provided for @importIssuePersonalHasLists.
   ///
   /// In ru, this message translates to:
-  /// **'Личный бэкап содержит списки покупок.'**
+  /// **'Личная резервная копия содержит списки покупок.'**
   String get importIssuePersonalHasLists;
 
   /// No description provided for @importIssueShoppingListWrongGroup.
@@ -2371,13 +2383,13 @@ abstract class AppLocalizations {
   /// No description provided for @settingsRemindersEnabled.
   ///
   /// In ru, this message translates to:
-  /// **'Напоминать о очереди «На пробу»'**
+  /// **'Напоминать об очереди «На пробу»'**
   String get settingsRemindersEnabled;
 
   /// No description provided for @settingsReminderWindow.
   ///
   /// In ru, this message translates to:
-  /// **'Окно напоминания'**
+  /// **'Когда напоминать'**
   String get settingsReminderWindow;
 
   /// No description provided for @settingsReminderFrom.
@@ -2395,7 +2407,7 @@ abstract class AppLocalizations {
   /// No description provided for @settingsReminderNote.
   ///
   /// In ru, this message translates to:
-  /// **'Напоминание неточное (без точных будильников): система доставит его в выбранном окне. Оно переживает перезапуск приложения и перезагрузку телефона.'**
+  /// **'Напоминание неточное: система доставит его в выбранном интервале, даже после перезапуска приложения или телефона.'**
   String get settingsReminderNote;
 
   /// No description provided for @settingsNotificationsOn.
@@ -2443,19 +2455,19 @@ abstract class AppLocalizations {
   /// No description provided for @settingsBackupPersonal.
   ///
   /// In ru, this message translates to:
-  /// **'Бэкап личного'**
+  /// **'Личная резервная копия'**
   String get settingsBackupPersonal;
 
   /// No description provided for @settingsBackupPersonalNote.
   ///
   /// In ru, this message translates to:
-  /// **'Личное: вердикты, товары и профиль. ZIP с фото — полный бэкап; JSON — только метаданные. Храните файл в надёжном месте: в нём ваши личные заметки.'**
+  /// **'Личное: вердикты, товары и профиль. ZIP с фото — полная резервная копия; JSON — только метаданные. Храните файл в надёжном месте: в нём ваши личные заметки.'**
   String get settingsBackupPersonalNote;
 
   /// No description provided for @settingsBackupPersonalWithPhotos.
   ///
   /// In ru, this message translates to:
-  /// **'Личный бэкап с фото (ZIP)'**
+  /// **'Резервная копия с фото (ZIP)'**
   String get settingsBackupPersonalWithPhotos;
 
   /// No description provided for @settingsBackupPersonalJson.
@@ -2467,25 +2479,25 @@ abstract class AppLocalizations {
   /// No description provided for @settingsBackupNever.
   ///
   /// In ru, this message translates to:
-  /// **'Личный бэкап ещё не делался'**
+  /// **'Резервная копия ещё не делалась'**
   String get settingsBackupNever;
 
   /// No description provided for @settingsBackupLast.
   ///
   /// In ru, this message translates to:
-  /// **'Последний личный бэкап: {date}'**
+  /// **'Последняя резервная копия: {date}'**
   String settingsBackupLast(String date);
 
   /// No description provided for @settingsBackupLastOverdue.
   ///
   /// In ru, this message translates to:
-  /// **'Последний личный бэкап: {date} — пора обновить'**
+  /// **'Последняя резервная копия: {date} — пора обновить'**
   String settingsBackupLastOverdue(String date);
 
   /// No description provided for @backupReminderTitle.
   ///
   /// In ru, this message translates to:
-  /// **'Давно не делали личный бэкап'**
+  /// **'Давно не делали резервную копию'**
   String get backupReminderTitle;
 
   /// No description provided for @backupReminderBody.
@@ -2497,7 +2509,7 @@ abstract class AppLocalizations {
   /// No description provided for @backupReminderAction.
   ///
   /// In ru, this message translates to:
-  /// **'Сохранить бэкап'**
+  /// **'Сохранить резервную копию'**
   String get backupReminderAction;
 
   /// No description provided for @backupReminderLater.
@@ -2509,7 +2521,7 @@ abstract class AppLocalizations {
   /// No description provided for @settingsBackupSaved.
   ///
   /// In ru, this message translates to:
-  /// **'Бэкап сохранён: {name}'**
+  /// **'Резервная копия сохранена: {name}'**
   String settingsBackupSaved(String name);
 
   /// No description provided for @settingsAbout.
@@ -2521,7 +2533,7 @@ abstract class AppLocalizations {
   /// No description provided for @settingsVersion.
   ///
   /// In ru, this message translates to:
-  /// **'TasteMemory {version} · офлайн-first, без аккаунтов и серверов'**
+  /// **'TasteMemory {version} · работает офлайн, без аккаунтов и серверов'**
   String settingsVersion(String version);
 
   /// No description provided for @settingsLicenses.
@@ -2581,7 +2593,7 @@ abstract class AppLocalizations {
   /// No description provided for @trustRolesTitle.
   ///
   /// In ru, this message translates to:
-  /// **'Роли (мягкие)'**
+  /// **'Роли участников'**
   String get trustRolesTitle;
 
   /// No description provided for @trustRolesBody.
@@ -2601,6 +2613,18 @@ abstract class AppLocalizations {
   /// In ru, this message translates to:
   /// **'База — это JSON-файлы с версией схемы. Любой, у кого есть файл или доступ к папке, может прочитать данные группы. Личное не покидает телефон физически: оно не попадает ни в экспорт группы, ни в синхронизацию.'**
   String get trustOpenBody;
+
+  /// No description provided for @trustInviteKeyTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Ключ приглашения'**
+  String get trustInviteKeyTitle;
+
+  /// No description provided for @trustInviteKeyBody.
+  ///
+  /// In ru, this message translates to:
+  /// **'В QR-коде и ссылке-приглашении есть ID группы и ключ доступа. Он не шифрует данные, а подтверждает, что устройства синхронизируют одну и ту же группу. Кто получил приглашение, получает доступ к группе — отправляйте его только своим.'**
+  String get trustInviteKeyBody;
 
   /// No description provided for @trustWhatTitle.
   ///
@@ -2695,7 +2719,7 @@ abstract class AppLocalizations {
   /// No description provided for @shoppingDeleteGroupBody.
   ///
   /// In ru, this message translates to:
-  /// **'Список и все его позиции будут удалены у всех участников группы при следующей синхронизации. Прогресс покупок на этом телефоне тоже.'**
+  /// **'Список и все его позиции будут удалены у всех участников группы при следующей синхронизации. Прогресс на этом телефоне тоже сбросится.'**
   String get shoppingDeleteGroupBody;
 
   /// No description provided for @shoppingDeleteConfirm.
@@ -2707,19 +2731,19 @@ abstract class AppLocalizations {
   /// No description provided for @shoppingActiveBadge.
   ///
   /// In ru, this message translates to:
-  /// **'покупки начаты'**
+  /// **'идёт покупка'**
   String get shoppingActiveBadge;
 
   /// No description provided for @shoppingStatusActive.
   ///
   /// In ru, this message translates to:
-  /// **'Покупки начаты'**
+  /// **'Идёт покупка'**
   String get shoppingStatusActive;
 
   /// No description provided for @shoppingStatusPlanned.
   ///
   /// In ru, this message translates to:
-  /// **'Покупки не начаты'**
+  /// **'Покупка не начата'**
   String get shoppingStatusPlanned;
 
   /// No description provided for @shoppingStartAction.
@@ -2743,7 +2767,7 @@ abstract class AppLocalizations {
   /// No description provided for @shoppingFinishConfirmBody.
   ///
   /// In ru, this message translates to:
-  /// **'Взятое будет сброшено, а список и товары останутся для следующих покупок.'**
+  /// **'Отметки о взятом сбросятся, а список и товары останутся для следующих покупок.'**
   String get shoppingFinishConfirmBody;
 
   /// No description provided for @shoppingFinishConfirm.
@@ -2761,19 +2785,19 @@ abstract class AppLocalizations {
   /// No description provided for @shoppingReviewSubtitle.
   ///
   /// In ru, this message translates to:
-  /// **'Куплено позиций: {count}. Можно сразу оценить товары или добавить их в «Попробовать».'**
+  /// **'Куплено позиций: {count}. Можно сразу оценить товары или добавить их в «На пробу».'**
   String shoppingReviewSubtitle(int count);
 
   /// No description provided for @shoppingReviewTryAction.
   ///
   /// In ru, this message translates to:
-  /// **'В «Попробовать»'**
+  /// **'В «На пробу»'**
   String get shoppingReviewTryAction;
 
   /// No description provided for @shoppingReviewInTry.
   ///
   /// In ru, this message translates to:
-  /// **'Уже в «Попробовать»'**
+  /// **'Уже в «На пробу»'**
   String get shoppingReviewInTry;
 
   /// No description provided for @shoppingReviewDone.
@@ -2817,6 +2841,18 @@ abstract class AppLocalizations {
   /// In ru, this message translates to:
   /// **'В каталоге пока нет товаров'**
   String get shoppingNoProducts;
+
+  /// No description provided for @shoppingNoMatches.
+  ///
+  /// In ru, this message translates to:
+  /// **'Ничего не найдено'**
+  String get shoppingNoMatches;
+
+  /// No description provided for @shoppingCreateFromQuery.
+  ///
+  /// In ru, this message translates to:
+  /// **'Создать «{name}» без кода'**
+  String shoppingCreateFromQuery(String name);
 
   /// No description provided for @shoppingManualAddAction.
   ///
@@ -3031,13 +3067,13 @@ abstract class AppLocalizations {
   /// No description provided for @shoppingScanTakeCount.
   ///
   /// In ru, this message translates to:
-  /// **'Взял(а) {count}'**
+  /// **'Отметить взятым: {count}'**
   String shoppingScanTakeCount(int count);
 
   /// No description provided for @shoppingScanTakeAll.
   ///
   /// In ru, this message translates to:
-  /// **'Взял(а) всё ({remaining})'**
+  /// **'Отметить всё ({remaining})'**
   String shoppingScanTakeAll(int remaining);
 }
 

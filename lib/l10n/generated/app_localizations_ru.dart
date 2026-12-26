@@ -124,14 +124,14 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get onboardingCameraBody =>
-      'Нужна для сканирования штрихкодов. Если откажете — останутся ввод кода и ручное добавление.';
+      'Нужна для сканирования штрихкодов. Если не разрешите — останутся ввод кода и ручное добавление.';
 
   @override
   String get onboardingNotificationsTitle => 'Уведомления';
 
   @override
   String get onboardingNotificationsBody =>
-      'Необязательны: одно неточное напоминание вечером о товарах из очереди «На пробу».';
+      'Необязательно: одно неточное вечернее напоминание о товарах из очереди «На пробу».';
 
   @override
   String get onboardingAllowNotifications => 'Разрешить уведомления';
@@ -141,7 +141,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get onboardingNotificationsDenied =>
-      'Уведомления не разрешены — можно включить позже в настройках';
+      'Уведомления не разрешены — их можно включить позже в настройках';
 
   @override
   String get onboardingContinue => 'Продолжить';
@@ -166,7 +166,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get onboardingGroupHint => 'Создадим группу на следующем шаге';
 
   @override
-  String get onboardingImport => 'Импортировать бэкап';
+  String get onboardingImport => 'Импортировать резервную копию';
 
   @override
   String get onboardingImportHint =>
@@ -174,7 +174,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get onboardingImportOnlyPersonal =>
-      'Для импорта при первом запуске нужен личный бэкап TasteMemory (JSON или ZIP). Экспорт группы можно импортировать позже в разделе «Группа».';
+      'Для импорта при первом запуске нужна личная резервная копия TasteMemory (JSON или ZIP). Экспорт группы можно импортировать позже в разделе «Группа».';
 
   @override
   String get navProducts => 'Товары';
@@ -308,7 +308,8 @@ class AppLocalizationsRu extends AppLocalizations {
   String get joinInviteConfirm => 'Войти';
 
   @override
-  String get scanOrManual => 'Не сканируется? Введите код или вручную';
+  String get scanOrManual =>
+      'Не получается отсканировать? Введите код или добавьте вручную';
 
   @override
   String get scanManualAction => 'Вручную';
@@ -323,7 +324,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String scanInviteBody(String name) {
-    return 'Это QR-приглашение в группу «$name». Войдите, чтобы настроить профиль и подключиться к группе.';
+    return 'Это приглашение в группу «$name». Войдите, чтобы настроить профиль и подключиться.';
   }
 
   @override
@@ -339,7 +340,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get unknownNameHelper =>
-      'Можно оставить пустым — название, бренд и фото подтянутся из Open Food Facts в фоне, если есть сеть.';
+      'Можно оставить пустым — название, бренд и фото подтянутся из Open Food Facts, если есть интернет.';
 
   @override
   String get unknownAddButton => 'Добавить товар';
@@ -646,16 +647,16 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String tryReminderOn(String start, String end) {
-    return 'Напоминаем вечером в окне $start–$end';
+    return 'Напоминаем вечером, с $start до $end';
   }
 
   @override
   String get tryReminderOff =>
-      'Напоминания выключены — очередь работает, но мы не напомним.';
+      'Напоминания выключены — очередь работает, но напоминать не будем.';
 
   @override
   String get tryReminderDenied =>
-      'Уведомления запрещены — напоминаний не будет. Очередь работает; разрешить уведомления можно в настройках телефона.';
+      'Уведомления запрещены — напоминаний не будет. Очередь работает; включить уведомления можно в настройках телефона.';
 
   @override
   String get trySwipeRate => 'Оценить';
@@ -678,7 +679,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get reminderChannelDescription =>
-      'Неточное вечернее напоминание о очереди «На пробу»';
+      'Неточное вечернее напоминание об очереди «На пробу»';
 
   @override
   String get groupTitle => 'Группа';
@@ -692,7 +693,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get groupImportHint =>
-      'Файл экспорта TasteMemory (JSON) — «подарок базы» от участников группы или ваш личный бэкап.';
+      'Файл экспорта TasteMemory (JSON) — «подарок базы» от участников группы или ваша личная резервная копия.';
 
   @override
   String get createGroupTitle => 'Новая группа';
@@ -720,7 +721,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get d1Body =>
-      'В группе участники увидят:\n• ваше имя и аватар (эмодзи или фото);\n• ваши вердикты «Беру / Нейтрально / Не беру», звёзды и заметки в пространстве «Группа»;\n• названия, бренды и фото товаров из групповой базы.\n\nОни НЕ увидят ваши личные вердикты, личные заметки и очередь «На пробу».\n\nФайлы — открытый JSON без шифрования: любой, у кого есть файл или доступ к папке синхронизации, прочитает данные группы (включая ваш аватар).';
+      'В группе участники увидят:\n• ваше имя и аватар (эмодзи или фото);\n• ваши вердикты «Беру / Нейтрально / Не беру», звёзды и заметки в группе;\n• названия, бренды и фото товаров из групповой базы.\n\nОни НЕ увидят ваши личные вердикты, заметки и очередь «На пробу».\n\nГрупповые файлы — открытый JSON без шифрования: любой, у кого есть файл или доступ к папке синхронизации, прочитает данные группы, включая ваш аватар.';
 
   @override
   String get d1Check =>
@@ -737,7 +738,13 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get inviteBody =>
-      'Покажите этот QR тому, кого приглашаете. Он содержит ID группы и открытый ключ приглашения.';
+      'Покажите QR или отправьте ссылку тому, кого приглашаете. Не пересылайте приглашение посторонним: оно открывает доступ к группе.';
+
+  @override
+  String get inviteShare => 'Поделиться';
+
+  @override
+  String get inviteShareFailed => 'Не удалось открыть меню «Поделиться»';
 
   @override
   String get inviteSaveFile => 'Сохранить файл-приглашение';
@@ -831,7 +838,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get groupInviteTitle => 'Пригласить участников';
 
   @override
-  String get groupSyncAction => 'Синк сейчас';
+  String get groupSyncAction => 'Синхронизация';
 
   @override
   String get joinPairingTitle => 'Подключение к группе';
@@ -908,7 +915,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String syncFailed(String error) {
-    return 'Не удалось синхронизироваться: $error';
+    return 'Ошибка синхронизации: $error';
   }
 
   @override
@@ -917,7 +924,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String syncPeerChanged(String name, int products, int verdicts, int photos) {
-    return 'Изменения с $name: товаров $products, вердиктов $verdicts, фото $photos';
+    return 'Получено от $name: товаров — $products, вердиктов — $verdicts, фото — $photos';
   }
 
   @override
@@ -950,7 +957,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get groupExportHint =>
-      'Экспортирует групповые вердикты всех участников. Личное в файл не попадёт.';
+      'В файл попадут только групповые вердикты всех участников. Личное не попадёт.';
 
   @override
   String exportSaved(String name) {
@@ -980,11 +987,11 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get importPreviewKindPersonal =>
-      'Личный бэкап (только личные вердикты)';
+      'Личная резервная копия (только личные вердикты)';
 
   @override
   String importPreviewForeign(String name) {
-    return 'Группа «$name» чужая — её авторы и вердикты вольются в вашу группу, а ваша группа сохранит своё название и ключ.';
+    return 'Это группа «$name» с другого устройства — её авторы и вердикты добавятся в вашу группу, а ваша группа сохранит название и ключ.';
   }
 
   @override
@@ -1077,15 +1084,15 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get importIssuePersonalHasManifest =>
-      'Личный бэкап содержит данные группы.';
+      'Личная резервная копия содержит данные группы.';
 
   @override
   String get importIssuePersonalHasGroup =>
-      'Личный бэкап содержит групповые вердикты.';
+      'Личная резервная копия содержит групповые вердикты.';
 
   @override
   String get importIssuePersonalIdentityWithGroups =>
-      'Нельзя восстановить другой профиль из личного бэкапа, пока на устройстве есть группы. Сначала выйдите из групп и удалите их с устройства, затем повторите импорт.';
+      'Нельзя восстановить другой профиль из личной резервной копии, пока на устройстве есть группы. Сначала выйдите из групп и удалите их с устройства, затем повторите импорт.';
 
   @override
   String get importIssueProductIdentity =>
@@ -1164,7 +1171,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get importIssuePersonalHasLists =>
-      'Личный бэкап содержит списки покупок.';
+      'Личная резервная копия содержит списки покупок.';
 
   @override
   String get importIssueShoppingListWrongGroup =>
@@ -1321,10 +1328,10 @@ class AppLocalizationsRu extends AppLocalizations {
   String get settingsRemindersSection => 'Напоминания';
 
   @override
-  String get settingsRemindersEnabled => 'Напоминать о очереди «На пробу»';
+  String get settingsRemindersEnabled => 'Напоминать об очереди «На пробу»';
 
   @override
-  String get settingsReminderWindow => 'Окно напоминания';
+  String get settingsReminderWindow => 'Когда напоминать';
 
   @override
   String get settingsReminderFrom => 'с';
@@ -1334,7 +1341,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get settingsReminderNote =>
-      'Напоминание неточное (без точных будильников): система доставит его в выбранном окне. Оно переживает перезапуск приложения и перезагрузку телефона.';
+      'Напоминание неточное: система доставит его в выбранном интервале, даже после перезапуска приложения или телефона.';
 
   @override
   String get settingsNotificationsOn => 'Уведомления разрешены';
@@ -1359,47 +1366,47 @@ class AppLocalizationsRu extends AppLocalizations {
       'Названия, бренды и фото некоторых товаров приходят из Open Food Facts (openfoodfacts.org) под лицензией ODbL (opendatacommons.org/licenses/odbl). Приложение полностью работает и без сети.';
 
   @override
-  String get settingsBackupPersonal => 'Бэкап личного';
+  String get settingsBackupPersonal => 'Личная резервная копия';
 
   @override
   String get settingsBackupPersonalNote =>
-      'Личное: вердикты, товары и профиль. ZIP с фото — полный бэкап; JSON — только метаданные. Храните файл в надёжном месте: в нём ваши личные заметки.';
+      'Личное: вердикты, товары и профиль. ZIP с фото — полная резервная копия; JSON — только метаданные. Храните файл в надёжном месте: в нём ваши личные заметки.';
 
   @override
-  String get settingsBackupPersonalWithPhotos => 'Личный бэкап с фото (ZIP)';
+  String get settingsBackupPersonalWithPhotos => 'Резервная копия с фото (ZIP)';
 
   @override
   String get settingsBackupPersonalJson => 'Только JSON (без фото)';
 
   @override
-  String get settingsBackupNever => 'Личный бэкап ещё не делался';
+  String get settingsBackupNever => 'Резервная копия ещё не делалась';
 
   @override
   String settingsBackupLast(String date) {
-    return 'Последний личный бэкап: $date';
+    return 'Последняя резервная копия: $date';
   }
 
   @override
   String settingsBackupLastOverdue(String date) {
-    return 'Последний личный бэкап: $date — пора обновить';
+    return 'Последняя резервная копия: $date — пора обновить';
   }
 
   @override
-  String get backupReminderTitle => 'Давно не делали личный бэкап';
+  String get backupReminderTitle => 'Давно не делали резервную копию';
 
   @override
   String get backupReminderBody =>
       'Сохраните копию с фото — её можно будет открыть в TasteMemory даже после переустановки.';
 
   @override
-  String get backupReminderAction => 'Сохранить бэкап';
+  String get backupReminderAction => 'Сохранить резервную копию';
 
   @override
   String get backupReminderLater => 'Позже';
 
   @override
   String settingsBackupSaved(String name) {
-    return 'Бэкап сохранён: $name';
+    return 'Резервная копия сохранена: $name';
   }
 
   @override
@@ -1407,7 +1414,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String settingsVersion(String version) {
-    return 'TasteMemory $version · офлайн-first, без аккаунтов и серверов';
+    return 'TasteMemory $version · работает офлайн, без аккаунтов и серверов';
   }
 
   @override
@@ -1442,7 +1449,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get licensesLoadFailed => 'Не удалось загрузить текст лицензии';
 
   @override
-  String get trustRolesTitle => 'Роли (мягкие)';
+  String get trustRolesTitle => 'Роли участников';
 
   @override
   String get trustRolesBody =>
@@ -1454,6 +1461,13 @@ class AppLocalizationsRu extends AppLocalizations {
   @override
   String get trustOpenBody =>
       'База — это JSON-файлы с версией схемы. Любой, у кого есть файл или доступ к папке, может прочитать данные группы. Личное не покидает телефон физически: оно не попадает ни в экспорт группы, ни в синхронизацию.';
+
+  @override
+  String get trustInviteKeyTitle => 'Ключ приглашения';
+
+  @override
+  String get trustInviteKeyBody =>
+      'В QR-коде и ссылке-приглашении есть ID группы и ключ доступа. Он не шифрует данные, а подтверждает, что устройства синхронизируют одну и ту же группу. Кто получил приглашение, получает доступ к группе — отправляйте его только своим.';
 
   @override
   String get trustWhatTitle => 'Что видят другие';
@@ -1504,19 +1518,19 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get shoppingDeleteGroupBody =>
-      'Список и все его позиции будут удалены у всех участников группы при следующей синхронизации. Прогресс покупок на этом телефоне тоже.';
+      'Список и все его позиции будут удалены у всех участников группы при следующей синхронизации. Прогресс на этом телефоне тоже сбросится.';
 
   @override
   String get shoppingDeleteConfirm => 'Удалить';
 
   @override
-  String get shoppingActiveBadge => 'покупки начаты';
+  String get shoppingActiveBadge => 'идёт покупка';
 
   @override
-  String get shoppingStatusActive => 'Покупки начаты';
+  String get shoppingStatusActive => 'Идёт покупка';
 
   @override
-  String get shoppingStatusPlanned => 'Покупки не начаты';
+  String get shoppingStatusPlanned => 'Покупка не начата';
 
   @override
   String get shoppingStartAction => 'Начать покупки';
@@ -1529,7 +1543,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get shoppingFinishConfirmBody =>
-      'Взятое будет сброшено, а список и товары останутся для следующих покупок.';
+      'Отметки о взятом сбросятся, а список и товары останутся для следующих покупок.';
 
   @override
   String get shoppingFinishConfirm => 'Завершить';
@@ -1539,14 +1553,14 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String shoppingReviewSubtitle(int count) {
-    return 'Куплено позиций: $count. Можно сразу оценить товары или добавить их в «Попробовать».';
+    return 'Куплено позиций: $count. Можно сразу оценить товары или добавить их в «На пробу».';
   }
 
   @override
-  String get shoppingReviewTryAction => 'В «Попробовать»';
+  String get shoppingReviewTryAction => 'В «На пробу»';
 
   @override
-  String get shoppingReviewInTry => 'Уже в «Попробовать»';
+  String get shoppingReviewInTry => 'Уже в «На пробу»';
 
   @override
   String get shoppingReviewDone => 'Готово';
@@ -1572,6 +1586,14 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get shoppingNoProducts => 'В каталоге пока нет товаров';
+
+  @override
+  String get shoppingNoMatches => 'Ничего не найдено';
+
+  @override
+  String shoppingCreateFromQuery(String name) {
+    return 'Создать «$name» без кода';
+  }
 
   @override
   String get shoppingManualAddAction => 'Создать товар без кода';
@@ -1696,11 +1718,11 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String shoppingScanTakeCount(int count) {
-    return 'Взял(а) $count';
+    return 'Отметить взятым: $count';
   }
 
   @override
   String shoppingScanTakeAll(int remaining) {
-    return 'Взял(а) всё ($remaining)';
+    return 'Отметить всё ($remaining)';
   }
 }
