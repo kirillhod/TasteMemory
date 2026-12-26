@@ -308,11 +308,51 @@ class AppLocalizationsRu extends AppLocalizations {
   String get joinInviteConfirm => 'Войти';
 
   @override
+  String get joinQrTitle => 'Вход в группу по QR';
+
+  @override
+  String get joinQrBody =>
+      'Отсканируйте QR-приглашение камерой или выберите изображение со скриншотом из галереи.';
+
+  @override
+  String get joinQrPickImage => 'Выбрать изображение из галереи';
+
+  @override
+  String get joinQrScanCamera => 'Сканировать камерой';
+
+  @override
+  String get joinQrPickFile => 'Открыть файл приглашения';
+
+  @override
+  String get joinQrNoInvite => 'На изображении не найдено QR-приглашение';
+
+  @override
+  String get joinQrNotInviteFile => 'Это не файл приглашения TasteMemory';
+
+  @override
+  String get joinQrDecoding => 'Распознаём изображение…';
+
+  @override
   String get scanOrManual =>
       'Не получается отсканировать? Введите код или добавьте вручную';
 
   @override
   String get scanManualAction => 'Вручную';
+
+  @override
+  String get scanFromGallery => 'Из галереи';
+
+  @override
+  String get scanImageNoCode => 'На изображении не найден штрихкод или QR-код';
+
+  @override
+  String get scanImageFailed => 'Не удалось распознать изображение';
+
+  @override
+  String get scanInviteHint => 'Наведите камеру на QR-приглашение';
+
+  @override
+  String get scanNotInvite => 'Это не QR-приглашение';
 
   @override
   String scanUnknownBody(String value) {

@@ -31,9 +31,12 @@ String scanFormatLabel(BarcodeFormat format) => switch (format) {
   _ => format.name,
 };
 
-/// Picks the first camera barcode that TasteMemory supports and that carries a
-/// non-empty payload. Returns `null` when a frame contains nothing usable.
-ScannedCode? pickScannedCode(Iterable<Barcode> barcodes, DateTime capturedAt) {
+/// All supported barcodes with a non-empty payload, in detection order.
+List<ScannedCode> scannedCodesFromBarcodes(
+  Iterable<Barcode> barcodes,
+  DateTime capturedAt,
+) {
+  final List<ScannedCode> codes = <ScannedCode>[];
   for (final Barcode barcode in barcodes) {
     final String? value = barcode.rawValue;
     if (value == null || value.isEmpty) {
@@ -42,11 +45,23 @@ ScannedCode? pickScannedCode(Iterable<Barcode> barcodes, DateTime capturedAt) {
     if (!isSupportedScanFormat(barcode.format)) {
       continue;
     }
-    return ScannedCode(
-      value: value,
-      format: barcode.format,
-      capturedAt: capturedAt,
+    codes.add(
+      ScannedCode(
+        value: value,
+        format: barcode.format,
+        capturedAt: capturedAt,
+      ),
     );
   }
-  return null;
+  return codes;
+}
+
+/// Picks the first camera barcode that TasteMemory supports and that carries a
+/// non-empty payload. Returns `null` when a frame contains nothing usable.
+ScannedCode? pickScannedCode(Iterable<Barcode> barcodes, DateTime capturedAt) {
+  final List<ScannedCode> codes = scannedCodesFromBarcodes(
+    barcodes,
+    capturedAt,
+  );
+  return codes.isEmpty ? null : codes.first;
 }

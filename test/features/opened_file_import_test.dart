@@ -6,7 +6,9 @@ import 'package:mobile_scanner/mobile_scanner.dart';
 import 'package:tastememory/core/files/opened_file.dart';
 import 'package:tastememory/core/models/models.dart';
 import 'package:tastememory/core/sync_core/export_format.dart';
+import 'package:tastememory/core/sync_core/invite.dart';
 import 'package:tastememory/features/group/import_preview_screen.dart';
+import 'package:tastememory/features/group/join_group_screen.dart';
 import 'package:tastememory/features/scanner/application/scanner_providers.dart';
 import 'package:tastememory/features/shell/home_shell.dart';
 
@@ -140,6 +142,41 @@ void main() {
     expect(find.byType(ImportPreviewScreen), findsNothing);
     expect(find.text('Импорт невозможен'), findsOneWidget);
     expect(find.textContaining('не файл экспорта TasteMemory'), findsOneWidget);
+    await unmountApp(tester);
+  });
+
+  testWidgets('opened invite file JSON opens the join group screen (ADR-053)', (
+    WidgetTester tester,
+  ) async {
+    useTallViewport(tester);
+    final TestHarness h = TestHarness();
+    addTearDown(h.close);
+    await h.onboard(withFamily: false);
+    const Invite invite = Invite(
+      groupId: '11111111-1111-4111-8111-111111111111',
+      groupName: 'Семья',
+      key: '0123456789abcdef0123456789abcdef',
+    );
+    h.openedFiles.enqueue(
+      OpenedFilePayload(
+        status: OpenedFileStatus.ok,
+        name: 'tastememory-invite-20261227-1200.json',
+        bytes: Uint8List.fromList(utf8.encode(jsonEncode(invite.toJson()))),
+      ),
+    );
+
+    await tester.pumpWidget(
+      wrapApp(
+        h,
+        const HomeShell(),
+        overrides: [
+          scannerControllerProvider.overrideWithValue(_FakeScannerController()),
+        ],
+      ),
+    );
+    await _pumpShell(tester);
+    expect(find.byType(JoinGroupScreen), findsOneWidget);
+    expect(find.text('Семья'), findsOneWidget);
     await unmountApp(tester);
   });
 }

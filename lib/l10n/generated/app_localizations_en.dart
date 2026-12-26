@@ -308,10 +308,50 @@ class AppLocalizationsEn extends AppLocalizations {
   String get joinInviteConfirm => 'Join';
 
   @override
+  String get joinQrTitle => 'Join group by QR';
+
+  @override
+  String get joinQrBody =>
+      'Scan the QR invite with the camera or pick a screenshot image from the gallery.';
+
+  @override
+  String get joinQrPickImage => 'Pick an image from the gallery';
+
+  @override
+  String get joinQrScanCamera => 'Scan with camera';
+
+  @override
+  String get joinQrPickFile => 'Open invite file';
+
+  @override
+  String get joinQrNoInvite => 'No QR invite found in the image';
+
+  @override
+  String get joinQrNotInviteFile => 'This is not a TasteMemory invite file';
+
+  @override
+  String get joinQrDecoding => 'Reading the image…';
+
+  @override
   String get scanOrManual => 'Can’t scan? Enter the code or add manually';
 
   @override
   String get scanManualAction => 'Manually';
+
+  @override
+  String get scanFromGallery => 'From gallery';
+
+  @override
+  String get scanImageNoCode => 'No barcode or QR code found in the image';
+
+  @override
+  String get scanImageFailed => 'Could not read the image';
+
+  @override
+  String get scanInviteHint => 'Point the camera at the QR invite';
+
+  @override
+  String get scanNotInvite => 'This is not a QR invite';
 
   @override
   String scanUnknownBody(String value) {

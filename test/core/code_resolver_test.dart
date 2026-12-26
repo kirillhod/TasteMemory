@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mobile_scanner/mobile_scanner.dart';
 import 'package:tastememory/core/barcode/code_resolver.dart';
@@ -190,6 +192,23 @@ void main() {
       expect(Invite.tryParse('tastememory://invite?key=k'), isNull);
       expect(Invite.tryParse('tastememory://other?group_id=g&key=k'), isNull);
       expect(Invite.tryParse('just text'), isNull);
+    });
+
+    test('invite file JSON parses back to the same invite', () {
+      const Invite invite = Invite(
+        groupId: 'g-123',
+        groupName: 'Наша семья',
+        key: '0123456789abcdef0123456789abcdef',
+      );
+      final String json = jsonEncode(invite.toJson());
+      final Invite? parsed = Invite.tryParse(json);
+      expect(parsed, isNotNull);
+      expect(parsed!.groupId, invite.groupId);
+      expect(parsed.groupName, invite.groupName);
+      expect(parsed.key, invite.key);
+      expect(Invite.tryParse('{"format":"tastememory.export"}'), isNull);
+      expect(Invite.tryParse('{"group_id":"g"}'), isNull);
+      expect(Invite.tryParse('{broken'), isNull);
     });
   });
 

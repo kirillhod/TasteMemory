@@ -10,6 +10,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:tastememory/core/data/tastememory_repository.dart';
 import 'package:tastememory/core/files/device_identity.dart';
+import 'package:tastememory/core/files/gallery_image_picker.dart';
 import 'package:tastememory/core/files/invite_link.dart';
 import 'package:tastememory/core/files/opened_file.dart';
 import 'package:tastememory/core/files/share_gateway.dart';
@@ -23,6 +24,8 @@ import 'package:tastememory/core/reminders/reminder_gateway.dart';
 import 'package:tastememory/core/sync_core/hotspot.dart';
 import 'package:tastememory/core/sync_core/lan_sync.dart';
 import 'package:tastememory/core/theme/app_theme.dart';
+import 'package:tastememory/features/scanner/application/scanner_providers.dart';
+import 'package:tastememory/features/scanner/domain/scan_code.dart';
 import 'package:tastememory/l10n/generated/app_localizations.dart';
 
 class FakeReminderGateway implements ReminderGateway {
@@ -224,6 +227,44 @@ class FakeShareGateway implements ShareGateway {
   }
 }
 
+class FakeGalleryImagePicker implements GalleryImagePicker {
+  String? nextPath;
+  int calls = 0;
+  Object? nextError;
+
+  @override
+  Future<String?> pickFromGallery() async {
+    calls++;
+    final Object? error = nextError;
+    if (error != null) {
+      nextError = null;
+      throw error;
+    }
+    final String? path = nextPath;
+    nextPath = null;
+    return path;
+  }
+}
+
+class FakeImageCodeDecoder implements ImageCodeDecoder {
+  List<ScannedCode> nextCodes = const <ScannedCode>[];
+  String? lastPath;
+  int calls = 0;
+  Object? nextError;
+
+  @override
+  Future<List<ScannedCode>> decodeImage(String path) async {
+    calls++;
+    lastPath = path;
+    final Object? error = nextError;
+    if (error != null) {
+      nextError = null;
+      throw error;
+    }
+    return nextCodes;
+  }
+}
+
 class FakeInviteLinkGateway implements InviteLinkGateway {
   String? pending;
   void Function()? _handler;
@@ -382,6 +423,8 @@ class TestHarness {
   FakeOpenedFileGateway openedFiles = FakeOpenedFileGateway();
   FakeShareGateway share = FakeShareGateway();
   FakeInviteLinkGateway inviteLinks = FakeInviteLinkGateway();
+  FakeGalleryImagePicker gallery = FakeGalleryImagePicker();
+  FakeImageCodeDecoder imageDecoder = FakeImageCodeDecoder();
   FakeLanSyncService lan = FakeLanSyncService();
   FakeHotspotService hotspot = FakeHotspotService();
 
@@ -431,6 +474,8 @@ Widget wrapApp(
     openedFileGatewayProvider.overrideWithValue(h.openedFiles),
     shareGatewayProvider.overrideWithValue(h.share),
     inviteLinkGatewayProvider.overrideWithValue(h.inviteLinks),
+    galleryImagePickerProvider.overrideWithValue(h.gallery),
+    imageCodeDecoderProvider.overrideWithValue(h.imageDecoder),
     lanSyncProvider.overrideWithValue(h.lan),
     hotspotProvider.overrideWithValue(h.hotspot),
     ...overrides,

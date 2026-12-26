@@ -116,9 +116,22 @@
   "joinGroupTitle": "Вход в группу",
   "joinGroupSubmit": "Войти в группу",
   "joinInviteConfirm": "Войти",
+  "joinQrTitle": "Вход в группу по QR",
+  "joinQrBody": "Отсканируйте QR-приглашение камерой или выберите изображение со скриншотом из галереи.",
+  "joinQrPickImage": "Выбрать изображение из галереи",
+  "joinQrScanCamera": "Сканировать камерой",
+  "joinQrPickFile": "Открыть файл приглашения",
+  "joinQrNoInvite": "На изображении не найдено QR-приглашение",
+  "joinQrNotInviteFile": "Это не файл приглашения TasteMemory",
+  "joinQrDecoding": "Распознаём изображение…",
 
   "scanOrManual": "Не получается отсканировать? Введите код или добавьте вручную",
   "scanManualAction": "Вручную",
+  "scanFromGallery": "Из галереи",
+  "scanImageNoCode": "На изображении не найден штрихкод или QR-код",
+  "scanImageFailed": "Не удалось распознать изображение",
+  "scanInviteHint": "Наведите камеру на QR-приглашение",
+  "scanNotInvite": "Это не QR-приглашение",
   "scanUnknownBody": "Код не похож на штрихкод товара: {value}",
   "@scanUnknownBody": {
     "placeholders": { "value": { "type": "String" } }

@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:convert';
 import 'dart:typed_data';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -15,6 +16,7 @@ import '../catalog/presentation/catalog_page.dart';
 import '../group/family_page.dart';
 import '../group/import_flow.dart';
 import '../group/join_group_screen.dart';
+import '../scanner/application/scanner_providers.dart';
 import '../scanner/presentation/scanner_tab.dart';
 import '../shopping/presentation/shopping_lists_page.dart';
 import '../try_queue/try_queue_page.dart';
@@ -126,15 +128,32 @@ class _HomeShellState extends ConsumerState<HomeShell> {
           );
           return;
         case OpenedFileStatus.ok:
+          final Uint8List? bytes = payload.bytes;
+          if (bytes == null) {
+            return;
+          }
+          if (isTasteMemoryInviteFileName(payload.name)) {
+            final Invite? invite = Invite.tryParse(
+              utf8.decode(bytes, allowMalformed: true),
+            );
+            if (invite == null) {
+              ScaffoldMessenger.of(context).showSnackBar(
+                SnackBar(content: Text(AppLocalizations.of(context).joinQrNotInviteFile)),
+              );
+              return;
+            }
+            await Navigator.of(context).push(
+              MaterialPageRoute<void>(
+                builder: (BuildContext _) => JoinGroupScreen(invite: invite),
+              ),
+            );
+            return;
+          }
           if (!isTasteMemoryExportFileName(payload.name)) {
             await showImportErrorDialog(
               context,
               const ImportFormatException(ImportProblem.unsupportedFormat),
             );
-            return;
-          }
-          final Uint8List? bytes = payload.bytes;
-          if (bytes == null) {
             return;
           }
           await startImportBytesFlow(
@@ -168,8 +187,13 @@ class _HomeShellState extends ConsumerState<HomeShell> {
       ),
       bottomNavigationBar: NavigationBar(
         selectedIndex: tab.index,
-        onDestinationSelected: (int value) =>
-            ref.read(homeTabProvider.notifier).select(HomeTab.values[value]),
+        onDestinationSelected: (int value) {
+          final HomeTab next = HomeTab.values[value];
+          if (next != HomeTab.scan) {
+            ref.read(scannerPurposeProvider.notifier).reset();
+          }
+          ref.read(homeTabProvider.notifier).select(next);
+        },
         destinations: <Widget>[
           NavigationDestination(
             icon: const Icon(Icons.storefront_outlined),

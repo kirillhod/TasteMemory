@@ -7,10 +7,10 @@ import '../../../core/data/tastememory_repository.dart';
 import '../../../core/models/models.dart';
 import '../../../core/providers.dart';
 import '../../../l10n/generated/app_localizations.dart';
-import '../../shell/home_tab.dart';
 import '../create_family_screen.dart';
 import '../groups_screen.dart';
 import '../import_flow.dart';
+import '../join_qr_screen.dart';
 
 /// Display name of the active context: "Личное" or the active group name.
 String activeContextName(
@@ -96,7 +96,9 @@ class GroupContextSwitcher extends ConsumerWidget {
       return;
     }
     if (choice.action == 'join') {
-      ref.read(homeTabProvider.notifier).select(HomeTab.scan);
+      await Navigator.of(context).push(
+        MaterialPageRoute<void>(builder: (BuildContext _) => const JoinQrScreen()),
+      );
       return;
     }
     if (choice.action == 'import') {

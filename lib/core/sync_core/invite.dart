@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import '../models/models.dart';
 
 /// QR / file invite of a family group: group id + open key (SPEC S6.2).
@@ -43,10 +45,15 @@ class Invite {
     'key': key,
   };
 
-  /// Parses a scanned QR / text payload. Returns `null` for anything that is
-  /// not a TasteMemory invite, so ordinary QR codes never open the join flow.
+  /// Parses a scanned QR / text payload, an invite file JSON or an invite URI.
+  /// Returns `null` for anything that is not a TasteMemory invite, so ordinary
+  /// QR codes and foreign files never open the join flow.
   static Invite? tryParse(String raw) {
-    final Uri? uri = Uri.tryParse(raw.trim());
+    final String trimmed = raw.trim();
+    if (trimmed.startsWith('{')) {
+      return _tryParseJson(trimmed);
+    }
+    final Uri? uri = Uri.tryParse(trimmed);
     if (uri == null || uri.scheme != 'tastememory' || uri.host != 'invite') {
       return null;
     }
@@ -61,6 +68,35 @@ class Invite {
       groupName: (q['name'] == null || q['name']!.isEmpty) ? 'Группа' : q['name']!,
       key: key,
       version: int.tryParse(q['v'] ?? '1') ?? 1,
+    );
+  }
+
+  static Invite? _tryParseJson(String raw) {
+    final Object? decoded;
+    try {
+      decoded = jsonDecode(raw);
+    } on Object {
+      return null;
+    }
+    if (decoded is! Map<String, dynamic>) {
+      return null;
+    }
+    final Object? format = decoded['format'];
+    if (format != null && format != 'tastememory.invite') {
+      return null;
+    }
+    final Object? groupId = decoded['group_id'];
+    final Object? key = decoded['key'];
+    if (groupId is! String || groupId.isEmpty || key is! String || key.isEmpty) {
+      return null;
+    }
+    final Object? name = decoded['name'];
+    final Object? version = decoded['version'];
+    return Invite(
+      groupId: groupId,
+      groupName: name is String && name.isNotEmpty ? name : 'Группа',
+      key: key,
+      version: version is int ? version : int.tryParse('$version') ?? 1,
     );
   }
 }

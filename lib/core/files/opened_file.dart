@@ -51,7 +51,9 @@ class MethodChannelOpenedFileGateway implements OpenedFileGateway {
           name: name,
         );
       }
-      if (status == 'ok' && rawBytes is Uint8List && isTasteMemoryExportFileName(name)) {
+      if (status == 'ok' &&
+          rawBytes is Uint8List &&
+          (isTasteMemoryExportFileName(name) || isTasteMemoryInviteFileName(name))) {
         return OpenedFilePayload(
           status: OpenedFileStatus.ok,
           name: name,

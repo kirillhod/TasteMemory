@@ -641,6 +641,54 @@ abstract class AppLocalizations {
   /// **'Войти'**
   String get joinInviteConfirm;
 
+  /// No description provided for @joinQrTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Вход в группу по QR'**
+  String get joinQrTitle;
+
+  /// No description provided for @joinQrBody.
+  ///
+  /// In ru, this message translates to:
+  /// **'Отсканируйте QR-приглашение камерой или выберите изображение со скриншотом из галереи.'**
+  String get joinQrBody;
+
+  /// No description provided for @joinQrPickImage.
+  ///
+  /// In ru, this message translates to:
+  /// **'Выбрать изображение из галереи'**
+  String get joinQrPickImage;
+
+  /// No description provided for @joinQrScanCamera.
+  ///
+  /// In ru, this message translates to:
+  /// **'Сканировать камерой'**
+  String get joinQrScanCamera;
+
+  /// No description provided for @joinQrPickFile.
+  ///
+  /// In ru, this message translates to:
+  /// **'Открыть файл приглашения'**
+  String get joinQrPickFile;
+
+  /// No description provided for @joinQrNoInvite.
+  ///
+  /// In ru, this message translates to:
+  /// **'На изображении не найдено QR-приглашение'**
+  String get joinQrNoInvite;
+
+  /// No description provided for @joinQrNotInviteFile.
+  ///
+  /// In ru, this message translates to:
+  /// **'Это не файл приглашения TasteMemory'**
+  String get joinQrNotInviteFile;
+
+  /// No description provided for @joinQrDecoding.
+  ///
+  /// In ru, this message translates to:
+  /// **'Распознаём изображение…'**
+  String get joinQrDecoding;
+
   /// No description provided for @scanOrManual.
   ///
   /// In ru, this message translates to:
@@ -652,6 +700,36 @@ abstract class AppLocalizations {
   /// In ru, this message translates to:
   /// **'Вручную'**
   String get scanManualAction;
+
+  /// No description provided for @scanFromGallery.
+  ///
+  /// In ru, this message translates to:
+  /// **'Из галереи'**
+  String get scanFromGallery;
+
+  /// No description provided for @scanImageNoCode.
+  ///
+  /// In ru, this message translates to:
+  /// **'На изображении не найден штрихкод или QR-код'**
+  String get scanImageNoCode;
+
+  /// No description provided for @scanImageFailed.
+  ///
+  /// In ru, this message translates to:
+  /// **'Не удалось распознать изображение'**
+  String get scanImageFailed;
+
+  /// No description provided for @scanInviteHint.
+  ///
+  /// In ru, this message translates to:
+  /// **'Наведите камеру на QR-приглашение'**
+  String get scanInviteHint;
+
+  /// No description provided for @scanNotInvite.
+  ///
+  /// In ru, this message translates to:
+  /// **'Это не QR-приглашение'**
+  String get scanNotInvite;
 
   /// No description provided for @scanUnknownBody.
   ///

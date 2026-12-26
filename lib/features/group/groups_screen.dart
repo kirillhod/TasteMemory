@@ -7,10 +7,10 @@ import '../../core/providers.dart';
 import '../../core/ui/status_badge.dart';
 import '../../core/ui/verdict_style.dart';
 import '../../l10n/generated/app_localizations.dart';
-import '../shell/home_tab.dart';
 import 'create_family_screen.dart';
 import 'group_actions.dart';
 import 'import_flow.dart';
+import 'join_qr_screen.dart';
 
 enum _GroupAction { select, rename, leave, rejoin, remove }
 
@@ -69,10 +69,9 @@ class GroupsScreen extends ConsumerWidget {
                 label: Text(l10n.groupCreateAction),
               ),
               OutlinedButton.icon(
-                onPressed: () {
-                  ref.read(homeTabProvider.notifier).select(HomeTab.scan);
-                  Navigator.of(context).maybePop();
-                },
+                onPressed: () => Navigator.of(context).push(
+                  MaterialPageRoute<void>(builder: (BuildContext _) => const JoinQrScreen()),
+                ),
                 icon: const Icon(Icons.qr_code_2),
                 label: Text(l10n.groupJoinQrAction),
               ),

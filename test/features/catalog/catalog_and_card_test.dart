@@ -9,6 +9,8 @@ import 'package:tastememory/core/models/models.dart';
 import 'package:tastememory/core/off/off_client.dart';
 import 'package:tastememory/core/ui/verdict_style.dart';
 import 'package:tastememory/features/catalog/presentation/catalog_page.dart';
+import 'package:tastememory/features/group/join_qr_screen.dart';
+import 'package:tastememory/features/scanner/application/scanner_providers.dart';
 import 'package:tastememory/features/scanner/presentation/unknown_product_screen.dart';
 import 'package:tastememory/features/shell/home_tab.dart';
 import 'package:tastememory/features/verdict/presentation/product_card_screen.dart';
@@ -118,7 +120,13 @@ void main() {
       );
       await tester.tap(find.text('Войти по QR'));
       await tester.pumpAndSettle();
+      expect(find.byType(JoinQrScreen), findsOneWidget);
+      expect(find.text('Вход в группу по QR'), findsOneWidget);
+      await tester.tap(find.text('Сканировать камерой'));
+      await tester.pumpAndSettle();
+      expect(find.byType(JoinQrScreen), findsNothing);
       expect(container.read(homeTabProvider), HomeTab.scan);
+      expect(container.read(scannerPurposeProvider), ScannerPurpose.invite);
       await unmountApp(tester);
     });
 

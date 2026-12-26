@@ -158,7 +158,8 @@ class _ScannerTabState extends ConsumerState<ScannerTab> with WidgetsBindingObse
       return;
     }
     final ResolvedCode resolved = resolveBarcode(rawValue: code.value, format: code.format);
-    if (resolved is UnknownCode) {
+    if (resolved is UnknownCode &&
+        ref.read(scannerPurposeProvider) != ScannerPurpose.invite) {
       _showUnknown(resolved);
       return;
     }
@@ -185,8 +186,24 @@ class _ScannerTabState extends ConsumerState<ScannerTab> with WidgetsBindingObse
       );
   }
 
+  void _showTransient(String text) {
+    if (!mounted) {
+      return;
+    }
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(
+        SnackBar(content: Text(text), duration: const Duration(seconds: 3)),
+      );
+  }
+
   Future<void> _handleResolution(ResolvedCode resolved) async {
     if (_busy || !mounted) {
+      return;
+    }
+    if (ref.read(scannerPurposeProvider) == ScannerPurpose.invite &&
+        resolved is! InviteQrCode) {
+      _showTransient(AppLocalizations.of(context).scanNotInvite);
       return;
     }
     switch (resolved) {
@@ -214,10 +231,62 @@ class _ScannerTabState extends ConsumerState<ScannerTab> with WidgetsBindingObse
       icon: Icons.family_restroom_outlined,
     );
     if (join && mounted) {
+      if (ref.read(scannerPurposeProvider) == ScannerPurpose.invite) {
+        ref.read(scannerPurposeProvider.notifier).reset();
+      }
       await Navigator.of(context).push(
         MaterialPageRoute<void>(builder: (BuildContext _) => JoinGroupScreen(invite: invite)),
       );
     }
+  }
+
+  Future<void> _pickFromGallery() async {
+    if (_busy) {
+      return;
+    }
+    final AppLocalizations l10n = AppLocalizations.of(context);
+    _busy = true;
+    String? path;
+    List<ScannedCode> codes = const <ScannedCode>[];
+    try {
+      path = await ref.read(galleryImagePickerProvider).pickFromGallery();
+      if (path != null) {
+        codes = await ref.read(imageCodeDecoderProvider).decodeImage(path);
+      }
+    } on Object {
+      _busy = false;
+      _showTransient(l10n.scanImageFailed);
+      return;
+    }
+    _busy = false;
+    if (!mounted || path == null) {
+      return;
+    }
+    if (codes.isEmpty) {
+      _showTransient(l10n.scanImageNoCode);
+      return;
+    }
+    final bool inviteMode = ref.read(scannerPurposeProvider) == ScannerPurpose.invite;
+    if (inviteMode) {
+      for (final ScannedCode code in codes) {
+        final ResolvedCode resolved = resolveBarcode(
+          rawValue: code.value,
+          format: code.format,
+        );
+        if (resolved is InviteQrCode) {
+          await _showInvite(resolved.invite);
+          return;
+        }
+      }
+      _showTransient(l10n.joinQrNoInvite);
+      return;
+    }
+    final ScannedCode first = codes.first;
+    await _handleResolution(resolveBarcode(rawValue: first.value, format: first.format));
+  }
+
+  void _cancelInviteMode() {
+    ref.read(scannerPurposeProvider.notifier).reset();
   }
 
   Future<void> _openProductCode(ProductCode code) async {
@@ -328,6 +397,8 @@ class _ScannerTabState extends ConsumerState<ScannerTab> with WidgetsBindingObse
       ref.watch(manifestProvider),
     );
     final ShoppingList? activeShoppingList = ref.watch(activeShoppingListProvider);
+    final ScannerPurpose purpose = ref.watch(scannerPurposeProvider);
+    final bool inviteMode = purpose == ScannerPurpose.invite;
 
     return Theme(
       data: AppTheme.dark(),
@@ -352,17 +423,28 @@ class _ScannerTabState extends ConsumerState<ScannerTab> with WidgetsBindingObse
               tapToFocus: false,
               scanWindow: scanWindow,
               placeholderBuilder: (BuildContext context) => const ColoredBox(color: Colors.black),
-              errorBuilder: (BuildContext context, MobileScannerException error) => _CameraErrorView(
-                error: error,
-                onRetry: () => unawaited(_retryCamera(controller)),
-                onEnterCode: () => unawaited(_enterCode()),
-                onManual: () => unawaited(_addManually()),
-              ),
+              errorBuilder: (BuildContext context, MobileScannerException error) => inviteMode
+                  ? _CameraErrorView(
+                      error: error,
+                      onRetry: () => unawaited(_retryCamera(controller)),
+                      onManual: () => unawaited(_pickFromGallery()),
+                      manualLabel: l10n.scanFromGallery,
+                      manualIcon: Icons.photo_library_outlined,
+                    )
+                  : _CameraErrorView(
+                      error: error,
+                      onRetry: () => unawaited(_retryCamera(controller)),
+                      onEnterCode: () => unawaited(_enterCode()),
+                      onManual: () => unawaited(_addManually()),
+                    ),
               overlayBuilder: (BuildContext context, BoxConstraints constraints) => Stack(
                 fit: StackFit.expand,
                 children: <Widget>[
                   IgnorePointer(
-                    child: ScannerOverlay(hint: l10n.scanHint, subHint: l10n.tapToFocusHint),
+                    child: ScannerOverlay(
+                      hint: inviteMode ? l10n.scanInviteHint : l10n.scanHint,
+                      subHint: inviteMode ? null : l10n.tapToFocusHint,
+                    ),
                   ),
                   SafeArea(
                     child: Align(
@@ -381,7 +463,9 @@ class _ScannerTabState extends ConsumerState<ScannerTab> with WidgetsBindingObse
                               mainAxisSize: MainAxisSize.min,
                               children: <Widget>[
                                 Icon(
-                                  activeShoppingList != null
+                                  inviteMode
+                                      ? Icons.qr_code_2
+                                      : activeShoppingList != null
                                       ? Icons.shopping_cart_checkout
                                       : Icons.group_outlined,
                                   color: Colors.white,
@@ -391,7 +475,9 @@ class _ScannerTabState extends ConsumerState<ScannerTab> with WidgetsBindingObse
                                 ConstrainedBox(
                                   constraints: const BoxConstraints(maxWidth: 240),
                                   child: Text(
-                                    activeShoppingList != null
+                                    inviteMode
+                                        ? l10n.joinQrTitle
+                                        : activeShoppingList != null
                                         ? l10n.shoppingScannerBanner(activeShoppingList.name)
                                         : l10n.contextTargetLabel(contextName),
                                     overflow: TextOverflow.ellipsis,
@@ -463,10 +549,22 @@ class _ScannerTabState extends ConsumerState<ScannerTab> with WidgetsBindingObse
                         Positioned(
                           top: 8,
                           right: 12,
-                          child: IconButton.filledTonal(
-                            onPressed: () => unawaited(_toggleTorch(controller)),
-                            tooltip: torchOn ? l10n.torchOff : l10n.torchOn,
-                            icon: Icon(torchOn ? Icons.flashlight_on : Icons.flashlight_off),
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: <Widget>[
+                              IconButton.filledTonal(
+                                key: const ValueKey<String>('scannerGalleryButton'),
+                                onPressed: () => unawaited(_pickFromGallery()),
+                                tooltip: l10n.scanFromGallery,
+                                icon: const Icon(Icons.photo_library_outlined),
+                              ),
+                              const SizedBox(width: 8),
+                              IconButton.filledTonal(
+                                onPressed: () => unawaited(_toggleTorch(controller)),
+                                tooltip: torchOn ? l10n.torchOff : l10n.torchOn,
+                                icon: Icon(torchOn ? Icons.flashlight_on : Icons.flashlight_off),
+                              ),
+                            ],
                           ),
                         ),
                       if (starting)
@@ -520,41 +618,73 @@ class _ScannerTabState extends ConsumerState<ScannerTab> with WidgetsBindingObse
                                         ),
                                       ],
                                     ),
-                                  Text(
-                                    l10n.scanOrManual,
-                                    textAlign: TextAlign.center,
-                                    style: const TextStyle(color: Colors.white70, fontSize: 13),
-                                  ),
-                                  const SizedBox(height: 8),
-                                  Row(
-                                    children: <Widget>[
-                                      Expanded(
-                                        child: OutlinedButton.icon(
-                                          onPressed: () => unawaited(_enterCode()),
-                                          style: compact,
-                                          icon: const Icon(Icons.keyboard, size: 18),
-                                          label: Text(
-                                            l10n.enterCode,
-                                            maxLines: 1,
-                                            overflow: TextOverflow.ellipsis,
+                                  if (inviteMode)
+                                    Row(
+                                      children: <Widget>[
+                                        Expanded(
+                                          child: OutlinedButton.icon(
+                                            onPressed: _cancelInviteMode,
+                                            style: compact,
+                                            icon: const Icon(Icons.close, size: 18),
+                                            label: Text(
+                                              l10n.cancel,
+                                              maxLines: 1,
+                                              overflow: TextOverflow.ellipsis,
+                                            ),
                                           ),
                                         ),
-                                      ),
-                                      const SizedBox(width: 10),
-                                      Expanded(
-                                        child: FilledButton.icon(
-                                          onPressed: () => unawaited(_addManually()),
-                                          style: compact,
-                                          icon: const Icon(Icons.add_a_photo_outlined, size: 18),
-                                          label: Text(
-                                            l10n.scanManualAction,
-                                            maxLines: 1,
-                                            overflow: TextOverflow.ellipsis,
+                                        const SizedBox(width: 10),
+                                        Expanded(
+                                          child: FilledButton.icon(
+                                            onPressed: () => unawaited(_pickFromGallery()),
+                                            style: compact,
+                                            icon: const Icon(Icons.photo_library_outlined, size: 18),
+                                            label: Text(
+                                              l10n.scanFromGallery,
+                                              maxLines: 1,
+                                              overflow: TextOverflow.ellipsis,
+                                            ),
                                           ),
                                         ),
-                                      ),
-                                    ],
-                                  ),
+                                      ],
+                                    )
+                                  else ...<Widget>[
+                                    Text(
+                                      l10n.scanOrManual,
+                                      textAlign: TextAlign.center,
+                                      style: const TextStyle(color: Colors.white70, fontSize: 13),
+                                    ),
+                                    const SizedBox(height: 8),
+                                    Row(
+                                      children: <Widget>[
+                                        Expanded(
+                                          child: OutlinedButton.icon(
+                                            onPressed: () => unawaited(_enterCode()),
+                                            style: compact,
+                                            icon: const Icon(Icons.keyboard, size: 18),
+                                            label: Text(
+                                              l10n.enterCode,
+                                              maxLines: 1,
+                                              overflow: TextOverflow.ellipsis,
+                                            ),
+                                          ),
+                                        ),
+                                        const SizedBox(width: 10),
+                                        Expanded(
+                                          child: FilledButton.icon(
+                                            onPressed: () => unawaited(_addManually()),
+                                            style: compact,
+                                            icon: const Icon(Icons.add_a_photo_outlined, size: 18),
+                                            label: Text(
+                                              l10n.scanManualAction,
+                                              maxLines: 1,
+                                              overflow: TextOverflow.ellipsis,
+                                            ),
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                  ],
                                 ],
                               ),
                             ),
@@ -606,14 +736,18 @@ class _CameraErrorView extends StatelessWidget {
   const _CameraErrorView({
     required this.error,
     required this.onRetry,
-    required this.onEnterCode,
+    this.onEnterCode,
     required this.onManual,
+    this.manualLabel,
+    this.manualIcon,
   });
 
   final MobileScannerException error;
   final VoidCallback onRetry;
-  final VoidCallback onEnterCode;
+  final VoidCallback? onEnterCode;
   final VoidCallback onManual;
+  final String? manualLabel;
+  final IconData? manualIcon;
 
   @override
   Widget build(BuildContext context) {
@@ -657,15 +791,16 @@ class _CameraErrorView extends StatelessWidget {
                         icon: const Icon(Icons.refresh),
                         label: Text(l10n.retry),
                       ),
-                      OutlinedButton.icon(
-                        onPressed: onEnterCode,
-                        icon: const Icon(Icons.keyboard),
-                        label: Text(l10n.enterCode),
-                      ),
+                      if (onEnterCode != null)
+                        OutlinedButton.icon(
+                          onPressed: onEnterCode,
+                          icon: const Icon(Icons.keyboard),
+                          label: Text(l10n.enterCode),
+                        ),
                       OutlinedButton.icon(
                         onPressed: onManual,
-                        icon: const Icon(Icons.add_a_photo_outlined),
-                        label: Text(l10n.scanManualAction),
+                        icon: Icon(manualIcon ?? Icons.add_a_photo_outlined),
+                        label: Text(manualLabel ?? l10n.scanManualAction),
                       ),
                     ],
                   ),

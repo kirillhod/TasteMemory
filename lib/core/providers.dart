@@ -8,6 +8,7 @@ import 'data/setting_keys.dart';
 import 'data/view_models.dart';
 import 'db/app_database.dart';
 import 'files/file_transfer.dart';
+import 'files/gallery_image_picker.dart';
 import 'files/invite_link.dart';
 import 'files/opened_file.dart';
 import 'files/photo_picker.dart';
@@ -60,6 +61,10 @@ final Provider<InviteLinkGateway> inviteLinkGatewayProvider =
 /// Native system share sheet (invite link).
 final Provider<ShareGateway> shareGatewayProvider =
     Provider<ShareGateway>((Ref ref) => const MethodChannelShareGateway());
+
+/// System gallery image picker for decoding barcodes/QR from pictures.
+final Provider<GalleryImagePicker> galleryImagePickerProvider =
+    Provider<GalleryImagePicker>((Ref ref) => const DeviceGalleryImagePicker());
 
 final Provider<FileTransfer> fileTransferProvider = Provider<FileTransfer>(
   (Ref ref) => SafFileTransfer(),

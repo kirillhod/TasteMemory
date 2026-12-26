@@ -22,7 +22,6 @@ void main() {
       '   ',
       'archive.zip',
       'document.json',
-      'tastememory-invite-20261225-1030.json',
       'tastememory-group-20261225-1030.zip',
       'tastememory-group-2026-12-25-1030.json',
       'tastememory-group-20261225-1030-with-photos.json',
@@ -33,6 +32,27 @@ void main() {
       'tastememory-group-20261225-1030 (x).json',
     ]) {
       expect(isTasteMemoryExportFileName(name), isFalse, reason: '$name');
+    }
+  });
+
+  test('accepts invite file names separately (ADR-053)', () {
+    for (final String name in <String>[
+      'tastememory-invite-20261225-1030.json',
+      'tastememory-invite-20261225-1030 (1).json',
+      'TASTEMEMORY-INVITE-20261225-1030.JSON',
+    ]) {
+      expect(isTasteMemoryInviteFileName(name), isTrue, reason: name);
+      expect(isTasteMemoryExportFileName(name), isFalse, reason: name);
+    }
+    for (final String? name in <String?>[
+      null,
+      '',
+      'tastememory-invite-20261225-1030.zip',
+      'tastememory-invite-20261225-1030-with-photos.json',
+      'document.json',
+      '../tastememory-invite-20261225-1030.json',
+    ]) {
+      expect(isTasteMemoryInviteFileName(name), isFalse, reason: '$name');
     }
   });
 }
