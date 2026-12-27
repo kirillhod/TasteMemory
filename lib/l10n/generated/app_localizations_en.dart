@@ -546,6 +546,11 @@ class AppLocalizationsEn extends AppLocalizations {
       'No other opinions yet — invite people to the group.';
 
   @override
+  String cardFamilyNote(String note) {
+    return '“$note”';
+  }
+
+  @override
   String cardFreshnessStale(String name) {
     return 'Data from $name was received more than 24 hours ago';
   }

@@ -181,6 +181,7 @@
   "cardLockedMessage": "Verdict moved to “Personal” and hidden from the group base",
   "cardGroupTitle": "Group opinions",
   "cardGroupEmpty": "No other opinions yet — invite people to the group.",
+  "cardFamilyNote": "“{note}”",
   "cardFreshnessStale": "Data from {name} was received more than 24 hours ago",
   "cardLeftBadge": "left",
   "cardAliasesTitle": "Bound codes",

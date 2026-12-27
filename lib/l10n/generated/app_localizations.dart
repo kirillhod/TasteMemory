@@ -1067,6 +1067,12 @@ abstract class AppLocalizations {
   /// **'Других мнений пока нет — пригласите участников в группу.'**
   String get cardGroupEmpty;
 
+  /// No description provided for @cardFamilyNote.
+  ///
+  /// In ru, this message translates to:
+  /// **'«{note}»'**
+  String cardFamilyNote(String note);
+
   /// No description provided for @cardFreshnessStale.
   ///
   /// In ru, this message translates to:

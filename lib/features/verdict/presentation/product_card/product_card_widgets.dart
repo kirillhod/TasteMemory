@@ -354,7 +354,7 @@ class _FamilyOpinion extends StatelessWidget {
           ],
           if (verdict.note != null && verdict.note!.trim().isNotEmpty) ...<Widget>[
             const SizedBox(height: 4),
-            Text('«${verdict.note!.trim()}»', style: theme.textTheme.bodyMedium),
+            Text(l10n.cardFamilyNote(verdict.note!.trim()), style: theme.textTheme.bodyMedium),
           ],
           if (stale) ...<Widget>[
             const SizedBox(height: 6),

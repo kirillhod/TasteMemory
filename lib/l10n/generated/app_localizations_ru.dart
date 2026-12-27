@@ -548,6 +548,11 @@ class AppLocalizationsRu extends AppLocalizations {
       'Других мнений пока нет — пригласите участников в группу.';
 
   @override
+  String cardFamilyNote(String note) {
+    return '«$note»';
+  }
+
+  @override
   String cardFreshnessStale(String name) {
     return 'Данные от $name получены больше 24 часов назад';
   }

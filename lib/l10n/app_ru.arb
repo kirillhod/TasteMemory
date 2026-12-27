@@ -220,6 +220,10 @@
   "cardLockedMessage": "Вердикт перенесён в «Личное» и скрыт из групповой базы",
   "cardGroupTitle": "Мнения группы",
   "cardGroupEmpty": "Других мнений пока нет — пригласите участников в группу.",
+  "cardFamilyNote": "«{note}»",
+  "@cardFamilyNote": {
+    "placeholders": { "note": { "type": "String" } }
+  },
   "cardFreshnessStale": "Данные от {name} получены больше 24 часов назад",
   "@cardFreshnessStale": {
     "placeholders": { "name": { "type": "String" } }
