@@ -65,7 +65,7 @@ tables → targeted grep by symbol**. Canon: `docs/SPEC.md`. Last verified: 2026
 | S9 Shopping lists | `shopping/presentation/{shopping_lists_page,shopping_list_screen,shopping_actions,shopping_scan_flow}.dart`, `shopping/domain/shopping_scan.dart` | `Lists` inline (bottom nav; active replaces overview; context); plan `N unit` vs `taken/needed`+/−; finish confirm; scan auto-takes; local `takenQty`; group lists/assignee/hints ADR-040 |
 | S4 Try queue | `try_queue/try_queue_page.dart` | `Dismissible` (`confirmDismiss` always `false`, list driven by stream), reminder banners |
 | S6 Group | `group/{family_page,family_empty_state,create_family_screen,invite_screen,join_group_screen,join_pairing_screen,sync_now_screen,groups_screen,group_actions,import_flow,import_preview_screen,group_export}.dart`, `widgets/{d1_dialog,hotspot_section,context_switcher,profile_fields}.dart` | S6.0–6.5/6.7/6.8; context switcher + `GroupsScreen`; roles/leave/sync; shared profile/actions |
-| S7 Settings | `settings/settings_screen.dart` (home) + `appearance_settings_screen.dart`, `reminders_settings_screen.dart`, `backup_settings_screen.dart`, `about_settings_screen.dart`, `trust_info_screen.dart`, `licenses_screen.dart` (ADR-062) | profile, window 19–21, notifications, language, OFF/ODbL, personal backup, group name/ID |
+| S7 Settings | `settings/settings_screen.dart` (home) + `*_settings_screen.dart`, `trust_info_screen.dart`, `licenses_screen.dart` (ADR-062) | profile, window 19–21, notifications, language, OFF/ODbL, personal backup, group name/ID |
 
 ## 3. Key flows (one line each)
 
@@ -125,8 +125,7 @@ reminderGateway`.
 - **Inverted 2D codes:** `invertImage: true` in `scanner_providers.dart` is a candidate
   (archived ADR-014; `docs/BACKLOG.md`).
 
-## 7. Quick search (instead of reading big files)
+## 7. Quick search
 
-Grep `lib/` by symbol or `test/` by test-name string; l10n key → `lib/l10n/app_ru.arb`
-then `lib/l10n/generated/`; provider → `lib/core/providers.dart` then usages in
-`lib/features/`; drift column → `lib/core/db/app_database.g.dart` (`GeneratedColumn`).
+Grep `lib/` by symbol or `test/` by test name; l10n key → `lib/l10n/app_ru.arb` →
+`lib/l10n/generated/`; drift column → `lib/core/db/app_database.g.dart`.
