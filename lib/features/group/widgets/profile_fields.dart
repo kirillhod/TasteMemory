@@ -25,29 +25,19 @@ class GroupProfileFields extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final AppLocalizations l10n = AppLocalizations.of(context);
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: <Widget>[
-        TextField(
-          controller: nameController,
-          textCapitalization: TextCapitalization.words,
-          decoration: InputDecoration(
-            labelText: l10n.createGroupProfileLabel,
-            errorText: showNameError && nameController.text.trim().isEmpty
-                ? l10n.createGroupNameRequired
-                : null,
-          ),
-          onChanged: (_) => onChanged(),
-        ),
-        const SizedBox(height: 16),
-        AvatarEmojiFields(
-          emojiController: emojiController,
-          avatar: avatar,
-          onAvatarChanged: onAvatarChanged,
-          onChanged: onChanged,
-          emojiLabel: l10n.createGroupEmojiLabel,
-        ),
-      ],
+    return AvatarEmojiFields(
+      nameController: nameController,
+      nameLabel: l10n.createGroupProfileLabel,
+      nameErrorText: showNameError && nameController.text.trim().isEmpty
+          ? l10n.createGroupNameRequired
+          : null,
+      onNameChanged: onChanged,
+      emojiController: emojiController,
+      emojiLabel: l10n.createGroupEmojiLabel,
+      avatar: avatar,
+      onAvatarChanged: onAvatarChanged,
+      onChanged: onChanged,
+      showNote: true,
     );
   }
 }

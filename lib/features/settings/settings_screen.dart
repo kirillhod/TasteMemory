@@ -194,20 +194,15 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: <Widget>[
                 SettingsSectionTitle(l10n.settingsProfileSection),
-                TextField(
-                  controller: _name,
-                  onChanged: (_) => setState(() {}),
-                  decoration: InputDecoration(
-                    labelText: l10n.settingsNameLabel,
-                  ),
-                ),
-                const SizedBox(height: 16),
                 AvatarEmojiFields(
+                  nameController: _name,
+                  nameLabel: l10n.settingsNameLabel,
+                  onNameChanged: () => setState(() {}),
                   emojiController: _emoji,
+                  emojiLabel: l10n.settingsEmojiLabel,
                   avatar: _avatar,
                   onAvatarChanged: (String? value) => setState(() => _avatar = value),
                   onChanged: () => setState(() {}),
-                  emojiLabel: l10n.settingsEmojiLabel,
                 ),
                 const SizedBox(height: 8),
                 Align(
@@ -223,28 +218,23 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                 if (manifest == null)
                   Text(l10n.settingsGroupEmpty, style: theme.textTheme.bodySmall)
                 else ...<Widget>[
-                  TextField(
-                    controller: _groupName,
-                    textCapitalization: TextCapitalization.sentences,
-                    decoration: InputDecoration(
-                      labelText: l10n.settingsGroupNameLabel,
-                      errorText: _groupError ? l10n.settingsGroupNameRequired : null,
-                    ),
-                    onChanged: (_) {
+                  AvatarEmojiFields(
+                    nameController: _groupName,
+                    nameLabel: l10n.settingsGroupNameLabel,
+                    nameErrorText: _groupError ? l10n.settingsGroupNameRequired : null,
+                    nameTextCapitalization: TextCapitalization.sentences,
+                    onNameChanged: () {
                       if (_groupError) {
                         setState(() => _groupError = false);
                       } else {
                         setState(() {});
                       }
                     },
-                  ),
-                  const SizedBox(height: 16),
-                  AvatarEmojiFields(
                     emojiController: _groupEmoji,
+                    emojiLabel: l10n.groupEmojiLabel,
                     avatar: _groupAvatar,
                     onAvatarChanged: (String? value) => setState(() => _groupAvatar = value),
                     onChanged: () => setState(() {}),
-                    emojiLabel: l10n.groupEmojiLabel,
                     fallbackEmoji: kDefaultGroupEmoji,
                   ),
                   const SizedBox(height: 6),

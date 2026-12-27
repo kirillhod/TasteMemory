@@ -5,9 +5,10 @@ import '../../l10n/generated/app_localizations.dart';
 import 'avatar_picker.dart';
 import 'emoji_input.dart';
 
-/// Unified avatar + emoji editor used by the user profile (settings and
-/// create/join group screens) and the group profile, so both look and behave
-/// the same: optional photo avatar, emoji fallback, and a compact emoji field.
+/// Unified avatar + name + emoji editor used by the user profile (settings and
+/// create/join group screens) and the group profile. Compact by default: one
+/// avatar row (photo picker, optional remove icon) and one row with the name
+/// and emoji fields side by side.
 class AvatarEmojiFields extends StatelessWidget {
   const AvatarEmojiFields({
     super.key,
@@ -15,16 +16,30 @@ class AvatarEmojiFields extends StatelessWidget {
     required this.avatar,
     required this.onAvatarChanged,
     required this.onChanged,
+    this.nameController,
+    this.nameLabel,
+    this.nameErrorText,
+    this.nameTextCapitalization = TextCapitalization.words,
+    this.onNameChanged,
     this.emojiLabel,
     this.fallbackEmoji = kDefaultEmoji,
+    this.showNote = false,
+    this.size = 56,
   });
 
   final TextEditingController emojiController;
   final String? avatar;
   final ValueChanged<String?> onAvatarChanged;
   final VoidCallback onChanged;
+  final TextEditingController? nameController;
+  final String? nameLabel;
+  final String? nameErrorText;
+  final TextCapitalization nameTextCapitalization;
+  final VoidCallback? onNameChanged;
   final String? emojiLabel;
   final String fallbackEmoji;
+  final bool showNote;
+  final double size;
 
   @override
   Widget build(BuildContext context) {
@@ -36,31 +51,48 @@ class AvatarEmojiFields extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: <Widget>[
-        Text(l10n.avatarLabel, style: theme.textTheme.titleSmall),
-        const SizedBox(height: 8),
         AvatarPicker(
           emoji: emoji,
           avatar: avatar,
           onChanged: onAvatarChanged,
+          size: size,
         ),
-        const SizedBox(height: 4),
-        Text(l10n.avatarNote, style: theme.textTheme.bodySmall?.copyWith(height: 1.35)),
-        const SizedBox(height: 14),
-        Align(
-          alignment: Alignment.centerLeft,
-          child: SizedBox(
-            width: 120,
-            child: TextField(
-              controller: emojiController,
-              inputFormatters: const <TextInputFormatter>[
-                SingleEmojiInputFormatter(),
-              ],
-              onChanged: (_) => onChanged(),
-              decoration: InputDecoration(
-                labelText: emojiLabel ?? l10n.settingsEmojiLabel,
+        if (showNote) ...<Widget>[
+          const SizedBox(height: 4),
+          Text(l10n.avatarNote, style: theme.textTheme.bodySmall?.copyWith(height: 1.35)),
+        ],
+        const SizedBox(height: 12),
+        Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: <Widget>[
+            if (nameController != null) ...<Widget>[
+              Expanded(
+                child: TextField(
+                  controller: nameController,
+                  textCapitalization: nameTextCapitalization,
+                  onChanged: (_) => onNameChanged?.call(),
+                  decoration: InputDecoration(
+                    labelText: nameLabel,
+                    errorText: nameErrorText,
+                  ),
+                ),
+              ),
+              const SizedBox(width: 12),
+            ],
+            SizedBox(
+              width: 132,
+              child: TextField(
+                controller: emojiController,
+                inputFormatters: const <TextInputFormatter>[
+                  SingleEmojiInputFormatter(),
+                ],
+                onChanged: (_) => onChanged(),
+                decoration: InputDecoration(
+                  labelText: emojiLabel ?? l10n.settingsEmojiLabel,
+                ),
               ),
             ),
-          ),
+          ],
         ),
       ],
     );

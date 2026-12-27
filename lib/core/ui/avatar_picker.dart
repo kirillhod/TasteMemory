@@ -50,20 +50,23 @@ class AvatarPicker extends ConsumerWidget {
         const SizedBox(width: 14),
         Expanded(
           child: Wrap(
-            spacing: 8,
+            spacing: 4,
             runSpacing: 4,
             crossAxisAlignment: WrapCrossAlignment.center,
             children: <Widget>[
               OutlinedButton.icon(
+                style: OutlinedButton.styleFrom(
+                  padding: const EdgeInsets.symmetric(horizontal: 14),
+                ),
                 onPressed: () => _pick(context, ref),
                 icon: const Icon(Icons.photo_camera_outlined),
                 label: Text(avatar == null ? l10n.avatarPick : l10n.avatarChange),
               ),
               if (avatar != null)
-                TextButton.icon(
+                IconButton(
+                  tooltip: l10n.avatarRemove,
                   onPressed: () => onChanged(null),
                   icon: const Icon(Icons.delete_outline),
-                  label: Text(l10n.avatarRemove),
                 ),
             ],
           ),

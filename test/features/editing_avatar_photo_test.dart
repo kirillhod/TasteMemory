@@ -164,7 +164,7 @@ void main() {
 
       await tester.pumpWidget(wrapApp(h, const SettingsScreen()));
       await settleDatabase(tester);
-      expect(find.text('Аватар'), findsNWidgets(2));
+      expect(find.text('Выбрать фото'), findsNWidgets(2));
       expect(find.byType(ProfileAvatar), findsNWidgets(2));
 
       await tester.tap(find.text('Выбрать фото').first);
@@ -174,7 +174,7 @@ void main() {
       await tester.pumpAndSettle();
       expect(h.photos.avatarCalls, 1);
       expect(h.photos.lastAvatarSource, PhotoSource.camera);
-      expect(find.text('Убрать фото'), findsOneWidget);
+      expect(find.byTooltip('Убрать фото'), findsOneWidget);
       expect(tester.widget<ProfileAvatar>(find.byType(ProfileAvatar).first).avatar, avatarPng);
 
       await tester.tap(find.widgetWithText(FilledButton, 'Сохранить профиль'));
@@ -183,7 +183,7 @@ void main() {
       expect((await h.repo.myProfile())!.avatar, avatarPng);
       expect((await h.repo.readManifest())!.members.single.avatar, avatarPng);
 
-      await tester.tap(find.text('Убрать фото'));
+      await tester.tap(find.byTooltip('Убрать фото'));
       await tester.pumpAndSettle();
       expect(tester.widget<ProfileAvatar>(find.byType(ProfileAvatar).first).avatar, isNull);
       await tester.tap(find.widgetWithText(FilledButton, 'Сохранить профиль'));

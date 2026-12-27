@@ -49,4 +49,31 @@ void main() {
 
     await unmountApp(tester);
   });
+
+  testWidgets('settings home keeps compact profile/group rows on a narrow screen with large text', (
+    WidgetTester tester,
+  ) async {
+    tester.view.physicalSize = const Size(320, 2400);
+    tester.view.devicePixelRatio = 1.0;
+    tester.platformDispatcher.textScaleFactorTestValue = 1.6;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+
+    final TestHarness h = TestHarness();
+    addTearDown(h.close);
+    await h.onboard(withFamily: true);
+    await h.repo.createGroup(name: 'Семья');
+
+    await tester.pumpWidget(wrapApp(h, const SettingsScreen()));
+    await settleDatabase(tester);
+
+    expect(find.byType(TextField), findsNWidgets(4));
+    expect(find.text('Имя'), findsOneWidget);
+    expect(find.text('Эмодзи'), findsOneWidget);
+    expect(find.text('Название группы'), findsOneWidget);
+    expect(find.text('Эмодзи группы'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+    await unmountApp(tester);
+  });
 }

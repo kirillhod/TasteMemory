@@ -157,29 +157,25 @@ class _GroupProfileScreenState extends ConsumerState<GroupProfileScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: <Widget>[
-                TextField(
-                  controller: _name,
-                  textCapitalization: TextCapitalization.sentences,
-                  decoration: InputDecoration(
-                    labelText: l10n.settingsGroupNameLabel,
-                    errorText: _nameError ? l10n.settingsGroupNameRequired : null,
-                  ),
-                  onChanged: (_) {
+                AvatarEmojiFields(
+                  nameController: _name,
+                  nameLabel: l10n.settingsGroupNameLabel,
+                  nameErrorText: _nameError ? l10n.settingsGroupNameRequired : null,
+                  nameTextCapitalization: TextCapitalization.sentences,
+                  onNameChanged: () {
                     if (_nameError) {
                       setState(() => _nameError = false);
                     } else {
                       setState(() {});
                     }
                   },
-                ),
-                const SizedBox(height: 16),
-                AvatarEmojiFields(
                   emojiController: _emoji,
+                  emojiLabel: l10n.groupEmojiLabel,
+                  fallbackEmoji: kDefaultGroupEmoji,
                   avatar: _avatar,
                   onAvatarChanged: (String? value) => setState(() => _avatar = value),
                   onChanged: () => setState(() {}),
-                  emojiLabel: l10n.groupEmojiLabel,
-                  fallbackEmoji: kDefaultGroupEmoji,
+                  showNote: true,
                 ),
                 const SizedBox(height: 8),
                 Text(

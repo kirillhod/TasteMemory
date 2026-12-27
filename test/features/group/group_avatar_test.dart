@@ -49,7 +49,7 @@ void main() {
     expect(h.photos.avatarCalls, 1);
     expect(h.photos.lastAvatarSource, PhotoSource.gallery);
     expect(find.text('Заменить фото'), findsOneWidget);
-    expect(find.text('Убрать фото'), findsOneWidget);
+    expect(find.byTooltip('Убрать фото'), findsOneWidget);
     expect(tester.widget<ProfileAvatar>(find.byType(ProfileAvatar)).avatar, avatarPng);
 
     // Name + emoji field (no bulky emoji chips).
@@ -129,7 +129,7 @@ void main() {
 
     await tester.pumpWidget(wrapApp(h, const SettingsScreen()));
     await settleDatabase(tester);
-    expect(find.text('Аватар'), findsNWidgets(2));
+    expect(find.text('Выбрать фото'), findsNWidgets(2));
     expect(find.byType(ProfileAvatar), findsNWidgets(2));
     expect(find.text('Эмодзи'), findsOneWidget);
     expect(find.text('Эмодзи группы'), findsOneWidget);
