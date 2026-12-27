@@ -42,10 +42,10 @@ $rows = foreach ($b in $budgets) {
 }
 $rows | Format-Table -AutoSize
 
-Write-Host "== Documentation =="
-$docFiles = @('README.md') + (Get-ChildItem -Path (Join-Path $root 'docs') -Recurse -File -Filter '*.md' |
+Write-Host "== Documentation (active, archive excluded) =="
+$activeDocs = @('README.md') + (Get-ChildItem -Path (Join-Path $root 'docs') -File -Filter '*.md' |
     ForEach-Object { $_.FullName.Substring($root.Length + 1) -replace '\\', '/' })
-$docs = foreach ($rel in $docFiles) {
+$docs = foreach ($rel in $activeDocs) {
     $full = Join-Path $root $rel
     [pscustomobject]@{
         File = $rel
@@ -55,6 +55,10 @@ $docs = foreach ($rel in $docFiles) {
     }
 }
 $docs | Sort-Object KB -Descending | Format-Table -AutoSize
+
+$archive = Get-ChildItem -Path (Join-Path $root 'docs\archive') -Recurse -File -Filter '*.md'
+$archiveKB = [math]::Round(($archive | Measure-Object Length -Sum).Sum / 1KB, 1)
+Write-Host "Archive (docs/archive, historical, not loaded): $($archive.Count) files, $archiveKB KB"
 
 Write-Host "== Largest hand-written Dart files (lib + test, no generated) =="
 $dart = Get-ChildItem -Path (Join-Path $root 'lib'), (Join-Path $root 'test') -Recurse -File -Filter '*.dart' |

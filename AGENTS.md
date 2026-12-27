@@ -213,6 +213,7 @@ camera/notifications/SAF/LAN live-device only (SPEC §11); fakes in tests.
   after each logical step. Compaction is not a plan.
 - **Numbers that drift** are not hardcoded; run `tool/context_report.ps1` for counts
   and budgets (AGENTS.md ≤ 16 KB, CONTEXT_MAP.md ≤ 14 KB, test/AGENTS.md ≤ 3 KB).
+  After doc edits run `tool/docs_check.ps1` (relative links, archive banners).
 
 ## 8. Git and documentation
 
