@@ -3,7 +3,6 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../core/data/setting_keys.dart';
 import '../../core/data/view_models.dart';
-import '../../core/models/models.dart';
 import '../../core/providers.dart';
 import '../../core/reminders/reminder_window.dart';
 import '../../core/ui/product_thumb.dart';

@@ -1,3 +1,6 @@
+import 'dart:async';
+
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -63,6 +66,7 @@ class _ShoppingListScreenState extends ConsumerState<ShoppingListScreen> {
       return;
     }
     await ref.read(repositoryProvider).finishShoppingList(list.id);
+    unawaited(HapticFeedback.mediumImpact());
     if (!mounted) {
       return;
     }
@@ -263,13 +267,7 @@ class _ShoppingListScreenState extends ConsumerState<ShoppingListScreen> {
           ],
         ),
         actions: <Widget>[
-          if (isActive)
-            IconButton(
-              tooltip: l10n.shoppingFinishAction,
-              icon: Icon(Icons.done_all, color: theme.colorScheme.primary),
-              onPressed: () => _finishShopping(list!, bought, canWrite),
-            )
-          else
+          if (!isActive)
             IconButton(
               tooltip: l10n.shoppingStartAction,
               icon: const Icon(Icons.shopping_cart_checkout),
@@ -390,7 +388,25 @@ class _ShoppingListScreenState extends ConsumerState<ShoppingListScreen> {
                     ],
                   ),
           ),
-          if (!isActive && items.isNotEmpty && canWrite)
+          if (isActive)
+            SafeArea(
+              top: false,
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(16, 8, 16, 12),
+                child: SizedBox(
+                  width: double.infinity,
+                  child: Tooltip(
+                    message: l10n.shoppingFinishAction,
+                    child: FilledButton.icon(
+                      onPressed: () => _finishShopping(list!, bought, canWrite),
+                      icon: const Icon(Icons.done_all),
+                      label: Text(l10n.shoppingFinishAction),
+                    ),
+                  ),
+                ),
+              ),
+            )
+          else if (items.isNotEmpty && canWrite)
             SafeArea(
               top: false,
               child: Padding(

@@ -86,6 +86,34 @@ void main() {
     await unmountApp(tester);
   });
 
+  testWidgets('active shopping trip puts Finish as a bottom CTA', (WidgetTester tester) async {
+    tester.view.physicalSize = const Size(360, 640);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    final TestHarness h = TestHarness();
+    addTearDown(h.close);
+    await h.onboard(withFamily: false);
+    final Product p = await h.repo.createManualProduct(name: 'Bananas');
+    final ShoppingList list = await h.repo.createShoppingList(name: 'Shop');
+    await h.repo.addShoppingItem(listId: list.id, productRef: p.ref, qtyNeeded: 2, unit: 'kg');
+    await h.repo.startShoppingList(list.id);
+
+    await tester.pumpWidget(wrapApp(h, ShoppingListScreen(listId: list.id)));
+    await settleDatabase(tester);
+
+    expect(find.byTooltip('Начать покупки'), findsNothing);
+    final Finder finish = find.byTooltip('Завершить покупки');
+    expect(finish, findsOneWidget);
+    expect(find.text('Завершить покупки'), findsOneWidget);
+    expect(tester.getCenter(finish).dy, greaterThan(640 * 0.65));
+    expect(tester.getSize(find.byType(FilledButton)), isNotNull);
+    expect(tester.takeException(), isNull);
+
+    await unmountApp(tester);
+  });
+
   testWidgets('product card keeps the verdict above OFF details', (WidgetTester tester) async {
     useTallViewport(tester);
     final TestHarness h = TestHarness();
