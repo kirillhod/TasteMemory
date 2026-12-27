@@ -1722,6 +1722,35 @@ working assumptions were accepted. Disputed items go to "Open questions" for the
   `settings_unsaved_test`, `personal_backup_test`, `group_settings_try_test`).
   Version 0.36.0 (versionCode 2056/56).
 
+## ADR-063. Theme and typography design system pass (v0.37.0)
+
+- **Date:** 2026-12-27
+- **Status:** accepted (UI audit P1 #8)
+- **Decision:** `AppTheme` now defines the shared Material 3 design system
+  instead of only a seed colour: a `textTheme` scale (bold headings
+  `headlineMedium`/`headlineSmall`/`titleLarge`/`titleMedium`, `titleSmall`
+  w600, body line-height 1.4, `bodySmall`/`labelSmall` in `onSurfaceVariant`,
+  `labelLarge`/`labelMedium` w600) and `appBarTheme`, `dialogTheme`,
+  `snackBarTheme`, `bottomSheetTheme`, `chipTheme`, `listTileTheme`,
+  `dividerTheme` and extended `inputDecorationTheme`. Semantic colours add
+  `success` (`#1B5E20` light, `#A5D6A7` dark, AA on surface/containers);
+  `AppRadii` adds `xs = 8` and replaces raw `BorderRadius`/`Radius` literals
+  across widgets (frame corners of the scanner overlay use `AppRadii.lg`).
+  Ad-hoc `TextStyle(fontSize: …)`/`fontWeight` declarations were replaced with
+  `theme.textTheme.*` in catalog, shopping, verdict, onboarding, scanner and
+  Try widgets; only proportional thumbnail/avatar glyphs and the camera overlay
+  keep explicit sizes/contrast colours (camera overlay still uses theme
+  typography with white ink for readability over video).
+- **Why:** the audit found 34 raw `TextStyle`s, 20 radii values and missing
+  component themes; screens drifted in headings, captions, dialogs, snackbars
+  and chips.
+- **Consequences:** visuals stay on the same palette and verdict colours;
+  dialogs are rounded `AppRadii.lg`, snackbars/chips use `AppRadii.sm`, app
+  bars lose elevation shadows, list subtitles and `bodySmall`/`labelSmall` use
+  `onSurfaceVariant`. Tests: `theme_components_test` checks the typography
+  scale and each component theme in light/dark; `ui_contrast_test` checks
+  semantic `success` contrast too. Version 0.37.0 (versionCode 2059/59).
+
 ## Open questions to the maintainer
 
 | # | Question | When an answer is needed | What the agent does until then |

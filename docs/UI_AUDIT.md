@@ -41,8 +41,10 @@ a Profile/Group home plus focused Appearance, Reminders, Backup and About
 sub-pages; v0.36.1 drops the bulky quick-emoji chip rows from the user and
 group profile editors (compact emoji field stays); v0.36.2 compacts the
 profile/group rows (one avatar row, name+emoji side by side, icon-only photo
-removal, no duplicate note on the Settings home). Remaining P1/P2 findings (full typography/theme pass:
-textTheme/appBar/snackBar/dialog themes and raw styles, Group button
+removal, no duplicate note on the Settings home). v0.37.0 implements the
+full theme/typography pass (textTheme scale, app bar/dialog/snackbar/bottom
+sheet/chip/list/divider/input themes, semantic success colour, radius tokens
+instead of raw radii/TextStyles). Remaining P1/P2 findings (Group button
 overload/larger QR, scanner polish, NavigationRail for tablets,
 text-scale/semantics test matrix) remain open.
 **Method:** Static review of `lib/features`, `lib/core/ui`, `lib/core/theme`, ARB files

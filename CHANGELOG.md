@@ -3,6 +3,24 @@
 All release notes, verified build/test records and milestone history for TasteMemory.
 The product overview, setup and commands live in [README.md](README.md).
 
+## v0.37.0 - theme and typography design system
+
+`AppTheme` now defines the shared Material 3 design system: a typography
+scale (headings, title weights, body line-height 1.4, secondary
+`bodySmall`/`labelSmall` in `onSurfaceVariant`, label weights), app bar
+(zero elevation, 22 sp title, surface tint), dialogs (24 dp radius, title and
+body styles), snackbars (inverse-surface colours, 12 dp radius), bottom
+sheets, chips, list tiles, dividers and inputs. Semantic `success` colour
+(`#1B5E20` light / `#A5D6A7` dark) replaces the raw onboarding green; raw
+border radii were moved to `AppRadii` (new `xs = 8`), and ad-hoc `TextStyle`s
+in catalog, shopping, verdict, onboarding, scanner and Try widgets now use
+`theme.textTheme.*`; only proportional avatar/thumb glyphs and the camera
+overlay keep explicit sizes/contrast colours. Verified (2026-12-27):
+`flutter analyze` clean; 397 tests green; APKs 0.37.0 built - per-ABI
+(`arm64-v8a` 30.6 MB, `armeabi-v7a` 27.5 MB, `x86_64` 32.9 MB) and universal
+(`app-release.apk`, 85.2 MB); `arm64-v8a` installed on the test phone - launch clean;
+copies `TasteMemory-0.37.0-<abi>.apk` and `TasteMemory-0.37.0-universal.apk`.
+
 ## v0.36.2 - compact profile and group profile rows
 
 Feedback on the Settings layout: the profile/group sections were too
