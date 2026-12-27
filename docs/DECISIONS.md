@@ -99,9 +99,8 @@ go to "Open questions" for the maintainer. Do not repeat release notes here.
   `Could not close incremental caches …`. Root cause in the stack:
   `IllegalArgumentException: this and base files have different roots:
   C:\Users\…\Pub\Cache\…\mobile_scanner-7.5.1\…\AutoTorch.kt and
-  <project>\android` — the Kotlin incremental cache builds
-  relative paths from the project root, while plugin sources live in pub cache on
-  another drive. After disabling incremental Kotlin compilation, `assembleRelease`
+  <project>\android` - the Kotlin incremental cache builds relative paths from the
+  project root, while plugin sources live in pub cache on another drive. After disabling incremental Kotlin compilation, `assembleRelease`
   succeeds (universal APK 62.7 MB; split-per-abi: 23.1 / 19.3 / 25.2 MB).
 - **Consequences:** Kotlin modules compile non-incrementally (build slightly longer);
   on machines where pub cache and project share a drive the setting may be omitted. The
@@ -228,25 +227,24 @@ go to "Open questions" for the maintainer. Do not repeat release notes here.
   triggers on the next launch/settings change; until then Android delivers the last
   scheduled daily repeat.
 
-## ADR-019. Drive C: tool caches and temp files only on D:
+## ADR-019. Tool caches and temp files outside the system drive
 
 - **Date:** 2026-12-24
 - **Status:** accepted requirement
-- **Decision:** all build/test commands run with the environment
-  `PUB_CACHE=<cache>\pub-cache`,
-  `GRADLE_USER_HOME=<cache>\gradle`,
-  `ANDROID_USER_HOME=<cache>\android-home`,
-  `TEMP=TMP=<cache>\tmp`. Settings live in the command environment, not in
-  the repo.
+- **Decision:** all build/test commands run with cache/temp variables pointing to a
+  scratch directory outside the system drive:
+  `PUB_CACHE=<cache>\pub-cache`, `GRADLE_USER_HOME=<cache>\gradle`,
+  `ANDROID_USER_HOME=<cache>\android-home`, `TEMP=TMP=<cache>\tmp`. Settings live in
+  the command environment, not in the repo (this machine's values: `AGENTS.local.md`).
 - **Why:** the maintainer noticed activity in `%USERPROFILE%\AppData` (pub cache and Gradle
-  cache created before the remark) and asked to do nothing on C:.
-- **Consequences:** new pub packages, Gradle dependencies, debug keystore and temp files
-  go to D:. Copies created earlier (`Pub\Cache` ~707 MB, `.gradle` ~2.6 GB, `.android`
-  ~9 MB) were moved to D:; originals on C: were not deleted without confirmation
-  (Q9). Gradle daemons started earlier may hold old caches — stop them with
-  `gradlew --stop` if needed.
+  cache created before the remark) and asked to keep the system drive clean.
+- **Consequences:** new pub packages, Gradle dependencies, debug keystore and temp
+  files go to the scratch drive. Copies created earlier (`Pub\Cache` ~707 MB,
+  `.gradle` ~2.6 GB, `.android` ~9 MB) were moved there; originals on the system drive
+  were not deleted without confirmation (Q9). Gradle daemons started earlier may
+  hold old caches - stop them with `gradlew --stop` if needed.
 
-## ADR-020. Phase 1 build: compileSdk 37, desugaring, Android SDK on D:, APK size
+## ADR-020. Phase 1 build: compileSdk 37, desugaring, Android SDK location, APK size
 
 - **Date:** 2026-12-24
 - **Status:** accepted
@@ -257,13 +255,13 @@ go to "Open questions" for the maintainer. Do not repeat release notes here.
     `coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.4")` — without it the
     build fails at `:app:checkReleaseAarMetadata` ("requires core library desugaring to
     be enabled for :app");
-  - builds use the separate Android SDK at `<cache>\android-sdk`
+  - builds use a separate Android SDK outside the system drive at `<sdk>`
     (platforms 34/35/36/37.0, build-tools 36.1.0/37.0.0, NDK 28.2.13676358, cmake
-    3.22.1, platform-tools; `licenses/` copied from `C:`), `ANDROID_HOME` and
+    3.22.1, platform-tools; `licenses/` copied from the system SDK), `ANDROID_HOME` and
     `ANDROID_SDK_ROOT` point there; `cmdline-tools`/`adb` are taken from the system SDK
-    read-only. Without `ANDROID_HOME` on `D:` AGP pulls missing platforms into `C:` (it
-    once created `platforms/android-34` in the `C:` SDK before the build was stopped; not
-    deleted without permission — Q9);
+    read-only. Without `ANDROID_HOME` pointed at the separate SDK AGP pulls missing
+    platforms into the system SDK (it once created `platforms/android-34` there before
+    the build was stopped; not deleted without permission - Q9);
   - after the build, copies `TasteMemory-<version>-<abi>.apk` are placed next to
     `app-<abi>-release.apk` (Flutter takes the APK name from the Gradle module `app`,
     not the project name; on the device the app is called `TasteMemory`).
@@ -284,7 +282,7 @@ go to "Open questions" for the maintainer. Do not repeat release notes here.
   functionally; optimization candidates: R8/resource shrink for release, dependency/
   resource review, AAB for Play. Question Q10.
 - **Consequences:** when updating dependencies that require another compileSdk, change
-  `compileSdk` only together with installing the platform into the `D:` SDK. `VIBRATE` is
+  `compileSdk` only together with installing the platform into the configured SDK. `VIBRATE` is
   a normal permission of the notifications plugin, not requested from the user.
 
 ## ADR-021. Testing fixes (v0.3.0): "group", photo avatar, camera for product photo, product editing

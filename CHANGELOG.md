@@ -78,7 +78,7 @@ lists are easier to scan while the rest of the theme typography stays the
 same. Verified (2026-12-27): `flutter analyze` clean; 397 tests green; APKs
 0.37.1 built - per-ABI (`arm64-v8a` 30.6 MB, `armeabi-v7a` 27.5 MB, `x86_64`
 32.9 MB) and universal (`app-release.apk`, 85.2 MB); `arm64-v8a` installed on
-test phone - launch clean; copies `TasteMemory-0.37.1-<abi>.apk` and
+the test phone - launch clean; copies `TasteMemory-0.37.1-<abi>.apk` and
 `TasteMemory-0.37.1-universal.apk`.
 
 ## v0.37.0 - theme and typography design system
@@ -141,7 +141,7 @@ banner's "Reminder settings" now opens the dedicated Reminders sub-page
 directly. Verified (2026-12-27): `flutter analyze` clean; 395 tests green;
 APKs 0.36.0 built - per-ABI (`arm64-v8a` 30.6 MB, `armeabi-v7a` 27.4 MB,
 `x86_64` 32.9 MB) and universal (`app-release.apk`, 85.2 MB); `arm64-v8a` installed on
-test phone - launch clean; copies `TasteMemory-0.36.0-<abi>.apk` and
+the test phone - launch clean; copies `TasteMemory-0.36.0-<abi>.apk` and
 `TasteMemory-0.36.0-universal.apk`.
 
 ## v0.35.0 - group avatar/emoji profile and accent-aware scanner
@@ -205,7 +205,7 @@ button useful through any messenger via copy/paste even without an HTTPS domain
 group". Verified (2026-12-27): `flutter analyze` clean; 381 tests green; APKs
 0.32.0 built - per-ABI (`arm64-v8a` 30.6 MB, `armeabi-v7a` 27.5 MB, `x86_64`
 32.9 MB) and universal (`app-release.apk`, 85.2 MB); `arm64-v8a` installed on
-test phone - launch clean; copies `TasteMemory-0.32.0-<abi>.apk` and
+the test phone - launch clean; copies `TasteMemory-0.32.0-<abi>.apk` and
 `TasteMemory-0.32.0-universal.apk`.
 
 ## v0.31.0 - invite share formatting and Copy link
@@ -349,7 +349,7 @@ its exports include only the copied verdicts and their products. Shopping lists 
 Personal space are not copied. Verified (2026-12-27): `flutter analyze` clean; 350 tests
 green; APKs 0.22.0 built — per-ABI (`arm64-v8a` 30.2 MB, `armeabi-v7a` 27.0 MB,
 `x86_64` 32.4 MB) and universal (`app-release.apk`, 83.9 MB); `arm64-v8a` installed on
-test phone — launch clean; copies `TasteMemory-0.22.0-<abi>.apk` and
+the test phone — launch clean; copies `TasteMemory-0.22.0-<abi>.apk` and
 `TasteMemory-0.22.0-universal.apk`.
 
 ## v0.21.1 — fix: new group no longer inherits another group's catalog rows (ADR-056)
@@ -454,7 +454,7 @@ densities, adaptive icon (foreground inside the 66dp safe zone, monochrome) and 
 step and the licenses/About header show the logo via `AppLogo`. Verified (2026-12-26):
 `flutter analyze` clean; 300 tests green; APK 0.18.0 (versionCode 2036; `arm64-v8a`
 30.1 MB, `armeabi-v7a` 26.9 MB, `x86_64` 32.4 MB) built, installed over 0.17.1 on
-test phone — launch clean, no app errors in logcat; copies `TasteMemory-0.18.0-<abi>.apk`.
+the test phone — launch clean, no app errors in logcat; copies `TasteMemory-0.18.0-<abi>.apk`.
 
 ## v0.17.1 — compact licenses screen (ADR-050)
 

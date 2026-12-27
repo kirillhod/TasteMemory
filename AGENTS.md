@@ -46,31 +46,32 @@ errors swallowed.
 
 ## 4. Environment and build (Windows + PowerShell)
 
-- Flutter 3.50.4 / Dart 3.14.4 at `<flutter>` (not in PATH); JDK 21
-  `<jdk>`; Android SDK `<cache>\android-sdk`
-  (platforms 34/35/36/37.0, build-tools 36.1.0/37.0.0, NDK 28.2.13676358). The SDK on
-  `%USERPROFILE%\AppData\Local\Android\Sdk` is read-only (licences / cmdline-tools /
-  adb). Connected device: `adb devices` (the test Android phone, Android 13, arm64-v8a).
-- **Never write to drive C:** (ADR-019). Caches/SDK/temp go to `D:`. Preamble for
-  EVERY command with flutter/dart/gradle:
+- Flutter 3.50.4 / Dart 3.14.4 (not in PATH); JDK 21 (Android Studio JBR); Android SDK
+  with platforms 34–37, build-tools 36.1.0/37.0.0, NDK 28.2.13676358; a connected
+  Android device (API 24+) for camera/notifications/LAN checks.
+- **Never write caches/SDK/temp to the system drive** (ADR-019: keep them on another
+  drive). Machine-specific paths (Flutter, JDK, SDK, cache root) and the full env
+  preamble live in `AGENTS.local.md` in the repo root (gitignored, not public). If it
+  is absent, create it from this template and export it before EVERY command with
+  flutter/dart/gradle:
 
 ```powershell
 $env:PUB_CACHE='<cache>\pub-cache'
 $env:GRADLE_USER_HOME='<cache>\gradle'
 $env:ANDROID_USER_HOME='<cache>\android-home'
-$env:ANDROID_HOME='<cache>\android-sdk'
+$env:ANDROID_HOME='<sdk>'
 $env:ANDROID_SDK_ROOT=$env:ANDROID_HOME
 $env:TEMP=$env:TMP='<cache>\tmp'
 $env:JAVA_HOME='<jdk>'
 $env:Path="<flutter>\bin;$env:JAVA_HOME\bin;$env:Path"
 ```
 
-- Never copy/sync from `C:` or touch old copies. Missing SDK packages
-  only via `sdkmanager.bat --sdk_root=<cache>\android-sdk "<package>"`
-  (without `ANDROID_HOME` on `D:` AGP writes into the `C:` SDK).
+- Never copy/sync caches from the system drive or touch old copies. Missing SDK
+  packages only via `sdkmanager.bat --sdk_root=$env:ANDROID_HOME "<package>"` (keep
+  `ANDROID_HOME` on the non-system SDK or AGP writes into the system SDK).
 - **Do not combine `flutter analyze` and `flutter test` in one shell call** (the second
-  flutter process may hang). One call each. Redirect long output to
-  `<cache>\...` and read the tail; avoid long pipes (`| Select-String`) —
+  flutter process may hang). One call each. Redirect long output to the scratch dir
+  outside the repo (`AGENTS.local.md`) and read the tail; avoid long pipes (`| Select-String`) —
   they buffer. If flutter/dart/java hangs: `Get-Process dart,dartaotruntime,flutter_tester |
   Stop-Process -Force` (for `java` only your own gradle processes), then retry once.
 - `kotlin.incremental=false` in `android/gradle.properties` (Windows: pub cache and
@@ -207,8 +208,8 @@ camera/notifications/SAF/LAN live-device only (SPEC §11); fakes in tests.
 - **Never read whole** generated/build files: `*.freezed.dart`, `*.g.dart`,
   `lib/l10n/generated/*`, `build/`, `.dart_tool/`, `android/.gradle/`; `pubspec.lock`
   only via grep. Grep them for a signature or column.
-- **Shell output:** redirect long output to `<cache>\...`; read only the
-  tail/failures. One invocation per analyze or test.
+- **Shell output:** redirect long output to the scratch dir (`AGENTS.local.md`); read
+  only the tail/failures. One invocation per analyze or test.
 - **One task = one session:** knowledge lives in repo docs, not chat history. Commit
   after each logical step. Compaction is not a plan.
 - **Numbers that drift** are not hardcoded; run `tool/context_report.ps1` for counts
@@ -219,8 +220,8 @@ camera/notifications/SAF/LAN live-device only (SPEC §11); fakes in tests.
 
 - Conventional Commits (`feat(scope): …`, `fix(scope): …`, `chore: …`, `test: …`,
   `docs: …`, `refactor: …`). Small atomic commits, one per logical step. Branches
-  `feat/<short>`, `fix/<short>`; no force-push to `main`; push only by owner (no
-  remote). Tags `v0.x` on milestones.
+  `feat/<short>`, `fix/<short>`; no force-push to `main` without the owner's explicit
+  approval; push only by owner. Tags `v0.x` on milestones.
 - Never commit: keys, keystore/jks, `key.properties`, `local.properties`, build artifacts,
   secrets, personal data. Group keys are app data on the device.
 - **Deliver to phone:** user-visible changes end with a version bump (`pubspec.yaml`

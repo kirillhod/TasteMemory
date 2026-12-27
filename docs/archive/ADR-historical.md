@@ -161,8 +161,8 @@
 
 - **Date:** 2026-12-24
 - **Status:** accepted
-- **Decision:** the maintainer stopped benchmark runs after the first device (test phone
-  test Android phone, Android 13) and accepted the gate on its results:
+- **Decision:** the maintainer stopped benchmark runs after the first device (test Android
+  phone, Android 13) and accepted the gate on its results:
   41/43 = 95.3 % first-aim recognition, latency median 151 ms / mean 264 ms / p90
   443 ms, cold start: App → camera 643 ms, camera → first decode 932 ms. Devices 2 and 3
   were not tested; the basket was 43 items, not 50.
@@ -264,6 +264,6 @@ Kept for history. Current questions are in `docs/DECISIONS.md`.
 | Q4 | ~~Copyright and license~~ — **closed 2026-12-24, revised 2026-12-25:** maintainer first chose GPL-3.0-or-later, then switched to **Apache-2.0** for store/iOS/ML Kit compatibility (free app on Google Play/RuStore + open GitHub repo; closed forks now allowed, brand/name stay protected). Copyright: `2026 Khodyrev Kirill`. `LICENSE` is full Apache-2.0 text, `NOTICE` has attribution/trademark, README License section updated — ADR-049 (supersedes ADR-023) | Implemented |
 | Q7 | ~~Product photos in export~~ — **closed 2026-12-24:** it was decided to choose **option A + ZIP export with photos** (ADR-026): regular JSON — metadata; product photos — separate content-addressed files `photos/<sha256>.webp` in SAF folder/LAN; for remote sending as one file — ZIP "JSON + photos/<hash>.webp"; product field `photo_hash`; avatars are still a small data URI in JSON | Implement in phase 2 |
 | Q8 | ~~Local notification text only in Russian~~ — **closed 2026-12-24:** notification language = app language (ru/en), like the UI; texts moved to ARB (`reminderNotificationTitle/Body`, `reminderChannelName/Description`), language choice — `resolveAppLocale` (0.3.1) | Implemented |
-| Q9 | ~~Delete artifacts on C:~~ — **closed 2026-12-24, maintainer allowed cleanup:** deleted `%USERPROFILE%\AppData\Local\Pub\Cache` (706.8 MB), `%USERPROFILE%\.gradle` (2595.4 MB), `%USERPROFILE%\.android\cache` (8.8 MB), `%USERPROFILE%\AppData\Local\Android\Sdk\platforms\android-34` and `.temp\PackageOperation01` (55.2 MB). Kept `adbkey`/`adb_known_hosts`/`debug.keystore` (to keep phone authorization) and original C: SDK parts (`cmdline-tools`, `licenses`, `platforms/android-36`) | Done |
+| Q9 | ~~Delete artifacts on C:~~ — **closed 2026-12-24, maintainer allowed cleanup:** old pub/Gradle/Android caches on the system drive were removed after moving them to a scratch drive (ADR-019: about 3.4 GB in total). Kept `adbkey`/`adb_known_hosts`/`debug.keystore` (to keep phone authorization) and the original system SDK parts (`cmdline-tools`, `licenses`, `platforms/android-36`) | Done |
 | Q10 | ~~APK size `arm64-v8a` 28.2 MB vs "≤ ~25 MB" target~~ — **closed 2026-12-24:** it was decided not to optimize now (no R8/resource shrink, accept the size) | Not optimizing |
 

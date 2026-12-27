@@ -5,7 +5,7 @@ tables → targeted grep by symbol**. Canon: `docs/SPEC.md`. Last verified: 2026
 
 ## 1. Loading order and read limits
 
-1. `AGENTS.md` — rules, environment (`D:`), commands, test/build gotchas.
+1. `AGENTS.md` — rules, environment, commands, test/build gotchas.
 2. This file — routing "task → files".
 3. Needed sections of `docs/SPEC.md` and/or one ADR from `docs/DECISIONS.md`.
 4. Sources §2/§4; grep usages before editing.
