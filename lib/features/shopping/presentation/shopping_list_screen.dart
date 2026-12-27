@@ -134,7 +134,15 @@ class _ShoppingListScreenState extends ConsumerState<ShoppingListScreen> {
           );
         case _ItemEditKind.remove:
           await repo.removeShoppingItem(item.id);
-          messenger.showSnackBar(SnackBar(content: Text(l10n.shoppingItemRemoved)));
+          messenger.showSnackBar(
+            SnackBar(
+              content: Text(l10n.shoppingItemRemoved),
+              action: SnackBarAction(
+                label: l10n.shoppingScanUndo,
+                onPressed: () => unawaited(_restoreRemovedItem(item, repo, l10n, messenger)),
+              ),
+            ),
+          );
         case _ItemEditKind.save:
           await repo.updateShoppingItem(
             id: item.id,
@@ -143,6 +151,29 @@ class _ShoppingListScreenState extends ConsumerState<ShoppingListScreen> {
             assigneeId: result.assigneeId,
           );
           await repo.setShoppingItemTaken(item.id, result.takenQty);
+      }
+    } on Object catch (error) {
+      messenger.showSnackBar(SnackBar(content: Text(appErrorMessage(l10n, error))));
+    }
+  }
+
+  Future<void> _restoreRemovedItem(
+    ShoppingItem item,
+    TasteMemoryRepository repo,
+    AppLocalizations l10n,
+    ScaffoldMessengerState messenger,
+  ) async {
+    try {
+      final ShoppingAddResult added = await repo.addShoppingItem(
+        listId: item.listId,
+        productRef: item.productRef,
+        qtyNeeded: item.qtyNeeded,
+        unit: item.unit,
+        assigneeId: item.assigneeId,
+        note: item.note,
+      );
+      if (item.takenQty > 0) {
+        await repo.setShoppingItemTaken(added.item.id, item.takenQty);
       }
     } on Object catch (error) {
       messenger.showSnackBar(SnackBar(content: Text(appErrorMessage(l10n, error))));

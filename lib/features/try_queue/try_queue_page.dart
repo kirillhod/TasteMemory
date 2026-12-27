@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -148,8 +150,17 @@ class _TryTile extends ConsumerWidget {
   Future<void> _remove(BuildContext context, WidgetRef ref) async {
     final AppLocalizations l10n = AppLocalizations.of(context);
     final ScaffoldMessengerState messenger = ScaffoldMessenger.of(context);
-    await ref.read(repositoryProvider).removeTryItem(item.product.ref);
-    messenger.showSnackBar(SnackBar(content: Text(l10n.cardTryRemoved)));
+    final repo = ref.read(repositoryProvider);
+    await repo.removeTryItem(item.product.ref);
+    messenger.showSnackBar(
+      SnackBar(
+        content: Text(l10n.cardTryRemoved),
+        action: SnackBarAction(
+          label: l10n.shoppingScanUndo,
+          onPressed: () => unawaited(repo.addTryItem(item.product.ref)),
+        ),
+      ),
+    );
   }
 
   @override

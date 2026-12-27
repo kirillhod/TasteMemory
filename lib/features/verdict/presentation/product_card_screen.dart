@@ -285,7 +285,7 @@ class _ProductCardScreenState extends ConsumerState<ProductCardScreen> {
     }
   }
 
-  Future<void> _delete(Space space) async {
+  Future<void> _delete(Space space, Verdict? previous) async {
     final AppLocalizations l10n = AppLocalizations.of(context);
     final bool confirmed = await showConfirmDialog(
       context,
@@ -298,10 +298,55 @@ class _ProductCardScreenState extends ConsumerState<ProductCardScreen> {
       return;
     }
     await ref.read(repositoryProvider).deleteVerdict(productRef: widget.productRef, space: space);
+    if (!mounted) {
+      return;
+    }
     unawaited(HapticFeedback.selectionClick());
     _note.clear();
     _savedNote = '';
-    _snack(l10n.cardVerdictDeleted);
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(
+        SnackBar(
+          content: Text(l10n.cardVerdictDeleted),
+          action: previous == null
+              ? null
+              : SnackBarAction(
+                  label: l10n.shoppingScanUndo,
+                  onPressed: () => unawaited(_restoreVerdict(previous, space)),
+                ),
+        ),
+      );
+  }
+
+  Future<void> _restoreVerdict(Verdict previous, Space space) async {
+    if (!mounted) {
+      return;
+    }
+    final AppLocalizations l10n = AppLocalizations.of(context);
+    try {
+      await ref.read(repositoryProvider).putVerdict(
+        productRef: widget.productRef,
+        space: space,
+        value: previous.value,
+        stars: previous.stars,
+        note: previous.note,
+      );
+      if (!mounted) {
+        return;
+      }
+      final String note = previous.note ?? '';
+      _note.value = TextEditingValue(
+        text: note,
+        selection: TextSelection.collapsed(offset: note.length),
+      );
+      _savedNote = note.trim();
+      unawaited(HapticFeedback.selectionClick());
+    } on Object catch (error) {
+      if (mounted) {
+        _snack(appErrorMessage(l10n, error));
+      }
+    }
   }
 
   Future<void> _lock() async {
@@ -681,7 +726,7 @@ class _ProductCardScreenState extends ConsumerState<ProductCardScreen> {
                     label: Text(l10n.cardLock),
                   ),
                 TextButton.icon(
-                  onPressed: groupReadOnly ? null : () => _delete(space),
+                  onPressed: groupReadOnly ? null : () => _delete(space, mine),
                   style: TextButton.styleFrom(foregroundColor: verdictColor(VerdictValue.never)),
                   icon: const Icon(Icons.delete_outline, size: 18),
                   label: Text(l10n.cardDelete),

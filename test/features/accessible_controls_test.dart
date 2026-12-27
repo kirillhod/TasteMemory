@@ -2,6 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:tastememory/core/models/models.dart';
 import 'package:tastememory/features/shopping/presentation/shopping_list_screen.dart';
+import 'package:tastememory/features/try_queue/try_queue_page.dart';
 import 'package:tastememory/features/verdict/presentation/product_card_screen.dart';
 
 import '../support/test_harness.dart';
@@ -135,6 +136,119 @@ void main() {
       tester.getTopLeft(find.text('Мой вердикт')).dy,
       lessThan(tester.getTopLeft(find.text('Состав и характеристики')).dy),
     );
+    await unmountApp(tester);
+  });
+
+  testWidgets('try queue removal can be undone from the snackbar', (
+    WidgetTester tester,
+  ) async {
+    final TestHarness h = TestHarness();
+    addTearDown(h.close);
+    await h.onboard(withFamily: false);
+    final Product p = await h.repo.createManualProduct(name: 'Yogurt');
+    await h.repo.addTryItem(p.ref);
+
+    await tester.pumpWidget(wrapApp(h, const TryQueuePage()));
+    await settleDatabase(tester);
+    expect(find.text('Yogurt'), findsOneWidget);
+
+    await tester.tap(find.byTooltip('Убрать'));
+    await tester.pumpAndSettle();
+    await settleDatabase(tester);
+    expect(find.text('Yogurt'), findsNothing);
+
+    await tester.tap(find.text('Отменить'));
+    await tester.pumpAndSettle();
+    await settleDatabase(tester);
+    expect(find.text('Yogurt'), findsOneWidget);
+
+    await drainSnackBars(tester);
+    await unmountApp(tester);
+  });
+
+  testWidgets('deleting a verdict can be undone from the snackbar', (
+    WidgetTester tester,
+  ) async {
+    useTallViewport(tester);
+    final TestHarness h = TestHarness();
+    addTearDown(h.close);
+    await h.onboard(withFamily: false);
+    await seedPersonalVerdict(
+      h,
+      gtin: '04605825007430',
+      name: 'Milk',
+      value: VerdictValue.buy,
+      stars: 3,
+      note: 'good',
+    );
+
+    await tester.pumpWidget(wrapApp(h, const ProductCardScreen(productRef: '04605825007430')));
+    await settleDatabase(tester);
+    expect(find.text('Мой вердикт'), findsOneWidget);
+
+    await tester.ensureVisible(find.text('Удалить вердикт'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Удалить вердикт'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.widgetWithText(FilledButton, 'Удалить'));
+    await tester.pumpAndSettle();
+    await settleDatabase(tester);
+    expect(find.text('Вердикт удалён'), findsOneWidget);
+    expect(find.text('Мой вердикт'), findsNothing);
+
+    await tester.tap(find.text('Отменить'));
+    await tester.pumpAndSettle();
+    await settleDatabase(tester);
+    expect(find.text('Мой вердикт'), findsOneWidget);
+    final List<Verdict> restored = await repoVerdicts(tester, h);
+    expect(restored.single.value, VerdictValue.buy);
+    expect(restored.single.stars, 3);
+    expect(restored.single.note, 'good');
+
+    await drainSnackBars(tester);
+    await unmountApp(tester);
+  });
+
+  testWidgets('removing a shopping item can be undone with quantity and taken restored', (
+    WidgetTester tester,
+  ) async {
+    useTallViewport(tester);
+    final TestHarness h = TestHarness();
+    addTearDown(h.close);
+    await h.onboard(withFamily: false);
+    final Product p = await h.repo.createManualProduct(name: 'Bananas');
+    final ShoppingList list = await h.repo.createShoppingList(name: 'Shop');
+    await h.repo.addShoppingItem(
+      listId: list.id,
+      productRef: p.ref,
+      qtyNeeded: 3,
+      unit: 'kg',
+      note: 'ripe',
+    );
+    final ShoppingItem before = (await h.repo.shoppingItemForProduct(list.id, p.ref))!;
+    await h.repo.setShoppingItemTaken(before.id, 1);
+
+    await tester.pumpWidget(wrapApp(h, ShoppingListScreen(listId: list.id)));
+    await settleDatabase(tester);
+    await tester.tap(find.text('Bananas'));
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(find.text('Удалить из списка'));
+    await tester.tap(find.text('Удалить из списка'));
+    await tester.pumpAndSettle();
+    await settleDatabase(tester);
+    expect(find.text('Bananas'), findsNothing);
+
+    await tester.tap(find.text('Отменить'));
+    await tester.pumpAndSettle();
+    await settleDatabase(tester);
+    expect(find.text('Bananas'), findsOneWidget);
+    final ShoppingItem restored = (await h.repo.shoppingItemForProduct(list.id, p.ref))!;
+    expect(restored.qtyNeeded, 3);
+    expect(restored.unit, 'kg');
+    expect(restored.note, 'ripe');
+    expect(restored.takenQty, 1);
+
+    await drainSnackBars(tester);
     await unmountApp(tester);
   });
 }
