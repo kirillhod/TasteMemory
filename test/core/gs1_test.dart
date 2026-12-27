@@ -68,4 +68,72 @@ void main() {
       expect(parseGs1Gtin('4605825007430'), isNull); // plain EAN without AI
     });
   });
+
+  group('parseGs1DigitalLinkGtin — GS1 Digital Link URIs', () {
+    test('extracts GTIN-14 from the path on any domain', () {
+      expect(
+        parseGs1DigitalLinkGtin('https://id.gs1.org/01/04605825007430'),
+        '04605825007430',
+      );
+      expect(
+        parseGs1DigitalLinkGtin(
+          'https://brand.example/01/05449000000996/10/BATCH42?foo=bar',
+        ),
+        '05449000000996',
+      );
+      expect(
+        parseGs1DigitalLinkGtin('http://shop.example/x/01/04605825007430/'),
+        '04605825007430',
+      );
+    });
+
+    test('extracts GTIN from the query string', () {
+      expect(
+        parseGs1DigitalLinkGtin(
+          'https://example.com/product?01=04605825007430&10=ABC',
+        ),
+        '04605825007430',
+      );
+    });
+
+    test('normalizes GTIN-8 / GTIN-12 / GTIN-13 from a Digital Link', () {
+      expect(
+        parseGs1DigitalLinkGtin('https://id.gs1.org/01/96385074'),
+        '00000096385074',
+      );
+      expect(
+        parseGs1DigitalLinkGtin('https://id.gs1.org/01/036000291452'),
+        '00036000291452',
+      );
+      expect(
+        parseGs1DigitalLinkGtin('https://id.gs1.org/01/5449000000996'),
+        '05449000000996',
+      );
+    });
+
+    test('rejects non-Digital-Link URLs, missing AI 01 and bad check digits', () {
+      expect(
+        parseGs1DigitalLinkGtin('https://team-clean.ru/products/vernel'),
+        isNull,
+      );
+      expect(
+        parseGs1DigitalLinkGtin('https://example.com/10/ABC'),
+        isNull,
+      );
+      expect(
+        parseGs1DigitalLinkGtin('https://example.com/01/04605825007431'),
+        isNull,
+      );
+      expect(
+        parseGs1DigitalLinkGtin('https://example.com/01/12345'),
+        isNull,
+      );
+      expect(
+        parseGs1DigitalLinkGtin('ftp://example.com/01/04605825007430'),
+        isNull,
+      );
+      expect(parseGs1DigitalLinkGtin('04605825007430'), isNull);
+      expect(parseGs1DigitalLinkGtin(''), isNull);
+    });
+  });
 }

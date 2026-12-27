@@ -94,9 +94,9 @@ ResolvedCode resolveBarcode({
       return resolved;
 
     case BarcodeFormat.dataMatrix:
-      final String? gtin14 = parseGs1Gtin(raw);
-      if (gtin14 != null) {
-        return _productFromGtin14(gtin14, format);
+      final ProductCode? gs1 = _resolveGs1(raw, format);
+      if (gs1 != null) {
+        return gs1;
       }
       // Some packs carry a plain GTIN in a DataMatrix without GS1 AIs.
       if (_digitsOnly.hasMatch(raw)) {
@@ -111,6 +111,10 @@ ResolvedCode resolveBarcode({
       final Invite? invite = Invite.tryParse(raw);
       if (invite != null) {
         return InviteQrCode(invite);
+      }
+      final ProductCode? gs1 = _resolveGs1(raw, format);
+      if (gs1 != null) {
+        return gs1;
       }
       if (_digitsOnly.hasMatch(raw)) {
         final ProductCode? plain = _resolveDigits(raw, sourceFormat: format);
@@ -140,6 +144,17 @@ ResolvedCode _resolveOrUnknown(
     rawValue,
     wellFormed ? UnknownReason.badCheckDigit : UnknownReason.notDigits,
   );
+}
+
+/// GS1 payloads in 2D codes: element strings (AI 01 + FNC1) and Digital Link
+/// URIs, both reduced to their GTIN. Returns `null` when neither carries one.
+ProductCode? _resolveGs1(String raw, BarcodeFormat format) {
+  final String? gtin14 =
+      parseGs1Gtin(raw) ?? parseGs1DigitalLinkGtin(raw);
+  if (gtin14 == null) {
+    return null;
+  }
+  return _productFromGtin14(gtin14, format);
 }
 
 /// Resolves 8/12/13/14 decimal digits. Returns `null` when the check digit

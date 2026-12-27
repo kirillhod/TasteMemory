@@ -178,6 +178,38 @@ void main() {
       expect((code as UnknownCode).reason, UnknownReason.unsupportedPayload);
     });
 
+    test('GS1 element string in a QR resolves to the GTIN (serial dropped)', () {
+      final ResolvedCode code = resolveBarcode(
+        rawValue: '0104605825007430215AAAA\u001D91EE12',
+        format: BarcodeFormat.qrCode,
+      );
+      expect(code, isA<GtinProductCode>());
+      expect((code as GtinProductCode).gtin14, '04605825007430');
+      expect(code.sourceFormat, BarcodeFormat.qrCode);
+    });
+
+    test('GS1 Digital Link QR resolves to the same product key as EAN-13', () {
+      final ResolvedCode link = resolveBarcode(
+        rawValue: 'https://id.gs1.org/01/05449000000996/10/BATCH',
+        format: BarcodeFormat.qrCode,
+      );
+      final ResolvedCode ean = resolveBarcode(
+        rawValue: '5449000000996',
+        format: BarcodeFormat.ean13,
+      );
+      expect(link, isA<GtinProductCode>());
+      expect((link as GtinProductCode).gtin14, '05449000000996');
+      expect(link.gtin14, (ean as GtinProductCode).gtin14);
+    });
+
+    test('GS1 Digital Link in a query string resolves to the product', () {
+      final ResolvedCode code = resolveBarcode(
+        rawValue: 'https://shop.example/p?01=04605825007430&10=ABC',
+        format: BarcodeFormat.qrCode,
+      );
+      expect((code as GtinProductCode).gtin14, '04605825007430');
+    });
+
     test('numeric QR with a valid GTIN resolves to the product', () {
       final ResolvedCode code = resolveBarcode(
         rawValue: '5449000000996',
