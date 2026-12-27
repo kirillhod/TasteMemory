@@ -1842,6 +1842,31 @@ working assumptions were accepted. Disputed items go to "Open questions" for the
   draggable slider width and the TalkBack formatter. Version 0.41.0
   (versionCode 2064/64).
 
+## ADR-068. International QR/GS1 codes, English locale fallback, OFF in app language (v0.42.0)
+
+- **Context:** product codes were already country-agnostic (EAN/UPC, DataMatrix
+  AI 01, weight prefix 2, world OFF), but QR payloads common on packages outside
+  RF were rejected, and non-ru/en devices silently fell back to Russian.
+- **Decision:**
+  - `parseGs1Gtin` is now also applied to QR payloads (GS1 element strings with
+    AI 01 + FNC1), and a new `parseGs1DigitalLinkGtin` extracts the GTIN from
+    GS1 Digital Link URIs (`https://any-domain/01/<gtin>...` or `?01=<gtin>`,
+    GTIN-8/12/13/14 normalized to GTIN-14, check digit required). Both QR and
+    DataMatrix go through `_resolveGs1`; invite QRs still win over product
+    codes, and unknown URLs stay `UnknownCode`.
+  - `resolveAppLocale` falls back to English (not Russian) when the device
+    language is neither ru nor en; the `system` setting resolves the same way.
+    Explicit ru/en choices are unchanged.
+  - `OffClient` takes the app language code (`en`/`ru`): it requests and prefers
+    `product_name_<lang>`, `ingredients_text_<lang>`, `categories_<lang>`,
+    falls back to the base field, then to the other supported language.
+    `offClientProvider` derives the language from the effective app locale.
+  - No schema, key, dependency or network change; all parsing is local.
+- **Why:** it was confirmed the plan and the Russian → English fallback change
+  (2026-12-27) to make the app relevant outside RF.
+- **Consequences:** tests in `gs1_test`, `code_resolver_test`, `off_test`,
+  `locale_test`; `docs/TEST_PLAN.md` updated. Product card copy is unchanged.
+
 ## Open questions to the maintainer
 
 | # | Question | When an answer is needed | What the agent does until then |
@@ -1850,7 +1875,7 @@ working assumptions were accepted. Disputed items go to "Open questions" for the
 | Q2 | Upload-keystore and signing maintainer for RuStore/Play | **Deferred by maintainer (2026-12-24)** — return before store builds | Debug signing for internal builds only |
 | Q3 | ~~OFF: confirm parameters~~ — **closed 2026-12-24:** maintainer said "set it like that for now" — keep `world.openfoodfacts.org` API v2, timeouts 4/6 s, User-Agent `TasteMemory/<app version> (Android; personal taste memory)` (specified as `0.3.2`; since v0.10.1 it follows `kAppVersion` in `lib/core/app_info.dart`). v0.10.0 adds detail fields (ADR-037). Revisit contact/domain if needed | — | Current values; network only for enrichment |
 | Q4 | ~~Copyright and license~~ — **closed 2026-12-24, revised 2026-12-25:** maintainer first chose GPL-3.0-or-later, then switched to **Apache-2.0** for store/iOS/ML Kit compatibility (free app on Google Play/RuStore + open GitHub repo; closed forks now allowed, brand/name stay protected). Copyright: `2026 Khodyrev Kirill`. `LICENSE` is full Apache-2.0 text, `NOTICE` has attribution/trademark, README License section updated — ADR-049 (supersedes ADR-023) | — | Implemented |
-| Q5 | ~~English draft~~ — **in progress:** maintainer (2026-12-24) asked for a language switch in settings to review the en text and give feedback. In 0.3.2 the language choice "System / Russian / English" (`app_language`) was added, notifications follow it. en text remains a draft until review | After review | en draft used only when en is selected / system is English |
+| Q5 | ~~English draft~~ — **in progress:** maintainer (2026-12-24) asked for a language switch in settings to review the en text and give feedback. In 0.3.2 the language choice "System / Russian / English" (`app_language`) was added, notifications follow it. en text remains a draft until review | After review | en draft used when en is selected, system is English, or the device language is neither ru nor en (ADR-068) |
 | Q6 | `path_provider` added beyond §7 (needed by drift for DB/photo/export paths). OK? | Non-blocking | Used |
 | Q7 | ~~Product photos in export~~ — **closed 2026-12-24:** it was decided to choose **option A + ZIP export with photos** (ADR-026): regular JSON — metadata; product photos — separate content-addressed files `photos/<sha256>.webp` in SAF folder/LAN; for remote sending as one file — ZIP "JSON + photos/<hash>.webp"; product field `photo_hash`; avatars are still a small data URI in JSON | Phase 2 | Implement in phase 2 |
 | Q8 | ~~Local notification text only in Russian~~ — **closed 2026-12-24:** notification language = app language (ru/en), like the UI; texts moved to ARB (`reminderNotificationTitle/Body`, `reminderChannelName/Description`), language choice — `resolveAppLocale` (0.3.1) | — | Implemented |

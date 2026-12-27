@@ -32,7 +32,7 @@ tables → targeted grep by symbol**. Canon: `docs/SPEC.md`.
 |---|---|---|
 | `models/models.dart` | `Product` (`ref = gtin ?? localId`, `photoHash`), `Verdict`, `AuthorProfile`, `GroupManifest`, `CodeAlias`, `ShoppingList`/`ShoppingItem` (tombstones), `ExportBundle`, `TryEntry`, enums, `kSchemaVersion` | JSON formats/fields; `build_runner` after edits |
 | `gtin/gtin.dart` | `validateGtin`, `isValidGtin`, `normalizeToGtin14`, `GtinError` | GS1 check digit |
-| `gs1/gs1.dart` | `parseGs1Gtin` | DataMatrix "Chestny ZNAK" (AI 01; AI 21 dropped) |
+| `gs1/gs1.dart` | `parseGs1Gtin`, `parseGs1DigitalLinkGtin` | GS1 element strings + Digital Link QR (ADR-068) |
 | `barcode/code_resolver.dart` | `resolveBarcode`, `ResolvedCode` → `GtinProductCode` / `WeightProductCode` / `InviteQrCode` / `UnknownCode`, `expandUpcEToUpcA` | classification of any scanned/entered code |
 | `db/app_database.dart` | tables `Products`, `Verdicts` (+`group_id` PK), `ProductCodes`, `TryItems`, `KnownAuthors`, `Settings`, `GroupFreshness`, `ShoppingLists`, `ShoppingListItems`; `memory()`, `openAppDatabaseFile()`; `schemaVersion = 1` | DB schema/`build_runner` after edits |
 | `data/tastememory_repository.dart`, `data/repository/*` | `TasteMemoryRepository` (core/groups/products/verdicts/export-import/shopping parts): streams, profile/settings, groups/roles/freshness, products/verdicts (D2/D4, aliases, try, OFF), shopping (`shopping_*`, local `takenQty`), photos, export/import/transfer/remove | any data operation |
@@ -43,7 +43,7 @@ tables → targeted grep by symbol**. Canon: `docs/SPEC.md`.
 | `sync_core/invite.dart` | `Invite` (`toUri`, `tryParse`, `toJson`, `fromManifest`) | QR/file invite `tastememory://invite?...` |
 | `sync_core/photo_archive.dart`, `photo_hash.dart` | `photoHashHex`/`isPhotoHashHex`, `encodeExportZip`, `decodeExportZip`, `decodeExportBytes`, `DecodedExportArchive` | ZIP "JSON + `photos/<sha256>.webp`" (Q7/ADR-026) |
 | `sync_core/lan_sync.dart`, `background_sync.dart`, `hotspot.dart` | `LanSyncServer`, `LanSyncNode`, `exchangeWithPeer`, `LanPeer`, `LanSyncService`; `BackgroundSyncCoordinator`, `runBackgroundLanSync`; `HotspotService`/`MethodChannelHotspotService` | LAN sync, hotspot, workmanager (ADR-028) |
-| `off/off_client.dart`, `off/off_enricher.dart` | `OffClient.fetchByGtin/parseResponse/toOffCode`, `OffEnricher.enrich/isFallbackName` | OFF enrichment (async, errors swallowed; details fill-only) |
+| `off/off_client.dart`, `off/off_enricher.dart` | `OffClient.fetchByGtin/parseResponse/toOffCode`, `OffEnricher.enrich/isFallbackName` | OFF enrichment (async, errors swallowed; details fill-only; app language ADR-068) |
 | `files/photo_picker.dart`, `file_transfer.dart`, `device_identity.dart` | `PhotoSource`, `PhotoPicker`/`DevicePhotoPicker`, `FileTransfer`/`SafFileTransfer`/`PickedFile`, `DeviceIdentityGateway`/`authorIdFromAndroidId` | photos/avatar, SAF, device id (ADR-048) |
 | `reminders/reminder_gateway.dart`, `reminder_coordinator.dart` | `ReminderGateway`/`LocalReminderGateway`, `ReminderCoordinator` (`start`, `requestPermission`, `syncNow`, `notificationsEnabled`) | inexact reminders |
 | `providers.dart` | all Riverpod providers (see §4) | wiring UI to data/services |
