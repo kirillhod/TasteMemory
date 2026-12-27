@@ -1,3 +1,8 @@
+> **ARCHIVED 2026-12-27 — historical snapshot of v0.23.0, do not use for current state.**
+> The remediation plan was implemented in v0.24.0–v0.41.0 (ADR-059–067); release
+> history lives in [`CHANGELOG.md`](../../CHANGELOG.md). Anything still open is
+> tracked in [`docs/BACKLOG.md`](../BACKLOG.md).
+
 # UI/UX audit — TasteMemory v0.23.0
 
 **Date:** 2026-12-27

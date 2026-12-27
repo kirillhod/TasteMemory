@@ -1,3 +1,7 @@
+> **ARCHIVED 2026-12-27 — historical, do not use for current state.**
+> Phase 0 gate closed (ADR-014, accepted on one device).
+> Current decisions: [`docs/DECISIONS.md`](../DECISIONS.md); open work: [`docs/BACKLOG.md`](../BACKLOG.md).
+
 # Phase 0 — scanner benchmark gate
 
 Gate: **time to first decode < 1 s** and **recognition of a 50-item basket from first
