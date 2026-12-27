@@ -77,29 +77,6 @@ class _CatalogPageState extends ConsumerState<CatalogPage> {
       body: ReadableWidth(
         child: Column(
         children: <Widget>[
-          Padding(
-            padding: const EdgeInsets.fromLTRB(16, 4, 16, 4),
-            child: SizedBox(
-              width: double.infinity,
-              child: SegmentedButton<Space>(
-                segments: <ButtonSegment<Space>>[
-                  ButtonSegment<Space>(
-                    value: Space.personal,
-                    icon: const Icon(Icons.lock_outline, size: 18),
-                    label: Text(l10n.spacePersonal),
-                  ),
-                  ButtonSegment<Space>(
-                    value: Space.group,
-                    icon: const Icon(Icons.group_outlined, size: 18),
-                    label: Text(l10n.spaceGroup),
-                  ),
-                ],
-                selected: <Space>{space},
-                onSelectionChanged: (Set<Space> selection) =>
-                    ref.read(spaceSelectionProvider.notifier).select(selection.first),
-              ),
-            ),
-          ),
           if (familyWithoutGroup)
             const Expanded(child: FamilyEmptyState())
           else ...<Widget>[

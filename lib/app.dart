@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import 'core/l10n/app_locale.dart';
 import 'core/providers.dart';
 import 'core/theme/app_theme.dart';
+import 'core/ui/data_state_view.dart';
 import 'features/onboarding/onboarding_screen.dart';
 import 'features/shell/home_shell.dart';
 import 'l10n/generated/app_localizations.dart';
@@ -58,40 +59,8 @@ class _StartupErrorScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final AppLocalizations l10n = AppLocalizations.of(context);
-    final ThemeData theme = Theme.of(context);
     return Scaffold(
-      body: SafeArea(
-        child: Center(
-          child: SingleChildScrollView(
-            padding: const EdgeInsets.all(32),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: <Widget>[
-                Icon(Icons.error_outline, size: 56, color: theme.colorScheme.error),
-                const SizedBox(height: 16),
-                Text(
-                  l10n.startupErrorTitle,
-                  style: theme.textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w700),
-                  textAlign: TextAlign.center,
-                ),
-                const SizedBox(height: 8),
-                Text(
-                  l10n.errorGeneric,
-                  style: theme.textTheme.bodyMedium,
-                  textAlign: TextAlign.center,
-                ),
-                const SizedBox(height: 20),
-                FilledButton.icon(
-                  onPressed: onRetry,
-                  icon: const Icon(Icons.refresh),
-                  label: Text(l10n.retry),
-                ),
-              ],
-            ),
-          ),
-        ),
-      ),
+      body: SafeArea(child: DataErrorView(onRetry: onRetry)),
     );
   }
 }

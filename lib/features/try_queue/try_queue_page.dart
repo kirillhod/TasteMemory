@@ -6,8 +6,10 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../core/data/setting_keys.dart';
 import '../../core/data/view_models.dart';
+import '../../core/models/models.dart';
 import '../../core/providers.dart';
 import '../../core/reminders/reminder_window.dart';
+import '../../core/ui/data_state_view.dart';
 import '../../core/ui/product_thumb.dart';
 import '../../core/ui/readable_width.dart';
 import '../../core/ui/reminder_time.dart';
@@ -23,6 +25,8 @@ class TryQueuePage extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final AsyncValue<List<TryEntry>> entriesAsync = ref.watch(tryItemsProvider);
+    final AsyncValue<List<Product>> productsAsync = ref.watch(productsProvider);
     final List<TryQueueItem> items = ref.watch(tryQueueProvider);
     final Map<String, String>? settings = ref.watch(settingsProvider).value;
     final bool remindersEnabled = settings?[SettingKeys.reminderEnabled] != '0';
@@ -32,27 +36,36 @@ class TryQueuePage extends ConsumerWidget {
     return Scaffold(
       appBar: AppBar(title: const GroupContextSwitcher()),
       body: ReadableWidth(
-        child: items.isEmpty
-          ? _EmptyQueue()
-          : Column(
-              children: <Widget>[
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(12, 8, 12, 0),
-                  child: _ReminderBanner(
-                    remindersEnabled: remindersEnabled,
-                    notificationsAllowed: notificationsAllowed,
-                    window: reminderWindow,
-                  ),
+        child: DataStateView(
+          loading: isAsyncLoading(<AsyncValue<dynamic>>[entriesAsync, productsAsync]),
+          error: firstAsyncError(<AsyncValue<dynamic>>[entriesAsync, productsAsync]),
+          onRetry: () {
+            ref.invalidate(tryItemsProvider);
+            ref.invalidate(productsProvider);
+          },
+          child: items.isEmpty
+              ? _EmptyQueue()
+              : Column(
+                  children: <Widget>[
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(12, 8, 12, 0),
+                      child: _ReminderBanner(
+                        remindersEnabled: remindersEnabled,
+                        notificationsAllowed: notificationsAllowed,
+                        window: reminderWindow,
+                      ),
+                    ),
+                    Expanded(
+                      child: ListView.builder(
+                        padding: const EdgeInsets.only(top: 8, bottom: 24),
+                        itemCount: items.length,
+                        itemBuilder: (BuildContext context, int index) =>
+                            _TryTile(item: items[index]),
+                      ),
+                    ),
+                  ],
                 ),
-                Expanded(
-                  child: ListView.builder(
-                    padding: const EdgeInsets.only(top: 8, bottom: 24),
-                    itemCount: items.length,
-                    itemBuilder: (BuildContext context, int index) => _TryTile(item: items[index]),
-                  ),
-                ),
-              ],
-            ),
+        ),
       ),
     );
   }

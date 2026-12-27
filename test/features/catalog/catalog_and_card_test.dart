@@ -7,6 +7,7 @@ import 'package:tastememory/core/data/setting_keys.dart';
 import 'package:tastememory/core/files/photo_picker.dart';
 import 'package:tastememory/core/models/models.dart';
 import 'package:tastememory/core/off/off_client.dart';
+import 'package:tastememory/core/providers.dart';
 import 'package:tastememory/core/ui/verdict_style.dart';
 import 'package:tastememory/features/catalog/presentation/catalog_page.dart';
 import 'package:tastememory/features/group/join_qr_screen.dart';
@@ -104,8 +105,12 @@ void main() {
 
       await tester.pumpWidget(wrapApp(h, const CatalogPage()));
       await settleDatabase(tester);
+      expect(find.byType(SegmentedButton<Space>), findsNothing);
 
-      await tester.tap(find.text('Группа'));
+      final ProviderContainer container = ProviderScope.containerOf(
+        tester.element(find.byType(CatalogPage)),
+      );
+      container.read(spaceSelectionProvider.notifier).select(Space.group);
       await tester.pumpAndSettle();
 
       expect(find.text('Групповая база'), findsOneWidget);
@@ -115,9 +120,6 @@ void main() {
       // Personal verdicts are not shown in the family space.
       expect(find.text('Йогурт'), findsNothing);
 
-      final ProviderContainer container = ProviderScope.containerOf(
-        tester.element(find.byType(CatalogPage)),
-      );
       await tester.tap(find.text('Присоединиться'));
       await tester.pumpAndSettle();
       expect(find.byType(JoinQrScreen), findsOneWidget);
@@ -159,11 +161,27 @@ void main() {
       expect(_rowDot(VerdictValue.never), findsOneWidget); // mom's aggregate
       expect(find.descendant(of: find.byType(ListTile), matching: find.text('1')), findsOneWidget);
 
-      // Switching to "Личное" shows only personal rows (none).
+      // The only space switcher is the app bar context switcher.
+      expect(find.byType(SegmentedButton<Space>), findsNothing);
+      await tester.tap(find.byIcon(Icons.arrow_drop_down));
+      await tester.pumpAndSettle();
       await tester.tap(find.text('Личное'));
       await tester.pumpAndSettle();
       expect(find.text('Йогурт'), findsNothing);
       expect(find.text('Пока пусто'), findsOneWidget);
+
+      // The product card also shows the current target space without a
+      // second switcher.
+      await tester.tap(find.byIcon(Icons.arrow_drop_down));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Семья'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Йогурт'));
+      await tester.pumpAndSettle();
+      await settleDatabase(tester);
+      expect(find.byType(ProductCardScreen), findsOneWidget);
+      expect(find.byType(SegmentedButton<Space>), findsNothing);
+      expect(find.text('Пишу в: Семья'), findsOneWidget);
 
       await unmountApp(tester);
     });

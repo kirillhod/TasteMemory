@@ -12,6 +12,7 @@ import '../../../core/off/off_enricher.dart';
 import '../../../core/providers.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/ui/confirm_dialog.dart';
+import '../../../core/ui/data_state_view.dart';
 import '../../../core/ui/product_photo_viewer.dart';
 import '../../../core/ui/product_thumb.dart';
 import '../../../core/ui/profile_avatar.dart';
@@ -201,27 +202,6 @@ class _ProductCardScreenState extends ConsumerState<ProductCardScreen> {
     }
     if (mounted) {
       Navigator.of(context).pop();
-    }
-  }
-
-  Future<void> _changeSpace(Space target, Space current, Verdict? mine) async {
-    if (target == current) {
-      return;
-    }
-    if (_hasUnsavedNote) {
-      final String? action = await _askUnsavedNote(hasVerdict: mine != null);
-      if (!mounted || action == null || action == 'stay') {
-        return;
-      }
-      if (action == 'save' && mine != null) {
-        await _saveNote(mine);
-        if (!mounted || _hasUnsavedNote) {
-          return;
-        }
-      }
-    }
-    if (mounted) {
-      ref.read(spaceSelectionProvider.notifier).select(target);
     }
   }
 
@@ -460,12 +440,16 @@ class _ProductCardScreenState extends ConsumerState<ProductCardScreen> {
     final GroupMember? myMember = me == null ? null : manifest?.memberById(me.id);
     final bool groupReadOnly = space == Space.group && !canWriteGroup;
     final bool ready = ref.watch(dataReadyProvider);
+    final Object? dataError = ref.watch(dataErrorProvider);
 
     if (data == null) {
       return Scaffold(
         appBar: AppBar(title: Text(l10n.cardTitle)),
-        body: Center(
-          child: ready ? Text(l10n.cardNotFound) : const CircularProgressIndicator(),
+        body: DataStateView(
+          loading: !ready,
+          error: dataError,
+          onRetry: () => invalidateCoreData(ref),
+          child: Center(child: Text(l10n.cardNotFound)),
         ),
       );
     }
@@ -634,30 +618,6 @@ class _ProductCardScreenState extends ConsumerState<ProductCardScreen> {
                     ),
                   ],
                 ),
-              ),
-            ),
-          ],
-          if (manifest != null) ...<Widget>[
-            const SizedBox(height: 14),
-            SizedBox(
-              width: double.infinity,
-              child: SegmentedButton<Space>(
-                segments: <ButtonSegment<Space>>[
-                  ButtonSegment<Space>(
-                    value: Space.personal,
-                    icon: const Icon(Icons.lock_outline, size: 18),
-                    label: Text(l10n.spacePersonal),
-                  ),
-                  ButtonSegment<Space>(
-                    value: Space.group,
-                    icon: const Icon(Icons.group_outlined, size: 18),
-                    label: Text(l10n.spaceGroup),
-                  ),
-                ],
-                selected: <Space>{space},
-                onSelectionChanged: (Set<Space> selection) {
-                  unawaited(_changeSpace(selection.first, space, mine));
-                },
               ),
             ),
           ],

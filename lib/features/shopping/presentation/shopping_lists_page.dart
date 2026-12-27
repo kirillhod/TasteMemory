@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../core/models/models.dart';
 import '../../../core/providers.dart';
 import '../../../core/ui/confirm_dialog.dart';
+import '../../../core/ui/data_state_view.dart';
 import '../../../l10n/generated/app_localizations.dart';
 import '../../group/widgets/context_switcher.dart';
 import 'shopping_actions.dart';
@@ -55,8 +56,35 @@ class _ShoppingListsPageState extends ConsumerState<ShoppingListsPage> {
   @override
   Widget build(BuildContext context) {
     final AppLocalizations l10n = AppLocalizations.of(context);
-    final List<ShoppingList> lists =
-        ref.watch(shoppingListsProvider).value ?? const <ShoppingList>[];
+    final AsyncValue<List<ShoppingList>> listsAsync = ref.watch(shoppingListsProvider);
+    final AsyncValue<List<ShoppingList>> allListsAsync = ref.watch(allShoppingListsProvider);
+    final AsyncValue<List<ShoppingItem>> itemsAsync = ref.watch(shoppingItemsProvider);
+    final Object? dataError = firstAsyncError(<AsyncValue<dynamic>>[
+      listsAsync,
+      allListsAsync,
+      itemsAsync,
+    ]);
+    final bool dataLoading = isAsyncLoading(<AsyncValue<dynamic>>[
+      listsAsync,
+      allListsAsync,
+      itemsAsync,
+    ]);
+    if (dataError != null || dataLoading) {
+      return Scaffold(
+        appBar: AppBar(title: const GroupContextSwitcher()),
+        body: DataStateView(
+          loading: dataLoading,
+          error: dataError,
+          onRetry: () {
+            ref.invalidate(shoppingListsProvider);
+            ref.invalidate(allShoppingListsProvider);
+            ref.invalidate(shoppingItemsProvider);
+          },
+          child: const SizedBox.shrink(),
+        ),
+      );
+    }
+    final List<ShoppingList> lists = listsAsync.value ?? const <ShoppingList>[];
     final ShoppingList? activeList = ref.watch(activeShoppingListProvider);
     final Set<String> activeIds = ref.watch(activeShoppingListIdsProvider);
     final String? activeId = activeList?.id;
@@ -77,8 +105,7 @@ class _ShoppingListsPageState extends ConsumerState<ShoppingListsPage> {
       );
     }
 
-    final List<ShoppingItem> items =
-        ref.watch(shoppingItemsProvider).value ?? const <ShoppingItem>[];
+    final List<ShoppingItem> items = itemsAsync.value ?? const <ShoppingItem>[];
     final Map<String, List<ShoppingItem>> byList = <String, List<ShoppingItem>>{};
     for (final ShoppingItem item in items) {
       (byList[item.listId] ??= <ShoppingItem>[]).add(item);

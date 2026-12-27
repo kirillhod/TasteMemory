@@ -9,6 +9,7 @@ import '../../../core/models/models.dart';
 import '../../../core/providers.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/ui/confirm_dialog.dart';
+import '../../../core/ui/data_state_view.dart';
 import '../../../core/ui/product_thumb.dart';
 import '../../../core/ui/verdict_style.dart';
 import '../../../l10n/generated/app_localizations.dart';
@@ -182,12 +183,45 @@ class _ShoppingListScreenState extends ConsumerState<ShoppingListScreen> {
     }
   }
 
+  Widget _wrapBack(Widget screen) {
+    final VoidCallback? onBack = widget.onBack;
+    if (onBack == null) {
+      return screen;
+    }
+    return PopScope(
+      canPop: false,
+      onPopInvokedWithResult: (bool didPop, Object? _) {
+        if (!didPop) {
+          onBack();
+        }
+      },
+      child: screen,
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final AppLocalizations l10n = AppLocalizations.of(context);
     final ThemeData theme = Theme.of(context);
-    final List<ShoppingList> lists =
-        ref.watch(allShoppingListsProvider).value ?? const <ShoppingList>[];
+    final AsyncValue<List<ShoppingList>> listsAsync = ref.watch(allShoppingListsProvider);
+    if (firstAsyncError(<AsyncValue<dynamic>>[listsAsync]) != null ||
+        isAsyncLoading(<AsyncValue<dynamic>>[listsAsync])) {
+      return _wrapBack(
+        Scaffold(
+          appBar: AppBar(
+            leading: widget.onBack == null ? null : BackButton(onPressed: widget.onBack),
+            title: Text(l10n.shoppingTitle),
+          ),
+          body: DataStateView(
+            loading: isAsyncLoading(<AsyncValue<dynamic>>[listsAsync]),
+            error: firstAsyncError(<AsyncValue<dynamic>>[listsAsync]),
+            onRetry: () => ref.invalidate(allShoppingListsProvider),
+            child: const SizedBox.shrink(),
+          ),
+        ),
+      );
+    }
+    final List<ShoppingList> lists = listsAsync.value ?? const <ShoppingList>[];
     ShoppingList? list;
     for (final ShoppingList candidate in lists) {
       if (candidate.id == widget.listId) {
@@ -196,14 +230,22 @@ class _ShoppingListScreenState extends ConsumerState<ShoppingListScreen> {
       }
     }
     if (list == null) {
-      return Scaffold(
-        appBar: AppBar(title: Text(l10n.shoppingTitle)),
-        body: Center(child: Text(l10n.shoppingNoLists)),
+      return _wrapBack(
+        Scaffold(
+          appBar: AppBar(
+            leading: widget.onBack == null ? null : BackButton(onPressed: widget.onBack),
+            title: Text(l10n.shoppingTitle),
+          ),
+          body: Center(child: Text(l10n.shoppingNoLists)),
+        ),
       );
     }
-    final List<ShoppingItem> items =
-        ref.watch(shoppingListItemsProvider(widget.listId)).value ?? const <ShoppingItem>[];
-    final List<Product> products = ref.watch(productsProvider).value ?? const <Product>[];
+    final String listGroupId = list.groupId;
+    final AsyncValue<List<ShoppingItem>> itemsAsync =
+        ref.watch(shoppingListItemsProvider(widget.listId));
+    final AsyncValue<List<Product>> productsAsync = ref.watch(productsProvider);
+    final List<ShoppingItem> items = itemsAsync.value ?? const <ShoppingItem>[];
+    final List<Product> products = productsAsync.value ?? const <Product>[];
     final Map<String, Product> productsByRef = <String, Product>{
       for (final Product product in products) product.ref: product,
     };
@@ -226,10 +268,16 @@ class _ShoppingListScreenState extends ConsumerState<ShoppingListScreen> {
         : groupManifest.members
             .where((GroupMember m) => m.leftAt == null)
             .toList();
-    final List<Verdict> groupVerdicts = isGroupList
-        ? (ref.watch(shoppingListVerdictsProvider(list.groupId)).value ??
-            const <Verdict>[])
-        : const <Verdict>[];
+    final AsyncValue<List<Verdict>>? groupVerdictsAsync =
+        isGroupList ? ref.watch(shoppingListVerdictsProvider(listGroupId)) : null;
+    final List<AsyncValue<dynamic>> gateValues = <AsyncValue<dynamic>>[
+      itemsAsync,
+      productsAsync,
+      ?groupVerdictsAsync,
+    ];
+    final Object? itemsError = firstAsyncError(gateValues);
+    final bool itemsLoading = isAsyncLoading(gateValues);
+    final List<Verdict> groupVerdicts = groupVerdictsAsync?.value ?? const <Verdict>[];
     final String? activeGroupId = ref.watch(activeGroupIdProvider);
     final bool canWrite = !isGroupList ||
         (list.groupId != activeGroupId || ref.watch(canWriteGroupProvider));
@@ -335,7 +383,17 @@ class _ShoppingListScreenState extends ConsumerState<ShoppingListScreen> {
           ),
         ],
       ),
-      body: Column(
+      body: DataStateView(
+        loading: itemsLoading,
+        error: itemsError,
+        onRetry: () {
+          ref.invalidate(shoppingListItemsProvider(widget.listId));
+          ref.invalidate(productsProvider);
+          if (isGroupList) {
+            ref.invalidate(shoppingListVerdictsProvider(listGroupId));
+          }
+        },
+        child: Column(
         children: <Widget>[
           Expanded(
             child: items.isEmpty
@@ -458,20 +516,9 @@ class _ShoppingListScreenState extends ConsumerState<ShoppingListScreen> {
             ),
         ],
       ),
+      ),
     );
-    final VoidCallback? onBack = widget.onBack;
-    if (onBack == null) {
-      return screen;
-    }
-    return PopScope(
-      canPop: false,
-      onPopInvokedWithResult: (bool didPop, Object? _) {
-        if (!didPop) {
-          onBack();
-        }
-      },
-      child: screen,
-    );
+    return _wrapBack(screen);
   }
 }
 

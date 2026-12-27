@@ -5,6 +5,7 @@ import 'package:qr_flutter/qr_flutter.dart';
 import '../../core/models/models.dart';
 import '../../core/providers.dart';
 import '../../core/sync_core/invite.dart';
+import '../../core/ui/data_state_view.dart';
 import '../../core/ui/freshness.dart';
 import '../../core/ui/profile_avatar.dart';
 import '../../core/ui/readable_width.dart';
@@ -30,6 +31,19 @@ class FamilyPage extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final AppLocalizations l10n = AppLocalizations.of(context);
+    final AsyncValue<Map<String, String>> settingsAsync = ref.watch(settingsProvider);
+    if (firstAsyncError(<AsyncValue<dynamic>>[settingsAsync]) != null ||
+        isAsyncLoading(<AsyncValue<dynamic>>[settingsAsync])) {
+      return Scaffold(
+        appBar: AppBar(title: Text(l10n.groupTitle)),
+        body: DataStateView(
+          loading: isAsyncLoading(<AsyncValue<dynamic>>[settingsAsync]),
+          error: firstAsyncError(<AsyncValue<dynamic>>[settingsAsync]),
+          onRetry: () => ref.invalidate(settingsProvider),
+          child: const SizedBox.shrink(),
+        ),
+      );
+    }
     final GroupManifest? manifest = ref.watch(manifestProvider);
 
     if (manifest == null) {
@@ -41,12 +55,23 @@ class FamilyPage extends ConsumerWidget {
 
     final ThemeData theme = Theme.of(context);
     final AuthorProfile? me = ref.watch(myProfileProvider);
-    final List<AuthorProfile> authors = ref.watch(authorsProvider).value ?? const <AuthorProfile>[];
+    final AsyncValue<List<AuthorProfile>> authorsAsync = ref.watch(authorsProvider);
+    final AsyncValue<Map<String, Map<String, DateTime>>> freshnessAsync =
+        ref.watch(freshnessProvider);
+    final Object? groupError = firstAsyncError(<AsyncValue<dynamic>>[
+      authorsAsync,
+      freshnessAsync,
+    ]);
+    final bool groupLoading = isAsyncLoading(<AsyncValue<dynamic>>[
+      authorsAsync,
+      freshnessAsync,
+    ]);
+    final List<AuthorProfile> authors = authorsAsync.value ?? const <AuthorProfile>[];
     final Map<String, AuthorProfile> authorsById = <String, AuthorProfile>{
       for (final AuthorProfile a in authors) a.id: a,
     };
     final Map<String, DateTime> groupFreshness =
-        ref.watch(freshnessProvider).value?[manifest.groupId] ?? const <String, DateTime>{};
+        freshnessAsync.value?[manifest.groupId] ?? const <String, DateTime>{};
     final GroupMember? myMember = me == null ? null : manifest.memberById(me.id);
     final bool iAmOwner = myMember?.role == MemberRole.owner && myMember?.leftAt == null;
     final bool iLeft = myMember?.leftAt != null;
@@ -74,7 +99,14 @@ class FamilyPage extends ConsumerWidget {
         ],
       ),
       body: ReadableWidth(
-        child: ListView(
+        child: DataStateView(
+          loading: groupLoading,
+          error: groupError,
+          onRetry: () {
+            ref.invalidate(authorsProvider);
+            ref.invalidate(freshnessProvider);
+          },
+          child: ListView(
         padding: const EdgeInsets.fromLTRB(16, 8, 16, 32),
         children: <Widget>[
           Card(
@@ -264,7 +296,8 @@ class FamilyPage extends ConsumerWidget {
           ),
         ],
         ),
-      ),
+          ),
+        ),
     );
   }
 }
