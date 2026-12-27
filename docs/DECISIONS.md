@@ -1678,6 +1678,33 @@ go to "Open questions" for the maintainer. Do not repeat release notes here.
   simulated tablet/landscape sizes; a manual TalkBack walk-through stays a
   live-device check in `docs/BACKLOG.md`.
 
+## ADR-070. Large import/export performance and 5000-product tests (v0.44.0)
+
+- **Date:** 2026-12-27
+- **Status:** accepted
+- **Decision:**
+  - `validateExportBundle(ExportBundle)` validates an already typed bundle
+    without `toJson()` -> `fromJson()` round-tripping; `validateExportMap` now
+    delegates to it after parsing. Repository export/import paths call it
+    directly instead of serializing the whole bundle just to validate it.
+  - Import writes new/updated products and verdicts in `db.batch` calls
+    (`insertAll` / `insertAllOnConflictUpdate`) inside the existing single
+    transaction instead of awaiting one insert per row.
+  - Existing local photo candidates are indexed by `photoHash` once per
+    preview/import (`_existingPhotoPaths`), removing the O(products²) scan when
+    large bundles carry photo hashes.
+  - `test/data/performance_test.dart` locks the SPEC §6 #18 budget (5000
+    products + verdicts: encode/decode+validate/preview < 2 s, re-import preview
+    unchanged, full import < 5 s host guard) and the S1 catalog search budget
+    over 5000 products (< 200 ms).
+- **Why:** large personal backups must preview quickly without blocking the UI;
+  per-row awaits and redundant serialization dominated import time. On this host
+  (debug VM) 5000 rows: preview from source ~75 ms, import ~150 ms (was ~610 ms),
+  export+encode ~75 ms, search ~95 ms (includes initial drift stream read).
+- **Consequences:** no data/format change; existing import/validation/photo
+  tests stay green. On-device timing is not measured separately (host auto test
+  is the gate); memory use still imports the JSON string/bundle as a whole.
+
 ## Open questions to the maintainer
 
 Only open questions stay here; closed ones (Q1, Q2, Q3, Q4, Q5, Q6, Q7, Q8, Q9, Q10) are

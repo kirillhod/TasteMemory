@@ -34,15 +34,11 @@ Verified date: 2026-12-27 (last doc audit; no two-phone run recorded yet).
 - [ ] Inverted 2D codes (white-on-black): ML Kit skips them by default; evaluate
       `invertImage: true` in `scanner_providers.dart` (CPU cost) — ADR-014.
 - [ ] On-device product card render measurement (< 200 ms, SPEC §5).
+- [ ] On-device 5000-product backup preview/import timing (no ANR); host auto test is
+      in `performance_test.dart` (ADR-070).
 - [ ] TalkBack manual walk-through of icon-only actions and custom visuals
       (semantic labels are covered by `accessible_visuals_test`; uiautomator check
       only, TalkBack was not driven during the audit).
-
-## Performance and scale (not benchmarked)
-
-- [ ] Import of 5000 products: preview < 2 s, no ANR (SPEC §6 #18). JSON export/import
-      currently reads whole tables into memory.
-- [ ] Catalog search over 5000 products (auto test covers 1000 products < 200 ms).
 
 ## Known limitations (accepted for now, not bugs)
 

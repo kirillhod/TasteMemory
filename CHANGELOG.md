@@ -3,6 +3,27 @@
 All release notes, verified build/test records and milestone history for TasteMemory.
 The product overview, setup and commands live in [README.md](README.md).
 
+## v0.44.0 - large import/export performance
+
+Large-backup performance for SPEC §6 #18 and S1 scale (ADR-070): import/export
+validation checks an already typed bundle directly (`validateExportBundle`)
+instead of serializing and parsing the whole JSON again; import writes new and
+updated products/verdicts in `db.batch` inserts inside the existing single
+transaction; existing local photo candidates are indexed by `photoHash` once per
+preview/import, removing the O(products²) scan for photo-heavy bundles. New
+`test/data/performance_test.dart` locks the budgets: a 5000-product/5000-verdict
+personal backup encodes, decodes+validates and previews from source in under
+2 s, a repeat preview reports 0 changes, the full import stays under the 5 s
+host guard, and catalog search over 5000 products stays under 200 ms. Measured
+on the host debug VM (2026-12-27): catalog search 94 ms; encode 58 ms;
+decode+validate 79 ms; preview from source 76 ms; import 152 ms (612 ms before
+batched writes); export+encode 74 ms; repeat preview 74 ms. Verified
+(2026-12-27): `flutter analyze` clean; 450 tests green; APKs 0.44.0 built -
+per-ABI (`arm64-v8a`, `armeabi-v7a`, `x86_64`) and universal; `arm64-v8a`
+installed on the test phone (`versionName 0.44.0`, `versionCode 2067`) - launch
+clean; copies `TasteMemory-0.44.0-<abi>.apk` and
+`TasteMemory-0.44.0-universal.apk`.
+
 ## v0.43.0 - adaptive layout, accessibility and UI test matrix
 
 Adaptive shell: compact phones keep the five-tab bottom bar while medium widths
