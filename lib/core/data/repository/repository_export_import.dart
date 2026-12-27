@@ -27,6 +27,10 @@ mixin _ExportOps on _RepositoryCore, _GroupOps, _ProductOps {
   }
 
   Future<ExportBundle> _buildGroupBundle(GroupManifest manifest, {String? authorId}) async {
+    final Set<String> removedIds = manifest.members
+        .where((GroupMember m) => m.removedAt != null)
+        .map((GroupMember m) => m.id)
+        .toSet();
     final List<VerdictRow> rows = await (db.select(db.verdicts)
           ..where((t) {
             Expression<bool> filter =
@@ -37,7 +41,10 @@ mixin _ExportOps on _RepositoryCore, _GroupOps, _ProductOps {
             return filter;
           }))
         .get();
-    final List<Verdict> verdicts = rows.map(_verdict).toList();
+    final List<Verdict> verdicts = rows
+        .where((VerdictRow r) => !removedIds.contains(r.authorId))
+        .map(_verdict)
+        .toList();
     // Group shopping lists travel with every group bundle (full export and
     // author/LAN bundles alike): they are collaborative group data, not tied
     // to one author. Personal lists are never read here (ADR-040).
@@ -320,6 +327,14 @@ mixin _ExportOps on _RepositoryCore, _GroupOps, _ProductOps {
     final String targetGroupId = hasManifest
         ? (localManifest?.groupId ?? bundle.manifest!.groupId)
         : '';
+    final Set<String> removedMemberIds = <String>{
+      if (bundle.manifest != null)
+        for (final GroupMember m in bundle.manifest!.members)
+          if (m.removedAt != null) m.id,
+      if (localManifest != null)
+        for (final GroupMember m in localManifest.members)
+          if (m.removedAt != null) m.id,
+    };
     final Map<String, Verdict> verdictsByKey = await _localVerdictsByBundleKey();
     final Map<String, CodeRow> localAliases = <String, CodeRow>{
       for (final CodeRow a in await db.select(db.productCodes).get()) a.code: a,
@@ -352,6 +367,9 @@ mixin _ExportOps on _RepositoryCore, _GroupOps, _ProductOps {
 
     int newVerdicts = 0, updatedVerdicts = 0, unchanged = 0;
     for (final Verdict incoming in bundle.verdicts) {
+      if (incoming.space == Space.group && removedMemberIds.contains(incoming.authorId)) {
+        continue;
+      }
       final String gid = incoming.space == Space.personal ? '' : targetGroupId;
       final Verdict? existing = verdictsByKey[_bundleVerdictKey(incoming, gid)];
       if (existing == null) {
@@ -365,6 +383,9 @@ mixin _ExportOps on _RepositoryCore, _GroupOps, _ProductOps {
 
     int newAuthors = 0;
     for (final AuthorProfile a in bundle.authors) {
+      if (removedMemberIds.contains(a.id)) {
+        continue;
+      }
       if (!localAuthors.contains(a.id)) {
         newAuthors++;
       }
@@ -756,6 +777,7 @@ mixin _ExportOps on _RepositoryCore, _GroupOps, _ProductOps {
       bool groupCreated = false, groupMerged = false;
       final GroupManifest? incomingManifest = bundle.manifest;
       String targetGroupId = '';
+      final Set<String> removedMemberIds = <String>{};
       if (incomingManifest != null) {
         final GroupManifest? activeLocal = await readManifest();
         GroupManifest? sameLocal;
@@ -787,9 +809,17 @@ mixin _ExportOps on _RepositoryCore, _GroupOps, _ProductOps {
           await setActiveGroup(merged.groupId);
           await setActiveSpace(Space.group);
         }
+        removedMemberIds.addAll(
+          merged.members
+              .where((GroupMember m) => m.removedAt != null)
+              .map((GroupMember m) => m.id),
+        );
         // Every manifest member gets a known-author profile so the UI can show
         // names/emojis of imported family members.
         for (final GroupMember member in merged.members) {
+          if (member.removedAt != null) {
+            continue;
+          }
           if (member.id != me.id) {
             freshAuthorIds.add(member.id);
           }
@@ -845,12 +875,47 @@ mixin _ExportOps on _RepositoryCore, _GroupOps, _ProductOps {
         }
       }
 
+      // --- Removed members: delete their group verdicts everywhere -----------
+      if (removedMemberIds.isNotEmpty && targetGroupId.isNotEmpty) {
+        await (db.delete(db.verdicts)..where(
+              (t) =>
+                  t.space.equalsValue(Space.group) &
+                  t.groupId.equals(targetGroupId) &
+                  t.authorId.isIn(removedMemberIds),
+            ))
+            .go();
+        await (db.delete(db.groupFreshness)
+              ..where(
+                (t) =>
+                    t.groupId.equals(targetGroupId) & t.authorId.isIn(removedMemberIds),
+              ))
+            .go();
+        final List<ShoppingListRow> groupLists = await (db.select(db.shoppingLists)
+              ..where(
+                (t) =>
+                    t.space.equalsValue(Space.group) &
+                    t.groupId.equals(targetGroupId),
+              ))
+              .get();
+        final Set<String> listIds = groupLists.map((ShoppingListRow r) => r.id).toSet();
+        if (listIds.isNotEmpty) {
+          await (db.update(db.shoppingListItems)
+                ..where(
+                  (t) => t.listId.isIn(listIds) & t.assigneeId.isIn(removedMemberIds),
+                ))
+              .write(const ShoppingListItemsCompanion(assigneeId: Value<String?>(null)));
+        }
+      }
+
       // --- Verdicts ---------------------------------------------------------
       final Map<String, Verdict> existingVerdicts = await _localVerdictsByBundleKey();
       int verdictsAdded = 0, verdictsUpdated = 0;
       final List<VerdictsCompanion> verdictInserts = <VerdictsCompanion>[];
       final List<VerdictsCompanion> verdictUpdates = <VerdictsCompanion>[];
       for (final Verdict incoming in bundle.verdicts) {
+        if (incoming.space == Space.group && removedMemberIds.contains(incoming.authorId)) {
+          continue;
+        }
         final String gid = incoming.space == Space.personal ? '' : targetGroupId;
         final String key = _bundleVerdictKey(incoming, gid);
         final Verdict? existing = existingVerdicts[key];
@@ -920,8 +985,13 @@ mixin _ExportOps on _RepositoryCore, _GroupOps, _ProductOps {
           if (existing != null && !winner.deleted) {
             nextTaken = existing.takenQty > winner.qtyNeeded ? winner.qtyNeeded : existing.takenQty;
           }
+          final String? nextAssignee =
+              winner.assigneeId != null && removedMemberIds.contains(winner.assigneeId)
+                  ? null
+                  : winner.assigneeId;
           final ShoppingItem toStore = winner.copyWith(
             takenQty: winner.deleted ? 0 : nextTaken,
+            assigneeId: nextAssignee,
           );
           final bool same = existing != null &&
               existing.id == toStore.id &&

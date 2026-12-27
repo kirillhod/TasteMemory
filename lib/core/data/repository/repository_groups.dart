@@ -275,6 +275,9 @@ mixin _GroupOps on _RepositoryCore {
           throw ArgumentError('Invite key does not match the group');
         }
         final GroupMember? mine = existing.memberById(me.id);
+        if (mine != null && mine.removedAt != null) {
+          throw StateError('Removed from the group');
+        }
         final List<GroupMember> members = existing.members
             .map(
               (GroupMember m) => m.id == me.id
@@ -360,6 +363,9 @@ mixin _GroupOps on _RepositoryCore {
       if (target.id == me.id || target.role == MemberRole.owner) {
         throw StateError('The owner role cannot be changed');
       }
+      if (target.removedAt != null) {
+        throw StateError('Member was removed');
+      }
       final DateTime now = _now();
       final GroupManifest updated = manifest.copyWith(
         members: manifest.members
@@ -367,6 +373,79 @@ mixin _GroupOps on _RepositoryCore {
             .toList(),
       );
       await _saveManifest(updated);
+      return updated;
+    });
+  }
+
+  /// Owner removes another member and all their verdicts in the active group
+  /// (ADR-080). The member stays in the manifest as a hidden tombstone
+  /// (`removed_at` + `left_at`) so other devices learn the removal and stale
+  /// bundles cannot resurrect the member or their verdicts.
+  Future<GroupManifest> removeMember({required String memberId}) async {
+    return db.transaction(() async {
+      final AuthorProfile me = await _requireProfile();
+      final GroupManifest? manifest = await readManifest();
+      if (manifest == null) {
+        throw StateError('No group yet');
+      }
+      final GroupMember? actor = manifest.memberById(me.id);
+      if (actor == null ||
+          actor.leftAt != null ||
+          actor.removedAt != null ||
+          actor.role != MemberRole.owner) {
+        throw StateError('Only the active owner can remove members');
+      }
+      final GroupMember? target = manifest.memberById(memberId);
+      if (target == null) {
+        throw ArgumentError.value(memberId, 'memberId', 'unknown member');
+      }
+      if (target.removedAt != null) {
+        return manifest;
+      }
+      if (target.id == me.id || target.role == MemberRole.owner) {
+        throw StateError('The owner cannot be removed');
+      }
+      final DateTime now = _now();
+      final GroupManifest updated = manifest.copyWith(
+        members: manifest.members
+            .map(
+              (GroupMember m) => m.id == memberId
+                  ? m.copyWith(
+                      leftAt: now,
+                      removedAt: now,
+                      membershipUpdatedAt: now,
+                    )
+                  : m,
+            )
+            .toList(),
+      );
+      await _saveManifest(updated);
+      await (db.delete(db.verdicts)..where(
+            (t) =>
+                t.space.equalsValue(Space.group) &
+                t.groupId.equals(manifest.groupId) &
+                t.authorId.equals(memberId),
+          ))
+          .go();
+      await (db.delete(db.groupFreshness)
+            ..where(
+              (t) => t.groupId.equals(manifest.groupId) & t.authorId.equals(memberId),
+            ))
+          .go();
+      final List<ShoppingListRow> groupLists = await (db.select(db.shoppingLists)
+            ..where(
+              (t) =>
+                  t.space.equalsValue(Space.group) & t.groupId.equals(manifest.groupId),
+            ))
+          .get();
+      final Set<String> listIds = groupLists.map((ShoppingListRow r) => r.id).toSet();
+      if (listIds.isNotEmpty) {
+        await (db.update(db.shoppingListItems)
+              ..where(
+                (t) => t.listId.isIn(listIds) & t.assigneeId.equals(memberId),
+              ))
+            .write(const ShoppingListItemsCompanion(assigneeId: Value<String?>(null)));
+      }
       return updated;
     });
   }
@@ -411,6 +490,9 @@ mixin _GroupOps on _RepositoryCore {
       }
       final DateTime now = _now();
       final GroupMember? mine = manifest.memberById(me.id);
+      if (mine != null && mine.removedAt != null) {
+        throw StateError('Removed from the group');
+      }
       final List<GroupMember> members = manifest.members
           .map(
             (GroupMember m) => m.id == me.id

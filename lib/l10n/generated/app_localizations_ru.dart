@@ -979,6 +979,27 @@ class AppLocalizationsRu extends AppLocalizations {
   String get groupLeftDone => 'Вы вышли из группы — данные остались';
 
   @override
+  String get groupRemoveMemberAction => 'Удалить из группы';
+
+  @override
+  String get groupRemoveMemberTitle => 'Удалить участника?';
+
+  @override
+  String get groupRemoveMemberBody =>
+      'Участник и все его вердикты в этой группе будут удалены у вас и у остальных участников при синхронизации. Действие нельзя отменить.';
+
+  @override
+  String get groupRemoveMemberDone => 'Участник удалён из группы';
+
+  @override
+  String get groupReadOnlyRemovedBanner =>
+      'Вас удалили из группы — данные доступны только для чтения';
+
+  @override
+  String get groupRemovedNotice =>
+      'Вас удалили из группы. Вернуться в неё нельзя; данные остались в режиме чтения.';
+
+  @override
   String get roleViewerNotice =>
       'Вы читатель в этой группе — новые вердикты не записываются.';
 

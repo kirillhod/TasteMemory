@@ -272,7 +272,7 @@ class _ShoppingListScreenState extends ConsumerState<ShoppingListScreen> {
     final List<GroupMember> groupMembers = groupManifest == null
         ? const <GroupMember>[]
         : groupManifest.members
-            .where((GroupMember m) => m.leftAt == null)
+            .where((GroupMember m) => m.leftAt == null && m.removedAt == null)
             .toList();
     final AsyncValue<List<Verdict>>? groupVerdictsAsync =
         isGroupList ? ref.watch(shoppingListVerdictsProvider(listGroupId)) : null;

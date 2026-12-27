@@ -190,6 +190,11 @@ abstract class GroupMember with _$GroupMember {
     /// Local soft-action timestamp for deterministic leave/rejoin sync
     /// (absent in older manifests; legacy left records fall back to [leftAt]).
     @JsonKey(name: 'membership_updated_at') DateTime? membershipUpdatedAt,
+
+    /// Soft-removal timestamp set by the active group owner (ADR-080). A
+    /// removed member is hidden from the participant list; their group verdicts
+    /// are deleted and stale copies cannot resurrect them.
+    @JsonKey(name: 'removed_at') DateTime? removedAt,
   }) = _GroupMember;
 
   factory GroupMember.fromJson(Map<String, dynamic> json) =>
@@ -239,6 +244,13 @@ extension GroupManifestX on GroupManifest {
     }
     return null;
   }
+
+  /// Members still shown in the participant UI (left members keep their
+  /// "left" badge; owner-removed tombstones are hidden).
+  List<GroupMember> get visibleMembers =>
+      members.where((GroupMember m) => m.removedAt == null).toList(growable: false);
+
+  int get visibleMemberCount => members.where((GroupMember m) => m.removedAt == null).length;
 }
 
 /// Entry of the local "На пробу" queue (device-only, never exported).

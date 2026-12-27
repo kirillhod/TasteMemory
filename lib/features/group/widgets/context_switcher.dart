@@ -179,7 +179,7 @@ class _ContextSheet extends ConsumerWidget {
 
     Widget groupTile(GroupManifest g, {required bool archived}) {
       final bool selected = space == Space.group && activeId == g.groupId;
-      final String members = '${l10n.groupMembersTitle}: ${g.members.length}';
+      final String members = '${l10n.groupMembersTitle}: ${g.visibleMemberCount}';
       return ListTile(
         leading: Opacity(
           opacity: archived ? 0.5 : 1,

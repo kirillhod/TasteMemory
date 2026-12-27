@@ -24,6 +24,7 @@ class ReadOnlyBanner extends ConsumerWidget {
     }
     final GroupMember? member = me == null ? null : manifest.memberById(me.id);
     final bool left = member?.leftAt != null;
+    final bool removed = member?.removedAt != null;
     final bool viewer = member != null && member.role == MemberRole.viewer;
     if (!left && !viewer) {
       return const SizedBox.shrink();
@@ -47,7 +48,11 @@ class ReadOnlyBanner extends ConsumerWidget {
                   const SizedBox(width: 8),
                   Expanded(
                     child: Text(
-                      left ? l10n.groupReadOnlyLeftBanner : l10n.groupReadOnlyViewerBanner,
+                      left
+                          ? (removed
+                              ? l10n.groupReadOnlyRemovedBanner
+                              : l10n.groupReadOnlyLeftBanner)
+                          : l10n.groupReadOnlyViewerBanner,
                       style: theme.textTheme.bodyMedium?.copyWith(
                         color: theme.colorScheme.onErrorContainer,
                         fontWeight: FontWeight.w600,
@@ -63,10 +68,11 @@ class ReadOnlyBanner extends ConsumerWidget {
                   runSpacing: 4,
                   alignment: WrapAlignment.end,
                   children: <Widget>[
-                    TextButton(
-                      onPressed: () => unawaited(rejoinGroupFlow(context, ref, manifest)),
-                      child: Text(l10n.groupRejoinAction),
-                    ),
+                    if (!removed)
+                      TextButton(
+                        onPressed: () => unawaited(rejoinGroupFlow(context, ref, manifest)),
+                        child: Text(l10n.groupRejoinAction),
+                      ),
                     TextButton(
                       onPressed: () => unawaited(removeGroupFlow(context, ref, manifest)),
                       child: Text(l10n.groupRemoveAction),

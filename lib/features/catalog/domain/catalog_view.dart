@@ -114,7 +114,8 @@ List<CatalogRow> buildCatalog({
       }
       if (space == Space.group) {
         final GroupMember? member = manifest?.memberById(v.authorId);
-        final bool active = member == null || member.leftAt == null;
+        final bool active =
+            member == null || (member.leftAt == null && member.removedAt == null);
         if (active) {
           familyCounts[v.value] = (familyCounts[v.value] ?? 0) + 1;
           familyAuthors.add(v.authorId);

@@ -978,6 +978,27 @@ class AppLocalizationsEn extends AppLocalizations {
   String get groupLeftDone => 'You left the group — your data stays';
 
   @override
+  String get groupRemoveMemberAction => 'Remove from group';
+
+  @override
+  String get groupRemoveMemberTitle => 'Remove member?';
+
+  @override
+  String get groupRemoveMemberBody =>
+      'The member and all their verdicts in this group will be deleted here and on other members\' phones after sync. This cannot be undone.';
+
+  @override
+  String get groupRemoveMemberDone => 'Member removed from the group';
+
+  @override
+  String get groupReadOnlyRemovedBanner =>
+      'You were removed from the group — data is read-only';
+
+  @override
+  String get groupRemovedNotice =>
+      'You were removed from the group. You cannot rejoin; data stays read-only.';
+
+  @override
   String get roleViewerNotice =>
       'You are a viewer in this group — new verdicts cannot be saved.';
 

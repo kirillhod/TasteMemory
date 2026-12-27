@@ -583,6 +583,78 @@ void main() {
       expect((await bob.repo.readManifest())!.memberById(bobId)!.leftAt, isNull);
     });
 
+    test('owner removes a member with all their group verdicts; stale bundles cannot resurrect them', () async {
+      final Harness alice = await Harness().start(name: 'Алиса', withFamily: true);
+      final Harness bob = await Harness().start(name: 'Боб', withFamily: true);
+      addTearDown(alice.close);
+      addTearDown(bob.close);
+      final GroupManifest group = await alice.repo.createGroup(name: 'Семья');
+      final Invite invite = Invite.fromManifest(group);
+      await bob.repo.joinGroup(invite);
+      final String bobId = (await bob.repo.myProfile())!.id;
+
+      final Product p = await bob.repo.quickAddProduct(gtin14: gtinA, name: 'Йогурт');
+      bob.advance(const Duration(minutes: 1));
+      await bob.repo.putVerdict(productRef: p.ref, space: Space.group, value: VerdictValue.buy);
+      await bob.repo.putVerdict(productRef: p.ref, space: Space.personal, value: VerdictValue.never);
+      final ExportBundle staleBobBundle = await bob.repo.buildAuthorExportBundle();
+      await alice.repo.importBundle(staleBobBundle);
+      expect(
+        (await alice.repo.watchVerdicts().first)
+            .any((Verdict v) => v.authorId == bobId && v.space == Space.group && !v.deleted),
+        isTrue,
+      );
+
+      // Non-owner cannot remove; owner cannot remove self/owner.
+      await expectLater(bob.repo.removeMember(memberId: (await alice.repo.myProfile())!.id), throwsStateError);
+      final String aliceId = (await alice.repo.myProfile())!.id;
+      await expectLater(alice.repo.removeMember(memberId: aliceId), throwsStateError);
+
+      // Owner removes Bob: hidden tombstone, Bob's group verdicts gone, personal untouched.
+      alice.advance(const Duration(minutes: 2));
+      final GroupManifest afterRemove = await alice.repo.removeMember(memberId: bobId);
+      expect(afterRemove.memberById(bobId)!.removedAt, isNotNull);
+      expect(afterRemove.memberById(bobId)!.leftAt, isNotNull);
+      expect(afterRemove.visibleMemberCount, 1);
+      expect(
+        (await alice.repo.watchVerdicts().first)
+            .any((Verdict v) => v.authorId == bobId && v.space == Space.group),
+        isFalse,
+      );
+      final ExportBundle aliceBundle = await alice.repo.buildGroupExportBundle();
+      expect(aliceBundle.manifest!.memberById(bobId)!.removedAt, isNotNull);
+      expect(aliceBundle.verdicts.any((Verdict v) => v.authorId == bobId), isFalse);
+
+      // Stale pre-removal bundle cannot re-add Bob or his verdicts.
+      await alice.repo.importBundle(staleBobBundle);
+      expect((await alice.repo.readManifest())!.memberById(bobId)!.removedAt, isNotNull);
+      expect(
+        (await alice.repo.watchVerdicts().first)
+            .any((Verdict v) => v.authorId == bobId && v.space == Space.group),
+        isFalse,
+      );
+
+      // Bob's device learns the removal: group verdicts deleted, personal kept,
+      // read-only and cannot rejoin/join with the old invite.
+      await bob.repo.importBundle(aliceBundle);
+      expect((await bob.repo.readManifest())!.memberById(bobId)!.removedAt, isNotNull);
+      final List<Verdict> bobVerdicts = await bob.repo.watchVerdicts().first;
+      expect(
+        bobVerdicts.any((Verdict v) => v.authorId == bobId && v.space == Space.group),
+        isFalse,
+      );
+      expect(
+        bobVerdicts.any((Verdict v) => v.authorId == bobId && v.space == Space.personal && !v.deleted),
+        isTrue,
+      );
+      await expectLater(bob.repo.rejoinGroup(), throwsStateError);
+      await expectLater(bob.repo.joinGroup(invite), throwsStateError);
+      await expectLater(
+        bob.repo.putVerdict(productRef: p.ref, space: Space.group, value: VerdictValue.buy),
+        throwsStateError,
+      );
+    });
+
     test('two authors merge offline edits; re-import is idempotent', () async {
       final Harness alice = await Harness().start(name: 'Алиса', withFamily: true);
       final Harness bob = await Harness().start(name: 'Боб', withFamily: true);

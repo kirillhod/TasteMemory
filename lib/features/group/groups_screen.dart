@@ -188,6 +188,7 @@ class _GroupCard extends StatelessWidget {
     final ThemeData theme = Theme.of(context);
     final GroupMember? mine = me == null ? null : manifest.memberById(me!.id);
     final bool iLeft = mine?.leftAt != null;
+    final bool iRemoved = mine?.removedAt != null;
 
     return Card(
       margin: const EdgeInsets.only(bottom: 10),
@@ -232,7 +233,7 @@ class _GroupCard extends StatelessWidget {
         subtitle: Text(
           <String>[
             mine == null ? l10n.groupNotMember : roleLabel(l10n, mine.role),
-            l10n.groupMembersCount(manifest.members.length),
+            l10n.groupMembersCount(manifest.visibleMemberCount),
           ].join(' · '),
         ),
         trailing: Row(
@@ -277,14 +278,15 @@ class _GroupCard extends StatelessWidget {
               ),
             ],
             if (iLeft) ...<PopupMenuEntry<_GroupAction>>[
-              PopupMenuItem<_GroupAction>(
-                value: _GroupAction.rejoin,
-                child: ListTile(
-                  contentPadding: EdgeInsets.zero,
-                  leading: const Icon(Icons.login_outlined),
-                  title: Text(l10n.groupRejoinAction),
+              if (!iRemoved)
+                PopupMenuItem<_GroupAction>(
+                  value: _GroupAction.rejoin,
+                  child: ListTile(
+                    contentPadding: EdgeInsets.zero,
+                    leading: const Icon(Icons.login_outlined),
+                    title: Text(l10n.groupRejoinAction),
+                  ),
                 ),
-              ),
               PopupMenuItem<_GroupAction>(
                 value: _GroupAction.remove,
                 child: ListTile(

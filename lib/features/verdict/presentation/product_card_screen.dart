@@ -682,7 +682,11 @@ class _ProductCardScreenState extends ConsumerState<ProductCardScreen> {
                   const SizedBox(width: 8),
                   Expanded(
                     child: Text(
-                      myMember?.leftAt != null ? l10n.groupLeftNotice : l10n.roleViewerNotice,
+                      myMember?.removedAt != null
+                          ? l10n.groupRemovedNotice
+                          : myMember?.leftAt != null
+                              ? l10n.groupLeftNotice
+                              : l10n.roleViewerNotice,
                       style: theme.textTheme.bodySmall,
                     ),
                   ),

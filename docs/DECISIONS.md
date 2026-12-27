@@ -1916,6 +1916,29 @@ go to "Open questions". Do not repeat release notes here.
   is optional and backward compatible); older clients ignore it. Tests:
   `merge_test`, `group_roles_test`, `repository_invariants_test`.
 
+## ADR-080. Owner removes a member with all their group verdicts (v0.48.3)
+
+- **Date:** 2026-12-28
+- **Status:** accepted (owner request)
+- **Decision:** `removeMember(memberId)` is owner-only in the active group:
+  the target gets `left_at`, `removed_at` and `membership_updated_at` now
+  (a hidden tombstone, still present in the manifest for sync), all their
+  `verdicts` in that group are physically deleted, their group freshness row
+  is dropped and shopping-list assignee references are cleared. Removed
+  members are hidden from the participant list and member counts; their
+  opinions no longer count in the group catalog. `mergeMember` treats
+  `removed_at` as terminal (removal wins over stale active/left records,
+  later removal timestamp on ties); group bundles omit removed verdicts and
+  `importBundle` deletes/skips them, including from stale bundles.
+  `joinGroup`/`rejoinGroup` refuse a removed member on the device that kept
+  the tombstone; a wiped device with the group key can still rejoin (no
+  server-side ban, same limitation as the group key itself).
+- **Why:** owner needs to remove a participant and their verdicts; a plain
+  manifest delete would let a stale device resurrect both.
+- **Consequences:** S6.7 extended by owner request; `GroupMember` gains
+  optional `removed_at` (old manifests work; no DB schema change). Tests:
+  `merge_test`, `repository_invariants_test`, `group_roles_ui_test`.
+
 ## Open questions
 
 Only open questions stay here; closed ones (Q1, Q2, Q3, Q4, Q5, Q6, Q7, Q8, Q9, Q10) are

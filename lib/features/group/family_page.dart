@@ -78,8 +78,11 @@ class FamilyPage extends ConsumerWidget {
     final Map<String, DateTime> groupFreshness =
         freshnessAsync.value?[manifest.groupId] ?? const <String, DateTime>{};
     final GroupMember? myMember = me == null ? null : manifest.memberById(me.id);
-    final bool iAmOwner = myMember?.role == MemberRole.owner && myMember?.leftAt == null;
+    final bool iAmOwner = myMember?.role == MemberRole.owner &&
+        myMember?.leftAt == null &&
+        myMember?.removedAt == null;
     final bool iLeft = myMember?.leftAt != null;
+    final bool iRemoved = myMember?.removedAt != null;
     final DateTime now = DateTime.now();
     final String invitePayload = Invite.fromManifest(manifest).toUri().toString();
 
@@ -312,14 +315,17 @@ class FamilyPage extends ConsumerWidget {
                     style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700),
                   ),
                   const SizedBox(height: 4),
-                  for (final GroupMember member in manifest.members)
+                  for (final GroupMember member in manifest.visibleMembers)
                     _MemberTile(
                       member: member,
                       isMe: member.id == me?.id,
                       author: authorsById[member.id],
                       lastReceivedAt: member.id == me?.id ? null : groupFreshness[member.id],
                       now: now,
-                      canEditRole: iAmOwner && member.id != me?.id && member.role != MemberRole.owner,
+                      canEditRole:
+                          iAmOwner && member.id != me?.id && member.role != MemberRole.owner,
+                      canRemove:
+                          iAmOwner && member.id != me?.id && member.role != MemberRole.owner,
                       onRoleSelected: (MemberRole role) async {
                         final ScaffoldMessengerState messenger = ScaffoldMessenger.of(context);
                         try {
@@ -334,18 +340,30 @@ class FamilyPage extends ConsumerWidget {
                           messenger.showSnackBar(SnackBar(content: Text(l10n.exportFailed(appErrorMessage(l10n, error)))));
                         }
                       },
+                      onRemove: () => removeMemberFlow(context, ref, manifest, member),
                     ),
                   const SizedBox(height: 4),
+                  if (iLeft && iRemoved)
+                    Padding(
+                      padding: const EdgeInsets.only(bottom: 8),
+                      child: Text(
+                        l10n.groupRemovedNotice,
+                        style: theme.textTheme.bodySmall?.copyWith(
+                          color: theme.colorScheme.error,
+                        ),
+                      ),
+                    ),
                   if (iLeft)
                     Wrap(
                       spacing: 8,
                       runSpacing: 8,
                       children: <Widget>[
-                        FilledButton.icon(
-                          onPressed: () => rejoinGroupFlow(context, ref, manifest),
-                          icon: const Icon(Icons.login_outlined),
-                          label: Text(l10n.groupRejoinAction),
-                        ),
+                        if (!iRemoved)
+                          FilledButton.icon(
+                            onPressed: () => rejoinGroupFlow(context, ref, manifest),
+                            icon: const Icon(Icons.login_outlined),
+                            label: Text(l10n.groupRejoinAction),
+                          ),
                         OutlinedButton.icon(
                           onPressed: () => removeGroupFlow(context, ref, manifest),
                           icon: const Icon(Icons.delete_outline),
@@ -379,7 +397,9 @@ class _MemberTile extends StatelessWidget {
     required this.lastReceivedAt,
     required this.now,
     this.canEditRole = false,
+    this.canRemove = false,
     this.onRoleSelected,
+    this.onRemove,
   });
 
   final GroupMember member;
@@ -388,7 +408,9 @@ class _MemberTile extends StatelessWidget {
   final DateTime? lastReceivedAt;
   final DateTime now;
   final bool canEditRole;
+  final bool canRemove;
   final ValueChanged<MemberRole>? onRoleSelected;
+  final VoidCallback? onRemove;
 
   @override
   Widget build(BuildContext context) {
@@ -438,19 +460,46 @@ class _MemberTile extends StatelessWidget {
               ],
             ),
           ),
-          if (canEditRole && !left && onRoleSelected != null)
-            PopupMenuButton<MemberRole>(
+          if ((canEditRole && !left && onRoleSelected != null) ||
+              (canRemove && onRemove != null))
+            PopupMenuButton<String>(
               tooltip: l10n.groupRoleMenu,
-              onSelected: onRoleSelected,
-              itemBuilder: (BuildContext context) => <PopupMenuEntry<MemberRole>>[
-                for (final MemberRole role in const <MemberRole>[MemberRole.editor, MemberRole.viewer])
-                  PopupMenuItem<MemberRole>(
-                    value: role,
+              onSelected: (String value) {
+                if (value == 'remove') {
+                  onRemove?.call();
+                  return;
+                }
+                for (final MemberRole role in MemberRole.values) {
+                  if (role.name == value) {
+                    onRoleSelected?.call(role);
+                    return;
+                  }
+                }
+              },
+              itemBuilder: (BuildContext context) => <PopupMenuEntry<String>>[
+                if (canEditRole && !left && onRoleSelected != null)
+                  for (final MemberRole role in const <MemberRole>[
+                    MemberRole.editor,
+                    MemberRole.viewer,
+                  ])
+                    PopupMenuItem<String>(
+                      value: role.name,
+                      child: Row(
+                        children: <Widget>[
+                          if (member.role == role) const Icon(Icons.check, size: 18),
+                          if (member.role == role) const SizedBox(width: 6),
+                          Text(roleLabel(l10n, role)),
+                        ],
+                      ),
+                    ),
+                if (canRemove && onRemove != null)
+                  PopupMenuItem<String>(
+                    value: 'remove',
                     child: Row(
                       children: <Widget>[
-                        if (member.role == role) const Icon(Icons.check, size: 18),
-                        if (member.role == role) const SizedBox(width: 6),
-                        Text(roleLabel(l10n, role)),
+                        const Icon(Icons.person_remove_outlined, size: 18),
+                        const SizedBox(width: 6),
+                        Flexible(child: Text(l10n.groupRemoveMemberAction)),
                       ],
                     ),
                   ),

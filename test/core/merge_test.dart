@@ -349,6 +349,29 @@ void main() {
       expect(canonicalJson(ab.toJson()), canonicalJson(ba.toJson()));
     });
 
+    test('owner removal is terminal and wins over stale active or left records', () {
+      final GroupMember removed = member(
+        'mom',
+        name: 'Мама',
+        leftAt: at(100),
+        membershipUpdatedAt: at(100),
+        removedAt: at(100),
+      );
+      for (final GroupMember other in <GroupMember>[
+        member('mom', name: 'Мама'),
+        member('mom', name: 'Мама', leftAt: at(50), membershipUpdatedAt: at(50)),
+        member('mom', name: 'Мама', membershipUpdatedAt: at(200)),
+      ]) {
+        final GroupMember ab = mergeMember(removed, other);
+        final GroupMember ba = mergeMember(other, removed);
+        expect(ab.removedAt, at(100));
+        expect(ba.removedAt, at(100));
+        expect(ab.leftAt, at(100));
+        expect(ba.leftAt, at(100));
+        expect(canonicalJson(ab.toJson()), canonicalJson(ba.toJson()));
+      }
+    });
+
     test('if both records say left, the later leave date is kept', () {
       final GroupMember a = member('mom', leftAt: at(100));
       final GroupMember b = member('mom', leftAt: at(200));

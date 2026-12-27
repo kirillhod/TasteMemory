@@ -3,6 +3,34 @@
 All release notes, verified build/test records and milestone history for TasteMemory.
 The product overview, setup and commands live in [README.md](README.md).
 
+## v0.48.3 - owner removes a member with all their group verdicts
+
+The active group owner now sees «Удалить из группы» in the member menu (also
+for a member who already left). A confirmation dialog explains that the member
+and all their verdicts in this group will be deleted here and on other members'
+phones after sync, and that it cannot be undone. The member becomes a hidden
+tombstone (`removed_at` + `left_at` + `membership_updated_at`) in the manifest;
+all their group verdicts are physically deleted, their group freshness is
+dropped and shopping-list assignee references are cleared. Removed members are
+hidden from the participant list and member counts; their opinions no longer
+count in the group catalog. `mergeMember` treats removal as terminal against
+stale active/left copies, group bundles omit removed verdicts, `importBundle`
+deletes/skips them from stale bundles, and `joinGroup`/`rejoinGroup` refuse a
+removed member on the device that kept the tombstone. The removed phone shows a
+read-only archive notice without Rejoin. A wiped device that still knows the
+group key can technically rejoin (no server-side ban; ADR-080).
+
+Verified (2026-12-28): `flutter analyze` clean; 480 tests green (new tests:
+removal terminal merge, owner-only removal deletes group verdicts while
+keeping personal ones, stale bundle cannot resurrect, removed member cannot
+rejoin/join, owner menu/confirm UI); APKs 0.48.3 built - per-ABI (`arm64-v8a`,
+`armeabi-v7a`, `x86_64`) and universal; `arm64-v8a` installed on both test
+phones (`versionName 0.48.3`, `versionCode 2077`) preserving data; live check:
+owner removed the member via the new menu -> member disappeared from
+participants, the removed phone synced -> shows the removed read-only notice
+with no Rejoin. Copies `TasteMemory-0.48.3-<abi>.apk` and
+`TasteMemory-0.48.3-universal.apk`.
+
 ## v0.48.2 - leave/rejoin now propagate between phones
 
 `GroupMember` now stores optional `membership_updated_at` (set on leave, rejoin

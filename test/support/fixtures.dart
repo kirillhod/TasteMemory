@@ -59,6 +59,7 @@ GroupMember member(
   DateTime? joinedAt,
   DateTime? leftAt,
   DateTime? membershipUpdatedAt,
+  DateTime? removedAt,
 }) => GroupMember(
   id: id,
   name: name ?? 'Участник $id',
@@ -67,6 +68,7 @@ GroupMember member(
   joinedAt: joinedAt ?? t0,
   leftAt: leftAt,
   membershipUpdatedAt: membershipUpdatedAt,
+  removedAt: removedAt,
 );
 
 GroupManifest manifest({

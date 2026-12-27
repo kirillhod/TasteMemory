@@ -1829,6 +1829,42 @@ abstract class AppLocalizations {
   /// **'Вы вышли из группы — данные остались'**
   String get groupLeftDone;
 
+  /// No description provided for @groupRemoveMemberAction.
+  ///
+  /// In ru, this message translates to:
+  /// **'Удалить из группы'**
+  String get groupRemoveMemberAction;
+
+  /// No description provided for @groupRemoveMemberTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Удалить участника?'**
+  String get groupRemoveMemberTitle;
+
+  /// No description provided for @groupRemoveMemberBody.
+  ///
+  /// In ru, this message translates to:
+  /// **'Участник и все его вердикты в этой группе будут удалены у вас и у остальных участников при синхронизации. Действие нельзя отменить.'**
+  String get groupRemoveMemberBody;
+
+  /// No description provided for @groupRemoveMemberDone.
+  ///
+  /// In ru, this message translates to:
+  /// **'Участник удалён из группы'**
+  String get groupRemoveMemberDone;
+
+  /// No description provided for @groupReadOnlyRemovedBanner.
+  ///
+  /// In ru, this message translates to:
+  /// **'Вас удалили из группы — данные доступны только для чтения'**
+  String get groupReadOnlyRemovedBanner;
+
+  /// No description provided for @groupRemovedNotice.
+  ///
+  /// In ru, this message translates to:
+  /// **'Вас удалили из группы. Вернуться в неё нельзя; данные остались в режиме чтения.'**
+  String get groupRemovedNotice;
+
   /// No description provided for @roleViewerNotice.
   ///
   /// In ru, this message translates to:

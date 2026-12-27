@@ -215,32 +215,58 @@ Product mergeProduct(Product local, Product incoming) {
 
 /// Merges two members of the same group (same id) symmetrically.
 ///
-/// * leave/rejoin is resolved by the later `membershipUpdatedAt` (leave sets
-///   `leftAt`, rejoin clears it); if both timestamps are absent/equal, legacy
-///   rule: an active record (leftAt == null) wins, otherwise the later leave
-///   date is kept;
+/// * owner removal is terminal: if either record has `removedAt`, the removal
+///   wins over older active/left records and cannot be undone by a stale sync;
+///   the later removal timestamp is kept;
+/// * otherwise leave/rejoin is resolved by the later `membershipUpdatedAt`
+///   (leave sets `leftAt`, rejoin clears it); if both timestamps are absent or
+///   equal, legacy rule: an active record (leftAt == null) wins, otherwise the
+///   later leave date is kept;
 /// * the owner role is sticky: a member who is an owner in either record stays
 ///   an owner (role demotion is an explicit local action, not an import).
 GroupMember mergeMember(GroupMember local, GroupMember incoming) {
   if (local.id != incoming.id) {
     throw ArgumentError('mergeMember called for different member ids');
   }
-  final int membershipByTime = _compareDates(
-    local.membershipUpdatedAt,
-    incoming.membershipUpdatedAt,
-  );
-  final DateTime? leftAt;
-  if (membershipByTime > 0) {
-    leftAt = local.leftAt;
-  } else if (membershipByTime < 0) {
-    leftAt = incoming.leftAt;
-  } else if (local.leftAt == null || incoming.leftAt == null) {
-    leftAt = null;
+  DateTime? removedAt;
+  DateTime? leftAt;
+  DateTime? membershipUpdatedAt;
+  if (local.removedAt != null || incoming.removedAt != null) {
+    final GroupMember removedSource;
+    if (local.removedAt == null) {
+      removedSource = incoming;
+    } else if (incoming.removedAt == null) {
+      removedSource = local;
+    } else {
+      final int byRemoval = _compareDates(local.removedAt, incoming.removedAt);
+      removedSource = byRemoval > 0
+          ? local
+          : byRemoval < 0
+              ? incoming
+              : canonicalJson(local.toJson()).compareTo(canonicalJson(incoming.toJson())) >= 0
+                  ? local
+                  : incoming;
+    }
+    removedAt = removedSource.removedAt;
+    leftAt = removedSource.leftAt ?? removedSource.removedAt;
+    membershipUpdatedAt = removedSource.membershipUpdatedAt ?? removedSource.removedAt;
   } else {
-    leftAt = local.leftAt!.isAfter(incoming.leftAt!) ? local.leftAt : incoming.leftAt;
+    final int membershipByTime = _compareDates(
+      local.membershipUpdatedAt,
+      incoming.membershipUpdatedAt,
+    );
+    if (membershipByTime > 0) {
+      leftAt = local.leftAt;
+    } else if (membershipByTime < 0) {
+      leftAt = incoming.leftAt;
+    } else if (local.leftAt == null || incoming.leftAt == null) {
+      leftAt = null;
+    } else {
+      leftAt = local.leftAt!.isAfter(incoming.leftAt!) ? local.leftAt : incoming.leftAt;
+    }
+    membershipUpdatedAt =
+        membershipByTime >= 0 ? local.membershipUpdatedAt : incoming.membershipUpdatedAt;
   }
-  final DateTime? membershipUpdatedAt =
-      membershipByTime >= 0 ? local.membershipUpdatedAt : incoming.membershipUpdatedAt;
   final MemberRole role;
   final int roleByTime = _compareDates(local.roleUpdatedAt, incoming.roleUpdatedAt);
   if (local.role == MemberRole.owner || incoming.role == MemberRole.owner) {
@@ -268,6 +294,7 @@ GroupMember mergeMember(GroupMember local, GroupMember incoming) {
     leftAt: leftAt,
     roleUpdatedAt: roleUpdatedAt,
     membershipUpdatedAt: membershipUpdatedAt,
+    removedAt: removedAt,
   );
 }
 

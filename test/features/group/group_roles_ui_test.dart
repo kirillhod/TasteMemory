@@ -40,6 +40,19 @@ void main() {
     expect(find.text('читатель'), findsOneWidget);
     await drainSnackBars(tester);
 
+    // Owner removes Bob: confirmation, member disappears, verdicts deleted.
+    await tester.tap(find.byIcon(Icons.manage_accounts_outlined));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Удалить из группы').last);
+    await tester.pumpAndSettle();
+    expect(find.text('Удалить участника?'), findsOneWidget);
+    await tester.tap(find.widgetWithText(FilledButton, 'Удалить из группы'));
+    await tester.pumpAndSettle();
+    expect((await alice.repo.readManifest())!.memberById(bobId)!.removedAt, isNotNull);
+    expect(find.text('Боб'), findsNothing);
+    expect(find.byIcon(Icons.manage_accounts_outlined), findsNothing);
+    await drainSnackBars(tester);
+
     // Leave the group: badge + data stays + rejoin action appears.
     await tester.tap(find.text('Выйти из группы'));
     await tester.pumpAndSettle();
