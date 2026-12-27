@@ -26,9 +26,11 @@ names include the group name slug (safe for Open with) while JSON keeps the
 manifest name; the personal backup note states explicitly that groups are not
 included. v0.32.0 adds "Paste link" on the Join group screen (clipboard or
 manual; parses the whole shared invite message) so a messenger-shared invite
-works via copy/paste without an HTTPS domain (Q11). Remaining P1/P2 findings
-(full typography/theme pass, Settings sub-pages, duplicate space switcher)
-remain open.
+works via copy/paste without an HTTPS domain (Q11). v0.33.0 exposes the same
+"Paste link" action on the Group tab empty state, the Groups management screen
+and the context switcher menu, and renames "Join by QR" to "Join a group".
+Remaining P1/P2 findings (full typography/theme pass, Settings sub-pages,
+duplicate space switcher) remain open.
 **Method:** Static review of `lib/features`, `lib/core/ui`, `lib/core/theme`, ARB files
 and `AndroidManifest.xml`, checked against Material 3/Expressive, Android
 accessibility and WCAG 2.2 guidance, followed by a check on a connected device,

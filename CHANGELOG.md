@@ -3,6 +3,18 @@
 All release notes, verified build/test records and milestone history for TasteMemory.
 The product overview, setup and commands live in [README.md](README.md).
 
+## v0.33.0 - Paste link on the Group tab, Groups screen and context menu
+
+The "Paste link" flow is extracted into a shared `pasteInviteLinkFlow` and is
+now available directly from the Group tab empty state, the Groups management
+screen and the context switcher menu, in addition to the Join group screen.
+The "Join by QR" actions are renamed to "Join a group" and their descriptions
+mention QR, gallery and pasted links. Verified (2026-12-27): `flutter analyze`
+clean; 382 tests green; APKs 0.33.0 built - per-ABI (`arm64-v8a` 30.6 MB,
+`armeabi-v7a` 27.5 MB, `x86_64` 32.9 MB) and universal (`app-release.apk`,
+85.2 MB); `arm64-v8a` installed on the test phone - launch clean; copies
+`TasteMemory-0.33.0-<abi>.apk` and `TasteMemory-0.33.0-universal.apk`.
+
 ## v0.32.0 - paste an invite link on the Join group screen
 
 The Join group screen (formerly "Join by QR") now has a "Paste link" button: it
