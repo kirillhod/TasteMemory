@@ -3,6 +3,19 @@
 All release notes, verified build/test records and milestone history for TasteMemory.
 The product overview, setup and commands live in [README.md](README.md).
 
+## v0.27.0 - startup error screen and retry banner
+
+If a core local data stream fails, the app no longer stays on the splash screen
+forever: it shows a localized "Could not load data" screen with a Retry button
+that resubscribes all core streams; raw exception details are never shown. On
+the Home shell, a late stream error adds a retry banner above the active tab.
+The test harness now exposes its provider overrides for full-app tests. Verified
+(2026-12-27): `flutter analyze` clean; 372 tests green; APKs 0.27.0 built -
+per-ABI (`arm64-v8a` 30.6 MB, `armeabi-v7a` 27.5 MB, `x86_64` 32.9 MB) and
+universal (`app-release.apk`, 85.2 MB); `arm64-v8a` installed on the test phone - launch
+clean; copies `TasteMemory-0.27.0-<abi>.apk` and
+`TasteMemory-0.27.0-universal.apk`.
+
 ## v0.26.0 - settings guard, 48 dp buttons and catalog/group polish
 
 Standard Filled/Outlined/Text buttons and IconButtons get a global minimum
