@@ -1,2 +1,2 @@
 /// User-visible application version. Keep in sync with `pubspec.yaml`.
-const String kAppVersion = '0.37.0';
+const String kAppVersion = '0.37.1';
