@@ -34,6 +34,38 @@ class _FakeScannerController extends MobileScannerController {
 void main() {
   setUpTestHarness();
 
+  testWidgets('bottom bar puts Scan last, closest to the right-hand thumb (ADR-065)', (
+    WidgetTester tester,
+  ) async {
+    final TestHarness h = TestHarness();
+    addTearDown(h.close);
+    await h.onboard();
+    final _FakeScannerController camera = _FakeScannerController();
+
+    await tester.pumpWidget(
+      wrapApp(
+        h,
+        const HomeShell(),
+        overrides: [scannerControllerProvider.overrideWithValue(camera)],
+      ),
+    );
+    for (int i = 0; i < 6; i++) {
+      await tester.pump(const Duration(milliseconds: 20));
+    }
+
+    final NavigationBar bar = tester.widget<NavigationBar>(find.byType(NavigationBar));
+    final List<String?> labels = bar.destinations
+        .map((Widget d) => (d as NavigationDestination).label)
+        .toList();
+    expect(labels, <String>['Товары', 'На пробу', 'Списки', 'Группа', 'Скан']);
+
+    await tester.tap(find.text('Скан'));
+    await tester.pump();
+    expect(camera.startCalls, 1);
+
+    await unmountApp(tester);
+  });
+
   testWidgets('HomeShell wakes the camera only on the Scan tab and sleeps after leaving', (
     WidgetTester tester,
   ) async {

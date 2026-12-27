@@ -23,12 +23,13 @@ import '../shopping/presentation/shopping_lists_page.dart';
 import '../try_queue/try_queue_page.dart';
 import 'home_tab.dart';
 
-/// Bottom navigation: [Товары] (● СКАН ●) [На пробу③] [Семья•].
+/// Bottom navigation: [Товары] [На пробу③] [Списки] [Группа•] [Скан].
 ///
-/// All four pages live in an [IndexedStack], so widget state survives tab
-/// switches. The scanner tab is told whether it is the selected tab: the camera
-/// stays off at launch and sleeps after a short grace period once the user
-/// leaves the scan tab (ADR-027).
+/// The Scan tab is rightmost, closest to a right-hand thumb (ADR-065). All
+/// five pages live in an [IndexedStack], so widget state survives tab switches.
+/// The scanner tab is told whether it is the selected tab: the camera stays off
+/// at launch and sleeps after a short grace period once the user leaves the
+/// scan tab (ADR-027).
 class HomeShell extends ConsumerStatefulWidget {
   const HomeShell({super.key});
 
@@ -195,10 +196,10 @@ class _HomeShellState extends ConsumerState<HomeShell> {
               index: tab.index,
               children: <Widget>[
                 const CatalogPage(),
-                ScannerTab(active: tab == HomeTab.scan),
                 const TryQueuePage(),
                 const ShoppingListsPage(),
                 const FamilyPage(),
+                ScannerTab(active: tab == HomeTab.scan),
               ],
             ),
           ),
@@ -218,11 +219,6 @@ class _HomeShellState extends ConsumerState<HomeShell> {
             icon: const Icon(Icons.storefront_outlined),
             selectedIcon: const Icon(Icons.storefront),
             label: l10n.navProducts,
-          ),
-          NavigationDestination(
-            icon: _ScanIcon(selected: false),
-            selectedIcon: _ScanIcon(selected: true),
-            label: l10n.navScan,
           ),
           NavigationDestination(
             icon: Badge.count(
@@ -246,6 +242,11 @@ class _HomeShellState extends ConsumerState<HomeShell> {
             icon: const Icon(Icons.group_outlined),
             selectedIcon: const Icon(Icons.group),
             label: l10n.navGroup,
+          ),
+          NavigationDestination(
+            icon: _ScanIcon(selected: false),
+            selectedIcon: _ScanIcon(selected: true),
+            label: l10n.navScan,
           ),
         ],
       ),
