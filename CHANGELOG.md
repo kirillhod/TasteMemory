@@ -3,6 +3,24 @@
 All release notes, verified build/test records and milestone history for TasteMemory.
 The product overview, setup and commands live in [README.md](README.md).
 
+## v0.30.0 - feedback: Back navigation, OFF attribution, group export names
+
+System Back inside an embedded shopping list returns to the lists overview
+instead of exiting the app; system Back in scanner invite mode cancels invite
+mode instead of closing the shell. Product-card Open Food Facts attribution now
+adapts: full "brand, photo and details" for pure OFF products, "brand and
+details" when the user supplied a local photo, and "some product data" after
+manual edits; manual products with hand-typed details show no OFF attribution.
+The personal-backup note states explicitly that groups are not included (use
+group export or sync). Group export file names include a safe group-name slug,
+e.g. `tastememory-group-Семья-20261227-1315.json` (legacy names still accepted
+for Open with; JSON already carries the group name in `manifest.name`).
+Verified (2026-12-27): `flutter analyze` clean; 378 tests green; APKs 0.30.0
+built - per-ABI (`arm64-v8a` 30.6 MB, `armeabi-v7a` 27.5 MB, `x86_64` 32.9 MB)
+and universal (`app-release.apk`, 85.2 MB); `arm64-v8a` installed on the test phone -
+launch clean; copies `TasteMemory-0.30.0-<abi>.apk` and
+`TasteMemory-0.30.0-universal.apk`.
+
 ## v0.29.0 - wide-screen readable width and motion polish
 
 Primary screens (Catalog, Try, Family, Settings, Onboarding, Product card) keep

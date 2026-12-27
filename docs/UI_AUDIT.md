@@ -19,8 +19,13 @@ and card shape across all TextFields/cards, and localizes family-note quotes.
 v0.29.0 adds an onboarding step fade (respecting disabled animations), haptics
 for Try rate/remove and shopping item removal, and a `ReadableWidth` constraint
 (560/720 px) so Catalog, Try, Family, Settings, Onboarding and Product card stay
-readable on wide screens. Remaining P1/P2 findings (full typography/theme pass,
-Settings sub-pages, duplicate space switcher) remain open.
+readable on wide screens. v0.30.0 fixes feedback: system Back returns
+from an embedded shopping list and cancels scanner invite mode instead of
+leaving the app; OFF attribution adapts to user photos/edits; group export file
+names include the group name slug (safe for Open with) while JSON keeps the
+manifest name; the personal backup note states explicitly that groups are not
+included. Remaining P1/P2 findings (full typography/theme pass, Settings
+sub-pages, duplicate space switcher) remain open.
 **Method:** Static review of `lib/features`, `lib/core/ui`, `lib/core/theme`, ARB files
 and `AndroidManifest.xml`, checked against Material 3/Expressive, Android
 accessibility and WCAG 2.2 guidance, followed by a check on a connected device,
