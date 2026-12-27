@@ -38,3 +38,14 @@ Update the row when a capability or its test changes.
 | 21 | Group QR in product context → join, not a card | Auto: `code_resolver_test` (`tastememory://invite…` → `InviteQrCode`, URL QR `team-clean.ru` → `UnknownCode`); join flow and invite handling in `qr_join_lan_test`, `join_qr_test`, `invite_link_test` | Auto ✓; live camera scan → BACKLOG |
 | 22 | Reboot → reminders rescheduled, sync-on-open works | Boot receiver declared (invariant test); not checked on a device | Partial; device → BACKLOG |
 | 23 | Shopping list: accidental rescan does not add twice; manual products; progress local; reusable list resets on finish; bottom nav stays; one active list replaces overview but several active lists keep independent progress; finish confirms | Auto: `shopping_lists_test`, `shopping_test` (last-unit auto-take + Undo, partial confirmation sheet, already-taken notice, unlisted product auto-adds as taken + Undo, manual product reuse, per-device taken progress, quick +/-, compact `taken/needed`, active/planned labels, Start preserves taken progress and resumes, Finish confirms then resets only that list and keeps items, inline tab with bottom nav, single active list replaces overview / 2+ show overview with badges, progress survives switching and app focus, scan prefers an active list planning the product else current target, no add button while active, context switcher, personal lists absent from exports); live camera scan | Auto ✓; device scan → BACKLOG |
+
+## UI quality checks (v0.23 audit follow-ups, ADR-069)
+
+| Check | How it is verified |
+|---|---|
+| Adaptive shell: bottom bar on compact widths, labelled rail on medium, extended rail on expanded, no overflow on short landscape | Auto: `adaptive_shell_test` |
+| Text-scale × width × locale × theme matrix (1.0/1.5/2.0 × 360/412 dp × ru/en × light/dark) across the six main screens | Auto: `accessibility_matrix_test` |
+| Semantic labels for verdict dots, family counters/stars, shopping opinions, scanner frame, quantity steppers | Auto: `accessible_visuals_test`, `accessible_controls_test` |
+| WCAG AA contrast of verdict, semantic (warning/star/success) and scanner tokens across accents | Auto: `accessible_visuals_test` |
+| Golden snapshots (light/dark product card, light settings home; FlutterTest font) | Auto: `golden_test`, update with `flutter test test/features/golden_test.dart --update-goldens --timeout 60s` |
+| Real-device screenshots and TalkBack walk-through | Device: BACKLOG |

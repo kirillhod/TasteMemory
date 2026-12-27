@@ -3,6 +3,27 @@
 All release notes, verified build/test records and milestone history for TasteMemory.
 The product overview, setup and commands live in [README.md](README.md).
 
+## v0.43.0 - adaptive layout, accessibility and UI test matrix
+
+Adaptive shell: compact phones keep the five-tab bottom bar while medium widths
+(landscape phones, small tablets) show a labelled `NavigationRail` and expanded
+widths (tablets) an extended rail; rails scroll on short landscape heights, and
+the Shopping lists and active list also stay within a 720 dp readable column
+(ADR-069). Accessibility pass: verdict dots, catalog family counts, family
+stars, shopping group opinions and the scanner frame announce meaningful labels
+(`catalogFamilyCount`, `scanOverlayLabel`), and the remaining unlabelled icon
+buttons in quantity steppers/sheets and the shopping list menu got tooltips
+(`shoppingListActionsMenu`). Tests: adaptive shell, semantics + WCAG AA contrast
+checks, a 1.0/1.5/2.0 text-scale x 360/412 dp x ru/en x light/dark matrix over
+the six main screens, and golden snapshots (light/dark product card, light
+settings home). Verified (2026-12-27): `flutter analyze` clean; 448 tests green;
+APKs 0.43.0 built - per-ABI (`arm64-v8a`, `armeabi-v7a`, `x86_64`) and
+universal; `arm64-v8a` installed on the test phone (`versionName 0.43.0`,
+`versionCode 2066`) - launch clean; screenshots reviewed for phone portrait,
+landscape rail and a simulated tablet extended rail; `uiautomator dump`
+confirmed row labels ("Нейтрально: 1", "Мой вердикт: Беру"); copies
+`TasteMemory-0.43.0-<abi>.apk` and `TasteMemory-0.43.0-universal.apk`.
+
 ## v0.42.0 - international QR and language fallback
 
 Product QR codes common outside Russia are now recognized: GS1 element

@@ -1645,6 +1645,39 @@ go to "Open questions" for the maintainer. Do not repeat release notes here.
 - **Consequences:** tests in `gs1_test`, `code_resolver_test`, `off_test`,
   `locale_test`; `docs/TEST_PLAN.md` updated. Product card copy is unchanged.
 
+## ADR-069. Adaptive shell, semantics for custom visuals, UI test matrix (v0.43.0)
+
+- **Date:** 2026-12-27
+- **Status:** accepted
+- **Decision:**
+  - `AppWindowSize` (`lib/core/ui/window_size.dart`) follows Material 3 width
+    classes: compact `< 600 dp` keeps the bottom `NavigationBar`; medium
+    `600–839 dp` uses a `NavigationRail` with `NavigationRailLabelType.all`;
+    expanded `>= 840 dp` uses an extended rail. Rails are `scrollable` so short
+    landscape heights never overflow; the five tabs and the single `IndexedStack`
+    stay unchanged (ADR-066 camera policy applies to both navigations).
+  - `ReadableWidth` also wraps the Shopping lists and active list screens, so all
+    five tabs stay within 720 dp on tablets.
+  - Colour-only and custom visuals expose semantics: `VerdictDot` takes an
+    optional `semanticLabel` and is excluded otherwise; catalog rows announce my
+    verdict and family verdict counts (`catalogFamilyCount`); family stars are
+    announced as "Rating N of 5" (`cardStarTooltip`); shopping group hints carry
+    member + verdict labels; the scanner frame has `scanOverlayLabel`.
+    Unlabelled icon buttons in quantity sheets/steppers get existing tooltips;
+    the shopping list menu gets `shoppingListActionsMenu`.
+  - Tests: `adaptive_shell_test`; `accessible_visuals_test` (semantics + WCAG AA
+    contrast of verdict/semantic/scanner tokens); `accessibility_matrix_test`
+    (1.0/1.5/2.0 text scale x 360/412 dp x ru/en x light/dark across Catalog,
+    Product card, Try, Shopping list, Settings, Group); `golden_test` (light/dark
+    product card, light settings home; FlutterTest font locks layout/colours).
+- **Why:** closes the remaining UI audit v0.23 P1/P2 findings (adaptive layout,
+  accessibility semantics, text-scale test matrix, goldens) without new
+  dependencies.
+- **Consequences:** 3 new localized strings in both ARB files; no schema, data
+  or dependency change. Device screenshots reviewed for phone portrait and
+  simulated tablet/landscape sizes; a manual TalkBack walk-through stays a
+  live-device check in `docs/BACKLOG.md`.
+
 ## Open questions to the maintainer
 
 Only open questions stay here; closed ones (Q1, Q2, Q3, Q4, Q5, Q6, Q7, Q8, Q9, Q10) are

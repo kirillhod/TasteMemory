@@ -34,21 +34,9 @@ Verified date: 2026-12-27 (last doc audit; no two-phone run recorded yet).
 - [ ] Inverted 2D codes (white-on-black): ML Kit skips them by default; evaluate
       `invertImage: true` in `scanner_providers.dart` (CPU cost) — ADR-014.
 - [ ] On-device product card render measurement (< 200 ms, SPEC §5).
-
-## UI / accessibility follow-ups (from the v0.23 audit)
-
-Source: [`archive/UI_AUDIT-v0.23.md`](archive/UI_AUDIT-v0.23.md); the rest of the
-remediation was implemented in v0.24.0–v0.41.0.
-
-- [ ] Adaptive layout: `NavigationRail` / window size classes for tablets and landscape
-      (wide screens currently only get `ReadableWidth`).
-- [ ] Accessibility pass: semantic labels for colour-only/custom visuals (verdict dots,
-      family counters, scanner overlay); verify icon-only actions with TalkBack.
-      TalkBack was not driven during the audit.
-- [ ] Test matrix: 1.0/1.5/2.0 text scale × 360/412 dp × ru/en × light/dark, semantics
-      checks, contrast checks, golden tests (currently only `settings_layout_test.dart`
-      covers a non-default text scale).
-- [ ] Screenshot review on a device after the next UI change.
+- [ ] TalkBack manual walk-through of icon-only actions and custom visuals
+      (semantic labels are covered by `accessible_visuals_test`; uiautomator check
+      only, TalkBack was not driven during the audit).
 
 ## Performance and scale (not benchmarked)
 

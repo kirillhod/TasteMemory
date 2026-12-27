@@ -56,7 +56,7 @@ tables → targeted grep by symbol**. Canon: `docs/SPEC.md`. Last verified: 2026
 
 | Screen / flow | File(s) | Notes |
 |---|---|---|
-| Root, navigation | `lib/main.dart`, `lib/app.dart`, `shell/home_shell.dart` | Splash → Onboarding → HomeShell; 5-tab `IndexedStack`; camera policy ADR-027 |
+| Root, navigation | `lib/main.dart`, `lib/app.dart`, `shell/home_shell.dart`, `core/ui/window_size.dart` | Splash → Onboarding → HomeShell; 5-tab `IndexedStack`; compact bottom bar, medium/expanded rail (ADR-069); camera policy ADR-027 |
 | S0 Onboarding | `onboarding/onboarding_screen.dart` | 3 taps to "Just me"; "With group" → `CreateFamilyScreen`; backup import → preview (ADR-048) |
 | S1/S5 Products/Personal | `catalog/presentation/catalog_page.dart`, `catalog/domain/catalog_view.dart` | `buildCatalog`, `CatalogRow`, `CatalogFilter`, `isStaleAuthor` (> 24 h) |
 | S2 Scanner | `scanner/presentation/scanner_tab.dart`, `unknown_product_screen.dart`, `widgets/{manual_code_dialog,scanner_overlay}.dart`; `scanner/domain/{scan_formats,scan_debounce,scan_code,scanner_wake_policy}.dart`; `scanner/application/{scanner_providers,startup_channel}.dart` | `_onDetect` → `pickScannedCode` → `ScanDebouncer` → `resolveBarcode`; camera policy ADR-027; `UnknownProductScreen` = S3c/D5 |
