@@ -1,5 +1,6 @@
 import 'dart:convert';
 
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:tastememory/core/data/setting_keys.dart';
@@ -120,7 +121,21 @@ void main() {
       expect(h.share.calls, 1);
       expect(h.share.lastSubject, 'Приглашение в группу');
       expect(h.share.lastText, contains('«Наша семья»'));
-      expect(h.share.lastText, contains(inviteLink));
+      expect(h.share.lastText, endsWith('\n\n$inviteLink'));
+
+      tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+        SystemChannels.platform,
+        (MethodCall call) async => null,
+      );
+      addTearDown(
+        () => tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+          SystemChannels.platform,
+          null,
+        ),
+      );
+      await tester.tap(find.text('Скопировать ссылку'));
+      await tester.pumpAndSettle();
+      expect(find.text('Ссылка скопирована'), findsOneWidget);
 
       await tester.tap(find.text('Сохранить файл-приглашение'));
       await tester.pumpAndSettle();

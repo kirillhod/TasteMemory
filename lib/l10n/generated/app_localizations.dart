@@ -1610,8 +1610,20 @@ abstract class AppLocalizations {
   /// No description provided for @inviteShareText.
   ///
   /// In ru, this message translates to:
-  /// **'Приглашаю в группу «{name}» в TasteMemory. Открыть приглашение: {link}'**
+  /// **'Приглашаю в группу «{name}» в TasteMemory.\n\n{link}'**
   String inviteShareText(String name, String link);
+
+  /// No description provided for @inviteCopyLink.
+  ///
+  /// In ru, this message translates to:
+  /// **'Скопировать ссылку'**
+  String get inviteCopyLink;
+
+  /// No description provided for @inviteLinkCopied.
+  ///
+  /// In ru, this message translates to:
+  /// **'Ссылка скопирована'**
+  String get inviteLinkCopied;
 
   /// No description provided for @inviteShareFailed.
   ///

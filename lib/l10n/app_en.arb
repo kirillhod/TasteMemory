@@ -280,7 +280,9 @@
   "inviteTitle": "Group invite",
   "inviteBody": "Show the QR code or send the link to the person you invite. Don’t forward the invite to strangers: it gives access to the group.",
   "inviteShare": "Share",
-  "inviteShareText": "Join the group “{name}” in TasteMemory. Open invite: {link}",
+  "inviteShareText": "Join the group “{name}” in TasteMemory.\n\n{link}",
+  "inviteCopyLink": "Copy link",
+  "inviteLinkCopied": "Link copied",
   "@inviteShareText": {
     "placeholders": {
       "name": { "type": "String" },

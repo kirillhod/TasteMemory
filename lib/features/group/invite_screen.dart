@@ -1,3 +1,4 @@
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:qr_flutter/qr_flutter.dart';
@@ -69,6 +70,20 @@ class InviteScreen extends ConsumerWidget {
                   onPressed: () => shareInviteFlow(context, ref, manifest),
                   icon: const Icon(Icons.share_outlined),
                   label: Text(l10n.inviteShare),
+                ),
+                const SizedBox(height: 10),
+                OutlinedButton.icon(
+                  onPressed: () async {
+                    await Clipboard.setData(ClipboardData(text: payload));
+                    if (!context.mounted) {
+                      return;
+                    }
+                    ScaffoldMessenger.of(context)
+                      ..hideCurrentSnackBar()
+                      ..showSnackBar(SnackBar(content: Text(l10n.inviteLinkCopied)));
+                  },
+                  icon: const Icon(Icons.copy_outlined),
+                  label: Text(l10n.inviteCopyLink),
                 ),
                 const SizedBox(height: 10),
                 OutlinedButton.icon(
