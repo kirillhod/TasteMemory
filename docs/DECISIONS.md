@@ -1642,6 +1642,59 @@ working assumptions were accepted. Disputed items go to "Open questions" for the
   error + Retry, Group settings loading, product card error), updated catalog
   switcher tests; 388 tests green. Version 0.34.0 (versionCode 2054/54).
 
+## ADR-060. Group profile avatar/emoji with unified profile fields (v0.35.0)
+
+- **Date:** 2026-12-27
+- **Status:** accepted (request: let a group have an avatar like a user
+  profile, unified)
+- **Decision:** `GroupManifest` gains `emoji` (default `👥`, JSON `emoji`),
+  optional `avatar` data URI (JSON `avatar`) and `profile_updated_at`
+  (`profile_updated_at`), while `name_updated_at` stays the name sync stamp.
+  `updateGroupProfile({name, emoji, avatar, groupId})` mirrors `updateProfile`
+  (omitted keeps, `avatar: null` removes); `updateGroupName` delegates to it;
+  `createGroup` stores the initial emoji/avatar profile with `profileUpdatedAt`
+  and old manifests without the fields parse to the default emoji/no avatar.
+  Same-group `mergeManifest` resolves emoji/avatar by `profile_updated_at`
+  with a canonical tie-break (commutative/idempotent); a foreign group merged
+  into mine keeps my group profile. Group profile travels in manifest exports
+  and is validated by the existing export decoder.
+  UI: shared `AvatarEmojiFields` (`core/ui/avatar_emoji_fields.dart` — photo
+  picker, emoji fallback, quick emoji chips) is used by the Settings profile
+  section, the create/join member profile (`GroupProfileFields`), the Settings
+  group section and the new `GroupProfileScreen` (name + emoji + avatar, dirty
+  Save, unsaved-changes guard on Back). `GroupProfileScreen` opens from the
+  Group page edit button and the Groups screen menu; Settings group edits save
+  all three fields. `ProfileAvatar` shows the group photo/emoji in the app-bar
+  context switcher and its sheet, Groups screen cards, Group page header,
+  Invite screen, join-pairing screen and product transfer sheet.
+- **Why:** the user profile already had a consistent emoji + photo avatar; a
+  group is a first-class identity in the app and should look the same wherever
+  contexts are listed or shared.
+- **Consequences:** the group export/import format gains optional fields
+  (backward compatible with older files); QR/link invites still carry only
+  group id/name/key (the avatar arrives with manifest sync/export). No DB
+  schema change. Tests: `editing_avatar_test` (defaults, update semantics,
+  merge both directions/clear/foreign, export/import), `group_avatar_test`
+  (edit screen photo+emoji+name, unsaved guard, Settings unified fields).
+  Version 0.35.0 (versionCode 2055/55).
+
+## ADR-061. Scanner keeps dark theme but follows the chosen accent (v0.35.0)
+
+- **Date:** 2026-12-27
+- **Status:** accepted (UI audit P1 #8/#19 remainder)
+- **Decision:** `ScannerTab` builds `AppTheme.dark(accent: appAccentProvider)`
+  instead of the fixed forest dark theme and derives the scan brackets, zoom
+  slider, loading ring and focus border from that theme's `colorScheme.primary`.
+  `ScannerOverlay` accepts an `accent` colour (defaults to `ScannerColors.accent`
+  for standalone previews/tests). The scanner stays dark on black regardless of
+  the app's light/dark mode.
+- **Why:** the scanner ignored the user's accent palette; following the accent
+  keeps the chosen identity while preserving camera contrast.
+- **Consequences:** overlay/focus/zoom colours change with the accent; the
+  legacy `ScannerColors.accent` remains only as a default. Tests:
+  `scanner_controls_test` asserts the scanner theme stays dark and uses the
+  ocean accent's primary colour. Version 0.35.0.
+
 ## Open questions to the maintainer
 
 | # | Question | When an answer is needed | What the agent does until then |

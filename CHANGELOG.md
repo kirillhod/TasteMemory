@@ -3,6 +3,28 @@
 All release notes, verified build/test records and milestone history for TasteMemory.
 The product overview, setup and commands live in [README.md](README.md).
 
+## v0.35.0 - group avatar/emoji profile and accent-aware scanner
+
+A group now has its own avatar like a user profile: an optional photo (gallery
+or camera, compressed avatar) with an emoji fallback (default 👥). Editing is
+unified: shared `AvatarEmojiFields` (photo picker + emoji + quick emoji chips)
+is used by the Settings profile, the create/join member profile, the Settings
+group section and the new "Group profile" screen (name, emoji, avatar; dirty
+Save; unsaved-changes guard on Back) opened from the Group page edit button
+and the Groups screen menu. `updateGroupProfile` mirrors `updateProfile`
+(omitted keeps, `avatar: null` removes); group manifests store
+`emoji`/`avatar`/`profile_updated_at`, sync deterministically between devices
+of the same group, keep my profile on foreign import and travel in group
+export/import (old manifests default to 👥/no avatar). The group avatar is
+shown in the app-bar context switcher and its sheet, Groups screen cards,
+Group page header, Invite screen, join-pairing screen and product transfer
+sheet. The scanner stays dark but now follows the chosen accent colour for
+brackets, zoom slider and progress. Verified (2026-12-27): `flutter analyze`
+clean; 395 tests green; APKs 0.35.0 built - per-ABI (`arm64-v8a` 30.6 MB,
+`armeabi-v7a` 27.4 MB, `x86_64` 32.9 MB) and universal (`app-release.apk`, 85.2 MB);
+`arm64-v8a` installed on the test phone - launch clean; copies
+`TasteMemory-0.35.0-<abi>.apk` and `TasteMemory-0.35.0-universal.apk`.
+
 ## v0.34.0 - one space switcher and explicit data states
 
 The AppBar context switcher is now the only way to switch spaces: the
