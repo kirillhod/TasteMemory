@@ -306,11 +306,47 @@ void main() {
   group('mergeMember & mergeManifest', () {
     final GroupMember me = member('me', name: 'Я', role: MemberRole.owner);
 
-    test('rejoin clears the left badge (active record wins)', () {
+    test('legacy leave/rejoin without timestamps: active record wins', () {
       final GroupMember left = member('mom', name: 'Мама', leftAt: at(100));
       final GroupMember active = member('mom', name: 'Мама');
       expect(mergeMember(left, active).leftAt, isNull);
       expect(mergeMember(active, left).leftAt, isNull);
+    });
+
+    test('leave propagates when membership_updated_at is newer than an active peer', () {
+      final GroupMember left = member(
+        'mom',
+        name: 'Мама',
+        leftAt: at(100),
+        membershipUpdatedAt: at(100),
+      );
+      final GroupMember active = member('mom', name: 'Мама');
+      final GroupMember ab = mergeMember(left, active);
+      final GroupMember ba = mergeMember(active, left);
+      expect(ab.leftAt, at(100));
+      expect(ba.leftAt, at(100));
+      expect(ab.membershipUpdatedAt, at(100));
+      expect(canonicalJson(ab.toJson()), canonicalJson(ba.toJson()));
+    });
+
+    test('rejoin with a newer membership_updated_at clears the left badge', () {
+      final GroupMember left = member(
+        'mom',
+        name: 'Мама',
+        leftAt: at(100),
+        membershipUpdatedAt: at(100),
+      );
+      final GroupMember rejoined = member(
+        'mom',
+        name: 'Мама',
+        membershipUpdatedAt: at(200),
+      );
+      final GroupMember ab = mergeMember(left, rejoined);
+      final GroupMember ba = mergeMember(rejoined, left);
+      expect(ab.leftAt, isNull);
+      expect(ba.leftAt, isNull);
+      expect(ab.membershipUpdatedAt, at(200));
+      expect(canonicalJson(ab.toJson()), canonicalJson(ba.toJson()));
     });
 
     test('if both records say left, the later leave date is kept', () {

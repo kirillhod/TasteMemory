@@ -186,6 +186,10 @@ abstract class GroupMember with _$GroupMember {
 
     /// Local soft-action timestamp for deterministic role change sync.
     @JsonKey(name: 'role_updated_at') DateTime? roleUpdatedAt,
+
+    /// Local soft-action timestamp for deterministic leave/rejoin sync
+    /// (absent in older manifests; legacy left records fall back to [leftAt]).
+    @JsonKey(name: 'membership_updated_at') DateTime? membershipUpdatedAt,
   }) = _GroupMember;
 
   factory GroupMember.fromJson(Map<String, dynamic> json) =>

@@ -215,20 +215,32 @@ Product mergeProduct(Product local, Product incoming) {
 
 /// Merges two members of the same group (same id) symmetrically.
 ///
-/// * rejoin clears the "left" badge: an active record (leftAt == null) wins;
-/// * if both records say "left", the later leave date is kept;
+/// * leave/rejoin is resolved by the later `membershipUpdatedAt` (leave sets
+///   `leftAt`, rejoin clears it); if both timestamps are absent/equal, legacy
+///   rule: an active record (leftAt == null) wins, otherwise the later leave
+///   date is kept;
 /// * the owner role is sticky: a member who is an owner in either record stays
 ///   an owner (role demotion is an explicit local action, not an import).
 GroupMember mergeMember(GroupMember local, GroupMember incoming) {
   if (local.id != incoming.id) {
     throw ArgumentError('mergeMember called for different member ids');
   }
+  final int membershipByTime = _compareDates(
+    local.membershipUpdatedAt,
+    incoming.membershipUpdatedAt,
+  );
   final DateTime? leftAt;
-  if (local.leftAt == null || incoming.leftAt == null) {
+  if (membershipByTime > 0) {
+    leftAt = local.leftAt;
+  } else if (membershipByTime < 0) {
+    leftAt = incoming.leftAt;
+  } else if (local.leftAt == null || incoming.leftAt == null) {
     leftAt = null;
   } else {
     leftAt = local.leftAt!.isAfter(incoming.leftAt!) ? local.leftAt : incoming.leftAt;
   }
+  final DateTime? membershipUpdatedAt =
+      membershipByTime >= 0 ? local.membershipUpdatedAt : incoming.membershipUpdatedAt;
   final MemberRole role;
   final int roleByTime = _compareDates(local.roleUpdatedAt, incoming.roleUpdatedAt);
   if (local.role == MemberRole.owner || incoming.role == MemberRole.owner) {
@@ -255,6 +267,7 @@ GroupMember mergeMember(GroupMember local, GroupMember incoming) {
         : incoming.joinedAt,
     leftAt: leftAt,
     roleUpdatedAt: roleUpdatedAt,
+    membershipUpdatedAt: membershipUpdatedAt,
   );
 }
 

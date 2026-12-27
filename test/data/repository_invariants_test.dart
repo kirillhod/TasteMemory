@@ -7,6 +7,7 @@ import 'package:tastememory/core/data/setting_keys.dart';
 import 'package:tastememory/core/db/app_database.dart';
 import 'package:tastememory/core/models/models.dart';
 import 'package:tastememory/core/sync_core/export_format.dart';
+import 'package:tastememory/core/sync_core/invite.dart';
 import 'package:tastememory/features/catalog/domain/catalog_view.dart';
 
 import '../support/fixtures.dart';
@@ -554,6 +555,34 @@ void main() {
   });
 
   group('import: "подарок базы"', () {
+    test('leave and rejoin propagate between devices via membership_updated_at', () async {
+      final Harness alice = await Harness().start(name: 'Алиса', withFamily: true);
+      final Harness bob = await Harness().start(name: 'Боб', withFamily: true);
+      addTearDown(alice.close);
+      addTearDown(bob.close);
+      final GroupManifest group = await alice.repo.createGroup(name: 'Семья');
+      await bob.repo.joinGroup(Invite.fromManifest(group));
+      await alice.repo.importBundle(await bob.repo.buildAuthorExportBundle());
+      final String bobId = (await bob.repo.myProfile())!.id;
+
+      // Bob leaves; Alice learns the badge on the next bundle merge, and
+      // Bob's own stale pull of Alice's older active manifest keeps him left.
+      bob.advance(const Duration(minutes: 1));
+      await bob.repo.leaveGroup();
+      await alice.repo.importBundle(await bob.repo.buildAuthorExportBundle());
+      expect((await alice.repo.readManifest())!.memberById(bobId)!.leftAt, isNotNull);
+      await bob.repo.importBundle(await alice.repo.buildAuthorExportBundle());
+      expect((await bob.repo.readManifest())!.memberById(bobId)!.leftAt, isNotNull);
+
+      // Bob rejoins later; the newer active record wins on both devices.
+      bob.advance(const Duration(minutes: 1));
+      await bob.repo.rejoinGroup();
+      await alice.repo.importBundle(await bob.repo.buildAuthorExportBundle());
+      expect((await alice.repo.readManifest())!.memberById(bobId)!.leftAt, isNull);
+      await bob.repo.importBundle(await alice.repo.buildAuthorExportBundle());
+      expect((await bob.repo.readManifest())!.memberById(bobId)!.leftAt, isNull);
+    });
+
     test('two authors merge offline edits; re-import is idempotent', () async {
       final Harness alice = await Harness().start(name: 'Алиса', withFamily: true);
       final Harness bob = await Harness().start(name: 'Боб', withFamily: true);

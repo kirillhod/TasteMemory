@@ -81,6 +81,7 @@ void main() {
     );
 
     // Leave: data stays, left badge appears, group became read-only for Bob.
+    bob.setClock(DateTime.utc(2026, 12, 24, 15));
     await bob.repo.leaveGroup();
     final GroupManifest left = (await bob.repo.readManifest())!;
     expect(left.memberById(bobId)!.leftAt, isNotNull);
@@ -93,9 +94,20 @@ void main() {
       bob.repo.putVerdict(productRef: p.ref, space: Space.group, value: VerdictValue.never),
       throwsStateError,
     );
+    // The leave propagates to Alice (newer membership timestamp beats her
+    // stale active record) and Alice's stale manifest cannot revive Bob.
+    await alice.repo.importBundle(await bob.repo.buildAuthorExportBundle());
+    expect((await alice.repo.readManifest())!.memberById(bobId)!.leftAt, isNotNull);
+    await bob.repo.importBundle(await alice.repo.buildAuthorExportBundle());
+    expect((await bob.repo.readManifest())!.memberById(bobId)!.leftAt, isNotNull);
 
-    // Rejoin removes the badge and restores writing.
+    // Rejoin removes the badge and restores writing; it also propagates back.
+    bob.setClock(DateTime.utc(2026, 12, 24, 16));
     await bob.repo.rejoinGroup();
+    expect((await bob.repo.readManifest())!.memberById(bobId)!.leftAt, isNull);
+    await alice.repo.importBundle(await bob.repo.buildAuthorExportBundle());
+    expect((await alice.repo.readManifest())!.memberById(bobId)!.leftAt, isNull);
+    await bob.repo.importBundle(await alice.repo.buildAuthorExportBundle());
     expect((await bob.repo.readManifest())!.memberById(bobId)!.leftAt, isNull);
     await bob.repo.putVerdict(productRef: p.ref, space: Space.group, value: VerdictValue.never);
   });

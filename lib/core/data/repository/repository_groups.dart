@@ -10,7 +10,21 @@ List<GroupManifest> _manifestsFromSettings(Map<String, String> s) {
       if (decoded is Map) {
         for (final Object? value in decoded.values) {
           if (value is Map) {
-            result.add(GroupManifest.fromJson(Map<String, dynamic>.from(value)));
+            final GroupManifest parsed =
+                GroupManifest.fromJson(Map<String, dynamic>.from(value));
+            // Older manifests stored `left_at` without a membership action
+            // timestamp; use the leave date so it can propagate on sync.
+            result.add(
+              parsed.copyWith(
+                members: parsed.members
+                    .map(
+                      (GroupMember m) => m.leftAt != null && m.membershipUpdatedAt == null
+                          ? m.copyWith(membershipUpdatedAt: m.leftAt)
+                          : m,
+                    )
+                    .toList(),
+              ),
+            );
           }
         }
       }
@@ -264,7 +278,13 @@ mixin _GroupOps on _RepositoryCore {
         final List<GroupMember> members = existing.members
             .map(
               (GroupMember m) => m.id == me.id
-                  ? m.copyWith(name: me.name, emoji: me.emoji, avatar: me.avatar, leftAt: null)
+                  ? m.copyWith(
+                      name: me.name,
+                      emoji: me.emoji,
+                      avatar: me.avatar,
+                      leftAt: null,
+                      membershipUpdatedAt: now,
+                    )
                   : m,
             )
             .toList();
@@ -277,6 +297,7 @@ mixin _GroupOps on _RepositoryCore {
               avatar: me.avatar,
               role: MemberRole.editor,
               joinedAt: now,
+              membershipUpdatedAt: now,
             ),
           );
         }
@@ -365,9 +386,14 @@ mixin _GroupOps on _RepositoryCore {
       if (mine.leftAt != null) {
         return manifest;
       }
+      final DateTime now = _now();
       final GroupManifest updated = manifest.copyWith(
         members: manifest.members
-            .map((GroupMember m) => m.id == me.id ? m.copyWith(leftAt: _now()) : m)
+            .map(
+              (GroupMember m) => m.id == me.id
+                  ? m.copyWith(leftAt: now, membershipUpdatedAt: now)
+                  : m,
+            )
             .toList(),
       );
       await _saveManifest(updated);
@@ -393,6 +419,7 @@ mixin _GroupOps on _RepositoryCore {
                     emoji: me.emoji,
                     avatar: me.avatar,
                     leftAt: null,
+                    membershipUpdatedAt: now,
                   )
                 : m,
           )
@@ -406,6 +433,7 @@ mixin _GroupOps on _RepositoryCore {
             avatar: me.avatar,
             role: MemberRole.editor,
             joinedAt: now,
+            membershipUpdatedAt: now,
           ),
         );
       }

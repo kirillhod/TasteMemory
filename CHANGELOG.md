@@ -3,6 +3,28 @@
 All release notes, verified build/test records and milestone history for TasteMemory.
 The product overview, setup and commands live in [README.md](README.md).
 
+## v0.48.2 - leave/rejoin now propagate between phones
+
+`GroupMember` now stores optional `membership_updated_at` (set on leave, rejoin
+and join clearing a left badge); `mergeMember` resolves leave/rejoin by the later
+membership action timestamp and keeps the legacy active-wins / later-`left_at`
+fallback when timestamps are absent or equal (ADR-079). Existing manifests with
+`left_at` and no timestamp are normalized from `left_at` on read, so a leave
+recorded with an older build propagates on the next sync. Previously an active
+copy on the owner's phone always won over a left copy, so «Выйти из группы» never
+reached the owner even after exchange, and the leaving phone could be revived to
+active by the owner's stale manifest.
+
+Verified (2026-12-28): `flutter analyze` clean; 478 tests green (new/updated
+tests: membership timestamp leave/rejoin propagation and commutativity, legacy
+active-wins fallback, repository leave/rejoin bundle propagation); APKs 0.48.2
+built - per-ABI (`arm64-v8a`, `armeabi-v7a`, `x86_64`) and universal;
+`arm64-v8a` installed on both test phones (`versionName 0.48.2`,
+`versionCode 2076`) preserving data; live check: leave on one phone + sync ->
+the owner's participant list shows «вышел», and the leaving phone stays left
+(read-only) after pulling the owner's manifest. Copies
+`TasteMemory-0.48.2-<abi>.apk` and `TasteMemory-0.48.2-universal.apk`.
+
 ## v0.48.1 - camera permission denial does not loop the permission dialog
 
 Denying the camera permission from the system dialog no longer restarts the

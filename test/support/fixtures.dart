@@ -58,6 +58,7 @@ GroupMember member(
   MemberRole role = MemberRole.editor,
   DateTime? joinedAt,
   DateTime? leftAt,
+  DateTime? membershipUpdatedAt,
 }) => GroupMember(
   id: id,
   name: name ?? 'Участник $id',
@@ -65,6 +66,7 @@ GroupMember member(
   role: role,
   joinedAt: joinedAt ?? t0,
   leftAt: leftAt,
+  membershipUpdatedAt: membershipUpdatedAt,
 );
 
 GroupManifest manifest({

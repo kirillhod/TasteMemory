@@ -1897,6 +1897,25 @@ go to "Open questions". Do not repeat release notes here.
   justified for 1.0; the limitation was already accepted in ADR-014.
 - **Consequences:** no code change; no new permissions/dependencies.
 
+## ADR-079. Leave/rejoin propagate with membership_updated_at (v0.48.2)
+
+- **Date:** 2026-12-28
+- **Status:** accepted
+- **Decision:** `GroupMember` gets optional `membership_updated_at`, set on
+  leave, rejoin and join-clears-left. `mergeMember` resolves leave/rejoin by the
+  later `membership_updated_at`; when both are absent or equal it keeps the
+  legacy rule (active record wins, otherwise the later `left_at`). Legacy
+  manifests with `left_at` but no timestamp are normalized on read
+  (`membership_updated_at = left_at`).
+- **Why:** with active-wins only, a leave could never propagate to another
+  device: the owner's copy stayed active even after LAN exchange and the member
+  list never showed "вышел" (ADR-029's role timestamp had the same ordering
+  need). A separate timestamp keeps rejoin and leave deterministic and
+  commutative.
+- **Consequences:** no DB schema change (manifests are settings JSON; the field
+  is optional and backward compatible); older clients ignore it. Tests:
+  `merge_test`, `group_roles_test`, `repository_invariants_test`.
+
 ## Open questions
 
 Only open questions stay here; closed ones (Q1, Q2, Q3, Q4, Q5, Q6, Q7, Q8, Q9, Q10) are
