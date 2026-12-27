@@ -14,9 +14,10 @@ buttons, Settings dirty-state save buttons with discard confirmation and a
 locale-aware backup date, an empty-Catalog Scan CTA, and a primary invite action
 on the group page. v0.27.0 adds a localized startup error/Retry screen instead of
 an endless splash when a core data stream fails, plus a retry banner in the shell
-for late stream errors. Remaining P1/P2 findings (full theme token pass, Settings
-sub-pages, duplicate space switcher, adaptive layout, motion polish, family-note
-quote localization) remain open.
+for late stream errors. v0.28.0 adds shared radius tokens, a rounded input theme
+and card shape across all TextFields/cards, and localizes family-note quotes.
+Remaining P1/P2 findings (full typography/theme pass, Settings sub-pages,
+duplicate space switcher, adaptive layout, motion polish) remain open.
 **Method:** Static review of `lib/features`, `lib/core/ui`, `lib/core/theme`, ARB files
 and `AndroidManifest.xml`, checked against Material 3/Expressive, Android
 accessibility and WCAG 2.2 guidance, followed by a check on a connected device,

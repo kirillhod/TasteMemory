@@ -3,6 +3,17 @@
 All release notes, verified build/test records and milestone history for TasteMemory.
 The product overview, setup and commands live in [README.md](README.md).
 
+## v0.28.0 - shared theme radii, rounded inputs and localized quotes
+
+Shared `AppRadii` tokens now drive a 16 dp card shape and 12 dp rounded input
+border across all TextFields/cards; custom verdict and shopping surfaces use the
+same tokens. Family-opinion notes use locale-appropriate quotes (`«…»` in
+Russian, `“…”` in English). Verified (2026-12-27): `flutter analyze` clean; 373
+tests green; APKs 0.28.0 built - per-ABI (`arm64-v8a` 30.6 MB, `armeabi-v7a`
+27.5 MB, `x86_64` 32.9 MB) and universal (`app-release.apk`, 85.2 MB);
+`arm64-v8a` installed on the test phone - launch clean; copies
+`TasteMemory-0.28.0-<abi>.apk` and `TasteMemory-0.28.0-universal.apk`.
+
 ## v0.27.0 - startup error screen and retry banner
 
 If a core local data stream fails, the app no longer stays on the splash screen
