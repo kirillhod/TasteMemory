@@ -15,6 +15,7 @@ import '../../core/ui/avatar_picker.dart';
 import '../../core/ui/confirm_dialog.dart';
 import '../../core/ui/reminder_time.dart';
 import '../../core/ui/emoji_input.dart';
+import '../../core/ui/readable_width.dart';
 import '../../l10n/generated/app_localizations.dart';
 import 'backup_reminder.dart';
 import 'licenses_screen.dart';
@@ -358,7 +359,8 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
       },
       child: Scaffold(
         appBar: AppBar(title: Text(l10n.settingsTitle)),
-        body: SingleChildScrollView(
+        body: ReadableWidth(
+          child: SingleChildScrollView(
         controller: _scroll,
         padding: const EdgeInsets.fromLTRB(16, 8, 16, 32),
         child: Column(
@@ -587,6 +589,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
             ),
           ),
           ],
+        ),
         ),
         ),
       ),

@@ -9,6 +9,7 @@ import '../../core/models/models.dart';
 import '../../core/providers.dart';
 import '../../core/sync_core/export_format.dart';
 import '../../core/ui/app_logo.dart';
+import '../../core/ui/readable_width.dart';
 import '../../core/sync_core/photo_archive.dart';
 import '../../l10n/generated/app_localizations.dart';
 import '../group/create_family_screen.dart';
@@ -161,7 +162,9 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
       },
       child: Scaffold(
         body: SafeArea(
-          child: Padding(
+          child: ReadableWidth(
+            maxWidth: 560,
+            child: Padding(
             padding: const EdgeInsets.fromLTRB(24, 8, 24, 24),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -232,6 +235,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                     child: Text(l10n.onboardingContinue),
                   ),
               ],
+            ),
             ),
           ),
         ),

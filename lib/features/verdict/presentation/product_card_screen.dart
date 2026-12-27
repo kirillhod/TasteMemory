@@ -14,6 +14,7 @@ import '../../../core/ui/confirm_dialog.dart';
 import '../../../core/ui/product_photo_viewer.dart';
 import '../../../core/ui/product_thumb.dart';
 import '../../../core/ui/profile_avatar.dart';
+import '../../../core/ui/readable_width.dart';
 import '../../../core/ui/status_badge.dart';
 import '../../../core/ui/verdict_style.dart';
 import '../../../l10n/generated/app_localizations.dart';
@@ -531,7 +532,8 @@ class _ProductCardScreenState extends ConsumerState<ProductCardScreen> {
             ),
         ],
       ),
-      body: ListView(
+      body: ReadableWidth(
+        child: ListView(
         padding: const EdgeInsets.fromLTRB(16, 8, 16, 32),
         children: <Widget>[
           Row(
@@ -774,6 +776,7 @@ class _ProductCardScreenState extends ConsumerState<ProductCardScreen> {
                 ),
           ],
         ],
+        ),
       ),
       bottomNavigationBar: widget.fromScanner
           ? SafeArea(

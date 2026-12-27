@@ -5,6 +5,7 @@ import '../../../core/data/setting_keys.dart';
 import '../../../core/models/models.dart';
 import '../../../core/providers.dart';
 import '../../../core/ui/product_thumb.dart';
+import '../../../core/ui/readable_width.dart';
 import '../../../core/ui/verdict_style.dart';
 import '../../../l10n/generated/app_localizations.dart';
 import '../../group/family_empty_state.dart';
@@ -73,7 +74,8 @@ class _CatalogPageState extends ConsumerState<CatalogPage> {
           ),
         ],
       ),
-      body: Column(
+      body: ReadableWidth(
+        child: Column(
         children: <Widget>[
           Padding(
             padding: const EdgeInsets.fromLTRB(16, 4, 16, 4),
@@ -214,6 +216,7 @@ class _CatalogPageState extends ConsumerState<CatalogPage> {
             ),
           ],
         ],
+        ),
       ),
     );
   }

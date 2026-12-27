@@ -9,6 +9,7 @@ import '../../core/data/view_models.dart';
 import '../../core/providers.dart';
 import '../../core/reminders/reminder_window.dart';
 import '../../core/ui/product_thumb.dart';
+import '../../core/ui/readable_width.dart';
 import '../../core/ui/reminder_time.dart';
 import '../../l10n/generated/app_localizations.dart';
 import '../group/widgets/context_switcher.dart';
@@ -30,7 +31,8 @@ class TryQueuePage extends ConsumerWidget {
 
     return Scaffold(
       appBar: AppBar(title: const GroupContextSwitcher()),
-      body: items.isEmpty
+      body: ReadableWidth(
+        child: items.isEmpty
           ? _EmptyQueue()
           : Column(
               children: <Widget>[
@@ -51,6 +53,7 @@ class TryQueuePage extends ConsumerWidget {
                 ),
               ],
             ),
+      ),
     );
   }
 }

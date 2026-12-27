@@ -7,6 +7,7 @@ import '../../core/providers.dart';
 import '../../core/sync_core/invite.dart';
 import '../../core/ui/freshness.dart';
 import '../../core/ui/profile_avatar.dart';
+import '../../core/ui/readable_width.dart';
 import '../../core/ui/status_badge.dart';
 import '../../core/ui/verdict_style.dart';
 import '../../l10n/generated/app_localizations.dart';
@@ -72,7 +73,8 @@ class FamilyPage extends ConsumerWidget {
           ),
         ],
       ),
-      body: ListView(
+      body: ReadableWidth(
+        child: ListView(
         padding: const EdgeInsets.fromLTRB(16, 8, 16, 32),
         children: <Widget>[
           Card(
@@ -261,6 +263,7 @@ class FamilyPage extends ConsumerWidget {
             ),
           ),
         ],
+        ),
       ),
     );
   }
