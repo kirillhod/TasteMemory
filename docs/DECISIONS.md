@@ -1775,6 +1775,25 @@ working assumptions were accepted. Disputed items go to "Open questions" for the
   148 px QR, visible primary buttons and hidden-until-opened menu actions.
   Version 0.38.0 (versionCode 2061/61).
 
+## ADR-065. Scan tab moved to the rightmost bottom-bar slot (v0.39.0)
+
+- **Date:** 2026-12-27
+- **Status:** accepted (decision on audit S6; supersedes the bottom-bar
+  order in SPEC §3 "Navigation")
+- **Decision:** the bottom navigation order is `[Products] [Try] [Lists]
+  [Group] [Scan]` — Scan moves from the second slot (left of centre) to the
+  fifth, rightmost slot, closest to a right-hand thumb in a one-handed grip.
+  `HomeTab` enum order, `HomeShell` destinations and `IndexedStack` children
+  follow the same order; the scan tab keeps its highlighted pill icon and the
+  camera wake/sleep policy (ADR-027).
+- **Why:** the it was confirmed the in-store one-handed finding S6: the fixed
+  centre-left Scan slot is harder to reach while the other hand holds a
+  product.
+- **Consequences:** `docs/SPEC.md` §3 still describes Scan in the center and
+  is updated by the maintainer; a widget test checks the destination order and that
+  tapping the last tab activates the scanner. Version 0.39.0 (versionCode
+  2062/62).
+
 ## Open questions to the maintainer
 
 | # | Question | When an answer is needed | What the agent does until then |

@@ -3,6 +3,16 @@
 All release notes, verified build/test records and milestone history for TasteMemory.
 The product overview, setup and commands live in [README.md](README.md).
 
+## v0.39.0 - Scan tab moved closer to the thumb
+
+The bottom navigation order is now [Products] [Try] [Lists] [Group] [Scan]:
+Scan moved from the second slot (left of centre) to the rightmost slot, closest
+to a right-hand thumb while the other hand holds a product. Tab order, state
+and camera wake/sleep behaviour are unchanged otherwise (ADR-065; decision on audit S6). Verified (2026-12-27): `flutter analyze` clean; 399
+tests green; APKs 0.39.0 built - per-ABI (`arm64-v8a`, `armeabi-v7a`,
+`x86_64`) and universal; `arm64-v8a` installed on the test phone - launch clean; copies
+`TasteMemory-0.39.0-<abi>.apk` and `TasteMemory-0.39.0-universal.apk`.
+
 ## v0.38.0 - simpler Group page: larger QR, primary actions, menus
 
 The Group page no longer shows seven equal buttons. The invite card has the

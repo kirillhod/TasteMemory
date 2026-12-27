@@ -170,7 +170,7 @@ manual, try_queue, group, settings); `lib/l10n/` (ARB + generated). Symbols and 
   filtering are intentional at personal scale (1000 products < 200 ms).
 - **UI:** Material import `material_ui` (not flutter/material).
   All strings via `AppLocalizations` (ARB ru template + en; `flutter gen-l10n`). `HomeShell`
-  keeps `IndexedStack` of 5 tabs (Products, Scan, Try, Lists, Group) via `homeTabProvider`;
+  keeps `IndexedStack` of 5 tabs (Products, Try, Lists, Group, Scan) via `homeTabProvider`;
   scanner stays mounted, camera on demand (Scan tab, 12 s sleep, background stop; ADR-027),
   callbacks only when active/current and `_busy` false; `ScanDebouncer`; scanner always dark
   (`AppTheme.dark()` + `ScannerColors`). S3 card: (a) my verdict, (b) 3 buttons, (c) unknown
