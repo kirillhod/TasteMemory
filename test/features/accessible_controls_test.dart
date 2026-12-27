@@ -165,6 +165,40 @@ void main() {
     await unmountApp(tester);
   });
 
+  testWidgets('active shopping Finish + compact add fit 200% text without overflow', (
+    WidgetTester tester,
+  ) async {
+    tester.view.physicalSize = const Size(360, 640);
+    tester.view.devicePixelRatio = 1.0;
+    tester.platformDispatcher.textScaleFactorTestValue = 2.0;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+    final SemanticsHandle semantics = tester.ensureSemantics();
+
+    final TestHarness h = TestHarness();
+    addTearDown(h.close);
+    await h.onboard(withFamily: false);
+    final Product p = await h.repo.createManualProduct(name: 'Bananas');
+    final ShoppingList list = await h.repo.createShoppingList(name: 'Shop');
+    await h.repo.addShoppingItem(listId: list.id, productRef: p.ref, qtyNeeded: 2, unit: 'kg');
+    await h.repo.startShoppingList(list.id);
+
+    await tester.pumpWidget(wrapApp(h, ShoppingListScreen(listId: list.id)));
+    await settleDatabase(tester);
+
+    final Finder finish = find.byTooltip('Завершить покупки');
+    final Finder add = find.byTooltip('Добавить товар');
+    expect(finish, findsOneWidget);
+    expect(add, findsOneWidget);
+    expect(tester.getSize(finish).height, greaterThanOrEqualTo(48));
+    expect(tester.getSize(add).height, greaterThanOrEqualTo(48));
+    expect(tester.takeException(), isNull);
+
+    semantics.dispose();
+    await unmountApp(tester);
+  });
+
   testWidgets('product card keeps the verdict above OFF details', (WidgetTester tester) async {
     useTallViewport(tester);
     final TestHarness h = TestHarness();

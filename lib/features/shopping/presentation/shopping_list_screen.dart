@@ -491,16 +491,28 @@ class _ShoppingListScreenState extends ConsumerState<ShoppingListScreen> {
               top: false,
               child: Padding(
                 padding: const EdgeInsets.fromLTRB(16, 8, 16, 12),
-                child: SizedBox(
-                  width: double.infinity,
-                  child: Tooltip(
-                    message: l10n.shoppingFinishAction,
-                    child: FilledButton.icon(
-                      onPressed: () => _finishShopping(list!, bought, canWrite),
-                      icon: const Icon(Icons.done_all),
-                      label: Text(l10n.shoppingFinishAction),
+                child: Row(
+                  children: <Widget>[
+                    Expanded(
+                      child: Tooltip(
+                        message: l10n.shoppingFinishAction,
+                        child: FilledButton.icon(
+                          onPressed: () => _finishShopping(list!, bought, canWrite),
+                          icon: const Icon(Icons.done_all),
+                          label: Text(l10n.shoppingFinishAction),
+                        ),
+                      ),
                     ),
-                  ),
+                    if (canWrite) ...<Widget>[
+                      const SizedBox(width: 8),
+                      IconButton.outlined(
+                        tooltip: l10n.shoppingAddItemAction,
+                        icon: const Icon(Icons.add),
+                        onPressed: () =>
+                            showAddShoppingItemSheet(context, ref, listId: widget.listId),
+                      ),
+                    ],
+                  ],
                 ),
               ),
             )

@@ -223,6 +223,63 @@ void main() {
     await unmountApp(tester);
   });
 
+  testWidgets('active shopping keeps a compact add (+) next to Finish and adds items', (
+    WidgetTester tester,
+  ) async {
+    tester.view.physicalSize = const Size(360, 640);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    final TestHarness h = TestHarness();
+    addTearDown(h.close);
+    await h.onboard(withFamily: false);
+    final Product bread = await h.repo.createManualProduct(name: 'Хлеб');
+    await h.repo.createManualProduct(name: 'Молоко');
+    final ShoppingList list = await h.repo.createShoppingList(name: 'Дом');
+    await h.repo.addShoppingItem(listId: list.id, productRef: bread.ref, qtyNeeded: 1, unit: 'шт');
+    await h.repo.startShoppingList(list.id);
+
+    await tester.pumpWidget(wrapApp(h, ShoppingListScreen(listId: list.id)));
+    await settleDatabase(tester);
+
+    expect(find.text('Идёт покупка'), findsOneWidget);
+    expect(find.text('Добавить товар'), findsNothing);
+    final Finder finish = find.byTooltip('Завершить покупки');
+    final Finder add = find.byTooltip('Добавить товар');
+    expect(finish, findsOneWidget);
+    expect(add, findsOneWidget);
+
+    // The add button is a compact 48 dp icon on the same line, to the right of Finish.
+    final Finder addButton = find.ancestor(
+      of: add,
+      matching: find.byType(IconButton),
+    );
+    expect(tester.getSize(addButton).width, greaterThanOrEqualTo(48));
+    expect(tester.getSize(addButton).height, greaterThanOrEqualTo(48));
+    expect(
+      (tester.getCenter(finish).dy - tester.getCenter(add).dy).abs(),
+      lessThan(1),
+    );
+    expect(tester.getCenter(add).dx, greaterThan(tester.getCenter(finish).dx));
+
+    // Tapping the plus opens the normal add sheet even during an active trip.
+    await tester.tap(add);
+    await tester.pumpAndSettle();
+    expect(find.text('Добавить в список'), findsOneWidget);
+    await tester.tap(find.text('Молоко'));
+    await tester.pumpAndSettle();
+    await settleDatabase(tester);
+    expect(find.text('Молоко'), findsOneWidget);
+    final List<ShoppingItem> items =
+        await tester.runAsync(() => h.repo.shoppingItemsForList(list.id)) ??
+        <ShoppingItem>[];
+    expect(items, hasLength(2));
+    expect(find.byTooltip('Завершить покупки'), findsOneWidget);
+    expect(find.text('Идёт покупка'), findsOneWidget);
+    await drainSnackBars(tester);
+    await unmountApp(tester);
+  });
+
   testWidgets('shopping list screen: plan mode +/- edits qty, active mode tracks taken, reusable finish', (
     WidgetTester tester,
   ) async {
@@ -295,6 +352,7 @@ void main() {
     expect(find.text('Идёт покупка'), findsOneWidget);
     expect(find.text('Покупка не начата'), findsNothing);
     expect(find.text('Добавить товар'), findsNothing);
+    expect(find.byTooltip('Добавить товар'), findsOneWidget);
     expect(find.text('0/3'), findsOneWidget);
     expect(find.text('0/1'), findsOneWidget);
     expect(find.text('Взято (1)'), findsNothing);
@@ -577,6 +635,7 @@ void main() {
     expect(find.text('Идёт покупка'), findsOneWidget);
     expect(find.text('Создать список'), findsNothing);
     expect(find.text('Добавить товар'), findsNothing);
+    expect(find.byTooltip('Добавить товар'), findsOneWidget);
 
     // Back returns to the overview with the active badge; the card reopens it.
     await tester.tap(find.byType(BackButton));
@@ -651,6 +710,7 @@ void main() {
     expect(find.text('1/2'), findsOneWidget);
     expect(find.text('0/2'), findsNothing);
     expect(find.text('Добавить товар'), findsNothing);
+    expect(find.byTooltip('Добавить товар'), findsOneWidget);
 
     // Finishing food resets only food; gifts stays active and keeps progress.
     await tester.tap(find.byTooltip('Завершить покупки'));
