@@ -18,30 +18,33 @@ Single place for everything **not done yet**. Rules:
 
 ## Live-device checks (cannot be automated, SPEC §11)
 
-Verified date: 2026-12-27 (last doc audit; no two-phone run recorded yet).
+Verified date: 2026-12-28 (Android 13 + Android 9 test phones; completed checks
+are recorded in [`CHANGELOG.md`](../CHANGELOG.md) v0.48.1). Open items:
 
-- [ ] Two real phones: LAN discovery/exchange (S6.5), QR invite join on a live camera,
-      roles/leave/rejoin badge.
-- [ ] Router with client isolation → LocalOnlyHotspot fallback (SPEC §6 #10).
-- [ ] Workmanager background LAN sync run; Patrol smoke (`patrol_test/smoke_test.dart`).
-- [ ] Inexact reminder delivery in the configured window on Android 13/14 and after
-      reboot (SPEC §6 #13, #14, #22).
-- [ ] Camera permission denied → manual path (SPEC §6 #12); notifications denied banner.
-- [ ] Airplane mode end-to-end: scan → verdict → Try queue.
-- [ ] Real file manager/cloud: export/import of ZIP with photos (Open with, S6.6-style
-      SAF flows where used), SAF permission revoked.
+- [ ] Router with client isolation → LocalOnlyHotspot fallback (SPEC §6 #10) —
+      skipped by owner 2026-12-27; implementation not live-verified.
+- [ ] Workmanager background LAN sync run (periodic job is scheduled on both phones
+      with a 15-minute initial delay; forced early runs are deferred by WorkManager).
+- [ ] Inexact reminder delivery on Android 14 and after reboot (SPEC §6 #13, #14,
+      #22): Android 13 in-window delivery verified 2026-12-27; Android 14 emulator
+      could not boot on the host (BIOS virtualization disabled, TCG software mode
+      hangs); after reboot on the Android 13 phone (OEM autostart) the alarm was not
+      rescheduled until the app was launched manually — test on the Android 9 phone
+      or verify the OEM autostart caveat.
 - [ ] Live shopping scan in a store (auto-take last unit, partial quantity sheet).
-- [ ] Inverted 2D codes (white-on-black): ML Kit skips them by default; evaluate
-      `invertImage: true` in `scanner_providers.dart` (CPU cost) — ADR-014.
-- [ ] On-device product card render measurement (< 200 ms, SPEC §5).
-- [ ] On-device 5000-product backup preview/import timing (no ANR); host auto test is
-      in `performance_test.dart` (ADR-070).
-- [ ] TalkBack manual walk-through of icon-only actions and custom visuals
-      (semantic labels are covered by `accessible_visuals_test`; uiautomator check
-      only, TalkBack was not driven during the audit).
+- [ ] On-device product card render measurement (< 200 ms, SPEC §5); adb input
+      dispatch latency prevents an isolated sub-200 ms measurement.
+- [ ] On-device 5000-product preview < 2 s isolated timing: no ANR on Android 9
+      (import completed; preview/import observed ~3.9 s / ~6.6 s including
+      uiautomator dump overhead; host `performance_test.dart` covers < 2 s / < 5 s,
+      ADR-070).
 
 ## Known limitations (accepted for now, not bugs)
 
 - `spaceSelectionProvider` is not persisted between launches (default comes from
   onboarding).
+- Inverted 2D codes (white-on-black) are not decoded: ML Kit needs dark-on-light;
+  `mobile_scanner`'s `invertImage: true` converts every camera frame to a Bitmap and
+  inverts it (per-frame CPU) and would flip normal codes unless a dual-pass is built;
+  evaluated 2026-12-28 (ADR-078). Manual code entry stays the fallback.
 - iOS/web are not built yet; Android-first.

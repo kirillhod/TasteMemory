@@ -15,6 +15,38 @@ universal; `arm64-v8a` installed on the test phone (`versionName 0.48.1`,
 `versionCode 2075`) - launch clean; camera denied -> manual path checked.
 Copies `TasteMemory-0.48.1-<abi>.apk` and `TasteMemory-0.48.1-universal.apk`.
 
+Live-device audit (2026-12-27/28, two test phones: Android 13 and Android 9 on
+the same Wi-Fi):
+
+- Permissions/offline: camera denial error view + manual path; notifications
+  denied banner with queue working and no alarm; airplane mode manual code →
+  product card → verdict → Try queue without errors.
+- Reminders: Android 13 inexact reminder delivered in the configured window
+  (`try_queue_reminder`); after reboot on the Android 13 phone (OEM autostart)
+  the alarm was not rescheduled until the app was launched manually. Android 14
+  emulator could not boot on the build host (BIOS virtualization disabled; TCG
+  software mode hangs).
+- Files/performance: personal ZIP with photo export and import (photo rendered);
+  system file manager "Open with" delivered a `content://` ZIP and opened the
+  import preview; 5000-product backup import completed without ANR
+  (preview/import observed ~3.9 s / ~6.6 s including ~2 s `uiautomator` dump
+  overhead; host test covers < 2 s / < 5 s); catalogue usable.
+- TalkBack on the Android 13 phone: icon-only actions (settings, back, add-to-list,
+  edit, menu, role menu) and custom visuals (verdicts, stars, badges) were read and
+  activated (single-tap focus, double-tap activation); original accessibility
+  services restored.
+- Two phones: mutual mDNS LAN discovery and exchange (15 products, 15 verdicts,
+  10 photos); two authors' offline edits merged; delete → sync → re-add;
+  D2 lock kept a personal copy and removed the group verdict on the other phone
+  after sync; owner changed member role editor → viewer → editor (viewer UI
+  read-only); leave → archive "left" badge, rejoin → badge removed; invite QR
+  joined via gallery and via the live camera on the Android 9 phone.
+- Patrol smoke on the Android 9 phone: JUnit XML `tests="1" failures="0"` for
+  `cold launch reaches the app UI` (5.713 s); Patrol CLI finalizer hit an adb
+  timeout on that phone, so the green JUnit XML is the record. Added Patrol native setup
+  (`androidTest/MainActivityTest.java`, `PatrolJUnitRunner`, test orchestrator,
+  `patrol:` pubspec block).
+
 ## v0.48.0 - share cards between Personal and groups; full read-only groups
 
 Product cards can now be shared across contexts (ADR-077): the card menu offers

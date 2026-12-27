@@ -1882,6 +1882,21 @@ go to "Open questions". Do not repeat release notes here.
   `db_smoke_test` (v1→v3/v2→v3), `multi_group_test`, `multi_group_ui_test`,
   `feedback_batch_test`, `group_roles_test`, `shopping_lists_test`.
 
+## ADR-078. Inverted 2D codes remain unsupported (evaluated 2026-12-28)
+
+- **Date:** 2026-12-28
+- **Status:** accepted
+- **Decision:** Do not enable `invertImage: true` on `MobileScannerController`;
+  white-on-black 2D codes stay a recorded known limitation (ADR-014 historical).
+  Manual code entry remains the fallback.
+- **Why:** in `mobile_scanner` 7.5.1 Android the flag converts every camera frame
+  into a Bitmap and inverts its colors before ML Kit analysis (extra per-frame CPU
+  and allocations), which supports white-on-black codes only by flipping normal
+  dark-on-light codes to the polarity ML Kit does not read; supporting both needs
+  a dual-pass scan. `analyzeImage` (gallery) ignores the flag. The cost is not
+  justified for 1.0; the limitation was already accepted in ADR-014.
+- **Consequences:** no code change; no new permissions/dependencies.
+
 ## Open questions
 
 Only open questions stay here; closed ones (Q1, Q2, Q3, Q4, Q5, Q6, Q7, Q8, Q9, Q10) are
