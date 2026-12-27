@@ -401,6 +401,8 @@
   "groupExportAction": "Export group",
   "groupExportWithPhotosAction": "Export with photos",
   "groupExportHint": "Only group verdicts of all members go into the file. Personal data never does.",
+  "groupMoreActions": "More actions",
+  "groupExportImportMenu": "Export and import",
   "exportSaved": "File saved: {name}",
   "exportFailed": "Could not save the file: {error}",
   "importPickFailed": "Could not read the file: {error}",

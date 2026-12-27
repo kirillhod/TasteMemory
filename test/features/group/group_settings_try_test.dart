@@ -266,7 +266,10 @@ void main() {
       expect(find.text('Мама'), findsOneWidget);
       expect(find.text('2 ч назад'), findsOneWidget);
 
-      // Export group → only group-space data, never personal notes/products.
+      // Export group (secondary action in the export/import menu) → only
+      // group-space data, never personal notes/products.
+      await tester.tap(find.byTooltip('Экспорт и импорт'));
+      await tester.pumpAndSettle();
       await tester.tap(find.text('Экспорт группы'));
       await tester.pumpAndSettle();
       expect(h.files.lastExportedName, startsWith('tastememory-group-Моя-семья-'));
@@ -291,6 +294,45 @@ void main() {
       await tester.pumpAndSettle();
 
       await drainSnackBars(tester);
+      await unmountApp(tester);
+    });
+
+    testWidgets('group page: larger QR, primary actions visible, secondary actions in menus', (
+      WidgetTester tester,
+    ) async {
+      useTallViewport(tester);
+      final TestHarness h = TestHarness();
+      addTearDown(h.close);
+      await h.onboard(withFamily: true, name: 'Я');
+      await h.repo.createGroup(name: 'Семья');
+
+      await tester.pumpWidget(wrapApp(h, const FamilyPage()));
+      await settleDatabase(tester);
+
+      final QrImageView qr = tester.widget<QrImageView>(find.byType(QrImageView));
+      expect(qr.size, greaterThanOrEqualTo(140));
+      expect(find.text('Приглашение в группу'), findsOneWidget);
+      expect(find.text('Синхронизация'), findsOneWidget);
+      expect(find.text('Поделиться'), findsNothing);
+      expect(find.text('Сохранить файл-приглашение'), findsNothing);
+      expect(find.text('Экспорт группы'), findsNothing);
+      expect(find.text('Экспорт с фото'), findsNothing);
+      expect(find.text('Импорт файла'), findsNothing);
+
+      await tester.tap(find.byTooltip('Другие действия'));
+      await tester.pumpAndSettle();
+      expect(find.text('Поделиться'), findsOneWidget);
+      expect(find.text('Сохранить файл-приглашение'), findsOneWidget);
+      await tester.tapAt(const Offset(5, 5));
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.byTooltip('Экспорт и импорт'));
+      await tester.pumpAndSettle();
+      expect(find.text('Экспорт группы'), findsOneWidget);
+      expect(find.text('Экспорт с фото'), findsOneWidget);
+      expect(find.text('Импорт файла'), findsOneWidget);
+      await tester.tapAt(const Offset(5, 5));
+      await tester.pumpAndSettle();
       await unmountApp(tester);
     });
 

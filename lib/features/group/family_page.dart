@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:qr_flutter/qr_flutter.dart';
@@ -116,30 +118,17 @@ class FamilyPage extends ConsumerWidget {
             child: Padding(
               padding: const EdgeInsets.all(16),
               child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: <Widget>[
                   Row(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: <Widget>[
-                      Container(
-                        padding: const EdgeInsets.all(8),
-                        decoration: BoxDecoration(
-                          color: Colors.white,
-                          borderRadius: BorderRadius.circular(AppRadii.md),
-                        ),
-                        child: QrImageView(
-                          data: invitePayload,
-                          version: QrVersions.auto,
-                          size: 96,
-                          backgroundColor: Colors.white,
-                          eyeStyle: const QrEyeStyle(eyeShape: QrEyeShape.square, color: Colors.black),
-                          dataModuleStyle: const QrDataModuleStyle(
-                            dataModuleShape: QrDataModuleShape.square,
-                            color: Colors.black,
-                          ),
-                        ),
+                      ProfileAvatar(
+                        emoji: manifest.emoji,
+                        avatar: manifest.avatar,
+                        size: 40,
                       ),
-                      const SizedBox(width: 14),
+                      const SizedBox(width: 10),
                       Expanded(
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
@@ -148,61 +137,92 @@ class FamilyPage extends ConsumerWidget {
                               l10n.groupInviteTitle,
                               style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700),
                             ),
-                            const SizedBox(height: 4),
-                            Row(
-                              children: <Widget>[
-                                ProfileAvatar(
-                                  emoji: manifest.emoji,
-                                  avatar: manifest.avatar,
-                                  size: 36,
-                                ),
-                                const SizedBox(width: 8),
-                                Expanded(child: Text(manifest.name, style: theme.textTheme.titleLarge)),
-                                IconButton(
-                                  tooltip: l10n.groupEditAction,
-                                  icon: const Icon(Icons.edit_outlined),
-                                  onPressed: () => Navigator.of(context).push(
-                                    MaterialPageRoute<void>(
-                                      builder: (BuildContext _) =>
-                                          GroupProfileScreen(groupId: manifest.groupId),
-                                    ),
-                                  ),
-                                ),
-                              ],
-                            ),
                             const SizedBox(height: 2),
-                            Text(
-                              l10n.inviteBody,
-                              style: theme.textTheme.bodySmall?.copyWith(height: 1.35),
-                            ),
+                            Text(manifest.name, style: theme.textTheme.titleLarge),
                           ],
+                        ),
+                      ),
+                      IconButton(
+                        tooltip: l10n.groupEditAction,
+                        icon: const Icon(Icons.edit_outlined),
+                        onPressed: () => Navigator.of(context).push(
+                          MaterialPageRoute<void>(
+                            builder: (BuildContext _) =>
+                                GroupProfileScreen(groupId: manifest.groupId),
+                          ),
                         ),
                       ),
                     ],
                   ),
                   const SizedBox(height: 12),
-                  Wrap(
-                    spacing: 8,
-                    runSpacing: 8,
-                    children: <Widget>[
-                      FilledButton.icon(
-                        onPressed: () => Navigator.of(context).push(
-                          MaterialPageRoute<void>(
-                            builder: (BuildContext _) => InviteScreen(manifest: manifest),
-                          ),
+                  Center(
+                    child: Container(
+                      padding: const EdgeInsets.all(10),
+                      decoration: BoxDecoration(
+                        color: Colors.white,
+                        borderRadius: BorderRadius.circular(AppRadii.md),
+                      ),
+                      child: QrImageView(
+                        data: invitePayload,
+                        version: QrVersions.auto,
+                        size: 148,
+                        backgroundColor: Colors.white,
+                        eyeStyle: const QrEyeStyle(eyeShape: QrEyeShape.square, color: Colors.black),
+                        dataModuleStyle: const QrDataModuleStyle(
+                          dataModuleShape: QrDataModuleShape.square,
+                          color: Colors.black,
                         ),
-                        icon: const Icon(Icons.qr_code_2),
-                        label: Text(l10n.inviteTitle),
                       ),
-                      OutlinedButton.icon(
-                        onPressed: () => shareInviteFlow(context, ref, manifest),
-                        icon: const Icon(Icons.share_outlined),
-                        label: Text(l10n.inviteShare),
+                    ),
+                  ),
+                  const SizedBox(height: 10),
+                  Text(
+                    l10n.inviteBody,
+                    style: theme.textTheme.bodySmall?.copyWith(height: 1.35),
+                  ),
+                  const SizedBox(height: 12),
+                  Row(
+                    children: <Widget>[
+                      Expanded(
+                        child: FilledButton.icon(
+                          onPressed: () => Navigator.of(context).push(
+                            MaterialPageRoute<void>(
+                              builder: (BuildContext _) => InviteScreen(manifest: manifest),
+                            ),
+                          ),
+                          icon: const Icon(Icons.qr_code_2),
+                          label: Text(l10n.inviteTitle),
+                        ),
                       ),
-                      OutlinedButton.icon(
-                        onPressed: () => exportInviteFlow(context, ref, manifest),
-                        icon: const Icon(Icons.save_alt),
-                        label: Text(l10n.inviteSaveFile),
+                      const SizedBox(width: 8),
+                      PopupMenuButton<String>(
+                        tooltip: l10n.groupMoreActions,
+                        icon: const Icon(Icons.more_horiz),
+                        onSelected: (String value) {
+                          if (value == 'share') {
+                            unawaited(shareInviteFlow(context, ref, manifest));
+                          } else if (value == 'save_invite') {
+                            unawaited(exportInviteFlow(context, ref, manifest));
+                          }
+                        },
+                        itemBuilder: (BuildContext context) => <PopupMenuEntry<String>>[
+                          PopupMenuItem<String>(
+                            value: 'share',
+                            child: ListTile(
+                              contentPadding: EdgeInsets.zero,
+                              leading: const Icon(Icons.share_outlined),
+                              title: Text(l10n.inviteShare),
+                            ),
+                          ),
+                          PopupMenuItem<String>(
+                            value: 'save_invite',
+                            child: ListTile(
+                              contentPadding: EdgeInsets.zero,
+                              leading: const Icon(Icons.save_alt),
+                              title: Text(l10n.inviteSaveFile),
+                            ),
+                          ),
+                        ],
                       ),
                     ],
                   ),
@@ -218,31 +238,56 @@ class FamilyPage extends ConsumerWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: <Widget>[
-                  Wrap(
-                    spacing: 8,
-                    runSpacing: 8,
+                  Row(
                     children: <Widget>[
-                      FilledButton.icon(
-                        onPressed: () => Navigator.of(context).push(
-                          MaterialPageRoute<void>(builder: (BuildContext _) => const SyncNowScreen()),
+                      Expanded(
+                        child: FilledButton.icon(
+                          onPressed: () => Navigator.of(context).push(
+                            MaterialPageRoute<void>(builder: (BuildContext _) => const SyncNowScreen()),
+                          ),
+                          icon: const Icon(Icons.sync),
+                          label: Text(l10n.groupSyncAction),
                         ),
-                        icon: const Icon(Icons.sync),
-                        label: Text(l10n.groupSyncAction),
                       ),
-                      OutlinedButton.icon(
-                        onPressed: () => exportGroupFlow(context, ref),
-                        icon: const Icon(Icons.upload_file_outlined),
-                        label: Text(l10n.groupExportAction),
-                      ),
-                      OutlinedButton.icon(
-                        onPressed: () => exportGroupWithPhotosFlow(context, ref),
-                        icon: const Icon(Icons.photo_library_outlined),
-                        label: Text(l10n.groupExportWithPhotosAction),
-                      ),
-                      OutlinedButton.icon(
-                        onPressed: () => startImportFlow(context, ref),
-                        icon: const Icon(Icons.download_outlined),
-                        label: Text(l10n.groupImportAction),
+                      const SizedBox(width: 8),
+                      PopupMenuButton<String>(
+                        tooltip: l10n.groupExportImportMenu,
+                        icon: const Icon(Icons.more_horiz),
+                        onSelected: (String value) {
+                          if (value == 'export') {
+                            unawaited(exportGroupFlow(context, ref));
+                          } else if (value == 'export_photos') {
+                            unawaited(exportGroupWithPhotosFlow(context, ref));
+                          } else if (value == 'import') {
+                            unawaited(startImportFlow(context, ref));
+                          }
+                        },
+                        itemBuilder: (BuildContext context) => <PopupMenuEntry<String>>[
+                          PopupMenuItem<String>(
+                            value: 'export',
+                            child: ListTile(
+                              contentPadding: EdgeInsets.zero,
+                              leading: const Icon(Icons.upload_file_outlined),
+                              title: Text(l10n.groupExportAction),
+                            ),
+                          ),
+                          PopupMenuItem<String>(
+                            value: 'export_photos',
+                            child: ListTile(
+                              contentPadding: EdgeInsets.zero,
+                              leading: const Icon(Icons.photo_library_outlined),
+                              title: Text(l10n.groupExportWithPhotosAction),
+                            ),
+                          ),
+                          PopupMenuItem<String>(
+                            value: 'import',
+                            child: ListTile(
+                              contentPadding: EdgeInsets.zero,
+                              leading: const Icon(Icons.download_outlined),
+                              title: Text(l10n.groupImportAction),
+                            ),
+                          ),
+                        ],
                       ),
                     ],
                   ),

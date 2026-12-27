@@ -1107,6 +1107,12 @@ class AppLocalizationsEn extends AppLocalizations {
       'Only group verdicts of all members go into the file. Personal data never does.';
 
   @override
+  String get groupMoreActions => 'More actions';
+
+  @override
+  String get groupExportImportMenu => 'Export and import';
+
+  @override
   String exportSaved(String name) {
     return 'File saved: $name';
   }

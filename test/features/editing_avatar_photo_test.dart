@@ -243,6 +243,8 @@ void main() {
 
       await tester.pumpWidget(wrapApp(h, const FamilyPage()));
       await settleDatabase(tester);
+      await tester.tap(find.byTooltip('Экспорт и импорт'));
+      await tester.pumpAndSettle();
       await tester.tap(find.text('Экспорт с фото'));
       await tester.pumpAndSettle();
       await settleDatabase(tester);

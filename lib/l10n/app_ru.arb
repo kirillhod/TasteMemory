@@ -476,6 +476,8 @@
   "groupExportAction": "Экспорт группы",
   "groupExportWithPhotosAction": "Экспорт с фото",
   "groupExportHint": "В файл попадут только групповые вердикты всех участников. Личное не попадёт.",
+  "groupMoreActions": "Другие действия",
+  "groupExportImportMenu": "Экспорт и импорт",
   "exportSaved": "Файл сохранён: {name}",
   "@exportSaved": {
     "placeholders": { "name": { "type": "String" } }

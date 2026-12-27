@@ -2039,6 +2039,18 @@ abstract class AppLocalizations {
   /// **'В файл попадут только групповые вердикты всех участников. Личное не попадёт.'**
   String get groupExportHint;
 
+  /// No description provided for @groupMoreActions.
+  ///
+  /// In ru, this message translates to:
+  /// **'Другие действия'**
+  String get groupMoreActions;
+
+  /// No description provided for @groupExportImportMenu.
+  ///
+  /// In ru, this message translates to:
+  /// **'Экспорт и импорт'**
+  String get groupExportImportMenu;
+
   /// No description provided for @exportSaved.
   ///
   /// In ru, this message translates to:

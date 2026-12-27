@@ -1109,6 +1109,12 @@ class AppLocalizationsRu extends AppLocalizations {
       'В файл попадут только групповые вердикты всех участников. Личное не попадёт.';
 
   @override
+  String get groupMoreActions => 'Другие действия';
+
+  @override
+  String get groupExportImportMenu => 'Экспорт и импорт';
+
+  @override
   String exportSaved(String name) {
     return 'Файл сохранён: $name';
   }
