@@ -89,6 +89,9 @@ go to "Open questions" for the maintainer. Do not repeat release notes here.
 - **Why:** §13 maintainer; §9.6 "do not push without confirmation", "remote is the the decision".
 - **Consequences:** RuStore/Play need a separate upload-keystore and `key.properties`
   (in .gitignore); group keys are device data, not in the repo.
+- **Update 2026-12-27 (Q2 closed):** release builds are signed from the gitignored
+  `android/key.properties` (commit `ac58de1`) with the the upload keystore stored
+  outside the repo; the debug key is only a fallback when `key.properties` is absent.
 
 ## ADR-013. `kotlin.incremental=false` on Windows with pub cache and project on different drives
 
@@ -110,7 +113,7 @@ go to "Open questions" for the maintainer. Do not repeat release notes here.
 ## ADR-015. Phase 1 dependencies; `sqlite3` instead of `sqlite3_flutter_libs`
 
 - **Date:** 2026-12-24
-- **Status:** accepted (agent working decision; see open questions)
+- **Status:** accepted (agent working decision; `path_provider` approved, Q6 closed 2026-12-27)
 - **Decision:** added from §7: `drift 2.36`, `sqlite3 3.9.4`, `freezed` +
   `json_serializable` (+ `build_runner`, `drift_dev`), `dio`, `cached_network_image`,
   `image_picker`, `flutter_image_compress`, `flutter_local_notifications 23.2` +
@@ -124,7 +127,7 @@ go to "Open questions" for the maintainer. Do not repeat release notes here.
   APK and in host tests (`flutter test` with in-memory drift works without extra setup).
 - **Why `path_provider`:** without it drift has nowhere to open the DB file; the
   alternative is a custom MethodChannel. The dependency is standard, not paid, not
-  network. Raised as open question Q6.
+  network. Approved by maintainer (Q6 closed 2026-12-27).
 - **build.yaml:** `json_serializable: explicit_to_json: true`, so nested freezed models
   in `toJson()` are immediately `Map<String, dynamic>` (needed by the import validator
   and canonical JSON for merge tie-break).
@@ -1642,12 +1645,10 @@ go to "Open questions" for the maintainer. Do not repeat release notes here.
 
 ## Open questions to the maintainer
 
-Only open questions stay here; closed ones (Q1, Q3, Q4, Q7, Q8, Q9, Q10) are in
+Only open questions stay here; closed ones (Q1, Q2, Q3, Q4, Q6, Q7, Q8, Q9, Q10) are in
 [`archive/ADR-historical.md`](archive/ADR-historical.md#closed-maintainer-questions).
 
 | # | Question | When an answer is needed | What the agent does until then |
 |---|---|---|---|
-| Q2 | Upload-keystore and signing maintainer for RuStore/Play | **Deferred by maintainer (2026-12-24)** — return before store builds | Debug signing for internal builds only |
 | Q5 | ~~English draft~~ — **in progress:** maintainer (2026-12-24) asked for a language switch in settings to review the en text and give feedback. In 0.3.2 the language choice "System / Russian / English" (`app_language`) was added, notifications follow it. en text remains a draft until review | After review | en draft used when en is selected, system is English, or the device language is neither ru nor en (ADR-068) |
-| Q6 | `path_provider` added beyond §7 (needed by drift for DB/photo/export paths). OK? | Non-blocking | Used |
 | Q11 | Clickable invite links in messengers: custom `tastememory://invite?...` is not auto-linked by WhatsApp/Telegram/etc. A real clickable link needs an HTTPS domain/redirect page (Android App Link with `/.well-known/assetlinks.json`, or a static page that redirects to the custom scheme). Options: own domain, GitHub Pages (`kirillhod.github.io/TasteMemory/...` + maintainer enables Pages), or stay on custom scheme + Copy link | Before web-shared invites | Share text puts the link on its own line; Invite screen has "Copy link"; Join screen, Group empty state, Groups screen and context switcher have "Paste link" (clipboard or manual, parses the whole shared message); no external host added |

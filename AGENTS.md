@@ -78,7 +78,9 @@ $env:Path="<flutter>\bin;$env:JAVA_HOME\bin;$env:Path"
   project on different drives break Kotlin cache).
   `flutter_local_notifications 23.2` needs `compileSdk = 37` + core library desugaring
   (`desugar_jdk_libs:2.1.4`, targetSdk stays 36). `flutter_image_compress_common` applies
-  KGP (warning only). Release builds use the debug key (internal only).
+  KGP (warning only). Release builds are signed from the gitignored
+  `android/key.properties` when present (owner upload keystore outside the repo,
+  commit `ac58de1`); absent it, the debug key is used.
 
 Commands (using the preamble):
 
@@ -246,5 +248,5 @@ All of it — postponed items, live-device checks, accepted limitations — live
 
 ## 10. Owner open questions
 
-Only in `docs/DECISIONS.md` (open: Q2, Q5, Q6, Q11). Until an answer, follow the ADR
+Only in `docs/DECISIONS.md` (open: Q5, Q11). Until an answer, follow the ADR
 defaults.

@@ -54,8 +54,9 @@ TasteMemory is **pre-release** software. Honest notes before you install it:
 - **Two-phone scenarios are still being verified** on real devices (LAN, hotspot,
   background sync, reminders after reboot). File exchange works as the fallback.
 - **Inverted 2D codes** (white on black) may not scan — a known ML Kit limitation.
-- **Builds are signed with a debug key** for internal testing; they are not store
-  builds and cannot be published to app stores as is.
+- **Store listings are not set up yet.** Release APKs are signed from a local
+  `android/key.properties` (upload keystore held by the maintainer, not in the repo);
+  without it the build falls back to the debug key.
 - **English texts are a draft**; Russian is the primary language.
 - **APK size** is about 30 MB for `arm64-v8a` and is not optimized.
 - **Open Food Facts is optional**: offline or when the service is slow, the card

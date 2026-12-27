@@ -16,7 +16,7 @@ base field and the other supported language. Verified (2026-12-27):
 `flutter analyze` clean; 409 tests green; APKs 0.42.0 built - per-ABI
 (`arm64-v8a`, `armeabi-v7a`, `x86_64`) and universal; copies
 `TasteMemory-0.42.0-<abi>.apk` and `TasteMemory-0.42.0-universal.apk`.
-Device install not done: `adb devices` showed no connected phone.
+`arm64-v8a` installed on the test phone (2026-12-27) - launch clean.
 
 ## v0.41.0 - scanner polish
 
