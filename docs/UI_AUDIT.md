@@ -1,7 +1,12 @@
 # UI/UX audit — TasteMemory v0.23.0
 
 **Date:** 2026-12-27
-**Status:** Audit complete and checked on a connected device + host probes; fixes not started.
+**Status:** Audit complete and checked on a connected device + host probes.
+v0.24.0 implements the in-store one-handed pack: 48 dp labelled shopping/stars
+and scanner controls, AA warning/star contrast, verdict above OFF details,
+scanner torch/gallery in the bottom cluster, Finish shopping as a bottom CTA,
+visible Try buttons instead of swipe-only, and haptics on scan/verdict/finish.
+The remaining P0/P1/P2 findings are open.
 **Method:** Static review of `lib/features`, `lib/core/ui`, `lib/core/theme`, ARB files
 and `AndroidManifest.xml`, checked against Material 3/Expressive, Android
 accessibility and WCAG 2.2 guidance, followed by a check on a connected device,

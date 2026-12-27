@@ -3,7 +3,26 @@
 All release notes, verified build/test records and milestone history for TasteMemory.
 The product overview, setup and commands live in [README.md](README.md).
 
-## v0.23.0 — reminder time picker with arbitrary minutes and device 12/24 format (ADR-058)
+## v0.24.0 - in-store one-handed pack and accessible controls
+
+Scanner torch and gallery moved from the top-right corner to the bottom thumb
+cluster (48 dp), and an accepted scan gives haptic feedback. During an active
+shopping trip, Finish shopping is a full-width bottom CTA (the top-right icon is
+gone) and finishing vibrates. "To try" rows now show visible Rate and Remove
+buttons instead of swipe-only gestures, removing the conflict with Android edge
+Back. The product card shows the verdict editor and actions above OFF details.
+Shopping +/- and star buttons are 48 dp with tooltips/accessibility labels;
+shopping tiles and the empty state fit 200 % text. Warning/star colours keep
+WCAG AA contrast in light and dark themes, and verdict banners use full-opacity
+white text. Haptics on scan, verdict write/delete and finish shopping. Verified
+(2026-12-27): `flutter analyze` clean; 360 tests green; APKs 0.24.0 built -
+per-ABI (`arm64-v8a` 30.4 MB, `armeabi-v7a` 27.3 MB, `x86_64` 32.7 MB) and
+universal (`app-release.apk`, 84.6 MB); `arm64-v8a` installed on the test phone - launch
+clean; copies `TasteMemory-0.24.0-<abi>.apk` and
+`TasteMemory-0.24.0-universal.apk`. Live interactive checks of the moved scanner
+controls and shopping CTA on the phone remain pending.
+
+## v0.23.0 - reminder time picker with arbitrary minutes and device 12/24 format (ADR-058)
 
 The two long hour dropdowns in Settings are replaced by tappable start/end time
 fields that open Material's dial/keyboard time picker — any minute can be selected,
