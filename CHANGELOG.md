@@ -3,6 +3,21 @@
 All release notes, verified build/test records and milestone history for TasteMemory.
 The product overview, setup and commands live in [README.md](README.md).
 
+## v0.25.0 - onboarding navigation, localized errors and Undo
+
+Onboarding steps now scroll inside a fixed layout with a progress bar, a Back
+button and Android system-back returning to the previous step; the default
+profile name follows the UI language ("Я" in Russian, "Me" in English) instead of
+being hardcoded. Caught errors are mapped to short localized messages (LAN,
+file access, generic) and raw exception text is no longer shown in snackbars.
+Removing a Try item, deleting a verdict and removing a shopping list item now
+offer Undo from the snackbar; Undo restores the verdict value/stars/note and
+the shopping item quantity/unit/note/taken progress. Verified (2026-12-27):
+`flutter analyze` clean; 366 tests green; APKs 0.25.0 built - per-ABI
+(`arm64-v8a` 30.4 MB, `armeabi-v7a` 27.3 MB, `x86_64` 32.7 MB) and universal
+(`app-release.apk`, 84.6 MB); `arm64-v8a` installed on the test phone - launch clean;
+copies `TasteMemory-0.25.0-<abi>.apk` and `TasteMemory-0.25.0-universal.apk`.
+
 ## v0.24.0 - in-store one-handed pack and accessible controls
 
 Scanner torch and gallery moved from the top-right corner to the bottom thumb

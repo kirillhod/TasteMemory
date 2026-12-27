@@ -6,7 +6,11 @@ v0.24.0 implements the in-store one-handed pack: 48 dp labelled shopping/stars
 and scanner controls, AA warning/star contrast, verdict above OFF details,
 scanner torch/gallery in the bottom cluster, Finish shopping as a bottom CTA,
 visible Try buttons instead of swipe-only, and haptics on scan/verdict/finish.
-The remaining P0/P1/P2 findings are open.
+v0.25.0 closes the remaining Phase 1 P0 items: onboarding scroll/back/progress
+with a localized default profile name, a localized error mapper replacing raw
+`error.toString()` messages, and Undo for removed Try items, shopping items and
+deleted verdicts. P1/P2 findings (design system, loading/error states, settings
+split, group hierarchy, adaptive layout, motion polish) remain open.
 **Method:** Static review of `lib/features`, `lib/core/ui`, `lib/core/theme`, ARB files
 and `AndroidManifest.xml`, checked against Material 3/Expressive, Android
 accessibility and WCAG 2.2 guidance, followed by a check on a connected device,
