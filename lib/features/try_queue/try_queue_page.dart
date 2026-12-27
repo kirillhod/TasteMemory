@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -140,6 +141,7 @@ class _TryTile extends ConsumerWidget {
   final TryQueueItem item;
 
   Future<void> _openCard(BuildContext context) {
+    unawaited(HapticFeedback.selectionClick());
     return Navigator.of(context).push(
       MaterialPageRoute<void>(
         builder: (BuildContext _) => ProductCardScreen(productRef: item.product.ref),
@@ -152,6 +154,7 @@ class _TryTile extends ConsumerWidget {
     final ScaffoldMessengerState messenger = ScaffoldMessenger.of(context);
     final repo = ref.read(repositoryProvider);
     await repo.removeTryItem(item.product.ref);
+    unawaited(HapticFeedback.selectionClick());
     messenger.showSnackBar(
       SnackBar(
         content: Text(l10n.cardTryRemoved),

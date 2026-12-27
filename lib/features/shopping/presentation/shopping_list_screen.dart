@@ -135,6 +135,7 @@ class _ShoppingListScreenState extends ConsumerState<ShoppingListScreen> {
           );
         case _ItemEditKind.remove:
           await repo.removeShoppingItem(item.id);
+          unawaited(HapticFeedback.selectionClick());
           messenger.showSnackBar(
             SnackBar(
               content: Text(l10n.shoppingItemRemoved),

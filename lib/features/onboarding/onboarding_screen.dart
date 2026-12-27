@@ -210,7 +210,15 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                 Expanded(
                   child: SingleChildScrollView(
                     padding: const EdgeInsets.only(bottom: 8),
-                    child: _buildStep(context, l10n, theme),
+                    child: AnimatedSwitcher(
+                      duration: MediaQuery.disableAnimationsOf(context)
+                          ? Duration.zero
+                          : const Duration(milliseconds: 200),
+                      child: KeyedSubtree(
+                        key: ValueKey<int>(_step),
+                        child: _buildStep(context, l10n, theme),
+                      ),
+                    ),
                   ),
                 ),
                 if (_step == 0)
