@@ -1,6 +1,8 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mobile_scanner/mobile_scanner.dart';
+import 'package:tastememory/core/data/setting_keys.dart';
+import 'package:tastememory/core/theme/app_theme.dart';
 import 'package:tastememory/features/scanner/application/scanner_providers.dart';
 import 'package:tastememory/features/scanner/presentation/scanner_tab.dart';
 import 'package:tastememory/features/shell/home_shell.dart';
@@ -78,6 +80,41 @@ void main() {
     expect(find.byTooltip('Фонарик'), findsOneWidget);
     expect(tester.takeException(), isNull);
 
+    await unmountApp(tester);
+  });
+
+  testWidgets('scanner stays dark but follows the chosen accent colour', (
+    WidgetTester tester,
+  ) async {
+    final TestHarness h = TestHarness();
+    addTearDown(h.close);
+    await h.onboard();
+    await h.repo.setSetting(SettingKeys.appAccent, AppAccent.ocean.id);
+    await tester.pumpWidget(
+      wrapApp(
+        h,
+        const HomeShell(),
+        overrides: [scannerControllerProvider.overrideWithValue(_FakeScannerController())],
+      ),
+    );
+    for (int i = 0; i < 8; i++) {
+      await tester.pump(const Duration(milliseconds: 30));
+    }
+    await tester.tap(find.text('Скан'));
+    for (int i = 0; i < 8; i++) {
+      await tester.pump(const Duration(milliseconds: 30));
+    }
+
+    final ThemeData scannerTheme = Theme.of(tester.element(find.byTooltip('Фонарик')));
+    expect(scannerTheme.brightness, Brightness.dark);
+    expect(
+      scannerTheme.colorScheme.primary,
+      AppTheme.dark(accent: AppAccent.ocean).colorScheme.primary,
+    );
+    expect(
+      scannerTheme.colorScheme.primary,
+      isNot(AppTheme.dark(accent: AppAccent.forest).colorScheme.primary),
+    );
     await unmountApp(tester);
   });
 }

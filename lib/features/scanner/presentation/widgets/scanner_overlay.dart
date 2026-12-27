@@ -8,10 +8,13 @@ import '../scanner_colors.dart';
 /// Decoding uses the same frame geometry plus a small margin as the
 /// `MobileScanner.scanWindow` (see docs/DECISIONS.md, ADR-005/052).
 class ScannerOverlay extends StatelessWidget {
-  const ScannerOverlay({super.key, this.hint, this.subHint});
+  const ScannerOverlay({super.key, this.hint, this.subHint, this.accent = ScannerColors.accent});
 
   final String? hint;
   final String? subHint;
+
+  /// Bracket colour; follows the user's chosen app accent (dark theme).
+  final Color accent;
 
   @override
   Widget build(BuildContext context) {
@@ -25,7 +28,7 @@ class ScannerOverlay extends StatelessWidget {
               child: CustomPaint(
                 painter: _ScannerFramePainter(
                   window: window,
-                  accent: ScannerColors.accent,
+                  accent: accent,
                 ),
               ),
             ),

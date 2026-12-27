@@ -23,7 +23,6 @@ import '../domain/scan_debounce.dart';
 import '../domain/scan_formats.dart';
 import '../domain/scanner_frame.dart';
 import '../domain/scanner_wake_policy.dart';
-import 'scanner_colors.dart';
 import 'unknown_product_screen.dart';
 import 'widgets/manual_code_dialog.dart';
 import 'widgets/scanner_overlay.dart';
@@ -401,6 +400,8 @@ class _ScannerTabState extends ConsumerState<ScannerTab> with WidgetsBindingObse
     final ShoppingList? activeShoppingList = ref.watch(activeShoppingListProvider);
     final ScannerPurpose purpose = ref.watch(scannerPurposeProvider);
     final bool inviteMode = purpose == ScannerPurpose.invite;
+    final ThemeData scannerTheme = AppTheme.dark(accent: ref.watch(appAccentProvider));
+    final Color scannerAccent = scannerTheme.colorScheme.primary;
 
     final bool interceptBack = widget.active && inviteMode;
     return PopScope(
@@ -411,7 +412,7 @@ class _ScannerTabState extends ConsumerState<ScannerTab> with WidgetsBindingObse
         }
       },
       child: Theme(
-      data: AppTheme.dark(),
+      data: scannerTheme,
       child: Scaffold(
         backgroundColor: Colors.black,
         body: Stack(
@@ -454,6 +455,7 @@ class _ScannerTabState extends ConsumerState<ScannerTab> with WidgetsBindingObse
                     child: ScannerOverlay(
                       hint: inviteMode ? l10n.scanInviteHint : l10n.scanHint,
                       subHint: inviteMode ? null : l10n.tapToFocusHint,
+                      accent: scannerAccent,
                     ),
                   ),
                   SafeArea(
@@ -530,7 +532,7 @@ class _ScannerTabState extends ConsumerState<ScannerTab> with WidgetsBindingObse
                             height: 48,
                             decoration: BoxDecoration(
                               shape: BoxShape.circle,
-                              border: Border.all(color: ScannerColors.accent, width: 2),
+                              border: Border.all(color: scannerAccent, width: 2),
                             ),
                           ),
                         ),
@@ -602,7 +604,7 @@ class _ScannerTabState extends ConsumerState<ScannerTab> with WidgetsBindingObse
                                           child: Slider(
                                             value: zoom,
                                             onChanged: (double value) => unawaited(_setZoom(controller, value)),
-                                            activeColor: ScannerColors.accent,
+                                            activeColor: scannerAccent,
                                             inactiveColor: Colors.white24,
                                           ),
                                         ),
@@ -730,10 +732,13 @@ class _StartingIndicator extends StatelessWidget {
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: <Widget>[
-          const SizedBox(
+          SizedBox(
             width: 18,
             height: 18,
-            child: CircularProgressIndicator(strokeWidth: 2.5, color: ScannerColors.accent),
+            child: CircularProgressIndicator(
+              strokeWidth: 2.5,
+              color: Theme.of(context).colorScheme.primary,
+            ),
           ),
           const SizedBox(width: 12),
           Flexible(
