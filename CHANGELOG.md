@@ -3,6 +3,21 @@
 All release notes, verified build/test records and milestone history for TasteMemory.
 The product overview, setup and commands live in [README.md](README.md).
 
+## v0.32.0 - paste an invite link on the Join group screen
+
+The Join group screen (formerly "Join by QR") now has a "Paste link" button: it
+reads the clipboard, extracts a `tastememory://invite?...` URL from a full
+shared message (text, newlines, trailing punctuation), and opens the join flow;
+if the clipboard has no invite, a dialog lets the user paste/edit the link
+manually with a clear inline error for invalid text. This makes the Share
+button useful through any messenger via copy/paste even without an HTTPS domain
+(Q11 remains open for direct clickable links). Screen title is now "Join a
+group". Verified (2026-12-27): `flutter analyze` clean; 381 tests green; APKs
+0.32.0 built - per-ABI (`arm64-v8a` 30.6 MB, `armeabi-v7a` 27.5 MB, `x86_64`
+32.9 MB) and universal (`app-release.apk`, 85.2 MB); `arm64-v8a` installed on
+test phone - launch clean; copies `TasteMemory-0.32.0-<abi>.apk` and
+`TasteMemory-0.32.0-universal.apk`.
+
 ## v0.31.0 - invite share formatting and Copy link
 
 Invite share text now puts the invite link on its own line, and the Invite
