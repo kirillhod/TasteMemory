@@ -39,7 +39,9 @@ Group page, Invite and join-pairing screens; synced via manifest) and makes
 the dark scanner follow the chosen accent colour. v0.36.0 splits Settings into
 a Profile/Group home plus focused Appearance, Reminders, Backup and About
 sub-pages; v0.36.1 drops the bulky quick-emoji chip rows from the user and
-group profile editors (compact emoji field stays). Remaining P1/P2 findings (full typography/theme pass:
+group profile editors (compact emoji field stays); v0.36.2 compacts the
+profile/group rows (one avatar row, name+emoji side by side, icon-only photo
+removal, no duplicate note on the Settings home). Remaining P1/P2 findings (full typography/theme pass:
 textTheme/appBar/snackBar/dialog themes and raw styles, Group button
 overload/larger QR, scanner polish, NavigationRail for tablets,
 text-scale/semantics test matrix) remain open.
