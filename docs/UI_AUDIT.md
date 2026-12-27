@@ -36,10 +36,12 @@ a read-only target label) and adds explicit loading/error + Retry states via
 card. v0.35.0 adds a group emoji/avatar profile (same unified photo/emoji
 fields as the user profile, shown in the context switcher, Groups screen,
 Group page, Invite and join-pairing screens; synced via manifest) and makes
-the dark scanner follow the chosen accent colour. Remaining P1/P2 findings
-(full typography/theme pass: textTheme/appBar/snackBar/dialog themes and raw
-styles, Settings sub-pages, Group button overload/larger QR, scanner polish,
-NavigationRail for tablets, text-scale/semantics test matrix) remain open.
+the dark scanner follow the chosen accent colour. v0.36.0 splits Settings into
+a Profile/Group home plus focused Appearance, Reminders, Backup and About
+sub-pages. Remaining P1/P2 findings (full typography/theme pass:
+textTheme/appBar/snackBar/dialog themes and raw styles, Group button
+overload/larger QR, scanner polish, NavigationRail for tablets,
+text-scale/semantics test matrix) remain open.
 **Method:** Static review of `lib/features`, `lib/core/ui`, `lib/core/theme`, ARB files
 and `AndroidManifest.xml`, checked against Material 3/Expressive, Android
 accessibility and WCAG 2.2 guidance, followed by a check on a connected device,

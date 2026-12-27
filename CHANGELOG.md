@@ -3,6 +3,21 @@
 All release notes, verified build/test records and milestone history for TasteMemory.
 The product overview, setup and commands live in [README.md](README.md).
 
+## v0.36.0 - Settings split into focused sub-pages
+
+Settings is no longer one long scroll. The home screen keeps the editable
+profile and active group (name, unified avatar/emoji fields, dirty-state Save
+buttons and the unsaved-changes guard) and adds four navigation tiles:
+Appearance (language, theme mode, accent), Reminders (switch, time window,
+notification permission), Backup (personal backup note/status/ZIP/JSON) and
+About (version, trust model, licenses, Open Food Facts attribution). The Try
+banner's "Reminder settings" now opens the dedicated Reminders sub-page
+directly. Verified (2026-12-27): `flutter analyze` clean; 395 tests green;
+APKs 0.36.0 built - per-ABI (`arm64-v8a` 30.6 MB, `armeabi-v7a` 27.4 MB,
+`x86_64` 32.9 MB) and universal (`app-release.apk`, 85.2 MB); `arm64-v8a` installed on
+test phone - launch clean; copies `TasteMemory-0.36.0-<abi>.apk` and
+`TasteMemory-0.36.0-universal.apk`.
+
 ## v0.35.0 - group avatar/emoji profile and accent-aware scanner
 
 A group now has its own avatar like a user profile: an optional photo (gallery

@@ -1695,6 +1695,33 @@ working assumptions were accepted. Disputed items go to "Open questions" for the
   `scanner_controls_test` asserts the scanner theme stays dark and uses the
   ocean accent's primary colour. Version 0.35.0.
 
+## ADR-062. Settings split into focused sub-pages (v0.36.0)
+
+- **Date:** 2026-12-27
+- **Status:** accepted (UI audit P1 #14)
+- **Decision:** the Settings home keeps only the editable profile and active
+  group sections (name, unified avatar/emoji fields, dirty-state Save buttons
+  and the unsaved-changes Back guard) plus four navigation tiles:
+  Appearance, Reminders, Backup and About. Each tile opens its own screen:
+  `AppearanceSettingsScreen` (language, theme mode, accent),
+  `RemindersSettingsScreen` (reminder switch, window picker, notification
+  permission), `BackupSettingsScreen` (personal backup note/status/ZIP/JSON
+  buttons) and `AboutSettingsScreen` (version, trust model, licenses, OFF
+  attribution). The Try banner's "Reminder settings" opens
+  `RemindersSettingsScreen` directly; the old `SettingsSection.initialSection`
+  enum and scroll anchoring are removed. Shared widgets live in
+  `settings/settings_widgets.dart`.
+- **Why:** Settings was one ~8-section scroll; the audit asked to split it into
+  Profile/Group, Appearance, Reminders and Backup/About so each task is short
+  and reachable.
+- **Consequences:** language/theme/accent/reminder/backup choices save
+  immediately on their sub-pages (no dirty state); the unsaved-changes guard
+  applies only to the profile/group fields on the Settings home. Tests updated
+  to navigate through the tiles (`reminder_settings_test`,
+  `settings_appearance_test`, `settings_layout_test`, `settings_licenses_test`,
+  `settings_unsaved_test`, `personal_backup_test`, `group_settings_try_test`).
+  Version 0.36.0 (versionCode 2056/56).
+
 ## Open questions to the maintainer
 
 | # | Question | When an answer is needed | What the agent does until then |
