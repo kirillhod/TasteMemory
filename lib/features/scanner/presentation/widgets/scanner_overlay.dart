@@ -45,10 +45,10 @@ class ScannerOverlay extends StatelessWidget {
                       hint!,
                       textAlign: TextAlign.center,
                       style: textTheme.titleSmall?.copyWith(
-                        color: Colors.white,
+                        color: ScannerColors.onSurface,
                         fontWeight: FontWeight.w600,
                         shadows: const <Shadow>[
-                          Shadow(blurRadius: 8, color: Colors.black87),
+                          Shadow(blurRadius: 8, color: ScannerColors.hintShadow),
                         ],
                       ),
                     ),
@@ -58,9 +58,9 @@ class ScannerOverlay extends StatelessWidget {
                         subHint!,
                         textAlign: TextAlign.center,
                         style: textTheme.bodySmall?.copyWith(
-                          color: Colors.white70,
+                          color: ScannerColors.muted,
                           shadows: const <Shadow>[
-                            Shadow(blurRadius: 8, color: Colors.black87),
+                            Shadow(blurRadius: 8, color: ScannerColors.hintShadow),
                           ],
                         ),
                       ),
@@ -94,7 +94,7 @@ class _ScannerFramePainter extends CustomPainter {
       Path()..addRect(Offset.zero & size),
       Path()..addRRect(rrect),
     );
-    canvas.drawPath(dimPath, Paint()..color = Colors.black.withValues(alpha: 0.45));
+    canvas.drawPath(dimPath, Paint()..color = ScannerColors.dim);
 
     // Subtle outline + bright corner brackets.
     canvas.drawRRect(
@@ -102,7 +102,7 @@ class _ScannerFramePainter extends CustomPainter {
       Paint()
         ..style = PaintingStyle.stroke
         ..strokeWidth = 1.5
-        ..color = Colors.white.withValues(alpha: 0.35),
+        ..color = ScannerColors.frameOutline,
     );
 
     final Paint bracket = Paint()

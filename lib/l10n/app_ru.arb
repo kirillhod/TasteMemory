@@ -18,6 +18,10 @@
   "@zoomPercent": {
     "placeholders": { "percent": { "type": "int" } }
   },
+  "zoomValue": "{percent}%",
+  "@zoomValue": {
+    "placeholders": { "percent": { "type": "int" } }
+  },
   "manualEntryTitle": "Ввод кода вручную",
   "manualEntryHint": "8–14 цифр штрихкода",
   "manualEntryFormatError": "Нужно 8, 12, 13 или 14 цифр",
@@ -148,7 +152,6 @@
   "joinQrNotInviteFile": "Это не файл приглашения TasteMemory",
   "joinQrDecoding": "Распознаём изображение…",
 
-  "scanOrManual": "Не получается отсканировать? Введите код или добавьте вручную",
   "scanManualAction": "Вручную",
   "scanFromGallery": "Из галереи",
   "scanImageNoCode": "На изображении не найден штрихкод или QR-код",

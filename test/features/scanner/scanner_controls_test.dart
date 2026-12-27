@@ -80,6 +80,21 @@ void main() {
     expect(find.byTooltip('Фонарик'), findsOneWidget);
     expect(tester.takeException(), isNull);
 
+    // The compact zoom value keeps its natural width and the system text scale
+    // (no fixed box / FittedBox down-scaling), while the slider still gets
+    // enough width to drag and announces the full "Zoom: N%" to TalkBack.
+    final Finder zoomLabel = find.byKey(const ValueKey<String>('scannerZoomLabel'));
+    expect(zoomLabel, findsOneWidget);
+    expect(tester.widget<Text>(zoomLabel).data, endsWith('%'));
+    expect(find.ancestor(of: zoomLabel, matching: find.byType(FittedBox)), findsNothing);
+    final Finder slider = find.byType(Slider);
+    expect(slider, findsOneWidget);
+    expect(tester.getSize(slider).width, greaterThanOrEqualTo(60));
+    final Slider sliderWidget = tester.widget<Slider>(slider);
+    expect(sliderWidget.semanticFormatterCallback, isNotNull);
+    expect(sliderWidget.semanticFormatterCallback!(0.5), 'Зум: 50%');
+    expect(find.byTooltip('Фонарик'), findsOneWidget);
+
     await unmountApp(tester);
   });
 

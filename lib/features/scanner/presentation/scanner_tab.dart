@@ -23,6 +23,7 @@ import '../domain/scan_debounce.dart';
 import '../domain/scan_formats.dart';
 import '../domain/scanner_frame.dart';
 import '../domain/scanner_wake_policy.dart';
+import 'scanner_colors.dart';
 import 'unknown_product_screen.dart';
 import 'widgets/manual_code_dialog.dart';
 import 'widgets/scanner_overlay.dart';
@@ -414,7 +415,7 @@ class _ScannerTabState extends ConsumerState<ScannerTab> with WidgetsBindingObse
       child: Theme(
       data: scannerTheme,
       child: Scaffold(
-        backgroundColor: Colors.black,
+        backgroundColor: ScannerColors.background,
         body: Stack(
           fit: StackFit.expand,
           children: <Widget>[
@@ -433,7 +434,8 @@ class _ScannerTabState extends ConsumerState<ScannerTab> with WidgetsBindingObse
               fit: BoxFit.cover,
               tapToFocus: false,
               scanWindow: scanWindow,
-              placeholderBuilder: (BuildContext context) => const ColoredBox(color: Colors.black),
+              placeholderBuilder: (BuildContext context) =>
+                  const ColoredBox(color: ScannerColors.background),
               errorBuilder: (BuildContext context, MobileScannerException error) => inviteMode
                   ? _CameraErrorView(
                       error: error,
@@ -467,9 +469,9 @@ class _ScannerTabState extends ConsumerState<ScannerTab> with WidgetsBindingObse
                           child: Container(
                             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
                             decoration: BoxDecoration(
-                              color: Colors.black.withValues(alpha: 0.62),
+                              color: ScannerColors.scrim,
                               borderRadius: BorderRadius.circular(AppRadii.pill),
-                              border: Border.all(color: Colors.white24),
+                              border: Border.all(color: ScannerColors.outline),
                             ),
                             child: Row(
                               mainAxisSize: MainAxisSize.min,
@@ -480,7 +482,7 @@ class _ScannerTabState extends ConsumerState<ScannerTab> with WidgetsBindingObse
                                       : activeShoppingList != null
                                       ? Icons.shopping_cart_checkout
                                       : Icons.group_outlined,
-                                  color: Colors.white,
+                                  color: ScannerColors.onSurface,
                                   size: 16,
                                 ),
                                 const SizedBox(width: 6),
@@ -494,7 +496,7 @@ class _ScannerTabState extends ConsumerState<ScannerTab> with WidgetsBindingObse
                                         : l10n.contextTargetLabel(contextName),
                                     overflow: TextOverflow.ellipsis,
                                     style: scannerTheme.textTheme.labelSmall?.copyWith(
-                                      color: Colors.white,
+                                      color: ScannerColors.onSurface,
                                     ),
                                   ),
                                 ),
@@ -577,10 +579,14 @@ class _ScannerTabState extends ConsumerState<ScannerTab> with WidgetsBindingObse
                             gradient: LinearGradient(
                               begin: Alignment.topCenter,
                               end: Alignment.bottomCenter,
-                              colors: <Color>[Colors.transparent, Color(0xD9000000), Colors.black],
+                              colors: <Color>[
+                                ScannerColors.transparent,
+                                ScannerColors.gradientMid,
+                                ScannerColors.background,
+                              ],
                             ),
                           ),
-                          padding: const EdgeInsets.fromLTRB(16, 32, 16, 12),
+                          padding: const EdgeInsets.fromLTRB(16, 20, 16, 12),
                           child: Center(
                             child: ConstrainedBox(
                               constraints: const BoxConstraints(maxWidth: 560),
@@ -601,27 +607,51 @@ class _ScannerTabState extends ConsumerState<ScannerTab> with WidgetsBindingObse
                                           ),
                                           const SizedBox(width: 4),
                                         ],
-                                        const Icon(Icons.zoom_in, color: Colors.white70, size: 20),
+                                        const Icon(
+                                          Icons.zoom_in,
+                                          color: ScannerColors.muted,
+                                          size: 20,
+                                        ),
+                                        const SizedBox(width: 2),
                                         Expanded(
-                                          child: Slider(
-                                            value: zoom,
-                                            onChanged: (double value) => unawaited(_setZoom(controller, value)),
-                                            activeColor: scannerAccent,
-                                            inactiveColor: Colors.white24,
+                                          child: SliderTheme(
+                                            data: SliderTheme.of(context).copyWith(
+                                              trackHeight: 3,
+                                              activeTrackColor: scannerAccent,
+                                              inactiveTrackColor: ScannerColors.outline,
+                                              thumbColor: scannerAccent,
+                                              overlayColor: scannerAccent.withValues(alpha: 0.18),
+                                              thumbShape: const RoundSliderThumbShape(
+                                                enabledThumbRadius: 7,
+                                              ),
+                                              overlayShape: const RoundSliderOverlayShape(
+                                                overlayRadius: 16,
+                                              ),
+                                            ),
+                                            child: Slider(
+                                              value: zoom,
+                                              onChanged: (double value) => unawaited(
+                                                _setZoom(controller, value),
+                                              ),
+                                              semanticFormatterCallback: (double value) =>
+                                                  l10n.zoomPercent((value * 100).round()),
+                                            ),
                                           ),
                                         ),
-                                        SizedBox(
-                                          width: 48,
-                                          child: FittedBox(
-                                            fit: BoxFit.scaleDown,
-                                            alignment: Alignment.centerRight,
-                                            child: Text(
-                                              l10n.zoomPercent((zoom * 100).round()),
-                                              maxLines: 1,
-                                              softWrap: false,
-                                              style: scannerTheme.textTheme.labelSmall?.copyWith(
-                                                color: Colors.white70,
-                                              ),
+                                        const SizedBox(width: 2),
+                                        // Compact natural-width value that follows the
+                                        // system text size (no fixed box / FittedBox).
+                                        // The slider announces the full "Zoom: N%" for
+                                        // TalkBack, so the visible copy is excluded
+                                        // there to avoid a double read.
+                                        ExcludeSemantics(
+                                          child: Text(
+                                            l10n.zoomValue((zoom * 100).round()),
+                                            key: const ValueKey<String>('scannerZoomLabel'),
+                                            maxLines: 1,
+                                            softWrap: false,
+                                            style: scannerTheme.textTheme.labelSmall?.copyWith(
+                                              color: ScannerColors.muted,
                                             ),
                                           ),
                                         ),
@@ -665,13 +695,6 @@ class _ScannerTabState extends ConsumerState<ScannerTab> with WidgetsBindingObse
                                       ],
                                     )
                                   else ...<Widget>[
-                                    Text(
-                                      l10n.scanOrManual,
-                                      textAlign: TextAlign.center,
-                                      style: scannerTheme.textTheme.bodySmall?.copyWith(
-                                        color: Colors.white70,
-                                      ),
-                                    ),
                                     const SizedBox(height: 8),
                                     Row(
                                       children: <Widget>[
@@ -732,7 +755,7 @@ class _StartingIndicator extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 14),
       decoration: BoxDecoration(
-        color: Colors.black.withValues(alpha: 0.6),
+        color: ScannerColors.panel,
         borderRadius: BorderRadius.circular(AppRadii.md),
       ),
       child: Row(
@@ -750,7 +773,7 @@ class _StartingIndicator extends StatelessWidget {
           Flexible(
             child: Text(
               label,
-              style: Theme.of(context).textTheme.bodyMedium?.copyWith(color: Colors.white),
+              style: Theme.of(context).textTheme.bodyMedium?.copyWith(color: ScannerColors.onSurface),
             ),
           ),
         ],
@@ -785,7 +808,7 @@ class _CameraErrorView extends StatelessWidget {
         : l10n.cameraErrorGeneric(error.errorDetails?.message ?? error.errorCode.name);
 
     return ColoredBox(
-      color: Colors.black,
+      color: ScannerColors.background,
       child: SafeArea(
         child: Center(
           child: Padding(
@@ -794,12 +817,16 @@ class _CameraErrorView extends StatelessWidget {
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: <Widget>[
-                  const Icon(Icons.no_photography_outlined, color: Colors.white54, size: 56),
+                  const Icon(
+                    Icons.no_photography_outlined,
+                    color: ScannerColors.faint,
+                    size: 56,
+                  ),
                   const SizedBox(height: 16),
                   Text(
                     l10n.cameraErrorTitle,
                     style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                      color: Colors.white,
+                      color: ScannerColors.onSurface,
                       fontWeight: FontWeight.w700,
                     ),
                     textAlign: TextAlign.center,
@@ -809,7 +836,7 @@ class _CameraErrorView extends StatelessWidget {
                     message,
                     textAlign: TextAlign.center,
                     style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                      color: Colors.white70,
+                      color: ScannerColors.muted,
                     ),
                   ),
                   const SizedBox(height: 20),

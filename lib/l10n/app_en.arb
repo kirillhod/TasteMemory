@@ -12,6 +12,7 @@
   "torchOn": "Flashlight",
   "torchOff": "Turn off flashlight",
   "zoomPercent": "Zoom: {percent}%",
+  "zoomValue": "{percent}%",
   "manualEntryTitle": "Enter code manually",
   "manualEntryHint": "8–14 barcode digits",
   "manualEntryFormatError": "Enter 8, 12, 13 or 14 digits",
@@ -133,7 +134,6 @@
   "joinQrNotInviteFile": "This is not a TasteMemory invite file",
   "joinQrDecoding": "Reading the image…",
 
-  "scanOrManual": "Can’t scan? Enter the code or add manually",
   "scanManualAction": "Manually",
   "scanFromGallery": "From gallery",
   "scanImageNoCode": "No barcode or QR code found in the image",

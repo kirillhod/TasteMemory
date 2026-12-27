@@ -51,6 +51,11 @@ class AppLocalizationsRu extends AppLocalizations {
   }
 
   @override
+  String zoomValue(int percent) {
+    return '$percent%';
+  }
+
+  @override
   String get manualEntryTitle => 'Ввод кода вручную';
 
   @override
@@ -389,10 +394,6 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get joinQrDecoding => 'Распознаём изображение…';
-
-  @override
-  String get scanOrManual =>
-      'Не получается отсканировать? Введите код или добавьте вручную';
 
   @override
   String get scanManualAction => 'Вручную';

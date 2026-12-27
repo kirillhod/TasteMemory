@@ -167,6 +167,12 @@ abstract class AppLocalizations {
   /// **'Зум: {percent}%'**
   String zoomPercent(int percent);
 
+  /// No description provided for @zoomValue.
+  ///
+  /// In ru, this message translates to:
+  /// **'{percent}%'**
+  String zoomValue(int percent);
+
   /// No description provided for @manualEntryTitle.
   ///
   /// In ru, this message translates to:
@@ -790,12 +796,6 @@ abstract class AppLocalizations {
   /// In ru, this message translates to:
   /// **'Распознаём изображение…'**
   String get joinQrDecoding;
-
-  /// No description provided for @scanOrManual.
-  ///
-  /// In ru, this message translates to:
-  /// **'Не получается отсканировать? Введите код или добавьте вручную'**
-  String get scanOrManual;
 
   /// No description provided for @scanManualAction.
   ///
