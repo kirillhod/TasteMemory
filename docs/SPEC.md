@@ -262,7 +262,7 @@ shop and sees "Dad 🟢 buy the strawberry one". Fully offline.
 
 ## 8. PROJECT CREATION (do at the beginning)
 
-1. `flutter create --org <TBD_org> --project-name <TBD_name> --platforms android <app>`
+1. `flutter create --org com.kirillhod --project-name tastememory --platforms android .`
    (iOS/web targets will be added later; do not generate them now without need).
 2. minSdk: 24 (check plugin requirements; mobile_scanner/bonsoir claim 21+).
    targetSdk/compileSdk: current stable.
@@ -273,7 +273,7 @@ shop and sees "Dad 🟢 buy the strawberry one". Fully offline.
      features/
        scanner/  catalog/  verdict/  try_queue/
        group/    sync/     settings/  onboarding/
-     l10n/        (ARB, ru by default, en draft)
+     l10n/        (ARB, ru by default, en)
    test/          (unit + invariants)
    integration_test/
    docs/          (SPEC.md, DECISIONS.md, TEST_PLAN.md)
@@ -301,9 +301,9 @@ shop and sees "Dad 🟢 buy the strawberry one". Fully offline.
    ADR-lite format: decision/why/date); docs/TEST_PLAN.md (§6).
 5. Commits: Conventional Commits (feat/fix/chore/test/docs/refactor), small, atomic.
    Branches feat/<short>, fix/<short>. Tags v0.x on milestones.
-6. Do not force-push to main. Remote is the owner's decision (private GitHub by default);
-   do not push without owner confirmation.
-7. License: TBD owner. Until decided — private repo, no LICENSE file.
+6. Remote is the GitHub repository. Do not force-push to main without the owner's explicit
+   approval; push only by the owner.
+7. License: Apache-2.0 (`LICENSE` and `NOTICE` in the repository root).
 
 ---
 
@@ -350,23 +350,23 @@ ready; crash-free ≥ 99 %.
 - Test invariants and edge cases, not just the happy path.
 - Check camera and LAN on live devices, not on an emulator.
 - Report format after each step: what was done / test status / next / blockers.
-- Ask the owner about: gate failure, a new dependency, scope change, TBD decisions.
+- Ask the owner about: gate failure, a new dependency, scope change, open decisions.
 
 ---
 
 ## 12. FIRST TASKS (in order)
 
-1. Read the document fully. Ask the owner questions about TBD (§13) — before coding.
+1. Read the document fully. Clarify open questions with the owner (§13) — before coding.
 2. Create the project (§8) and git (§9), put docs/.
 3. Run Phase 0 (benchmark spike). REPORT the numbers. Wait for the gate decision.
 4. After approval — Phase 1.
 
 ---
 
-## 13. TBD — to be filled by the owner (or the agent asks)
+## 13. Decisions confirmed by the owner
 
-- App working name: TasteMemory
-- Package / org (e.g. com.owner.appname): com.kirillhod.tastememory
-- License / open source (private by default): MIT
-- min Android confirmation (proposal 24 / Android 7.0): Android 7.0
-- Remote repository (private GitHub / other / local for now): local for now
+- App name: TasteMemory
+- Package / org: com.kirillhod.tastememory
+- License: Apache-2.0 (see `LICENSE` and `NOTICE`)
+- min Android: Android 7.0 (minSdk 24)
+- Remote repository: https://github.com/kirillhod/TasteMemory
