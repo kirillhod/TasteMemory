@@ -596,6 +596,14 @@ class AppLocalizationsEn extends AppLocalizations {
       'Brand, photo and details: Open Food Facts (ODbL)';
 
   @override
+  String get cardOffAttributionNoPhoto =>
+      'Brand and details: Open Food Facts (ODbL)';
+
+  @override
+  String get cardOffAttributionPartial =>
+      'Some product data: Open Food Facts (ODbL)';
+
+  @override
   String get cardPhotoOpen => 'Open photo';
 
   @override
@@ -1489,7 +1497,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get settingsBackupPersonalNote =>
-      'Personal data: verdicts, products and profile. ZIP with photos is a complete backup; JSON is metadata only. Keep the file in a safe place: it contains your personal notes.';
+      'Personal data: personal verdicts, products and profile only. Group data is not included — use group export or sync for groups. ZIP with photos is a complete personal backup; JSON is metadata only. Keep the file in a safe place: it contains your personal notes.';
 
   @override
   String get settingsBackupPersonalWithPhotos => 'Backup with photos (ZIP)';

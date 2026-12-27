@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:io';
 
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -470,6 +471,7 @@ class _ProductCardScreenState extends ConsumerState<ProductCardScreen> {
     }
 
     final Product product = data.product;
+    final String? offAttribution = _offAttributionText(l10n, product);
     final Verdict? mine = me == null ? null : data.verdictOf(me.id, space);
     _syncNote(space, mine, ready: me != null);
     final DateTime now = DateTime.now();
@@ -577,7 +579,7 @@ class _ProductCardScreenState extends ConsumerState<ProductCardScreen> {
               ),
             ],
           ),
-          if (product.imageUrl != null) ...<Widget>[
+          if (offAttribution != null) ...<Widget>[
             const SizedBox(height: 8),
             Row(
               children: <Widget>[
@@ -585,7 +587,7 @@ class _ProductCardScreenState extends ConsumerState<ProductCardScreen> {
                 const SizedBox(width: 6),
                 Expanded(
                   child: Text(
-                    l10n.cardOffAttribution,
+                    offAttribution,
                     style: theme.textTheme.bodySmall?.copyWith(
                       fontSize: 11,
                       color: theme.colorScheme.outline,
@@ -793,4 +795,33 @@ class _ProductCardScreenState extends ConsumerState<ProductCardScreen> {
       ),
     );
   }
+}
+
+bool _hasOffDetails(Product product) {
+  return <String?>[
+    product.ingredients,
+    product.allergens,
+    product.quantity,
+    product.categories,
+    product.manufacturer,
+    product.origin,
+  ].any((String? value) => value != null && value.trim().isNotEmpty);
+}
+
+String? _offAttributionText(AppLocalizations l10n, Product product) {
+  final bool hasOffData =
+      product.source == ProductSource.off && (product.imageUrl != null || _hasOffDetails(product));
+  if (!hasOffData) {
+    return null;
+  }
+  final String? photoPath = product.photoPath;
+  final bool hasLocalPhoto =
+      photoPath != null && photoPath.isNotEmpty && File(photoPath).existsSync();
+  if (product.userEdited) {
+    return l10n.cardOffAttributionPartial;
+  }
+  if (hasLocalPhoto) {
+    return l10n.cardOffAttributionNoPhoto;
+  }
+  return l10n.cardOffAttribution;
 }

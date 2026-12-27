@@ -598,6 +598,14 @@ class AppLocalizationsRu extends AppLocalizations {
       'Бренд, фото и характеристики: Open Food Facts (ODbL)';
 
   @override
+  String get cardOffAttributionNoPhoto =>
+      'Бренд и характеристики: Open Food Facts (ODbL)';
+
+  @override
+  String get cardOffAttributionPartial =>
+      'Часть данных о товаре: Open Food Facts (ODbL)';
+
+  @override
   String get cardPhotoOpen => 'Открыть фото';
 
   @override
@@ -1484,7 +1492,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get settingsBackupPersonalNote =>
-      'Личное: вердикты, товары и профиль. ZIP с фото — полная резервная копия; JSON — только метаданные. Храните файл в надёжном месте: в нём ваши личные заметки.';
+      'Личное: только личные вердикты, товары и профиль. Данные групп сюда не входят — для групп используйте экспорт группы или синхронизацию. ZIP с фото — полная личная копия; JSON — только метаданные. Храните файл в надёжном месте: в нём ваши личные заметки.';
 
   @override
   String get settingsBackupPersonalWithPhotos => 'Резервная копия с фото (ZIP)';

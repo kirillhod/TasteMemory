@@ -1151,6 +1151,18 @@ abstract class AppLocalizations {
   /// **'Бренд, фото и характеристики: Open Food Facts (ODbL)'**
   String get cardOffAttribution;
 
+  /// No description provided for @cardOffAttributionNoPhoto.
+  ///
+  /// In ru, this message translates to:
+  /// **'Бренд и характеристики: Open Food Facts (ODbL)'**
+  String get cardOffAttributionNoPhoto;
+
+  /// No description provided for @cardOffAttributionPartial.
+  ///
+  /// In ru, this message translates to:
+  /// **'Часть данных о товаре: Open Food Facts (ODbL)'**
+  String get cardOffAttributionPartial;
+
   /// No description provided for @cardPhotoOpen.
   ///
   /// In ru, this message translates to:
@@ -2659,7 +2671,7 @@ abstract class AppLocalizations {
   /// No description provided for @settingsBackupPersonalNote.
   ///
   /// In ru, this message translates to:
-  /// **'Личное: вердикты, товары и профиль. ZIP с фото — полная резервная копия; JSON — только метаданные. Храните файл в надёжном месте: в нём ваши личные заметки.'**
+  /// **'Личное: только личные вердикты, товары и профиль. Данные групп сюда не входят — для групп используйте экспорт группы или синхронизацию. ZIP с фото — полная личная копия; JSON — только метаданные. Храните файл в надёжном месте: в нём ваши личные заметки.'**
   String get settingsBackupPersonalNote;
 
   /// No description provided for @settingsBackupPersonalWithPhotos.
