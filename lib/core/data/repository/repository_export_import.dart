@@ -79,7 +79,7 @@ mixin _ExportOps on _RepositoryCore, _GroupOps, _ProductOps {
       shoppingLists: shoppingLists,
       shoppingItems: shoppingItems,
     );
-    validateExportMap(bundle.toJson());
+    validateExportBundle(bundle);
     return bundle;
   }
 
@@ -121,7 +121,7 @@ mixin _ExportOps on _RepositoryCore, _GroupOps, _ProductOps {
       aliases: aliases,
       verdicts: verdicts,
     );
-    validateExportMap(bundle.toJson());
+    validateExportBundle(bundle);
     return bundle;
   }
 
@@ -171,6 +171,22 @@ mixin _ExportOps on _RepositoryCore, _GroupOps, _ProductOps {
         !resolved.createdAt.isAtSameMomentAs(existing.createdAt);
   }
 
+  /// Candidate device-local path for each photo hash already present in the
+  /// local catalog, built once per preview/import (avoids O(products²) scans
+  /// when importing thousands of products with photos).
+  Map<String, String?> _existingPhotoPaths(Iterable<Product> products) {
+    final Map<String, String?> paths = <String, String?>{};
+    for (final Product product in products) {
+      final String? hash = product.photoHash;
+      final String? path = product.photoPath;
+      if (hash == null || hash.isEmpty || path == null || path.isEmpty) {
+        continue;
+      }
+      paths.putIfAbsent(hash, () => path);
+    }
+    return paths;
+  }
+
   /// Local file path for a bundle product's [photoHash] on THIS device.
   ///
   /// Incoming `photo_path` values are another phone's path and are never
@@ -180,7 +196,7 @@ mixin _ExportOps on _RepositoryCore, _GroupOps, _ProductOps {
   /// are not available locally yet (ADR-052).
   String? _resolveLocalPhotoPath(
     String? hash, {
-    required Iterable<Product> existingProducts,
+    required Map<String, String?> existingPhotoPaths,
     required Map<String, Uint8List> photos,
     required Map<String, String?> cache,
   }) {
@@ -192,22 +208,15 @@ mixin _ExportOps on _RepositoryCore, _GroupOps, _ProductOps {
     }
     String? path;
     if (isPhotoHashHex(hash)) {
-      for (final Product product in existingProducts) {
-        if (product.photoHash != hash) {
-          continue;
-        }
-        final String? candidate = product.photoPath;
-        if (candidate == null || candidate.isEmpty) {
-          continue;
-        }
+      final String? candidate = existingPhotoPaths[hash];
+      if (candidate != null && candidate.isNotEmpty) {
         try {
           final File file = File(candidate);
           if (file.existsSync() && photoHashHex(file.readAsBytesSync()) == hash) {
             path = candidate;
-            break;
           }
         } on Object {
-          // Try the next product / source.
+          // Fall back to transfer bytes / stored file below.
         }
       }
       if (path == null) {
@@ -226,7 +235,7 @@ mixin _ExportOps on _RepositoryCore, _GroupOps, _ProductOps {
   /// its local file path on this device (if available).
   Product _normalizeImportedProduct(
     Product incoming, {
-    required Iterable<Product> existingProducts,
+    required Map<String, String?> existingPhotoPaths,
     required Map<String, Uint8List> photos,
     required Map<String, String?> cache,
   }) {
@@ -236,7 +245,7 @@ mixin _ExportOps on _RepositoryCore, _GroupOps, _ProductOps {
         ? null
         : _resolveLocalPhotoPath(
             hash,
-            existingProducts: existingProducts,
+            existingPhotoPaths: existingPhotoPaths,
             photos: photos,
             cache: cache,
           );
@@ -248,7 +257,7 @@ mixin _ExportOps on _RepositoryCore, _GroupOps, _ProductOps {
   /// the local file may be stale from an older sync).
   Product _bindMergedPhotoPath(
     Product merged, {
-    required Iterable<Product> existingProducts,
+    required Map<String, String?> existingPhotoPaths,
     required Map<String, Uint8List> photos,
     required Map<String, String?> cache,
   }) {
@@ -258,7 +267,7 @@ mixin _ExportOps on _RepositoryCore, _GroupOps, _ProductOps {
     }
     final String? localPath = _resolveLocalPhotoPath(
       hash,
-      existingProducts: existingProducts,
+      existingPhotoPaths: existingPhotoPaths,
       photos: photos,
       cache: cache,
     );
@@ -280,6 +289,7 @@ mixin _ExportOps on _RepositoryCore, _GroupOps, _ProductOps {
     final Map<String, Product> productsByRef = <String, Product>{
       for (final Product p in localProducts) p.ref: p,
     };
+    final Map<String, String?> existingPhotoPaths = _existingPhotoPaths(localProducts);
     final GroupManifest? localManifest = await readManifest();
     final bool hasManifest = bundle.manifest != null;
     final bool createsGroup = hasManifest && localManifest == null;
@@ -298,7 +308,7 @@ mixin _ExportOps on _RepositoryCore, _GroupOps, _ProductOps {
     for (final Product incomingRaw in bundle.products) {
       final Product incoming = _normalizeImportedProduct(
         incomingRaw,
-        existingProducts: productsByRef.values,
+        existingPhotoPaths: existingPhotoPaths,
         photos: const <String, Uint8List>{},
         cache: photoPathCache,
       );
@@ -308,7 +318,7 @@ mixin _ExportOps on _RepositoryCore, _GroupOps, _ProductOps {
       } else {
         final Product merged = _bindMergedPhotoPath(
           mergeProduct(existing, incoming),
-          existingProducts: productsByRef.values,
+          existingPhotoPaths: existingPhotoPaths,
           photos: const <String, Uint8List>{},
           cache: photoPathCache,
         );
@@ -437,7 +447,7 @@ mixin _ExportOps on _RepositoryCore, _GroupOps, _ProductOps {
     ExportBundle bundle, {
     Map<String, Uint8List> photos = const <String, Uint8List>{},
   }) async {
-    validateExportMap(bundle.toJson());
+    validateExportBundle(bundle);
     if (bundle.exportKind != ExportKind.personalBackup) {
       throw ArgumentError.value(
         bundle.exportKind,
@@ -469,7 +479,7 @@ mixin _ExportOps on _RepositoryCore, _GroupOps, _ProductOps {
     Map<String, Uint8List> photos = const <String, Uint8List>{},
   }) async {
     // Re-validate even if the caller already decoded the bundle.
-    validateExportMap(bundle.toJson());
+    validateExportBundle(bundle);
     if (photos.isNotEmpty || _bundleCarriesPhotoHashes(bundle)) {
       await _ensureDocsDir();
     }
@@ -605,34 +615,48 @@ mixin _ExportOps on _RepositoryCore, _GroupOps, _ProductOps {
       final Map<String, Product> existingProducts = <String, Product>{
         for (final ProductRow r in await db.select(db.products).get()) r.ref: _product(r),
       };
+      final Map<String, String?> existingPhotoPaths =
+          _existingPhotoPaths(existingProducts.values);
       final Map<String, String?> photoPathCache = <String, String?>{};
       int productsAdded = 0, productsUpdated = 0;
+      final List<ProductsCompanion> productInserts = <ProductsCompanion>[];
+      final List<ProductsCompanion> productUpdates = <ProductsCompanion>[];
       for (final Product incomingRaw in bundle.products) {
         final Product incoming = _normalizeImportedProduct(
           incomingRaw,
-          existingProducts: existingProducts.values,
+          existingPhotoPaths: existingPhotoPaths,
           photos: photos,
           cache: photoPathCache,
         );
         final Product? existing = existingProducts[incoming.ref];
         if (existing == null) {
-          await db.into(db.products).insert(_productCompanion(incoming));
+          productInserts.add(_productCompanion(incoming));
           existingProducts[incoming.ref] = incoming;
           productsAdded++;
         } else {
           Product merged = mergeProduct(existing, incoming);
           merged = _bindMergedPhotoPath(
             merged,
-            existingProducts: existingProducts.values,
+            existingPhotoPaths: existingPhotoPaths,
             photos: photos,
             cache: photoPathCache,
           );
           if (merged != existing) {
-            await db.into(db.products).insertOnConflictUpdate(_productCompanion(merged));
+            productUpdates.add(_productCompanion(merged));
             existingProducts[incoming.ref] = merged;
             productsUpdated++;
           }
         }
+      }
+      if (productInserts.isNotEmpty || productUpdates.isNotEmpty) {
+        await db.batch((Batch batch) {
+          if (productInserts.isNotEmpty) {
+            batch.insertAll(db.products, productInserts);
+          }
+          if (productUpdates.isNotEmpty) {
+            batch.insertAllOnConflictUpdate(db.products, productUpdates);
+          }
+        });
       }
 
       // --- Aliases ----------------------------------------------------------
@@ -788,21 +812,31 @@ mixin _ExportOps on _RepositoryCore, _GroupOps, _ProductOps {
       // --- Verdicts ---------------------------------------------------------
       final Map<String, Verdict> existingVerdicts = await _localVerdictsByBundleKey();
       int verdictsAdded = 0, verdictsUpdated = 0;
+      final List<VerdictsCompanion> verdictInserts = <VerdictsCompanion>[];
+      final List<VerdictsCompanion> verdictUpdates = <VerdictsCompanion>[];
       for (final Verdict incoming in bundle.verdicts) {
         final String gid = incoming.space == Space.personal ? '' : targetGroupId;
         final String key = _bundleVerdictKey(incoming, gid);
         final Verdict? existing = existingVerdicts[key];
         final Verdict winner = mergeVerdict(existing, incoming)!;
         if (existing == null) {
-          await db.into(db.verdicts).insert(_verdictCompanion(winner, groupId: gid));
+          verdictInserts.add(_verdictCompanion(winner, groupId: gid));
           verdictsAdded++;
         } else if (winner != existing) {
-          await db.into(db.verdicts).insertOnConflictUpdate(
-            _verdictCompanion(winner, groupId: gid),
-          );
+          verdictUpdates.add(_verdictCompanion(winner, groupId: gid));
           verdictsUpdated++;
         }
         existingVerdicts[key] = winner;
+      }
+      if (verdictInserts.isNotEmpty || verdictUpdates.isNotEmpty) {
+        await db.batch((Batch batch) {
+          if (verdictInserts.isNotEmpty) {
+            batch.insertAll(db.verdicts, verdictInserts);
+          }
+          if (verdictUpdates.isNotEmpty) {
+            batch.insertAllOnConflictUpdate(db.verdicts, verdictUpdates);
+          }
+        });
       }
 
       // --- Group shopping lists (ADR-040) ------------------------------------

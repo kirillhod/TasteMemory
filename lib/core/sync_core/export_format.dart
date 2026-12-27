@@ -125,6 +125,28 @@ ExportBundle decodeExportBundle(String source) {
   return validateExportMap(decoded);
 }
 
+/// Validates an already typed bundle without a JSON round-trip.
+///
+/// Used when exporting an in-memory bundle and when re-validating a bundle
+/// handed directly to the repository (import from LAN/tests), so large imports
+/// do not pay for serializing every product just to validate it.
+void validateExportBundle(ExportBundle bundle) {
+  if (bundle.format != kExportFormat) {
+    throw const ImportFormatException(ImportProblem.unsupportedFormat);
+  }
+  final int schema = bundle.schemaVersion;
+  if (schema > kSchemaVersion) {
+    throw ImportFormatException(
+      ImportProblem.newerSchema,
+      detail: 'schema $schema, supported $kSchemaVersion',
+    );
+  }
+  if (schema < 1) {
+    throw ImportFormatException(ImportProblem.olderSchema, detail: 'schema $schema');
+  }
+  _validateBundle(bundle);
+}
+
 /// Validates the raw map before/after typed deserialization.
 ExportBundle validateExportMap(Map<String, dynamic> json) {
   if (json['format'] != kExportFormat) {
@@ -157,7 +179,7 @@ ExportBundle validateExportMap(Map<String, dynamic> json) {
       detail: error.toString(),
     );
   }
-  _validateBundle(bundle);
+  validateExportBundle(bundle);
   return bundle;
 }
 

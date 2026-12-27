@@ -37,3 +37,6 @@ Loaded automatically when working under `test/`. General rules are in the root
   theme; goldens (`golden_test.dart`, FlutterTest font) update with
   `flutter test test/features/golden_test.dart --update-goldens --timeout 60s`.
   `wrapApp(..., themeMode: ...)` selects dark/light in tests.
+- `test/data/performance_test.dart` locks the 5000-product limits (preview < 2 s,
+  catalog search < 200 ms, import < 5 s host guard); use a whole-second fixed
+  `TestHarness` clock there so SQLite timestamp rounding does not fake updates.
