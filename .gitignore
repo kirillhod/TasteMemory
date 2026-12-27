@@ -46,3 +46,14 @@ app.*.map.json
 
 # Widget Preview related
 .widget_preview/
+
+# Personal tooling config and local-only docs (not part of the project)
+opencode.json
+opencode.jsonc
+.opencode/
+AGENTS.local.md
+
+# Signing secrets (android/.gitignore covers android/; this covers the whole repo)
+key.properties
+*.jks
+*.keystore
