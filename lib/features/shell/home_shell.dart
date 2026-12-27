@@ -23,13 +23,13 @@ import '../shopping/presentation/shopping_lists_page.dart';
 import '../try_queue/try_queue_page.dart';
 import 'home_tab.dart';
 
-/// Bottom navigation: [Товары] [На пробу③] [Списки] [Группа•] [Скан].
+/// Bottom navigation: [Товары] [На пробу③] [Скан] [Списки] [Группа•].
 ///
-/// The Scan tab is rightmost, closest to a right-hand thumb (ADR-065). All
-/// five pages live in an [IndexedStack], so widget state survives tab switches.
-/// The scanner tab is told whether it is the selected tab: the camera stays off
-/// at launch and sleeps after a short grace period once the user leaves the
-/// scan tab (ADR-027).
+/// The Scan tab is the centre slot, equally reachable by left and right thumbs
+/// (ADR-066). All five pages live in an [IndexedStack], so widget state
+/// survives tab switches. The scanner tab is told whether it is the selected
+/// tab: the camera stays off at launch and sleeps after a short grace period
+/// once the user leaves the scan tab (ADR-027).
 class HomeShell extends ConsumerStatefulWidget {
   const HomeShell({super.key});
 
@@ -197,9 +197,9 @@ class _HomeShellState extends ConsumerState<HomeShell> {
               children: <Widget>[
                 const CatalogPage(),
                 const TryQueuePage(),
+                ScannerTab(active: tab == HomeTab.scan),
                 const ShoppingListsPage(),
                 const FamilyPage(),
-                ScannerTab(active: tab == HomeTab.scan),
               ],
             ),
           ),
@@ -234,6 +234,11 @@ class _HomeShellState extends ConsumerState<HomeShell> {
             label: l10n.navTry,
           ),
           NavigationDestination(
+            icon: _ScanIcon(selected: false),
+            selectedIcon: _ScanIcon(selected: true),
+            label: l10n.navScan,
+          ),
+          NavigationDestination(
             icon: const Icon(Icons.shopping_basket_outlined),
             selectedIcon: const Icon(Icons.shopping_basket),
             label: l10n.navShopping,
@@ -242,11 +247,6 @@ class _HomeShellState extends ConsumerState<HomeShell> {
             icon: const Icon(Icons.group_outlined),
             selectedIcon: const Icon(Icons.group),
             label: l10n.navGroup,
-          ),
-          NavigationDestination(
-            icon: _ScanIcon(selected: false),
-            selectedIcon: _ScanIcon(selected: true),
-            label: l10n.navScan,
           ),
         ],
       ),

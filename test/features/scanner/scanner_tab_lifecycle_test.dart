@@ -34,7 +34,7 @@ class _FakeScannerController extends MobileScannerController {
 void main() {
   setUpTestHarness();
 
-  testWidgets('bottom bar puts Scan last, closest to the right-hand thumb (ADR-065)', (
+  testWidgets('bottom bar puts Scan in the centre, reachable by both thumbs (ADR-066)', (
     WidgetTester tester,
   ) async {
     final TestHarness h = TestHarness();
@@ -57,7 +57,7 @@ void main() {
     final List<String?> labels = bar.destinations
         .map((Widget d) => (d as NavigationDestination).label)
         .toList();
-    expect(labels, <String>['Товары', 'На пробу', 'Списки', 'Группа', 'Скан']);
+    expect(labels, <String>['Товары', 'На пробу', 'Скан', 'Списки', 'Группа']);
 
     await tester.tap(find.text('Скан'));
     await tester.pump();
