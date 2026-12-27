@@ -231,6 +231,9 @@ class AppLocalizationsRu extends AppLocalizations {
       'Отсканируйте первый товар или добавьте его вручную — вердикт появится здесь.';
 
   @override
+  String get catalogEmptyScan => 'Сканировать товар';
+
+  @override
   String get catalogNoMatches => 'Ничего не найдено';
 
   @override

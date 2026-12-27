@@ -1,6 +1,9 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:tastememory/core/models/models.dart';
+import 'package:tastememory/features/catalog/presentation/catalog_page.dart';
+import 'package:tastememory/features/shell/home_tab.dart';
 import 'package:tastememory/features/shopping/presentation/shopping_list_screen.dart';
 import 'package:tastememory/features/try_queue/try_queue_page.dart';
 import 'package:tastememory/features/verdict/presentation/product_card_screen.dart';
@@ -34,6 +37,26 @@ void main() {
     for (final Type type in <Type>[FilledButton, OutlinedButton, TextButton, IconButton]) {
       expect(tester.getSize(find.byType(type)).height, greaterThanOrEqualTo(48), reason: '$type');
     }
+    await unmountApp(tester);
+  });
+
+  testWidgets('empty catalog offers a Scan CTA that switches to the Scan tab', (
+    WidgetTester tester,
+  ) async {
+    final TestHarness h = TestHarness();
+    addTearDown(h.close);
+    await h.onboard(withFamily: false);
+    await tester.pumpWidget(wrapApp(h, const CatalogPage()));
+    await settleDatabase(tester);
+
+    expect(find.text('Пока пусто'), findsOneWidget);
+    expect(find.text('Сканировать товар'), findsOneWidget);
+    await tester.tap(find.text('Сканировать товар'));
+    await tester.pump();
+    final ProviderContainer container = ProviderScope.containerOf(
+      tester.element(find.byType(CatalogPage)),
+    );
+    expect(container.read(homeTabProvider), HomeTab.scan);
     await unmountApp(tester);
   });
 

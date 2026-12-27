@@ -12,6 +12,7 @@ import '../../group/widgets/context_switcher.dart';
 import '../../settings/backup_reminder.dart';
 import '../../settings/personal_backup.dart';
 import '../../settings/settings_screen.dart';
+import '../../shell/home_tab.dart';
 import '../../verdict/presentation/product_card_screen.dart';
 import '../domain/catalog_view.dart';
 
@@ -199,7 +200,10 @@ class _CatalogPageState extends ConsumerState<CatalogPage> {
               child: !ready
                   ? const Center(child: CircularProgressIndicator())
                   : rows.isEmpty
-                  ? _EmptyCatalog(hasAny: hasAny)
+                  ? _EmptyCatalog(
+                      hasAny: hasAny,
+                      onScan: () => ref.read(homeTabProvider.notifier).select(HomeTab.scan),
+                    )
                   : ListView.separated(
                       padding: const EdgeInsets.only(top: 4, bottom: 24),
                       itemCount: rows.length,
@@ -243,6 +247,7 @@ class _CatalogTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final AppLocalizations l10n = AppLocalizations.of(context);
     final ThemeData theme = Theme.of(context);
     final bool hasFamily = row.familyCounts.values.any((int count) => count > 0);
 
@@ -293,7 +298,12 @@ class _CatalogTile extends StatelessWidget {
           if (row.myValue != null)
             VerdictDot(value: row.myValue!, size: 16)
           else
-            Text('—', style: TextStyle(fontSize: 16, color: theme.colorScheme.outline)),
+            Semantics(
+              label: l10n.cardNoVerdict,
+              child: ExcludeSemantics(
+                child: Text('—', style: TextStyle(fontSize: 16, color: theme.colorScheme.outline)),
+              ),
+            ),
         ],
       ),
     );
@@ -301,9 +311,10 @@ class _CatalogTile extends StatelessWidget {
 }
 
 class _EmptyCatalog extends StatelessWidget {
-  const _EmptyCatalog({required this.hasAny});
+  const _EmptyCatalog({required this.hasAny, required this.onScan});
 
   final bool hasAny;
+  final VoidCallback onScan;
 
   @override
   Widget build(BuildContext context) {
@@ -332,6 +343,12 @@ class _EmptyCatalog extends StatelessWidget {
               l10n.catalogEmptyBody,
               style: theme.textTheme.bodyMedium,
               textAlign: TextAlign.center,
+            ),
+            const SizedBox(height: 20),
+            FilledButton.icon(
+              onPressed: onScan,
+              icon: const Icon(Icons.qr_code_scanner),
+              label: Text(l10n.catalogEmptyScan),
             ),
           ],
         ),

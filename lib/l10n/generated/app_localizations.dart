@@ -497,6 +497,12 @@ abstract class AppLocalizations {
   /// **'Отсканируйте первый товар или добавьте его вручную — вердикт появится здесь.'**
   String get catalogEmptyBody;
 
+  /// No description provided for @catalogEmptyScan.
+  ///
+  /// In ru, this message translates to:
+  /// **'Сканировать товар'**
+  String get catalogEmptyScan;
+
   /// No description provided for @catalogNoMatches.
   ///
   /// In ru, this message translates to:

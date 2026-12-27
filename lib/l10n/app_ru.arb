@@ -86,6 +86,7 @@
   "filterNeutral": "Нейтрально",
   "catalogEmptyTitle": "Пока пусто",
   "catalogEmptyBody": "Отсканируйте первый товар или добавьте его вручную — вердикт появится здесь.",
+  "catalogEmptyScan": "Сканировать товар",
   "catalogNoMatches": "Ничего не найдено",
   "groupCreateAction": "Создать группу",
   "groupImportAction": "Импорт файла",

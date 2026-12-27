@@ -129,7 +129,7 @@ class FamilyPage extends ConsumerWidget {
                     spacing: 8,
                     runSpacing: 8,
                     children: <Widget>[
-                      OutlinedButton.icon(
+                      FilledButton.icon(
                         onPressed: () => Navigator.of(context).push(
                           MaterialPageRoute<void>(
                             builder: (BuildContext _) => InviteScreen(manifest: manifest),

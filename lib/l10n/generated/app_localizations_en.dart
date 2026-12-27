@@ -230,6 +230,9 @@ class AppLocalizationsEn extends AppLocalizations {
       'Scan your first product or add one manually — its verdict will appear here.';
 
   @override
+  String get catalogEmptyScan => 'Scan a product';
+
+  @override
   String get catalogNoMatches => 'Nothing found';
 
   @override
