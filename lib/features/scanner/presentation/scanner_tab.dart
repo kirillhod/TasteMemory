@@ -402,7 +402,15 @@ class _ScannerTabState extends ConsumerState<ScannerTab> with WidgetsBindingObse
     final ScannerPurpose purpose = ref.watch(scannerPurposeProvider);
     final bool inviteMode = purpose == ScannerPurpose.invite;
 
-    return Theme(
+    final bool interceptBack = widget.active && inviteMode;
+    return PopScope(
+      canPop: !interceptBack,
+      onPopInvokedWithResult: (bool didPop, Object? _) {
+        if (!didPop && interceptBack) {
+          _cancelInviteMode();
+        }
+      },
+      child: Theme(
       data: AppTheme.dark(),
       child: Scaffold(
         backgroundColor: Colors.black,
@@ -700,6 +708,7 @@ class _ScannerTabState extends ConsumerState<ScannerTab> with WidgetsBindingObse
             ),
           ],
         ),
+      ),
       ),
     );
   }

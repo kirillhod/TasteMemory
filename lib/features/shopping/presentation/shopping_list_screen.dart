@@ -281,7 +281,7 @@ class _ShoppingListScreenState extends ConsumerState<ShoppingListScreen> {
     unbought.sort(compareItems);
     bought.sort(compareItems);
 
-    return Scaffold(
+    final Widget screen = Scaffold(
       appBar: AppBar(
         leading: widget.onBack == null ? null : BackButton(onPressed: widget.onBack),
         title: Column(
@@ -458,6 +458,19 @@ class _ShoppingListScreenState extends ConsumerState<ShoppingListScreen> {
             ),
         ],
       ),
+    );
+    final VoidCallback? onBack = widget.onBack;
+    if (onBack == null) {
+      return screen;
+    }
+    return PopScope(
+      canPop: false,
+      onPopInvokedWithResult: (bool didPop, Object? _) {
+        if (!didPop) {
+          onBack();
+        }
+      },
+      child: screen,
     );
   }
 }
