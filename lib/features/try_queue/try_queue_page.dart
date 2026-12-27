@@ -8,14 +8,13 @@ import '../../core/providers.dart';
 import '../../core/reminders/reminder_window.dart';
 import '../../core/ui/product_thumb.dart';
 import '../../core/ui/reminder_time.dart';
-import '../../core/ui/verdict_style.dart';
 import '../../l10n/generated/app_localizations.dart';
 import '../group/widgets/context_switcher.dart';
 import '../settings/settings_screen.dart';
 import '../verdict/presentation/product_card_screen.dart';
 
-/// S4 "На пробу": products to rate. Swipe right → rate (opens the card),
-/// swipe left → remove. Rating removes the product from the queue reactively.
+/// S4 "На пробу": products to rate. Visible rate (opens the card) and remove
+/// buttons on each row; rating removes the product from the queue reactively.
 class TryQueuePage extends ConsumerWidget {
   const TryQueuePage({super.key});
 
@@ -139,96 +138,51 @@ class _TryTile extends ConsumerWidget {
 
   final TryQueueItem item;
 
+  Future<void> _openCard(BuildContext context) {
+    return Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (BuildContext _) => ProductCardScreen(productRef: item.product.ref),
+      ),
+    );
+  }
+
+  Future<void> _remove(BuildContext context, WidgetRef ref) async {
+    final AppLocalizations l10n = AppLocalizations.of(context);
+    final ScaffoldMessengerState messenger = ScaffoldMessenger.of(context);
+    await ref.read(repositoryProvider).removeTryItem(item.product.ref);
+    messenger.showSnackBar(SnackBar(content: Text(l10n.cardTryRemoved)));
+  }
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final AppLocalizations l10n = AppLocalizations.of(context);
     final ThemeData theme = Theme.of(context);
-    final String ref0 = item.product.ref;
 
-    return Dismissible(
-      key: ValueKey<String>('try-$ref0'),
-      background: _SwipeBackground(
-        alignment: Alignment.centerLeft,
-        icon: Icons.check_circle_outline,
-        label: l10n.trySwipeRate,
-        color: verdictColor(VerdictValue.buy),
-      ),
-      secondaryBackground: _SwipeBackground(
-        alignment: Alignment.centerRight,
-        icon: Icons.delete_outline,
-        label: l10n.trySwipeRemove,
-        color: verdictColor(VerdictValue.never),
-      ),
-      confirmDismiss: (DismissDirection direction) async {
-        if (direction == DismissDirection.startToEnd) {
-          // Rate: open the card; the verdict will remove the item via the stream.
-          await Navigator.of(context).push(
-            MaterialPageRoute<void>(
-              builder: (BuildContext _) => ProductCardScreen(productRef: ref0),
+    return ListTile(
+      onTap: () => _openCard(context),
+      leading: ProductThumb(product: item.product, size: 46),
+      title: Text(item.product.name, maxLines: 2, overflow: TextOverflow.ellipsis),
+      subtitle: item.product.brand == null || item.product.brand!.isEmpty
+          ? null
+          : Text(
+              item.product.brand!,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: theme.textTheme.bodySmall,
             ),
-          );
-        } else {
-          await ref.read(repositoryProvider).removeTryItem(ref0);
-          if (context.mounted) {
-            ScaffoldMessenger.of(context).showSnackBar(
-              SnackBar(content: Text(l10n.cardTryRemoved)),
-            );
-          }
-        }
-        // The list is driven by the database stream, so let the stream remove
-        // the tile instead of animating a dismissal of a stale widget.
-        return false;
-      },
-      child: ListTile(
-        onTap: () => Navigator.of(context).push(
-          MaterialPageRoute<void>(
-            builder: (BuildContext _) => ProductCardScreen(productRef: ref0),
-          ),
-        ),
-        leading: ProductThumb(product: item.product, size: 46),
-        title: Text(item.product.name, maxLines: 2, overflow: TextOverflow.ellipsis),
-        subtitle: item.product.brand == null || item.product.brand!.isEmpty
-            ? null
-            : Text(
-                item.product.brand!,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: theme.textTheme.bodySmall,
-              ),
-        trailing: const Icon(Icons.chevron_right),
-      ),
-    );
-  }
-}
-
-class _SwipeBackground extends StatelessWidget {
-  const _SwipeBackground({
-    required this.alignment,
-    required this.icon,
-    required this.label,
-    required this.color,
-  });
-
-  final Alignment alignment;
-  final IconData icon;
-  final String label;
-  final Color color;
-
-  @override
-  Widget build(BuildContext context) {
-    final bool left = alignment == Alignment.centerLeft;
-    return Container(
-      color: color,
-      alignment: alignment,
-      padding: const EdgeInsets.symmetric(horizontal: 20),
-      child: Row(
+      trailing: Row(
         mainAxisSize: MainAxisSize.min,
         children: <Widget>[
-          if (!left) Text(label, style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w700)),
-          if (!left) const SizedBox(width: 8),
-          Icon(icon, color: Colors.white),
-          if (left) const SizedBox(width: 8),
-          if (left) Text(label, style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w700)),
+          IconButton(
+            tooltip: l10n.trySwipeRate,
+            icon: const Icon(Icons.check_circle_outline),
+            onPressed: () => _openCard(context),
+          ),
+          IconButton(
+            tooltip: l10n.trySwipeRemove,
+            icon: const Icon(Icons.delete_outline),
+            onPressed: () => _remove(context, ref),
+          ),
         ],
       ),
     );

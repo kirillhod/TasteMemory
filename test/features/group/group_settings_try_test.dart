@@ -554,7 +554,7 @@ void main() {
   });
 
   group('try queue (S4)', () {
-    testWidgets('reminder banner, swipe to remove, rating opens the card and empties the queue', (
+    testWidgets('reminder banner, visible rate/remove buttons, rating empties the queue', (
       WidgetTester tester,
     ) async {
       useTallViewport(tester);
@@ -581,8 +581,16 @@ void main() {
       expect(h.reminders.lastStartMinutes, 19 * 60);
       expect(h.reminders.lastEndMinutes, 21 * 60);
 
-      // Swipe left → "Убрать": the product leaves the queue without a verdict.
-      await tester.drag(find.text('Кефир'), const Offset(-600, 0));
+      // Visible buttons: rate and remove on each row, no hidden swipe required.
+      expect(find.byTooltip('Оценить'), findsNWidgets(2));
+      expect(find.byTooltip('Убрать'), findsNWidgets(2));
+
+      // Tap "Убрать" on kefir: the product leaves the queue without a verdict.
+      final Finder kefirTile = find.ancestor(
+        of: find.text('Кефир'),
+        matching: find.byType(ListTile),
+      );
+      await tester.tap(find.descendant(of: kefirTile, matching: find.byTooltip('Убрать')));
       await tester.pumpAndSettle();
       await settleDatabase(tester);
       expect(find.text('Кефир'), findsNothing);
