@@ -94,4 +94,63 @@ void main() {
     await drainSnackBars(tester);
     await unmountApp(tester);
   });
+
+  testWidgets('product edit: save stays visible and leaving dirty asks before discarding', (
+    WidgetTester tester,
+  ) async {
+    final TestHarness h = TestHarness();
+    addTearDown(h.close);
+    await h.onboard(withFamily: false);
+    final Product product = await h.repo.createManualProduct(name: 'Товар');
+    h.photos.nextPath = 'picked-photo.webp';
+
+    await tester.pumpWidget(wrapApp(h, ProductCardScreen(productRef: product.ref)));
+    await settleDatabase(tester);
+    await tester.tap(find.byTooltip('Редактировать товар'));
+    await tester.pumpAndSettle();
+    await settleDatabase(tester);
+    expect(find.byType(ProductEditScreen), findsOneWidget);
+
+    // The save button is in the persistent bottom bar even without scrolling.
+    final Finder save = find.text('Сохранить изменения');
+    expect(save, findsOneWidget);
+    final Rect saveRect = tester.getRect(save);
+    final Size viewport = tester.view.physicalSize / tester.view.devicePixelRatio;
+    expect(saveRect.bottom, lessThanOrEqualTo(viewport.height));
+
+    // Change the photo (no text edits) and press back: discard confirmation.
+    await tester.tap(find.text('Выбрать фото'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Выбрать из галереи'));
+    await tester.pumpAndSettle();
+    expect(find.text('Заменить фото'), findsOneWidget);
+
+    await tester.tap(find.byType(BackButton));
+    await tester.pumpAndSettle();
+    expect(find.text('Изменения карточки не сохранены. Выйти без сохранения?'), findsOneWidget);
+    await tester.tap(find.text('Остаться'));
+    await tester.pumpAndSettle();
+    expect(find.byType(ProductEditScreen), findsOneWidget);
+
+    await tester.tap(find.byType(BackButton));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Не сохранять'));
+    await tester.pumpAndSettle();
+    await settleDatabase(tester);
+    expect(find.byType(ProductEditScreen), findsNothing);
+    final Product stored = (await h.repo.productByRef(product.ref))!;
+    expect(stored.photoPath, isNull);
+
+    // A clean screen leaves without a dialog.
+    await tester.tap(find.byTooltip('Редактировать товар'));
+    await tester.pumpAndSettle();
+    await settleDatabase(tester);
+    expect(find.byType(ProductEditScreen), findsOneWidget);
+    await tester.tap(find.byType(BackButton));
+    await tester.pumpAndSettle();
+    expect(find.text('Изменения карточки не сохранены. Выйти без сохранения?'), findsNothing);
+    expect(find.byType(ProductCardScreen), findsOneWidget);
+
+    await unmountApp(tester);
+  });
 }

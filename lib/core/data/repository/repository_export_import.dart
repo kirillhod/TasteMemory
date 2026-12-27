@@ -58,9 +58,26 @@ mixin _ExportOps on _RepositoryCore, _GroupOps, _ProductOps {
           .map(_shoppingItem)
           .toList();
     }
+    // Products created in this group travel even without any verdict yet, so
+    // an editor's new product card reaches the owner on sync (ADR-072).
+    final List<ProductOriginRow> groupOrigins = await (db.select(db.productOrigins)
+          ..where(
+            (t) =>
+                t.space.equalsValue(Space.group) &
+                t.groupId.equals(manifest.groupId),
+          ))
+        .get();
+    // Only truly unrated products: a product with a personal/other-group
+    // verdict is not visible in this group and must not ride along.
+    final Set<String> allVerdictRefs = (await db.select(db.verdicts).get())
+        .map((VerdictRow r) => r.productRef)
+        .toSet();
     final Set<String> refs = <String>{
       ...verdicts.map((Verdict v) => v.productRef),
       ...shoppingItems.map((ShoppingItem i) => i.productRef),
+      ...groupOrigins
+          .map((ProductOriginRow r) => r.productRef)
+          .where((String ref) => !allVerdictRefs.contains(ref)),
     };
     final (List<Product> products, List<CodeAlias> aliases) =
         await _collectProductsAndAliases(refs);
@@ -99,8 +116,19 @@ mixin _ExportOps on _RepositoryCore, _GroupOps, _ProductOps {
           ..where((t) => t.space.equalsValue(Space.personal)))
         .get();
     final List<Verdict> verdicts = rows.map(_verdict).toList();
+    final List<ProductOriginRow> personalOrigins = await (db.select(db.productOrigins)
+          ..where((t) => t.space.equalsValue(Space.personal)))
+        .get();
+    final Set<String> allVerdictRefs = (await db.select(db.verdicts).get())
+        .map((VerdictRow r) => r.productRef)
+        .toSet();
     final (List<Product> products, List<CodeAlias> aliases) =
-        await _collectProductsAndAliases(verdicts.map((Verdict v) => v.productRef).toSet());
+        await _collectProductsAndAliases(<String>{
+          ...verdicts.map((Verdict v) => v.productRef),
+          ...personalOrigins
+              .map((ProductOriginRow r) => r.productRef)
+              .where((String ref) => !allVerdictRefs.contains(ref)),
+        });
     final Set<String> verdictAuthors = verdicts.map((Verdict v) => v.authorId).toSet();
     final Map<String, AuthorProfile> authors = <String, AuthorProfile>{
       me.id: AuthorProfile(id: me.id, name: me.name, emoji: me.emoji, avatar: me.avatar),

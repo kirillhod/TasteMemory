@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -31,9 +33,74 @@ class _ProductEditScreenState extends ConsumerState<ProductEditScreen> {
   final TextEditingController _manufacturer = TextEditingController();
   final TextEditingController _origin = TextEditingController();
   bool _seeded = false;
+  bool _seeding = false;
+  bool _allowPop = false;
   String? _photoPath;
   bool _nameError = false;
   bool _busy = false;
+  String _initialName = '';
+  String _initialBrand = '';
+  String _initialIngredients = '';
+  String _initialAllergens = '';
+  String _initialQuantity = '';
+  String _initialCategories = '';
+  String _initialManufacturer = '';
+  String _initialOrigin = '';
+  String? _initialPhotoPath;
+
+  @override
+  void initState() {
+    super.initState();
+    for (final TextEditingController c in <TextEditingController>[
+      _name,
+      _brand,
+      _ingredients,
+      _allergens,
+      _quantity,
+      _categories,
+      _manufacturer,
+      _origin,
+    ]) {
+      c.addListener(_onFieldChanged);
+    }
+  }
+
+  void _onFieldChanged() {
+    if (!_seeded || _seeding || !mounted) {
+      return;
+    }
+    setState(() {});
+  }
+
+  bool get _dirty =>
+      _name.text != _initialName ||
+      _brand.text != _initialBrand ||
+      _ingredients.text != _initialIngredients ||
+      _allergens.text != _initialAllergens ||
+      _quantity.text != _initialQuantity ||
+      _categories.text != _initialCategories ||
+      _manufacturer.text != _initialManufacturer ||
+      _origin.text != _initialOrigin ||
+      _photoPath != _initialPhotoPath;
+
+  Future<void> _confirmDiscard() async {
+    if (_busy) {
+      return;
+    }
+    final AppLocalizations l10n = AppLocalizations.of(context);
+    final bool discard = await showConfirmDialog(
+      context,
+      title: l10n.settingsUnsavedTitle,
+      body: l10n.productEditUnsavedBody,
+      confirmLabel: l10n.cardUnsavedNoteDiscard,
+      cancelLabel: l10n.cardUnsavedNoteStay,
+    );
+    if (!discard || !mounted) {
+      return;
+    }
+    setState(() => _allowPop = true);
+    Navigator.of(context).pop();
+  }
 
   @override
   void dispose() {
@@ -52,16 +119,18 @@ class _ProductEditScreenState extends ConsumerState<ProductEditScreen> {
     if (_seeded) {
       return;
     }
+    _seeding = true;
+    _name.text = _initialName = product.name;
+    _brand.text = _initialBrand = product.brand ?? '';
+    _ingredients.text = _initialIngredients = product.ingredients ?? '';
+    _allergens.text = _initialAllergens = product.allergens ?? '';
+    _quantity.text = _initialQuantity = product.quantity ?? '';
+    _categories.text = _initialCategories = product.categories ?? '';
+    _manufacturer.text = _initialManufacturer = product.manufacturer ?? '';
+    _origin.text = _initialOrigin = product.origin ?? '';
+    _photoPath = _initialPhotoPath = product.photoPath;
     _seeded = true;
-    _name.text = product.name;
-    _brand.text = product.brand ?? '';
-    _ingredients.text = product.ingredients ?? '';
-    _allergens.text = product.allergens ?? '';
-    _quantity.text = product.quantity ?? '';
-    _categories.text = product.categories ?? '';
-    _manufacturer.text = product.manufacturer ?? '';
-    _origin.text = product.origin ?? '';
-    _photoPath = product.photoPath;
+    _seeding = false;
   }
 
   Future<void> _pickPhoto() async {
@@ -103,6 +172,7 @@ class _ProductEditScreenState extends ConsumerState<ProductEditScreen> {
         return;
       }
       messenger.showSnackBar(SnackBar(content: Text(l10n.productEditSaved)));
+      _allowPop = true;
       navigator.pop();
     } on Object catch (error) {
       if (!mounted) {
@@ -137,6 +207,7 @@ class _ProductEditScreenState extends ConsumerState<ProductEditScreen> {
         return;
       }
       messenger.showSnackBar(SnackBar(content: Text(l10n.productDeleted)));
+      _allowPop = true;
       navigator.pop(true);
     } on Object catch (error) {
       if (!mounted) {
@@ -173,8 +244,26 @@ class _ProductEditScreenState extends ConsumerState<ProductEditScreen> {
     _seed(product);
     final Product preview = product.copyWith(photoPath: _photoPath);
 
-    return Scaffold(
+    return PopScope(
+      canPop: _allowPop || !_dirty,
+      onPopInvokedWithResult: (bool didPop, Object? _) {
+        if (!didPop) {
+          unawaited(_confirmDiscard());
+        }
+      },
+      child: Scaffold(
       appBar: AppBar(title: Text(l10n.productEditTitle)),
+      bottomNavigationBar: SafeArea(
+        top: false,
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(16, 8, 16, 12),
+          child: FilledButton.icon(
+            onPressed: _busy ? null : _save,
+            icon: const Icon(Icons.check),
+            label: Text(l10n.productEditSave),
+          ),
+        ),
+      ),
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: <Widget>[
@@ -278,12 +367,6 @@ class _ProductEditScreenState extends ConsumerState<ProductEditScreen> {
             ),
           ),
           const SizedBox(height: 24),
-          FilledButton.icon(
-            onPressed: _busy ? null : _save,
-            icon: const Icon(Icons.check),
-            label: Text(l10n.productEditSave),
-          ),
-          const SizedBox(height: 12),
           OutlinedButton.icon(
             onPressed: _busy ? null : _deleteProduct,
             style: OutlinedButton.styleFrom(foregroundColor: theme.colorScheme.error),
@@ -291,6 +374,7 @@ class _ProductEditScreenState extends ConsumerState<ProductEditScreen> {
             label: Text(l10n.productDeleteAction),
           ),
         ],
+      ),
       ),
     );
   }

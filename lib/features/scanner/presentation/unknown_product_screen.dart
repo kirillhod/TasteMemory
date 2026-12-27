@@ -243,7 +243,6 @@ class _UnknownProductScreenState extends ConsumerState<UnknownProductScreen> {
               helperText: _isWeight ? null : l10n.unknownNameHelper,
               helperMaxLines: 3,
             ),
-            onSubmitted: (_) => _isWeight ? _addWeightAsNew() : _addGtin(),
           ),
           const SizedBox(height: 16),
           if (_isWeight) ...<Widget>[

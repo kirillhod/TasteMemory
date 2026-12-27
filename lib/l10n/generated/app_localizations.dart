@@ -1439,6 +1439,12 @@ abstract class AppLocalizations {
   /// **'Товар сохранён'**
   String get productEditSaved;
 
+  /// No description provided for @productEditUnsavedBody.
+  ///
+  /// In ru, this message translates to:
+  /// **'Изменения карточки не сохранены. Выйти без сохранения?'**
+  String get productEditUnsavedBody;
+
   /// No description provided for @productDeleteAction.
   ///
   /// In ru, this message translates to:

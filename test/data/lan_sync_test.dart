@@ -114,6 +114,37 @@ void main() {
     );
   });
 
+  test('editor-created unrated group product travels to the owner via author bundle', () async {
+    final _Peer alice = _Peer(tempDocs('tm_lan_unrated_alice_'));
+    final _Peer bob = _Peer(tempDocs('tm_lan_unrated_bob_'));
+    addTearDown(alice.close);
+    addTearDown(bob.close);
+
+    await alice.start('Алиса', withFamily: true);
+    final GroupManifest group = await alice.repo.createGroup(name: 'Семья');
+    await bob.start('Боб');
+    await bob.repo.joinGroup(Invite.fromManifest(group));
+    await bob.repo.setActiveSpace(Space.group);
+    final Product bread = await bob.repo.createManualProduct(name: 'Хлеб без оценки');
+
+    final ExportBundle bobBundle = await bob.repo.buildAuthorExportBundle();
+    expect(bobBundle.verdicts, isEmpty);
+    expect(bobBundle.products.any((Product p) => p.ref == bread.ref), isTrue);
+
+    await alice.repo.importBundle(bobBundle);
+    expect(await alice.repo.productByRef(bread.ref), isNotNull);
+    final Map<String, ({Space space, String groupId})> origins =
+        await alice.repo.watchProductOrigins().first;
+    expect(origins[bread.ref]?.space, Space.group);
+    expect(origins[bread.ref]?.groupId, group.groupId);
+
+    // Personal bundle also keeps unrated personal products (no verdict yet).
+    await alice.repo.setActiveSpace(Space.personal);
+    final Product note = await alice.repo.createManualProduct(name: 'Заметка');
+    final ExportBundle personal = await alice.repo.buildPersonalBackupBundle();
+    expect(personal.products.any((Product p) => p.ref == note.ref), isTrue);
+  });
+
   test('LAN exchange merges author bundles both ways, transfers photos, keeps personal private and is idempotent',
       () async {
     final Directory aliceDocs = tempDocs('tm_lan_alice_');

@@ -755,6 +755,10 @@ class AppLocalizationsRu extends AppLocalizations {
   String get productEditSaved => 'Товар сохранён';
 
   @override
+  String get productEditUnsavedBody =>
+      'Изменения карточки не сохранены. Выйти без сохранения?';
+
+  @override
   String get productDeleteAction => 'Удалить товар';
 
   @override

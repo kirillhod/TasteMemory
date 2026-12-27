@@ -245,6 +245,7 @@
   "productEditBrandLabel": "Brand (optional)",
   "productEditSave": "Save changes",
   "productEditSaved": "Product saved",
+  "productEditUnsavedBody": "Product changes are not saved. Leave without saving?",
   "productDeleteAction": "Delete product",
   "productDeleteTitle": "Delete product?",
   "productDeleteBody": "The product, all verdicts about it, bound codes, the \"To try\" queue entry and shopping-list items will be deleted from this phone. If the product is in a group base on other members' devices, a sync may bring it back.",

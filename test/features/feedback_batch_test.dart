@@ -161,6 +161,34 @@ void main() {
     await unmountApp(tester);
   });
 
+  testWidgets('pressing Enter in the unknown product name does not create it', (
+    WidgetTester tester,
+  ) async {
+    useTallViewport(tester);
+    final TestHarness h = TestHarness();
+    addTearDown(h.close);
+    await h.onboard(withFamily: false);
+
+    await tester.pumpWidget(
+      wrapApp(
+        h,
+        const UnknownProductScreen(
+          code: GtinProductCode('04605825007430', sourceFormat: BarcodeFormat.ean13),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextField), 'Новый товар');
+    await tester.testTextInput.receiveAction(TextInputAction.done);
+    await tester.pumpAndSettle();
+    await settleDatabase(tester);
+
+    expect(await h.repo.productByRef('04605825007430'), isNull);
+    expect(find.byType(UnknownProductScreen), findsOneWidget);
+
+    await unmountApp(tester);
+  });
+
   testWidgets('unknown product screen shows and changes the target context', (
     WidgetTester tester,
   ) async {

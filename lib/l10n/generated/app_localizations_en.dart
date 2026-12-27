@@ -754,6 +754,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get productEditSaved => 'Product saved';
 
   @override
+  String get productEditUnsavedBody =>
+      'Product changes are not saved. Leave without saving?';
+
+  @override
   String get productDeleteAction => 'Delete product';
 
   @override

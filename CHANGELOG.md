@@ -3,6 +3,26 @@
 All release notes, verified build/test records and milestone history for TasteMemory.
 The product overview, setup and commands live in [README.md](README.md).
 
+## v0.46.2 - product edit guard, Enter in new-product name, unrated group products in sync
+
+Feedback fixes: (1) the product edit screen now tracks unsaved text/photo changes
+and asks "Изменения карточки не сохранены. Выйти без сохранения?" on Back/gesture
+before discarding; the "Сохранить изменения" button moved into a persistent
+bottom bar so it is always visible without scrolling (delete stays at the end of
+the form). (2) pressing Enter in the name field of the unknown-product screen no
+longer creates the card and jumps to the verdict — the user can still add a
+photo first. (3) author/group export bundles now also include products created
+in the group without any verdict yet (only truly unrated ones, never products
+with a personal/other-group verdict), and personal backups include unrated
+personal products; editor-added cards reach the owner on LAN sync. Verified
+(2026-12-27): `flutter analyze` clean; 462 tests green (new tests: dirty product
+edit discard/sticky save, Enter in unknown product name, editor unrated group
+product sync; in `product_edit_fields_test.dart`, `feedback_batch_test.dart`,
+`lan_sync_test.dart`); APKs 0.46.2 built - per-ABI (`arm64-v8a`,
+`armeabi-v7a`, `x86_64`) and universal; `arm64-v8a` installed on the test phone
+(`versionName 0.46.2`, `versionCode 2071`) - launch clean; copies
+`TasteMemory-0.46.2-<abi>.apk` and `TasteMemory-0.46.2-universal.apk`.
+
 ## v0.46.1 - archived group in the context chooser, tappable scanner target
 
 The global context chooser ("Куда писать вердикты?") now marks left groups the
