@@ -3,6 +3,18 @@
 All release notes, verified build/test records and milestone history for TasteMemory.
 The product overview, setup and commands live in [README.md](README.md).
 
+## v0.37.1 - larger text in product lists
+
+Feedback: product names in the Catalog list looked too small. Catalog and
+"To try" rows now use an 18 sp semibold product name, a 14 sp brand subtitle
+and 12 sp family-count digits (were 16 sp regular / 12 sp / 11 sp), so product
+lists are easier to scan while the rest of the theme typography stays the
+same. Verified (2026-12-27): `flutter analyze` clean; 397 tests green; APKs
+0.37.1 built - per-ABI (`arm64-v8a` 30.6 MB, `armeabi-v7a` 27.5 MB, `x86_64`
+32.9 MB) and universal (`app-release.apk`, 85.2 MB); `arm64-v8a` installed on
+test phone - launch clean; copies `TasteMemory-0.37.1-<abi>.apk` and
+`TasteMemory-0.37.1-universal.apk`.
+
 ## v0.37.0 - theme and typography design system
 
 `AppTheme` now defines the shared Material 3 design system: a typography
