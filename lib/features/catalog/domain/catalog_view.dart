@@ -40,8 +40,9 @@ class CatalogRow {
 /// or ONLY the active group's rows when [space] is [Space.group] (ADR-056).
 /// [otherVerdictRefs] lists product refs that have opinions in any other
 /// space/group; they stay hidden here unless they also have a verdict in the
-/// active context. Products with no opinions anywhere remain visible in "All"
-/// so a fresh scan/manual add is never hidden.
+/// active context. Products with no opinions anywhere are visible only in
+/// their creation context ([origins], ADR-072): legacy rows without an origin
+/// count as Personal so they never leak into a group.
 List<CatalogRow> buildCatalog({
   required List<Product> products,
   required List<Verdict> verdicts,
@@ -51,6 +52,8 @@ List<CatalogRow> buildCatalog({
   String query = '',
   CatalogFilter filter = CatalogFilter.all,
   Set<String> otherVerdictRefs = const <String>{},
+  Map<String, ({Space space, String groupId})> origins =
+      const <String, ({Space space, String groupId})>{},
 }) {
   final Map<String, List<Verdict>> byProduct = <String, List<Verdict>>{};
   final Set<String> knownRefs = <String>{};
@@ -77,8 +80,18 @@ List<CatalogRow> buildCatalog({
     // Products with opinions in another space stay out of this space; products
     // with no verdict at all (fresh scan/manual add, shopping-list product)
     // remain visible in "All" so adding a product never hides it.
-    if (!knownRefs.contains(product.ref) && anyVerdictRefs.contains(product.ref)) {
-      continue;
+    if (!knownRefs.contains(product.ref)) {
+      if (anyVerdictRefs.contains(product.ref)) {
+        continue;
+      }
+      final ({Space space, String groupId})? origin = origins[product.ref];
+      final bool visible = origin == null
+          ? space == Space.personal
+          : origin.space == space &&
+                (space == Space.personal || origin.groupId == manifest?.groupId);
+      if (!visible) {
+        continue;
+      }
     }
     final List<Verdict> list = byProduct[product.ref] ?? const <Verdict>[];
 

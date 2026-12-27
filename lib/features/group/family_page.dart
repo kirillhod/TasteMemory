@@ -25,6 +25,7 @@ import 'import_flow.dart';
 import 'invite_screen.dart';
 import 'sync_now_screen.dart';
 import 'widgets/context_switcher.dart';
+import 'widgets/read_only_banner.dart';
 import '../../core/ui/app_error.dart';
 
 /// S6 (Phase 1 part): S6.0 when there is no group; otherwise the group panel
@@ -113,6 +114,7 @@ class FamilyPage extends ConsumerWidget {
           child: ListView(
         padding: const EdgeInsets.fromLTRB(16, 8, 16, 32),
         children: <Widget>[
+          const ReadOnlyBanner(),
           Card(
             margin: EdgeInsets.zero,
             child: Padding(

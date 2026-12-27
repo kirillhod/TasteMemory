@@ -3,6 +3,32 @@
 All release notes, verified build/test records and milestone history for TasteMemory.
 The product overview, setup and commands live in [README.md](README.md).
 
+## v0.46.0 - feedback batch: scanner target, shopping re-scan, swipe delete, read-only archive
+
+Feedback fixes (ADR-072, ADR-073): (1) the scanner target chip is now tappable
+and opens the shared context sheet (Personal / any local group); the active
+shopping-list chip stays separate, and the unknown-product screen shows and
+lets the user change the target context. (2) creating an unknown product from
+a scan while a shopping trip is active now adds it to the active list, marks it
+taken with Undo (same flow as a known scanned product), then opens the card.
+(3) catalog rows can be deleted by swiping left with the existing confirmation
+dialog (and a semantics custom action); archived groups get a visible delete
+icon. (4) leaving the active group switches to Personal; a persistent
+read-only banner (with Return / Remove from device) is shown on Catalog, Try,
+Shopping lists/list and Group for left groups and viewers; the create-list
+button stays visible but disabled in a read-only group; `GroupsScreen` puts
+left/non-member groups in a separate "Archive" section with a read-only badge.
+(5) fixed unrated products leaking into another group: a new local-only
+`product_origins` table scopes products without verdicts to the context they
+were created in (legacy rows count as Personal). Archive semantics unchanged
+(leaving keeps a local read-only copy; groups are never duplicated into
+Personal). Verified (2026-12-27): `flutter analyze` clean; 457 tests green (new
+tests in `feedback_batch_test.dart`, updated `groups_screen_test.dart`); APKs
+0.46.0 built - per-ABI (`arm64-v8a`, `armeabi-v7a`, `x86_64`) and universal;
+`arm64-v8a` installed on the test phone (`versionName 0.46.0`,
+`versionCode 2069`) - launch clean; copies `TasteMemory-0.46.0-<abi>.apk` and
+`TasteMemory-0.46.0-universal.apk`.
+
 ## v0.45.0 - compact add button during an active shopping trip
 
 Manual adding is back while a shopping trip is active (ADR-071, per request,

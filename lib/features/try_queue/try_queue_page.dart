@@ -16,6 +16,7 @@ import '../../core/ui/readable_width.dart';
 import '../../core/ui/reminder_time.dart';
 import '../../l10n/generated/app_localizations.dart';
 import '../group/widgets/context_switcher.dart';
+import '../group/widgets/read_only_banner.dart';
 import '../settings/reminders_settings_screen.dart';
 import '../verdict/presentation/product_card_screen.dart';
 
@@ -37,7 +38,11 @@ class TryQueuePage extends ConsumerWidget {
     return Scaffold(
       appBar: AppBar(title: const GroupContextSwitcher()),
       body: ReadableWidth(
-        child: DataStateView(
+        child: Column(
+          children: <Widget>[
+            const ReadOnlyBanner(),
+            Expanded(
+              child: DataStateView(
           loading: isAsyncLoading(<AsyncValue<dynamic>>[entriesAsync, productsAsync]),
           error: firstAsyncError(<AsyncValue<dynamic>>[entriesAsync, productsAsync]),
           onRetry: () {
@@ -66,6 +71,9 @@ class TryQueuePage extends ConsumerWidget {
                     ),
                   ],
                 ),
+            ),
+            ),
+          ],
         ),
       ),
     );

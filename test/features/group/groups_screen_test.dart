@@ -56,8 +56,13 @@ void main() {
     await tester.pumpWidget(wrapApp(h, const GroupsScreen()));
     await settleDatabase(tester);
 
+    Finder menuFor(String name) => find.descendant(
+      of: find.widgetWithText(Card, name),
+      matching: find.byIcon(Icons.more_vert),
+    );
+
     // Edit the first group profile (name, emoji and avatar live in one screen).
-    await tester.tap(find.byIcon(Icons.more_vert).first);
+    await tester.tap(menuFor('Семья'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Изменить группу'));
     await tester.pumpAndSettle();
@@ -74,7 +79,7 @@ void main() {
     await drainSnackBars(tester);
 
     // Leave the group: badge appears; rejoin clears it.
-    await tester.tap(find.byIcon(Icons.more_vert).first);
+    await tester.tap(menuFor('Семья 2'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Выйти из группы'));
     await tester.pumpAndSettle();
@@ -84,7 +89,7 @@ void main() {
     expect(find.text('вышел'), findsOneWidget);
     await drainSnackBars(tester);
 
-    await tester.tap(find.byIcon(Icons.more_vert).first);
+    await tester.tap(menuFor('Семья 2'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Вернуться в группу'));
     await tester.pumpAndSettle();
@@ -92,7 +97,7 @@ void main() {
     await drainSnackBars(tester);
 
     // Leave again, then remove the local copy from the device.
-    await tester.tap(find.byIcon(Icons.more_vert).first);
+    await tester.tap(menuFor('Семья 2'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Выйти из группы'));
     await tester.pumpAndSettle();
@@ -100,7 +105,7 @@ void main() {
     await tester.pumpAndSettle();
     await drainSnackBars(tester);
 
-    await tester.tap(find.byIcon(Icons.more_vert).first);
+    await tester.tap(menuFor('Семья 2'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Убрать с устройства'));
     await tester.pumpAndSettle();

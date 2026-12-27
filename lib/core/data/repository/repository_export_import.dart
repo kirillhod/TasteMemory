@@ -621,6 +621,7 @@ mixin _ExportOps on _RepositoryCore, _GroupOps, _ProductOps {
       int productsAdded = 0, productsUpdated = 0;
       final List<ProductsCompanion> productInserts = <ProductsCompanion>[];
       final List<ProductsCompanion> productUpdates = <ProductsCompanion>[];
+      final List<String> insertedProductRefs = <String>[];
       for (final Product incomingRaw in bundle.products) {
         final Product incoming = _normalizeImportedProduct(
           incomingRaw,
@@ -631,6 +632,7 @@ mixin _ExportOps on _RepositoryCore, _GroupOps, _ProductOps {
         final Product? existing = existingProducts[incoming.ref];
         if (existing == null) {
           productInserts.add(_productCompanion(incoming));
+          insertedProductRefs.add(incoming.ref);
           existingProducts[incoming.ref] = incoming;
           productsAdded++;
         } else {
@@ -793,6 +795,18 @@ mixin _ExportOps on _RepositoryCore, _GroupOps, _ProductOps {
             }
           }
         }
+      }
+
+      // Products without any verdict are scoped to their creation context;
+      // imported rows belong to the bundle's group or to Personal (ADR-072).
+      for (final String ref in insertedProductRefs) {
+        await _ensureProductOrigin(
+          ref,
+          space: incomingManifest != null && targetGroupId.isNotEmpty
+              ? Space.group
+              : Space.personal,
+          groupId: incomingManifest != null ? targetGroupId : '',
+        );
       }
 
       // Per-group freshness (ADR-034): incoming data only refreshes timestamps

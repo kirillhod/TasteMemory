@@ -1077,6 +1077,284 @@ class ProductsCompanion extends UpdateCompanion<ProductRow> {
   }
 }
 
+class $ProductOriginsTable extends ProductOrigins
+    with TableInfo<$ProductOriginsTable, ProductOriginRow> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $ProductOriginsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _productRefMeta = const VerificationMeta(
+    'productRef',
+  );
+  @override
+  late final GeneratedColumn<String> productRef = GeneratedColumn<String>(
+    'product_ref',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES products (ref) ON DELETE CASCADE',
+    ),
+  );
+  @override
+  late final GeneratedColumnWithTypeConverter<Space, String> space =
+      GeneratedColumn<String>(
+        'space',
+        aliasedName,
+        false,
+        type: DriftSqlType.string,
+        requiredDuringInsert: true,
+      ).withConverter<Space>($ProductOriginsTable.$converterspace);
+  static const VerificationMeta _groupIdMeta = const VerificationMeta(
+    'groupId',
+  );
+  @override
+  late final GeneratedColumn<String> groupId = GeneratedColumn<String>(
+    'group_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(''),
+  );
+  @override
+  List<GeneratedColumn> get $columns => [productRef, space, groupId];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'product_origins';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<ProductOriginRow> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('product_ref')) {
+      context.handle(
+        _productRefMeta,
+        productRef.isAcceptableOrUnknown(data['product_ref']!, _productRefMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_productRefMeta);
+    }
+    if (data.containsKey('group_id')) {
+      context.handle(
+        _groupIdMeta,
+        groupId.isAcceptableOrUnknown(data['group_id']!, _groupIdMeta),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {productRef};
+  @override
+  ProductOriginRow map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return ProductOriginRow(
+      productRef: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}product_ref'],
+      )!,
+      space: $ProductOriginsTable.$converterspace.fromSql(
+        attachedDatabase.typeMapping.read(
+          DriftSqlType.string,
+          data['${effectivePrefix}space'],
+        )!,
+      ),
+      groupId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}group_id'],
+      )!,
+    );
+  }
+
+  @override
+  $ProductOriginsTable createAlias(String alias) {
+    return $ProductOriginsTable(attachedDatabase, alias);
+  }
+
+  static JsonTypeConverter2<Space, String, String> $converterspace =
+      const EnumNameConverter<Space>(Space.values);
+}
+
+class ProductOriginRow extends DataClass
+    implements Insertable<ProductOriginRow> {
+  final String productRef;
+  final Space space;
+  final String groupId;
+  const ProductOriginRow({
+    required this.productRef,
+    required this.space,
+    required this.groupId,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['product_ref'] = Variable<String>(productRef);
+    {
+      map['space'] = Variable<String>(
+        $ProductOriginsTable.$converterspace.toSql(space),
+      );
+    }
+    map['group_id'] = Variable<String>(groupId);
+    return map;
+  }
+
+  ProductOriginsCompanion toCompanion(bool nullToAbsent) {
+    return ProductOriginsCompanion(
+      productRef: Value(productRef),
+      space: Value(space),
+      groupId: Value(groupId),
+    );
+  }
+
+  factory ProductOriginRow.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return ProductOriginRow(
+      productRef: serializer.fromJson<String>(json['productRef']),
+      space: $ProductOriginsTable.$converterspace.fromJson(
+        serializer.fromJson<String>(json['space']),
+      ),
+      groupId: serializer.fromJson<String>(json['groupId']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'productRef': serializer.toJson<String>(productRef),
+      'space': serializer.toJson<String>(
+        $ProductOriginsTable.$converterspace.toJson(space),
+      ),
+      'groupId': serializer.toJson<String>(groupId),
+    };
+  }
+
+  ProductOriginRow copyWith({
+    String? productRef,
+    Space? space,
+    String? groupId,
+  }) => ProductOriginRow(
+    productRef: productRef ?? this.productRef,
+    space: space ?? this.space,
+    groupId: groupId ?? this.groupId,
+  );
+  ProductOriginRow copyWithCompanion(ProductOriginsCompanion data) {
+    return ProductOriginRow(
+      productRef: data.productRef.present
+          ? data.productRef.value
+          : this.productRef,
+      space: data.space.present ? data.space.value : this.space,
+      groupId: data.groupId.present ? data.groupId.value : this.groupId,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('ProductOriginRow(')
+          ..write('productRef: $productRef, ')
+          ..write('space: $space, ')
+          ..write('groupId: $groupId')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(productRef, space, groupId);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is ProductOriginRow &&
+          other.productRef == this.productRef &&
+          other.space == this.space &&
+          other.groupId == this.groupId);
+}
+
+class ProductOriginsCompanion extends UpdateCompanion<ProductOriginRow> {
+  final Value<String> productRef;
+  final Value<Space> space;
+  final Value<String> groupId;
+  final Value<int> rowid;
+  const ProductOriginsCompanion({
+    this.productRef = const Value.absent(),
+    this.space = const Value.absent(),
+    this.groupId = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  ProductOriginsCompanion.insert({
+    required String productRef,
+    required Space space,
+    this.groupId = const Value.absent(),
+    this.rowid = const Value.absent(),
+  }) : productRef = Value(productRef),
+       space = Value(space);
+  static Insertable<ProductOriginRow> custom({
+    Expression<String>? productRef,
+    Expression<String>? space,
+    Expression<String>? groupId,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (productRef != null) 'product_ref': productRef,
+      if (space != null) 'space': space,
+      if (groupId != null) 'group_id': groupId,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  ProductOriginsCompanion copyWith({
+    Value<String>? productRef,
+    Value<Space>? space,
+    Value<String>? groupId,
+    Value<int>? rowid,
+  }) {
+    return ProductOriginsCompanion(
+      productRef: productRef ?? this.productRef,
+      space: space ?? this.space,
+      groupId: groupId ?? this.groupId,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (productRef.present) {
+      map['product_ref'] = Variable<String>(productRef.value);
+    }
+    if (space.present) {
+      map['space'] = Variable<String>(
+        $ProductOriginsTable.$converterspace.toSql(space.value),
+      );
+    }
+    if (groupId.present) {
+      map['group_id'] = Variable<String>(groupId.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('ProductOriginsCompanion(')
+          ..write('productRef: $productRef, ')
+          ..write('space: $space, ')
+          ..write('groupId: $groupId, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
 class $VerdictsTable extends Verdicts
     with TableInfo<$VerdictsTable, VerdictRow> {
   @override
@@ -4616,6 +4894,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   _$AppDatabase(QueryExecutor e) : super(e);
   $AppDatabaseManager get managers => $AppDatabaseManager(this);
   late final $ProductsTable products = $ProductsTable(this);
+  late final $ProductOriginsTable productOrigins = $ProductOriginsTable(this);
   late final $VerdictsTable verdicts = $VerdictsTable(this);
   late final $ProductCodesTable productCodes = $ProductCodesTable(this);
   late final $TryItemsTable tryItems = $TryItemsTable(this);
@@ -4631,6 +4910,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   @override
   List<DatabaseSchemaEntity> get allSchemaEntities => [
     products,
+    productOrigins,
     verdicts,
     productCodes,
     tryItems,
@@ -4642,6 +4922,13 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   ];
   @override
   StreamQueryUpdateRules get streamUpdateRules => const StreamQueryUpdateRules([
+    WritePropagation(
+      on: TableUpdateQuery.onTableName(
+        'products',
+        limitUpdateKind: UpdateKind.delete,
+      ),
+      result: [TableUpdate('product_origins', kind: UpdateKind.delete)],
+    ),
     WritePropagation(
       on: TableUpdateQuery.onTableName(
         'products',
@@ -4721,6 +5008,24 @@ typedef $$ProductsTableUpdateCompanionBuilder = ProductsCompanion Function({
 final class $$ProductsTableReferences
     extends BaseReferences<_$AppDatabase, $ProductsTable, ProductRow> {
   $$ProductsTableReferences(super.$_db, super.$_table, super.$_typedResult);
+
+  static MultiTypedResultKey<$ProductOriginsTable, List<ProductOriginRow>>
+  _productOriginsRefsTable(_$AppDatabase db) => MultiTypedResultKey.fromTable(
+    db.productOrigins,
+    aliasName: 'products__ref__product_origins__product_ref',
+  );
+
+  $$ProductOriginsTableProcessedTableManager get productOriginsRefs {
+    final manager = $$ProductOriginsTableTableManager(
+      $_db,
+      $_db.productOrigins,
+    ).filter((f) => f.productRef.ref.sqlEquals($_itemColumn<String>('ref')!));
+
+    final cache = $_typedResult.readTableOrNull(_productOriginsRefsTable($_db));
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
 
   static MultiTypedResultKey<$VerdictsTable, List<VerdictRow>>
   _verdictsRefsTable(_$AppDatabase db) => MultiTypedResultKey.fromTable(
@@ -4903,6 +5208,31 @@ class $$ProductsTableFilterComposer
     column: $table.updatedAt,
     builder: (column) => ColumnFilters(column),
   );
+
+  Expression<bool> productOriginsRefs(
+    Expression<bool> Function($$ProductOriginsTableFilterComposer f) f,
+  ) {
+    final $$ProductOriginsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.ref,
+      referencedTable: $db.productOrigins,
+      getReferencedColumn: (t) => t.productRef,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$ProductOriginsTableFilterComposer(
+            $db: $db,
+            $table: $db.productOrigins,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
 
   Expression<bool> verdictsRefs(
     Expression<bool> Function($$VerdictsTableFilterComposer f) f,
@@ -5186,6 +5516,31 @@ class $$ProductsTableAnnotationComposer
   GeneratedColumn<DateTime> get updatedAt =>
       $composableBuilder(column: $table.updatedAt, builder: (column) => column);
 
+  Expression<T> productOriginsRefs<T extends Object>(
+    Expression<T> Function($$ProductOriginsTableAnnotationComposer a) f,
+  ) {
+    final $$ProductOriginsTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.ref,
+      referencedTable: $db.productOrigins,
+      getReferencedColumn: (t) => t.productRef,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$ProductOriginsTableAnnotationComposer(
+            $db: $db,
+            $table: $db.productOrigins,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
   Expression<T> verdictsRefs<T extends Object>(
     Expression<T> Function($$VerdictsTableAnnotationComposer a) f,
   ) {
@@ -5302,6 +5657,7 @@ class $$ProductsTableTableManager
           (ProductRow, $$ProductsTableReferences),
           ProductRow,
           PrefetchHooks Function({
+            bool productOriginsRefs,
             bool verdictsRefs,
             bool productCodesRefs,
             bool tryItemsRefs,
@@ -5417,6 +5773,7 @@ class $$ProductsTableTableManager
               .toList(),
           prefetchHooksCallback:
               ({
+                productOriginsRefs = false,
                 verdictsRefs = false,
                 productCodesRefs = false,
                 tryItemsRefs = false,
@@ -5425,6 +5782,7 @@ class $$ProductsTableTableManager
                 return PrefetchHooks(
                   db: db,
                   explicitlyWatchedTables: [
+                    if (productOriginsRefs) db.productOrigins,
                     if (verdictsRefs) db.verdicts,
                     if (productCodesRefs) db.productCodes,
                     if (tryItemsRefs) db.tryItems,
@@ -5433,6 +5791,26 @@ class $$ProductsTableTableManager
                   addJoins: null,
                   getPrefetchedDataCallback: (items) async {
                     return [
+                      if (productOriginsRefs)
+                        await $_getPrefetchedDataByColumns<
+                          ProductRow,
+                          $ProductsTable,
+                          ProductOriginRow,
+                          $ProductOriginsTable
+                        >(
+                          currentTable: table,
+                          referencedTable: $$ProductsTableReferences
+                              ._productOriginsRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$ProductsTableReferences(
+                                db,
+                                table,
+                                p0,
+                              ).productOriginsRefs,
+                          currentColumn: 'ref',
+                          referencedColumn: 'product_ref',
+                          typedResults: items,
+                        ),
                       if (verdictsRefs)
                         await $_getPrefetchedDataByColumns<
                           ProductRow,
@@ -5534,11 +5912,297 @@ typedef $$ProductsTableProcessedTableManager =
       (ProductRow, $$ProductsTableReferences),
       ProductRow,
       PrefetchHooks Function({
+        bool productOriginsRefs,
         bool verdictsRefs,
         bool productCodesRefs,
         bool tryItemsRefs,
         bool shoppingListItemsRefs,
       })
+    >;
+typedef $$ProductOriginsTableCreateCompanionBuilder =
+    ProductOriginsCompanion Function({
+      required String productRef,
+      required Space space,
+      Value<String> groupId,
+      Value<int> rowid,
+    });
+typedef $$ProductOriginsTableUpdateCompanionBuilder =
+    ProductOriginsCompanion Function({
+      Value<String> productRef,
+      Value<Space> space,
+      Value<String> groupId,
+      Value<int> rowid,
+    });
+
+final class $$ProductOriginsTableReferences
+    extends
+        BaseReferences<_$AppDatabase, $ProductOriginsTable, ProductOriginRow> {
+  $$ProductOriginsTableReferences(
+    super.$_db,
+    super.$_table,
+    super.$_typedResult,
+  );
+
+  static $ProductsTable _productRefTable(_$AppDatabase db) =>
+      db.products.createAlias('product_origins__product_ref__products__ref');
+
+  $$ProductsTableProcessedTableManager get productRef {
+    final $_column = $_itemColumn<String>('product_ref')!;
+
+    final manager = $$ProductsTableTableManager(
+      $_db,
+      $_db.products,
+    ).filter((f) => f.ref.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_productRefTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+}
+
+class $$ProductOriginsTableFilterComposer
+    extends Composer<_$AppDatabase, $ProductOriginsTable> {
+  $$ProductOriginsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnWithTypeConverterFilters<Space, Space, String> get space =>
+      $composableBuilder(
+        column: $table.space,
+        builder: (column) => ColumnWithTypeConverterFilters(column),
+      );
+
+  ColumnFilters<String> get groupId => $composableBuilder(
+    column: $table.groupId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  $$ProductsTableFilterComposer get productRef {
+    final $$ProductsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.productRef,
+      referencedTable: $db.products,
+      getReferencedColumn: (t) => t.ref,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$ProductsTableFilterComposer(
+            $db: $db,
+            $table: $db.products,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$ProductOriginsTableOrderingComposer
+    extends Composer<_$AppDatabase, $ProductOriginsTable> {
+  $$ProductOriginsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get space => $composableBuilder(
+    column: $table.space,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get groupId => $composableBuilder(
+    column: $table.groupId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  $$ProductsTableOrderingComposer get productRef {
+    final $$ProductsTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.productRef,
+      referencedTable: $db.products,
+      getReferencedColumn: (t) => t.ref,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$ProductsTableOrderingComposer(
+            $db: $db,
+            $table: $db.products,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$ProductOriginsTableAnnotationComposer
+    extends Composer<_$AppDatabase, $ProductOriginsTable> {
+  $$ProductOriginsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumnWithTypeConverter<Space, String> get space =>
+      $composableBuilder(column: $table.space, builder: (column) => column);
+
+  GeneratedColumn<String> get groupId =>
+      $composableBuilder(column: $table.groupId, builder: (column) => column);
+
+  $$ProductsTableAnnotationComposer get productRef {
+    final $$ProductsTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.productRef,
+      referencedTable: $db.products,
+      getReferencedColumn: (t) => t.ref,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$ProductsTableAnnotationComposer(
+            $db: $db,
+            $table: $db.products,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$ProductOriginsTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $ProductOriginsTable,
+          ProductOriginRow,
+          $$ProductOriginsTableFilterComposer,
+          $$ProductOriginsTableOrderingComposer,
+          $$ProductOriginsTableAnnotationComposer,
+          $$ProductOriginsTableCreateCompanionBuilder,
+          $$ProductOriginsTableUpdateCompanionBuilder,
+          (ProductOriginRow, $$ProductOriginsTableReferences),
+          ProductOriginRow,
+          PrefetchHooks Function({bool productRef})
+        > {
+  $$ProductOriginsTableTableManager(
+    _$AppDatabase db,
+    $ProductOriginsTable table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$ProductOriginsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$ProductOriginsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$ProductOriginsTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> productRef = const Value.absent(),
+                Value<Space> space = const Value.absent(),
+                Value<String> groupId = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => ProductOriginsCompanion(
+                productRef: productRef,
+                space: space,
+                groupId: groupId,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String productRef,
+                required Space space,
+                Value<String> groupId = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => ProductOriginsCompanion.insert(
+                productRef: productRef,
+                space: space,
+                groupId: groupId,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$ProductOriginsTable, ProductOriginRow>(table),
+                  $$ProductOriginsTableReferences(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: ({productRef = false}) {
+            return PrefetchHooks(
+              db: db,
+              explicitlyWatchedTables: [],
+              addJoins:
+                  <
+                    T extends TableManagerState<
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic
+                    >
+                  >(state) {
+                    if (productRef) {
+                      state = state.withJoin(
+                        currentTable: table,
+                        currentColumn: table.productRef,
+                        referencedTable: $$ProductOriginsTableReferences
+                            ._productRefTable(db),
+                        referencedColumn: $$ProductOriginsTableReferences
+                            ._productRefTable(db)
+                            .ref,
+                      ) as T;
+                    }
+
+                    return state;
+                  },
+              getPrefetchedDataCallback: (items) async {
+                return [];
+              },
+            );
+          },
+        ),
+      );
+}
+
+typedef $$ProductOriginsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $ProductOriginsTable,
+      ProductOriginRow,
+      $$ProductOriginsTableFilterComposer,
+      $$ProductOriginsTableOrderingComposer,
+      $$ProductOriginsTableAnnotationComposer,
+      $$ProductOriginsTableCreateCompanionBuilder,
+      $$ProductOriginsTableUpdateCompanionBuilder,
+      (ProductOriginRow, $$ProductOriginsTableReferences),
+      ProductOriginRow,
+      PrefetchHooks Function({bool productRef})
     >;
 typedef $$VerdictsTableCreateCompanionBuilder = VerdictsCompanion Function({
   required String authorId,
@@ -8073,6 +8737,8 @@ class $AppDatabaseManager {
   $AppDatabaseManager(this._db);
   $$ProductsTableTableManager get products =>
       $$ProductsTableTableManager(_db, _db.products);
+  $$ProductOriginsTableTableManager get productOrigins =>
+      $$ProductOriginsTableTableManager(_db, _db.productOrigins);
   $$VerdictsTableTableManager get verdicts =>
       $$VerdictsTableTableManager(_db, _db.verdicts);
   $$ProductCodesTableTableManager get productCodes =>

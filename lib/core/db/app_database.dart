@@ -42,6 +42,20 @@ class Products extends Table {
   ];
 }
 
+/// Local context where a product was created. Device-only, never exported or
+/// synced: it scopes products without any verdict to the context they were
+/// created in (ADR-072).
+@DataClassName('ProductOriginRow')
+class ProductOrigins extends Table {
+  TextColumn get productRef =>
+      text().references(Products, #ref, onDelete: KeyAction.cascade)();
+  TextColumn get space => textEnum<Space>()();
+  TextColumn get groupId => text().withDefault(const Constant(''))();
+
+  @override
+  Set<Column<Object>> get primaryKey => <Column<Object>>{productRef};
+}
+
 /// Verdicts of all authors (mine and family) + tombstones.
 ///
 /// A row is never deleted: deletion sets [deleted] and bumps [version].
@@ -182,6 +196,7 @@ class ShoppingListItems extends Table {
 @DriftDatabase(
   tables: <Type>[
     Products,
+    ProductOrigins,
     Verdicts,
     ProductCodes,
     TryItems,

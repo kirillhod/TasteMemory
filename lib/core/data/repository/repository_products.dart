@@ -47,6 +47,7 @@ mixin _ProductOps on _RepositoryCore {
       gtin = gtin14;
       final Product? existing = await productByRef(gtin);
       if (existing != null) {
+        await _ensureProductOrigin(existing.ref);
         return existing;
       }
     }
@@ -62,6 +63,7 @@ mixin _ProductOps on _RepositoryCore {
       updatedAt: now,
     );
     await db.into(db.products).insert(_productCompanion(product));
+    await _ensureProductOrigin(product.ref);
     return product;
   }
 
@@ -89,6 +91,7 @@ mixin _ProductOps on _RepositoryCore {
         updatedAt: now,
       );
       await db.into(db.products).insert(_productCompanion(product));
+      await _ensureProductOrigin(product.ref);
       if (bindCode != null && bindCode.trim().isNotEmpty) {
         await _upsertAlias(
           CodeAlias(

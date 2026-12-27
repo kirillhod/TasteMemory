@@ -1733,6 +1733,30 @@ abstract class AppLocalizations {
   /// **'вышел'**
   String get groupLeftBadge;
 
+  /// No description provided for @groupLeftReadOnlyBadge.
+  ///
+  /// In ru, this message translates to:
+  /// **'только чтение'**
+  String get groupLeftReadOnlyBadge;
+
+  /// No description provided for @groupReadOnlyLeftBanner.
+  ///
+  /// In ru, this message translates to:
+  /// **'Вы вышли из группы — данные доступны только для чтения'**
+  String get groupReadOnlyLeftBanner;
+
+  /// No description provided for @groupReadOnlyViewerBanner.
+  ///
+  /// In ru, this message translates to:
+  /// **'Только чтение — ваша роль в группе: просмотр'**
+  String get groupReadOnlyViewerBanner;
+
+  /// No description provided for @groupArchiveSection.
+  ///
+  /// In ru, this message translates to:
+  /// **'Архив'**
+  String get groupArchiveSection;
+
   /// No description provided for @groupRoleMenu.
   ///
   /// In ru, this message translates to:
@@ -1772,7 +1796,7 @@ abstract class AppLocalizations {
   /// No description provided for @groupLeaveBody.
   ///
   /// In ru, this message translates to:
-  /// **'Ваши вердикты останутся в группе с пометкой «вышел». Вернуться можно в любой момент.'**
+  /// **'Ваши вердикты останутся в группе с пометкой «вышел». Данные останутся на телефоне в режиме чтения; вернуться можно в любой момент, удалить — позже в разделе «Группы».'**
   String get groupLeaveBody;
 
   /// No description provided for @groupLeaveConfirm.

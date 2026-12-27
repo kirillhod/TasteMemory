@@ -1,15 +1,19 @@
+import 'package:flutter/semantics.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/data/setting_keys.dart';
 import '../../../core/models/models.dart';
 import '../../../core/providers.dart';
+import '../../../core/ui/app_error.dart';
+import '../../../core/ui/confirm_dialog.dart';
 import '../../../core/ui/product_thumb.dart';
 import '../../../core/ui/readable_width.dart';
 import '../../../core/ui/verdict_style.dart';
 import '../../../l10n/generated/app_localizations.dart';
 import '../../group/family_empty_state.dart';
 import '../../group/widgets/context_switcher.dart';
+import '../../group/widgets/read_only_banner.dart';
 import '../../settings/backup_reminder.dart';
 import '../../settings/personal_backup.dart';
 import '../../settings/settings_screen.dart';
@@ -77,6 +81,7 @@ class _CatalogPageState extends ConsumerState<CatalogPage> {
       body: ReadableWidth(
         child: Column(
         children: <Widget>[
+          const ReadOnlyBanner(),
           if (familyWithoutGroup)
             const Expanded(child: FamilyEmptyState())
           else ...<Widget>[
@@ -187,8 +192,19 @@ class _CatalogPageState extends ConsumerState<CatalogPage> {
                       itemCount: rows.length,
                       separatorBuilder: (BuildContext _, int _) =>
                           const Divider(height: 1, indent: 76),
-                      itemBuilder: (BuildContext context, int index) =>
-                          _CatalogTile(row: rows[index]),
+                      itemBuilder: (BuildContext context, int index) {
+                        final CatalogRow row = rows[index];
+                        return Dismissible(
+                          key: ValueKey<String>('catalog-${row.product.ref}'),
+                          direction: DismissDirection.endToStart,
+                          background: _DeleteSwipeBackground(label: l10n.productDeleteAction),
+                          confirmDismiss: (DismissDirection _) =>
+                              _confirmDeleteProduct(context, l10n),
+                          onDismissed: (DismissDirection _) =>
+                              _deleteProduct(context, ref, row.product.ref),
+                          child: _CatalogTile(row: row),
+                        );
+                      },
                     ),
             ),
           ],
@@ -219,17 +235,86 @@ Widget _verdictFilterChip(VerdictValue value, String label) {
   );
 }
 
-class _CatalogTile extends StatelessWidget {
+Future<bool> _confirmDeleteProduct(BuildContext context, AppLocalizations l10n) {
+  return showConfirmDialog(
+    context,
+    title: l10n.productDeleteTitle,
+    body: l10n.productDeleteBody,
+    confirmLabel: l10n.productDeleteConfirm,
+    confirmColor: Theme.of(context).colorScheme.error,
+  );
+}
+
+Future<void> _deleteProduct(BuildContext context, WidgetRef ref, String ref_) async {
+  final AppLocalizations l10n = AppLocalizations.of(context);
+  final ScaffoldMessengerState messenger = ScaffoldMessenger.of(context);
+  try {
+    await ref.read(repositoryProvider).deleteProduct(ref_);
+    messenger.showSnackBar(SnackBar(content: Text(l10n.productDeleted)));
+  } on Object catch (error) {
+    messenger.showSnackBar(SnackBar(content: Text(appErrorMessage(l10n, error))));
+  }
+}
+
+class _DeleteSwipeBackground extends StatelessWidget {
+  const _DeleteSwipeBackground({required this.label});
+
+  final String label;
+
+  @override
+  Widget build(BuildContext context) {
+    final ThemeData theme = Theme.of(context);
+    return Container(
+      color: theme.colorScheme.errorContainer,
+      alignment: Alignment.centerRight,
+      padding: const EdgeInsets.symmetric(horizontal: 20),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: <Widget>[
+          Icon(Icons.delete_outline, color: theme.colorScheme.onErrorContainer),
+          const SizedBox(width: 8),
+          Text(
+            label,
+            style: theme.textTheme.labelLarge?.copyWith(
+              color: theme.colorScheme.onErrorContainer,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _CatalogTile extends ConsumerWidget {
   const _CatalogTile({required this.row});
 
   final CatalogRow row;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final AppLocalizations l10n = AppLocalizations.of(context);
     final ThemeData theme = Theme.of(context);
     final bool hasFamily = row.familyCounts.values.any((int count) => count > 0);
 
+    return Semantics(
+      customSemanticsActions: <CustomSemanticsAction, VoidCallback>{
+        CustomSemanticsAction(label: l10n.productDeleteAction): () async {
+          final bool confirmed = await _confirmDeleteProduct(context, l10n);
+          if (confirmed && context.mounted) {
+            await _deleteProduct(context, ref, row.product.ref);
+          }
+        },
+      },
+      child: _buildTile(context, l10n, theme, hasFamily),
+    );
+  }
+
+  Widget _buildTile(
+    BuildContext context,
+    AppLocalizations l10n,
+    ThemeData theme,
+    bool hasFamily,
+  ) {
     return ListTile(
       onTap: () => Navigator.of(context).push(
         MaterialPageRoute<void>(

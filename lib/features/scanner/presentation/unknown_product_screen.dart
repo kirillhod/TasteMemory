@@ -12,7 +12,9 @@ import '../../../core/ui/photo_pick_flow.dart';
 import '../../../core/ui/photo_source_sheet.dart';
 import '../../../core/ui/product_thumb.dart';
 import '../../../l10n/generated/app_localizations.dart';
+import '../../group/widgets/context_switcher.dart';
 import '../../manual/manual_add_screen.dart';
+import '../../shopping/presentation/shopping_scan_flow.dart';
 import '../../verdict/presentation/product_card_screen.dart';
 import '../../../core/ui/app_error.dart';
 
@@ -53,6 +55,22 @@ class _UnknownProductScreenState extends ConsumerState<UnknownProductScreen> {
     );
   }
 
+  /// A product just created from a scan: if a shopping trip is active, the new
+  /// product follows the same flow as a known scanned product (added, marked
+  /// taken, Undo), then the card opens.
+  Future<void> _finishCreated(String productRef) async {
+    // No-op when no shopping trip is active; otherwise adds/marks taken/Undo.
+    await handleShoppingScanProduct(
+      context: context,
+      ref: ref,
+      productRef: productRef,
+    );
+    if (!mounted) {
+      return;
+    }
+    await _openProduct(productRef);
+  }
+
   Future<void> _addGtin() async {
     if (_busy) {
       return;
@@ -72,7 +90,7 @@ class _UnknownProductScreenState extends ConsumerState<UnknownProductScreen> {
         return;
       }
       messenger.showSnackBar(SnackBar(content: Text(l10n.manualSaved)));
-      await _openProduct(product.ref);
+      await _finishCreated(product.ref);
     } on Object catch (error) {
       if (!mounted) {
         return;
@@ -103,7 +121,7 @@ class _UnknownProductScreenState extends ConsumerState<UnknownProductScreen> {
       ),
     );
     if (created != null && mounted) {
-      await _openProduct(created);
+      await _finishCreated(created);
     }
   }
 
@@ -124,7 +142,7 @@ class _UnknownProductScreenState extends ConsumerState<UnknownProductScreen> {
         return;
       }
       messenger.showSnackBar(SnackBar(content: Text(l10n.manualSaved)));
-      await _openProduct(product.ref);
+      await _finishCreated(product.ref);
     } on Object catch (error) {
       if (!mounted) {
         return;
@@ -158,7 +176,7 @@ class _UnknownProductScreenState extends ConsumerState<UnknownProductScreen> {
         return;
       }
       messenger.showSnackBar(SnackBar(content: Text(l10n.codeBound(selected.name))));
-      await _openProduct(selected.ref);
+      await _finishCreated(selected.ref);
     } on Object catch (error) {
       messenger.showSnackBar(SnackBar(content: Text(appErrorMessage(l10n, error))));
     }
@@ -168,6 +186,9 @@ class _UnknownProductScreenState extends ConsumerState<UnknownProductScreen> {
   Widget build(BuildContext context) {
     final AppLocalizations l10n = AppLocalizations.of(context);
     final ThemeData theme = Theme.of(context);
+    final Space activeSpace = ref.watch(activeSpaceProvider);
+    final GroupManifest? manifest = ref.watch(manifestProvider);
+    final String contextName = activeContextName(context, activeSpace, manifest);
     final String codeLabel = _isWeight ? (widget.code as WeightProductCode).code : (widget.code as GtinProductCode).gtin14;
 
     return Scaffold(
@@ -195,6 +216,18 @@ class _UnknownProductScreenState extends ConsumerState<UnknownProductScreen> {
                   ),
                 ),
               ],
+            ),
+          ),
+          const SizedBox(height: 10),
+          Align(
+            alignment: Alignment.centerLeft,
+            child: OutlinedButton.icon(
+              onPressed: () => showContextSwitcherSheet(context, ref),
+              icon: Icon(
+                activeSpace == Space.personal ? Icons.lock_outline : Icons.group_outlined,
+                size: 18,
+              ),
+              label: Text(l10n.contextTargetLabel(contextName)),
             ),
           ),
           const SizedBox(height: 14),

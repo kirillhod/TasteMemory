@@ -465,44 +465,47 @@ class _ScannerTabState extends ConsumerState<ScannerTab> with WidgetsBindingObse
                       alignment: Alignment.topLeft,
                       child: Padding(
                         padding: const EdgeInsets.all(12),
-                        child: IgnorePointer(
-                          child: Container(
-                            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-                            decoration: BoxDecoration(
-                              color: ScannerColors.scrim,
-                              borderRadius: BorderRadius.circular(AppRadii.pill),
-                              border: Border.all(color: ScannerColors.outline),
-                            ),
-                            child: Row(
-                              mainAxisSize: MainAxisSize.min,
-                              children: <Widget>[
-                                Icon(
-                                  inviteMode
-                                      ? Icons.qr_code_2
-                                      : activeShoppingList != null
-                                      ? Icons.shopping_cart_checkout
-                                      : Icons.group_outlined,
-                                  color: ScannerColors.onSurface,
-                                  size: 16,
-                                ),
-                                const SizedBox(width: 6),
-                                ConstrainedBox(
-                                  constraints: const BoxConstraints(maxWidth: 240),
-                                  child: Text(
-                                    inviteMode
-                                        ? l10n.joinQrTitle
-                                        : activeShoppingList != null
-                                        ? l10n.shoppingScannerBanner(activeShoppingList.name)
-                                        : l10n.contextTargetLabel(contextName),
-                                    overflow: TextOverflow.ellipsis,
-                                    style: scannerTheme.textTheme.labelSmall?.copyWith(
+                        child: Column(
+                          mainAxisSize: MainAxisSize.min,
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: <Widget>[
+                            if (inviteMode)
+                              _ScannerPill(
+                                icon: Icons.qr_code_2,
+                                label: l10n.joinQrTitle,
+                                style: scannerTheme.textTheme.labelSmall,
+                              )
+                            else ...<Widget>[
+                              Semantics(
+                                button: true,
+                                label: l10n.contextTargetLabel(contextName),
+                                child: InkWell(
+                                  borderRadius: BorderRadius.circular(AppRadii.pill),
+                                  onTap: () => unawaited(showContextSwitcherSheet(context, ref)),
+                                  child: _ScannerPill(
+                                    icon: ref.watch(activeSpaceProvider) == Space.personal
+                                        ? Icons.lock_outline
+                                        : Icons.group_outlined,
+                                    label: l10n.contextTargetLabel(contextName),
+                                    style: scannerTheme.textTheme.labelSmall,
+                                    trailing: const Icon(
+                                      Icons.arrow_drop_down,
                                       color: ScannerColors.onSurface,
+                                      size: 18,
                                     ),
                                   ),
                                 ),
+                              ),
+                              if (activeShoppingList != null) ...<Widget>[
+                                const SizedBox(height: 6),
+                                _ScannerPill(
+                                  icon: Icons.shopping_cart_checkout,
+                                  label: l10n.shoppingScannerBanner(activeShoppingList.name),
+                                  style: scannerTheme.textTheme.labelSmall,
+                                ),
                               ],
-                            ),
-                          ),
+                            ],
+                          ],
                         ),
                       ),
                     ),
@@ -868,6 +871,48 @@ class _CameraErrorView extends StatelessWidget {
             ),
           ),
         ),
+      ),
+    );
+  }
+}
+
+class _ScannerPill extends StatelessWidget {
+  const _ScannerPill({
+    required this.icon,
+    required this.label,
+    required this.style,
+    this.trailing,
+  });
+
+  final IconData icon;
+  final String label;
+  final TextStyle? style;
+  final Widget? trailing;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+      decoration: BoxDecoration(
+        color: ScannerColors.scrim,
+        borderRadius: BorderRadius.circular(AppRadii.pill),
+        border: Border.all(color: ScannerColors.outline),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: <Widget>[
+          Icon(icon, color: ScannerColors.onSurface, size: 16),
+          const SizedBox(width: 6),
+          ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 240),
+            child: Text(
+              label,
+              overflow: TextOverflow.ellipsis,
+              style: style?.copyWith(color: ScannerColors.onSurface),
+            ),
+          ),
+          ?trailing,
+        ],
       ),
     );
   }

@@ -198,6 +198,13 @@ final StreamProvider<List<Verdict>> verdictsProvider = StreamProvider<List<Verdi
   );
 });
 
+/// Local creation context of products (ADR-072): scopes rows without any
+/// verdict to the space/group where they were created.
+final StreamProvider<Map<String, ({Space space, String groupId})>> productOriginsProvider =
+    StreamProvider<Map<String, ({Space space, String groupId})>>(
+      (Ref ref) => ref.watch(repositoryProvider).watchProductOrigins(),
+    );
+
 /// Every verdict row across spaces/groups (catalog visibility needs to know
 /// whether a product has opinions in another space).
 final StreamProvider<List<Verdict>> allVerdictsProvider = StreamProvider<List<Verdict>>(
@@ -541,8 +548,10 @@ final Provider<List<CatalogRow>> catalogRowsProvider = Provider<List<CatalogRow>
   // verdicts or family opinions (ADR-056).
   final List<Verdict>? verdicts = ref.watch(verdictsProvider).value;
   final List<Verdict>? allVerdicts = ref.watch(allVerdictsProvider).value;
+  final Map<String, ({Space space, String groupId})>? origins =
+      ref.watch(productOriginsProvider).value;
   final AuthorProfile? me = ref.watch(myProfileProvider);
-  if (products == null || verdicts == null || allVerdicts == null || me == null) {
+  if (products == null || verdicts == null || allVerdicts == null || origins == null || me == null) {
     return const <CatalogRow>[];
   }
   final Space space = ref.watch(activeSpaceProvider);
@@ -554,6 +563,7 @@ final Provider<List<CatalogRow>> catalogRowsProvider = Provider<List<CatalogRow>
     products: products,
     verdicts: verdicts,
     otherVerdictRefs: <String>{for (final Verdict v in allVerdicts) v.productRef},
+    origins: origins,
     myId: me.id,
     space: space,
     manifest: manifest,
@@ -568,8 +578,10 @@ final Provider<bool> catalogHasAnyRowsProvider = Provider<bool>((Ref ref) {
   final List<Product>? products = ref.watch(productsProvider).value;
   final List<Verdict>? verdicts = ref.watch(verdictsProvider).value;
   final List<Verdict>? allVerdicts = ref.watch(allVerdictsProvider).value;
+  final Map<String, ({Space space, String groupId})>? origins =
+      ref.watch(productOriginsProvider).value;
   final AuthorProfile? me = ref.watch(myProfileProvider);
-  if (products == null || verdicts == null || allVerdicts == null || me == null) {
+  if (products == null || verdicts == null || allVerdicts == null || origins == null || me == null) {
     return false;
   }
   final Space space = ref.watch(activeSpaceProvider);
@@ -581,6 +593,7 @@ final Provider<bool> catalogHasAnyRowsProvider = Provider<bool>((Ref ref) {
     products: products,
     verdicts: verdicts,
     otherVerdictRefs: <String>{for (final Verdict v in allVerdicts) v.productRef},
+    origins: origins,
     myId: me.id,
     space: space,
     manifest: manifest,

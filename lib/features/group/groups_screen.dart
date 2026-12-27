@@ -46,17 +46,44 @@ class GroupsScreen extends ConsumerWidget {
               ),
             ),
             const SizedBox(height: 12),
-          ] else
+          ] else ...<Widget>[
             for (final GroupManifest manifest in manifests)
-              _GroupCard(
-                manifest: manifest,
-                me: me,
-                isActive:
-                    activeSpace == Space.group && activeGroupId == manifest.groupId,
-                onSelect: () => _select(context, ref, manifest),
-                onAction: (_GroupAction action) =>
-                    _handleAction(context, ref, manifest, action),
+              if (!_isArchived(manifest, me))
+                _GroupCard(
+                  manifest: manifest,
+                  me: me,
+                  isActive:
+                      activeSpace == Space.group && activeGroupId == manifest.groupId,
+                  archived: false,
+                  onSelect: () => _select(context, ref, manifest),
+                  onAction: (_GroupAction action) =>
+                      _handleAction(context, ref, manifest, action),
+                ),
+            if (manifests.any((GroupManifest m) => _isArchived(m, me))) ...<Widget>[
+              Padding(
+                padding: const EdgeInsets.fromLTRB(4, 8, 4, 8),
+                child: Text(
+                  l10n.groupArchiveSection,
+                  style: theme.textTheme.titleSmall?.copyWith(
+                    color: theme.colorScheme.onSurfaceVariant,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
               ),
+              for (final GroupManifest manifest in manifests)
+                if (_isArchived(manifest, me))
+                  _GroupCard(
+                    manifest: manifest,
+                    me: me,
+                    isActive:
+                        activeSpace == Space.group && activeGroupId == manifest.groupId,
+                    archived: true,
+                    onSelect: () => _select(context, ref, manifest),
+                    onAction: (_GroupAction action) =>
+                        _handleAction(context, ref, manifest, action),
+                  ),
+            ],
+          ],
           const SizedBox(height: 12),
           Wrap(
             spacing: 8,
@@ -133,11 +160,17 @@ class GroupsScreen extends ConsumerWidget {
   }
 }
 
+bool _isArchived(GroupManifest manifest, AuthorProfile? me) {
+  final GroupMember? mine = me == null ? null : manifest.memberById(me.id);
+  return mine == null || mine.leftAt != null;
+}
+
 class _GroupCard extends StatelessWidget {
   const _GroupCard({
     required this.manifest,
     required this.me,
     required this.isActive,
+    required this.archived,
     required this.onSelect,
     required this.onAction,
   });
@@ -145,6 +178,7 @@ class _GroupCard extends StatelessWidget {
   final GroupManifest manifest;
   final AuthorProfile? me;
   final bool isActive;
+  final bool archived;
   final VoidCallback onSelect;
   final ValueChanged<_GroupAction> onAction;
 
@@ -157,6 +191,7 @@ class _GroupCard extends StatelessWidget {
 
     return Card(
       margin: const EdgeInsets.only(bottom: 10),
+      color: archived ? theme.colorScheme.surfaceContainerLow : null,
       child: ListTile(
         onTap: onSelect,
         contentPadding: const EdgeInsets.fromLTRB(16, 6, 4, 6),
@@ -180,12 +215,18 @@ class _GroupCard extends StatelessWidget {
                 color: theme.colorScheme.primaryContainer,
                 onColor: theme.colorScheme.onPrimaryContainer,
               ),
-            if (iLeft)
+            if (iLeft) ...<Widget>[
               StatusBadge(
                 text: l10n.groupLeftBadge,
                 color: theme.colorScheme.errorContainer,
                 onColor: theme.colorScheme.onErrorContainer,
               ),
+              StatusBadge(
+                text: l10n.groupLeftReadOnlyBadge,
+                color: theme.colorScheme.surfaceContainerHighest,
+                onColor: theme.colorScheme.onSurfaceVariant,
+              ),
+            ],
           ],
         ),
         subtitle: Text(
@@ -194,7 +235,16 @@ class _GroupCard extends StatelessWidget {
             l10n.groupMembersCount(manifest.members.length),
           ].join(' · '),
         ),
-        trailing: PopupMenuButton<_GroupAction>(
+        trailing: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: <Widget>[
+            if (archived)
+              IconButton(
+                tooltip: l10n.groupRemoveAction,
+                icon: const Icon(Icons.delete_outline),
+                onPressed: () => onAction(_GroupAction.remove),
+              ),
+            PopupMenuButton<_GroupAction>(
           tooltip: l10n.groupActionsMenu,
           icon: const Icon(Icons.more_vert),
           onSelected: onAction,
@@ -253,6 +303,8 @@ class _GroupCard extends StatelessWidget {
                   title: Text(l10n.groupRemoveAction),
                 ),
               ),
+          ],
+        ),
           ],
         ),
       ),

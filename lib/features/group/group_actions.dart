@@ -23,7 +23,14 @@ Future<void> leaveGroupFlow(
     return;
   }
   final ScaffoldMessengerState messenger = ScaffoldMessenger.of(context);
+  final String? activeGroupId = ref.read(activeGroupIdProvider);
+  final Space activeSpace = ref.read(activeSpaceProvider);
   await ref.read(repositoryProvider).leaveGroup(groupId: manifest.groupId);
+  // Leaving the group I am currently viewing must not strand me in its
+  // read-only archive: switch to Personal, the archive stays in Groups.
+  if (activeSpace == Space.group && activeGroupId == manifest.groupId) {
+    ref.read(spaceSelectionProvider.notifier).select(Space.personal);
+  }
   messenger.showSnackBar(SnackBar(content: Text(l10n.groupLeftDone)));
 }
 

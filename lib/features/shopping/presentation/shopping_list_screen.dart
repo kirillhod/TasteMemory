@@ -14,6 +14,7 @@ import '../../../core/ui/product_thumb.dart';
 import '../../../core/ui/readable_width.dart';
 import '../../../core/ui/verdict_style.dart';
 import '../../../l10n/generated/app_localizations.dart';
+import '../../group/widgets/read_only_banner.dart';
 import '../../verdict/presentation/product_card_screen.dart';
 import 'shopping_actions.dart';
 import 'shopping_review_sheet.dart';
@@ -401,6 +402,7 @@ class _ShoppingListScreenState extends ConsumerState<ShoppingListScreen> {
           },
           child: Column(
         children: <Widget>[
+          const ReadOnlyBanner(),
           Expanded(
             child: items.isEmpty
                 ? _EmptyList(

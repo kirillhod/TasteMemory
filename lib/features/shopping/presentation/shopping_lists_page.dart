@@ -11,6 +11,7 @@ import '../../../core/ui/data_state_view.dart';
 import '../../../core/ui/readable_width.dart';
 import '../../../l10n/generated/app_localizations.dart';
 import '../../group/widgets/context_switcher.dart';
+import '../../group/widgets/read_only_banner.dart';
 import 'shopping_actions.dart';
 import 'shopping_list_screen.dart';
 import '../../../core/ui/app_error.dart';
@@ -123,6 +124,7 @@ class _ShoppingListsPageState extends ConsumerState<ShoppingListsPage> {
       body: ReadableWidth(
         child: Column(
           children: <Widget>[
+            const ReadOnlyBanner(),
             Expanded(
               child: lists.isEmpty
                   ? _EmptyShoppingLists(onCreate: canCreate ? _create : null)
@@ -142,7 +144,7 @@ class _ShoppingListsPageState extends ConsumerState<ShoppingListsPage> {
                       ],
                     ),
             ),
-            if (lists.isNotEmpty && canCreate)
+            if (lists.isNotEmpty)
               SafeArea(
                 top: false,
                 child: Padding(
@@ -150,7 +152,7 @@ class _ShoppingListsPageState extends ConsumerState<ShoppingListsPage> {
                   child: SizedBox(
                     width: double.infinity,
                     child: FilledButton.icon(
-                      onPressed: _create,
+                      onPressed: canCreate ? _create : null,
                       icon: const Icon(Icons.playlist_add),
                       label: Text(l10n.shoppingCreateAction),
                     ),

@@ -51,7 +51,7 @@ class GroupContextSwitcher extends ConsumerWidget {
 
     return InkWell(
       borderRadius: BorderRadius.circular(AppRadii.sm),
-      onTap: () => unawaited(_openSheet(context, ref)),
+      onTap: () => unawaited(showContextSwitcherSheet(context, ref)),
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 4),
         child: Row(
@@ -80,50 +80,53 @@ class GroupContextSwitcher extends ConsumerWidget {
     );
   }
 
-  Future<void> _openSheet(BuildContext context, WidgetRef ref) async {
-    final _ContextChoice? choice = await showModalBottomSheet<_ContextChoice>(
-      context: context,
-      showDragHandle: true,
-      builder: (BuildContext sheetContext) => const _ContextSheet(),
-    );
-    if (choice == null || !context.mounted) {
-      return;
-    }
-    if (choice.action == 'groups') {
-      await Navigator.of(context).push(
-        MaterialPageRoute<void>(builder: (BuildContext _) => const GroupsScreen()),
-      );
-      return;
-    }
-    if (choice.action == 'create') {
-      await Navigator.of(context).push(
-        MaterialPageRoute<void>(builder: (BuildContext _) => const CreateFamilyScreen()),
-      );
-      return;
-    }
-    if (choice.action == 'join') {
-      await Navigator.of(context).push(
-        MaterialPageRoute<void>(builder: (BuildContext _) => const JoinQrScreen()),
-      );
-      return;
-    }
-    if (choice.action == 'paste') {
-      await pasteInviteLinkFlow(context);
-      return;
-    }
-    if (choice.action == 'import') {
-      await startImportFlow(context, ref);
-      return;
-    }
-    if (choice.value != null) {
-      final TasteMemoryRepository repo = ref.read(repositoryProvider);
-      await repo.setActiveGroup(choice.value!.groupId);
-      ref.read(spaceSelectionProvider.notifier).select(Space.group);
-      return;
-    }
-    // Personal choice (value == null, action == null).
-    ref.read(spaceSelectionProvider.notifier).select(Space.personal);
+}
+
+/// Opens the shared context chooser (Personal or any local group). Used by the
+/// app-bar switcher, the scanner's target chip and the unknown-product screen.
+Future<void> showContextSwitcherSheet(BuildContext context, WidgetRef ref) async {
+  final _ContextChoice? choice = await showModalBottomSheet<_ContextChoice>(
+    context: context,
+    showDragHandle: true,
+    builder: (BuildContext sheetContext) => const _ContextSheet(),
+  );
+  if (choice == null || !context.mounted) {
+    return;
   }
+  if (choice.action == 'groups') {
+    await Navigator.of(context).push(
+      MaterialPageRoute<void>(builder: (BuildContext _) => const GroupsScreen()),
+    );
+    return;
+  }
+  if (choice.action == 'create') {
+    await Navigator.of(context).push(
+      MaterialPageRoute<void>(builder: (BuildContext _) => const CreateFamilyScreen()),
+    );
+    return;
+  }
+  if (choice.action == 'join') {
+    await Navigator.of(context).push(
+      MaterialPageRoute<void>(builder: (BuildContext _) => const JoinQrScreen()),
+    );
+    return;
+  }
+  if (choice.action == 'paste') {
+    await pasteInviteLinkFlow(context);
+    return;
+  }
+  if (choice.action == 'import') {
+    await startImportFlow(context, ref);
+    return;
+  }
+  if (choice.value != null) {
+    final TasteMemoryRepository repo = ref.read(repositoryProvider);
+    await repo.setActiveGroup(choice.value!.groupId);
+    ref.read(spaceSelectionProvider.notifier).select(Space.group);
+    return;
+  }
+  // Personal choice (value == null, action == null).
+  ref.read(spaceSelectionProvider.notifier).select(Space.personal);
 }
 
 class _ContextSheet extends ConsumerWidget {

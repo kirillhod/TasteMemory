@@ -921,6 +921,20 @@ class AppLocalizationsEn extends AppLocalizations {
   String get groupLeftBadge => 'left';
 
   @override
+  String get groupLeftReadOnlyBadge => 'read-only';
+
+  @override
+  String get groupReadOnlyLeftBanner =>
+      'You left the group — data is read-only';
+
+  @override
+  String get groupReadOnlyViewerBanner =>
+      'Read-only — your role in this group is viewer';
+
+  @override
+  String get groupArchiveSection => 'Archive';
+
+  @override
   String get groupRoleMenu => 'Change role';
 
   @override
@@ -942,7 +956,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get groupLeaveBody =>
-      'Your verdicts stay in the group with a “left” badge. You can rejoin at any time.';
+      'Your verdicts stay in the group with a “left” badge. The data stays on this phone in read-only mode; you can rejoin at any time and remove it later in Groups.';
 
   @override
   String get groupLeaveConfirm => 'Leave';

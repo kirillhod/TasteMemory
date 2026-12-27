@@ -1722,6 +1722,57 @@ go to "Open questions". Do not repeat release notes here.
   of Finish, 48 dp, opens the sheet and adds) and `accessible_controls_test` (active
   row fits 200% text without overflow); SPEC S9 updated; no data/ARB change.
 
+## ADR-072. Unrated products are scoped to their creation context (v0.46.0)
+
+- **Date:** 2026-12-27
+- **Status:** accepted (bugfix against the "products with no opinions anywhere
+  still appear in All" rule of ADR-056)
+- **Decision:** add a local-only `product_origins` table (`product_ref` PK,
+  `space`, `group_id`), never exported or synced. `quickAddProduct`,
+  `createManualProduct` and new rows inserted by `importBundle` record the write
+  context once (first context wins on re-scan of an existing product; imported
+  group-bundle rows get that group, personal backups get Personal). `buildCatalog`
+  / `catalogHasAnyRowsProvider` show a product without any verdict row only in
+  its origin context; legacy rows with no origin row count as Personal so they
+  never leak into a group. Products with verdicts keep the ADR-056 verdict-scoped
+  visibility.
+- **Why:** a product created from the scanner (quick/manual add) has no verdict
+  yet; the old rule showed it in every context, so a freshly created empty group
+  displayed products created in another group or in Personal.
+- **Consequences:** deleting a group keeps origin rows pointing at the removed
+  group (those orphan products stay hidden unless rated elsewhere); schema v1
+  gains the table (pre-release, fresh `onCreate` only). Tests:
+  `feedback_batch_test` (personal- and group-created unrated products absent from
+  a new group, visible in their own group).
+
+## ADR-073. Feedback batch: scanner target, shopping re-scan, swipe delete, read-only archive (v0.46.0)
+
+- **Date:** 2026-12-27
+- **Status:** accepted (owner-approved plan)
+- **Decision:** (1) the scanner's target chip is interactive and opens the shared
+  context sheet (`showContextSwitcherSheet`), the shopping-list chip stays a
+  separate non-interactive pill; `UnknownProductScreen` shows the target context
+  and lets the user switch it. (2) after any scan-driven product creation
+  (quick add, manual with photo, weight new/bind) the screen calls
+  `handleShoppingScanProduct` (no-op without an active trip) so the product is
+  added to the active list, marked taken with Undo, then the card opens.
+  (3) catalog rows support swipe end-to-start delete with the existing
+  confirmation dialog (and a semantics custom action); archived groups in
+  `GroupsScreen` get a visible delete icon and a separate "Archive" section.
+  (4) leaving the active group switches the context to Personal; a persistent
+  `ReadOnlyBanner` on Catalog, Try, Shopping lists/list screen and Group shows
+  "left — read-only" / viewer notice with Return/Remove actions; the shopping
+  create button stays visible but disabled in a read-only group. Archive
+  semantics themselves are unchanged (owner decision: leave keeps a local
+  read-only copy; groups never duplicate into Personal).
+- **Why:** feedback: no target choice in the scanner; unknown product missed the
+  active shopping list; delete product took 4 taps; left groups looked active
+  and blocked actions silently; group delete was hidden.
+- **Consequences:** group list order changes (active groups first, then
+  Archive); groups tests target cards by name. Tests: `feedback_batch_test`
+  (unknown creation adds taken item; leave switches to Personal + banner;
+  unknown screen target switch; swipe delete) and updated `groups_screen_test`.
+
 ## Open questions
 
 Only open questions stay here; closed ones (Q1, Q2, Q3, Q4, Q5, Q6, Q7, Q8, Q9, Q10) are

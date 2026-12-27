@@ -922,6 +922,20 @@ class AppLocalizationsRu extends AppLocalizations {
   String get groupLeftBadge => 'вышел';
 
   @override
+  String get groupLeftReadOnlyBadge => 'только чтение';
+
+  @override
+  String get groupReadOnlyLeftBanner =>
+      'Вы вышли из группы — данные доступны только для чтения';
+
+  @override
+  String get groupReadOnlyViewerBanner =>
+      'Только чтение — ваша роль в группе: просмотр';
+
+  @override
+  String get groupArchiveSection => 'Архив';
+
+  @override
   String get groupRoleMenu => 'Изменить роль';
 
   @override
@@ -943,7 +957,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get groupLeaveBody =>
-      'Ваши вердикты останутся в группе с пометкой «вышел». Вернуться можно в любой момент.';
+      'Ваши вердикты останутся в группе с пометкой «вышел». Данные останутся на телефоне в режиме чтения; вернуться можно в любой момент, удалить — позже в разделе «Группы».';
 
   @override
   String get groupLeaveConfirm => 'Выйти';
