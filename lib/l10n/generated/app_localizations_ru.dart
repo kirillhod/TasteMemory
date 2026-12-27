@@ -1329,6 +1329,13 @@ class AppLocalizationsRu extends AppLocalizations {
   String get settingsProfileSaved => 'Профиль сохранён';
 
   @override
+  String get settingsUnsavedTitle => 'Есть несохранённые изменения';
+
+  @override
+  String get settingsUnsavedBody =>
+      'Изменения профиля или названия группы не сохранены. Выйти без сохранения?';
+
+  @override
   String get settingsGroupSection => 'Группа';
 
   @override

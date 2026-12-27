@@ -2368,6 +2368,18 @@ abstract class AppLocalizations {
   /// **'Профиль сохранён'**
   String get settingsProfileSaved;
 
+  /// No description provided for @settingsUnsavedTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Есть несохранённые изменения'**
+  String get settingsUnsavedTitle;
+
+  /// No description provided for @settingsUnsavedBody.
+  ///
+  /// In ru, this message translates to:
+  /// **'Изменения профиля или названия группы не сохранены. Выйти без сохранения?'**
+  String get settingsUnsavedBody;
+
   /// No description provided for @settingsGroupSection.
   ///
   /// In ru, this message translates to:

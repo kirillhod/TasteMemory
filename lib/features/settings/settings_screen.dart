@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
@@ -10,6 +12,7 @@ import '../../core/providers.dart';
 import '../../core/reminders/reminder_window.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/ui/avatar_picker.dart';
+import '../../core/ui/confirm_dialog.dart';
 import '../../core/ui/reminder_time.dart';
 import '../../core/ui/emoji_input.dart';
 import '../../l10n/generated/app_localizations.dart';
@@ -45,6 +48,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
   bool _groupBusy = false;
   bool _seeded = false;
   bool _busy = false;
+  bool _allowPop = false;
   bool _scrolledToInitialSection = false;
 
   @override
@@ -213,6 +217,37 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     await backupPersonalFlow(context, ref, withPhotos: true);
   }
 
+  bool _profileDirty(AuthorProfile? me) {
+    if (me == null) {
+      return false;
+    }
+    final String emoji = _emoji.text.trim().isEmpty
+        ? normalizeEmoji(me.emoji)
+        : normalizeEmoji(_emoji.text);
+    return _name.text.trim() != me.name.trim() ||
+        emoji != normalizeEmoji(me.emoji) ||
+        _avatar != me.avatar;
+  }
+
+  bool _groupDirty(GroupManifest? manifest) =>
+      manifest != null && _groupName.text.trim() != manifest.name.trim();
+
+  Future<void> _confirmDiscard() async {
+    final AppLocalizations l10n = AppLocalizations.of(context);
+    final bool discard = await showConfirmDialog(
+      context,
+      title: l10n.settingsUnsavedTitle,
+      body: l10n.settingsUnsavedBody,
+      confirmLabel: l10n.cardUnsavedNoteDiscard,
+      cancelLabel: l10n.cardUnsavedNoteStay,
+    );
+    if (!discard || !mounted) {
+      return;
+    }
+    setState(() => _allowPop = true);
+    Navigator.of(context).pop();
+  }
+
   @override
   Widget build(BuildContext context) {
     final AppLocalizations l10n = AppLocalizations.of(context);
@@ -238,6 +273,9 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     final ThemeMode themeMode = ref.watch(appThemeModeProvider);
     final AppAccent currentAccent = ref.watch(appAccentProvider);
     final BackupReminderStatus backupReminder = ref.watch(backupReminderProvider);
+    final bool profileDirty = _profileDirty(me);
+    final bool groupDirty = _groupDirty(manifest);
+    final bool hasUnsaved = profileDirty || groupDirty;
 
     Widget buildReminderSection() {
       return Column(
@@ -311,9 +349,16 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
       );
     }
 
-    return Scaffold(
-      appBar: AppBar(title: Text(l10n.settingsTitle)),
-      body: SingleChildScrollView(
+    return PopScope(
+      canPop: _allowPop || !hasUnsaved,
+      onPopInvokedWithResult: (bool didPop, Object? _) {
+        if (!didPop) {
+          unawaited(_confirmDiscard());
+        }
+      },
+      child: Scaffold(
+        appBar: AppBar(title: Text(l10n.settingsTitle)),
+        body: SingleChildScrollView(
         controller: _scroll,
         padding: const EdgeInsets.fromLTRB(16, 8, 16, 32),
         child: Column(
@@ -336,6 +381,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
               Expanded(
                 child: TextField(
                   controller: _name,
+                  onChanged: (_) => setState(() {}),
                   decoration: InputDecoration(
                     labelText: l10n.settingsNameLabel,
                     border: const OutlineInputBorder(),
@@ -363,7 +409,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
           Align(
             alignment: Alignment.centerRight,
             child: FilledButton.tonal(
-              onPressed: me == null || _busy ? null : () => _saveProfile(me),
+              onPressed: me == null || _busy || !profileDirty ? null : () => _saveProfile(me),
               child: Text(l10n.settingsSaveProfile),
             ),
           ),
@@ -384,6 +430,8 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
               onChanged: (_) {
                 if (_groupError) {
                   setState(() => _groupError = false);
+                } else {
+                  setState(() {});
                 }
               },
             ),
@@ -399,7 +447,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
             Align(
               alignment: Alignment.centerRight,
               child: FilledButton.tonal(
-                onPressed: _groupBusy ? null : _saveGroupName,
+                onPressed: _groupBusy || !groupDirty ? null : _saveGroupName,
                 child: Text(l10n.settingsSaveGroup),
               ),
             ),
@@ -469,10 +517,10 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                 ? l10n.settingsBackupNever
                 : (backupReminder.due
                       ? l10n.settingsBackupLastOverdue(
-                          _formatBackupDate(backupReminder.lastBackupAt!.toLocal()),
+                          _formatBackupDate(context, backupReminder.lastBackupAt!.toLocal()),
                         )
                       : l10n.settingsBackupLast(
-                          _formatBackupDate(backupReminder.lastBackupAt!.toLocal()),
+                          _formatBackupDate(context, backupReminder.lastBackupAt!.toLocal()),
                         )),
             style: theme.textTheme.bodyMedium?.copyWith(
               fontWeight: FontWeight.w600,
@@ -543,15 +591,14 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
           ),
           ],
         ),
+        ),
       ),
     );
   }
 }
 
-String _formatBackupDate(DateTime local) =>
-    '${local.day.toString().padLeft(2, '0')}.'
-    '${local.month.toString().padLeft(2, '0')}.'
-    '${local.year}';
+String _formatBackupDate(BuildContext context, DateTime local) =>
+    MaterialLocalizations.of(context).formatCompactDate(local);
 
 class _ChoiceOption<T> {
   const _ChoiceOption(this.value, this.label);

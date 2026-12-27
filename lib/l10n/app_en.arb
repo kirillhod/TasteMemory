@@ -465,6 +465,8 @@
   "settingsEmojiLabel": "Emoji",
   "settingsSaveProfile": "Save profile",
   "settingsProfileSaved": "Profile saved",
+  "settingsUnsavedTitle": "Unsaved changes",
+  "settingsUnsavedBody": "Profile or group name changes are not saved. Leave without saving?",
   "settingsGroupSection": "Group",
   "settingsGroupNameLabel": "Group name",
   "settingsGroupId": "Group ID: {id}",

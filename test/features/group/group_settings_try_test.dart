@@ -485,6 +485,7 @@ void main() {
       expect(fields[2].controller!.text, 'Друзья');
 
       await tester.enterText(find.byType(TextField).at(2), 'Одноклассники 11А');
+      await tester.pump();
       await tester.tap(find.widgetWithText(FilledButton, 'Сохранить название'));
       await tester.pumpAndSettle();
       await settleDatabase(tester);

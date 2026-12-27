@@ -1334,6 +1334,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settingsProfileSaved => 'Profile saved';
 
   @override
+  String get settingsUnsavedTitle => 'Unsaved changes';
+
+  @override
+  String get settingsUnsavedBody =>
+      'Profile or group name changes are not saved. Leave without saving?';
+
+  @override
   String get settingsGroupSection => 'Group';
 
   @override

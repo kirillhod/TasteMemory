@@ -577,6 +577,8 @@
   "settingsEmojiLabel": "Эмодзи",
   "settingsSaveProfile": "Сохранить профиль",
   "settingsProfileSaved": "Профиль сохранён",
+  "settingsUnsavedTitle": "Есть несохранённые изменения",
+  "settingsUnsavedBody": "Изменения профиля или названия группы не сохранены. Выйти без сохранения?",
   "settingsGroupSection": "Группа",
   "settingsGroupNameLabel": "Название группы",
   "settingsGroupId": "ID группы: {id}",
