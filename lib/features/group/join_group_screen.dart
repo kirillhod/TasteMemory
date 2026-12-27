@@ -9,6 +9,7 @@ import '../../l10n/generated/app_localizations.dart';
 import 'join_pairing_screen.dart';
 import 'widgets/d1_dialog.dart';
 import 'widgets/profile_fields.dart';
+import '../../core/ui/app_error.dart';
 
 /// S6.3 join: scanned QR invite → confirm my profile → D1 consent → pairing.
 class JoinGroupScreen extends ConsumerStatefulWidget {
@@ -93,7 +94,7 @@ class _JoinGroupScreenState extends ConsumerState<JoinGroupScreen> {
         return;
       }
       setState(() => _busy = false);
-      messenger.showSnackBar(SnackBar(content: Text(l10n.exportFailed(error.toString()))));
+      messenger.showSnackBar(SnackBar(content: Text(l10n.exportFailed(appErrorMessage(l10n, error)))));
     }
   }
 

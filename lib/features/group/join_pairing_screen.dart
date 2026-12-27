@@ -11,6 +11,7 @@ import '../../l10n/generated/app_localizations.dart';
 import '../shell/home_tab.dart';
 import 'import_flow.dart';
 import 'widgets/hotspot_section.dart';
+import '../../core/ui/app_error.dart';
 
 /// S6.3 pairing after QR join: find the group's device on the local network
 /// and exchange author bundles, with file import as a fallback.
@@ -162,7 +163,7 @@ class _JoinPairingScreenState extends ConsumerState<JoinPairingScreen> {
         return;
       }
       setState(() => _syncing = false);
-      messenger.showSnackBar(SnackBar(content: Text(l10n.syncFailed(error.toString()))));
+      messenger.showSnackBar(SnackBar(content: Text(l10n.syncFailed(appErrorMessage(l10n, error)))));
     }
   }
 

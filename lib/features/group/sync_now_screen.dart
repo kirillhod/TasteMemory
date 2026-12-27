@@ -7,6 +7,7 @@ import '../../core/providers.dart';
 import '../../core/sync_core/lan_sync.dart';
 import '../../l10n/generated/app_localizations.dart';
 import 'widgets/hotspot_section.dart';
+import '../../core/ui/app_error.dart';
 
 /// S6.4/S6.5 "Sync now": local devices of the group → exchange → honest result.
 class SyncNowScreen extends ConsumerStatefulWidget {
@@ -130,7 +131,7 @@ class _SyncNowScreenState extends ConsumerState<SyncNowScreen> {
         return;
       }
       setState(() => _syncing = false);
-      messenger.showSnackBar(SnackBar(content: Text(l10n.syncFailed(error.toString()))));
+      messenger.showSnackBar(SnackBar(content: Text(l10n.syncFailed(appErrorMessage(l10n, error)))));
     }
   }
 

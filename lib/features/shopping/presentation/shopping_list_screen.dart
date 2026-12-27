@@ -14,6 +14,7 @@ import '../../../l10n/generated/app_localizations.dart';
 import '../../verdict/presentation/product_card_screen.dart';
 import 'shopping_actions.dart';
 import 'shopping_review_sheet.dart';
+import '../../../core/ui/app_error.dart';
 
 enum _ShoppingSort { added, alpha }
 
@@ -144,7 +145,7 @@ class _ShoppingListScreenState extends ConsumerState<ShoppingListScreen> {
           await repo.setShoppingItemTaken(item.id, result.takenQty);
       }
     } on Object catch (error) {
-      messenger.showSnackBar(SnackBar(content: Text(error.toString())));
+      messenger.showSnackBar(SnackBar(content: Text(appErrorMessage(l10n, error))));
     }
   }
 

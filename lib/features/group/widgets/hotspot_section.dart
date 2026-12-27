@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../core/providers.dart';
 import '../../../core/sync_core/hotspot.dart';
 import '../../../l10n/generated/app_localizations.dart';
+import '../../../core/ui/app_error.dart';
 
 /// S6.5 hotspot fallback block: starts a local-only hotspot on this phone and
 /// shows its SSID/password so the other phone can connect to it.
@@ -53,7 +54,7 @@ class _HotspotSectionState extends ConsumerState<HotspotSection> {
     } on Object catch (error) {
       if (mounted) {
         setState(() => _busy = false);
-        messenger.showSnackBar(SnackBar(content: Text(l10n.hotspotUnavailable(error.toString()))));
+        messenger.showSnackBar(SnackBar(content: Text(l10n.hotspotUnavailable(appErrorMessage(l10n, error)))));
       }
     }
   }

@@ -7,6 +7,7 @@ import '../../core/ui/confirm_dialog.dart';
 import '../../core/ui/photo_pick_flow.dart';
 import '../../core/ui/product_thumb.dart';
 import '../../l10n/generated/app_localizations.dart';
+import '../../core/ui/app_error.dart';
 
 /// Edits product info after creation: name, brand, photo (camera or gallery) and
 /// all composition/characteristic fields. The product key (`ref`) never changes,
@@ -108,7 +109,7 @@ class _ProductEditScreenState extends ConsumerState<ProductEditScreen> {
         return;
       }
       setState(() => _busy = false);
-      messenger.showSnackBar(SnackBar(content: Text(error.toString())));
+      messenger.showSnackBar(SnackBar(content: Text(appErrorMessage(l10n, error))));
     }
   }
 
@@ -142,7 +143,7 @@ class _ProductEditScreenState extends ConsumerState<ProductEditScreen> {
         return;
       }
       setState(() => _busy = false);
-      messenger.showSnackBar(SnackBar(content: Text(error.toString())));
+      messenger.showSnackBar(SnackBar(content: Text(appErrorMessage(l10n, error))));
     }
   }
 

@@ -12,6 +12,7 @@ import '../../core/providers.dart';
 import '../../core/sync_core/export_format.dart';
 import '../../core/sync_core/photo_archive.dart';
 import '../../l10n/generated/app_localizations.dart';
+import '../../core/ui/app_error.dart';
 
 /// Personal backup export (ADR-046): JSON metadata or a complete ZIP with
 /// product photos. On success records `last_personal_backup_at` so the backup
@@ -53,7 +54,7 @@ Future<String?> backupPersonalFlow(
     messenger.showSnackBar(SnackBar(content: Text(l10n.settingsBackupSaved(saved))));
     return saved;
   } on Object catch (error) {
-    messenger.showSnackBar(SnackBar(content: Text(l10n.exportFailed(error.toString()))));
+    messenger.showSnackBar(SnackBar(content: Text(l10n.exportFailed(appErrorMessage(l10n, error)))));
     return null;
   }
 }

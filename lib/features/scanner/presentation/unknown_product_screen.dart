@@ -13,6 +13,7 @@ import '../../../core/ui/product_thumb.dart';
 import '../../../l10n/generated/app_localizations.dart';
 import '../../manual/manual_add_screen.dart';
 import '../../verdict/presentation/product_card_screen.dart';
+import '../../../core/ui/app_error.dart';
 
 /// S3 state (c) for an unknown code: quick add (OFF enrichment runs in the
 /// background), manual add with photo, or — for weighted prefix-2 codes — D5
@@ -76,7 +77,7 @@ class _UnknownProductScreenState extends ConsumerState<UnknownProductScreen> {
         return;
       }
       setState(() => _busy = false);
-      messenger.showSnackBar(SnackBar(content: Text(error.toString())));
+      messenger.showSnackBar(SnackBar(content: Text(appErrorMessage(l10n, error))));
     }
   }
 
@@ -128,7 +129,7 @@ class _UnknownProductScreenState extends ConsumerState<UnknownProductScreen> {
         return;
       }
       setState(() => _busy = false);
-      messenger.showSnackBar(SnackBar(content: Text(error.toString())));
+      messenger.showSnackBar(SnackBar(content: Text(appErrorMessage(l10n, error))));
     }
   }
 
@@ -158,7 +159,7 @@ class _UnknownProductScreenState extends ConsumerState<UnknownProductScreen> {
       messenger.showSnackBar(SnackBar(content: Text(l10n.codeBound(selected.name))));
       await _openProduct(selected.ref);
     } on Object catch (error) {
-      messenger.showSnackBar(SnackBar(content: Text(error.toString())));
+      messenger.showSnackBar(SnackBar(content: Text(appErrorMessage(l10n, error))));
     }
   }
 

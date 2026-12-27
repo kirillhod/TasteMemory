@@ -8,6 +8,7 @@ import '../../l10n/generated/app_localizations.dart';
 import 'invite_screen.dart';
 import 'widgets/d1_dialog.dart';
 import 'widgets/profile_fields.dart';
+import '../../core/ui/app_error.dart';
 
 /// S6.1: group name + my profile → D1 consent → manifest stored locally → QR.
 class CreateFamilyScreen extends ConsumerStatefulWidget {
@@ -96,7 +97,7 @@ class _CreateFamilyScreenState extends ConsumerState<CreateFamilyScreen> {
         return;
       }
       setState(() => _busy = false);
-      messenger.showSnackBar(SnackBar(content: Text(l10n.exportFailed(error.toString()))));
+      messenger.showSnackBar(SnackBar(content: Text(l10n.exportFailed(appErrorMessage(l10n, error)))));
     }
   }
 

@@ -71,6 +71,17 @@ class AppLocalizationsEn extends AppLocalizations {
   String get cancel => 'Cancel';
 
   @override
+  String get errorGeneric => 'Could not complete the action. Please try again.';
+
+  @override
+  String get errorNetwork =>
+      'Could not reach the other device. Check that both phones are on the same network.';
+
+  @override
+  String get errorFileAccess =>
+      'Could not open or save the file. Check storage access.';
+
+  @override
   String get apply => 'Apply';
 
   @override

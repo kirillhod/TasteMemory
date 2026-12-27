@@ -203,6 +203,24 @@ abstract class AppLocalizations {
   /// **'Отмена'**
   String get cancel;
 
+  /// No description provided for @errorGeneric.
+  ///
+  /// In ru, this message translates to:
+  /// **'Не удалось выполнить действие. Попробуйте ещё раз.'**
+  String get errorGeneric;
+
+  /// No description provided for @errorNetwork.
+  ///
+  /// In ru, this message translates to:
+  /// **'Не удалось связаться с устройством. Проверьте, что оба телефона в одной сети.'**
+  String get errorNetwork;
+
+  /// No description provided for @errorFileAccess.
+  ///
+  /// In ru, this message translates to:
+  /// **'Не удалось открыть или сохранить файл. Проверьте доступ к хранилищу.'**
+  String get errorFileAccess;
+
   /// No description provided for @apply.
   ///
   /// In ru, this message translates to:

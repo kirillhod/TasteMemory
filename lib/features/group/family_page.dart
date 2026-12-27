@@ -19,6 +19,7 @@ import 'import_flow.dart';
 import 'invite_screen.dart';
 import 'sync_now_screen.dart';
 import 'widgets/context_switcher.dart';
+import '../../core/ui/app_error.dart';
 
 /// S6 (Phase 1 part): S6.0 when there is no group; otherwise the group panel
 /// with invite QR, file export/import, members, roles and per-author freshness.
@@ -227,7 +228,7 @@ class FamilyPage extends ConsumerWidget {
                             SnackBar(content: Text(l10n.groupRoleUpdated(member.name, roleLabel(l10n, role)))),
                           );
                         } on Object catch (error) {
-                          messenger.showSnackBar(SnackBar(content: Text(l10n.exportFailed(error.toString()))));
+                          messenger.showSnackBar(SnackBar(content: Text(l10n.exportFailed(appErrorMessage(l10n, error)))));
                         }
                       },
                     ),

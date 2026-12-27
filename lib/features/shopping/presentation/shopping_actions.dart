@@ -6,6 +6,7 @@ import '../../../core/models/models.dart';
 import '../../../core/providers.dart';
 import '../../../core/ui/product_thumb.dart';
 import '../../../l10n/generated/app_localizations.dart';
+import '../../../core/ui/app_error.dart';
 
 /// Prompts for a shopping-list name (create or rename). Returns null on cancel.
 Future<String?> showShoppingListNameDialog(
@@ -49,7 +50,7 @@ Future<ShoppingList?> createShoppingListForContext(
       groupId: groupId,
     );
   } on Object catch (error) {
-    messenger.showSnackBar(SnackBar(content: Text(error.toString())));
+    messenger.showSnackBar(SnackBar(content: Text(appErrorMessage(l10n, error))));
     return null;
   }
 }
@@ -216,7 +217,7 @@ Future<void> addProductToShoppingListFlow(
       ),
     );
   } on Object catch (error) {
-    messenger.showSnackBar(SnackBar(content: Text(error.toString())));
+    messenger.showSnackBar(SnackBar(content: Text(appErrorMessage(l10n, error))));
   }
 }
 
@@ -275,8 +276,8 @@ class _AddShoppingItemSheetState extends ConsumerState<_AddShoppingItemSheet> {
       return;
     }
     setState(() => _busy = true);
+    final AppLocalizations l10n = AppLocalizations.of(context);
     try {
-      final AppLocalizations l10n = AppLocalizations.of(context);
       final TasteMemoryRepository repo = ref.read(repositoryProvider);
       final ShoppingAddResult result = await repo.addShoppingItem(
         listId: widget.listId,
@@ -289,7 +290,7 @@ class _AddShoppingItemSheetState extends ConsumerState<_AddShoppingItemSheet> {
     } on Object catch (error) {
       if (mounted) {
         setState(() => _busy = false);
-        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(error.toString())));
+        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(appErrorMessage(l10n, error))));
       }
     }
   }
@@ -335,7 +336,7 @@ class _AddShoppingItemSheetState extends ConsumerState<_AddShoppingItemSheet> {
     } on Object catch (error) {
       if (mounted) {
         setState(() => _busy = false);
-        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(error.toString())));
+        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(appErrorMessage(l10n, error))));
       }
     }
   }

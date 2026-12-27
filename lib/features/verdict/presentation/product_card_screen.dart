@@ -21,6 +21,7 @@ import '../../catalog/domain/catalog_view.dart';
 import '../../group/widgets/context_switcher.dart';
 import '../../manual/product_edit_screen.dart';
 import '../../shopping/presentation/shopping_actions.dart';
+import '../../../core/ui/app_error.dart';
 
 part 'product_card/product_card_widgets.dart';
 
@@ -124,6 +125,7 @@ class _ProductCardScreenState extends ConsumerState<ProductCardScreen> {
       return;
     }
     _busy = true;
+    final AppLocalizations l10n = AppLocalizations.of(context);
     try {
       await ref.read(repositoryProvider).putVerdict(
         productRef: widget.productRef,
@@ -135,7 +137,7 @@ class _ProductCardScreenState extends ConsumerState<ProductCardScreen> {
       unawaited(HapticFeedback.selectionClick());
       _savedNote = _noteText ?? '';
     } on Object catch (error) {
-      _snack(error.toString());
+      _snack(appErrorMessage(l10n, error));
     } finally {
       _busy = false;
     }
@@ -267,7 +269,7 @@ class _ProductCardScreenState extends ConsumerState<ProductCardScreen> {
       }
     } on Object catch (error) {
       if (mounted) {
-        _snack(l10n.transferProductFailed(error.toString()));
+        _snack(l10n.transferProductFailed(appErrorMessage(l10n, error)));
       }
     }
   }
@@ -393,7 +395,7 @@ class _ProductCardScreenState extends ConsumerState<ProductCardScreen> {
       await ref.read(repositoryProvider).mergeProducts(keepRef: current.ref, dropRef: drop.ref);
       _snack(l10n.cardMergeDone);
     } on Object catch (error) {
-      _snack(error.toString());
+      _snack(appErrorMessage(l10n, error));
     }
   }
 

@@ -14,6 +14,7 @@ import '../../l10n/generated/app_localizations.dart';
 import '../group/create_family_screen.dart';
 import '../group/import_flow.dart';
 import '../group/import_preview_screen.dart';
+import '../../core/ui/app_error.dart';
 
 /// S0: value in one phrase → permissions (notifications optional; camera is
 /// requested by the system when the scanner starts) → "Только я / С семьёй".
@@ -77,7 +78,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
       } on Object catch (error) {
         if (mounted) {
           messenger.showSnackBar(
-            SnackBar(content: Text(l10n.importPickFailed(error.toString()))),
+            SnackBar(content: Text(l10n.importPickFailed(appErrorMessage(l10n, error)))),
           );
         }
         return;
@@ -135,7 +136,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
     } on Object catch (error) {
       if (mounted) {
         messenger.showSnackBar(
-          SnackBar(content: Text(l10n.importPickFailed(error.toString()))),
+          SnackBar(content: Text(l10n.importPickFailed(appErrorMessage(l10n, error)))),
         );
       }
     } finally {

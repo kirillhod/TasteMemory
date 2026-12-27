@@ -12,6 +12,7 @@ import '../../core/sync_core/export_format.dart';
 import '../../core/sync_core/invite.dart';
 import '../../core/sync_core/photo_archive.dart';
 import '../../l10n/generated/app_localizations.dart';
+import '../../core/ui/app_error.dart';
 
 /// S6.8 "Экспорт группы": family verdicts of all authors, never personal ones.
 Future<void> exportGroupFlow(BuildContext context, WidgetRef ref) async {
@@ -27,7 +28,7 @@ Future<void> exportGroupFlow(BuildContext context, WidgetRef ref) async {
       messenger.showSnackBar(SnackBar(content: Text(l10n.exportSaved(saved))));
     }
   } on Object catch (error) {
-    messenger.showSnackBar(SnackBar(content: Text(l10n.exportFailed(error.toString()))));
+    messenger.showSnackBar(SnackBar(content: Text(l10n.exportFailed(appErrorMessage(l10n, error)))));
   }
 }
 
@@ -50,7 +51,7 @@ Future<void> exportGroupWithPhotosFlow(BuildContext context, WidgetRef ref) asyn
       messenger.showSnackBar(SnackBar(content: Text(l10n.exportSaved(saved))));
     }
   } on Object catch (error) {
-    messenger.showSnackBar(SnackBar(content: Text(l10n.exportFailed(error.toString()))));
+    messenger.showSnackBar(SnackBar(content: Text(l10n.exportFailed(appErrorMessage(l10n, error)))));
   }
 }
 
@@ -85,6 +86,6 @@ Future<void> exportInviteFlow(BuildContext context, WidgetRef ref, GroupManifest
       messenger.showSnackBar(SnackBar(content: Text(l10n.inviteSaved(saved))));
     }
   } on Object catch (error) {
-    messenger.showSnackBar(SnackBar(content: Text(l10n.exportFailed(error.toString()))));
+    messenger.showSnackBar(SnackBar(content: Text(l10n.exportFailed(appErrorMessage(l10n, error)))));
   }
 }

@@ -11,6 +11,7 @@ import 'create_family_screen.dart';
 import 'group_actions.dart';
 import 'import_flow.dart';
 import 'join_qr_screen.dart';
+import '../../core/ui/app_error.dart';
 
 enum _GroupAction { select, rename, leave, rejoin, remove }
 
@@ -134,7 +135,7 @@ class GroupsScreen extends ConsumerWidget {
       await ref.read(repositoryProvider).updateGroupName(name, groupId: manifest.groupId);
       messenger.showSnackBar(SnackBar(content: Text(l10n.groupRenamed)));
     } on Object catch (error) {
-      messenger.showSnackBar(SnackBar(content: Text(l10n.exportFailed(error.toString()))));
+      messenger.showSnackBar(SnackBar(content: Text(l10n.exportFailed(appErrorMessage(l10n, error)))));
     }
   }
 

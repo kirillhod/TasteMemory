@@ -71,6 +71,18 @@ class AppLocalizationsRu extends AppLocalizations {
   String get cancel => 'Отмена';
 
   @override
+  String get errorGeneric =>
+      'Не удалось выполнить действие. Попробуйте ещё раз.';
+
+  @override
+  String get errorNetwork =>
+      'Не удалось связаться с устройством. Проверьте, что оба телефона в одной сети.';
+
+  @override
+  String get errorFileAccess =>
+      'Не удалось открыть или сохранить файл. Проверьте доступ к хранилищу.';
+
+  @override
   String get apply => 'Применить';
 
   @override

@@ -10,6 +10,7 @@ import '../../core/sync_core/export_format.dart';
 import '../../core/sync_core/photo_archive.dart';
 import '../../l10n/generated/app_localizations.dart';
 import 'import_preview_screen.dart';
+import '../../core/ui/app_error.dart';
 
 /// User-facing text for a refused import (invariant 5: honest refusal).
 String importProblemText(AppLocalizations l10n, ImportFormatException error) {
@@ -95,7 +96,7 @@ Future<void> startImportFlow(BuildContext context, WidgetRef ref) async {
   try {
     file = await ref.read(fileTransferProvider).pickExportFile();
   } on Object catch (error) {
-    messenger.showSnackBar(SnackBar(content: Text(l10n.importPickFailed(error.toString()))));
+    messenger.showSnackBar(SnackBar(content: Text(l10n.importPickFailed(appErrorMessage(l10n, error)))));
     return;
   }
   if (file == null || !context.mounted) {

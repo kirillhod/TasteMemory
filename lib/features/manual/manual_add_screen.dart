@@ -1,4 +1,4 @@
-﻿import 'dart:async';
+import 'dart:async';
 import 'dart:io';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -8,6 +8,7 @@ import '../../core/models/models.dart';
 import '../../core/providers.dart';
 import '../../core/ui/photo_pick_flow.dart';
 import '../../l10n/generated/app_localizations.dart';
+import '../../core/ui/app_error.dart';
 
 /// S8 "Ручное добавление": photo (compressed, optional) + name, optional extra
 /// code binding and a duplicate suggestion (D4 flow). No OCR (SPEC §7).
@@ -96,7 +97,7 @@ class _ManualAddScreenState extends ConsumerState<ManualAddScreen> {
         return;
       }
       setState(() => _busy = false);
-      messenger.showSnackBar(SnackBar(content: Text(error.toString())));
+      messenger.showSnackBar(SnackBar(content: Text(appErrorMessage(l10n, error))));
     }
   }
 
@@ -166,7 +167,7 @@ class _ManualAddScreenState extends ConsumerState<ManualAddScreen> {
         return;
       }
       setState(() => _busy = false);
-      messenger.showSnackBar(SnackBar(content: Text(error.toString())));
+      messenger.showSnackBar(SnackBar(content: Text(appErrorMessage(l10n, error))));
     }
   }
 

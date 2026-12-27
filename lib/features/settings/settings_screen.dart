@@ -17,6 +17,7 @@ import 'backup_reminder.dart';
 import 'licenses_screen.dart';
 import 'personal_backup.dart';
 import 'trust_info_screen.dart';
+import '../../core/ui/app_error.dart';
 
 /// Optional landing section when opening settings from a shortcut (ADR-055).
 enum SettingsSection { top, reminders }
@@ -106,7 +107,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
       );
       _snack(l10n.settingsProfileSaved);
     } on Object catch (error) {
-      _snack(error.toString());
+      _snack(appErrorMessage(l10n, error));
     } finally {
       _busy = false;
     }
@@ -196,7 +197,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
       await ref.read(repositoryProvider).updateGroupName(_groupName.text);
       _snack(l10n.settingsGroupSaved);
     } on Object catch (error) {
-      _snack(error.toString());
+      _snack(appErrorMessage(l10n, error));
     } finally {
       if (mounted) {
         setState(() => _groupBusy = false);

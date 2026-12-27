@@ -6,6 +6,7 @@ import '../../../core/providers.dart';
 import '../../../core/ui/product_thumb.dart';
 import '../../../core/ui/verdict_style.dart';
 import '../../../l10n/generated/app_localizations.dart';
+import '../../../core/ui/app_error.dart';
 
 /// S9 stage 3 (ADR-044): post-purchase review shown after "Finish shopping"
 /// when at least one item was fully taken. Lets the user set a verdict in the
@@ -50,6 +51,7 @@ class _ShoppingReviewSheet extends ConsumerWidget {
     if (current?.value == value) {
       return;
     }
+    final AppLocalizations l10n = AppLocalizations.of(context);
     final ScaffoldMessengerState messenger = ScaffoldMessenger.of(context);
     try {
       await ref.read(repositoryProvider).putVerdict(
@@ -61,7 +63,7 @@ class _ShoppingReviewSheet extends ConsumerWidget {
         note: current?.note,
       );
     } on Object catch (error) {
-      messenger.showSnackBar(SnackBar(content: Text(error.toString())));
+      messenger.showSnackBar(SnackBar(content: Text(appErrorMessage(l10n, error))));
     }
   }
 
@@ -70,11 +72,12 @@ class _ShoppingReviewSheet extends ConsumerWidget {
     WidgetRef ref,
     String productRef,
   ) async {
+    final AppLocalizations l10n = AppLocalizations.of(context);
     final ScaffoldMessengerState messenger = ScaffoldMessenger.of(context);
     try {
       await ref.read(repositoryProvider).addTryItem(productRef);
     } on Object catch (error) {
-      messenger.showSnackBar(SnackBar(content: Text(error.toString())));
+      messenger.showSnackBar(SnackBar(content: Text(appErrorMessage(l10n, error))));
     }
   }
 

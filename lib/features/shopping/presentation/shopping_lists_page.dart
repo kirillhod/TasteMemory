@@ -10,6 +10,7 @@ import '../../../l10n/generated/app_localizations.dart';
 import '../../group/widgets/context_switcher.dart';
 import 'shopping_actions.dart';
 import 'shopping_list_screen.dart';
+import '../../../core/ui/app_error.dart';
 
 /// S9 tab: shopping lists of the active context (Personal or the active group,
 /// ADR-040). Lists open inside the tab so the bottom navigation stays visible
@@ -152,7 +153,7 @@ class _ShoppingListsPageState extends ConsumerState<ShoppingListsPage> {
     try {
       await ref.read(repositoryProvider).renameShoppingList(list.id, name);
     } on Object catch (error) {
-      messenger.showSnackBar(SnackBar(content: Text(error.toString())));
+      messenger.showSnackBar(SnackBar(content: Text(appErrorMessage(l10n, error))));
     }
   }
 
@@ -174,7 +175,7 @@ class _ShoppingListsPageState extends ConsumerState<ShoppingListsPage> {
         setState(() => _selectedListId = null);
       }
     } on Object catch (error) {
-      messenger.showSnackBar(SnackBar(content: Text(error.toString())));
+      messenger.showSnackBar(SnackBar(content: Text(appErrorMessage(l10n, error))));
     }
   }
 }
