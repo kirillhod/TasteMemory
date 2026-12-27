@@ -19,6 +19,7 @@
   "manualEntryValid": "Check digit is valid · GTIN-14: {gtin}",
   "cancel": "Cancel",
   "errorGeneric": "Could not complete the action. Please try again.",
+  "startupErrorTitle": "Could not load data",
   "errorNetwork": "Could not reach the other device. Check that both phones are on the same network.",
   "errorFileAccess": "Could not open or save the file. Check storage access.",
   "apply": "Apply",

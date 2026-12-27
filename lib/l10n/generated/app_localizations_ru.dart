@@ -75,6 +75,9 @@ class AppLocalizationsRu extends AppLocalizations {
       'Не удалось выполнить действие. Попробуйте ещё раз.';
 
   @override
+  String get startupErrorTitle => 'Не удалось загрузить данные';
+
+  @override
   String get errorNetwork =>
       'Не удалось связаться с устройством. Проверьте, что оба телефона в одной сети.';
 

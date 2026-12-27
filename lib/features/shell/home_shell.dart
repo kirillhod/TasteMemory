@@ -173,16 +173,34 @@ class _HomeShellState extends ConsumerState<HomeShell> {
     final AppLocalizations l10n = AppLocalizations.of(context);
     final int tryCount = ref.watch(tryQueueProvider).length;
     final HomeTab tab = ref.watch(homeTabProvider);
+    final Object? dataError = ref.watch(dataErrorProvider);
 
     return Scaffold(
-      body: IndexedStack(
-        index: tab.index,
+      body: Column(
         children: <Widget>[
-          const CatalogPage(),
-          ScannerTab(active: tab == HomeTab.scan),
-          const TryQueuePage(),
-          const ShoppingListsPage(),
-          const FamilyPage(),
+          if (dataError != null)
+            MaterialBanner(
+              leading: Icon(Icons.error_outline, color: Theme.of(context).colorScheme.error),
+              content: Text(l10n.errorGeneric),
+              actions: <Widget>[
+                TextButton(
+                  onPressed: () => invalidateCoreData(ref),
+                  child: Text(l10n.retry),
+                ),
+              ],
+            ),
+          Expanded(
+            child: IndexedStack(
+              index: tab.index,
+              children: <Widget>[
+                const CatalogPage(),
+                ScannerTab(active: tab == HomeTab.scan),
+                const TryQueuePage(),
+                const ShoppingListsPage(),
+                const FamilyPage(),
+              ],
+            ),
+          ),
         ],
       ),
       bottomNavigationBar: NavigationBar(

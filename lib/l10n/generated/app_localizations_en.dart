@@ -74,6 +74,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get errorGeneric => 'Could not complete the action. Please try again.';
 
   @override
+  String get startupErrorTitle => 'Could not load data';
+
+  @override
   String get errorNetwork =>
       'Could not reach the other device. Check that both phones are on the same network.';
 

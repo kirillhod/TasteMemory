@@ -316,6 +316,43 @@ final Provider<bool> dataReadyProvider = Provider<bool>((Ref ref) {
       ref.watch(settingsProvider).value != null;
 });
 
+/// First error from any core data stream, or null when all are healthy.
+final Provider<Object?> dataErrorProvider = Provider<Object?>((Ref ref) {
+  for (final AsyncValue<dynamic> value in <AsyncValue<dynamic>>[
+    ref.watch(productsProvider),
+    ref.watch(verdictsProvider),
+    ref.watch(allVerdictsProvider),
+    ref.watch(aliasesProvider),
+    ref.watch(tryItemsProvider),
+    ref.watch(authorsProvider),
+    ref.watch(freshnessProvider),
+    ref.watch(allShoppingListsProvider),
+    ref.watch(shoppingListsProvider),
+    ref.watch(shoppingItemsProvider),
+    ref.watch(settingsProvider),
+  ]) {
+    if (value.hasError) {
+      return value.error;
+    }
+  }
+  return null;
+});
+
+/// Re-subscribes to every core data stream after an error (Retry action).
+void invalidateCoreData(WidgetRef ref) {
+  ref.invalidate(productsProvider);
+  ref.invalidate(verdictsProvider);
+  ref.invalidate(allVerdictsProvider);
+  ref.invalidate(aliasesProvider);
+  ref.invalidate(tryItemsProvider);
+  ref.invalidate(authorsProvider);
+  ref.invalidate(freshnessProvider);
+  ref.invalidate(allShoppingListsProvider);
+  ref.invalidate(shoppingListsProvider);
+  ref.invalidate(shoppingItemsProvider);
+  ref.invalidate(settingsProvider);
+}
+
 final Provider<bool> onboardedProvider = Provider<bool>((Ref ref) {
   final Map<String, String>? settings = ref.watch(settingsProvider).value;
   if (settings == null) {

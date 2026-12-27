@@ -471,6 +471,28 @@ void setUpTestHarness() {
   driftRuntimeOptions.dontWarnAboutMultipleDatabases = true;
 }
 
+List<Override> harnessOverrides(
+  TestHarness h, {
+  List<Override> overrides = const <Override>[],
+}) {
+  return <Override>[
+    databaseProvider.overrideWithValue(h.db),
+    repositoryProvider.overrideWithValue(h.repo),
+    reminderGatewayProvider.overrideWithValue(h.reminders),
+    fileTransferProvider.overrideWithValue(h.files),
+    offClientProvider.overrideWithValue(h.off),
+    photoPickerProvider.overrideWithValue(h.photos),
+    openedFileGatewayProvider.overrideWithValue(h.openedFiles),
+    shareGatewayProvider.overrideWithValue(h.share),
+    inviteLinkGatewayProvider.overrideWithValue(h.inviteLinks),
+    galleryImagePickerProvider.overrideWithValue(h.gallery),
+    imageCodeDecoderProvider.overrideWithValue(h.imageDecoder),
+    lanSyncProvider.overrideWithValue(h.lan),
+    hotspotProvider.overrideWithValue(h.hotspot),
+    ...overrides,
+  ];
+}
+
 Widget wrapApp(
   TestHarness h,
   Widget home, {
@@ -489,22 +511,7 @@ Widget wrapApp(
     );
   }
 
-  final List<Override> allOverrides = [
-    databaseProvider.overrideWithValue(h.db),
-    repositoryProvider.overrideWithValue(h.repo),
-    reminderGatewayProvider.overrideWithValue(h.reminders),
-    fileTransferProvider.overrideWithValue(h.files),
-    offClientProvider.overrideWithValue(h.off),
-    photoPickerProvider.overrideWithValue(h.photos),
-    openedFileGatewayProvider.overrideWithValue(h.openedFiles),
-    shareGatewayProvider.overrideWithValue(h.share),
-    inviteLinkGatewayProvider.overrideWithValue(h.inviteLinks),
-    galleryImagePickerProvider.overrideWithValue(h.gallery),
-    imageCodeDecoderProvider.overrideWithValue(h.imageDecoder),
-    lanSyncProvider.overrideWithValue(h.lan),
-    hotspotProvider.overrideWithValue(h.hotspot),
-    ...overrides,
-  ];
+  final List<Override> allOverrides = harnessOverrides(h, overrides: overrides);
   if (!reactiveTheme) {
     return ProviderScope(
       overrides: allOverrides,

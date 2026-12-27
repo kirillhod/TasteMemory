@@ -22,6 +22,7 @@ class TasteMemoryApp extends ConsumerWidget {
     ref.watch(lanSyncCoordinatorProvider);
     ref.watch(backgroundSyncCoordinatorProvider);
     final bool ready = ref.watch(dataReadyProvider);
+    final Object? dataError = ref.watch(dataErrorProvider);
     final bool onboarded = ref.watch(onboardedProvider);
     final String? language = ref.watch(appLanguageProvider);
     final Locale? forcedLocale = language == 'ru' || language == 'en' ? Locale(language!) : null;
@@ -40,10 +41,57 @@ class TasteMemoryApp extends ConsumerWidget {
       supportedLocales: AppLocalizations.supportedLocales,
       localizationsDelegates: AppLocalizations.localizationsDelegates,
       home: !ready
-          ? const _SplashScreen()
+          ? (dataError == null
+                ? const _SplashScreen()
+                : _StartupErrorScreen(onRetry: () => invalidateCoreData(ref)))
           : onboarded
           ? const HomeShell()
           : const OnboardingScreen(),
+    );
+  }
+}
+
+class _StartupErrorScreen extends StatelessWidget {
+  const _StartupErrorScreen({required this.onRetry});
+
+  final VoidCallback onRetry;
+
+  @override
+  Widget build(BuildContext context) {
+    final AppLocalizations l10n = AppLocalizations.of(context);
+    final ThemeData theme = Theme.of(context);
+    return Scaffold(
+      body: SafeArea(
+        child: Center(
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.all(32),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: <Widget>[
+                Icon(Icons.error_outline, size: 56, color: theme.colorScheme.error),
+                const SizedBox(height: 16),
+                Text(
+                  l10n.startupErrorTitle,
+                  style: theme.textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w700),
+                  textAlign: TextAlign.center,
+                ),
+                const SizedBox(height: 8),
+                Text(
+                  l10n.errorGeneric,
+                  style: theme.textTheme.bodyMedium,
+                  textAlign: TextAlign.center,
+                ),
+                const SizedBox(height: 20),
+                FilledButton.icon(
+                  onPressed: onRetry,
+                  icon: const Icon(Icons.refresh),
+                  label: Text(l10n.retry),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
     );
   }
 }

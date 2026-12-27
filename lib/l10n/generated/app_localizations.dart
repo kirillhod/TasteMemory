@@ -209,6 +209,12 @@ abstract class AppLocalizations {
   /// **'Не удалось выполнить действие. Попробуйте ещё раз.'**
   String get errorGeneric;
 
+  /// No description provided for @startupErrorTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Не удалось загрузить данные'**
+  String get startupErrorTitle;
+
   /// No description provided for @errorNetwork.
   ///
   /// In ru, this message translates to:
