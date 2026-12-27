@@ -11,6 +11,10 @@ void main() {
   Future<void> openLicenses(WidgetTester tester, TestHarness h) async {
     await tester.pumpWidget(wrapApp(h, const SettingsScreen()));
     await settleDatabase(tester);
+    await tester.ensureVisible(find.text('О приложении'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('О приложении'));
+    await tester.pumpAndSettle();
     final Finder tile = find.text('Лицензии открытого ПО');
     await tester.ensureVisible(tile);
     await tester.pumpAndSettle();

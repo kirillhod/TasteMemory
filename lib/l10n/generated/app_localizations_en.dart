@@ -1575,6 +1575,23 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get settingsAppearanceTileSubtitle => 'Theme, accent and language';
+
+  @override
+  String get settingsRemindersTileSubtitle =>
+      '“To try” queue and reminder window';
+
+  @override
+  String get settingsBackupTileTitle => 'Backup';
+
+  @override
+  String get settingsBackupTileSubtitle =>
+      'Personal backup with photos or JSON';
+
+  @override
+  String get settingsAboutTileSubtitle => 'Version, licenses, Open Food Facts';
+
+  @override
   String get settingsAbout => 'About';
 
   @override

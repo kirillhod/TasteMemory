@@ -23,6 +23,11 @@ void main() {
 
     await tester.pumpWidget(wrapApp(h, const SettingsScreen()));
     await settleDatabase(tester);
+    await tester.ensureVisible(find.text('Оформление'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Оформление'));
+    await tester.pumpAndSettle();
+    await settleDatabase(tester);
 
     // Language and theme use wrapping choice chips instead of equal-width
     // segmented buttons that broke words like "Системна/я".

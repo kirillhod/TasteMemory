@@ -1570,6 +1570,22 @@ class AppLocalizationsRu extends AppLocalizations {
   }
 
   @override
+  String get settingsAppearanceTileSubtitle => 'Тема, акцент и язык';
+
+  @override
+  String get settingsRemindersTileSubtitle =>
+      'Очередь «На пробу» и окно напоминания';
+
+  @override
+  String get settingsBackupTileTitle => 'Резервная копия';
+
+  @override
+  String get settingsBackupTileSubtitle => 'Личная копия с фото или JSON';
+
+  @override
+  String get settingsAboutTileSubtitle => 'Версия, лицензии, Open Food Facts';
+
+  @override
   String get settingsAbout => 'О приложении';
 
   @override

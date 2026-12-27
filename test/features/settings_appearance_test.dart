@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:tastememory/core/data/setting_keys.dart';
 import 'package:tastememory/core/providers.dart';
 import 'package:tastememory/core/theme/app_theme.dart';
+import 'package:tastememory/features/settings/appearance_settings_screen.dart';
 import 'package:tastememory/features/settings/settings_screen.dart';
 
 import '../support/test_harness.dart';
@@ -23,8 +24,11 @@ void main() {
       wrapApp(h, const SettingsScreen(), reactiveTheme: true),
     );
     await settleDatabase(tester);
+    await tester.tap(find.text('Оформление'));
+    await tester.pumpAndSettle();
+    await settleDatabase(tester);
     final ProviderContainer container = ProviderScope.containerOf(
-      tester.element(find.byType(SettingsScreen)),
+      tester.element(find.byType(AppearanceSettingsScreen)),
     );
     expect(container.read(appAccentProvider), AppAccent.forest);
     expect(container.read(appThemeModeProvider), ThemeMode.system);
@@ -38,7 +42,7 @@ void main() {
     expect(container.read(appAccentProvider), AppAccent.ocean);
     expect(find.text('Океан'), findsOneWidget);
     expect(
-      Theme.of(tester.element(find.byType(SettingsScreen))).colorScheme.primary,
+      Theme.of(tester.element(find.byType(AppearanceSettingsScreen))).colorScheme.primary,
       AppTheme.light(accent: AppAccent.ocean).colorScheme.primary,
     );
 
@@ -50,7 +54,7 @@ void main() {
     expect(await h.repo.getSetting(SettingKeys.appThemeMode), 'dark');
     expect(container.read(appThemeModeProvider), ThemeMode.dark);
     expect(
-      Theme.of(tester.element(find.byType(SettingsScreen))).brightness,
+      Theme.of(tester.element(find.byType(AppearanceSettingsScreen))).brightness,
       Brightness.dark,
     );
 
@@ -59,7 +63,7 @@ void main() {
     await settleDatabase(tester);
     expect(await h.repo.getSetting(SettingKeys.appThemeMode), 'light');
     expect(
-      Theme.of(tester.element(find.byType(SettingsScreen))).brightness,
+      Theme.of(tester.element(find.byType(AppearanceSettingsScreen))).brightness,
       Brightness.light,
     );
 

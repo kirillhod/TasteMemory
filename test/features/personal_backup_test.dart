@@ -46,6 +46,11 @@ void main() {
 
     await tester.pumpWidget(wrapApp(h, const SettingsScreen()));
     await settleDatabase(tester);
+    await tester.ensureVisible(find.text('Резервная копия'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Резервная копия'));
+    await tester.pumpAndSettle();
+    await settleDatabase(tester);
     expect(find.text('Резервная копия ещё не делалась'), findsOneWidget);
     await tester.ensureVisible(find.text('Резервная копия с фото (ZIP)'));
     await tester.pumpAndSettle();

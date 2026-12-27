@@ -15,7 +15,7 @@ import '../../core/ui/readable_width.dart';
 import '../../core/ui/reminder_time.dart';
 import '../../l10n/generated/app_localizations.dart';
 import '../group/widgets/context_switcher.dart';
-import '../settings/settings_screen.dart';
+import '../settings/reminders_settings_screen.dart';
 import '../verdict/presentation/product_card_screen.dart';
 
 /// S4 "На пробу": products to rate. Visible rate (opens the card) and remove
@@ -138,8 +138,7 @@ class _ReminderBanner extends StatelessWidget {
             child: TextButton(
               onPressed: () => Navigator.of(context).push(
                 MaterialPageRoute<void>(
-                  builder: (BuildContext _) =>
-                      const SettingsScreen(initialSection: SettingsSection.reminders),
+                  builder: (BuildContext _) => const RemindersSettingsScreen(),
                 ),
               ),
               child: Text(l10n.tryReminderSettings),

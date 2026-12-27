@@ -665,6 +665,11 @@
   "@settingsBackupSaved": {
     "placeholders": { "name": { "type": "String" } }
   },
+  "settingsAppearanceTileSubtitle": "Тема, акцент и язык",
+  "settingsRemindersTileSubtitle": "Очередь «На пробу» и окно напоминания",
+  "settingsBackupTileTitle": "Резервная копия",
+  "settingsBackupTileSubtitle": "Личная копия с фото или JSON",
+  "settingsAboutTileSubtitle": "Версия, лицензии, Open Food Facts",
   "settingsAbout": "О приложении",
   "settingsVersion": "TasteMemory {version} · работает офлайн, без аккаунтов и серверов",
   "@settingsVersion": {

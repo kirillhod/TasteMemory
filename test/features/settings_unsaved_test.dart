@@ -1,6 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:tastememory/core/data/setting_keys.dart';
+import 'package:tastememory/features/settings/backup_settings_screen.dart';
 import 'package:tastememory/features/settings/settings_screen.dart';
 
 import '../support/test_harness.dart';
@@ -121,8 +122,11 @@ void main() {
       wrapApp(h, const SettingsScreen(), locale: const Locale('en')),
     );
     await settleDatabase(tester);
+    await tester.tap(find.text('Backup'));
+    await tester.pumpAndSettle();
+    await settleDatabase(tester);
     final MaterialLocalizations material = MaterialLocalizations.of(
-      tester.element(find.byType(SettingsScreen)),
+      tester.element(find.byType(BackupSettingsScreen)),
     );
     final String expected = material.formatCompactDate(
       DateTime.parse('2026-12-01T10:00:00.000Z').toLocal(),

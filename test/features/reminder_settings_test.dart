@@ -5,7 +5,7 @@ import 'package:tastememory/core/data/setting_keys.dart';
 import 'package:tastememory/core/models/models.dart';
 import 'package:tastememory/core/providers.dart';
 import 'package:tastememory/core/ui/reminder_time.dart';
-import 'package:tastememory/features/settings/settings_screen.dart';
+import 'package:tastememory/features/settings/reminders_settings_screen.dart';
 import 'package:tastememory/features/try_queue/try_queue_page.dart';
 
 import '../support/test_harness.dart';
@@ -56,19 +56,13 @@ void main() {
     await tester.tap(find.text('Настройки напоминаний'));
     await tester.pumpAndSettle();
     await settleDatabase(tester);
-    expect(find.byType(SettingsScreen), findsOneWidget);
+    expect(find.byType(RemindersSettingsScreen), findsOneWidget);
 
-    // The Reminders section is on screen near the top, not below the fold.
+    // The dedicated Reminders sub-page opens at its top with the controls.
     final Finder remindersTitle = find.text('Напоминания');
     expect(remindersTitle, findsOneWidget);
     expect(tester.getTopLeft(remindersTitle).dy, lessThan(180));
-    final ScrollableState scrollable = tester.state<ScrollableState>(
-      find.descendant(
-        of: find.byType(SingleChildScrollView),
-        matching: find.byType(Scrollable),
-      ).first,
-    );
-    expect(scrollable.position.pixels, greaterThan(0));
+    expect(find.byKey(const ValueKey<String>('reminderStartField')), findsOneWidget);
     await unmountApp(tester);
   });
 
@@ -83,7 +77,7 @@ void main() {
     await tester.pumpWidget(
       wrapApp(
         h,
-        const SettingsScreen(),
+        const RemindersSettingsScreen(),
         alwaysUse24HourFormat: true,
         overrides: _fakePicker(h),
       ),
@@ -173,7 +167,7 @@ void main() {
     await tester.pumpWidget(
       wrapApp(
         h,
-        const SettingsScreen(),
+        const RemindersSettingsScreen(),
         alwaysUse24HourFormat: true,
         overrides: _realPicker(),
       ),

@@ -428,20 +428,24 @@ void main() {
       );
       await settleDatabase(tester);
 
-      // OFF attribution (ODbL) is present (S7).
+      // OFF attribution (ODbL) and trust model live on the About sub-page.
+      await tester.tap(find.text('О приложении'));
+      await tester.pumpAndSettle();
       expect(find.text('Данные о товарах — Open Food Facts'), findsOneWidget);
       expect(find.textContaining('ODbL'), findsWidgets);
       expect(find.text('Модель доверия'), findsOneWidget);
-      await tester.ensureVisible(find.text('Модель доверия'));
-      await tester.pumpAndSettle();
       await tester.tap(find.text('Модель доверия'));
       await tester.pumpAndSettle();
       expect(find.text('Ключ приглашения'), findsOneWidget);
       await tester.tap(find.byType(BackButton));
       await tester.pumpAndSettle();
+      await tester.tap(find.byType(BackButton));
+      await tester.pumpAndSettle();
 
-      // Reminder window default 19:00–21:00 from onboarding defaults
+      // Reminders sub-page: default window 19:00–21:00 from onboarding defaults
       // (minutes from midnight, ADR-055/058).
+      await tester.tap(find.text('Напоминания'));
+      await tester.pumpAndSettle();
       expect(find.byType(DropdownButton<int>), findsNothing);
       expect(find.byKey(const ValueKey<String>('reminderStartField')), findsOneWidget);
       expect(find.byKey(const ValueKey<String>('reminderEndField')), findsOneWidget);
@@ -466,8 +470,12 @@ void main() {
       await settleDatabase(tester);
       expect(await h.repo.getSetting(SettingKeys.reminderStartMinute), '${20 * 60}');
       expect(await h.repo.getSetting(SettingKeys.reminderEndMinute), '${21 * 60}');
+      await tester.tap(find.byType(BackButton));
+      await tester.pumpAndSettle();
 
-      // Personal backup goes through SAF and contains personal data only.
+      // Personal backup sub-page: SAF export contains personal data only.
+      await tester.tap(find.text('Резервная копия'));
+      await tester.pumpAndSettle();
       await tester.ensureVisible(find.text('Только JSON (без фото)'));
       await tester.pumpAndSettle();
       await tester.tap(find.text('Только JSON (без фото)'));
@@ -528,6 +536,9 @@ void main() {
       await h.onboard(withFamily: false);
 
       await tester.pumpWidget(wrapApp(h, const SettingsScreen()));
+      await settleDatabase(tester);
+      await tester.tap(find.text('Оформление'));
+      await tester.pumpAndSettle();
       await settleDatabase(tester);
       expect(find.text('Язык'), findsOneWidget);
       expect(find.text('Как в системе'), findsOneWidget);

@@ -2806,6 +2806,36 @@ abstract class AppLocalizations {
   /// **'Резервная копия сохранена: {name}'**
   String settingsBackupSaved(String name);
 
+  /// No description provided for @settingsAppearanceTileSubtitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Тема, акцент и язык'**
+  String get settingsAppearanceTileSubtitle;
+
+  /// No description provided for @settingsRemindersTileSubtitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Очередь «На пробу» и окно напоминания'**
+  String get settingsRemindersTileSubtitle;
+
+  /// No description provided for @settingsBackupTileTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Резервная копия'**
+  String get settingsBackupTileTitle;
+
+  /// No description provided for @settingsBackupTileSubtitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Личная копия с фото или JSON'**
+  String get settingsBackupTileSubtitle;
+
+  /// No description provided for @settingsAboutTileSubtitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Версия, лицензии, Open Food Facts'**
+  String get settingsAboutTileSubtitle;
+
   /// No description provided for @settingsAbout.
   ///
   /// In ru, this message translates to:
