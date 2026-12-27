@@ -179,7 +179,6 @@ class _GroupProfileScreenState extends ConsumerState<GroupProfileScreen> {
                   onAvatarChanged: (String? value) => setState(() => _avatar = value),
                   onChanged: () => setState(() {}),
                   emojiLabel: l10n.groupEmojiLabel,
-                  quickEmojis: kGroupQuickEmojis,
                   fallbackEmoji: kDefaultGroupEmoji,
                 ),
                 const SizedBox(height: 8),

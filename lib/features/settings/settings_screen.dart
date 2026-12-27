@@ -245,7 +245,6 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                     onAvatarChanged: (String? value) => setState(() => _groupAvatar = value),
                     onChanged: () => setState(() {}),
                     emojiLabel: l10n.groupEmojiLabel,
-                    quickEmojis: kGroupQuickEmojis,
                     fallbackEmoji: kDefaultGroupEmoji,
                   ),
                   const SizedBox(height: 6),

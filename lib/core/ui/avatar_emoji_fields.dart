@@ -5,37 +5,9 @@ import '../../l10n/generated/app_localizations.dart';
 import 'avatar_picker.dart';
 import 'emoji_input.dart';
 
-/// Suggested emojis for a user profile.
-const List<String> kPersonQuickEmojis = <String>[
-  '🙂',
-  '😀',
-  '👨',
-  '👩',
-  '🧑',
-  '👵',
-  '👴',
-  '🧒',
-  '🐱',
-  '🍀',
-];
-
-/// Suggested emojis for a group profile.
-const List<String> kGroupQuickEmojis = <String>[
-  '👥',
-  '👨',
-  '👩',
-  '🧑',
-  '🧒',
-  '👵',
-  '👴',
-  '🏠',
-  '🎉',
-  '🍀',
-];
-
 /// Unified avatar + emoji editor used by the user profile (settings and
 /// create/join group screens) and the group profile, so both look and behave
-/// the same: optional photo avatar, emoji fallback, quick emoji chips.
+/// the same: optional photo avatar, emoji fallback, and a compact emoji field.
 class AvatarEmojiFields extends StatelessWidget {
   const AvatarEmojiFields({
     super.key,
@@ -44,7 +16,6 @@ class AvatarEmojiFields extends StatelessWidget {
     required this.onAvatarChanged,
     required this.onChanged,
     this.emojiLabel,
-    this.quickEmojis = kPersonQuickEmojis,
     this.fallbackEmoji = kDefaultEmoji,
   });
 
@@ -53,7 +24,6 @@ class AvatarEmojiFields extends StatelessWidget {
   final ValueChanged<String?> onAvatarChanged;
   final VoidCallback onChanged;
   final String? emojiLabel;
-  final List<String> quickEmojis;
   final String fallbackEmoji;
 
   @override
@@ -76,42 +46,21 @@ class AvatarEmojiFields extends StatelessWidget {
         const SizedBox(height: 4),
         Text(l10n.avatarNote, style: theme.textTheme.bodySmall?.copyWith(height: 1.35)),
         const SizedBox(height: 14),
-        Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: <Widget>[
-            SizedBox(
-              width: 96,
-              child: TextField(
-                controller: emojiController,
-                inputFormatters: const <TextInputFormatter>[
-                  SingleEmojiInputFormatter(),
-                ],
-                onChanged: (_) => onChanged(),
-                decoration: InputDecoration(
-                  labelText: emojiLabel ?? l10n.settingsEmojiLabel,
-                ),
+        Align(
+          alignment: Alignment.centerLeft,
+          child: SizedBox(
+            width: 120,
+            child: TextField(
+              controller: emojiController,
+              inputFormatters: const <TextInputFormatter>[
+                SingleEmojiInputFormatter(),
+              ],
+              onChanged: (_) => onChanged(),
+              decoration: InputDecoration(
+                labelText: emojiLabel ?? l10n.settingsEmojiLabel,
               ),
             ),
-            const SizedBox(width: 12),
-            Expanded(
-              child: Wrap(
-                spacing: 6,
-                runSpacing: 6,
-                children: <Widget>[
-                  for (final String candidate in quickEmojis)
-                    ChoiceChip(
-                      label: Text(candidate, style: const TextStyle(fontSize: 18)),
-                      selected: emojiController.text.trim() == candidate,
-                      onSelected: (_) {
-                        emojiController.text = candidate;
-                        onChanged();
-                      },
-                      showCheckmark: false,
-                    ),
-                ],
-              ),
-            ),
-          ],
+          ),
         ),
       ],
     );

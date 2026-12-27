@@ -52,9 +52,10 @@ void main() {
     expect(find.text('Убрать фото'), findsOneWidget);
     expect(tester.widget<ProfileAvatar>(find.byType(ProfileAvatar)).avatar, avatarPng);
 
-    // Name + quick group emoji.
+    // Name + emoji field (no bulky emoji chips).
+    expect(find.byType(ChoiceChip), findsNothing);
     await tester.enterText(find.byType(TextField).first, 'Друзья');
-    await tester.tap(find.text('🎉'));
+    await tester.enterText(find.byType(TextField).at(1), '🎉');
     await tester.pump();
     final FilledButton save = tester.widget<FilledButton>(
       find.widgetWithText(FilledButton, 'Сохранить группу'),
@@ -99,7 +100,7 @@ void main() {
     await tester.tap(find.byTooltip('Изменить группу'));
     await tester.pumpAndSettle();
 
-    await tester.tap(find.text('🏠'));
+    await tester.enterText(find.byType(TextField).at(1), '🏠');
     await tester.pump();
     await tester.tap(find.byType(BackButton));
     await tester.pumpAndSettle();
@@ -132,8 +133,11 @@ void main() {
     expect(find.byType(ProfileAvatar), findsNWidgets(2));
     expect(find.text('Эмодзи'), findsOneWidget);
     expect(find.text('Эмодзи группы'), findsOneWidget);
+    expect(find.byType(ChoiceChip), findsNothing);
 
-    await tester.tap(find.text('🎉'));
+    await tester.ensureVisible(find.byType(TextField).at(3));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextField).at(3), '🎉');
     await tester.pump();
     await tester.tap(find.widgetWithText(FilledButton, 'Сохранить группу'));
     await tester.pumpAndSettle();
