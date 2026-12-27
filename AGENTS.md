@@ -6,26 +6,33 @@ points go to `docs/DECISIONS.md` → Open questions (ask the owner, never decide
 
 ## 1. Sources of truth
 
-| Document | What it is |
+One fact — one document. A fact lives in exactly one file below; everything else links
+to it. Do not copy version numbers, test counts or feature lists into other docs.
+
+| Document | The single home for |
 |---|---|
-| `docs/SPEC.md` | Owner spec (canon). Do not edit without the owner. |
+| `docs/SPEC.md` | Requirements, screens, fixed decisions (§2), acceptance (owner only). |
+| `AGENTS.md` (this file) | Working rules, environment, commands, must-not-break invariants. |
+| `test/AGENTS.md` | Testing rules, helpers, pitfalls. |
 | `docs/CONTEXT_MAP.md` | Task → minimal files/modules/tests map; what not to read whole. |
-| `docs/DECISIONS.md` | ADR-lite registry (grep `## ADR-0xx`) + open questions Q1–Q10. |
-| `docs/TEST_PLAN.md` | SPEC §6 edge cases, coverage matrix, actual tests, gates. |
-| `docs/BENCHMARK.md` | Phase 0 protocol/results (historical; gate closed). |
-| `README.md` | Product one-pager, commands, structure. |
+| `docs/DECISIONS.md` | Binding ADRs (`## ADR-0xx`, grep) + open questions to the owner. |
+| `docs/TEST_PLAN.md` | SPEC §6 edge cases → which test/device check verifies them. |
+| `docs/BACKLOG.md` | Everything not done yet: postponed, live-device checks, limitations. |
+| `CHANGELOG.md` | What shipped in each version (release notes, test/build history). |
+| `README.md` | Product page for users; links, never duplicates the above. |
+| `docs/archive/` | Historical only; never load by default. |
 
 **Language:** docs (`AGENTS.md`, nested `AGENTS.md`, `README.md`, `docs/*`) are English.
 App strings live in ARB (`lib/l10n/app_ru.arb` template + `app_en.arb`).
 
-## 2. Current state (2026-12-27)
+## 2. Current state
 
-- `v0.6.x`–`v0.23.0` (ADR-028–058): LAN/roles, multi-group, Lists/OFF, edit/appearance,
-  open-with, backup/reminder, identity/import, Apache-2.0+licenses, logo (ADR-051),
-  photo sync by hash (ADR-052), feedback rounds (ADR-053–055).
-- ADR-047 pre-release: DB schema v1 (`onCreate`, no `onUpgrade`); migrations from
-  first release; dev installs: clear data. Remaining: live two-phone LAN, SAF S6.6,
-  hotspot/Patrol/workmanager. Branch `main`; push only by owner.
+- Version: `pubspec.yaml` + `kAppVersion` in `lib/core/app_info.dart` (bump together).
+- What shipped when → `CHANGELOG.md`. Open work and known limitations → `docs/BACKLOG.md`.
+  Open questions → `docs/DECISIONS.md`. Do not restate them here.
+- Pre-release (ADR-047): DB schema v1, `onCreate` only, no `onUpgrade`; migrations start
+  from the first release; clear data on dev installs.
+- Branch `main`; push only by owner.
 
 ## 3. Scope guard (SPEC §1, §11)
 
@@ -88,13 +95,14 @@ Generated files are committed (`lib/l10n/generated/*`, `*.freezed.dart`, `*.g.da
 `build.yaml`: `json_serializable.explicit_to_json: true` (nested freezed models are Map
 in `toJson()`; needed by import validation and `canonicalJson`).
 
+APK artifacts: `build/app/outputs/flutter-apk/app-<abi>-release.apk` and
+`app-release.apk`; release copies `TasteMemory-<version>-<abi|universal>.apk` sit next
+to them.
+
 ## 5. Architecture and model rules
 
-`lib/core/` (models freezed, gtin, gs1, barcode, db drift, data repository/settings/
-view_models, sync_core export_format/merge/invite/photo_archive, off, files, reminders, ui,
-theme, providers.dart); `lib/features/` (onboarding, shell, catalog, scanner, verdict,
-manual, try_queue, group, settings); `lib/l10n/` (ARB + generated). Symbols and file map:
-`docs/CONTEXT_MAP.md`. Breaking any rule below is an invariant bug:
+Layout (`lib/core/`, `lib/features/`, `lib/l10n/`) and symbols: `docs/CONTEXT_MAP.md`.
+Breaking any rule below is an invariant bug:
 
 - **Product key** `ref = gtin ?? localId`: GTIN-14 for barcoded items, UUID for manual.
   DB PK `products.ref`, `gtin` nullable unique.
@@ -109,11 +117,10 @@ manual, try_queue, group, settings); `lib/l10n/` (ARB + generated). Symbols and 
   join = same member: manifest role wins (placeholder editor cannot upgrade viewer),
   local name/emoji win, old avatar fallback.
 - **Export:** `buildGroupExportBundle({groupId})` reads ONLY that group's `space == group`;
-  personal rows must
-  never leak into group JSON. `buildPersonalBackupBundle()` reads only personal, no
-  manifest. `validateExportMap` rejects violations (group without manifest, personal in
-  group bundle, group in personal backup, broken refs, duplicates, bad stars/versions/
-  GTIN). Decode before any write; import is one transaction (`importBundle`).
+  personal rows never leak into group JSON. `buildPersonalBackupBundle()` reads only
+  personal, no manifest. `validateExportMap` rejects violations (leaks, broken refs,
+  duplicates, bad stars/versions/GTIN). Decode before any write; import is one
+  transaction (`importBundle`).
 - **Merge** (`core/sync_core/merge.dart`): `mergeVerdict` — higher version wins; equal
   versions — deterministic tie-break by `canonicalJson` (commutative/idempotent); never
   cross-author LWW by time. `mergeProduct` — by ref, user-edited wins, else later
@@ -145,14 +152,14 @@ manual, try_queue, group, settings); `lib/l10n/` (ARB + generated). Symbols and 
   `space==group && groupId==manifest.groupId`; personal lists never exported.
 - **Product edit (ADR-041):** `updateProduct` edits name, brand, photo and all OFF
   details (omitted keeps, null/blank clears); ref/verdicts/aliases untouched; marks
-  `userEdited` — OFF skips it and merge prefers edited record keeping blanks;
+  `userEdited` — OFF skips it and merge prefers the edited record keeping blanks;
   `updatedAt` bumped. OFF fallback names "Product NNNN" only (localized in RU).
 - **Photo transfer (Q7/ADR-026):** `Product.photoHash` = SHA-256 of the local file;
   group JSON is metadata-only; ZIP (`photo_archive.dart`) = `tastememory-export.json` +
   `photos/<sha256>.webp`; `importBundle(bundle, photos:)` stores `docs/photos/<hash>.<ext>`
-  and updates `photoPath` only if the winning `photoHash` matches (older never overwrites
-  newer); `collectPhotoBytes` feeds export.
-- **Photo picking:** `PhotoPicker.pickAndCompress/pickAvatar({source})`; `PhotoSource.gallery|camera`; sheet `showPhotoSourceSheet`.
+  and updates `photoPath` only if the winning `photoHash` matches; `collectPhotoBytes`
+  feeds export. Picking: `PhotoPicker.pickAndCompress/pickAvatar({source})`,
+  `PhotoSource.gallery|camera`, sheet `showPhotoSourceSheet`.
 - **Shopping lists (S9/ADR-035/055):** catalog items; personal lists never exported;
   `takenQty` + `active_shopping_list_ids` local-only; multi-trip progress persists,
   finish resets only that list; D4 merge moves lines; no prices/recipes/stock.
@@ -168,17 +175,17 @@ manual, try_queue, group, settings); `lib/l10n/` (ARB + generated). Symbols and 
 - **Providers:** Riverpod 3 only — `NotifierProvider`/`Provider`/`StreamProvider`/
   `FutureProvider` (no legacy `StateProvider`). Whole-table drift streams + in-memory
   filtering are intentional at personal scale (1000 products < 200 ms).
-- **UI:** Material import `material_ui` (not flutter/material).
-  All strings via `AppLocalizations` (ARB ru template + en; `flutter gen-l10n`). `HomeShell`
-  keeps `IndexedStack` of 5 tabs (Products, Try, Scan, Lists, Group) via `homeTabProvider`;
+- **UI:** Material import `material_ui` (not flutter/material). All strings via
+  `AppLocalizations` (ARB ru template + en; `flutter gen-l10n`). `HomeShell` keeps
+  `IndexedStack` of 5 tabs (Products, Try, Scan, Lists, Group) via `homeTabProvider`;
   scanner stays mounted, camera on demand (Scan tab, 12 s sleep, background stop; ADR-027),
-  callbacks only when active/current and `_busy` false; `ScanDebouncer`; scanner always dark
-  (`AppTheme.dark()` + `ScannerColors`). S3 card: (a) my verdict, (b) 3 buttons, (c) unknown
-  → `UnknownProductScreen`. Freshness > 24 h only foreign data of active group; "left" from
-  `manifest.member.leftAt`. `ManualAddScreen` pops `productRef`; caller opens card. OFF
-  fire-and-forget; photos `image_picker` → `flutter_image_compress` (quality 80, ≤1024 px)
-  → `docs/photos/`. Reminders: `ReminderWindow` any minute (picker/labels follow
-  device 12/24; default 19–21; legacy fallback), `inexactAllowWhileIdle` at start;
+  callbacks only when active/current and `_busy` false; `ScanDebouncer`; scanner always
+  dark (`AppTheme.dark()` + `ScannerColors`). S3 card: (a) my verdict, (b) 3 buttons,
+  (c) unknown → `UnknownProductScreen`. Freshness > 24 h only foreign data of the active
+  group; "left" from `manifest.member.leftAt`. `ManualAddScreen` pops `productRef`; caller
+  opens card. OFF fire-and-forget; photos `image_picker` → `flutter_image_compress`
+  (quality 80, ≤1024 px) → `docs/photos/`. Reminders: `ReminderWindow` any minute
+  (picker/labels follow device 12/24; default 19–21), `inexactAllowWhileIdle` at start;
   no exact alarms/full-screen/foreground (test); texts follow `app_language`.
 
 Invariant tests: `test/data/repository_invariants_test.dart`, `test/core/merge_test.dart`,
@@ -196,51 +203,46 @@ camera/notifications/SAF/LAN live-device only (SPEC §11); fakes in tests.
 
 - **Search before read:** `grep` the symbol/class/test first, then `read` only the
   matching range (`offset`/`limit`). Don't read >300-line files whole unless the task
-  touches most of it; for big files read the section you need and grep callers/tests.
-- **Never read** generated or build files whole: `*.freezed.dart`, `*.g.dart`,
+  touches most of it; for big files read the section and grep callers/tests.
+- **Never read whole** generated/build files: `*.freezed.dart`, `*.g.dart`,
   `lib/l10n/generated/*`, `build/`, `.dart_tool/`, `android/.gradle/`; `pubspec.lock`
-  only via grep for a version. Grep them if you need a signature or column.
+  only via grep. Grep them for a signature or column.
 - **Shell output:** redirect long output to `<cache>\...`; read only the
   tail/failures. One invocation per analyze or test.
 - **One task = one session:** knowledge lives in repo docs, not chat history. Commit
   after each logical step. Compaction is not a plan.
-- **Numbers that drift** are not hardcoded: run `tool/context_report.ps1` for counts
-  and budgets (AGENTS.md ≤ 16 KB, CONTEXT_MAP.md ≤ 14 KB, test/AGENTS.md ≤ 3 KB);
-  keep green when editing docs/files.
+- **Numbers that drift** are not hardcoded; run `tool/context_report.ps1` for counts
+  and budgets (AGENTS.md ≤ 16 KB, CONTEXT_MAP.md ≤ 14 KB, test/AGENTS.md ≤ 3 KB).
 
 ## 8. Git and documentation
 
 - Conventional Commits (`feat(scope): …`, `fix(scope): …`, `chore: …`, `test: …`,
-  `docs: …`, `refactor: …`). Small atomic commits — one per logical step, no piles of
-  files. Branches `feat/<short>`, `fix/<short>`; no force-push to `main`; push only by
-  owner (no remote). Tags `v0.x` on milestones.
+  `docs: …`, `refactor: …`). Small atomic commits, one per logical step. Branches
+  `feat/<short>`, `fix/<short>`; no force-push to `main`; push only by owner (no
+  remote). Tags `v0.x` on milestones.
 - Never commit: keys, keystore/jks, `key.properties`, `local.properties`, build artifacts,
   secrets, personal data. Group keys are app data on the device.
 - **Deliver to phone:** user-visible changes end with a version bump (`pubspec.yaml`
   version+build and `kAppVersion` in `lib/core/app_info.dart`), analyze/test, build
-  split-per-abi + universal, copy `TasteMemory-<ver>-<abi>.apk` and
-  `TasteMemory-<ver>-universal.apk`, `adb install -r` on the connected phone,
-  launch/logcat check, commit + tag `v<ver>`.
-- Decision made → ADR-lite in `docs/DECISIONS.md` (date, status, decision, why,
-  consequences) + open-questions row if needed. Capabilities/tests changed → update
-  `docs/TEST_PLAN.md`; release notes/build checks → `CHANGELOG.md` (not `README.md`).
-  `docs/SPEC.md` only by owner. Use actual dates. Report: **done / test status / next / blockers**.
+  split-per-abi + universal, copy `TasteMemory-<ver>-<abi|universal>.apk`,
+  `adb install -r` on the connected phone, launch/logcat check, commit + tag `v<ver>`.
+- Docs: one fact — one document (see §1). Found a fact in two places → keep the owner,
+  delete the copy or leave a link. New ADR only when a decision is not obvious from code
+  or SPEC: concise decision / why / date / status in `docs/DECISIONS.md`; no release
+  notes there (those go to `CHANGELOG.md`). Superseded/one-off ADRs → `docs/archive/`
+  with an `ARCHIVED` banner, number stays reserved. New open question → row in
+  `DECISIONS.md` (nothing else lists questions).
+- Capabilities/tests changed → update `docs/TEST_PLAN.md` (traceability only, no test
+  counts); release notes/build checks → `CHANGELOG.md` (not `README.md`);
+  done/blocked/postponed item → update `docs/BACKLOG.md`. `docs/SPEC.md` only by owner.
+  Use actual dates. Report: **done / test status / next / blockers**.
 
-## 9. Known limitations (phase 1/2, not bugs)
+## 9. Known limitations and open work
 
-- Inverted 2D codes (white-on-black): ML Kit skips by default; candidate
-  `invertImage: true` on `mobile_scanner` (device/CPU check). ADR-014.
-- SAF (S6.6) postponed; LAN/hotspot/workmanager/Patrol need live two-phone checks.
-- Import of 5000 products is not benchmarked; JSON export reads whole tables into memory.
-- `spaceSelectionProvider` is not persisted between launches (default from onboarding).
-- APK size (`arm64-v8a` ~29 MB vs ~25 MB target) is not optimized — Q10, ADR-020.
-  APK files: `app-<abi>-release.apk`, `app-release.apk`; copies
-  `TasteMemory-<version>-<abi|universal>.apk` next to them.
+All of it — postponed items, live-device checks, accepted limitations — lives in
+`docs/BACKLOG.md`. Do not list them here.
 
-## 10. Owner open questions (full table: `docs/DECISIONS.md`)
+## 10. Owner open questions
 
-Q2 upload-keystore for RuStore/Play (deferred by owner) · Q5 English draft (language
-switch exists; awaiting owner feedback) · Q6 `path_provider` beyond SPEC §7. Closed: Q1,
-Q3 (OFF as is), Q4 (Apache-2.0), Q7 (photos: WebP + content-addressed + ZIP + SAF
-folder), Q8 (notification language), Q9 (C: cleanup), Q10 (APK size). Unanswered: follow
-the ADR defaults.
+Only in `docs/DECISIONS.md` (open: Q2, Q5, Q6, Q11). Until an answer, follow the ADR
+defaults.
