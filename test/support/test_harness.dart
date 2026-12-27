@@ -501,6 +501,7 @@ Widget wrapApp(
   Widget home, {
   List<Override> overrides = const <Override>[],
   bool reactiveTheme = false,
+  ThemeMode themeMode = ThemeMode.light,
   bool? alwaysUse24HourFormat,
   Locale locale = const Locale('ru'),
 }) {
@@ -521,6 +522,8 @@ Widget wrapApp(
       child: MaterialApp(
         debugShowCheckedModeBanner: false,
         theme: AppTheme.light(),
+        darkTheme: AppTheme.dark(),
+        themeMode: themeMode,
         locale: locale,
         supportedLocales: AppLocalizations.supportedLocales,
         localizationsDelegates: AppLocalizations.localizationsDelegates,

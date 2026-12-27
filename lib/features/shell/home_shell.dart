@@ -11,6 +11,7 @@ import '../../core/files/opened_file.dart';
 import '../../core/providers.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/sync_core/export_format.dart';
+import '../../core/ui/window_size.dart';
 import '../../core/sync_core/invite.dart';
 import '../../l10n/generated/app_localizations.dart';
 import '../catalog/presentation/catalog_page.dart';
@@ -30,6 +31,10 @@ import 'home_tab.dart';
 /// survives tab switches. The scanner tab is told whether it is the selected
 /// tab: the camera stays off at launch and sleeps after a short grace period
 /// once the user leaves the scan tab (ADR-027).
+///
+/// Adaptive layout: compact widths keep the bottom [NavigationBar]; medium
+/// widths (landscape phones, small tablets) use a labelled [NavigationRail]
+/// and expanded widths (tablets) use an extended rail (ADR-069).
 class HomeShell extends ConsumerStatefulWidget {
   const HomeShell({super.key});
 
@@ -170,12 +175,33 @@ class _HomeShellState extends ConsumerState<HomeShell> {
     }
   }
 
+  void _selectTab(int index) {
+    final HomeTab next = HomeTab.values[index];
+    if (next != HomeTab.scan) {
+      ref.read(scannerPurposeProvider.notifier).reset();
+    }
+    ref.read(homeTabProvider.notifier).select(next);
+  }
+
   @override
   Widget build(BuildContext context) {
     final AppLocalizations l10n = AppLocalizations.of(context);
     final int tryCount = ref.watch(tryQueueProvider).length;
     final HomeTab tab = ref.watch(homeTabProvider);
     final Object? dataError = ref.watch(dataErrorProvider);
+    final AppWindowSize windowSize = AppWindowSize.of(context);
+    final bool rail = windowSize.usesRail;
+
+    final Widget pages = IndexedStack(
+      index: tab.index,
+      children: <Widget>[
+        const CatalogPage(),
+        const TryQueuePage(),
+        ScannerTab(active: tab == HomeTab.scan),
+        const ShoppingListsPage(),
+        const FamilyPage(),
+      ],
+    );
 
     return Scaffold(
       body: Column(
@@ -192,65 +218,110 @@ class _HomeShellState extends ConsumerState<HomeShell> {
               ],
             ),
           Expanded(
-            child: IndexedStack(
-              index: tab.index,
-              children: <Widget>[
-                const CatalogPage(),
-                const TryQueuePage(),
-                ScannerTab(active: tab == HomeTab.scan),
-                const ShoppingListsPage(),
-                const FamilyPage(),
+            child: rail
+                ? Row(
+                    children: <Widget>[
+                      NavigationRail(
+                        selectedIndex: tab.index,
+                        onDestinationSelected: _selectTab,
+                        extended: windowSize == AppWindowSize.expanded,
+                        labelType: windowSize == AppWindowSize.expanded
+                            ? null
+                            : NavigationRailLabelType.all,
+                        scrollable: true,
+                        destinations: _railDestinations(l10n, tryCount),
+                      ),
+                      const VerticalDivider(width: 1, thickness: 1),
+                      Expanded(child: pages),
+                    ],
+                  )
+                : pages,
+          ),
+        ],
+      ),
+      bottomNavigationBar: rail
+          ? null
+          : NavigationBar(
+              selectedIndex: tab.index,
+              onDestinationSelected: _selectTab,
+              destinations: <Widget>[
+                NavigationDestination(
+                  icon: const Icon(Icons.storefront_outlined),
+                  selectedIcon: const Icon(Icons.storefront),
+                  label: l10n.navProducts,
+                ),
+                NavigationDestination(
+                  icon: Badge.count(
+                    count: tryCount,
+                    isLabelVisible: tryCount > 0,
+                    child: const Icon(Icons.restaurant_menu_outlined),
+                  ),
+                  selectedIcon: Badge.count(
+                    count: tryCount,
+                    isLabelVisible: tryCount > 0,
+                    child: const Icon(Icons.restaurant_menu),
+                  ),
+                  label: l10n.navTry,
+                ),
+                NavigationDestination(
+                  icon: _ScanIcon(selected: false),
+                  selectedIcon: _ScanIcon(selected: true),
+                  label: l10n.navScan,
+                ),
+                NavigationDestination(
+                  icon: const Icon(Icons.shopping_basket_outlined),
+                  selectedIcon: const Icon(Icons.shopping_basket),
+                  label: l10n.navShopping,
+                ),
+                NavigationDestination(
+                  icon: const Icon(Icons.group_outlined),
+                  selectedIcon: const Icon(Icons.group),
+                  label: l10n.navGroup,
+                ),
               ],
             ),
-          ),
-        ],
-      ),
-      bottomNavigationBar: NavigationBar(
-        selectedIndex: tab.index,
-        onDestinationSelected: (int value) {
-          final HomeTab next = HomeTab.values[value];
-          if (next != HomeTab.scan) {
-            ref.read(scannerPurposeProvider.notifier).reset();
-          }
-          ref.read(homeTabProvider.notifier).select(next);
-        },
-        destinations: <Widget>[
-          NavigationDestination(
-            icon: const Icon(Icons.storefront_outlined),
-            selectedIcon: const Icon(Icons.storefront),
-            label: l10n.navProducts,
-          ),
-          NavigationDestination(
-            icon: Badge.count(
-              count: tryCount,
-              isLabelVisible: tryCount > 0,
-              child: const Icon(Icons.restaurant_menu_outlined),
-            ),
-            selectedIcon: Badge.count(
-              count: tryCount,
-              isLabelVisible: tryCount > 0,
-              child: const Icon(Icons.restaurant_menu),
-            ),
-            label: l10n.navTry,
-          ),
-          NavigationDestination(
-            icon: _ScanIcon(selected: false),
-            selectedIcon: _ScanIcon(selected: true),
-            label: l10n.navScan,
-          ),
-          NavigationDestination(
-            icon: const Icon(Icons.shopping_basket_outlined),
-            selectedIcon: const Icon(Icons.shopping_basket),
-            label: l10n.navShopping,
-          ),
-          NavigationDestination(
-            icon: const Icon(Icons.group_outlined),
-            selectedIcon: const Icon(Icons.group),
-            label: l10n.navGroup,
-          ),
-        ],
-      ),
     );
+  }
+
+  List<NavigationRailDestination> _railDestinations(
+    AppLocalizations l10n,
+    int tryCount,
+  ) {
+    return <NavigationRailDestination>[
+      NavigationRailDestination(
+        icon: const Icon(Icons.storefront_outlined),
+        selectedIcon: const Icon(Icons.storefront),
+        label: Text(l10n.navProducts),
+      ),
+      NavigationRailDestination(
+        icon: Badge.count(
+          count: tryCount,
+          isLabelVisible: tryCount > 0,
+          child: const Icon(Icons.restaurant_menu_outlined),
+        ),
+        selectedIcon: Badge.count(
+          count: tryCount,
+          isLabelVisible: tryCount > 0,
+          child: const Icon(Icons.restaurant_menu),
+        ),
+        label: Text(l10n.navTry),
+      ),
+      NavigationRailDestination(
+        icon: _ScanIcon(selected: false),
+        selectedIcon: _ScanIcon(selected: true),
+        label: Text(l10n.navScan),
+      ),
+      NavigationRailDestination(
+        icon: const Icon(Icons.shopping_basket_outlined),
+        selectedIcon: const Icon(Icons.shopping_basket),
+        label: Text(l10n.navShopping),
+      ),
+      NavigationRailDestination(
+        icon: const Icon(Icons.group_outlined),
+        selectedIcon: const Icon(Icons.group),
+        label: Text(l10n.navGroup),
+      ),
+    ];
   }
 }
 

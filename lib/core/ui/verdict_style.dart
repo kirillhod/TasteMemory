@@ -14,14 +14,24 @@ IconData verdictIcon(VerdictValue value) => switch (value) {
 /// App-drawn status dot (always renders identically on old Android versions):
 /// solid verdict color with no outline.
 class VerdictDot extends StatelessWidget {
-  const VerdictDot({super.key, required this.value, this.size = 14});
+  const VerdictDot({
+    super.key,
+    required this.value,
+    this.size = 14,
+    this.semanticLabel,
+  });
 
   final VerdictValue value;
   final double size;
 
+  /// TalkBack label for a dot that carries meaning on its own (e.g. the
+  /// verdict column in a catalog row). When null the decorative dot is
+  /// excluded from semantics; callers with visible text already read it.
+  final String? semanticLabel;
+
   @override
   Widget build(BuildContext context) {
-    return Container(
+    final Widget dot = Container(
       width: size,
       height: size,
       decoration: BoxDecoration(
@@ -29,6 +39,11 @@ class VerdictDot extends StatelessWidget {
         color: verdictColor(value),
       ),
     );
+    final String? label = semanticLabel;
+    if (label == null) {
+      return ExcludeSemantics(child: dot);
+    }
+    return Semantics(label: label, child: ExcludeSemantics(child: dot));
   }
 }
 

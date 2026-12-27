@@ -794,7 +794,10 @@ void main() {
   testWidgets('shopping list opens inside the Lists tab keeping bottom navigation for quick scan', (
     WidgetTester tester,
   ) async {
-    useTallViewport(tester);
+    tester.view.physicalSize = const Size(412, 2400);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
     final TestHarness h = TestHarness();
     addTearDown(h.close);
     await h.onboard(withFamily: false);

@@ -143,6 +143,12 @@ abstract class AppLocalizations {
   /// **'Наведите камеру на штрихкод'**
   String get scanHint;
 
+  /// No description provided for @scanOverlayLabel.
+  ///
+  /// In ru, this message translates to:
+  /// **'Рамка сканирования кода'**
+  String get scanOverlayLabel;
+
   /// No description provided for @tapToFocusHint.
   ///
   /// In ru, this message translates to:
@@ -496,6 +502,12 @@ abstract class AppLocalizations {
   /// In ru, this message translates to:
   /// **'Нейтрально'**
   String get filterNeutral;
+
+  /// No description provided for @catalogFamilyCount.
+  ///
+  /// In ru, this message translates to:
+  /// **'{verdict}: {count}'**
+  String catalogFamilyCount(String verdict, int count);
 
   /// No description provided for @catalogEmptyTitle.
   ///
@@ -3291,6 +3303,12 @@ abstract class AppLocalizations {
   /// In ru, this message translates to:
   /// **'Увеличить количество'**
   String get shoppingIncreaseQty;
+
+  /// No description provided for @shoppingListActionsMenu.
+  ///
+  /// In ru, this message translates to:
+  /// **'Действия со списком'**
+  String get shoppingListActionsMenu;
 
   /// No description provided for @shoppingEditItemTitle.
   ///

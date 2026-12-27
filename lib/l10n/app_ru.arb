@@ -11,6 +11,7 @@
   "retry": "Повторить",
   "enterCode": "Ввести код",
   "scanHint": "Наведите камеру на штрихкод",
+  "scanOverlayLabel": "Рамка сканирования кода",
   "tapToFocusHint": "Тап по кадру — фокус",
   "torchOn": "Фонарик",
   "torchOff": "Выключить фонарик",
@@ -89,6 +90,13 @@
   "filterBuy": "Беру",
   "filterNever": "Не беру",
   "filterNeutral": "Нейтрально",
+  "catalogFamilyCount": "{verdict}: {count}",
+  "@catalogFamilyCount": {
+    "placeholders": {
+      "verdict": { "type": "String" },
+      "count": { "type": "int" }
+    }
+  },
   "catalogEmptyTitle": "Пока пусто",
   "catalogEmptyBody": "Отсканируйте первый товар или добавьте его вручную — вердикт появится здесь.",
   "catalogEmptyScan": "Сканировать товар",
@@ -777,6 +785,7 @@
   "shoppingSortTooltip": "Сортировка",
   "shoppingDecreaseQty": "Уменьшить количество",
   "shoppingIncreaseQty": "Увеличить количество",
+  "shoppingListActionsMenu": "Действия со списком",
   "shoppingEditItemTitle": "Позиция списка",
   "shoppingTakenLabel": "Взято",
   "shoppingAssigneeLabel": "Для кого",

@@ -37,6 +37,9 @@ class AppLocalizationsRu extends AppLocalizations {
   String get scanHint => 'Наведите камеру на штрихкод';
 
   @override
+  String get scanOverlayLabel => 'Рамка сканирования кода';
+
+  @override
   String get tapToFocusHint => 'Тап по кадру — фокус';
 
   @override
@@ -230,6 +233,11 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get filterNeutral => 'Нейтрально';
+
+  @override
+  String catalogFamilyCount(String verdict, int count) {
+    return '$verdict: $count';
+  }
 
   @override
   String get catalogEmptyTitle => 'Пока пусто';
@@ -1840,6 +1848,9 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get shoppingIncreaseQty => 'Увеличить количество';
+
+  @override
+  String get shoppingListActionsMenu => 'Действия со списком';
 
   @override
   String get shoppingEditItemTitle => 'Позиция списка';

@@ -194,6 +194,7 @@ class _ScanConfirmSheetState extends State<_ScanConfirmSheet> {
                   ),
                 ),
                 IconButton(
+                  tooltip: l10n.shoppingDecreaseQty,
                   icon: const Icon(Icons.remove_circle_outline),
                   onPressed: _count > 1 ? () => setState(() => _count--) : null,
                 ),
@@ -206,6 +207,7 @@ class _ScanConfirmSheetState extends State<_ScanConfirmSheet> {
                   ),
                 ),
                 IconButton(
+                  tooltip: l10n.shoppingIncreaseQty,
                   icon: const Icon(Icons.add_circle_outline),
                   onPressed: _count < remaining ? () => setState(() => _count++) : null,
                 ),

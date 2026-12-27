@@ -528,11 +528,13 @@ class _ManualItemDialogState extends State<_ManualItemDialog> {
                 ),
               ),
               IconButton(
+                tooltip: l10n.shoppingDecreaseQty,
                 icon: const Icon(Icons.remove_circle_outline),
                 onPressed: _qty > 1 ? () => setState(() => _qty--) : null,
               ),
               Text('$_qty', style: Theme.of(context).textTheme.titleMedium),
               IconButton(
+                tooltip: l10n.shoppingIncreaseQty,
                 icon: const Icon(Icons.add_circle_outline),
                 onPressed: () => setState(() => _qty++),
               ),

@@ -37,6 +37,10 @@ void main() {
   testWidgets('bottom bar puts Scan in the centre, reachable by both thumbs (ADR-066)', (
     WidgetTester tester,
   ) async {
+    tester.view.physicalSize = const Size(360, 640);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
     final TestHarness h = TestHarness();
     addTearDown(h.close);
     await h.onboard();

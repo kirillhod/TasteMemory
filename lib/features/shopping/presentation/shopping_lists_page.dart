@@ -8,6 +8,7 @@ import '../../../core/providers.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/ui/confirm_dialog.dart';
 import '../../../core/ui/data_state_view.dart';
+import '../../../core/ui/readable_width.dart';
 import '../../../l10n/generated/app_localizations.dart';
 import '../../group/widgets/context_switcher.dart';
 import 'shopping_actions.dart';
@@ -73,15 +74,17 @@ class _ShoppingListsPageState extends ConsumerState<ShoppingListsPage> {
     if (dataError != null || dataLoading) {
       return Scaffold(
         appBar: AppBar(title: const GroupContextSwitcher()),
-        body: DataStateView(
-          loading: dataLoading,
-          error: dataError,
-          onRetry: () {
-            ref.invalidate(shoppingListsProvider);
-            ref.invalidate(allShoppingListsProvider);
-            ref.invalidate(shoppingItemsProvider);
-          },
-          child: const SizedBox.shrink(),
+        body: ReadableWidth(
+          child: DataStateView(
+            loading: dataLoading,
+            error: dataError,
+            onRetry: () {
+              ref.invalidate(shoppingListsProvider);
+              ref.invalidate(allShoppingListsProvider);
+              ref.invalidate(shoppingItemsProvider);
+            },
+            child: const SizedBox.shrink(),
+          ),
         ),
       );
     }
@@ -117,43 +120,45 @@ class _ShoppingListsPageState extends ConsumerState<ShoppingListsPage> {
 
     return Scaffold(
       appBar: AppBar(title: const GroupContextSwitcher()),
-      body: Column(
-        children: <Widget>[
-          Expanded(
-            child: lists.isEmpty
-                ? _EmptyShoppingLists(onCreate: canCreate ? _create : null)
-                : ListView(
-                    padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
-                    children: <Widget>[
-                      for (final ShoppingList list in lists)
-                        _ShoppingListCard(
-                          list: list,
-                          items: byList[list.id] ?? const <ShoppingItem>[],
-                          isActive: activeIds.contains(list.id),
-                          canManage: list.space != Space.group || canWriteGroup,
-                          onOpen: () => _openList(list),
-                          onRename: () => _rename(list),
-                          onDelete: () => _delete(list),
-                        ),
-                    ],
-                  ),
-          ),
-          if (lists.isNotEmpty && canCreate)
-            SafeArea(
-              top: false,
-              child: Padding(
-                padding: const EdgeInsets.fromLTRB(16, 8, 16, 12),
-                child: SizedBox(
-                  width: double.infinity,
-                  child: FilledButton.icon(
-                    onPressed: _create,
-                    icon: const Icon(Icons.playlist_add),
-                    label: Text(l10n.shoppingCreateAction),
+      body: ReadableWidth(
+        child: Column(
+          children: <Widget>[
+            Expanded(
+              child: lists.isEmpty
+                  ? _EmptyShoppingLists(onCreate: canCreate ? _create : null)
+                  : ListView(
+                      padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
+                      children: <Widget>[
+                        for (final ShoppingList list in lists)
+                          _ShoppingListCard(
+                            list: list,
+                            items: byList[list.id] ?? const <ShoppingItem>[],
+                            isActive: activeIds.contains(list.id),
+                            canManage: list.space != Space.group || canWriteGroup,
+                            onOpen: () => _openList(list),
+                            onRename: () => _rename(list),
+                            onDelete: () => _delete(list),
+                          ),
+                      ],
+                    ),
+            ),
+            if (lists.isNotEmpty && canCreate)
+              SafeArea(
+                top: false,
+                child: Padding(
+                  padding: const EdgeInsets.fromLTRB(16, 8, 16, 12),
+                  child: SizedBox(
+                    width: double.infinity,
+                    child: FilledButton.icon(
+                      onPressed: _create,
+                      icon: const Icon(Icons.playlist_add),
+                      label: Text(l10n.shoppingCreateAction),
+                    ),
                   ),
                 ),
               ),
-            ),
-        ],
+          ],
+        ),
       ),
     );
   }
@@ -336,6 +341,7 @@ class _ShoppingListCard extends StatelessWidget {
         trailing: !canManage
             ? null
             : PopupMenuButton<_ListMenuAction>(
+                tooltip: l10n.shoppingListActionsMenu,
                 onSelected: (_ListMenuAction action) {
                   switch (action) {
                     case _ListMenuAction.rename:

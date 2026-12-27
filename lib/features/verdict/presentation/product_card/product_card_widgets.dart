@@ -346,11 +346,15 @@ class _FamilyOpinion extends StatelessWidget {
           ),
           if (verdict.stars != null) ...<Widget>[
             const SizedBox(height: 4),
-            Text(
-              '${'★' * verdict.stars!}${'☆' * (5 - verdict.stars!)}',
-              style: theme.textTheme.titleMedium?.copyWith(
-                color: theme.colorScheme.star,
-                letterSpacing: 1,
+            Semantics(
+              label: l10n.cardStarTooltip(verdict.stars!),
+              excludeSemantics: true,
+              child: Text(
+                '${'★' * verdict.stars!}${'☆' * (5 - verdict.stars!)}',
+                style: theme.textTheme.titleMedium?.copyWith(
+                  color: theme.colorScheme.star,
+                  letterSpacing: 1,
+                ),
               ),
             ),
           ],

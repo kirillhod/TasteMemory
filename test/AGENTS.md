@@ -33,3 +33,7 @@ Loaded automatically when working under `test/`. General rules are in the root
 - Large test files (`repository_invariants_test.dart`, `group_settings_try_test.dart`,
   `catalog_and_card_test.dart`) are for grepping by test name and reading the needed
   case — do not read them whole.
+- UI matrix (`accessibility_matrix_test.dart`) covers text scale x width x locale x
+  theme; goldens (`golden_test.dart`, FlutterTest font) update with
+  `flutter test test/features/golden_test.dart --update-goldens --timeout 60s`.
+  `wrapApp(..., themeMode: ...)` selects dark/light in tests.

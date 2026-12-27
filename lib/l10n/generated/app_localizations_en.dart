@@ -37,6 +37,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get scanHint => 'Point the camera at a barcode';
 
   @override
+  String get scanOverlayLabel => 'Code scanning frame';
+
+  @override
   String get tapToFocusHint => 'Tap the frame to focus';
 
   @override
@@ -229,6 +232,11 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get filterNeutral => 'Neutral';
+
+  @override
+  String catalogFamilyCount(String verdict, int count) {
+    return '$verdict: $count';
+  }
 
   @override
   String get catalogEmptyTitle => 'Nothing here yet';
@@ -1846,6 +1854,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get shoppingIncreaseQty => 'Increase quantity';
+
+  @override
+  String get shoppingListActionsMenu => 'List actions';
 
   @override
   String get shoppingEditItemTitle => 'List item';

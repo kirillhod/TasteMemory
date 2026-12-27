@@ -269,23 +269,35 @@ class _CatalogTile extends StatelessWidget {
                     if (row.familyCount(value) > 0)
                       Padding(
                         padding: const EdgeInsets.only(left: 4),
-                        child: Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: <Widget>[
-                            VerdictDot(value: value, size: 10),
-                            const SizedBox(width: 2),
-                            Text(
-                              '${row.familyCount(value)}',
-                              style: theme.textTheme.labelMedium,
-                            ),
-                          ],
+                        child: Semantics(
+                          label: l10n.catalogFamilyCount(
+                            verdictShort(l10n, value),
+                            row.familyCount(value),
+                          ),
+                          excludeSemantics: true,
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: <Widget>[
+                              VerdictDot(value: value, size: 10),
+                              const SizedBox(width: 2),
+                              Text(
+                                '${row.familyCount(value)}',
+                                style: theme.textTheme.labelMedium,
+                              ),
+                            ],
+                          ),
                         ),
                       ),
                 ],
               ),
             ),
           if (row.myValue != null)
-            VerdictDot(value: row.myValue!, size: 16)
+            VerdictDot(
+              value: row.myValue!,
+              size: 16,
+              semanticLabel:
+                  '${l10n.cardMyVerdict}: ${verdictShort(l10n, row.myValue!)}',
+            )
           else
             Semantics(
               label: l10n.cardNoVerdict,

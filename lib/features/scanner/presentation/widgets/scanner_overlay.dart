@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/theme/app_theme.dart';
+import '../../../../l10n/generated/app_localizations.dart';
 import '../../domain/scanner_frame.dart';
 import '../scanner_colors.dart';
 
@@ -23,14 +24,20 @@ class ScannerOverlay extends StatelessWidget {
       builder: (BuildContext context, BoxConstraints constraints) {
         final Rect window = scannerOverlayWindow(constraints.biggest);
         final TextTheme textTheme = Theme.of(context).textTheme;
+        final AppLocalizations l10n = AppLocalizations.of(context);
 
         return Stack(
           children: <Widget>[
             Positioned.fill(
-              child: CustomPaint(
-                painter: _ScannerFramePainter(
-                  window: window,
-                  accent: accent,
+              child: Semantics(
+                label: l10n.scanOverlayLabel,
+                child: ExcludeSemantics(
+                  child: CustomPaint(
+                    painter: _ScannerFramePainter(
+                      window: window,
+                      accent: accent,
+                    ),
+                  ),
                 ),
               ),
             ),

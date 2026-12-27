@@ -11,6 +11,7 @@ import '../../../core/theme/app_theme.dart';
 import '../../../core/ui/confirm_dialog.dart';
 import '../../../core/ui/data_state_view.dart';
 import '../../../core/ui/product_thumb.dart';
+import '../../../core/ui/readable_width.dart';
 import '../../../core/ui/verdict_style.dart';
 import '../../../l10n/generated/app_localizations.dart';
 import '../../verdict/presentation/product_card_screen.dart';
@@ -212,11 +213,13 @@ class _ShoppingListScreenState extends ConsumerState<ShoppingListScreen> {
             leading: widget.onBack == null ? null : BackButton(onPressed: widget.onBack),
             title: Text(l10n.shoppingTitle),
           ),
-          body: DataStateView(
-            loading: isAsyncLoading(<AsyncValue<dynamic>>[listsAsync]),
-            error: firstAsyncError(<AsyncValue<dynamic>>[listsAsync]),
-            onRetry: () => ref.invalidate(allShoppingListsProvider),
-            child: const SizedBox.shrink(),
+          body: ReadableWidth(
+            child: DataStateView(
+              loading: isAsyncLoading(<AsyncValue<dynamic>>[listsAsync]),
+              error: firstAsyncError(<AsyncValue<dynamic>>[listsAsync]),
+              onRetry: () => ref.invalidate(allShoppingListsProvider),
+              child: const SizedBox.shrink(),
+            ),
           ),
         ),
       );
@@ -236,7 +239,9 @@ class _ShoppingListScreenState extends ConsumerState<ShoppingListScreen> {
             leading: widget.onBack == null ? null : BackButton(onPressed: widget.onBack),
             title: Text(l10n.shoppingTitle),
           ),
-          body: Center(child: Text(l10n.shoppingNoLists)),
+          body: ReadableWidth(
+            child: Center(child: Text(l10n.shoppingNoLists)),
+          ),
         ),
       );
     }
@@ -383,17 +388,18 @@ class _ShoppingListScreenState extends ConsumerState<ShoppingListScreen> {
           ),
         ],
       ),
-      body: DataStateView(
-        loading: itemsLoading,
-        error: itemsError,
-        onRetry: () {
-          ref.invalidate(shoppingListItemsProvider(widget.listId));
-          ref.invalidate(productsProvider);
-          if (isGroupList) {
-            ref.invalidate(shoppingListVerdictsProvider(listGroupId));
-          }
-        },
-        child: Column(
+      body: ReadableWidth(
+        child: DataStateView(
+          loading: itemsLoading,
+          error: itemsError,
+          onRetry: () {
+            ref.invalidate(shoppingListItemsProvider(widget.listId));
+            ref.invalidate(productsProvider);
+            if (isGroupList) {
+              ref.invalidate(shoppingListVerdictsProvider(listGroupId));
+            }
+          },
+          child: Column(
         children: <Widget>[
           Expanded(
             child: items.isEmpty
@@ -514,8 +520,9 @@ class _ShoppingListScreenState extends ConsumerState<ShoppingListScreen> {
                 ),
               ),
             ),
-        ],
-      ),
+          ],
+        ),
+        ),
       ),
     );
     return _wrapBack(screen);
@@ -732,13 +739,18 @@ class _GroupOpinionHints extends StatelessWidget {
           Tooltip(
             message:
                 '${member.name}: ${verdictShort(l10n, byAuthor[member.id]!.value)}',
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: <Widget>[
-                Text(member.emoji, style: theme.textTheme.labelSmall),
-                const SizedBox(width: 2),
-                VerdictDot(value: byAuthor[member.id]!.value, size: 11),
-              ],
+            child: Semantics(
+              label:
+                  '${member.name}: ${verdictShort(l10n, byAuthor[member.id]!.value)}',
+              excludeSemantics: true,
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: <Widget>[
+                  Text(member.emoji, style: theme.textTheme.labelSmall),
+                  const SizedBox(width: 2),
+                  VerdictDot(value: byAuthor[member.id]!.value, size: 11),
+                ],
+              ),
             ),
           ),
         if (withVotes.isEmpty)
@@ -1027,10 +1039,12 @@ class _StepperRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final AppLocalizations l10n = AppLocalizations.of(context);
     return Row(
       children: <Widget>[
         Expanded(child: Text(label)),
         IconButton(
+          tooltip: l10n.shoppingDecreaseQty,
           icon: const Icon(Icons.remove_circle_outline),
           onPressed: onMinus,
         ),
@@ -1044,6 +1058,7 @@ class _StepperRow extends StatelessWidget {
         ),
         IconButton(
           key: plusKey,
+          tooltip: l10n.shoppingIncreaseQty,
           icon: const Icon(Icons.add_circle_outline),
           onPressed: onPlus,
         ),
