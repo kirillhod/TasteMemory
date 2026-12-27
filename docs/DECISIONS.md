@@ -1775,6 +1775,29 @@ go to "Open questions". Do not repeat release notes here.
   (unknown creation adds taken item; leave switches to Personal + banner;
   unknown screen target switch; swipe delete) and updated `groups_screen_test`.
 
+## ADR-075. Product deletion is scoped to the active space (v0.46.3)
+
+- **Date:** 2026-12-27
+- **Status:** accepted (supersedes the all-spaces part of ADR-038 for the UI
+  delete actions; `deleteProduct(ref)` remains as full local cleanup)
+- **Decision:** deleting a product from the catalog swipe or the edit screen
+  calls `deleteProductInContext(ref, space, groupId)`. It removes only the
+  active context's rows: verdicts of that space/group (all authors, local
+  device), the product origin if it points to that context, shopping-list lines
+  of that context's lists, and in Personal the try-queue entry. Product metadata,
+  verdicts/origins/lists in other spaces and groups stay untouched. The product
+  row, aliases and orphan photo are physically removed only when no verdict,
+  origin, shopping line or try entry references it anywhere anymore. The
+  confirmation text now says the product is deleted from the current space and
+  stays in others (group sync may still bring it back).
+- **Why:** feedback: deleting a product in Personal made it disappear in the
+  group too, although products/verdicts in other spaces should not be affected.
+- **Consequences:** a product rated only in one group still disappears locally
+  from other spaces only after context deletion; `deleteProduct(ref)` keeps the
+  old global semantics for internal/tests use. Tests:
+  `repository_invariants_test` (personal delete keeps group verdict/list/item;
+  group delete keeps personal verdict/origin).
+
 ## Open questions
 
 Only open questions stay here; closed ones (Q1, Q2, Q3, Q4, Q5, Q6, Q7, Q8, Q9, Q10) are

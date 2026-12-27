@@ -274,19 +274,118 @@ mixin _ProductOps on _RepositoryCore {
       await (db.delete(db.verdicts)..where((t) => t.productRef.equals(ref))).go();
       await (db.delete(db.products)..where((t) => t.ref.equals(ref))).go();
     });
-    final String? photoPath = existing.photoPath;
-    if (photoPath != null && photoPath.isNotEmpty) {
-      final List<ProductRow> remaining =
-          await (db.select(db.products)..where((t) => t.photoPath.equals(photoPath))).get();
-      if (remaining.isEmpty) {
-        try {
-          final File file = File(photoPath);
-          if (file.existsSync()) {
-            file.deleteSync();
-          }
-        } on Object {
-          // Orphan photo cleanup is best-effort; the DB row is already gone.
+    await _removeOrphanPhoto(existing.photoPath);
+  }
+
+  /// Deletes a product only from the active context (ADR-075): removes the
+  /// verdict rows of that space/group (all authors, this device only), its
+  /// origin if it points to this context, shopping-list lines of this
+  /// context's lists and — in Personal — its try-queue entry. The product
+  /// metadata, its verdicts in other spaces/groups and their lists stay.
+  /// The product row itself is removed physically only when nothing references
+  /// it anywhere anymore.
+  Future<void> deleteProductInContext(
+    String ref, {
+    required Space space,
+    String? groupId,
+  }) async {
+    final Product? existing = await productByRef(ref);
+    if (existing == null) {
+      throw ArgumentError.value(ref, 'ref', 'unknown product');
+    }
+    final String gid = space == Space.group
+        ? (groupId ?? _activeGroupIdFromSettings(await _settingsMap()) ?? '')
+        : '';
+    await db.transaction(() async {
+      if (space == Space.personal) {
+        await (db.delete(db.verdicts)
+              ..where(
+                (t) =>
+                    t.productRef.equals(ref) &
+                    t.space.equalsValue(Space.personal),
+              ))
+            .go();
+        await (db.delete(db.productOrigins)
+              ..where(
+                (t) =>
+                    t.productRef.equals(ref) &
+                    t.space.equalsValue(Space.personal),
+              ))
+            .go();
+      } else {
+        await (db.delete(db.verdicts)
+              ..where(
+                (t) =>
+                    t.productRef.equals(ref) &
+                    t.space.equalsValue(Space.group) &
+                    t.groupId.equals(gid),
+              ))
+            .go();
+        await (db.delete(db.productOrigins)
+              ..where(
+                (t) =>
+                    t.productRef.equals(ref) &
+                    t.space.equalsValue(Space.group) &
+                    t.groupId.equals(gid),
+              ))
+            .go();
+      }
+      final List<ShoppingListRow> contextLists = await (db.select(db.shoppingLists)
+            ..where(
+              (t) => space == Space.personal
+                  ? t.space.equalsValue(Space.personal)
+                  : t.space.equalsValue(Space.group) & t.groupId.equals(gid),
+            ))
+          .get();
+      final Set<String> listIds = contextLists.map((ShoppingListRow l) => l.id).toSet();
+      if (listIds.isNotEmpty) {
+        await (db.delete(db.shoppingListItems)
+              ..where(
+                (t) => t.productRef.equals(ref) & t.listId.isIn(listIds),
+              ))
+            .go();
+      }
+      if (space == Space.personal) {
+        await (db.delete(db.tryItems)..where((t) => t.productRef.equals(ref))).go();
+      }
+
+      final List<VerdictRow> verdictsLeft = await (db.select(db.verdicts)
+            ..where((t) => t.productRef.equals(ref)))
+          .get();
+      final List<ProductOriginRow> originsLeft = await (db.select(db.productOrigins)
+            ..where((t) => t.productRef.equals(ref)))
+          .get();
+      final List<ShoppingItemRow> itemsLeft = await (db.select(db.shoppingListItems)
+            ..where((t) => t.productRef.equals(ref)))
+          .get();
+      final List<TryRow> tryLeft = await (db.select(db.tryItems)
+            ..where((t) => t.productRef.equals(ref)))
+          .get();
+      if (verdictsLeft.isEmpty &&
+          originsLeft.isEmpty &&
+          itemsLeft.isEmpty &&
+          tryLeft.isEmpty) {
+        await (db.delete(db.productCodes)..where((t) => t.productRef.equals(ref))).go();
+        await (db.delete(db.products)..where((t) => t.ref.equals(ref))).go();
+        await _removeOrphanPhoto(existing.photoPath);
+      }
+    });
+  }
+
+  Future<void> _removeOrphanPhoto(String? photoPath) async {
+    if (photoPath == null || photoPath.isEmpty) {
+      return;
+    }
+    final List<ProductRow> remaining =
+        await (db.select(db.products)..where((t) => t.photoPath.equals(photoPath))).get();
+    if (remaining.isEmpty) {
+      try {
+        final File file = File(photoPath);
+        if (file.existsSync()) {
+          file.deleteSync();
         }
+      } on Object {
+        // Orphan photo cleanup is best-effort; the DB row is already gone.
       }
     }
   }

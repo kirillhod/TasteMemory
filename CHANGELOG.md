@@ -3,6 +3,21 @@
 All release notes, verified build/test records and milestone history for TasteMemory.
 The product overview, setup and commands live in [README.md](README.md).
 
+## v0.46.3 - product deletion is scoped to the active space
+
+Deleting a product (catalog swipe or edit screen) now removes it only from the
+active space on this phone: its verdicts in that space/group, its origin if it
+belongs there, shopping-list lines of that context (and Personal try-queue
+entry). The product, its verdicts, lists and origin in other spaces and groups
+stay untouched; the product row, aliases and photo are physically removed only
+when no reference remains anywhere. The confirmation dialog explains the scoped
+behavior. Verified (2026-12-27): `flutter analyze` clean; 464 tests green (new
+tests in `repository_invariants_test`: personal delete keeps group data; group
+delete keeps personal verdict/origin); APKs 0.46.3 built - per-ABI (`arm64-v8a`,
+`armeabi-v7a`, `x86_64`) and universal; `arm64-v8a` installed on the test phone
+(`versionName 0.46.3`, `versionCode 2072`) - launch clean; copies
+`TasteMemory-0.46.3-<abi>.apk` and `TasteMemory-0.46.3-universal.apk`.
+
 ## v0.46.2 - product edit guard, Enter in new-product name, unrated group products in sync
 
 Feedback fixes: (1) the product edit screen now tracks unsaved text/photo changes

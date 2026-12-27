@@ -765,7 +765,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get productDeleteBody =>
-      'The product, all verdicts about it, bound codes, the \"To try\" queue entry and shopping-list items will be deleted from this phone. If the product is in a group base on other members\' devices, a sync may bring it back.';
+      'The product will be deleted from the current space (Personal or this group) on this phone together with verdicts and shopping-list items of this space. It stays in other spaces and groups. If the product is in a group base on other members\' devices, a sync may bring it back.';
 
   @override
   String get productDeleteConfirm => 'Delete';

@@ -1291,6 +1291,95 @@ void main() {
       expect(items.single.productRef, other.ref);
       await expectLater(() => h.repo.deleteProduct(p.ref), throwsArgumentError);
     });
+
+    test('deleteProductInContext keeps the product and its other spaces intact', () async {
+      final Harness h = await Harness().start(withFamily: true);
+      addTearDown(h.close);
+      final GroupManifest group = await h.repo.createGroup(name: 'Семья');
+      final Product p = await h.repo.quickAddProduct(gtin14: gtinA, name: 'Йогурт');
+      final String myId = (await h.repo.myProfile())!.id;
+      await h.repo.putVerdict(productRef: p.ref, space: Space.personal, value: VerdictValue.buy);
+      await h.repo.putVerdict(productRef: p.ref, space: Space.group, value: VerdictValue.never);
+      await h.repo.bindCode(code: '2010003007911', productRef: p.ref, kind: CodeKind.weight);
+      await h.repo.addTryItem(p.ref);
+      final ShoppingList personalList = await h.repo.createShoppingList(name: 'Личный список');
+      final ShoppingList groupList = await h.repo.createShoppingList(
+        name: 'Групповой список',
+        space: Space.group,
+      );
+      await h.repo.addShoppingItem(
+        listId: personalList.id,
+        productRef: p.ref,
+        qtyNeeded: 1,
+        unit: 'шт',
+      );
+      await h.repo.addShoppingItem(
+        listId: groupList.id,
+        productRef: p.ref,
+        qtyNeeded: 1,
+        unit: 'шт',
+      );
+
+      // Delete in Personal: group verdict, group list line and product stay.
+      await h.repo.deleteProductInContext(p.ref, space: Space.personal);
+      expect(await h.repo.productByRef(p.ref), isNotNull);
+      expect(await h.repo.aliasByCode('2010003007911'), isNotNull);
+      final List<Verdict> afterPersonal = await h.repo.watchVerdicts().first;
+      expect(
+        afterPersonal.any(
+          (Verdict v) =>
+              v.authorId == myId &&
+              v.productRef == p.ref &&
+              v.space == Space.personal,
+        ),
+        isFalse,
+      );
+      expect(
+        afterPersonal.any(
+          (Verdict v) =>
+              v.authorId == myId &&
+              v.productRef == p.ref &&
+              v.space == Space.group &&
+              v.version >= 1,
+        ),
+        isTrue,
+      );
+      expect(await h.repo.shoppingItemsForList(personalList.id), isEmpty);
+      expect(await h.repo.shoppingItemsForList(groupList.id), hasLength(1));
+      expect(await h.repo.watchTryItems().first, isEmpty);
+
+      // Delete in the group: no references remain, so the row is removed too.
+      await h.repo.deleteProductInContext(
+        p.ref,
+        space: Space.group,
+        groupId: group.groupId,
+      );
+      expect(await h.repo.productByRef(p.ref), isNull);
+      expect(await h.repo.watchVerdicts().first, isEmpty);
+      expect(await h.repo.watchAliases().first, isEmpty);
+      expect(await h.repo.shoppingItemsForList(groupList.id), isEmpty);
+    });
+
+    test('deleteProductInContext in a group keeps personal verdict and origin', () async {
+      final Harness h = await Harness().start(withFamily: true);
+      addTearDown(h.close);
+      final GroupManifest group = await h.repo.createGroup(name: 'Семья');
+      await h.repo.setActiveSpace(Space.personal);
+      final Product p = await h.repo.createManualProduct(name: 'Домашний');
+      await h.repo.putVerdict(productRef: p.ref, space: Space.personal, value: VerdictValue.buy);
+      await h.repo.setActiveSpace(Space.group);
+      await h.repo.putVerdict(productRef: p.ref, space: Space.group, value: VerdictValue.buy);
+
+      await h.repo.deleteProductInContext(
+        p.ref,
+        space: Space.group,
+        groupId: group.groupId,
+      );
+      expect(await h.repo.productByRef(p.ref), isNotNull);
+      final List<Verdict> verdicts = await h.repo.watchVerdicts().first;
+      expect(verdicts.where((Verdict v) => v.space == Space.group), isEmpty);
+      expect(verdicts.where((Verdict v) => v.space == Space.personal), hasLength(1));
+    });
   });
 }
 

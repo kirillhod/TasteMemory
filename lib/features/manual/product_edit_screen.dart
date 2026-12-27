@@ -202,7 +202,11 @@ class _ProductEditScreenState extends ConsumerState<ProductEditScreen> {
     }
     setState(() => _busy = true);
     try {
-      await ref.read(repositoryProvider).deleteProduct(widget.productRef);
+      final Space space = ref.read(writeSpaceProvider);
+      final String? groupId = ref.read(activeVerdictGroupIdProvider);
+      await ref
+          .read(repositoryProvider)
+          .deleteProductInContext(widget.productRef, space: space, groupId: groupId);
       if (!mounted) {
         return;
       }

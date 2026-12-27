@@ -248,8 +248,12 @@ Future<bool> _confirmDeleteProduct(BuildContext context, AppLocalizations l10n) 
 Future<void> _deleteProduct(BuildContext context, WidgetRef ref, String ref_) async {
   final AppLocalizations l10n = AppLocalizations.of(context);
   final ScaffoldMessengerState messenger = ScaffoldMessenger.of(context);
+  final Space space = ref.read(writeSpaceProvider);
+  final String? groupId = ref.read(activeVerdictGroupIdProvider);
   try {
-    await ref.read(repositoryProvider).deleteProduct(ref_);
+    await ref
+        .read(repositoryProvider)
+        .deleteProductInContext(ref_, space: space, groupId: groupId);
     messenger.showSnackBar(SnackBar(content: Text(l10n.productDeleted)));
   } on Object catch (error) {
     messenger.showSnackBar(SnackBar(content: Text(appErrorMessage(l10n, error))));
