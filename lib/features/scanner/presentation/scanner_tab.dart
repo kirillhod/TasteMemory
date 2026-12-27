@@ -127,6 +127,13 @@ class _ScannerTabState extends ConsumerState<ScannerTab> with WidgetsBindingObse
     if (_controller.value.isRunning || _controller.value.isStarting) {
       return;
     }
+    // Returning from the system permission dialog resumes the app; retrying
+    // start() here would immediately request permission again and loop. Only
+    // the explicit Retry button restarts after a permission denial.
+    if (_controller.value.error?.errorCode ==
+        MobileScannerErrorCode.permissionDenied) {
+      return;
+    }
     try {
       await _controller.start();
     } on Object {

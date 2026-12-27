@@ -3,6 +3,18 @@
 All release notes, verified build/test records and milestone history for TasteMemory.
 The product overview, setup and commands live in [README.md](README.md).
 
+## v0.48.1 - camera permission denial does not loop the permission dialog
+
+Denying the camera permission from the system dialog no longer restarts the
+camera request when the app resumes: the scanner stays on the camera error
+view with Retry / Enter code / Manually until the user explicitly retries.
+Verified (2026-12-27): `flutter analyze` clean; 475 tests green (new lifecycle
+test: permission denial is not re-requested on app resume, no dialog loop);
+APKs 0.48.1 built - per-ABI (`arm64-v8a`, `armeabi-v7a`, `x86_64`) and
+universal; `arm64-v8a` installed on the test phone (`versionName 0.48.1`,
+`versionCode 2075`) - launch clean; camera denied -> manual path checked.
+Copies `TasteMemory-0.48.1-<abi>.apk` and `TasteMemory-0.48.1-universal.apk`.
+
 ## v0.48.0 - share cards between Personal and groups; full read-only groups
 
 Product cards can now be shared across contexts (ADR-077): the card menu offers

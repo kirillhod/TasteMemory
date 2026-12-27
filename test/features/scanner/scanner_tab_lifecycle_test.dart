@@ -15,6 +15,17 @@ class _FakeScannerController extends MobileScannerController {
   int stopCalls = 0;
   Offset? lastFocus;
 
+  void setPermissionDenied() {
+    value = value.copyWith(
+      isInitialized: true,
+      isStarting: false,
+      isRunning: false,
+      error: const MobileScannerException(
+        errorCode: MobileScannerErrorCode.permissionDenied,
+      ),
+    );
+  }
+
   @override
   Future<void> start({CameraFacing? cameraDirection, CameraLensType? cameraLensType}) async {
     startCalls++;
@@ -178,6 +189,49 @@ void main() {
     expect(camera.lastFocus, isNotNull);
     expect(camera.lastFocus!.dx, closeTo(0.5, 0.01));
     expect(camera.lastFocus!.dy, closeTo(0.5, 0.01));
+
+    await unmountApp(tester);
+  });
+
+  testWidgets('permission denial is not re-requested on app resume (no dialog loop)', (
+    WidgetTester tester,
+  ) async {
+    final TestHarness h = TestHarness();
+    addTearDown(h.close);
+    await h.onboard();
+    final _FakeScannerController camera = _FakeScannerController();
+
+    await tester.pumpWidget(
+      wrapApp(
+        h,
+        const HomeShell(),
+        overrides: [scannerControllerProvider.overrideWithValue(camera)],
+      ),
+    );
+    for (int i = 0; i < 6; i++) {
+      await tester.pump(const Duration(milliseconds: 20));
+    }
+    await tester.tap(find.text('Скан'));
+    await tester.pump();
+    expect(camera.startCalls, 1);
+
+    // The system permission dialog makes the app inactive; denying it leaves
+    // the controller in the permissionDenied state before the app resumes.
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
+    await tester.pump();
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.hidden);
+    await tester.pump();
+    camera.setPermissionDenied();
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.paused);
+    await tester.pump();
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.hidden);
+    await tester.pump();
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
+    await tester.pump();
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+    await tester.pump();
+    expect(camera.startCalls, 1);
+    expect(camera.stopCalls, greaterThanOrEqualTo(1));
 
     await unmountApp(tester);
   });
