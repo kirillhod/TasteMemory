@@ -288,6 +288,21 @@ class AppLocalizationsRu extends AppLocalizations {
   String get groupRenamed => 'Группа переименована';
 
   @override
+  String get groupEditAction => 'Изменить группу';
+
+  @override
+  String get groupProfileTitle => 'Профиль группы';
+
+  @override
+  String get groupProfileSaved => 'Профиль группы сохранён';
+
+  @override
+  String get groupEmojiLabel => 'Эмодзи группы';
+
+  @override
+  String get groupNotFound => 'Группа не найдена';
+
+  @override
   String get groupActionsMenu => 'Действия с группой';
 
   @override
@@ -1375,7 +1390,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get settingsUnsavedBody =>
-      'Изменения профиля или названия группы не сохранены. Выйти без сохранения?';
+      'Изменения профиля или группы не сохранены. Выйти без сохранения?';
 
   @override
   String get settingsGroupSection => 'Группа';
@@ -1389,10 +1404,10 @@ class AppLocalizationsRu extends AppLocalizations {
   }
 
   @override
-  String get settingsSaveGroup => 'Сохранить название';
+  String get settingsSaveGroup => 'Сохранить группу';
 
   @override
-  String get settingsGroupSaved => 'Название группы сохранено';
+  String get settingsGroupSaved => 'Группа сохранена';
 
   @override
   String get settingsGroupNameRequired => 'Введите название группы';

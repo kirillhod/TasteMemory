@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../core/data/tastememory_repository.dart';
 import '../../../core/models/models.dart';
 import '../../../core/providers.dart';
+import '../../../core/ui/profile_avatar.dart';
 import '../../../l10n/generated/app_localizations.dart';
 import '../create_family_screen.dart';
 import '../groups_screen.dart';
@@ -55,11 +56,14 @@ class GroupContextSwitcher extends ConsumerWidget {
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: <Widget>[
-            Icon(
-              personal ? Icons.lock_outline : Icons.group_outlined,
-              size: 20,
-              color: theme.colorScheme.primary,
-            ),
+            if (personal)
+              Icon(Icons.lock_outline, size: 20, color: theme.colorScheme.primary)
+            else
+              ProfileAvatar(
+                emoji: manifest?.emoji ?? kDefaultGroupEmoji,
+                avatar: manifest?.avatar,
+                size: 28,
+              ),
             const SizedBox(width: 6),
             Flexible(
               child: Text(
@@ -153,7 +157,7 @@ class _ContextSheet extends ConsumerWidget {
           ),
           for (final GroupManifest g in groups)
             ListTile(
-              leading: const Icon(Icons.group_outlined),
+              leading: ProfileAvatar(emoji: g.emoji, avatar: g.avatar, size: 36),
               title: Text(g.name, overflow: TextOverflow.ellipsis),
               subtitle: Text('${l10n.groupMembersTitle}: ${g.members.length}'),
               selected: space == Space.group && activeId == g.groupId,

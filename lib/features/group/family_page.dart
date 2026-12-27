@@ -16,6 +16,7 @@ import '../settings/settings_screen.dart';
 import 'family_empty_state.dart';
 import 'group_actions.dart';
 import 'group_export.dart';
+import 'group_profile_screen.dart';
 import 'groups_screen.dart';
 import 'import_flow.dart';
 import 'invite_screen.dart';
@@ -147,8 +148,28 @@ class FamilyPage extends ConsumerWidget {
                               style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700),
                             ),
                             const SizedBox(height: 4),
-                            Text(manifest.name, style: theme.textTheme.titleLarge),
-                            const SizedBox(height: 6),
+                            Row(
+                              children: <Widget>[
+                                ProfileAvatar(
+                                  emoji: manifest.emoji,
+                                  avatar: manifest.avatar,
+                                  size: 36,
+                                ),
+                                const SizedBox(width: 8),
+                                Expanded(child: Text(manifest.name, style: theme.textTheme.titleLarge)),
+                                IconButton(
+                                  tooltip: l10n.groupEditAction,
+                                  icon: const Icon(Icons.edit_outlined),
+                                  onPressed: () => Navigator.of(context).push(
+                                    MaterialPageRoute<void>(
+                                      builder: (BuildContext _) =>
+                                          GroupProfileScreen(groupId: manifest.groupId),
+                                    ),
+                                  ),
+                                ),
+                              ],
+                            ),
+                            const SizedBox(height: 2),
                             Text(
                               l10n.inviteBody,
                               style: theme.textTheme.bodySmall?.copyWith(height: 1.35),

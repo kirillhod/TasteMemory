@@ -1238,9 +1238,15 @@ as DateTime?,
 /// @nodoc
 mixin _$GroupManifest {
 
-@JsonKey(name: 'group_id') String get groupId; String get name; String get key; List<GroupMember> get members;/// When the group name was last changed (for deterministic name sync
+@JsonKey(name: 'group_id') String get groupId; String get name; String get key;/// Group emoji shown as the fallback group avatar (same scheme as a user
+/// profile: optional custom photo [avatar], emoji fallback).
+ String get emoji;/// Optional custom group avatar (small JPEG/WebP data URI), shared via the
+/// manifest and exported like member avatars.
+ String? get avatar; List<GroupMember> get members;/// When the group name was last changed (for deterministic name sync
 /// between devices of the same group; absent in older files).
-@JsonKey(name: 'name_updated_at') DateTime? get nameUpdatedAt;@JsonKey(name: 'schema_version') int get schemaVersion;
+@JsonKey(name: 'name_updated_at') DateTime? get nameUpdatedAt;/// When the group emoji/avatar was last changed (independent deterministic
+/// profile sync between devices of the same group).
+@JsonKey(name: 'profile_updated_at') DateTime? get profileUpdatedAt;@JsonKey(name: 'schema_version') int get schemaVersion;
 /// Create a copy of GroupManifest
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -1254,20 +1260,20 @@ $GroupManifestCopyWith<GroupManifest> get copyWith => _$GroupManifestCopyWithImp
 @override
 bool operator ==(Object other) {
   final _this = this as GroupManifest;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is GroupManifest&&(identical(other.groupId, _this.groupId) || other.groupId == _this.groupId)&&(identical(other.name, _this.name) || other.name == _this.name)&&(identical(other.key, _this.key) || other.key == _this.key)&&const DeepCollectionEquality().equals(other.members, _this.members)&&(identical(other.nameUpdatedAt, _this.nameUpdatedAt) || other.nameUpdatedAt == _this.nameUpdatedAt)&&(identical(other.schemaVersion, _this.schemaVersion) || other.schemaVersion == _this.schemaVersion));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is GroupManifest&&(identical(other.groupId, _this.groupId) || other.groupId == _this.groupId)&&(identical(other.name, _this.name) || other.name == _this.name)&&(identical(other.key, _this.key) || other.key == _this.key)&&(identical(other.emoji, _this.emoji) || other.emoji == _this.emoji)&&(identical(other.avatar, _this.avatar) || other.avatar == _this.avatar)&&const DeepCollectionEquality().equals(other.members, _this.members)&&(identical(other.nameUpdatedAt, _this.nameUpdatedAt) || other.nameUpdatedAt == _this.nameUpdatedAt)&&(identical(other.profileUpdatedAt, _this.profileUpdatedAt) || other.profileUpdatedAt == _this.profileUpdatedAt)&&(identical(other.schemaVersion, _this.schemaVersion) || other.schemaVersion == _this.schemaVersion));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
   final _this = this as GroupManifest;
-  return Object.hash(runtimeType,_this.groupId,_this.name,_this.key,const DeepCollectionEquality().hash(_this.members),_this.nameUpdatedAt,_this.schemaVersion);
+  return Object.hash(runtimeType,_this.groupId,_this.name,_this.key,_this.emoji,_this.avatar,const DeepCollectionEquality().hash(_this.members),_this.nameUpdatedAt,_this.profileUpdatedAt,_this.schemaVersion);
 }
 
 @override
 String toString() {
   final _this = this as GroupManifest;
-  return 'GroupManifest(groupId: ${_this.groupId}, name: ${_this.name}, key: ${_this.key}, members: ${_this.members}, nameUpdatedAt: ${_this.nameUpdatedAt}, schemaVersion: ${_this.schemaVersion})';
+  return 'GroupManifest(groupId: ${_this.groupId}, name: ${_this.name}, key: ${_this.key}, emoji: ${_this.emoji}, avatar: ${_this.avatar}, members: ${_this.members}, nameUpdatedAt: ${_this.nameUpdatedAt}, profileUpdatedAt: ${_this.profileUpdatedAt}, schemaVersion: ${_this.schemaVersion})';
 }
 
 
@@ -1278,7 +1284,7 @@ abstract mixin class $GroupManifestCopyWith<$Res>  {
   factory $GroupManifestCopyWith(GroupManifest value, $Res Function(GroupManifest) _then) = _$GroupManifestCopyWithImpl;
 @useResult
 $Res call({
-@JsonKey(name: 'group_id') String groupId, String name, String key, List<GroupMember> members,@JsonKey(name: 'name_updated_at') DateTime? nameUpdatedAt,@JsonKey(name: 'schema_version') int schemaVersion
+@JsonKey(name: 'group_id') String groupId, String name, String key, String emoji, String? avatar, List<GroupMember> members,@JsonKey(name: 'name_updated_at') DateTime? nameUpdatedAt,@JsonKey(name: 'profile_updated_at') DateTime? profileUpdatedAt,@JsonKey(name: 'schema_version') int schemaVersion
 });
 
 
@@ -1295,13 +1301,16 @@ class _$GroupManifestCopyWithImpl<$Res>
 
 /// Create a copy of GroupManifest
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? groupId = null,Object? name = null,Object? key = null,Object? members = null,Object? nameUpdatedAt = freezed,Object? schemaVersion = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? groupId = null,Object? name = null,Object? key = null,Object? emoji = null,Object? avatar = freezed,Object? members = null,Object? nameUpdatedAt = freezed,Object? profileUpdatedAt = freezed,Object? schemaVersion = null,}) {
   return _then(GroupManifest(
 groupId: null == groupId ? _self.groupId : groupId // ignore: cast_nullable_to_non_nullable
 as String,name: null == name ? _self.name : name // ignore: cast_nullable_to_non_nullable
 as String,key: null == key ? _self.key : key // ignore: cast_nullable_to_non_nullable
-as String,members: null == members ? _self.members : members // ignore: cast_nullable_to_non_nullable
+as String,emoji: null == emoji ? _self.emoji : emoji // ignore: cast_nullable_to_non_nullable
+as String,avatar: freezed == avatar ? _self.avatar : avatar // ignore: cast_nullable_to_non_nullable
+as String?,members: null == members ? _self.members : members // ignore: cast_nullable_to_non_nullable
 as List<GroupMember>,nameUpdatedAt: freezed == nameUpdatedAt ? _self.nameUpdatedAt : nameUpdatedAt // ignore: cast_nullable_to_non_nullable
+as DateTime?,profileUpdatedAt: freezed == profileUpdatedAt ? _self.profileUpdatedAt : profileUpdatedAt // ignore: cast_nullable_to_non_nullable
 as DateTime?,schemaVersion: null == schemaVersion ? _self.schemaVersion : schemaVersion // ignore: cast_nullable_to_non_nullable
 as int,
   ));
@@ -1388,10 +1397,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function(@JsonKey(name: 'group_id')  String groupId,  String name,  String key,  List<GroupMember> members, @JsonKey(name: 'name_updated_at')  DateTime? nameUpdatedAt, @JsonKey(name: 'schema_version')  int schemaVersion)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function(@JsonKey(name: 'group_id')  String groupId,  String name,  String key,  String emoji,  String? avatar,  List<GroupMember> members, @JsonKey(name: 'name_updated_at')  DateTime? nameUpdatedAt, @JsonKey(name: 'profile_updated_at')  DateTime? profileUpdatedAt, @JsonKey(name: 'schema_version')  int schemaVersion)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _GroupManifest() when $default != null:
-return $default(_that.groupId,_that.name,_that.key,_that.members,_that.nameUpdatedAt,_that.schemaVersion);case _:
+return $default(_that.groupId,_that.name,_that.key,_that.emoji,_that.avatar,_that.members,_that.nameUpdatedAt,_that.profileUpdatedAt,_that.schemaVersion);case _:
   return orElse();
 
 }
@@ -1409,10 +1418,10 @@ return $default(_that.groupId,_that.name,_that.key,_that.members,_that.nameUpdat
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function(@JsonKey(name: 'group_id')  String groupId,  String name,  String key,  List<GroupMember> members, @JsonKey(name: 'name_updated_at')  DateTime? nameUpdatedAt, @JsonKey(name: 'schema_version')  int schemaVersion)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function(@JsonKey(name: 'group_id')  String groupId,  String name,  String key,  String emoji,  String? avatar,  List<GroupMember> members, @JsonKey(name: 'name_updated_at')  DateTime? nameUpdatedAt, @JsonKey(name: 'profile_updated_at')  DateTime? profileUpdatedAt, @JsonKey(name: 'schema_version')  int schemaVersion)  $default,) {final _that = this;
 switch (_that) {
 case _GroupManifest():
-return $default(_that.groupId,_that.name,_that.key,_that.members,_that.nameUpdatedAt,_that.schemaVersion);case _:
+return $default(_that.groupId,_that.name,_that.key,_that.emoji,_that.avatar,_that.members,_that.nameUpdatedAt,_that.profileUpdatedAt,_that.schemaVersion);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -1429,10 +1438,10 @@ return $default(_that.groupId,_that.name,_that.key,_that.members,_that.nameUpdat
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function(@JsonKey(name: 'group_id')  String groupId,  String name,  String key,  List<GroupMember> members, @JsonKey(name: 'name_updated_at')  DateTime? nameUpdatedAt, @JsonKey(name: 'schema_version')  int schemaVersion)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function(@JsonKey(name: 'group_id')  String groupId,  String name,  String key,  String emoji,  String? avatar,  List<GroupMember> members, @JsonKey(name: 'name_updated_at')  DateTime? nameUpdatedAt, @JsonKey(name: 'profile_updated_at')  DateTime? profileUpdatedAt, @JsonKey(name: 'schema_version')  int schemaVersion)?  $default,) {final _that = this;
 switch (_that) {
 case _GroupManifest() when $default != null:
-return $default(_that.groupId,_that.name,_that.key,_that.members,_that.nameUpdatedAt,_that.schemaVersion);case _:
+return $default(_that.groupId,_that.name,_that.key,_that.emoji,_that.avatar,_that.members,_that.nameUpdatedAt,_that.profileUpdatedAt,_that.schemaVersion);case _:
   return null;
 
 }
@@ -1444,12 +1453,18 @@ return $default(_that.groupId,_that.name,_that.key,_that.members,_that.nameUpdat
 @JsonSerializable()
 
 class _GroupManifest implements GroupManifest {
-  const _GroupManifest({@JsonKey(name: 'group_id') required this.groupId, required this.name, required this.key, required  List<GroupMember> members, @JsonKey(name: 'name_updated_at') this.nameUpdatedAt, @JsonKey(name: 'schema_version') this.schemaVersion = kSchemaVersion}): _members = members;
+  const _GroupManifest({@JsonKey(name: 'group_id') required this.groupId, required this.name, required this.key, this.emoji = kDefaultGroupEmoji, this.avatar, required  List<GroupMember> members, @JsonKey(name: 'name_updated_at') this.nameUpdatedAt, @JsonKey(name: 'profile_updated_at') this.profileUpdatedAt, @JsonKey(name: 'schema_version') this.schemaVersion = kSchemaVersion}): _members = members;
   factory _GroupManifest.fromJson(Map<String, dynamic> json) => _$GroupManifestFromJson(json);
 
 @override@JsonKey(name: 'group_id') final  String groupId;
 @override final  String name;
 @override final  String key;
+/// Group emoji shown as the fallback group avatar (same scheme as a user
+/// profile: optional custom photo [avatar], emoji fallback).
+@override@JsonKey() final  String emoji;
+/// Optional custom group avatar (small JPEG/WebP data URI), shared via the
+/// manifest and exported like member avatars.
+@override final  String? avatar;
  final  List<GroupMember> _members;
 @override List<GroupMember> get members {
   if (_members is EqualUnmodifiableListView) return _members;
@@ -1460,6 +1475,9 @@ class _GroupManifest implements GroupManifest {
 /// When the group name was last changed (for deterministic name sync
 /// between devices of the same group; absent in older files).
 @override@JsonKey(name: 'name_updated_at') final  DateTime? nameUpdatedAt;
+/// When the group emoji/avatar was last changed (independent deterministic
+/// profile sync between devices of the same group).
+@override@JsonKey(name: 'profile_updated_at') final  DateTime? profileUpdatedAt;
 @override@JsonKey(name: 'schema_version') final  int schemaVersion;
 
 /// Create a copy of GroupManifest
@@ -1475,18 +1493,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _GroupManifest&&(identical(other.groupId, groupId) || other.groupId == groupId)&&(identical(other.name, name) || other.name == name)&&(identical(other.key, key) || other.key == key)&&const DeepCollectionEquality().equals(other.members, _members)&&(identical(other.nameUpdatedAt, nameUpdatedAt) || other.nameUpdatedAt == nameUpdatedAt)&&(identical(other.schemaVersion, schemaVersion) || other.schemaVersion == schemaVersion));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _GroupManifest&&(identical(other.groupId, groupId) || other.groupId == groupId)&&(identical(other.name, name) || other.name == name)&&(identical(other.key, key) || other.key == key)&&(identical(other.emoji, emoji) || other.emoji == emoji)&&(identical(other.avatar, avatar) || other.avatar == avatar)&&const DeepCollectionEquality().equals(other.members, _members)&&(identical(other.nameUpdatedAt, nameUpdatedAt) || other.nameUpdatedAt == nameUpdatedAt)&&(identical(other.profileUpdatedAt, profileUpdatedAt) || other.profileUpdatedAt == profileUpdatedAt)&&(identical(other.schemaVersion, schemaVersion) || other.schemaVersion == schemaVersion));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
-    return Object.hash(runtimeType,groupId,name,key,const DeepCollectionEquality().hash(_members),nameUpdatedAt,schemaVersion);
+    return Object.hash(runtimeType,groupId,name,key,emoji,avatar,const DeepCollectionEquality().hash(_members),nameUpdatedAt,profileUpdatedAt,schemaVersion);
 }
 
 @override
 String toString() {
-    return 'GroupManifest(groupId: $groupId, name: $name, key: $key, members: $members, nameUpdatedAt: $nameUpdatedAt, schemaVersion: $schemaVersion)';
+    return 'GroupManifest(groupId: $groupId, name: $name, key: $key, emoji: $emoji, avatar: $avatar, members: $members, nameUpdatedAt: $nameUpdatedAt, profileUpdatedAt: $profileUpdatedAt, schemaVersion: $schemaVersion)';
 }
 
 
@@ -1497,7 +1515,7 @@ abstract mixin class _$GroupManifestCopyWith<$Res> implements $GroupManifestCopy
   factory _$GroupManifestCopyWith(_GroupManifest value, $Res Function(_GroupManifest) _then) = __$GroupManifestCopyWithImpl;
 @override @useResult
 $Res call({
-@JsonKey(name: 'group_id') String groupId, String name, String key, List<GroupMember> members,@JsonKey(name: 'name_updated_at') DateTime? nameUpdatedAt,@JsonKey(name: 'schema_version') int schemaVersion
+@JsonKey(name: 'group_id') String groupId, String name, String key, String emoji, String? avatar, List<GroupMember> members,@JsonKey(name: 'name_updated_at') DateTime? nameUpdatedAt,@JsonKey(name: 'profile_updated_at') DateTime? profileUpdatedAt,@JsonKey(name: 'schema_version') int schemaVersion
 });
 
 
@@ -1514,13 +1532,16 @@ class __$GroupManifestCopyWithImpl<$Res>
 
 /// Create a copy of GroupManifest
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? groupId = null,Object? name = null,Object? key = null,Object? members = null,Object? nameUpdatedAt = freezed,Object? schemaVersion = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? groupId = null,Object? name = null,Object? key = null,Object? emoji = null,Object? avatar = freezed,Object? members = null,Object? nameUpdatedAt = freezed,Object? profileUpdatedAt = freezed,Object? schemaVersion = null,}) {
   return _then(_GroupManifest(
 groupId: null == groupId ? _self.groupId : groupId // ignore: cast_nullable_to_non_nullable
 as String,name: null == name ? _self.name : name // ignore: cast_nullable_to_non_nullable
 as String,key: null == key ? _self.key : key // ignore: cast_nullable_to_non_nullable
-as String,members: null == members ? _self._members : members // ignore: cast_nullable_to_non_nullable
+as String,emoji: null == emoji ? _self.emoji : emoji // ignore: cast_nullable_to_non_nullable
+as String,avatar: freezed == avatar ? _self.avatar : avatar // ignore: cast_nullable_to_non_nullable
+as String?,members: null == members ? _self._members : members // ignore: cast_nullable_to_non_nullable
 as List<GroupMember>,nameUpdatedAt: freezed == nameUpdatedAt ? _self.nameUpdatedAt : nameUpdatedAt // ignore: cast_nullable_to_non_nullable
+as DateTime?,profileUpdatedAt: freezed == profileUpdatedAt ? _self.profileUpdatedAt : profileUpdatedAt // ignore: cast_nullable_to_non_nullable
 as DateTime?,schemaVersion: null == schemaVersion ? _self.schemaVersion : schemaVersion // ignore: cast_nullable_to_non_nullable
 as int,
   ));

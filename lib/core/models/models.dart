@@ -192,6 +192,9 @@ abstract class GroupMember with _$GroupMember {
       _$GroupMemberFromJson(json);
 }
 
+/// Default emoji fallback for a group without a custom avatar photo.
+const String kDefaultGroupEmoji = '👥';
+
 /// Group manifest: the single "Семья" group (SPEC §2, §3).
 @freezed
 abstract class GroupManifest with _$GroupManifest {
@@ -199,11 +202,23 @@ abstract class GroupManifest with _$GroupManifest {
     @JsonKey(name: 'group_id') required String groupId,
     required String name,
     required String key,
+
+    /// Group emoji shown as the fallback group avatar (same scheme as a user
+    /// profile: optional custom photo [avatar], emoji fallback).
+    @Default(kDefaultGroupEmoji) String emoji,
+
+    /// Optional custom group avatar (small JPEG/WebP data URI), shared via the
+    /// manifest and exported like member avatars.
+    String? avatar,
     required List<GroupMember> members,
 
     /// When the group name was last changed (for deterministic name sync
     /// between devices of the same group; absent in older files).
     @JsonKey(name: 'name_updated_at') DateTime? nameUpdatedAt,
+
+    /// When the group emoji/avatar was last changed (independent deterministic
+    /// profile sync between devices of the same group).
+    @JsonKey(name: 'profile_updated_at') DateTime? profileUpdatedAt,
     @JsonKey(name: 'schema_version') @Default(kSchemaVersion) int schemaVersion,
   }) = _GroupManifest;
 

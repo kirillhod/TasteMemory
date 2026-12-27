@@ -156,6 +156,8 @@ mixin _GroupOps on _RepositoryCore {
     required String name,
     bool createNew = false,
     String? sourceGroupId,
+    String? emoji,
+    String? avatar,
   }) async {
     return db.transaction(() async {
       if (!createNew) {
@@ -173,10 +175,15 @@ mixin _GroupOps on _RepositoryCore {
         }
       }
       final DateTime now = _now();
+      final String cleanEmoji = (emoji ?? '').trim().isEmpty
+          ? kDefaultGroupEmoji
+          : emoji!.trim();
       final GroupManifest manifest = GroupManifest(
         groupId: _uuid.v4(),
         name: name.trim().isEmpty ? 'Группа' : name.trim(),
         key: _randomKey(),
+        emoji: cleanEmoji,
+        avatar: avatar,
         members: <GroupMember>[
           GroupMember(
             id: me.id,
@@ -188,6 +195,7 @@ mixin _GroupOps on _RepositoryCore {
           ),
         ],
         nameUpdatedAt: now,
+        profileUpdatedAt: now,
       );
       await _saveManifest(manifest);
       await setSetting(SettingKeys.activeGroupId, manifest.groupId);
@@ -284,6 +292,7 @@ mixin _GroupOps on _RepositoryCore {
         groupId: groupId,
         name: groupName,
         key: key,
+        emoji: kDefaultGroupEmoji,
         members: <GroupMember>[
           GroupMember(
             id: me.id,
@@ -295,6 +304,7 @@ mixin _GroupOps on _RepositoryCore {
           ),
         ],
         nameUpdatedAt: now,
+        profileUpdatedAt: now,
       );
       await _saveManifest(manifest);
       await setSetting(SettingKeys.activeGroupId, groupId);
@@ -424,17 +434,43 @@ mixin _GroupOps on _RepositoryCore {
 
   /// Renames the local group. The group id and invite key never change; a
   /// timestamp lets other devices of the same group pick the newer name on sync.
-  Future<GroupManifest> updateGroupName(String name, {String? groupId}) async {
-    final String clean = name.trim();
-    if (clean.isEmpty) {
-      throw ArgumentError.value(name, 'name', 'empty group name');
+  Future<GroupManifest> updateGroupName(String name, {String? groupId}) =>
+      updateGroupProfile(name: name, groupId: groupId);
+
+  /// Updates the group profile (name, emoji fallback and optional avatar photo),
+  /// mirroring [updateProfile]: omitted [name]/[emoji] keep the current value,
+  /// [avatar] omitted keeps it and `null` removes the photo. A group id/key never
+  /// change; `nameUpdatedAt` / `profileUpdatedAt` timestamp the changed parts so
+  /// same-group devices converge deterministically on sync.
+  Future<GroupManifest> updateGroupProfile({
+    String? name,
+    String? emoji,
+    Object? avatar = _unsetValue,
+    String? groupId,
+  }) async {
+    String? cleanName;
+    if (name != null) {
+      cleanName = name.trim();
+      if (cleanName.isEmpty) {
+        throw ArgumentError.value(name, 'name', 'empty group name');
+      }
     }
+    final String? cleanEmoji = emoji == null || emoji.trim().isEmpty ? null : emoji.trim();
     return db.transaction(() async {
       final GroupManifest? manifest = await readManifest(groupId: groupId);
       if (manifest == null) {
         throw StateError('No group yet');
       }
-      final GroupManifest updated = manifest.copyWith(name: clean, nameUpdatedAt: _now());
+      final DateTime now = _now();
+      final bool profileTouched = emoji != null || !identical(avatar, _unsetValue);
+      final String? nextAvatar = identical(avatar, _unsetValue) ? manifest.avatar : avatar as String?;
+      final GroupManifest updated = manifest.copyWith(
+        name: cleanName ?? manifest.name,
+        emoji: cleanEmoji ?? manifest.emoji,
+        avatar: nextAvatar,
+        nameUpdatedAt: cleanName != null ? now : manifest.nameUpdatedAt,
+        profileUpdatedAt: profileTouched ? now : manifest.profileUpdatedAt,
+      );
       await _saveManifest(updated);
       return updated;
     });

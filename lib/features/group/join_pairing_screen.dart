@@ -7,6 +7,7 @@ import '../../core/models/models.dart';
 import '../../core/providers.dart';
 import '../../core/sync_core/invite.dart';
 import '../../core/sync_core/lan_sync.dart';
+import '../../core/ui/profile_avatar.dart';
 import '../../l10n/generated/app_localizations.dart';
 import '../shell/home_tab.dart';
 import 'import_flow.dart';
@@ -186,7 +187,11 @@ class _JoinPairingScreenState extends ConsumerState<JoinPairingScreen> {
                 children: <Widget>[
                   Row(
                     children: <Widget>[
-                      Icon(Icons.group_outlined, color: theme.colorScheme.primary),
+                      ProfileAvatar(
+                        emoji: widget.manifest.emoji,
+                        avatar: widget.manifest.avatar,
+                        size: 36,
+                      ),
                       const SizedBox(width: 10),
                       Expanded(
                         child: Text(

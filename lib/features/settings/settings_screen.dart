@@ -1,6 +1,5 @@
 import 'dart:async';
 
-import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -11,7 +10,7 @@ import '../../core/models/models.dart';
 import '../../core/providers.dart';
 import '../../core/reminders/reminder_window.dart';
 import '../../core/theme/app_theme.dart';
-import '../../core/ui/avatar_picker.dart';
+import '../../core/ui/avatar_emoji_fields.dart';
 import '../../core/ui/confirm_dialog.dart';
 import '../../core/ui/reminder_time.dart';
 import '../../core/ui/emoji_input.dart';
@@ -41,9 +40,11 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
   final TextEditingController _name = TextEditingController();
   final TextEditingController _emoji = TextEditingController();
   final TextEditingController _groupName = TextEditingController();
+  final TextEditingController _groupEmoji = TextEditingController(text: kDefaultGroupEmoji);
   final ScrollController _scroll = ScrollController();
   final GlobalKey _remindersKey = GlobalKey();
   String? _avatar;
+  String? _groupAvatar;
   String? _seededGroupId;
   bool _groupError = false;
   bool _groupBusy = false;
@@ -65,6 +66,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     _name.dispose();
     _emoji.dispose();
     _groupName.dispose();
+    _groupEmoji.dispose();
     _scroll.dispose();
     super.dispose();
   }
@@ -185,7 +187,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     await ref.read(repositoryProvider).setSetting(SettingKeys.appAccent, accent.id);
   }
 
-  Future<void> _saveGroupName() async {
+  Future<void> _saveGroup() async {
     if (_groupBusy) {
       return;
     }
@@ -199,7 +201,11 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
       _groupBusy = true;
     });
     try {
-      await ref.read(repositoryProvider).updateGroupName(_groupName.text);
+      await ref.read(repositoryProvider).updateGroupProfile(
+        name: _groupName.text,
+        emoji: normalizeEmoji(_groupEmoji.text, fallback: kDefaultGroupEmoji),
+        avatar: _groupAvatar,
+      );
       _snack(l10n.settingsGroupSaved);
     } on Object catch (error) {
       _snack(appErrorMessage(l10n, error));
@@ -230,8 +236,15 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
         _avatar != me.avatar;
   }
 
-  bool _groupDirty(GroupManifest? manifest) =>
-      manifest != null && _groupName.text.trim() != manifest.name.trim();
+  bool _groupDirty(GroupManifest? manifest) {
+    if (manifest == null) {
+      return false;
+    }
+    final String emoji = normalizeEmoji(_groupEmoji.text, fallback: kDefaultGroupEmoji);
+    return _groupName.text.trim() != manifest.name.trim() ||
+        emoji != normalizeEmoji(manifest.emoji, fallback: kDefaultGroupEmoji) ||
+        _groupAvatar != manifest.avatar;
+  }
 
   Future<void> _confirmDiscard() async {
     final AppLocalizations l10n = AppLocalizations.of(context);
@@ -258,6 +271,8 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     if (manifest != null && _seededGroupId != manifest.groupId) {
       _seededGroupId = manifest.groupId;
       _groupName.text = manifest.name;
+      _groupEmoji.text = manifest.emoji;
+      _groupAvatar = manifest.avatar;
     }
     if (!_seeded && me != null) {
       _seeded = true;
@@ -367,43 +382,20 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: <Widget>[
           _SectionTitle(l10n.settingsProfileSection),
-          Text(l10n.avatarLabel, style: theme.textTheme.titleSmall),
-          const SizedBox(height: 8),
-          AvatarPicker(
-            emoji: normalizeEmoji(_emoji.text),
-            avatar: _avatar,
-            onChanged: (String? value) => setState(() => _avatar = value),
+          TextField(
+            controller: _name,
+            onChanged: (_) => setState(() {}),
+            decoration: InputDecoration(
+              labelText: l10n.settingsNameLabel,
+            ),
           ),
-          const SizedBox(height: 4),
-          Text(l10n.avatarNote, style: theme.textTheme.bodySmall?.copyWith(height: 1.35)),
-          const SizedBox(height: 14),
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: <Widget>[
-              Expanded(
-                child: TextField(
-                  controller: _name,
-                  onChanged: (_) => setState(() {}),
-                  decoration: InputDecoration(
-                    labelText: l10n.settingsNameLabel,
-                  ),
-                ),
-              ),
-              const SizedBox(width: 12),
-              SizedBox(
-                width: 88,
-                child: TextField(
-                  controller: _emoji,
-                  inputFormatters: const <TextInputFormatter>[
-                    SingleEmojiInputFormatter(),
-                  ],
-                  onChanged: (_) => setState(() {}),
-                  decoration: InputDecoration(
-                    labelText: l10n.settingsEmojiLabel,
-                  ),
-                ),
-              ),
-            ],
+          const SizedBox(height: 16),
+          AvatarEmojiFields(
+            emojiController: _emoji,
+            avatar: _avatar,
+            onAvatarChanged: (String? value) => setState(() => _avatar = value),
+            onChanged: () => setState(() {}),
+            emojiLabel: l10n.settingsEmojiLabel,
           ),
           const SizedBox(height: 8),
           Align(
@@ -434,6 +426,16 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                 }
               },
             ),
+            const SizedBox(height: 16),
+            AvatarEmojiFields(
+              emojiController: _groupEmoji,
+              avatar: _groupAvatar,
+              onAvatarChanged: (String? value) => setState(() => _groupAvatar = value),
+              onChanged: () => setState(() {}),
+              emojiLabel: l10n.groupEmojiLabel,
+              quickEmojis: kGroupQuickEmojis,
+              fallbackEmoji: kDefaultGroupEmoji,
+            ),
             const SizedBox(height: 6),
             Text(
               l10n.settingsGroupId(manifest.groupId),
@@ -446,7 +448,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
             Align(
               alignment: Alignment.centerRight,
               child: FilledButton.tonal(
-                onPressed: _groupBusy || !groupDirty ? null : _saveGroupName,
+                onPressed: _groupBusy || !groupDirty ? null : _saveGroup,
                 child: Text(l10n.settingsSaveGroup),
               ),
             ),

@@ -5,6 +5,7 @@ import 'package:qr_flutter/qr_flutter.dart';
 
 import '../../core/models/models.dart';
 import '../../core/sync_core/invite.dart';
+import '../../core/ui/profile_avatar.dart';
 import '../../l10n/generated/app_localizations.dart';
 import 'group_export.dart';
 
@@ -54,10 +55,23 @@ class InviteScreen extends ConsumerWidget {
                   ),
                 ),
                 const SizedBox(height: 20),
-                Text(
-                  manifest.name,
-                  style: theme.textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w700),
-                  textAlign: TextAlign.center,
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: <Widget>[
+                    ProfileAvatar(
+                      emoji: manifest.emoji,
+                      avatar: manifest.avatar,
+                      size: 40,
+                    ),
+                    const SizedBox(width: 10),
+                    Flexible(
+                      child: Text(
+                        manifest.name,
+                        style: theme.textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w700),
+                        textAlign: TextAlign.center,
+                      ),
+                    ),
+                  ],
                 ),
                 const SizedBox(height: 8),
                 Text(

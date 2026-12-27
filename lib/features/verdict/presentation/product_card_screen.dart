@@ -226,7 +226,7 @@ class _ProductCardScreenState extends ConsumerState<ProductCardScreen> {
               ),
               for (final GroupManifest g in targets)
                 ListTile(
-                  leading: const Icon(Icons.group_outlined),
+                  leading: ProfileAvatar(emoji: g.emoji, avatar: g.avatar, size: 36),
                   title: Text(g.name, overflow: TextOverflow.ellipsis),
                   onTap: () => Navigator.of(sheetContext).pop(g),
                 ),

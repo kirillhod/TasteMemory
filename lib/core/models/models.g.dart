@@ -146,12 +146,17 @@ _GroupManifest _$GroupManifestFromJson(Map<String, dynamic> json) =>
       groupId: json['group_id'] as String,
       name: json['name'] as String,
       key: json['key'] as String,
+      emoji: json['emoji'] as String? ?? kDefaultGroupEmoji,
+      avatar: json['avatar'] as String?,
       members: (json['members'] as List<dynamic>)
           .map((e) => GroupMember.fromJson(e as Map<String, dynamic>))
           .toList(),
       nameUpdatedAt: json['name_updated_at'] == null
           ? null
           : DateTime.parse(json['name_updated_at'] as String),
+      profileUpdatedAt: json['profile_updated_at'] == null
+          ? null
+          : DateTime.parse(json['profile_updated_at'] as String),
       schemaVersion:
           (json['schema_version'] as num?)?.toInt() ?? kSchemaVersion,
     );
@@ -161,8 +166,11 @@ Map<String, dynamic> _$GroupManifestToJson(_GroupManifest instance) =>
       'group_id': instance.groupId,
       'name': instance.name,
       'key': instance.key,
+      'emoji': instance.emoji,
+      'avatar': instance.avatar,
       'members': instance.members.map((e) => e.toJson()).toList(),
       'name_updated_at': instance.nameUpdatedAt?.toIso8601String(),
+      'profile_updated_at': instance.profileUpdatedAt?.toIso8601String(),
       'schema_version': instance.schemaVersion,
     };
 

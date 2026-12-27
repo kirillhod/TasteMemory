@@ -56,16 +56,20 @@ void main() {
     await tester.pumpWidget(wrapApp(h, const GroupsScreen()));
     await settleDatabase(tester);
 
-    // Rename the first group.
+    // Edit the first group profile (name, emoji and avatar live in one screen).
     await tester.tap(find.byIcon(Icons.more_vert).first);
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Переименовать'));
+    await tester.tap(find.text('Изменить группу'));
     await tester.pumpAndSettle();
-    expect(find.text('Переименовать группу'), findsOneWidget);
-    await tester.enterText(find.byType(TextField), 'Семья 2');
-    await tester.tap(find.widgetWithText(FilledButton, 'Сохранить'));
+    expect(find.text('Профиль группы'), findsOneWidget);
+    await tester.enterText(find.byType(TextField).first, 'Семья 2');
+    await tester.pump();
+    await tester.tap(find.widgetWithText(FilledButton, 'Сохранить группу'));
     await tester.pumpAndSettle();
+    await settleDatabase(tester);
     expect((await h.repo.readManifest(groupId: family.groupId))!.name, 'Семья 2');
+    await tester.tap(find.byType(BackButton));
+    await tester.pumpAndSettle();
     expect(find.text('Семья 2'), findsOneWidget);
     await drainSnackBars(tester);
 

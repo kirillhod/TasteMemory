@@ -449,4 +449,140 @@ void main() {
       expect(mergeMember(oldMember, oldMember.copyWith(avatar: null)).avatar, 'data:image/png;base64,OLD');
     });
   });
+
+  group('group profile avatar & emoji', () {
+    test('updateGroupProfile stores emoji and avatar; omitted keeps, null removes', () async {
+      final _RepoHarness h = _RepoHarness();
+      addTearDown(h.close);
+      await h.start(withFamily: true);
+      final GroupManifest created = await h.repo.createGroup(name: 'Друзья');
+      expect(created.emoji, kDefaultGroupEmoji);
+      expect(created.avatar, isNull);
+      expect(created.profileUpdatedAt, h.now);
+
+      final DateTime later = h.now.add(const Duration(minutes: 5));
+      h.now = later;
+      final GroupManifest withPhoto = await h.repo.updateGroupProfile(
+        name: 'Друзья 2',
+        emoji: '🎉',
+        avatar: avatarPng,
+      );
+      expect(withPhoto.name, 'Друзья 2');
+      expect(withPhoto.emoji, '🎉');
+      expect(withPhoto.avatar, avatarPng);
+      expect(withPhoto.groupId, created.groupId);
+      expect(withPhoto.key, created.key);
+      expect(withPhoto.nameUpdatedAt, later);
+      expect(withPhoto.profileUpdatedAt, later);
+
+      // Emoji-only change keeps the avatar; name is omitted -> unchanged.
+      final DateTime later2 = later.add(const Duration(minutes: 5));
+      h.now = later2;
+      final GroupManifest emojiOnly = await h.repo.updateGroupProfile(emoji: '🏠');
+      expect(emojiOnly.emoji, '🏠');
+      expect(emojiOnly.avatar, avatarPng);
+      expect(emojiOnly.name, 'Друзья 2');
+      expect(emojiOnly.nameUpdatedAt, later);
+      expect(emojiOnly.profileUpdatedAt, later2);
+
+      // Explicit null removes the photo; emoji fallback stays.
+      final GroupManifest removed = await h.repo.updateGroupProfile(avatar: null);
+      expect(removed.avatar, isNull);
+      expect(removed.emoji, '🏠');
+      expect((await h.repo.readManifest())!.avatar, isNull);
+      expect((await h.repo.readManifest())!.emoji, '🏠');
+    });
+
+    test('old manifests without emoji/avatar/profile_updated_at load defaults', () {
+      final GroupManifest old = GroupManifest.fromJson(<String, dynamic>{
+        'group_id': 'g1',
+        'name': 'Старая',
+        'key': 'k',
+        'members': <Object?>[],
+        'name_updated_at': DateTime.utc(2026, 12, 20).toIso8601String(),
+        'schema_version': kSchemaVersion,
+      });
+      expect(old.emoji, kDefaultGroupEmoji);
+      expect(old.avatar, isNull);
+      expect(old.profileUpdatedAt, isNull);
+    });
+
+    test('group avatar and emoji travel in export/import and merge by profile_updated_at', () async {
+      final DateTime t0 = DateTime.utc(2026, 12, 24, 10);
+      GroupMember me() => GroupMember(
+        id: 'me',
+        name: 'Я',
+        emoji: '🙂',
+        role: MemberRole.owner,
+        joinedAt: t0,
+      );
+      final GroupManifest local = GroupManifest(
+        groupId: 'same',
+        name: 'Семья',
+        key: 'k',
+        emoji: '👥',
+        members: <GroupMember>[me()],
+        nameUpdatedAt: t0,
+        profileUpdatedAt: t0,
+      );
+      final GroupManifest incoming = local.copyWith(
+        emoji: '🎉',
+        avatar: avatarPng,
+        profileUpdatedAt: t0.add(const Duration(minutes: 5)),
+      );
+      final GroupManifest merged = mergeManifest(local, incoming, meId: 'me');
+      expect(merged.emoji, '🎉');
+      expect(merged.avatar, avatarPng);
+      final GroupManifest reverse = mergeManifest(incoming, local, meId: 'me');
+      expect(reverse.emoji, '🎉');
+      expect(reverse.avatar, avatarPng);
+      // Clearing with a newer timestamp also propagates symmetrically.
+      final GroupManifest cleared = incoming.copyWith(
+        avatar: null,
+        profileUpdatedAt: t0.add(const Duration(minutes: 10)),
+      );
+      expect(mergeManifest(incoming, cleared, meId: 'me').avatar, isNull);
+      expect(mergeManifest(cleared, incoming, meId: 'me').avatar, isNull);
+      // Foreign group merge keeps my group profile.
+      final GroupManifest foreign = GroupManifest(
+        groupId: 'other',
+        name: 'Чужая',
+        key: 'other',
+        emoji: '🚀',
+        avatar: avatarPng,
+        members: <GroupMember>[me()],
+        profileUpdatedAt: t0.add(const Duration(hours: 1)),
+      );
+      final GroupManifest foreignMerged = mergeManifest(local, foreign, meId: 'me');
+      expect(foreignMerged.groupId, 'same');
+      expect(foreignMerged.emoji, '👥');
+      expect(foreignMerged.avatar, isNull);
+
+      final _RepoHarness alice = _RepoHarness();
+      addTearDown(alice.close);
+      await alice.start(name: 'Алиса', withFamily: true);
+      await alice.repo.createGroup(name: 'Одноклассники');
+      await alice.repo.updateGroupProfile(emoji: '🎉', avatar: avatarPng);
+      final Product p = await alice.repo.quickAddProduct(gtin14: gtinA, name: 'Йогурт');
+      await alice.repo.putVerdict(
+        productRef: p.ref,
+        space: Space.group,
+        value: VerdictValue.buy,
+      );
+      final ExportBundle bundle = await alice.repo.buildGroupExportBundle();
+      expect(bundle.manifest!.emoji, '🎉');
+      expect(bundle.manifest!.avatar, avatarPng);
+      final ExportBundle decoded = decodeExportBundle(encodeExportBundle(bundle));
+      expect(decoded.manifest!.emoji, '🎉');
+      expect(decoded.manifest!.avatar, avatarPng);
+
+      final _RepoHarness bob = _RepoHarness();
+      addTearDown(bob.close);
+      await bob.start(name: 'Боб');
+      await bob.repo.importBundle(bundle);
+      final GroupManifest adopted = (await bob.repo.readManifest())!;
+      expect(adopted.emoji, '🎉');
+      expect(adopted.avatar, avatarPng);
+    });
+  });
 }

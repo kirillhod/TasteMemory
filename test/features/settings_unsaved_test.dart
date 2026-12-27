@@ -87,7 +87,7 @@ void main() {
     expect((await h.repo.myProfile())!.name, 'Алиса');
     expect(tester.widget<FilledButton>(find.widgetWithText(FilledButton, 'Сохранить профиль')).onPressed, isNull);
 
-    final Finder groupSave = find.widgetWithText(FilledButton, 'Сохранить название');
+    final Finder groupSave = find.widgetWithText(FilledButton, 'Сохранить группу');
     expect(tester.widget<FilledButton>(groupSave).onPressed, isNull);
     await tester.enterText(find.byType(TextField).at(2), 'Друзья');
     await tester.pump();

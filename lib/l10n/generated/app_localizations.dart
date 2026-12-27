@@ -605,6 +605,36 @@ abstract class AppLocalizations {
   /// **'Группа переименована'**
   String get groupRenamed;
 
+  /// No description provided for @groupEditAction.
+  ///
+  /// In ru, this message translates to:
+  /// **'Изменить группу'**
+  String get groupEditAction;
+
+  /// No description provided for @groupProfileTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Профиль группы'**
+  String get groupProfileTitle;
+
+  /// No description provided for @groupProfileSaved.
+  ///
+  /// In ru, this message translates to:
+  /// **'Профиль группы сохранён'**
+  String get groupProfileSaved;
+
+  /// No description provided for @groupEmojiLabel.
+  ///
+  /// In ru, this message translates to:
+  /// **'Эмодзи группы'**
+  String get groupEmojiLabel;
+
+  /// No description provided for @groupNotFound.
+  ///
+  /// In ru, this message translates to:
+  /// **'Группа не найдена'**
+  String get groupNotFound;
+
   /// No description provided for @groupActionsMenu.
   ///
   /// In ru, this message translates to:
@@ -2449,7 +2479,7 @@ abstract class AppLocalizations {
   /// No description provided for @settingsUnsavedBody.
   ///
   /// In ru, this message translates to:
-  /// **'Изменения профиля или названия группы не сохранены. Выйти без сохранения?'**
+  /// **'Изменения профиля или группы не сохранены. Выйти без сохранения?'**
   String get settingsUnsavedBody;
 
   /// No description provided for @settingsGroupSection.
@@ -2473,13 +2503,13 @@ abstract class AppLocalizations {
   /// No description provided for @settingsSaveGroup.
   ///
   /// In ru, this message translates to:
-  /// **'Сохранить название'**
+  /// **'Сохранить группу'**
   String get settingsSaveGroup;
 
   /// No description provided for @settingsGroupSaved.
   ///
   /// In ru, this message translates to:
-  /// **'Название группы сохранено'**
+  /// **'Группа сохранена'**
   String get settingsGroupSaved;
 
   /// No description provided for @settingsGroupNameRequired.

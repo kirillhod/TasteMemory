@@ -498,12 +498,13 @@ void main() {
       expect(find.text('Группа'), findsWidgets);
       expect(find.textContaining('ID группы: ${created.groupId}'), findsOneWidget);
       final List<TextField> fields = tester.widgetList<TextField>(find.byType(TextField)).toList();
-      expect(fields, hasLength(3));
+      expect(fields, hasLength(4));
       expect(fields[2].controller!.text, 'Друзья');
+      expect(fields[3].controller!.text, '👥');
 
       await tester.enterText(find.byType(TextField).at(2), 'Одноклассники 11А');
       await tester.pump();
-      await tester.tap(find.widgetWithText(FilledButton, 'Сохранить название'));
+      await tester.tap(find.widgetWithText(FilledButton, 'Сохранить группу'));
       await tester.pumpAndSettle();
       await settleDatabase(tester);
 
@@ -512,7 +513,7 @@ void main() {
       expect(renamed.groupId, created.groupId);
       expect(renamed.key, created.key);
       expect(renamed.nameUpdatedAt, isNotNull);
-      expect(find.text('Название группы сохранено'), findsOneWidget);
+      expect(find.text('Группа сохранена'), findsOneWidget);
 
       await drainSnackBars(tester);
       await unmountApp(tester);

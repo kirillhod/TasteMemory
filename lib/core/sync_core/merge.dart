@@ -367,6 +367,27 @@ GroupManifest mergeManifest(
     if (takeIncoming) {
       result = result.copyWith(name: incoming.name, nameUpdatedAt: incomingAt);
     }
+    // Group emoji/avatar converge independently by profile_updated_at, with a
+    // canonical tie-break so merging stays commutative and idempotent.
+    if (_compareGroupProfile(incoming, local) > 0) {
+      result = result.copyWith(
+        emoji: incoming.emoji,
+        avatar: incoming.avatar,
+        profileUpdatedAt: incoming.profileUpdatedAt,
+      );
+    }
   }
   return result;
+}
+
+int _compareGroupProfile(GroupManifest a, GroupManifest b) {
+  final int byDate = _compareDates(a.profileUpdatedAt, b.profileUpdatedAt);
+  if (byDate != 0) {
+    return byDate;
+  }
+  String key(GroupManifest m) => canonicalJson(<String, Object?>{
+    'emoji': m.emoji,
+    'avatar': m.avatar ?? '',
+  });
+  return key(a).compareTo(key(b));
 }

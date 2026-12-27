@@ -164,10 +164,10 @@ void main() {
 
       await tester.pumpWidget(wrapApp(h, const SettingsScreen()));
       await settleDatabase(tester);
-      expect(find.text('Аватар'), findsOneWidget);
-      expect(find.byType(ProfileAvatar), findsOneWidget);
+      expect(find.text('Аватар'), findsNWidgets(2));
+      expect(find.byType(ProfileAvatar), findsNWidgets(2));
 
-      await tester.tap(find.text('Выбрать фото'));
+      await tester.tap(find.text('Выбрать фото').first);
       await tester.pumpAndSettle();
       expect(find.text('Откуда взять фото?'), findsOneWidget);
       await tester.tap(find.text('Сделать фото'));
@@ -175,7 +175,7 @@ void main() {
       expect(h.photos.avatarCalls, 1);
       expect(h.photos.lastAvatarSource, PhotoSource.camera);
       expect(find.text('Убрать фото'), findsOneWidget);
-      expect(tester.widget<ProfileAvatar>(find.byType(ProfileAvatar)).avatar, avatarPng);
+      expect(tester.widget<ProfileAvatar>(find.byType(ProfileAvatar).first).avatar, avatarPng);
 
       await tester.tap(find.widgetWithText(FilledButton, 'Сохранить профиль'));
       await tester.pumpAndSettle();
@@ -185,7 +185,7 @@ void main() {
 
       await tester.tap(find.text('Убрать фото'));
       await tester.pumpAndSettle();
-      expect(tester.widget<ProfileAvatar>(find.byType(ProfileAvatar)).avatar, isNull);
+      expect(tester.widget<ProfileAvatar>(find.byType(ProfileAvatar).first).avatar, isNull);
       await tester.tap(find.widgetWithText(FilledButton, 'Сохранить профиль'));
       await tester.pumpAndSettle();
       await settleDatabase(tester);
@@ -318,8 +318,10 @@ void main() {
       await tester.pumpWidget(wrapApp(h, const FamilyPage()));
       await settleDatabase(tester);
       expect(find.text('Группа'), findsWidgets);
-      final ProfileAvatar avatar = tester.widget<ProfileAvatar>(find.byType(ProfileAvatar).first);
-      expect(avatar.avatar, avatarPng);
+      expect(
+        find.byWidgetPredicate((Widget w) => w is ProfileAvatar && w.avatar == avatarPng),
+        findsWidgets,
+      );
       expect(find.byType(Image), findsWidgets);
       await unmountApp(tester);
     });

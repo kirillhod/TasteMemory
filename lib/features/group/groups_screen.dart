@@ -4,17 +4,18 @@ import 'package:material_ui/material_ui.dart';
 import '../../core/data/tastememory_repository.dart';
 import '../../core/models/models.dart';
 import '../../core/providers.dart';
+import '../../core/ui/profile_avatar.dart';
 import '../../core/ui/status_badge.dart';
 import '../../core/ui/verdict_style.dart';
 import '../../l10n/generated/app_localizations.dart';
 import 'create_family_screen.dart';
 import 'group_actions.dart';
+import 'group_profile_screen.dart';
 import 'import_flow.dart';
 import 'invite_paste_flow.dart';
 import 'join_qr_screen.dart';
-import '../../core/ui/app_error.dart';
 
-enum _GroupAction { select, rename, leave, rejoin, remove }
+enum _GroupAction { select, edit, leave, rejoin, remove }
 
 /// Stage 2 group management (ADR-034): list every local group with its role
 /// and status, select the active context, rename, leave/rejoin and remove the
@@ -112,8 +113,8 @@ class GroupsScreen extends ConsumerWidget {
     switch (action) {
       case _GroupAction.select:
         await _select(context, ref, manifest);
-      case _GroupAction.rename:
-        await _rename(context, ref, manifest);
+      case _GroupAction.edit:
+        await _edit(context, manifest);
       case _GroupAction.leave:
         await leaveGroupFlow(context, ref, manifest);
       case _GroupAction.rejoin:
@@ -123,75 +124,11 @@ class GroupsScreen extends ConsumerWidget {
     }
   }
 
-  Future<void> _rename(BuildContext context, WidgetRef ref, GroupManifest manifest) async {
-    final AppLocalizations l10n = AppLocalizations.of(context);
-    final ScaffoldMessengerState messenger = ScaffoldMessenger.of(context);
-    final String? name = await showDialog<String>(
-      context: context,
-      builder: (BuildContext ctx) => _RenameGroupDialog(initialName: manifest.name),
-    );
-    if (name == null) {
-      return;
-    }
-    if (name.isEmpty) {
-      messenger.showSnackBar(SnackBar(content: Text(l10n.groupRenameRequired)));
-      return;
-    }
-    try {
-      await ref.read(repositoryProvider).updateGroupName(name, groupId: manifest.groupId);
-      messenger.showSnackBar(SnackBar(content: Text(l10n.groupRenamed)));
-    } on Object catch (error) {
-      messenger.showSnackBar(SnackBar(content: Text(l10n.exportFailed(appErrorMessage(l10n, error)))));
-    }
-  }
-
-}
-
-class _RenameGroupDialog extends StatefulWidget {
-  const _RenameGroupDialog({required this.initialName});
-
-  final String initialName;
-
-  @override
-  State<_RenameGroupDialog> createState() => _RenameGroupDialogState();
-}
-
-class _RenameGroupDialogState extends State<_RenameGroupDialog> {
-  late final TextEditingController _controller;
-
-  @override
-  void initState() {
-    super.initState();
-    _controller = TextEditingController(text: widget.initialName);
-  }
-
-  @override
-  void dispose() {
-    _controller.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final AppLocalizations l10n = AppLocalizations.of(context);
-    return AlertDialog(
-      title: Text(l10n.groupRenameTitle),
-      content: TextField(
-        controller: _controller,
-        autofocus: true,
-        decoration: InputDecoration(labelText: l10n.createGroupNameLabel),
-        onSubmitted: (String value) => Navigator.of(context).pop(value.trim()),
+  Future<void> _edit(BuildContext context, GroupManifest manifest) async {
+    await Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (BuildContext _) => GroupProfileScreen(groupId: manifest.groupId),
       ),
-      actions: <Widget>[
-        TextButton(
-          onPressed: () => Navigator.of(context).pop(),
-          child: Text(l10n.cancel),
-        ),
-        FilledButton(
-          onPressed: () => Navigator.of(context).pop(_controller.text.trim()),
-          child: Text(l10n.save),
-        ),
-      ],
     );
   }
 }
@@ -223,14 +160,13 @@ class _GroupCard extends StatelessWidget {
       child: ListTile(
         onTap: onSelect,
         contentPadding: const EdgeInsets.fromLTRB(16, 6, 4, 6),
-        leading: CircleAvatar(
+        leading: ProfileAvatar(
+          emoji: manifest.emoji,
+          avatar: manifest.avatar,
+          size: 40,
           backgroundColor: isActive
               ? theme.colorScheme.primaryContainer
               : theme.colorScheme.surfaceContainerHighest,
-          child: Icon(
-            Icons.group_outlined,
-            color: isActive ? theme.colorScheme.onPrimaryContainer : theme.colorScheme.onSurfaceVariant,
-          ),
         ),
         title: Wrap(
           spacing: 6,
@@ -274,11 +210,11 @@ class _GroupCard extends StatelessWidget {
               ),
             if (mine != null && !iLeft) ...<PopupMenuEntry<_GroupAction>>[
               PopupMenuItem<_GroupAction>(
-                value: _GroupAction.rename,
+                value: _GroupAction.edit,
                 child: ListTile(
                   contentPadding: EdgeInsets.zero,
                   leading: const Icon(Icons.edit_outlined),
-                  title: Text(l10n.groupRenameAction),
+                  title: Text(l10n.groupEditAction),
                 ),
               ),
               PopupMenuItem<_GroupAction>(

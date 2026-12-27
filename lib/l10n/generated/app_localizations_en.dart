@@ -287,6 +287,21 @@ class AppLocalizationsEn extends AppLocalizations {
   String get groupRenamed => 'Group renamed';
 
   @override
+  String get groupEditAction => 'Edit group';
+
+  @override
+  String get groupProfileTitle => 'Group profile';
+
+  @override
+  String get groupProfileSaved => 'Group profile saved';
+
+  @override
+  String get groupEmojiLabel => 'Group emoji';
+
+  @override
+  String get groupNotFound => 'Group not found';
+
+  @override
   String get groupActionsMenu => 'Group actions';
 
   @override
@@ -1380,7 +1395,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get settingsUnsavedBody =>
-      'Profile or group name changes are not saved. Leave without saving?';
+      'Profile or group changes are not saved. Leave without saving?';
 
   @override
   String get settingsGroupSection => 'Group';
@@ -1394,10 +1409,10 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get settingsSaveGroup => 'Save name';
+  String get settingsSaveGroup => 'Save group';
 
   @override
-  String get settingsGroupSaved => 'Group name saved';
+  String get settingsGroupSaved => 'Group saved';
 
   @override
   String get settingsGroupNameRequired => 'Enter a group name';
