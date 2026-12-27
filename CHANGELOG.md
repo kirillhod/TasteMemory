@@ -3,6 +3,21 @@
 All release notes, verified build/test records and milestone history for TasteMemory.
 The product overview, setup and commands live in [README.md](README.md).
 
+## v0.41.0 - scanner polish
+
+The scanner bottom cluster is more compact and accessible. Zoom is one row:
+gallery (outside invite mode), zoom icon, slider, a natural-width percent label
+("100%") that follows the system text size (no fixed box / down-scaling) and
+torch; the slider announces "Zoom: N%" to TalkBack and has a slimmer track and
+thumb. The redundant "Can't scan? Enter code or add manually" sentence is
+removed because the labelled "Enter code" / "Manually" buttons sit right below
+it; the gradient top padding is reduced from 32 to 20 px. All scanner colours
+now come from `ScannerColors` palette tokens (no raw `Colors.white*` values).
+Verified (2026-12-27): `flutter analyze` clean; 399 tests green; APKs 0.41.0
+built - per-ABI (`arm64-v8a`, `armeabi-v7a`, `x86_64`) and universal;
+`arm64-v8a` installed on the test phone - launch clean; copies
+`TasteMemory-0.41.0-<abi>.apk` and `TasteMemory-0.41.0-universal.apk`.
+
 ## v0.40.0 - Scan tab in the centre
 
 The bottom navigation order is now [Products] [Try] [Scan] [Lists] [Group]:

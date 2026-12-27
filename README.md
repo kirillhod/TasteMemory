@@ -32,8 +32,9 @@ Pre-release. Release notes, versions, verified builds and test counts live in
   "Personal never leaves the phone".
 - **S2 Scanner:** fullscreen, fixed formats (EAN-13/8, UPC-A/E, DataMatrix, QR), camera
   on demand (starts on the Scan tab, sleeps 12 s after leaving, ADR-027), torch, tap-to-focus, zoom,
-  2 s duplicate debounce, "Can't scan? Enter code / Manually", manual input with check
-  digit validation; group invite QR → join route, never a product card.
+  2 s duplicate debounce, visible "Enter code" / "Manually" buttons for when scanning
+  fails, manual input with check digit validation; group invite QR → join route, never
+  a product card.
 - **S3 Product card:** (a) my verdict — banner, verdict change, stars 1–5, note, group
   opinions (avatar/emoji) with > 24 h freshness and "left" badge, lock (D2 "Can't
   unsee") and delete (D3, tombstone; keeps the product in the catalog), product editing

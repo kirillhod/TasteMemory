@@ -49,9 +49,11 @@ names (18 sp semibold), brand subtitles (14 sp) and count digits (12 sp);
 v0.38.0 simplifies the Group page (148 px QR, one primary action per card,
 secondary invite/export/import actions in menus); v0.40.0 puts the Scan tab
 in the centre bottom-bar slot (decision on S6, ADR-066, superseding the
-rightmost placement tried in v0.39.0). Remaining P1/P2 findings (scanner
-polish, NavigationRail for tablets, text-scale/semantics test matrix) remain
-open.
+rightmost placement tried in v0.39.0); v0.41.0 polishes the scanner
+(`ScannerColors` palette tokens, compact natural-width zoom label without
+`FittedBox`, slim slider with TalkBack formatter, no redundant helper sentence,
+smaller gradient padding). Remaining P1/P2 findings (NavigationRail for
+tablets, text-scale/semantics test matrix) remain open.
 **Method:** Static review of `lib/features`, `lib/core/ui`, `lib/core/theme`, ARB files
 and `AndroidManifest.xml`, checked against Material 3/Expressive, Android
 accessibility and WCAG 2.2 guidance, followed by a check on a connected device,

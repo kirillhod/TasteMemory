@@ -1811,6 +1811,37 @@ working assumptions were accepted. Disputed items go to "Open questions" for the
   order and that tapping the centre tab activates the scanner. Version 0.40.0
   (versionCode 2063/63).
 
+## ADR-067. Scanner polish: compact zoom control, palette tokens, no helper sentence (v0.41.0)
+
+- **Date:** 2026-12-27
+- **Status:** accepted (UI audit P2 #19)
+- **Decision:**
+  - the always-dark scanner palette lives in `ScannerColors` (`background`,
+    `onSurface`, `muted`, `faint`, `outline`, `frameOutline`, `hintShadow`,
+    `scrim`, `dim`, `gradientMid`, `panel`, `transparent`); scanner widgets use
+    those tokens instead of raw `Colors.white*`/`Colors.black*` values and take
+    all text styles from the scanner `Theme` (`AppTheme.dark(accent)`);
+  - the zoom row is one compact control: gallery (when not in invite mode) —
+    zoom icon — `Slider` — compact natural-width percent label (`zoomValue`,
+    e.g. "100%") — torch. The fixed-width `FittedBox` label is gone, so the
+    label follows the system text size; the slider uses a 3 px track, 7 px
+    thumb and 16 px overlay, and its `semanticFormatterCallback` announces
+    "Zoom: N%" to TalkBack while the visible percent is excluded from
+    semantics to avoid a double read;
+  - the bottom gradient top padding shrinks from 32 to 20 px and the redundant
+    "Can't scan? Enter code or add manually" sentence (`scanOrManual`) is
+    removed: the labelled "Enter code" / "Manually" buttons directly below
+    already state both fallbacks, and at 200 % text the sentence wrapped into
+    several lines and crowded the overlay hints. The SPEC S2 capability is
+    unchanged.
+- **Why:** audit P2 #19: the zoom control took too much vertical space, the
+  fixed-width percent label shrank text at 200 %, raw colours bypassed the
+  palette and the helper sentence crowded the bottom cluster at large text.
+- **Consequences:** `scanOrManual` is removed from both ARB files; the scanner
+  controls test checks 200 % text layout, the natural-width zoom label, a
+  draggable slider width and the TalkBack formatter. Version 0.41.0
+  (versionCode 2064/64).
+
 ## Open questions to the maintainer
 
 | # | Question | When an answer is needed | What the agent does until then |
