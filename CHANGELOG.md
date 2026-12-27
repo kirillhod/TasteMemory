@@ -3,6 +3,18 @@
 All release notes, verified build/test records and milestone history for TasteMemory.
 The product overview, setup and commands live in [README.md](README.md).
 
+## v0.40.0 - Scan tab in the centre
+
+The bottom navigation order is now [Products] [Try] [Scan] [Lists] [Group]:
+Scan sits in the centre slot so both left- and right-handed one-handed grips
+reach it equally well (decision on audit S6, ADR-066; supersedes the
+rightmost placement in v0.39.0). Tab order, state and camera wake/sleep
+behaviour are unchanged otherwise. Verified (2026-12-27): `flutter analyze`
+clean; 399 tests green; APKs 0.40.0 built - per-ABI (`arm64-v8a`,
+`armeabi-v7a`, `x86_64`) and universal; `arm64-v8a` installed on the test phone -
+launch clean; copies `TasteMemory-0.40.0-<abi>.apk` and
+`TasteMemory-0.40.0-universal.apk`.
+
 ## v0.39.0 - Scan tab moved closer to the thumb
 
 The bottom navigation order is now [Products] [Try] [Lists] [Group] [Scan]:

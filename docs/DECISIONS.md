@@ -1778,8 +1778,8 @@ working assumptions were accepted. Disputed items go to "Open questions" for the
 ## ADR-065. Scan tab moved to the rightmost bottom-bar slot (v0.39.0)
 
 - **Date:** 2026-12-27
-- **Status:** accepted (decision on audit S6; supersedes the bottom-bar
-  order in SPEC §3 "Navigation")
+- **Status:** superseded by ADR-066 (same day: the maintainer preferred the centre
+  slot over the rightmost one so both hands reach Scan equally well)
 - **Decision:** the bottom navigation order is `[Products] [Try] [Lists]
   [Group] [Scan]` — Scan moves from the second slot (left of centre) to the
   fifth, rightmost slot, closest to a right-hand thumb in a one-handed grip.
@@ -1793,6 +1793,23 @@ working assumptions were accepted. Disputed items go to "Open questions" for the
   is updated by the maintainer; a widget test checks the destination order and that
   tapping the last tab activates the scanner. Version 0.39.0 (versionCode
   2062/62).
+
+## ADR-066. Scan tab in the centre bottom-bar slot (v0.40.0)
+
+- **Date:** 2026-12-27
+- **Status:** accepted (decision on audit S6; supersedes ADR-065)
+- **Decision:** the bottom navigation order is `[Products] [Try] [Scan]
+  [Lists] [Group]` — Scan is the centre (third) slot, equally reachable by the
+  left and right thumb. `HomeTab` enum order, `HomeShell` destinations and
+  `IndexedStack` children follow the same order; the scan tab keeps its
+  highlighted pill icon and the camera wake/sleep policy (ADR-027).
+- **Why:** the maintainer asked for the centre slot instead of the rightmost one so
+  a one-handed grip works for both left- and right-handed users while the other
+  hand holds a product.
+- **Consequences:** `docs/SPEC.md` §3 still lists Scan second and says "Scan in
+  the center" and is updated by the maintainer; a widget test checks the destination
+  order and that tapping the centre tab activates the scanner. Version 0.40.0
+  (versionCode 2063/63).
 
 ## Open questions to the maintainer
 

@@ -47,10 +47,11 @@ sheet/chip/list/divider/input themes, semantic success colour, radius tokens
 instead of raw radii/TextStyles); v0.37.1 enlarges Catalog/To-try product
 names (18 sp semibold), brand subtitles (14 sp) and count digits (12 sp);
 v0.38.0 simplifies the Group page (148 px QR, one primary action per card,
-secondary invite/export/import actions in menus); v0.39.0 moves the Scan tab
-to the rightmost bottom-bar slot (decision on S6, ADR-065). Remaining
-P1/P2 findings (scanner polish, NavigationRail for tablets,
-text-scale/semantics test matrix) remain open.
+secondary invite/export/import actions in menus); v0.40.0 puts the Scan tab
+in the centre bottom-bar slot (decision on S6, ADR-066, superseding the
+rightmost placement tried in v0.39.0). Remaining P1/P2 findings (scanner
+polish, NavigationRail for tablets, text-scale/semantics test matrix) remain
+open.
 **Method:** Static review of `lib/features`, `lib/core/ui`, `lib/core/theme`, ARB files
 and `AndroidManifest.xml`, checked against Material 3/Expressive, Android
 accessibility and WCAG 2.2 guidance, followed by a check on a connected device,
@@ -181,7 +182,7 @@ zones as directional, not measured geometry):
 | S3 | **Scan/verdict feedback has no haptic and little redundancy.** No `HapticFeedback`; scan success is a route push (good), but unknown codes and snackbars are the only cue for failures; in noise/glare a short vibration is needed. | whole UI; Scandit guidance |
 | S4 | **Scan → rate → next:** "Add another" is already a bottom CTA when opened from the scanner (good, thumb reachable), but the verdict buttons sit below OFF details, so the quick path needs a scroll; once returned, the camera is still warm for 12 s (matches the ~8–10 s idle timeout advice; ADR-027). | `product_card_screen.dart:727–738`, `product_card_screen.dart:626–656`; `scanner_wake_policy.dart` |
 | S5 | **Shopping trip:** "Finish shopping" is top-right while the bottom zone is empty during an active trip; +/− are 40×40 dp; taken progress persists across interruptions and works offline (good). | `shopping_list_screen.dart:268–284, 518–539` |
-| S6 | **Scan tab position:** closed in v0.39.0 (decision, ADR-065). SPEC fixed the order `[Products] (SCAN) [Try] [Lists] [Group]`, placing Scan left of center and harder to reach in a right-handed one-handed grip. Now the order is `[Products] [Try] [Lists] [Group] [Scan]` with Scan in the rightmost slot; `docs/SPEC.md` §3 is updated by the maintainer. | `home_shell.dart`; `docs/SPEC.md:109` |
+| S6 | **Scan tab position:** closed in v0.40.0 (decision, ADR-066). SPEC fixed the order `[Products] (SCAN) [Try] [Lists] [Group]`, placing Scan left of center. Now the order is `[Products] [Try] [Scan] [Lists] [Group]` with Scan in the centre slot, equally reachable by left and right thumbs; `docs/SPEC.md` §3 is updated by the maintainer. | `home_shell.dart`; `docs/SPEC.md:109` |
 | S7 | **Interruptions / offline:** active trip and `takenQty` survive relaunch, camera sleeps on background, OFF enrichment never blocks — validated as good. | `shopping_list_screen.dart`, `scanner_wake_policy.dart`, `off_enricher.dart` |
 
 **Scenario-driven fixes (add to Phase 1):** move torch (and ideally gallery) into
