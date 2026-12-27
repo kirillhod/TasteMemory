@@ -3,6 +3,20 @@
 All release notes, verified build/test records and milestone history for TasteMemory.
 The product overview, setup and commands live in [README.md](README.md).
 
+## v0.36.1 - compact emoji field without quick-emoji chips
+
+Feedback: the quick-emoji chip rows took too much space in the user
+profile and group profile. They are removed from the shared
+`AvatarEmojiFields` widget, so the user profile (Settings and create/join
+group member profile) and the group profile (Settings group section and
+"Group profile" screen) now show only the compact emoji input field (with the
+same default emoji fallback) alongside the avatar picker. Verified
+(2026-12-27): `flutter analyze` clean; 395 tests green; APKs 0.36.1 built -
+per-ABI (`arm64-v8a` 30.6 MB, `armeabi-v7a` 27.4 MB, `x86_64` 32.8 MB) and
+universal (`app-release.apk`, 85.1 MB); `arm64-v8a` installed on the test phone -
+launch clean; copies `TasteMemory-0.36.1-<abi>.apk` and
+`TasteMemory-0.36.1-universal.apk`.
+
 ## v0.36.0 - Settings split into focused sub-pages
 
 Settings is no longer one long scroll. The home screen keeps the editable
