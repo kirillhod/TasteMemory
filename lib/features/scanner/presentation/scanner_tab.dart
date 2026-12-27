@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mobile_scanner/mobile_scanner.dart';
@@ -157,6 +158,7 @@ class _ScannerTabState extends ConsumerState<ScannerTab> with WidgetsBindingObse
     if (!_debouncer.accept(code)) {
       return;
     }
+    unawaited(HapticFeedback.mediumImpact());
     final ResolvedCode resolved = resolveBarcode(rawValue: code.value, format: code.format);
     if (resolved is UnknownCode &&
         ref.read(scannerPurposeProvider) != ScannerPurpose.invite) {
@@ -545,28 +547,6 @@ class _ScannerTabState extends ConsumerState<ScannerTab> with WidgetsBindingObse
                 return SafeArea(
                   child: Stack(
                     children: <Widget>[
-                      if (!failed)
-                        Positioned(
-                          top: 8,
-                          right: 12,
-                          child: Row(
-                            mainAxisSize: MainAxisSize.min,
-                            children: <Widget>[
-                              IconButton.filledTonal(
-                                key: const ValueKey<String>('scannerGalleryButton'),
-                                onPressed: () => unawaited(_pickFromGallery()),
-                                tooltip: l10n.scanFromGallery,
-                                icon: const Icon(Icons.photo_library_outlined),
-                              ),
-                              const SizedBox(width: 8),
-                              IconButton.filledTonal(
-                                onPressed: () => unawaited(_toggleTorch(controller)),
-                                tooltip: torchOn ? l10n.torchOff : l10n.torchOn,
-                                icon: Icon(torchOn ? Icons.flashlight_on : Icons.flashlight_off),
-                              ),
-                            ],
-                          ),
-                        ),
                       if (starting)
                         Positioned.fill(
                           child: IgnorePointer(
@@ -599,6 +579,16 @@ class _ScannerTabState extends ConsumerState<ScannerTab> with WidgetsBindingObse
                                   if (!failed)
                                     Row(
                                       children: <Widget>[
+                                        if (!inviteMode) ...<Widget>[
+                                          IconButton.filledTonal(
+                                            key: const ValueKey<String>('scannerGalleryButton'),
+                                            onPressed: () => unawaited(_pickFromGallery()),
+                                            tooltip: l10n.scanFromGallery,
+                                            constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
+                                            icon: const Icon(Icons.photo_library_outlined),
+                                          ),
+                                          const SizedBox(width: 4),
+                                        ],
                                         const Icon(Icons.zoom_in, color: Colors.white70, size: 20),
                                         Expanded(
                                           child: Slider(
@@ -609,12 +599,24 @@ class _ScannerTabState extends ConsumerState<ScannerTab> with WidgetsBindingObse
                                           ),
                                         ),
                                         SizedBox(
-                                          width: 76,
-                                          child: Text(
-                                            l10n.zoomPercent((zoom * 100).round()),
-                                            textAlign: TextAlign.end,
-                                            style: const TextStyle(color: Colors.white70, fontSize: 12),
+                                          width: 48,
+                                          child: FittedBox(
+                                            fit: BoxFit.scaleDown,
+                                            alignment: Alignment.centerRight,
+                                            child: Text(
+                                              l10n.zoomPercent((zoom * 100).round()),
+                                              maxLines: 1,
+                                              softWrap: false,
+                                              style: const TextStyle(color: Colors.white70, fontSize: 12),
+                                            ),
                                           ),
+                                        ),
+                                        const SizedBox(width: 4),
+                                        IconButton.filledTonal(
+                                          onPressed: () => unawaited(_toggleTorch(controller)),
+                                          tooltip: torchOn ? l10n.torchOff : l10n.torchOn,
+                                          constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
+                                          icon: Icon(torchOn ? Icons.flashlight_on : Icons.flashlight_off),
                                         ),
                                       ],
                                     ),
@@ -725,7 +727,9 @@ class _StartingIndicator extends StatelessWidget {
             child: CircularProgressIndicator(strokeWidth: 2.5, color: ScannerColors.accent),
           ),
           const SizedBox(width: 12),
-          Text(label, style: const TextStyle(color: Colors.white, fontSize: 14)),
+          Flexible(
+            child: Text(label, style: const TextStyle(color: Colors.white, fontSize: 14)),
+          ),
         ],
       ),
     );
