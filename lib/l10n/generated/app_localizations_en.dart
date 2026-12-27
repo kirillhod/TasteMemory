@@ -117,6 +117,14 @@ class AppLocalizationsEn extends AppLocalizations {
   String get onboardingSkip => 'Skip';
 
   @override
+  String onboardingStep(int step, int total) {
+    return 'Step $step of $total';
+  }
+
+  @override
+  String get defaultProfileName => 'Me';
+
+  @override
   String get onboardingPermissionsTitle => 'What the app needs';
 
   @override

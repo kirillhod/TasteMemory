@@ -35,6 +35,8 @@
   "onboardingBody1": "Scan a barcode in a store and instantly see what you and other group members think about the product. Even offline.",
   "onboardingNext": "Next",
   "onboardingSkip": "Skip",
+  "onboardingStep": "Step {step} of {total}",
+  "defaultProfileName": "Me",
   "onboardingPermissionsTitle": "What the app needs",
   "onboardingCameraTitle": "Camera",
   "onboardingCameraBody": "Needed to scan barcodes. If you don’t allow it, code entry and manual adding still work.",

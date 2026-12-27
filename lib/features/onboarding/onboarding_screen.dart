@@ -36,9 +36,10 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
     }
     _busy = true;
     final NavigatorState navigator = Navigator.of(context);
+    final String defaultName = AppLocalizations.of(context).defaultProfileName;
     await ref
         .read(repositoryProvider)
-        .completeOnboarding(name: 'Я', emoji: '🙂', withFamily: withFamily);
+        .completeOnboarding(name: defaultName, emoji: '🙂', withFamily: withFamily);
     if (withFamily) {
       // The app root switches to the shell underneath; the create-family route
       // stays on top until the owner finishes or closes it.
@@ -148,23 +149,81 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
   Widget build(BuildContext context) {
     final AppLocalizations l10n = AppLocalizations.of(context);
     final ThemeData theme = Theme.of(context);
+    const int totalSteps = 3;
 
-    return Scaffold(
-      body: SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(24, 8, 24, 24),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: <Widget>[
-              Align(
-                alignment: Alignment.centerRight,
-                child: TextButton(
-                  onPressed: _busy ? null : () => _finish(withFamily: false),
-                  child: Text(l10n.onboardingSkip),
+    return PopScope(
+      canPop: _step == 0,
+      onPopInvokedWithResult: (bool didPop, Object? _) {
+        if (!didPop && _step > 0 && !_busy) {
+          setState(() => _step -= 1);
+        }
+      },
+      child: Scaffold(
+        body: SafeArea(
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(24, 8, 24, 24),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: <Widget>[
+                Row(
+                  children: <Widget>[
+                    SizedBox(
+                      width: 48,
+                      child: _step > 0
+                          ? IconButton(
+                              tooltip: MaterialLocalizations.of(context).backButtonTooltip,
+                              icon: const Icon(Icons.arrow_back),
+                              onPressed: _busy ? null : () => setState(() => _step -= 1),
+                            )
+                          : null,
+                    ),
+                    Expanded(
+                      child: Align(
+                        alignment: Alignment.centerRight,
+                        child: _step < totalSteps - 1
+                            ? TextButton(
+                                onPressed: _busy ? null : () => _finish(withFamily: false),
+                                child: Text(
+                                  l10n.onboardingSkip,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                ),
+                              )
+                            : const SizedBox.shrink(),
+                      ),
+                    ),
+                  ],
                 ),
-              ),
-              Expanded(child: _buildStep(context, l10n, theme)),
-            ],
+                const SizedBox(height: 4),
+                Semantics(
+                  label: l10n.onboardingStep(_step + 1, totalSteps),
+                  child: ClipRRect(
+                    borderRadius: BorderRadius.circular(999),
+                    child: LinearProgressIndicator(
+                      value: (_step + 1) / totalSteps,
+                      minHeight: 4,
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 16),
+                Expanded(
+                  child: SingleChildScrollView(
+                    padding: const EdgeInsets.only(bottom: 8),
+                    child: _buildStep(context, l10n, theme),
+                  ),
+                ),
+                if (_step == 0)
+                  FilledButton(
+                    onPressed: () => setState(() => _step = 1),
+                    child: Text(l10n.onboardingNext),
+                  )
+                else if (_step == 1)
+                  FilledButton(
+                    onPressed: () => setState(() => _step = 2),
+                    child: Text(l10n.onboardingContinue),
+                  ),
+              ],
+            ),
           ),
         ),
       ),
@@ -177,17 +236,12 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
         return Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: <Widget>[
-            const Spacer(),
+            const SizedBox(height: 16),
             const AppLogo(size: 88),
             const SizedBox(height: 16),
             Text(l10n.onboardingTitle1, style: theme.textTheme.headlineMedium?.copyWith(fontWeight: FontWeight.w800)),
             const SizedBox(height: 12),
             Text(l10n.onboardingBody1, style: theme.textTheme.bodyLarge?.copyWith(height: 1.4)),
-            const Spacer(flex: 2),
-            FilledButton(
-              onPressed: () => setState(() => _step = 1),
-              child: Text(l10n.onboardingNext),
-            ),
           ],
         );
 
@@ -238,11 +292,6 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                 ],
               ),
             ),
-            const Spacer(),
-            FilledButton(
-              onPressed: () => setState(() => _step = 2),
-              child: Text(l10n.onboardingContinue),
-            ),
           ],
         );
 
@@ -275,7 +324,6 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
               subtitle: l10n.onboardingImportHint,
               onTap: _busy ? null : _importBackup,
             ),
-            const Spacer(),
           ],
         );
     }

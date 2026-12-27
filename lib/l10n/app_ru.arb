@@ -44,6 +44,14 @@
   "onboardingBody1": "Сканируйте штрихкод в магазине и сразу видьте, что вы и другие участники группы думаете о товаре. Даже без интернета.",
   "onboardingNext": "Далее",
   "onboardingSkip": "Пропустить",
+  "onboardingStep": "Шаг {step} из {total}",
+  "@onboardingStep": {
+    "placeholders": {
+      "step": { "type": "int" },
+      "total": { "type": "int" }
+    }
+  },
+  "defaultProfileName": "Я",
   "onboardingPermissionsTitle": "Что нужно приложению",
   "onboardingCameraTitle": "Камера",
   "onboardingCameraBody": "Нужна для сканирования штрихкодов. Если не разрешите — останутся ввод кода и ручное добавление.",

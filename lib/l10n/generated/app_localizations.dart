@@ -293,6 +293,18 @@ abstract class AppLocalizations {
   /// **'Пропустить'**
   String get onboardingSkip;
 
+  /// No description provided for @onboardingStep.
+  ///
+  /// In ru, this message translates to:
+  /// **'Шаг {step} из {total}'**
+  String onboardingStep(int step, int total);
+
+  /// No description provided for @defaultProfileName.
+  ///
+  /// In ru, this message translates to:
+  /// **'Я'**
+  String get defaultProfileName;
+
   /// No description provided for @onboardingPermissionsTitle.
   ///
   /// In ru, this message translates to:

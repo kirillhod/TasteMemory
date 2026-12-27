@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:tastememory/core/data/setting_keys.dart';
 import 'package:tastememory/core/models/models.dart';
 import 'package:tastememory/core/sync_core/export_format.dart';
@@ -217,6 +218,63 @@ void main() {
     await tester.pumpAndSettle();
     expect(await h.repo.isOnboarded(), isFalse);
     expect(await h.repo.myProfile(), isNull);
+    await unmountApp(tester);
+  });
+
+  testWidgets('onboarding steps scroll at 200% text and Back returns to the previous step', (
+    WidgetTester tester,
+  ) async {
+    tester.view.physicalSize = const Size(360, 640);
+    tester.view.devicePixelRatio = 1.0;
+    tester.platformDispatcher.textScaleFactorTestValue = 2.0;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+
+    final TestHarness h = TestHarness();
+    addTearDown(h.close);
+    await tester.pumpWidget(wrapApp(h, const OnboardingScreen()));
+    await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
+
+    await tester.tap(find.text('Далее'));
+    await tester.pumpAndSettle();
+    expect(find.text('Что нужно приложению'), findsOneWidget);
+    expect(find.byType(LinearProgressIndicator), findsOneWidget);
+    expect(tester.takeException(), isNull);
+
+    await tester.tap(find.byIcon(Icons.arrow_back));
+    await tester.pumpAndSettle();
+    expect(find.text('Ваша память о вкусе'), findsOneWidget);
+
+    await tester.tap(find.text('Далее'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Продолжить'));
+    await tester.pumpAndSettle();
+    expect(find.text('С кем вести базу?'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+    await unmountApp(tester);
+  });
+
+  testWidgets('English onboarding creates the profile with the localized default name', (
+    WidgetTester tester,
+  ) async {
+    final TestHarness h = TestHarness();
+    addTearDown(h.close);
+    await tester.pumpWidget(
+      wrapApp(h, const OnboardingScreen(), locale: const Locale('en')),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('Your taste memory'), findsOneWidget);
+
+    await tester.tap(find.text('Next'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Continue'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Just me'));
+    await tester.pumpAndSettle();
+
+    expect((await h.repo.myProfile())!.name, 'Me');
     await unmountApp(tester);
   });
 }

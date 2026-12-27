@@ -477,6 +477,7 @@ Widget wrapApp(
   List<Override> overrides = const <Override>[],
   bool reactiveTheme = false,
   bool? alwaysUse24HourFormat,
+  Locale locale = const Locale('ru'),
 }) {
   Widget mediaBuilder(BuildContext context, Widget? child) {
     if (alwaysUse24HourFormat == null) {
@@ -510,7 +511,7 @@ Widget wrapApp(
       child: MaterialApp(
         debugShowCheckedModeBanner: false,
         theme: AppTheme.light(),
-        locale: const Locale('ru'),
+        locale: locale,
         supportedLocales: AppLocalizations.supportedLocales,
         localizationsDelegates: AppLocalizations.localizationsDelegates,
         builder: mediaBuilder,
@@ -529,7 +530,7 @@ Widget wrapApp(
           theme: AppTheme.light(accent: accent),
           darkTheme: AppTheme.dark(accent: accent),
           themeMode: themeMode,
-          locale: const Locale('ru'),
+          locale: locale,
           supportedLocales: AppLocalizations.supportedLocales,
           localizationsDelegates: AppLocalizations.localizationsDelegates,
           builder: mediaBuilder,

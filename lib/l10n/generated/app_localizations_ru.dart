@@ -117,6 +117,14 @@ class AppLocalizationsRu extends AppLocalizations {
   String get onboardingSkip => 'Пропустить';
 
   @override
+  String onboardingStep(int step, int total) {
+    return 'Шаг $step из $total';
+  }
+
+  @override
+  String get defaultProfileName => 'Я';
+
+  @override
   String get onboardingPermissionsTitle => 'Что нужно приложению';
 
   @override
