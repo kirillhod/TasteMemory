@@ -3,6 +3,21 @@
 All release notes, verified build/test records and milestone history for TasteMemory.
 The product overview, setup and commands live in [README.md](README.md).
 
+## v0.34.0 - one space switcher and explicit data states
+
+The AppBar context switcher is now the only way to switch spaces: the
+duplicated Personal/Group segmented controls in Catalog and the product card
+are removed, and the card keeps a read-only "writing to" target label.
+Stream-backed screens now show a spinner while a stream has not emitted and a
+localized error with Retry (never raw exception text) when it fails: shared
+`DataStateView` on Try, Shopping lists, the active shopping list, Group and the
+product card; the startup error screen reuses the same error view. Verified
+(2026-12-27): `flutter analyze` clean; 388 tests green; APKs 0.34.0 built -
+per-ABI (`arm64-v8a` 30.6 MB, `armeabi-v7a` 27.4 MB, `x86_64` 32.8 MB) and
+universal (`app-release.apk`, 85.1 MB); `arm64-v8a` installed on the test phone -
+launch clean; copies `TasteMemory-0.34.0-<abi>.apk` and
+`TasteMemory-0.34.0-universal.apk`.
+
 ## v0.33.0 - Paste link on the Group tab, Groups screen and context menu
 
 The "Paste link" flow is extracted into a shared `pasteInviteLinkFlow` and is

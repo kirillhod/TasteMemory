@@ -29,8 +29,13 @@ manual; parses the whole shared invite message) so a messenger-shared invite
 works via copy/paste without an HTTPS domain (Q11). v0.33.0 exposes the same
 "Paste link" action on the Group tab empty state, the Groups management screen
 and the context switcher menu, and renames "Join by QR" to "Join a group".
-Remaining P1/P2 findings (full typography/theme pass, Settings sub-pages,
-duplicate space switcher) remain open.
+v0.34.0 removes the duplicate space switchers from Catalog and the product
+card (the AppBar context switcher is the single global switch; the card shows
+a read-only target label) and adds explicit loading/error + Retry states via
+`DataStateView` on Try, Shopping lists, the active list, Group and the product
+card. Remaining P1/P2 findings (full typography/theme pass and scanner accent,
+Settings sub-pages, Group button overload/larger QR, scanner polish,
+NavigationRail for tablets, text-scale/semantics test matrix) remain open.
 **Method:** Static review of `lib/features`, `lib/core/ui`, `lib/core/theme`, ARB files
 and `AndroidManifest.xml`, checked against Material 3/Expressive, Android
 accessibility and WCAG 2.2 guidance, followed by a check on a connected device,

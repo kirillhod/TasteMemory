@@ -1619,6 +1619,29 @@ working assumptions were accepted. Disputed items go to "Open questions" for the
   button) and 24h picker (no AM/PM); 352 tests green. Version 0.23.0
   (versionCode 2043/43).
 
+## ADR-059. Single app-bar space switcher and explicit per-screen data states (v0.34.0)
+
+- **Date:** 2026-12-27
+- **Status:** accepted (UI audit P1 #9 and #11)
+- **Decision:** the AppBar `GroupContextSwitcher` is the only way to switch
+  between Personal and a group. The duplicate `SegmentedButton` space switches
+  are removed from Catalog and the product card; the card keeps a read-only
+  "Пишу в: …" target label. Stream-backed screens now show an explicit loading
+  spinner or a localized error with Retry instead of rendering an empty list:
+  shared `DataStateView` / `DataErrorView` in `lib/core/ui/data_state_view.dart`
+  is used by Try, Shopping lists overview, the active shopping list, Group and
+  the product card (and the startup error screen reuses `DataErrorView`).
+- **Why:** the audit found three space switchers with different semantics and
+  lists that looked empty on a failed or pending stream. A global context
+  switch has one meaning everywhere; hiding errors behind empty states misleads
+  the user and offers no recovery.
+- **Consequences:** to rate a product in another space the user goes back and
+  switches context in the tab's AppBar (or accepts the read-only target label
+  as a reminder). Error views never show raw exception text; Retry invalidates
+  the failed providers. Tests: `test/features/data_states_test.dart` (pending,
+  error + Retry, Group settings loading, product card error), updated catalog
+  switcher tests; 388 tests green. Version 0.34.0 (versionCode 2054/54).
+
 ## Open questions to the maintainer
 
 | # | Question | When an answer is needed | What the agent does until then |
