@@ -3,6 +3,21 @@
 All release notes, verified build/test records and milestone history for TasteMemory.
 The product overview, setup and commands live in [README.md](README.md).
 
+## v0.42.0 - international QR and language fallback
+
+Product QR codes common outside Russia are now recognized: GS1 element
+strings in QR (AI 01, serial dropped) and GS1 Digital Link QR URLs on any
+domain (`/01/<gtin>` in the path or `?01=<gtin>` in the query, GTIN-8/12/13/14
+normalized to GTIN-14 with check-digit validation). They resolve to the same
+product key as the EAN-13 of the same goods. Devices whose language is neither
+Russian nor English now get English instead of Russian. Open Food Facts fields
+(name, ingredients, categories) follow the app language with fallback to the
+base field and the other supported language. Verified (2026-12-27):
+`flutter analyze` clean; 409 tests green; APKs 0.42.0 built - per-ABI
+(`arm64-v8a`, `armeabi-v7a`, `x86_64`) and universal; copies
+`TasteMemory-0.42.0-<abi>.apk` and `TasteMemory-0.42.0-universal.apk`.
+Device install not done: `adb devices` showed no connected phone.
+
 ## v0.41.0 - scanner polish
 
 The scanner bottom cluster is more compact and accessible. Zoom is one row:
