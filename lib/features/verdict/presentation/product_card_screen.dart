@@ -8,6 +8,7 @@ import '../../../core/data/view_models.dart';
 import '../../../core/models/models.dart';
 import '../../../core/off/off_enricher.dart';
 import '../../../core/providers.dart';
+import '../../../core/theme/app_theme.dart';
 import '../../../core/ui/confirm_dialog.dart';
 import '../../../core/ui/product_photo_viewer.dart';
 import '../../../core/ui/product_thumb.dart';

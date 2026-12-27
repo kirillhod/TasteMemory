@@ -118,7 +118,7 @@ class _VerdictEditor extends StatelessWidget {
                     children: <Widget>[
                       Text(
                         l10n.cardMyVerdict,
-                        style: const TextStyle(color: Colors.white70, fontSize: 12),
+                        style: const TextStyle(color: Colors.white, fontSize: 12),
                       ),
                       const SizedBox(height: 2),
                       Text(
@@ -162,7 +162,7 @@ class _VerdictEditor extends StatelessWidget {
                   icon: Icon(
                     star <= (current.stars ?? 0) ? Icons.star_rounded : Icons.star_border_rounded,
                     color: star <= (current.stars ?? 0)
-                        ? const Color(0xFFF9A825)
+                        ? theme.colorScheme.star
                         : theme.colorScheme.outline,
                   ),
                 ),
@@ -350,7 +350,7 @@ class _FamilyOpinion extends StatelessWidget {
             const SizedBox(height: 4),
             Text(
               '${'★' * verdict.stars!}${'☆' * (5 - verdict.stars!)}',
-              style: const TextStyle(color: Color(0xFFF9A825), letterSpacing: 1, fontSize: 16),
+              style: TextStyle(color: theme.colorScheme.star, letterSpacing: 1, fontSize: 16),
             ),
           ],
           if (verdict.note != null && verdict.note!.trim().isNotEmpty) ...<Widget>[
@@ -362,12 +362,12 @@ class _FamilyOpinion extends StatelessWidget {
             Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: <Widget>[
-                const Icon(Icons.warning_amber_rounded, size: 16, color: Color(0xFFF9A825)),
+                Icon(Icons.warning_amber_rounded, size: 16, color: theme.colorScheme.warning),
                 const SizedBox(width: 6),
                 Expanded(
                   child: Text(
                     l10n.cardFreshnessStale(name),
-                    style: const TextStyle(fontSize: 12, color: Color(0xFFF9A825)),
+                    style: TextStyle(fontSize: 12, color: theme.colorScheme.warning),
                   ),
                 ),
               ],

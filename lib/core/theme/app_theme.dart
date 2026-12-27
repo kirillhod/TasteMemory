@@ -24,6 +24,25 @@ enum AppAccent {
   }
 }
 
+/// Semantic warning/star colours that keep WCAG AA contrast in both themes.
+abstract final class AppSemanticColors {
+  /// Deep amber-brown on light surfaces (contrast ≥ 4.5:1 with white).
+  static const Color lightWarning = Color(0xFF8A4B00);
+
+  /// Bright amber on dark surfaces (contrast > 8:1 with dark surfaces).
+  static const Color darkWarning = Color(0xFFFBBF24);
+
+  static Color warningFor(Brightness brightness) =>
+      brightness == Brightness.light ? lightWarning : darkWarning;
+
+  static Color starFor(Brightness brightness) => warningFor(brightness);
+}
+
+extension AppSemanticColorScheme on ColorScheme {
+  Color get warning => AppSemanticColors.warningFor(brightness);
+  Color get star => AppSemanticColors.starFor(brightness);
+}
+
 /// Material 3 theme for TasteMemory.
 abstract final class AppTheme {
   /// Deep green: calm, "food / fresh" association, high contrast with white.
