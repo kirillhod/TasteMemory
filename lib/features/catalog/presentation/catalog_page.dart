@@ -237,14 +237,24 @@ class _CatalogTile extends StatelessWidget {
         ),
       ),
       leading: ProductThumb(product: row.product, size: 46),
-      title: Text(row.product.name, maxLines: 2, overflow: TextOverflow.ellipsis),
+      title: Text(
+        row.product.name,
+        maxLines: 2,
+        overflow: TextOverflow.ellipsis,
+        style: theme.textTheme.titleMedium?.copyWith(
+          fontSize: 18,
+          fontWeight: FontWeight.w600,
+        ),
+      ),
       subtitle: row.product.brand == null || row.product.brand!.isEmpty
           ? null
           : Text(
               row.product.brand!,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              style: theme.textTheme.bodySmall,
+              style: theme.textTheme.bodyMedium?.copyWith(
+                color: theme.colorScheme.onSurfaceVariant,
+              ),
             ),
       trailing: Row(
         mainAxisSize: MainAxisSize.min,
@@ -266,7 +276,7 @@ class _CatalogTile extends StatelessWidget {
                             const SizedBox(width: 2),
                             Text(
                               '${row.familyCount(value)}',
-                              style: theme.textTheme.labelSmall,
+                              style: theme.textTheme.labelMedium,
                             ),
                           ],
                         ),

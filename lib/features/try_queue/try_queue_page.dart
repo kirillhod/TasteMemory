@@ -190,14 +190,24 @@ class _TryTile extends ConsumerWidget {
     return ListTile(
       onTap: () => _openCard(context),
       leading: ProductThumb(product: item.product, size: 46),
-      title: Text(item.product.name, maxLines: 2, overflow: TextOverflow.ellipsis),
+      title: Text(
+        item.product.name,
+        maxLines: 2,
+        overflow: TextOverflow.ellipsis,
+        style: theme.textTheme.titleMedium?.copyWith(
+          fontSize: 18,
+          fontWeight: FontWeight.w600,
+        ),
+      ),
       subtitle: item.product.brand == null || item.product.brand!.isEmpty
           ? null
           : Text(
               item.product.brand!,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              style: theme.textTheme.bodySmall,
+              style: theme.textTheme.bodyMedium?.copyWith(
+                color: theme.colorScheme.onSurfaceVariant,
+              ),
             ),
       trailing: Row(
         mainAxisSize: MainAxisSize.min,
