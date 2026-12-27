@@ -1,5 +1,6 @@
 import 'dart:convert';
 
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -115,6 +116,34 @@ class _JoinQrScreenState extends ConsumerState<JoinQrScreen> {
     }
   }
 
+  Future<void> _pasteLink() async {
+    if (_busy) {
+      return;
+    }
+    String clipboardText = '';
+    try {
+      final ClipboardData? data = await Clipboard.getData(Clipboard.kTextPlain);
+      clipboardText = data?.text ?? '';
+    } on Object {
+      clipboardText = '';
+    }
+    if (!mounted) {
+      return;
+    }
+    final Invite? fromClipboard = Invite.tryParseText(clipboardText);
+    if (fromClipboard != null) {
+      await _openJoin(fromClipboard);
+      return;
+    }
+    final Invite? invite = await showDialog<Invite>(
+      context: context,
+      builder: (BuildContext _) => _PasteInviteDialog(initialText: clipboardText),
+    );
+    if (invite != null && mounted) {
+      await _openJoin(invite);
+    }
+  }
+
   void _scanWithCamera() {
     ref.read(scannerPurposeProvider.notifier).set(ScannerPurpose.invite);
     ref.read(homeTabProvider.notifier).select(HomeTab.scan);
@@ -160,6 +189,12 @@ class _JoinQrScreenState extends ConsumerState<JoinQrScreen> {
             label: Text(l10n.joinQrScanCamera),
           ),
           const SizedBox(height: 10),
+          OutlinedButton.icon(
+            onPressed: _busy ? null : _pasteLink,
+            icon: const Icon(Icons.content_paste_go),
+            label: Text(l10n.joinQrPasteAction),
+          ),
+          const SizedBox(height: 10),
           TextButton.icon(
             onPressed: _busy ? null : _pickFile,
             icon: const Icon(Icons.folder_open_outlined),
@@ -167,6 +202,74 @@ class _JoinQrScreenState extends ConsumerState<JoinQrScreen> {
           ),
         ],
       ),
+    );
+  }
+}
+
+class _PasteInviteDialog extends StatefulWidget {
+  const _PasteInviteDialog({required this.initialText});
+
+  final String initialText;
+
+  @override
+  State<_PasteInviteDialog> createState() => _PasteInviteDialogState();
+}
+
+class _PasteInviteDialogState extends State<_PasteInviteDialog> {
+  late final TextEditingController _controller;
+  bool _invalid = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _controller = TextEditingController(text: widget.initialText);
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  void _submit() {
+    final Invite? invite = Invite.tryParseText(_controller.text);
+    if (invite == null) {
+      setState(() => _invalid = true);
+      return;
+    }
+    Navigator.of(context).pop(invite);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final AppLocalizations l10n = AppLocalizations.of(context);
+    return AlertDialog(
+      title: Text(l10n.joinQrPasteTitle),
+      content: TextField(
+        controller: _controller,
+        autofocus: true,
+        minLines: 2,
+        maxLines: 5,
+        onChanged: (_) {
+          if (_invalid) {
+            setState(() => _invalid = false);
+          }
+        },
+        decoration: InputDecoration(
+          hintText: l10n.joinQrPasteHint,
+          errorText: _invalid ? l10n.joinQrNotInviteLink : null,
+        ),
+      ),
+      actions: <Widget>[
+        TextButton(
+          onPressed: () => Navigator.of(context).pop(),
+          child: Text(l10n.cancel),
+        ),
+        FilledButton(
+          onPressed: _submit,
+          child: Text(l10n.joinQrPasteOpen),
+        ),
+      ],
     );
   }
 }

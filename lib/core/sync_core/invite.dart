@@ -71,6 +71,28 @@ class Invite {
     );
   }
 
+  /// Parses an invite from pasted text: either the bare URI/JSON or a shared
+  /// message that contains `tastemory://invite?...` anywhere in the text.
+  static Invite? tryParseText(String raw) {
+    final Invite? direct = tryParse(raw);
+    if (direct != null) {
+      return direct;
+    }
+    final RegExp pattern = RegExp(r'tastememory://invite\?[^\s<>]+');
+    for (final Match match in pattern.allMatches(raw)) {
+      String candidate = match.group(0)!;
+      while (candidate.isNotEmpty &&
+          ".,;:!?)»”\"'".contains(candidate[candidate.length - 1])) {
+        candidate = candidate.substring(0, candidate.length - 1);
+      }
+      final Invite? invite = tryParse(candidate);
+      if (invite != null) {
+        return invite;
+      }
+    }
+    return null;
+  }
+
   static Invite? _tryParseJson(String raw) {
     final Object? decoded;
     try {

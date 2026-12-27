@@ -333,7 +333,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get joinInviteConfirm => 'Join';
 
   @override
-  String get joinQrTitle => 'Join group by QR';
+  String get joinQrTitle => 'Join a group';
 
   @override
   String get joinQrBody =>
@@ -347,6 +347,23 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get joinQrPickFile => 'Open invite file';
+
+  @override
+  String get joinQrPasteAction => 'Paste link';
+
+  @override
+  String get joinQrPasteTitle => 'Paste invite link';
+
+  @override
+  String get joinQrPasteHint =>
+      'A tastememory://invite?... link or the invite message';
+
+  @override
+  String get joinQrPasteOpen => 'Open';
+
+  @override
+  String get joinQrNotInviteLink =>
+      'No TasteMemory invite link found in the text';
 
   @override
   String get joinQrNoInvite => 'No QR invite found in the image';

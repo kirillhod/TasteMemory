@@ -1,6 +1,8 @@
 import 'dart:convert';
 
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:mobile_scanner/mobile_scanner.dart';
 import 'package:tastememory/core/sync_core/invite.dart';
 import 'package:tastememory/features/group/join_group_screen.dart';
@@ -117,6 +119,85 @@ void main() {
     expect(find.byType(JoinGroupScreen), findsNothing);
     expect(find.text('Это не файл приглашения TasteMemory'), findsOneWidget);
     await drainSnackBars(tester);
+    await unmountApp(tester);
+  });
+
+  test('Invite.tryParseText extracts an invite from a shared message', () {
+    final String link = _invite.toUri().toString();
+    final Invite? fromMessage = Invite.tryParseText(
+      'Приглашаю в группу «Семья» в TasteMemory.\n\n$link',
+    );
+    expect(fromMessage?.groupId, _invite.groupId);
+    expect(fromMessage?.groupName, _invite.groupName);
+    expect(Invite.tryParseText('$link.'), isNotNull);
+    expect(Invite.tryParseText('просто текст без ссылки'), isNull);
+  });
+
+  testWidgets('Paste link from a clipboard message opens the join screen', (
+    WidgetTester tester,
+  ) async {
+    final TestHarness h = await prepare(tester);
+    final String shared = 'Приглашаю в группу «Семья» в TasteMemory.\n\n${_invite.toUri()}';
+    tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+      SystemChannels.platform,
+      (MethodCall call) async {
+        if (call.method == 'Clipboard.getData') {
+          return <String, dynamic>{'text': shared};
+        }
+        return null;
+      },
+    );
+    addTearDown(
+      () => tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+        SystemChannels.platform,
+        null,
+      ),
+    );
+
+    await tester.pumpWidget(wrapApp(h, const JoinQrScreen()));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Вставить ссылку'));
+    await tester.pumpAndSettle();
+    expect(find.byType(JoinGroupScreen), findsOneWidget);
+    expect(find.text('Семья'), findsOneWidget);
+    await unmountApp(tester);
+  });
+
+  testWidgets('Paste with invalid text opens a dialog with an error and accepts a manual link', (
+    WidgetTester tester,
+  ) async {
+    final TestHarness h = await prepare(tester);
+    tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+      SystemChannels.platform,
+      (MethodCall call) async {
+        if (call.method == 'Clipboard.getData') {
+          return <String, dynamic>{'text': 'просто текст'};
+        }
+        return null;
+      },
+    );
+    addTearDown(
+      () => tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+        SystemChannels.platform,
+        null,
+      ),
+    );
+
+    await tester.pumpWidget(wrapApp(h, const JoinQrScreen()));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Вставить ссылку'));
+    await tester.pumpAndSettle();
+    expect(find.text('Вставьте ссылку-приглашение'), findsOneWidget);
+
+    await tester.tap(find.text('Открыть'));
+    await tester.pumpAndSettle();
+    expect(find.text('В тексте нет ссылки-приглашения TasteMemory'), findsOneWidget);
+
+    await tester.enterText(find.byType(TextField), _invite.toUri().toString());
+    await tester.pump();
+    await tester.tap(find.text('Открыть'));
+    await tester.pumpAndSettle();
+    expect(find.byType(JoinGroupScreen), findsOneWidget);
     await unmountApp(tester);
   });
 }

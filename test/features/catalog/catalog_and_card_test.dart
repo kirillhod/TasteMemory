@@ -121,7 +121,7 @@ void main() {
       await tester.tap(find.text('Войти по QR'));
       await tester.pumpAndSettle();
       expect(find.byType(JoinQrScreen), findsOneWidget);
-      expect(find.text('Вход в группу по QR'), findsOneWidget);
+      expect(find.text('Присоединиться к группе'), findsOneWidget);
       await tester.tap(find.text('Сканировать камерой'));
       await tester.pumpAndSettle();
       expect(find.byType(JoinQrScreen), findsNothing);

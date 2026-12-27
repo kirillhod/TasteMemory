@@ -686,7 +686,7 @@ abstract class AppLocalizations {
   /// No description provided for @joinQrTitle.
   ///
   /// In ru, this message translates to:
-  /// **'Вход в группу по QR'**
+  /// **'Присоединиться к группе'**
   String get joinQrTitle;
 
   /// No description provided for @joinQrBody.
@@ -712,6 +712,36 @@ abstract class AppLocalizations {
   /// In ru, this message translates to:
   /// **'Открыть файл приглашения'**
   String get joinQrPickFile;
+
+  /// No description provided for @joinQrPasteAction.
+  ///
+  /// In ru, this message translates to:
+  /// **'Вставить ссылку'**
+  String get joinQrPasteAction;
+
+  /// No description provided for @joinQrPasteTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Вставьте ссылку-приглашение'**
+  String get joinQrPasteTitle;
+
+  /// No description provided for @joinQrPasteHint.
+  ///
+  /// In ru, this message translates to:
+  /// **'Ссылка tastememory://invite?... или текст приглашения'**
+  String get joinQrPasteHint;
+
+  /// No description provided for @joinQrPasteOpen.
+  ///
+  /// In ru, this message translates to:
+  /// **'Открыть'**
+  String get joinQrPasteOpen;
+
+  /// No description provided for @joinQrNotInviteLink.
+  ///
+  /// In ru, this message translates to:
+  /// **'В тексте нет ссылки-приглашения TasteMemory'**
+  String get joinQrNotInviteLink;
 
   /// No description provided for @joinQrNoInvite.
   ///

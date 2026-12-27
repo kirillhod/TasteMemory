@@ -334,7 +334,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get joinInviteConfirm => 'Войти';
 
   @override
-  String get joinQrTitle => 'Вход в группу по QR';
+  String get joinQrTitle => 'Присоединиться к группе';
 
   @override
   String get joinQrBody =>
@@ -348,6 +348,23 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get joinQrPickFile => 'Открыть файл приглашения';
+
+  @override
+  String get joinQrPasteAction => 'Вставить ссылку';
+
+  @override
+  String get joinQrPasteTitle => 'Вставьте ссылку-приглашение';
+
+  @override
+  String get joinQrPasteHint =>
+      'Ссылка tastememory://invite?... или текст приглашения';
+
+  @override
+  String get joinQrPasteOpen => 'Открыть';
+
+  @override
+  String get joinQrNotInviteLink =>
+      'В тексте нет ссылки-приглашения TasteMemory';
 
   @override
   String get joinQrNoInvite => 'На изображении не найдено QR-приглашение';
