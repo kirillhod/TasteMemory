@@ -1751,6 +1751,30 @@ working assumptions were accepted. Disputed items go to "Open questions" for the
   scale and each component theme in light/dark; `ui_contrast_test` checks
   semantic `success` contrast too. Version 0.37.0 (versionCode 2059/59).
 
+## ADR-064. Group page hierarchy: bigger QR, one primary action per card (v0.38.0)
+
+- **Date:** 2026-12-27
+- **Status:** accepted (UI audit P1 #15)
+- **Decision:** the Group page keeps its two cards and member card, but each
+  card has one primary action:
+  - invite card: group avatar + name + edit button in the header, a centered
+    148 px QR (was 96 px), one filled "Invite" button (`InviteScreen`), and
+    the secondary "Share" / "Save invite file" actions in an overflow menu
+    (tooltip "More actions");
+  - sync card: one filled "Sync" button (`SyncNowScreen`), while "Export
+    group", "Export with photos" and "Import file" live in an "Export and
+    import" overflow menu; the export hint stays below.
+  New l10n keys `groupMoreActions` and `groupExportImportMenu` label the menus
+  for accessibility. All existing flows (`shareInviteFlow`,
+  `exportInviteFlow`, `exportGroupFlow`, `exportGroupWithPhotosFlow`,
+  `startImportFlow`, `SyncNowScreen`) are unchanged.
+- **Why:** the audit found 7 equal-weight buttons on two cards and a tiny QR;
+  one primary action per card plus menus makes the next step obvious.
+- **Consequences:** secondary actions require opening a menu; tests that tap
+  them on `FamilyPage` now open the menu first, and a new test checks the
+  148 px QR, visible primary buttons and hidden-until-opened menu actions.
+  Version 0.38.0 (versionCode 2061/61).
+
 ## Open questions to the maintainer
 
 | # | Question | When an answer is needed | What the agent does until then |

@@ -3,6 +3,20 @@
 All release notes, verified build/test records and milestone history for TasteMemory.
 The product overview, setup and commands live in [README.md](README.md).
 
+## v0.38.0 - simpler Group page: larger QR, primary actions, menus
+
+The Group page no longer shows seven equal buttons. The invite card has the
+group avatar, name and edit button in its header, a centered 148 px QR (was
+96 px), one primary "Invite" button and a "More actions" menu for "Share" and
+"Save invite file". The sync card has one primary "Sync" button and an "Export
+and import" menu for "Export group", "Export with photos" and "Import file".
+The members card is unchanged; all flows still work as before. Verified
+(2026-12-27): `flutter analyze` clean; 398 tests green; APKs 0.38.0 built -
+per-ABI (`arm64-v8a` 30.6 MB, `armeabi-v7a` 27.5 MB, `x86_64` 32.9 MB) and
+universal (`app-release.apk`, 85.2 MB); `arm64-v8a` installed on the test phone -
+launch clean; copies `TasteMemory-0.38.0-<abi>.apk` and
+`TasteMemory-0.38.0-universal.apk`.
+
 ## v0.37.1 - larger text in product lists
 
 Feedback: product names in the Catalog list looked too small. Catalog and

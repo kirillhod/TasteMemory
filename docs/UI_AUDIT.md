@@ -45,10 +45,11 @@ removal, no duplicate note on the Settings home). v0.37.0 implements the
 full theme/typography pass (textTheme scale, app bar/dialog/snackbar/bottom
 sheet/chip/list/divider/input themes, semantic success colour, radius tokens
 instead of raw radii/TextStyles); v0.37.1 enlarges Catalog/To-try product
-names (18 sp semibold), brand subtitles (14 sp) and count digits (12 sp).
-Remaining P1/P2 findings (Group button
-overload/larger QR, scanner polish, NavigationRail for tablets,
-text-scale/semantics test matrix) remain open.
+names (18 sp semibold), brand subtitles (14 sp) and count digits (12 sp);
+v0.38.0 simplifies the Group page (148 px QR, one primary action per card,
+secondary invite/export/import actions in menus). Remaining P1/P2 findings
+(scanner polish, NavigationRail for tablets, text-scale/semantics test matrix)
+remain open.
 **Method:** Static review of `lib/features`, `lib/core/ui`, `lib/core/theme`, ARB files
 and `AndroidManifest.xml`, checked against Material 3/Expressive, Android
 accessibility and WCAG 2.2 guidance, followed by a check on a connected device,
