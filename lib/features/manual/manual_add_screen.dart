@@ -247,7 +247,6 @@ class _ManualAddScreenState extends ConsumerState<ManualAddScreen> {
             decoration: InputDecoration(
               labelText: l10n.manualNameLabel,
               errorText: _nameError ? l10n.manualNameRequired : null,
-              border: const OutlineInputBorder(),
             ),
             onChanged: (_) => setState(() => _nameError = false),
           ),
@@ -304,7 +303,6 @@ class _ManualAddScreenState extends ConsumerState<ManualAddScreen> {
               labelText: l10n.manualCodeLabel,
               hintText: l10n.manualCodeHint,
               helperText: widget.codeLocked ? l10n.manualCodeFixed : null,
-              border: const OutlineInputBorder(),
             ),
             onChanged: (_) => setState(() {}),
           ),

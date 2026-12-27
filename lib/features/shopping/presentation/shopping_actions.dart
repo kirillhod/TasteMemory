@@ -379,7 +379,6 @@ class _AddShoppingItemSheetState extends ConsumerState<_AddShoppingItemSheet> {
                 decoration: InputDecoration(
                   prefixIcon: const Icon(Icons.search),
                   hintText: l10n.shoppingSearchCatalog,
-                  border: const OutlineInputBorder(),
                   isDense: true,
                 ),
               ),

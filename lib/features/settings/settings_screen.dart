@@ -384,7 +384,6 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                   onChanged: (_) => setState(() {}),
                   decoration: InputDecoration(
                     labelText: l10n.settingsNameLabel,
-                    border: const OutlineInputBorder(),
                   ),
                 ),
               ),
@@ -399,7 +398,6 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                   onChanged: (_) => setState(() {}),
                   decoration: InputDecoration(
                     labelText: l10n.settingsEmojiLabel,
-                    border: const OutlineInputBorder(),
                   ),
                 ),
               ),
@@ -425,7 +423,6 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
               decoration: InputDecoration(
                 labelText: l10n.settingsGroupNameLabel,
                 errorText: _groupError ? l10n.settingsGroupNameRequired : null,
-                border: const OutlineInputBorder(),
               ),
               onChanged: (_) {
                 if (_groupError) {

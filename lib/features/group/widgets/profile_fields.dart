@@ -48,7 +48,6 @@ class GroupProfileFields extends StatelessWidget {
           textCapitalization: TextCapitalization.words,
           decoration: InputDecoration(
             labelText: l10n.createGroupProfileLabel,
-            border: const OutlineInputBorder(),
             errorText: showNameError && nameController.text.trim().isEmpty
                 ? l10n.createGroupNameRequired
                 : null,
@@ -76,7 +75,6 @@ class GroupProfileFields extends StatelessWidget {
                 onChanged: (_) => onChanged(),
                 decoration: InputDecoration(
                   labelText: l10n.createGroupEmojiLabel,
-                  border: const OutlineInputBorder(),
                 ),
               ),
             ),

@@ -680,7 +680,7 @@ class _ProductCardScreenState extends ConsumerState<ProductCardScreen> {
               padding: const EdgeInsets.all(12),
               decoration: BoxDecoration(
                 color: theme.colorScheme.surfaceContainerHighest,
-                borderRadius: BorderRadius.circular(12),
+                borderRadius: BorderRadius.circular(AppRadii.sm),
               ),
               child: Row(
                 children: <Widget>[

@@ -120,7 +120,6 @@ class _CreateFamilyScreenState extends ConsumerState<CreateFamilyScreen> {
             textCapitalization: TextCapitalization.sentences,
             decoration: InputDecoration(
               labelText: l10n.createGroupNameLabel,
-              border: const OutlineInputBorder(),
               errorText: _error && _groupName.text.trim().isEmpty ? l10n.createGroupNameRequired : null,
             ),
             onChanged: (_) {

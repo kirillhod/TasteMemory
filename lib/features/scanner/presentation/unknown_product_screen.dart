@@ -208,7 +208,6 @@ class _UnknownProductScreenState extends ConsumerState<UnknownProductScreen> {
               labelText: l10n.unknownNameHint,
               helperText: _isWeight ? null : l10n.unknownNameHelper,
               helperMaxLines: 3,
-              border: const OutlineInputBorder(),
             ),
             onSubmitted: (_) => _isWeight ? _addWeightAsNew() : _addGtin(),
           ),
@@ -291,7 +290,6 @@ class _ProductPickerSheetState extends ConsumerState<_ProductPickerSheet> {
               decoration: InputDecoration(
                 prefixIcon: const Icon(Icons.search),
                 hintText: l10n.unknownBindSearchHint,
-                border: const OutlineInputBorder(),
                 isDense: true,
               ),
             ),

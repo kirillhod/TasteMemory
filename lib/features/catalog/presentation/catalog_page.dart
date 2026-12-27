@@ -1,4 +1,4 @@
-﻿import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/data/setting_keys.dart';
@@ -163,7 +163,6 @@ class _CatalogPageState extends ConsumerState<CatalogPage> {
                 decoration: InputDecoration(
                   prefixIcon: const Icon(Icons.search),
                   hintText: l10n.searchHint,
-                  border: const OutlineInputBorder(),
                   isDense: true,
                   suffixIcon: query.isEmpty
                       ? null

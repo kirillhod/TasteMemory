@@ -106,7 +106,7 @@ class _VerdictEditor extends StatelessWidget {
             padding: const EdgeInsets.all(16),
             decoration: BoxDecoration(
               color: verdictColor(current.value),
-              borderRadius: BorderRadius.circular(16),
+              borderRadius: BorderRadius.circular(AppRadii.md),
             ),
             child: Row(
               children: <Widget>[
@@ -184,7 +184,6 @@ class _VerdictEditor extends StatelessWidget {
             textCapitalization: TextCapitalization.sentences,
             decoration: InputDecoration(
               hintText: l10n.cardNoteHint,
-              border: const OutlineInputBorder(),
               isDense: true,
             ),
           ),
@@ -230,7 +229,6 @@ class _VerdictEditor extends StatelessWidget {
           textCapitalization: TextCapitalization.sentences,
           decoration: InputDecoration(
             hintText: l10n.cardNoteHint,
-            border: const OutlineInputBorder(),
             isDense: true,
           ),
         ),
@@ -301,7 +299,7 @@ class _FamilyOpinion extends StatelessWidget {
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
         color: theme.colorScheme.surfaceContainerHighest,
-        borderRadius: BorderRadius.circular(14),
+        borderRadius: BorderRadius.circular(AppRadii.md),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,

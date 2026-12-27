@@ -7,6 +7,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../core/data/tastememory_repository.dart';
 import '../../../core/models/models.dart';
 import '../../../core/providers.dart';
+import '../../../core/theme/app_theme.dart';
 import '../../../core/ui/confirm_dialog.dart';
 import '../../../core/ui/product_thumb.dart';
 import '../../../core/ui/verdict_style.dart';
@@ -513,7 +514,7 @@ class _ShoppingItemTile extends StatelessWidget {
       elevation: 0,
       color: bought ? theme.colorScheme.surfaceContainerHighest : null,
       child: InkWell(
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(AppRadii.md),
         onTap: onTap,
         child: Padding(
           padding: const EdgeInsets.fromLTRB(8, 2, 2, 2),
@@ -891,7 +892,6 @@ class _ShoppingItemEditSheetState extends State<_ShoppingItemEditSheet> {
                 controller: _unit,
                 decoration: InputDecoration(
                   labelText: l10n.shoppingUnitLabel,
-                  border: const OutlineInputBorder(),
                   isDense: true,
                 ),
               ),

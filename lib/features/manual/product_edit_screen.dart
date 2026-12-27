@@ -212,7 +212,6 @@ class _ProductEditScreenState extends ConsumerState<ProductEditScreen> {
             decoration: InputDecoration(
               labelText: l10n.manualNameLabel,
               errorText: _nameError ? l10n.manualNameRequired : null,
-              border: const OutlineInputBorder(),
             ),
             onChanged: (_) => setState(() => _nameError = false),
           ),
@@ -222,7 +221,6 @@ class _ProductEditScreenState extends ConsumerState<ProductEditScreen> {
             textCapitalization: TextCapitalization.words,
             decoration: InputDecoration(
               labelText: l10n.productEditBrandLabel,
-              border: const OutlineInputBorder(),
             ),
           ),
           const SizedBox(height: 20),
@@ -238,7 +236,6 @@ class _ProductEditScreenState extends ConsumerState<ProductEditScreen> {
             maxLines: 4,
             decoration: InputDecoration(
               labelText: l10n.cardDetailsIngredients,
-              border: const OutlineInputBorder(),
             ),
           ),
           const SizedBox(height: 12),
@@ -247,7 +244,6 @@ class _ProductEditScreenState extends ConsumerState<ProductEditScreen> {
             textCapitalization: TextCapitalization.sentences,
             decoration: InputDecoration(
               labelText: l10n.cardDetailsAllergens,
-              border: const OutlineInputBorder(),
             ),
           ),
           const SizedBox(height: 12),
@@ -255,7 +251,6 @@ class _ProductEditScreenState extends ConsumerState<ProductEditScreen> {
             controller: _quantity,
             decoration: InputDecoration(
               labelText: l10n.cardDetailsQuantity,
-              border: const OutlineInputBorder(),
             ),
           ),
           const SizedBox(height: 12),
@@ -264,7 +259,6 @@ class _ProductEditScreenState extends ConsumerState<ProductEditScreen> {
             textCapitalization: TextCapitalization.sentences,
             decoration: InputDecoration(
               labelText: l10n.cardDetailsCategories,
-              border: const OutlineInputBorder(),
             ),
           ),
           const SizedBox(height: 12),
@@ -273,7 +267,6 @@ class _ProductEditScreenState extends ConsumerState<ProductEditScreen> {
             textCapitalization: TextCapitalization.words,
             decoration: InputDecoration(
               labelText: l10n.cardDetailsManufacturer,
-              border: const OutlineInputBorder(),
             ),
           ),
           const SizedBox(height: 12),
@@ -282,7 +275,6 @@ class _ProductEditScreenState extends ConsumerState<ProductEditScreen> {
             textCapitalization: TextCapitalization.sentences,
             decoration: InputDecoration(
               labelText: l10n.cardDetailsOrigin,
-              border: const OutlineInputBorder(),
             ),
           ),
           const SizedBox(height: 24),

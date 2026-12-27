@@ -24,6 +24,14 @@ enum AppAccent {
   }
 }
 
+/// Shared corner radii used by theme components and custom surfaces.
+abstract final class AppRadii {
+  static const double sm = 12;
+  static const double md = 16;
+  static const double lg = 24;
+  static const double pill = 999;
+}
+
 /// Semantic warning/star colours that keep WCAG AA contrast in both themes.
 abstract final class AppSemanticColors {
   /// Deep amber-brown on light surfaces (contrast ≥ 4.5:1 with white).
@@ -74,6 +82,12 @@ abstract final class AppTheme {
       outlinedButtonTheme: const OutlinedButtonThemeData(style: button48),
       textButtonTheme: const TextButtonThemeData(style: compactButton48),
       iconButtonTheme: const IconButtonThemeData(style: compactButton48),
+      cardTheme: CardThemeData(
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppRadii.md)),
+      ),
+      inputDecorationTheme: InputDecorationTheme(
+        border: OutlineInputBorder(borderRadius: BorderRadius.circular(AppRadii.sm)),
+      ),
     );
   }
 }
