@@ -67,10 +67,11 @@ go to "Open questions" for the maintainer. Do not repeat release notes here.
 
 - **Date:** 2026-12-24
 - **Status:** accepted
-- **Decision:** ARB in `lib/l10n/` (`app_ru.arb` — template, `app_en.arb` — draft),
-  generated files live in `lib/l10n/generated/` and are committed. Language: Russian by
-  default; if the system language is `en` — English draft; otherwise Russian
-  (`resolveAppLocale`).
+- **Decision:** ARB in `lib/l10n/` (`app_ru.arb` — template, `app_en.arb` — English,
+  reviewed, Q5 closed 2026-12-27), generated files live in `lib/l10n/generated/`
+  and are committed. Language: Russian by default; if the system language is `en` —
+  English; otherwise Russian (`resolveAppLocale`; non-ru/en devices fall back to English
+  per ADR-068).
 - **Why:** SPEC §8.6 "ru by default, strings in ARB (i18n-ready)"; the Flutter 3.50
   generator takes Material delegates from `material_ui`, so
   `AppLocalizations.localizationsDelegates` is used directly.
@@ -1639,16 +1640,16 @@ go to "Open questions" for the maintainer. Do not repeat release notes here.
     `offClientProvider` derives the language from the effective app locale.
   - No schema, key, dependency or network change; all parsing is local.
 - **Why:** it was confirmed the plan and the Russian → English fallback change
-  (2026-12-27) to make the app relevant outside RF.
+  (2026-12-27) to make the app relevant outside RF. English text is accepted (Q5
+  closed 2026-12-27).
 - **Consequences:** tests in `gs1_test`, `code_resolver_test`, `off_test`,
   `locale_test`; `docs/TEST_PLAN.md` updated. Product card copy is unchanged.
 
 ## Open questions to the maintainer
 
-Only open questions stay here; closed ones (Q1, Q2, Q3, Q4, Q6, Q7, Q8, Q9, Q10) are in
-[`archive/ADR-historical.md`](archive/ADR-historical.md#closed-maintainer-questions).
+Only open questions stay here; closed ones (Q1, Q2, Q3, Q4, Q5, Q6, Q7, Q8, Q9, Q10) are
+in [`archive/ADR-historical.md`](archive/ADR-historical.md#closed-maintainer-questions).
 
 | # | Question | When an answer is needed | What the agent does until then |
 |---|---|---|---|
-| Q5 | ~~English draft~~ — **in progress:** maintainer (2026-12-24) asked for a language switch in settings to review the en text and give feedback. In 0.3.2 the language choice "System / Russian / English" (`app_language`) was added, notifications follow it. en text remains a draft until review | After review | en draft used when en is selected, system is English, or the device language is neither ru nor en (ADR-068) |
 | Q11 | Clickable invite links in messengers: custom `tastememory://invite?...` is not auto-linked by WhatsApp/Telegram/etc. A real clickable link needs an HTTPS domain/redirect page (Android App Link with `/.well-known/assetlinks.json`, or a static page that redirects to the custom scheme). Options: own domain, GitHub Pages (`kirillhod.github.io/TasteMemory/...` + maintainer enables Pages), or stay on custom scheme + Copy link | Before web-shared invites | Share text puts the link on its own line; Invite screen has "Copy link"; Join screen, Group empty state, Groups screen and context switcher have "Paste link" (clipboard or manual, parses the whole shared message); no external host added |

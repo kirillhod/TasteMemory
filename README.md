@@ -57,7 +57,6 @@ TasteMemory is **pre-release** software. Honest notes before you install it:
 - **Store listings are not set up yet.** Release APKs are signed from a local
   `android/key.properties` (upload keystore held by the maintainer, not in the repo);
   without it the build falls back to the debug key.
-- **English texts are a draft**; Russian is the primary language.
 - **APK size** is about 30 MB for `arm64-v8a` and is not optimized.
 - **Open Food Facts is optional**: offline or when the service is slow, the card
   simply stays without those details.

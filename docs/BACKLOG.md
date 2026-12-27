@@ -5,7 +5,7 @@ Single place for everything **not done yet**. Rules:
 - Done item → delete it here and record the result in [`CHANGELOG.md`](../CHANGELOG.md)
   (plus an ADR in [`DECISIONS.md`](DECISIONS.md) if the decision is not obvious from code).
 - Maintainer questions (Q1–Q11) live only in [`DECISIONS.md`](DECISIONS.md) → Open questions;
-  this file does not repeat them (open: Q5 English draft, Q11 clickable invite links).
+  this file does not repeat them (open: Q11 clickable invite links).
 - Verified date in the heading; re-check on a device when closing an item.
 
 ## Postponed by maintainer
@@ -61,4 +61,3 @@ remediation was implemented in v0.24.0–v0.41.0.
 - `spaceSelectionProvider` is not persisted between launches (default comes from
   onboarding).
 - iOS/web are not built yet; Android-first.
-- English locale texts are a draft until Q5 is reviewed.

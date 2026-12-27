@@ -248,5 +248,5 @@ All of it — postponed items, live-device checks, accepted limitations — live
 
 ## 10. Owner open questions
 
-Only in `docs/DECISIONS.md` (open: Q5, Q11). Until an answer, follow the ADR
+Only in `docs/DECISIONS.md` (open: Q11). Until an answer, follow the ADR
 defaults.
