@@ -59,10 +59,21 @@ abstract final class AppTheme {
       seedColor: accent.seed,
       brightness: brightness,
     );
+    const ButtonStyle button48 = ButtonStyle(
+      minimumSize: WidgetStatePropertyAll<Size>(Size(64, 48)),
+    );
+    const ButtonStyle compactButton48 = ButtonStyle(
+      minimumSize: WidgetStatePropertyAll<Size>(Size(48, 48)),
+    );
     return ThemeData(
       colorScheme: colorScheme,
       scaffoldBackgroundColor: colorScheme.surface,
       visualDensity: VisualDensity.standard,
+      filledButtonTheme: const FilledButtonThemeData(style: button48),
+      elevatedButtonTheme: const ElevatedButtonThemeData(style: button48),
+      outlinedButtonTheme: const OutlinedButtonThemeData(style: button48),
+      textButtonTheme: const TextButtonThemeData(style: compactButton48),
+      iconButtonTheme: const IconButtonThemeData(style: compactButton48),
     );
   }
 }

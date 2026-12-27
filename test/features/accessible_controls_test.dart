@@ -10,6 +10,33 @@ import '../support/test_harness.dart';
 void main() {
   setUpTestHarness();
 
+  testWidgets('theme gives standard buttons and icon buttons 48dp targets', (
+    WidgetTester tester,
+  ) async {
+    final TestHarness h = TestHarness();
+    addTearDown(h.close);
+    await h.onboard(withFamily: false);
+    await tester.pumpWidget(
+      wrapApp(
+        h,
+        Scaffold(
+          body: Column(
+            children: <Widget>[
+              FilledButton(onPressed: () {}, child: const Text('filled')),
+              OutlinedButton(onPressed: () {}, child: const Text('outlined')),
+              TextButton(onPressed: () {}, child: const Text('text')),
+              IconButton(onPressed: () {}, icon: const Icon(Icons.add)),
+            ],
+          ),
+        ),
+      ),
+    );
+    for (final Type type in <Type>[FilledButton, OutlinedButton, TextButton, IconButton]) {
+      expect(tester.getSize(find.byType(type)).height, greaterThanOrEqualTo(48), reason: '$type');
+    }
+    await unmountApp(tester);
+  });
+
   testWidgets('shopping +/- buttons are 48dp, labelled and fit 200% text', (
     WidgetTester tester,
   ) async {
