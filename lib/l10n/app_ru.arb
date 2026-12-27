@@ -187,6 +187,10 @@
   "cardUnsavedNoteDiscard": "Не сохранять",
   "cardUnsavedNoteStay": "Остаться",
   "cardNoteSaved": "Заметка сохранена",
+  "cardStarTooltip": "Оценка {star} из 5",
+  "@cardStarTooltip": {
+    "placeholders": { "star": { "type": "int" } }
+  },
   "cardTryAdd": "На пробу",
   "cardTryAdded": "Добавлено в «На пробу»",
   "cardTryRemove": "Убрать из «На пробу»",
@@ -728,6 +732,8 @@
   "shoppingSortAdded": "По порядку добавления",
   "shoppingSortAlpha": "По алфавиту",
   "shoppingSortTooltip": "Сортировка",
+  "shoppingDecreaseQty": "Уменьшить количество",
+  "shoppingIncreaseQty": "Увеличить количество",
   "shoppingEditItemTitle": "Позиция списка",
   "shoppingTakenLabel": "Взято",
   "shoppingAssigneeLabel": "Для кого",

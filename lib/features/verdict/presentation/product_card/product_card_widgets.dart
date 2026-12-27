@@ -155,7 +155,8 @@ class _VerdictEditor extends StatelessWidget {
             children: <Widget>[
               for (var star = 1; star <= 5; star++)
                 IconButton(
-                  visualDensity: VisualDensity.compact,
+                  tooltip: l10n.cardStarTooltip(star),
+                  constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
                   onPressed: groupReadOnly
                       ? null
                       : () => onPut(current.value, current.stars == star ? null : star),

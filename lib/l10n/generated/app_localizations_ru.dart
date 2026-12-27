@@ -474,6 +474,11 @@ class AppLocalizationsRu extends AppLocalizations {
   String get cardNoteSaved => 'Заметка сохранена';
 
   @override
+  String cardStarTooltip(int star) {
+    return 'Оценка $star из 5';
+  }
+
+  @override
   String get cardTryAdd => 'На пробу';
 
   @override
@@ -1722,6 +1727,12 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get shoppingSortTooltip => 'Сортировка';
+
+  @override
+  String get shoppingDecreaseQty => 'Уменьшить количество';
+
+  @override
+  String get shoppingIncreaseQty => 'Увеличить количество';
 
   @override
   String get shoppingEditItemTitle => 'Позиция списка';

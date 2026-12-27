@@ -515,18 +515,19 @@ class _ShoppingItemTile extends StatelessWidget {
                 ),
               ),
               IconButton(
-                tooltip: null,
-                visualDensity: VisualDensity.compact,
-                constraints: const BoxConstraints(minWidth: 36, minHeight: 36),
+                tooltip: l10n.shoppingDecreaseQty,
+                constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
                 padding: EdgeInsets.zero,
                 icon: const Icon(Icons.remove_circle_outline, size: 22),
                 onPressed: onMinus,
               ),
-              SizedBox(
-                width: 52,
+              ConstrainedBox(
+                constraints: const BoxConstraints(minWidth: 40),
                 child: Text(
                   counter,
                   textAlign: TextAlign.center,
+                  maxLines: 1,
+                  softWrap: false,
                   style: theme.textTheme.bodyMedium?.copyWith(
                     fontWeight: FontWeight.w700,
                     color: bought ? theme.colorScheme.outline : theme.colorScheme.onSurface,
@@ -534,9 +535,8 @@ class _ShoppingItemTile extends StatelessWidget {
                 ),
               ),
               IconButton(
-                tooltip: null,
-                visualDensity: VisualDensity.compact,
-                constraints: const BoxConstraints(minWidth: 36, minHeight: 36),
+                tooltip: l10n.shoppingIncreaseQty,
+                constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
                 padding: EdgeInsets.zero,
                 icon: const Icon(Icons.add_circle_outline, size: 22),
                 onPressed: onPlus,
@@ -652,7 +652,7 @@ class _EmptyList extends StatelessWidget {
     final AppLocalizations l10n = AppLocalizations.of(context);
     final ThemeData theme = Theme.of(context);
     return Center(
-      child: Padding(
+      child: SingleChildScrollView(
         padding: const EdgeInsets.all(28),
         child: Column(
           mainAxisSize: MainAxisSize.min,

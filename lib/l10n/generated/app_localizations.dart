@@ -941,6 +941,12 @@ abstract class AppLocalizations {
   /// **'Заметка сохранена'**
   String get cardNoteSaved;
 
+  /// No description provided for @cardStarTooltip.
+  ///
+  /// In ru, this message translates to:
+  /// **'Оценка {star} из 5'**
+  String cardStarTooltip(int star);
+
   /// No description provided for @cardTryAdd.
   ///
   /// In ru, this message translates to:
@@ -3087,6 +3093,18 @@ abstract class AppLocalizations {
   /// In ru, this message translates to:
   /// **'Сортировка'**
   String get shoppingSortTooltip;
+
+  /// No description provided for @shoppingDecreaseQty.
+  ///
+  /// In ru, this message translates to:
+  /// **'Уменьшить количество'**
+  String get shoppingDecreaseQty;
+
+  /// No description provided for @shoppingIncreaseQty.
+  ///
+  /// In ru, this message translates to:
+  /// **'Увеличить количество'**
+  String get shoppingIncreaseQty;
 
   /// No description provided for @shoppingEditItemTitle.
   ///

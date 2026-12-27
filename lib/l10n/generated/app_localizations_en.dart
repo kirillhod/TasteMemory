@@ -473,6 +473,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get cardNoteSaved => 'Note saved';
 
   @override
+  String cardStarTooltip(int star) {
+    return 'Rate $star out of 5';
+  }
+
+  @override
   String get cardTryAdd => 'To try';
 
   @override
@@ -1727,6 +1732,12 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get shoppingSortTooltip => 'Sort';
+
+  @override
+  String get shoppingDecreaseQty => 'Decrease quantity';
+
+  @override
+  String get shoppingIncreaseQty => 'Increase quantity';
 
   @override
   String get shoppingEditItemTitle => 'List item';
