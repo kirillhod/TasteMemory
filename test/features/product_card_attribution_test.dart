@@ -1,7 +1,6 @@
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:material_ui/material_ui.dart';
 import 'package:tastememory/core/models/models.dart';
 import 'package:tastememory/features/verdict/presentation/product_card_screen.dart';
 
