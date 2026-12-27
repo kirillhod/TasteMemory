@@ -26,30 +26,38 @@ Future<void> handleShoppingScanProduct({
   final AppLocalizations l10n = AppLocalizations.of(context);
   final ScaffoldMessengerState messenger = ScaffoldMessenger.of(context);
   final TasteMemoryRepository repo = ref.read(repositoryProvider);
+  final Space space = ref.read(writeSpaceProvider);
+  final String? groupId = ref.read(activeVerdictGroupIdProvider);
+  // Only active trips of the current space/group are valid targets; an active
+  // list of another group must never receive a scan made in this context.
   final List<String> activeIds = await repo.activeShoppingListIds();
-  if (activeIds.isEmpty) {
+  final List<ShoppingList> contextLists = <ShoppingList>[];
+  for (final String id in activeIds) {
+    final ShoppingList? candidate = await repo.shoppingListById(id);
+    if (candidate == null) {
+      continue;
+    }
+    if (candidate.space != space) {
+      continue;
+    }
+    if (space == Space.group && candidate.groupId != groupId) {
+      continue;
+    }
+    contextLists.add(candidate);
+  }
+  if (contextLists.isEmpty) {
     return;
   }
-  String targetId = (await repo.getSetting(SettingKeys.activeShoppingListId)) ?? '';
-  if (!activeIds.contains(targetId)) {
-    targetId = activeIds.last;
-  }
-  // With several trips in progress, a product already planned in another
-  // active list updates that list instead of being added to the current one.
-  if (activeIds.length > 1) {
-    final List<String> containing = <String>[];
-    for (final String id in activeIds) {
-      if (await repo.shoppingItemForProduct(id, productRef) != null) {
-        containing.add(id);
-      }
+  // Explicit target wins (ADR-076): the list chosen in the scanner (or the
+  // latest active trip of this context) is used even if the product is already
+  // planned in another active list of the same context.
+  final String preferred = (await repo.getSetting(SettingKeys.activeShoppingListId)) ?? '';
+  ShoppingList list = contextLists.last;
+  for (final ShoppingList candidate in contextLists) {
+    if (candidate.id == preferred) {
+      list = candidate;
+      break;
     }
-    if (containing.isNotEmpty && !containing.contains(targetId)) {
-      targetId = containing.first;
-    }
-  }
-  final ShoppingList? list = await repo.shoppingListById(targetId);
-  if (list == null) {
-    return;
   }
   final Product? product = await repo.productByRef(productRef);
   if (product == null) {

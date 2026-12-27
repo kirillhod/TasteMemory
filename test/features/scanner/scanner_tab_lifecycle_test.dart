@@ -70,6 +70,45 @@ void main() {
     await unmountApp(tester);
   });
 
+  testWidgets('rotating to landscape switches to the rail without stopping the camera', (
+    WidgetTester tester,
+  ) async {
+    tester.view.physicalSize = const Size(360, 640);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    final TestHarness h = TestHarness();
+    addTearDown(h.close);
+    await h.onboard();
+    final _FakeScannerController camera = _FakeScannerController();
+
+    await tester.pumpWidget(
+      wrapApp(
+        h,
+        const HomeShell(),
+        overrides: [scannerControllerProvider.overrideWithValue(camera)],
+      ),
+    );
+    for (int i = 0; i < 6; i++) {
+      await tester.pump(const Duration(milliseconds: 20));
+    }
+    await tester.tap(find.text('Скан'));
+    await tester.pump();
+    expect(camera.startCalls, 1);
+
+    tester.view.physicalSize = const Size(800, 360);
+    for (int i = 0; i < 4; i++) {
+      await tester.pump(const Duration(milliseconds: 20));
+    }
+    expect(find.byType(NavigationRail), findsOneWidget);
+    final Finder scannerTab = find.byType(ScannerTab, skipOffstage: false);
+    expect(tester.widget<ScannerTab>(scannerTab).active, isTrue);
+    expect(camera.stopCalls, 0);
+    expect(camera.startCalls, 1);
+
+    await unmountApp(tester);
+  });
+
   testWidgets('HomeShell wakes the camera only on the Scan tab and sleeps after leaving', (
     WidgetTester tester,
   ) async {

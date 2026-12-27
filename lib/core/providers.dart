@@ -283,10 +283,48 @@ final Provider<Set<String>> activeShoppingListIdsProvider = Provider<Set<String>
   return ids.toSet();
 });
 
-/// The active list targeted by the scanner (last started/focused active list).
+/// Active shopping trips of the current write context only (ADR-076): personal
+/// lists in Personal, lists of the active group in Group. Order follows the
+/// persisted active-id order (oldest first, latest last).
+final Provider<List<String>> activeShoppingListIdsInContextProvider =
+    Provider<List<String>>((Ref ref) {
+      final Space space = ref.watch(writeSpaceProvider);
+      final String? groupId = ref.watch(activeVerdictGroupIdProvider);
+      final List<String> activeIds =
+          activeShoppingListIdsFromSettings(ref.watch(settingsProvider).value);
+      final List<ShoppingList> lists =
+          ref.watch(allShoppingListsProvider).value ?? const <ShoppingList>[];
+      return activeIds
+          .where(
+            (String id) => lists.any(
+              (ShoppingList l) =>
+                  l.id == id &&
+                  l.space == space &&
+                  (space == Space.personal || l.groupId == groupId),
+            ),
+          )
+          .toList();
+    });
+
+/// Active shopping trips of the current write context with their list data.
+final Provider<List<ShoppingList>> activeShoppingListsProvider =
+    Provider<List<ShoppingList>>((Ref ref) {
+      final List<String> ids = ref.watch(activeShoppingListIdsInContextProvider);
+      final List<ShoppingList> lists =
+          ref.watch(allShoppingListsProvider).value ?? const <ShoppingList>[];
+      return <ShoppingList>[
+        for (final String id in ids)
+          for (final ShoppingList list in lists)
+            if (list.id == id) list,
+      ];
+    });
+
+/// The active list targeted by the scanner in the current context: the
+/// explicitly chosen one if it belongs to this context, otherwise the latest
+/// active list of this context.
 final Provider<String?> activeShoppingListIdProvider = Provider<String?>((Ref ref) {
   final Map<String, String>? settings = ref.watch(settingsProvider).value;
-  final List<String> ids = activeShoppingListIdsFromSettings(settings);
+  final List<String> ids = ref.watch(activeShoppingListIdsInContextProvider);
   if (ids.isEmpty) {
     return null;
   }
@@ -302,9 +340,7 @@ final Provider<ShoppingList?> activeShoppingListProvider = Provider<ShoppingList
   if (id == null) {
     return null;
   }
-  final List<ShoppingList> lists =
-      ref.watch(allShoppingListsProvider).value ?? const <ShoppingList>[];
-  for (final ShoppingList list in lists) {
+  for (final ShoppingList list in ref.watch(activeShoppingListsProvider)) {
     if (list.id == id) {
       return list;
     }

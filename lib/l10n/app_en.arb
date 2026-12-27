@@ -613,6 +613,11 @@
   "shoppingReviewInTry": "Already in “To try”",
   "shoppingReviewDone": "Done",
   "shoppingScannerBanner": "Shopping: {name}",
+  "shoppingScanListTarget": "List: {name}",
+  "@shoppingScanListTarget": {
+    "placeholders": { "name": { "type": "String" } }
+  },
+  "shoppingScanPickListTitle": "Which list to scan into?",
   "@shoppingScannerBanner": {
     "placeholders": { "name": { "type": "String" } }
   },

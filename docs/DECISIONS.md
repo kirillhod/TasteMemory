@@ -1798,6 +1798,38 @@ go to "Open questions". Do not repeat release notes here.
   `repository_invariants_test` (personal delete keeps group verdict/list/item;
   group delete keeps personal verdict/origin).
 
+## ADR-076. Explicit scanner target list in context, bottom chips, rotation keeps camera (v0.47.0)
+
+- **Date:** 2026-12-27
+- **Status:** accepted (owner decision: explicit chosen list wins; chips moved
+  down above the zoom row; landscape camera fix)
+- **Decision:** the scanner's shopping target is scoped to the current write
+  context. `activeShoppingListIdsInContextProvider` / `activeShoppingListsProvider`
+  expose only active trips of Personal or the active group; `activeShoppingListIdProvider`
+  uses the explicitly chosen list if it belongs to this context, else the latest
+  active trip of this context; `activeShoppingListProvider` follows it.
+  `handleShoppingScanProduct` filters active lists by the current context and
+  always uses the explicit target — the old auto-redirect to another active list
+  that already plans the product is removed (ADR-055 revised). The scanner shows
+  both target chips at the bottom above the zoom row: context chip and, when an
+  active trip exists in this context, a tappable "Список: …" chip that opens a
+  chooser with the active lists of this context (`focusShoppingList` persists the
+  choice). `HomeShell` gives its `IndexedStack` a `GlobalKey` so switching between
+  bottom bar (portrait) and rail (landscape) keeps the scanner state alive: the
+  old layout change unmounted ScannerTab, the new instance saw the controller
+  still running and skipped start, then the disposed instance stopped the camera.
+  Additionally `MainActivity` is locked to portrait (`android:screenOrientation="portrait"`):
+  rotation interferes with scanning, so the app no longer rotates on phones
+  (invariant test in `platform_invariants_test`).
+- **Why:** feedback: no explicit way to choose which active shopping list the
+  scanner writes to (it followed the last opened list); chips were in the top
+  corner, hard to reach; camera did not start in landscape.
+- **Consequences:** scanning a product already planned in another active list
+  adds it to the chosen list instead of updating the other one; active trips of
+  another context never receive scans made here. Tests: `shopping_test`
+  explicit-target case, `scanner_controls_test` chip above zoom + chooser +
+  context isolation, `scanner_tab_lifecycle_test` landscape rail keeps camera.
+
 ## Open questions
 
 Only open questions stay here; closed ones (Q1, Q2, Q3, Q4, Q5, Q6, Q7, Q8, Q9, Q10) are

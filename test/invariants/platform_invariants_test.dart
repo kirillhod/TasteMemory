@@ -105,6 +105,12 @@ void main() {
       expect(cameraFeature!.group(0), contains('android:required="false"'));
     });
 
+    test('main activity is locked to portrait (rotation interferes with scanning, ADR-076)', () {
+      final RegExpMatch? activity = RegExp(r'<activity[\s\S]*?/>').firstMatch(manifestXml);
+      expect(activity, isNotNull);
+      expect(activity!.group(0), contains('android:screenOrientation="portrait"'));
+    });
+
     test('export files can be opened with the app via ACTION_VIEW ZIP/JSON (ADR-045)', () {
       expect(manifestXml, contains('android.intent.action.VIEW'));
       for (final String mime in <String>[

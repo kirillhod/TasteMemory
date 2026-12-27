@@ -3,6 +3,25 @@
 All release notes, verified build/test records and milestone history for TasteMemory.
 The product overview, setup and commands live in [README.md](README.md).
 
+## v0.47.0 - explicit scanner list target, chips moved down, landscape camera fix
+
+Scanner target is now explicit and context-scoped (ADR-076): the chips sit at
+the bottom above the zoom row, both are tappable — context (`Пишу в: …`) and the
+active shopping list (`Список: …`, opens a chooser of active lists in the
+current space/group). The chosen list always wins, even if the product is
+already planned in another active list; active lists of another group/Personal
+are never targeted. Fixed landscape: the adaptive bottom-bar↔rail switch
+recreated ScannerTab and stopped the camera; HomeShell now preserves the tab
+stack with a GlobalKey so rotation keeps the camera running, and MainActivity is
+locked to portrait (`android:screenOrientation="portrait"`) because rotation
+interferes with scanning. Verified
+(2026-12-27): `flutter analyze` clean; 467 tests green (new/updated tests:
+explicit-list scan, scanner list chip above zoom + chooser + context isolation,
+landscape rail keeps camera, MainActivity portrait lock); APKs 0.47.0 built - per-ABI (`arm64-v8a`,
+`armeabi-v7a`, `x86_64`) and universal; `arm64-v8a` installed on the test phone
+(`versionName 0.47.0`, `versionCode 2073`) - launch clean; copies
+`TasteMemory-0.47.0-<abi>.apk` and `TasteMemory-0.47.0-universal.apk`.
+
 ## v0.46.3 - product deletion is scoped to the active space
 
 Deleting a product (catalog swipe or edit screen) now removes it only from the

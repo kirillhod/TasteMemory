@@ -43,6 +43,10 @@ class HomeShell extends ConsumerStatefulWidget {
 }
 
 class _HomeShellState extends ConsumerState<HomeShell> {
+  /// Keeps the tab [IndexedStack] (and with it the scanner state/camera) alive
+  /// when the adaptive layout switches between the bottom bar and the rail on
+  /// rotation (ADR-076).
+  final GlobalKey _pagesKey = GlobalKey();
   OpenedFileGateway? _openedFileGateway;
   InviteLinkGateway? _inviteLinkGateway;
   bool _openedFileBusy = false;
@@ -193,6 +197,7 @@ class _HomeShellState extends ConsumerState<HomeShell> {
     final bool rail = windowSize.usesRail;
 
     final Widget pages = IndexedStack(
+      key: _pagesKey,
       index: tab.index,
       children: <Widget>[
         const CatalogPage(),

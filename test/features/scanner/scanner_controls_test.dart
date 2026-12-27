@@ -1,7 +1,10 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mobile_scanner/mobile_scanner.dart';
 import 'package:tastememory/core/data/setting_keys.dart';
+import 'package:tastememory/core/models/models.dart';
+import 'package:tastememory/core/providers.dart';
 import 'package:tastememory/core/theme/app_theme.dart';
 import 'package:tastememory/features/scanner/application/scanner_providers.dart';
 import 'package:tastememory/features/scanner/presentation/scanner_tab.dart';
@@ -22,7 +25,7 @@ class _FakeScannerController extends MobileScannerController {
 void main() {
   setUpTestHarness();
 
-  Future<void> pumpScanner(WidgetTester tester) async {
+  Future<TestHarness> pumpScanner(WidgetTester tester) async {
     final TestHarness h = TestHarness();
     addTearDown(h.close);
     await h.onboard();
@@ -39,6 +42,13 @@ void main() {
     await tester.tap(find.text('Скан'));
     for (int i = 0; i < 8; i++) {
       await tester.pump(const Duration(milliseconds: 30));
+    }
+    return h;
+  }
+
+  Future<void> pumpFrames(WidgetTester tester) async {
+    for (int i = 0; i < 10; i++) {
+      await tester.pump(const Duration(milliseconds: 40));
     }
   }
 
@@ -83,6 +93,62 @@ void main() {
       await tester.pump(const Duration(milliseconds: 50));
     }
     expect(find.text('Куда писать вердикты?'), findsOneWidget);
+
+    await unmountApp(tester);
+  });
+
+  testWidgets('scanner list chip sits above zoom and picks an explicit active list in context', (
+    WidgetTester tester,
+  ) async {
+    tester.view.physicalSize = const Size(360, 640);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    final TestHarness h = await pumpScanner(tester);
+    await h.repo.setActiveSpace(Space.personal);
+    final ShoppingList food = await h.repo.createShoppingList(name: 'Продукты');
+    final ShoppingList dacha = await h.repo.createShoppingList(name: 'Дача');
+    await h.repo.startShoppingList(food.id);
+    await h.repo.startShoppingList(dacha.id);
+    await pumpFrames(tester);
+
+    final Finder chip = find.byKey(const ValueKey<String>('scannerShoppingTarget'));
+    expect(chip, findsOneWidget);
+    expect(find.text('Список: Дача'), findsOneWidget);
+    final Rect scannerRect = tester.getRect(find.byType(ScannerTab));
+    final Rect chipRect = tester.getRect(chip);
+    final Rect sliderRect = tester.getRect(find.byType(Slider));
+    expect(chipRect.center.dy, greaterThan(scannerRect.center.dy));
+    expect(chipRect.bottom, lessThanOrEqualTo(sliderRect.top));
+
+    await tester.tap(chip);
+    await pumpFrames(tester);
+    expect(find.text('В какой список записывать?'), findsOneWidget);
+    await tester.tap(find.byKey(ValueKey<String>('scannerList_${food.id}')));
+    await pumpFrames(tester);
+    expect(find.text('Список: Продукты'), findsOneWidget);
+
+    // A group context does not see Personal active trips; its own list is used.
+    final GroupManifest group = await h.repo.createGroup(name: 'Семья');
+    await pumpFrames(tester);
+    expect(find.byKey(const ValueKey<String>('scannerShoppingTarget')), findsNothing);
+    final ShoppingList groupList = await h.repo.createShoppingList(
+      name: 'Групповые',
+      space: Space.group,
+      groupId: group.groupId,
+    );
+    await h.repo.startShoppingList(groupList.id);
+    await pumpFrames(tester);
+    expect(find.text('Список: Групповые'), findsOneWidget);
+
+    // Back to Personal: Personal target is remembered, not the group list.
+    final ProviderContainer container = ProviderScope.containerOf(
+      tester.element(find.byType(ScannerTab)),
+    );
+    container.read(spaceSelectionProvider.notifier).select(Space.personal);
+    await pumpFrames(tester);
+    expect(find.text('Список: Продукты'), findsOneWidget);
+    expect(find.text('Список: Групповые'), findsNothing);
 
     await unmountApp(tester);
   });

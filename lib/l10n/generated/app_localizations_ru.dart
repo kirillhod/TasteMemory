@@ -1780,6 +1780,14 @@ class AppLocalizationsRu extends AppLocalizations {
   }
 
   @override
+  String shoppingScanListTarget(String name) {
+    return 'Список: $name';
+  }
+
+  @override
+  String get shoppingScanPickListTitle => 'В какой список записывать?';
+
+  @override
   String shoppingProgressLabel(int taken, int total) {
     return 'Взято $taken из $total';
   }

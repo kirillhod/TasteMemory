@@ -517,7 +517,7 @@ void main() {
     await unmountApp(tester);
   });
 
-  testWidgets('scan with several active lists updates a list that plans the product, else the current one (ADR-055)', (
+  testWidgets('scan with several active lists uses the explicitly chosen target list (ADR-076)', (
     WidgetTester tester,
   ) async {
     useTallViewport(tester);
@@ -539,30 +539,33 @@ void main() {
     );
     await settleDatabase(tester);
 
-    // Chips belong to food, so scanning updates food even though gifts is current.
+    // Current target is gifts: scanning chips adds it there even though food
+    // already plans chips — the explicit target always wins (ADR-076).
     await tester.tap(find.text('scan:Чипсы'));
     await tester.pumpAndSettle();
     expect(
-      (await tester.runAsync<ShoppingItem?>(() => h.repo.shoppingItemForProduct(food.id, chips.ref)))!
+      (await tester.runAsync<ShoppingItem?>(() => h.repo.shoppingItemForProduct(gifts.id, chips.ref)))!
           .takenQty,
       1,
     );
-    expect(
-      await tester.runAsync<ShoppingItem?>(() => h.repo.shoppingItemForProduct(gifts.id, chips.ref)),
-      isNull,
-    );
+    final ShoppingItem? foodChips =
+        await tester.runAsync<ShoppingItem?>(() => h.repo.shoppingItemForProduct(food.id, chips.ref));
+    expect(foodChips, isNotNull);
+    expect(foodChips!.takenQty, 0);
     await drainSnackBars(tester);
 
-    // A product in neither active list is added to the current list (gifts).
+    // Explicitly choose food as the scanner target: the next scan goes to food.
+    await tester.runAsync(() => h.repo.focusShoppingList(food.id));
+    await settleDatabase(tester);
     await tester.tap(find.text('scan:Вода'));
     await tester.pumpAndSettle();
     expect(
-      (await tester.runAsync<ShoppingItem?>(() => h.repo.shoppingItemForProduct(gifts.id, water.ref)))!
+      (await tester.runAsync<ShoppingItem?>(() => h.repo.shoppingItemForProduct(food.id, water.ref)))!
           .takenQty,
       1,
     );
     expect(
-      await tester.runAsync<ShoppingItem?>(() => h.repo.shoppingItemForProduct(food.id, water.ref)),
+      await tester.runAsync<ShoppingItem?>(() => h.repo.shoppingItemForProduct(gifts.id, water.ref)),
       isNull,
     );
     await drainSnackBars(tester);

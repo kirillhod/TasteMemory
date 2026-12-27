@@ -3178,6 +3178,18 @@ abstract class AppLocalizations {
   /// **'Покупки: {name}'**
   String shoppingScannerBanner(String name);
 
+  /// No description provided for @shoppingScanListTarget.
+  ///
+  /// In ru, this message translates to:
+  /// **'Список: {name}'**
+  String shoppingScanListTarget(String name);
+
+  /// No description provided for @shoppingScanPickListTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'В какой список записывать?'**
+  String get shoppingScanPickListTitle;
+
   /// No description provided for @shoppingProgressLabel.
   ///
   /// In ru, this message translates to:

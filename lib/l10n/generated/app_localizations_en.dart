@@ -1786,6 +1786,14 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String shoppingScanListTarget(String name) {
+    return 'List: $name';
+  }
+
+  @override
+  String get shoppingScanPickListTitle => 'Which list to scan into?';
+
+  @override
   String shoppingProgressLabel(int taken, int total) {
     return 'Taken $taken of $total';
   }

@@ -743,6 +743,11 @@
   "shoppingReviewInTry": "Уже в «На пробу»",
   "shoppingReviewDone": "Готово",
   "shoppingScannerBanner": "Покупки: {name}",
+  "shoppingScanListTarget": "Список: {name}",
+  "@shoppingScanListTarget": {
+    "placeholders": { "name": { "type": "String" } }
+  },
+  "shoppingScanPickListTitle": "В какой список записывать?",
   "@shoppingScannerBanner": {
     "placeholders": { "name": { "type": "String" } }
   },
