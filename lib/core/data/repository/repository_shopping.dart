@@ -257,6 +257,9 @@ mixin _ShoppingOps on _RepositoryCore, _GroupOps, _ProductOps {
       if (list == null) {
         throw ArgumentError.value(listId, 'listId', 'unknown shopping list');
       }
+      if (list.space == Space.group) {
+        await _ensureCanWriteGroupContext(list.groupId);
+      }
       final List<String> ids = await activeShoppingListIds();
       ids.remove(listId);
       ids.add(listId);
@@ -268,6 +271,10 @@ mixin _ShoppingOps on _RepositoryCore, _GroupOps, _ProductOps {
   /// taken progress so it can be reused, and leaves other active lists intact.
   Future<void> finishShoppingList(String listId) async {
     await db.transaction(() async {
+      final ShoppingList? list = await shoppingListById(listId);
+      if (list != null && list.space == Space.group) {
+        await _ensureCanWriteGroupContext(list.groupId);
+      }
       await _resetShoppingProgressRows(listId);
       final List<String> ids = await activeShoppingListIds();
       ids.remove(listId);
@@ -279,6 +286,10 @@ mixin _ShoppingOps on _RepositoryCore, _GroupOps, _ProductOps {
   /// Makes an already active list the scanner target without changing the
   /// active set or progress (used when the user opens that list).
   Future<void> focusShoppingList(String listId) async {
+    final ShoppingList? list = await shoppingListById(listId);
+    if (list != null && list.space == Space.group) {
+      await _ensureCanWriteGroupContext(list.groupId);
+    }
     final List<String> ids = await activeShoppingListIds();
     if (!ids.contains(listId)) {
       return;
@@ -470,6 +481,10 @@ mixin _ShoppingOps on _RepositoryCore, _GroupOps, _ProductOps {
     if (row == null || row.deleted) {
       throw ArgumentError.value(id, 'id', 'unknown shopping item');
     }
+    final ShoppingListRow? listRow = await (db.select(db.shoppingLists)
+          ..where((t) => t.id.equals(row.listId)))
+        .getSingleOrNull();
+    await _ensureCanWriteShoppingList(listRow);
     final int clamped = takenQty < 0 ? 0 : (takenQty > row.qtyNeeded ? row.qtyNeeded : takenQty);
     if (clamped != row.takenQty) {
       await (db.update(db.shoppingListItems)..where((t) => t.id.equals(id))).write(

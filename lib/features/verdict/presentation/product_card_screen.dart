@@ -209,9 +209,10 @@ class _ProductCardScreenState extends ConsumerState<ProductCardScreen> {
     Product product,
     Space sourceSpace,
     String? sourceGroupId,
-    List<GroupManifest> targets,
+    List<_ShareTarget> targets,
   ) async {
-    final GroupManifest? target = await showModalBottomSheet<GroupManifest>(
+    final AppLocalizations sheetL10n = AppLocalizations.of(context);
+    final _ShareTarget? target = await showModalBottomSheet<_ShareTarget>(
       context: context,
       showDragHandle: true,
       builder: (BuildContext sheetContext) {
@@ -224,11 +225,25 @@ class _ProductCardScreenState extends ConsumerState<ProductCardScreen> {
                 padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
                 child: Text(l10n.transferProductTitle, style: Theme.of(sheetContext).textTheme.titleMedium),
               ),
-              for (final GroupManifest g in targets)
+              for (final _ShareTarget target in targets)
                 ListTile(
-                  leading: ProfileAvatar(emoji: g.emoji, avatar: g.avatar, size: 36),
-                  title: Text(g.name, overflow: TextOverflow.ellipsis),
-                  onTap: () => Navigator.of(sheetContext).pop(g),
+                  key: ValueKey<String>(
+                    target.group == null
+                        ? 'shareTargetPersonal'
+                        : 'shareTarget_${target.group!.groupId}',
+                  ),
+                  leading: target.group == null
+                      ? const Icon(Icons.lock_outline)
+                      : ProfileAvatar(
+                          emoji: target.group!.emoji,
+                          avatar: target.group!.avatar,
+                          size: 36,
+                        ),
+                  title: Text(
+                    target.group?.name ?? l10n.spacePersonal,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                  onTap: () => Navigator.of(sheetContext).pop(target),
                 ),
             ],
           ),
@@ -239,15 +254,21 @@ class _ProductCardScreenState extends ConsumerState<ProductCardScreen> {
       return;
     }
     final AppLocalizations l10n = AppLocalizations.of(context);
+    final String targetName = target.group?.name ?? sheetL10n.spacePersonal;
     try {
-      await ref.read(repositoryProvider).transferProductToGroup(
+      final Verdict? copied = await ref.read(repositoryProvider).shareProduct(
         productRef: product.ref,
-        targetGroupId: target.groupId,
+        targetSpace: target.space,
+        targetGroupId: target.group?.groupId,
         sourceSpace: sourceSpace,
         sourceGroupId: sourceGroupId,
       );
       if (mounted) {
-        _snack(l10n.transferProductDone(target.name));
+        _snack(
+          copied == null
+              ? l10n.transferProductCardDone(targetName)
+              : l10n.transferProductDone(targetName),
+        );
       }
     } on Object catch (error) {
       if (mounted) {
@@ -464,10 +485,17 @@ class _ProductCardScreenState extends ConsumerState<ProductCardScreen> {
               .where((Verdict v) => !v.deleted && v.space == Space.group && v.authorId != me?.id)
               .toList()
         : const <Verdict>[];
-    final List<GroupManifest> transferTargets = allGroups
-        .where((GroupManifest g) => !(space == Space.group && g.groupId == activeGroupId))
-        .toList();
-    final bool canTransfer = mine != null && transferTargets.isNotEmpty;
+    // Share targets: Personal (when the card is opened in a group) plus every
+    // writable group except the current one. Archived (left) groups and groups
+    // where I am a viewer are never offered (ADR-077).
+    final List<_ShareTarget> transferTargets = <_ShareTarget>[
+      if (space == Space.group) const _ShareTarget(space: Space.personal),
+      for (final GroupManifest g in allGroups)
+        if (!(space == Space.group && g.groupId == activeGroupId) &&
+            _isWritableGroup(g, me))
+          _ShareTarget(space: Space.group, group: g),
+    ];
+    final bool canTransfer = transferTargets.isNotEmpty;
     final String contextName = activeContextName(context, space, manifest);
 
     return PopScope(
@@ -484,15 +512,18 @@ class _ProductCardScreenState extends ConsumerState<ProductCardScreen> {
           IconButton(
             tooltip: l10n.shoppingAddToAction,
             icon: const Icon(Icons.playlist_add),
-            onPressed: () => unawaited(
-              addProductToShoppingListFlow(context, ref, productRef: widget.productRef),
+            onPressed: groupReadOnly
+                ? null
+                : () => unawaited(
+                    addProductToShoppingListFlow(context, ref, productRef: widget.productRef),
+                  ),
+          ),
+          if (!groupReadOnly)
+            IconButton(
+              tooltip: l10n.productEditTitle,
+              icon: const Icon(Icons.edit_outlined),
+              onPressed: () => unawaited(_openEdit(product)),
             ),
-          ),
-          IconButton(
-            tooltip: l10n.productEditTitle,
-            icon: const Icon(Icons.edit_outlined),
-            onPressed: () => unawaited(_openEdit(product)),
-          ),
           if (product.gtin == null || canTransfer)
             PopupMenuButton<String>(
               onSelected: (String value) {
@@ -754,6 +785,19 @@ class _ProductCardScreenState extends ConsumerState<ProductCardScreen> {
       ),
     );
   }
+}
+
+/// One target of the product-card share sheet: Personal or a writable group.
+class _ShareTarget {
+  const _ShareTarget({required this.space, this.group});
+
+  final Space space;
+  final GroupManifest? group;
+}
+
+bool _isWritableGroup(GroupManifest group, AuthorProfile? me) {
+  final GroupMember? mine = me == null ? null : group.memberById(me.id);
+  return mine != null && mine.leftAt == null && mine.role != MemberRole.viewer;
 }
 
 bool _hasOffDetails(Product product) {

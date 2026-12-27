@@ -31,6 +31,8 @@ void main() {
     await bob.repo.importBundle(await alice.repo.buildAuthorExportBundle());
     expect((await bob.repo.readManifest())!.memberById(bobId)!.role, MemberRole.viewer);
 
+    // Personal context stays writable for a viewer: create the card there.
+    await bob.repo.setActiveSpace(Space.personal);
     final Product p = await bob.repo.createManualProduct(name: 'Йогурт');
     await expectLater(
       bob.repo.putVerdict(productRef: p.ref, space: Space.group, value: VerdictValue.buy),
@@ -38,6 +40,24 @@ void main() {
     );
     // Personal verdicts still work for a viewer.
     await bob.repo.putVerdict(productRef: p.ref, space: Space.personal, value: VerdictValue.buy);
+
+    // Product edits and creation are blocked while the active context is a
+    // read-only group (ADR-077); Personal remains writable.
+    await bob.repo.setActiveSpace(Space.group);
+    await expectLater(
+      bob.repo.updateProduct(ref: p.ref, name: 'Нельзя'),
+      throwsStateError,
+    );
+    await expectLater(bob.repo.createManualProduct(name: 'Нельзя'), throwsStateError);
+    await expectLater(
+      bob.repo.quickAddProduct(gtin14: '04607003121549', name: 'Нельзя'),
+      throwsStateError,
+    );
+    await expectLater(
+      bob.repo.deleteProductInContext(p.ref, space: Space.group, groupId: group.groupId),
+      throwsStateError,
+    );
+    await bob.repo.setActiveSpace(Space.personal);
 
     // Owner restores editor; the newer timestamp wins over the older viewer.
     alice.setClock(DateTime.utc(2026, 12, 24, 14));

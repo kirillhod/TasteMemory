@@ -542,35 +542,86 @@ class _RepositoryCore {
     return (space: Space.personal, groupId: '');
   }
 
-  /// Records the creation context of a product once (never overwrites).
+  /// Records that a product card lives in a context (creation context or an
+  /// explicit share). Idempotent: existing pairs are kept (ADR-077).
   Future<void> _ensureProductOrigin(
     String productRef, {
     Space? space,
     String? groupId,
   }) async {
+    final ({Space space, String groupId}) ctx =
+        space == null ? await _writeContext() : (space: space, groupId: groupId ?? '');
+    final String gid = ctx.space == Space.group ? ctx.groupId : '';
     final ProductOriginRow? existing = await (db.select(db.productOrigins)
-          ..where((t) => t.productRef.equals(productRef)))
+          ..where(
+            (t) =>
+                t.productRef.equals(productRef) &
+                t.space.equalsValue(ctx.space) &
+                t.groupId.equals(gid),
+          ))
         .getSingleOrNull();
     if (existing != null) {
       return;
     }
-    final ({Space space, String groupId}) ctx =
-        space == null ? await _writeContext() : (space: space, groupId: groupId ?? '');
     await db.into(db.productOrigins).insertOnConflictUpdate(
       ProductOriginsCompanion.insert(
         productRef: productRef,
         space: ctx.space,
-        groupId: Value<String>(ctx.space == Space.group ? ctx.groupId : ''),
+        groupId: Value<String>(gid),
       ),
     );
   }
 
-  Stream<Map<String, ({Space space, String groupId})>> watchProductOrigins() =>
-      db.select(db.productOrigins).watch().map(
-        (List<ProductOriginRow> rows) => <String, ({Space space, String groupId})>{
-          for (final ProductOriginRow r in rows) r.productRef: (space: r.space, groupId: r.groupId),
-        },
-      );
+  Stream<Map<String, Set<({Space space, String groupId})>>> watchProductOrigins() =>
+      db.select(db.productOrigins).watch().map((List<ProductOriginRow> rows) {
+        final Map<String, Set<({Space space, String groupId})>> map =
+            <String, Set<({Space space, String groupId})>>{};
+        for (final ProductOriginRow r in rows) {
+          (map[r.productRef] ??= <({Space space, String groupId})>{}).add(
+            (space: r.space, groupId: r.groupId),
+          );
+        }
+        return map;
+      });
+
+  /// Read-only guard for an explicit group context (viewer/left/unknown member
+  /// cannot write). Mirrors `_GroupOps._ensureCanWriteGroup` without needing a
+  /// manifest lookup in `_GroupOps`; unknown groups are a no-op like there.
+  Future<void> _ensureCanWriteGroupContext(String groupId) async {
+    if (groupId.isEmpty) {
+      return;
+    }
+    GroupManifest? manifest;
+    for (final GroupManifest m in _manifestsFromSettings(await _settingsMap())) {
+      if (m.groupId == groupId) {
+        manifest = m;
+        break;
+      }
+    }
+    if (manifest == null) {
+      return;
+    }
+    final AuthorProfile me = await _requireProfile();
+    final GroupMember? member = manifest.memberById(me.id);
+    if (member == null) {
+      throw StateError('Not a member of the group');
+    }
+    if (member.leftAt != null) {
+      throw StateError('Left the group');
+    }
+    if (member.role == MemberRole.viewer) {
+      throw StateError('Viewer cannot write to the group');
+    }
+  }
+
+  /// Read-only guard for the context where writes go right now (Personal is
+  /// always writable; a read-only group blocks product/shopping edits).
+  Future<void> _ensureCanWriteCurrentContext() async {
+    final ({Space space, String groupId}) ctx = await _writeContext();
+    if (ctx.space == Space.group) {
+      await _ensureCanWriteGroupContext(ctx.groupId);
+    }
+  }
 
   Future<Map<String, String>> _settingsMap() async {
     final List<SettingRow> rows = await db.select(db.settings).get();

@@ -202,13 +202,13 @@ void main() {
     expect(find.text('Пишу в: Друзья'), findsOneWidget);
     await tester.tap(find.byType(PopupMenuButton<String>));
     await tester.pumpAndSettle();
-    expect(find.text('Поделиться в другую группу…'), findsOneWidget);
-    await tester.tap(find.text('Поделиться в другую группу…'));
+    expect(find.text('Поделиться карточкой…'), findsOneWidget);
+    await tester.tap(find.text('Поделиться карточкой…'));
     await tester.pumpAndSettle();
-    expect(find.text('Куда перенести карточку?'), findsOneWidget);
+    expect(find.text('Куда поделиться карточкой?'), findsOneWidget);
     await tester.tap(find.text('Семья').last);
     await tester.pumpAndSettle();
-    expect(find.textContaining('перенесены в «Семья»'), findsOneWidget);
+    expect(find.textContaining('скопированы в «Семья»'), findsOneWidget);
 
     final GroupManifest family = (await h.repo.readManifests())
         .firstWhere((GroupManifest m) => m.name == 'Семья');
@@ -218,6 +218,132 @@ void main() {
     expect(familyVerdicts.single.value, VerdictValue.buy);
     expect(familyVerdicts.single.note, 'вкусный');
     expect(friends.groupId, isNot(family.groupId));
+    await drainSnackBars(tester);
+    await unmountApp(tester);
+  });
+
+  testWidgets('unrated personal card shares to a group; share sheet lists only other contexts', (
+    WidgetTester tester,
+  ) async {
+    useTallViewport(tester);
+    final TestHarness h = TestHarness();
+    addTearDown(h.close);
+    await h.onboard(withFamily: true);
+    final GroupManifest family = await h.repo.createGroup(name: 'Семья');
+    await h.repo.setActiveSpace(Space.personal);
+    final Product p = await h.repo.createManualProduct(name: 'Домашний');
+
+    await tester.pumpWidget(wrapApp(h, ProductCardScreen(productRef: p.ref)));
+    await settleDatabase(tester);
+
+    await tester.tap(find.byType(PopupMenuButton<String>));
+    await tester.pumpAndSettle();
+    expect(find.text('Поделиться карточкой…'), findsOneWidget);
+    await tester.tap(find.text('Поделиться карточкой…'));
+    await tester.pumpAndSettle();
+    expect(find.text('Куда поделиться карточкой?'), findsOneWidget);
+    expect(find.text('Личное'), findsNothing);
+    expect(find.text('Семья'), findsOneWidget);
+    await tester.tap(find.text('Семья'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('Карточка скопирована в «Семья»'), findsOneWidget);
+
+    final Map<String, Set<({Space space, String groupId})>> origins =
+        (await tester.runAsync(() => h.repo.watchProductOrigins().first))!;
+    expect(
+      origins[p.ref],
+      containsAll(<({Space space, String groupId})>[
+        (space: Space.personal, groupId: ''),
+        (space: Space.group, groupId: family.groupId),
+      ]),
+    );
+    final List<Verdict> verdicts =
+        (await tester.runAsync(() => h.repo.watchVerdicts().first))!;
+    expect(verdicts, isEmpty);
+    await drainSnackBars(tester);
+    await unmountApp(tester);
+  });
+
+  testWidgets('group card with my verdict shares card + verdict to Personal', (
+    WidgetTester tester,
+  ) async {
+    useTallViewport(tester);
+    final TestHarness h = TestHarness();
+    addTearDown(h.close);
+    await h.onboard(withFamily: true);
+    final GroupManifest family = await h.repo.createGroup(name: 'Семья');
+    final Product p = await h.repo.createManualProduct(name: 'Лимонад');
+    await h.repo.putVerdict(
+      productRef: p.ref,
+      space: Space.group,
+      value: VerdictValue.buy,
+      note: 'вкусный',
+    );
+
+    await tester.pumpWidget(wrapApp(h, ProductCardScreen(productRef: p.ref)));
+    await settleDatabase(tester);
+
+    await tester.tap(find.byType(PopupMenuButton<String>));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Поделиться карточкой…'));
+    await tester.pumpAndSettle();
+    expect(find.text('Личное'), findsOneWidget);
+    expect(find.text('Семья'), findsNothing);
+    await tester.tap(find.text('Личное'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('скопированы в «Личное»'), findsOneWidget);
+
+    final List<Verdict> personal = (await tester.runAsync(
+      () => h.repo.watchVerdictsFor(space: Space.personal).first,
+    ))!;
+    expect(personal.single.value, VerdictValue.buy);
+    expect(personal.single.note, 'вкусный');
+    final List<Verdict> group = (await tester.runAsync(
+      () => h.repo.watchVerdictsFor(space: Space.group, groupId: family.groupId).first,
+    ))!;
+    expect(group.single.value, VerdictValue.buy);
+    await drainSnackBars(tester);
+    await unmountApp(tester);
+  });
+
+  testWidgets('read-only group card hides edit, disables add-to-list, still shares out to Personal', (
+    WidgetTester tester,
+  ) async {
+    useTallViewport(tester);
+    final TestHarness h = TestHarness();
+    addTearDown(h.close);
+    await h.onboard(withFamily: true);
+    await h.repo.createGroup(name: 'Семья');
+    final Product p = await h.repo.createManualProduct(name: 'Йогурт');
+    await h.repo.putVerdict(
+      productRef: p.ref,
+      space: Space.group,
+      value: VerdictValue.buy,
+    );
+    await h.repo.leaveGroup();
+    await h.repo.setActiveSpace(Space.group);
+
+    await tester.pumpWidget(wrapApp(h, ProductCardScreen(productRef: p.ref)));
+    await settleDatabase(tester);
+
+    expect(find.byIcon(Icons.edit_outlined), findsNothing);
+    final IconButton addToList = tester.widget<IconButton>(
+      find.widgetWithIcon(IconButton, Icons.playlist_add),
+    );
+    expect(addToList.onPressed, isNull);
+    await tester.tap(find.byType(PopupMenuButton<String>));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Поделиться карточкой…'));
+    await tester.pumpAndSettle();
+    expect(find.text('Личное'), findsOneWidget);
+    await tester.tap(find.text('Личное'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('скопированы в «Личное»'), findsOneWidget);
+
+    final List<Verdict> personal = (await tester.runAsync(
+      () => h.repo.watchVerdictsFor(space: Space.personal).first,
+    ))!;
+    expect(personal.single.value, VerdictValue.buy);
     await drainSnackBars(tester);
     await unmountApp(tester);
   });

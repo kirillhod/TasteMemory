@@ -67,17 +67,14 @@ mixin _ExportOps on _RepositoryCore, _GroupOps, _ProductOps {
                 t.groupId.equals(manifest.groupId),
           ))
         .get();
-    // Only truly unrated products: a product with a personal/other-group
-    // verdict is not visible in this group and must not ride along.
-    final Set<String> allVerdictRefs = (await db.select(db.verdicts).get())
-        .map((VerdictRow r) => r.productRef)
-        .toSet();
+    // A product card with an explicit origin in this group is visible in the
+    // group even without a group verdict (ADR-077), so its metadata rides
+    // along. Foreign verdicts are never read here, so no personal/other-group
+    // opinion can leak into the group JSON.
     final Set<String> refs = <String>{
       ...verdicts.map((Verdict v) => v.productRef),
       ...shoppingItems.map((ShoppingItem i) => i.productRef),
-      ...groupOrigins
-          .map((ProductOriginRow r) => r.productRef)
-          .where((String ref) => !allVerdictRefs.contains(ref)),
+      ...groupOrigins.map((ProductOriginRow r) => r.productRef),
     };
     final (List<Product> products, List<CodeAlias> aliases) =
         await _collectProductsAndAliases(refs);
@@ -119,15 +116,12 @@ mixin _ExportOps on _RepositoryCore, _GroupOps, _ProductOps {
     final List<ProductOriginRow> personalOrigins = await (db.select(db.productOrigins)
           ..where((t) => t.space.equalsValue(Space.personal)))
         .get();
-    final Set<String> allVerdictRefs = (await db.select(db.verdicts).get())
-        .map((VerdictRow r) => r.productRef)
-        .toSet();
+    // Personal-origin cards stay in Personal even when they also have verdicts
+    // in a group (ADR-077); only personal verdicts are exported below.
     final (List<Product> products, List<CodeAlias> aliases) =
         await _collectProductsAndAliases(<String>{
           ...verdicts.map((Verdict v) => v.productRef),
-          ...personalOrigins
-              .map((ProductOriginRow r) => r.productRef)
-              .where((String ref) => !allVerdictRefs.contains(ref)),
+          ...personalOrigins.map((ProductOriginRow r) => r.productRef),
         });
     final Set<String> verdictAuthors = verdicts.map((Verdict v) => v.authorId).toSet();
     final Map<String, AuthorProfile> authors = <String, AuthorProfile>{
@@ -649,7 +643,6 @@ mixin _ExportOps on _RepositoryCore, _GroupOps, _ProductOps {
       int productsAdded = 0, productsUpdated = 0;
       final List<ProductsCompanion> productInserts = <ProductsCompanion>[];
       final List<ProductsCompanion> productUpdates = <ProductsCompanion>[];
-      final List<String> insertedProductRefs = <String>[];
       for (final Product incomingRaw in bundle.products) {
         final Product incoming = _normalizeImportedProduct(
           incomingRaw,
@@ -660,7 +653,6 @@ mixin _ExportOps on _RepositoryCore, _GroupOps, _ProductOps {
         final Product? existing = existingProducts[incoming.ref];
         if (existing == null) {
           productInserts.add(_productCompanion(incoming));
-          insertedProductRefs.add(incoming.ref);
           existingProducts[incoming.ref] = incoming;
           productsAdded++;
         } else {
@@ -825,11 +817,13 @@ mixin _ExportOps on _RepositoryCore, _GroupOps, _ProductOps {
         }
       }
 
-      // Products without any verdict are scoped to their creation context;
-      // imported rows belong to the bundle's group or to Personal (ADR-072).
-      for (final String ref in insertedProductRefs) {
+      // Every product card carried by the bundle belongs to the bundle's
+      // context (creation or explicit share, ADR-072/ADR-077); record that
+      // origin even when the local device already knew the product from
+      // another context, so an unrated shared card arrives in this group.
+      for (final Product product in bundle.products) {
         await _ensureProductOrigin(
-          ref,
+          product.ref,
           space: incomingManifest != null && targetGroupId.isNotEmpty
               ? Space.group
               : Space.personal,
@@ -971,41 +965,59 @@ mixin _ExportOps on _RepositoryCore, _GroupOps, _ProductOps {
       );
   }
 
-  /// S6.7/ADR-031: shares one product card into another group.
+  /// Shares one product card into another context (ADR-031, ADR-077).
   ///
-  /// Only the product metadata already in the global catalog and MY active
-  /// verdict from [sourceSpace]/[sourceGroupId] are copied. Foreign authors'
-  /// verdicts are never copied (privacy between groups). The target group gets
-  /// a new version of my verdict with the same value/stars/note.
-  Future<Verdict> transferProductToGroup({
+  /// Target is Personal or another writable group. If I have an active verdict
+  /// in the source context, a copy of MY verdict is written to the target
+  /// (foreign authors' verdicts are never copied). If the card has no active
+  /// verdict of mine there, the target context gets an explicit product origin,
+  /// so the unrated card is visible there as well. Returns the copied verdict
+  /// or null for a card-only share.
+  Future<Verdict?> shareProduct({
     required String productRef,
-    required String targetGroupId,
+    required Space targetSpace,
+    String? targetGroupId,
     required Space sourceSpace,
     String? sourceGroupId,
   }) async {
     return db.transaction(() async {
       final AuthorProfile me = await _requireProfile();
-      final GroupManifest? target = await readManifest(groupId: targetGroupId);
-      if (target == null) {
-        throw ArgumentError.value(targetGroupId, 'targetGroupId', 'unknown group');
+      final Product? product = await productByRef(productRef);
+      if (product == null) {
+        throw ArgumentError.value(productRef, 'productRef', 'unknown product');
       }
-      await _ensureCanWriteGroup(me, targetGroupId);
       final String sourceGid = sourceSpace == Space.personal
           ? ''
           : (sourceGroupId ?? (await readManifest())?.groupId ?? '');
-      if (sourceSpace == Space.group && sourceGid == targetGroupId) {
-        throw ArgumentError('Source and target groups are the same');
+      final String targetGid;
+      if (targetSpace == Space.personal) {
+        targetGid = '';
+      } else {
+        final GroupManifest? target = await readManifest(groupId: targetGroupId);
+        if (target == null) {
+          throw ArgumentError.value(targetGroupId, 'targetGroupId', 'unknown group');
+        }
+        targetGid = target.groupId;
+        await _ensureCanWriteGroup(me, targetGid);
+      }
+      if (sourceSpace == targetSpace && sourceGid == targetGid) {
+        throw ArgumentError('Source and target contexts are the same');
       }
       final VerdictRow? source = await _verdictRow(me.id, productRef, sourceSpace, sourceGid);
       if (source == null || source.deleted) {
-        throw StateError('No active verdict to share');
+        await _ensureProductOrigin(
+          productRef,
+          space: targetSpace,
+          groupId: targetGid,
+        );
+        return null;
       }
-      final VerdictRow? prev = await _verdictRow(me.id, productRef, Space.group, targetGroupId);
+      final VerdictRow? prev = await _verdictRow(me.id, productRef, targetSpace, targetGid);
       final DateTime now = _now();
       final Verdict next = Verdict(
         authorId: me.id,
         productRef: productRef,
-        space: Space.group,
+        space: targetSpace,
         value: source.value,
         stars: source.stars,
         note: source.note,
@@ -1014,7 +1026,7 @@ mixin _ExportOps on _RepositoryCore, _GroupOps, _ProductOps {
         deleted: false,
       );
       await db.into(db.verdicts).insertOnConflictUpdate(
-        _verdictCompanion(next, groupId: targetGroupId),
+        _verdictCompanion(next, groupId: targetGid),
       );
       return next;
     });
@@ -1029,6 +1041,9 @@ mixin _ExportOps on _RepositoryCore, _GroupOps, _ProductOps {
           all.where((GroupManifest m) => m.groupId != groupId).toList();
       await _saveManifests(remaining);
       await (db.delete(db.verdicts)
+            ..where((t) => t.space.equalsValue(Space.group) & t.groupId.equals(groupId)))
+          .go();
+      await (db.delete(db.productOrigins)
             ..where((t) => t.space.equalsValue(Space.group) & t.groupId.equals(groupId)))
           .go();
       // Group shopping lists belong to the group; leaving/removing the group

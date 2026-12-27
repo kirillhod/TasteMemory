@@ -3,6 +3,33 @@
 All release notes, verified build/test records and milestone history for TasteMemory.
 The product overview, setup and commands live in [README.md](README.md).
 
+## v0.48.0 - share cards between Personal and groups; full read-only groups
+
+Product cards can now be shared across contexts (ADR-077): the card menu offers
+«Поделиться карточкой…» with Personal and every writable group as targets. With
+my verdict in the current context the card and a copy of my verdict go to the
+target (foreign opinions never copied, source unchanged); without a verdict the
+unrated card is copied via a target origin without inventing a rating. DB schema
+v3 makes `product_origins` a (product, context) table (v2→v3 migration keeps all
+rows); a card is visible where it has a verdict/tombstone or an explicit origin,
+so an unrated card shared from Personal to a group stays in both places even
+after being rated in one. Group bundles/personal backups carry origin cards and
+import records the bundle context origin; scoped deletion removes only that
+context's copy. Read-only groups (viewer/left) now forbid all edits: product
+edit/create/alias binding/delete, shopping trip start/finish/focus, add/edit/
+taken/remove, manual add and unknown-product creation are blocked in UI and
+repository; product card hides edit and disables add-to-list; scanner and
+unknown-product context choosers offer only writable contexts; sharing a card
+OUT of a read-only group stays allowed. Scanner list chooser unchanged (active
+trips only; planned lists are started from the Lists tab). Verified
+(2026-12-27): `flutter analyze` clean; 474 tests green (new tests: v1→v3 and
+v2→v3 migrations, unrated share visible in both contexts + group bundle,
+rated share to Personal, read-only card/unknown screen/viewer guards, left
+group rejected as target); APKs 0.48.0 built - per-ABI (`arm64-v8a`,
+`armeabi-v7a`, `x86_64`) and universal; `arm64-v8a` installed on the test phone
+(`versionName 0.48.0`, `versionCode 2074`) - launch clean; copies
+`TasteMemory-0.48.0-<abi>.apk` and `TasteMemory-0.48.0-universal.apk`.
+
 ## v0.47.0 - explicit scanner list target, chips moved down, landscape camera fix
 
 Scanner target is now explicit and context-scoped (ADR-076): the chips sit at

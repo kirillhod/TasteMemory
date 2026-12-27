@@ -92,12 +92,18 @@ class GroupContextSwitcher extends ConsumerWidget {
 }
 
 /// Opens the shared context chooser (Personal or any local group). Used by the
-/// app-bar switcher, the scanner's target chip and the unknown-product screen.
-Future<void> showContextSwitcherSheet(BuildContext context, WidgetRef ref) async {
+/// app-bar switcher (full chooser), the scanner's target chip and the
+/// unknown-product screen (both [writableOnly]: only Personal and groups where
+/// I can write, never archived/viewer groups, ADR-077).
+Future<void> showContextSwitcherSheet(
+  BuildContext context,
+  WidgetRef ref, {
+  bool writableOnly = false,
+}) async {
   final _ContextChoice? choice = await showModalBottomSheet<_ContextChoice>(
     context: context,
     showDragHandle: true,
-    builder: (BuildContext sheetContext) => const _ContextSheet(),
+    builder: (BuildContext sheetContext) => _ContextSheet(writableOnly: writableOnly),
   );
   if (choice == null || !context.mounted) {
     return;
@@ -143,8 +149,15 @@ bool _isGroupArchived(GroupManifest group, AuthorProfile? me) {
   return mine == null || mine.leftAt != null;
 }
 
+bool _isGroupWritable(GroupManifest group, AuthorProfile? me) {
+  final GroupMember? mine = me == null ? null : group.memberById(me.id);
+  return mine != null && mine.leftAt == null && mine.role != MemberRole.viewer;
+}
+
 class _ContextSheet extends ConsumerWidget {
-  const _ContextSheet();
+  const _ContextSheet({this.writableOnly = false});
+
+  final bool writableOnly;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -154,10 +167,15 @@ class _ContextSheet extends ConsumerWidget {
     final List<GroupManifest> groups = ref.watch(manifestsProvider);
     final AuthorProfile? me = ref.watch(myProfileProvider);
     final String? activeId = ref.watch(activeGroupIdProvider);
-    final List<GroupManifest> activeGroups =
-        groups.where((GroupManifest g) => !_isGroupArchived(g, me)).toList();
-    final List<GroupManifest> archivedGroups =
-        groups.where((GroupManifest g) => _isGroupArchived(g, me)).toList();
+    final List<GroupManifest> activeGroups = groups
+        .where(
+          (GroupManifest g) =>
+              writableOnly ? _isGroupWritable(g, me) : !_isGroupArchived(g, me),
+        )
+        .toList();
+    final List<GroupManifest> archivedGroups = writableOnly
+        ? const <GroupManifest>[]
+        : groups.where((GroupManifest g) => _isGroupArchived(g, me)).toList();
 
     Widget groupTile(GroupManifest g, {required bool archived}) {
       final bool selected = space == Space.group && activeId == g.groupId;
@@ -222,32 +240,34 @@ class _ContextSheet extends ConsumerWidget {
             ),
             for (final GroupManifest g in archivedGroups) groupTile(g, archived: true),
           ],
-          const Divider(),
-          ListTile(
-            leading: const Icon(Icons.groups_outlined),
-            title: Text(l10n.groupsManageAction),
-            onTap: () => Navigator.of(context).pop(const _ContextChoice.action('groups')),
-          ),
-          ListTile(
-            leading: const Icon(Icons.group_add_outlined),
-            title: Text(l10n.groupCreateAction),
-            onTap: () => Navigator.of(context).pop(const _ContextChoice.action('create')),
-          ),
-          ListTile(
-            leading: const Icon(Icons.qr_code_2),
-            title: Text(l10n.groupJoinQrAction),
-            onTap: () => Navigator.of(context).pop(const _ContextChoice.action('join')),
-          ),
-          ListTile(
-            leading: const Icon(Icons.content_paste_go),
-            title: Text(l10n.joinQrPasteAction),
-            onTap: () => Navigator.of(context).pop(const _ContextChoice.action('paste')),
-          ),
-          ListTile(
-            leading: const Icon(Icons.file_open_outlined),
-            title: Text(l10n.groupImportAction),
-            onTap: () => Navigator.of(context).pop(const _ContextChoice.action('import')),
-          ),
+          if (!writableOnly) ...<Widget>[
+            const Divider(),
+            ListTile(
+              leading: const Icon(Icons.groups_outlined),
+              title: Text(l10n.groupsManageAction),
+              onTap: () => Navigator.of(context).pop(const _ContextChoice.action('groups')),
+            ),
+            ListTile(
+              leading: const Icon(Icons.group_add_outlined),
+              title: Text(l10n.groupCreateAction),
+              onTap: () => Navigator.of(context).pop(const _ContextChoice.action('create')),
+            ),
+            ListTile(
+              leading: const Icon(Icons.qr_code_2),
+              title: Text(l10n.groupJoinQrAction),
+              onTap: () => Navigator.of(context).pop(const _ContextChoice.action('join')),
+            ),
+            ListTile(
+              leading: const Icon(Icons.content_paste_go),
+              title: Text(l10n.joinQrPasteAction),
+              onTap: () => Navigator.of(context).pop(const _ContextChoice.action('paste')),
+            ),
+            ListTile(
+              leading: const Icon(Icons.file_open_outlined),
+              title: Text(l10n.groupImportAction),
+              onTap: () => Navigator.of(context).pop(const _ContextChoice.action('import')),
+            ),
+          ],
         ],
       ),
     );

@@ -32,7 +32,7 @@ class _ShoppingListsPageState extends ConsumerState<ShoppingListsPage> {
   bool _browsingWhileActive = false;
 
   void _openList(ShoppingList list) {
-    final bool isActive = ref.read(activeShoppingListIdsProvider).contains(list.id);
+    final bool isActive = ref.read(activeShoppingListIdsInContextProvider).contains(list.id);
     setState(() {
       _selectedListId = list.id;
       _browsingWhileActive = false;
@@ -45,7 +45,7 @@ class _ShoppingListsPageState extends ConsumerState<ShoppingListsPage> {
   void _backToOverview() {
     setState(() {
       _selectedListId = null;
-      _browsingWhileActive = ref.read(activeShoppingListIdsProvider).isNotEmpty;
+      _browsingWhileActive = ref.read(activeShoppingListIdsInContextProvider).isNotEmpty;
     });
   }
 
@@ -91,7 +91,7 @@ class _ShoppingListsPageState extends ConsumerState<ShoppingListsPage> {
     }
     final List<ShoppingList> lists = listsAsync.value ?? const <ShoppingList>[];
     final ShoppingList? activeList = ref.watch(activeShoppingListProvider);
-    final Set<String> activeIds = ref.watch(activeShoppingListIdsProvider);
+    final Set<String> activeIds = ref.watch(activeShoppingListIdsInContextProvider).toSet();
     final String? activeId = activeList?.id;
     // With several trips in progress the overview stays visible so any active
     // list can be opened; a single trip still opens straight into its list.

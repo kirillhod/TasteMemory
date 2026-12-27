@@ -38,6 +38,7 @@ mixin _ProductOps on _RepositoryCore {
     required String name,
     String? photoPath,
   }) async {
+    await _ensureCanWriteCurrentContext();
     final DateTime now = _now();
     String? gtin;
     if (gtin14 != null) {
@@ -78,6 +79,7 @@ mixin _ProductOps on _RepositoryCore {
     if (cleanName.isEmpty) {
       throw ArgumentError.value(name, 'name', 'empty product name');
     }
+    await _ensureCanWriteCurrentContext();
     return db.transaction(() async {
       final DateTime now = _now();
       final String id = _uuid.v4();
@@ -111,6 +113,7 @@ mixin _ProductOps on _RepositoryCore {
     required String productRef,
     required CodeKind kind,
   }) async {
+    await _ensureCanWriteCurrentContext();
     final Product? product = await productByRef(productRef);
     if (product == null) {
       throw ArgumentError.value(productRef, 'productRef', 'unknown product');
@@ -216,6 +219,7 @@ mixin _ProductOps on _RepositoryCore {
     Object? manufacturer = _unsetValue,
     Object? origin = _unsetValue,
   }) async {
+    await _ensureCanWriteCurrentContext();
     final Product? existing = await productByRef(ref);
     if (existing == null) {
       throw ArgumentError.value(ref, 'ref', 'unknown product');
@@ -272,6 +276,7 @@ mixin _ProductOps on _RepositoryCore {
       await (db.delete(db.tryItems)..where((t) => t.productRef.equals(ref))).go();
       await (db.delete(db.productCodes)..where((t) => t.productRef.equals(ref))).go();
       await (db.delete(db.verdicts)..where((t) => t.productRef.equals(ref))).go();
+      await (db.delete(db.productOrigins)..where((t) => t.productRef.equals(ref))).go();
       await (db.delete(db.products)..where((t) => t.ref.equals(ref))).go();
     });
     await _removeOrphanPhoto(existing.photoPath);
@@ -296,6 +301,9 @@ mixin _ProductOps on _RepositoryCore {
     final String gid = space == Space.group
         ? (groupId ?? _activeGroupIdFromSettings(await _settingsMap()) ?? '')
         : '';
+    if (space == Space.group) {
+      await _ensureCanWriteGroupContext(gid);
+    }
     await db.transaction(() async {
       if (space == Space.personal) {
         await (db.delete(db.verdicts)

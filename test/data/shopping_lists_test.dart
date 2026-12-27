@@ -584,13 +584,13 @@ void main() {
       bob.repo.createShoppingList(name: 'Ещё', space: Space.group),
       throwsStateError,
     );
-    // Local taken progress is device-local and still allowed for a viewer;
-    // starting a trip on the group list is local too.
-    await bob.repo.startShoppingList(list.id);
-    await bob.repo.setShoppingItemTaken(item.id, 1);
+    // A read-only group forbids all shopping edits for a viewer, including
+    // starting a trip and local taken progress (ADR-077).
+    await expectLater(bob.repo.startShoppingList(list.id), throwsStateError);
+    await expectLater(bob.repo.setShoppingItemTaken(item.id, 1), throwsStateError);
     expect(
       (await bob.repo.shoppingItemForProduct(list.id, p.ref))!.takenQty,
-      1,
+      0,
     );
     // Personal lists stay fully editable in Personal for a viewer.
     final ShoppingList personal = await bob.repo.createShoppingList(name: 'Личный');

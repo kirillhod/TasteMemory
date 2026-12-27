@@ -1830,6 +1830,58 @@ go to "Open questions". Do not repeat release notes here.
   explicit-target case, `scanner_controls_test` chip above zoom + chooser +
   context isolation, `scanner_tab_lifecycle_test` landscape rail keeps camera.
 
+## ADR-077. Card sharing across contexts (multi-origin v3) and full read-only ban (v0.48.0)
+
+- **Date:** 2026-12-27
+- **Status:** accepted (owner decision: v3 copy semantics for unrated cards;
+  full edit ban in a read-only group; scanner list chooser stays active-trip-only)
+- **Decision:**
+  - **Schema v3:** `product_origins` primary key becomes `(product_ref, space,
+    group_id)`; one product can live in several contexts. v2→v3 migration copies
+    every existing row into the new table and swaps it in (v1→v3 chains through
+    the idempotent v2 step). Device-local, never exported.
+  - **Visibility:** a product is visible in a context when it has a verdict
+    (including a tombstone) there OR an explicit origin there. Legacy rows with
+    no origin at all count as Personal only while they have no verdict anywhere.
+    An unrated card shared into another context stays visible in the original
+    context even after it gets a verdict in the target.
+  - **Sharing:** the product-card action is «Поделиться карточкой…»; targets are
+    Personal (when the card is opened in a group) and writable groups other than
+    the current one (`member.leftAt == null`, role not viewer). With my active
+    verdict in the source context, a copy of MY verdict is written to the target
+    (foreign verdicts are never copied); without one, a target origin row is
+    added and the card is copied without inventing a verdict. The source stays
+    untouched; success messages say "скопированы". «Только для меня» (lock)
+    remains the separate move-to-Personal + group-tombstone action.
+  - **Delete/import/export:** deleting a card in one context removes only that
+    context's verdict/origin/list lines; the row is physically deleted only when
+    nothing references it anywhere. `removeGroupFromDevice` drops that group's
+    origins. A group bundle carries products referenced by group verdicts/items
+    and any card with a group origin (metadata only; foreign verdicts never
+    read); the personal backup includes any card with a personal origin. Import
+    records the bundle's context origin for every product it carries, even when
+    the product was already known from another context.
+  - **Read-only group = fully read-only:** repository guards block product
+    update/create/alias binding, scoped deletion, and all group shopping-list
+    mutations by viewer/left members — including starting/finishing/focusing a
+    trip and local `takenQty` progress (revises ADR-040). UI hides product edit,
+    disables add-to-list, hides start, treats read-only group lists as inactive
+    (no scanner target/chip), blocks manual add, disables unknown-product
+    creation, and offers only Personal/writable groups in the scanner/unknown
+    context chooser (hides archived groups and management actions). Sharing a
+    card OUT of a read-only group into a writable context stays allowed.
+  - **Scanner list chooser:** unchanged — only active trips of the current
+    writable context; an empty but started list is shown, planned lists are
+    started on the Lists tab.
+- **Why:** feedback: an unrated personal card could not be moved to a group; a
+  group card could not be carried to Personal with my verdict; read-only groups
+  still allowed product and shopping edits; the v3 copy option was chosen by the
+  owner over moving the single origin.
+- **Consequences:** ADR-040's "local taken progress allowed for viewer" and
+  ADR-072's single-origin rule are superseded by this ADR. Tests:
+  `db_smoke_test` (v1→v3/v2→v3), `multi_group_test`, `multi_group_ui_test`,
+  `feedback_batch_test`, `group_roles_test`, `shopping_lists_test`.
+
 ## Open questions
 
 Only open questions stay here; closed ones (Q1, Q2, Q3, Q4, Q5, Q6, Q7, Q8, Q9, Q10) are

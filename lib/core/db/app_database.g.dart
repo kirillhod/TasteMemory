@@ -1150,7 +1150,7 @@ class $ProductOriginsTable extends ProductOrigins
   }
 
   @override
-  Set<GeneratedColumn> get $primaryKey => {productRef};
+  Set<GeneratedColumn> get $primaryKey => {productRef, space, groupId};
   @override
   ProductOriginRow map(Map<String, dynamic> data, {String? tablePrefix}) {
     final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';

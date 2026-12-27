@@ -668,25 +668,31 @@ abstract class AppLocalizations {
   /// No description provided for @transferProductAction.
   ///
   /// In ru, this message translates to:
-  /// **'Поделиться в другую группу…'**
+  /// **'Поделиться карточкой…'**
   String get transferProductAction;
 
   /// No description provided for @transferProductTitle.
   ///
   /// In ru, this message translates to:
-  /// **'Куда перенести карточку?'**
+  /// **'Куда поделиться карточкой?'**
   String get transferProductTitle;
 
   /// No description provided for @transferProductDone.
   ///
   /// In ru, this message translates to:
-  /// **'Карточка и ваш вердикт перенесены в «{group}»'**
+  /// **'Карточка и ваш вердикт скопированы в «{group}»'**
   String transferProductDone(String group);
+
+  /// No description provided for @transferProductCardDone.
+  ///
+  /// In ru, this message translates to:
+  /// **'Карточка скопирована в «{group}»'**
+  String transferProductCardDone(String group);
 
   /// No description provided for @transferProductFailed.
   ///
   /// In ru, this message translates to:
-  /// **'Не удалось перенести карточку: {error}'**
+  /// **'Не удалось поделиться карточкой: {error}'**
   String transferProductFailed(String error);
 
   /// No description provided for @groupRemoveAction.
@@ -898,6 +904,12 @@ abstract class AppLocalizations {
   /// In ru, this message translates to:
   /// **'Добавить с фото…'**
   String get unknownAddWithPhoto;
+
+  /// No description provided for @unknownReadOnlyNotice.
+  ///
+  /// In ru, this message translates to:
+  /// **'Эта группа только для чтения. Выберите «Личное» или другую группу, чтобы создать товар.'**
+  String get unknownReadOnlyNotice;
 
   /// No description provided for @unknownWeightTitle.
   ///

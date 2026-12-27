@@ -255,7 +255,7 @@ class _ShoppingListScreenState extends ConsumerState<ShoppingListScreen> {
     final Map<String, Product> productsByRef = <String, Product>{
       for (final Product product in products) product.ref: product,
     };
-    final Set<String> activeIds = ref.watch(activeShoppingListIdsProvider);
+    final Set<String> activeIds = ref.watch(activeShoppingListIdsInContextProvider).toSet();
     final bool isActive = activeIds.contains(widget.listId);
     final bool isGroupList = list.space == Space.group;
     // Group list: active members, group manifest and their verdicts for hints.
@@ -284,9 +284,14 @@ class _ShoppingListScreenState extends ConsumerState<ShoppingListScreen> {
     final Object? itemsError = firstAsyncError(gateValues);
     final bool itemsLoading = isAsyncLoading(gateValues);
     final List<Verdict> groupVerdicts = groupVerdictsAsync?.value ?? const <Verdict>[];
-    final String? activeGroupId = ref.watch(activeGroupIdProvider);
+    final AuthorProfile? me = ref.watch(myProfileProvider);
+    final GroupMember? mine = me == null || groupManifest == null
+        ? null
+        : groupManifest.memberById(me.id);
+    // Personal lists are always writable; a group list is writable only for an
+    // active editor/owner (viewer and left members are read-only, ADR-077).
     final bool canWrite = !isGroupList ||
-        (list.groupId != activeGroupId || ref.watch(canWriteGroupProvider));
+        (mine != null && mine.leftAt == null && mine.role != MemberRole.viewer);
     String? assigneeLabel(String? assigneeId) {
       final String? id = assigneeId == null || assigneeId.isEmpty ? null : assigneeId;
       if (id == null) {
@@ -355,7 +360,7 @@ class _ShoppingListScreenState extends ConsumerState<ShoppingListScreen> {
           ],
         ),
         actions: <Widget>[
-          if (!isActive)
+          if (!isActive && canWrite)
             IconButton(
               tooltip: l10n.shoppingStartAction,
               icon: const Icon(Icons.shopping_cart_checkout),

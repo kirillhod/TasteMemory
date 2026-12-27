@@ -393,6 +393,13 @@ class _ScannerTabState extends ConsumerState<ScannerTab> with WidgetsBindingObse
     if (_busy) {
       return;
     }
+    if (ref.read(writeSpaceProvider) == Space.group && !ref.read(canWriteGroupProvider)) {
+      final AppLocalizations l10n = AppLocalizations.of(context);
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(l10n.unknownReadOnlyNotice)),
+      );
+      return;
+    }
     _busy = true;
     try {
       final String? productRef = await Navigator.of(context).push<String?>(
@@ -621,7 +628,11 @@ class _ScannerTabState extends ConsumerState<ScannerTab> with WidgetsBindingObse
                                                 key: const ValueKey<String>('scannerContextTarget'),
                                                 borderRadius: BorderRadius.circular(AppRadii.pill),
                                                 onTap: () => unawaited(
-                                                  showContextSwitcherSheet(context, ref),
+                                                  showContextSwitcherSheet(
+                                                    context,
+                                                    ref,
+                                                    writableOnly: true,
+                                                  ),
                                                 ),
                                                 child: _ScannerPill(
                                                   icon:

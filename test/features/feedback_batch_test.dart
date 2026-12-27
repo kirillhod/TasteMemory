@@ -223,4 +223,49 @@ void main() {
 
     await unmountApp(tester);
   });
+
+  testWidgets('unknown product screen blocks creation in a read-only group and offers only writable contexts', (
+    WidgetTester tester,
+  ) async {
+    useTallViewport(tester);
+    final TestHarness h = TestHarness();
+    addTearDown(h.close);
+    await h.onboard(withFamily: true);
+    await h.repo.createGroup(name: 'Семья');
+    await h.repo.leaveGroup();
+    await h.repo.setActiveSpace(Space.group);
+
+    await tester.pumpWidget(
+      wrapApp(
+        h,
+        const UnknownProductScreen(
+          code: GtinProductCode('04605825007430', sourceFormat: BarcodeFormat.ean13),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(
+      find.text('Эта группа только для чтения. Выберите «Личное» или другую группу, чтобы создать товар.'),
+      findsOneWidget,
+    );
+    final FilledButton add = tester.widget<FilledButton>(
+      find.widgetWithText(FilledButton, 'Добавить товар'),
+    );
+    expect(add.onPressed, isNull);
+    final OutlinedButton addPhoto = tester.widget<OutlinedButton>(
+      find.widgetWithText(OutlinedButton, 'Добавить с фото…'),
+    );
+    expect(addPhoto.onPressed, isNull);
+
+    await tester.tap(find.text('Пишу в: Семья'));
+    await tester.pumpAndSettle();
+    expect(find.widgetWithText(ListTile, 'Личное'), findsOneWidget);
+    expect(find.widgetWithText(ListTile, 'Семья'), findsNothing);
+    expect(find.widgetWithText(ListTile, 'Создать группу'), findsNothing);
+    expect(find.widgetWithText(ListTile, 'Управление группами'), findsNothing);
+    await tester.tapAt(const Offset(5, 5));
+    await tester.pumpAndSettle();
+    await unmountApp(tester);
+  });
 }

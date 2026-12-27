@@ -323,19 +323,24 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get transferProductAction => 'Share to another group…';
+  String get transferProductAction => 'Share product card…';
 
   @override
-  String get transferProductTitle => 'Where to share the product?';
+  String get transferProductTitle => 'Where to share the product card?';
 
   @override
   String transferProductDone(String group) {
-    return 'Product card and your verdict moved to “$group”';
+    return 'Product card and your verdict copied to “$group”';
+  }
+
+  @override
+  String transferProductCardDone(String group) {
+    return 'Product card copied to “$group”';
   }
 
   @override
   String transferProductFailed(String error) {
-    return 'Could not share the product: $error';
+    return 'Could not share the product card: $error';
   }
 
   @override
@@ -453,6 +458,10 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get unknownAddWithPhoto => 'Add with photo…';
+
+  @override
+  String get unknownReadOnlyNotice =>
+      'This group is read-only. Choose Personal or another group to create the product.';
 
   @override
   String get unknownWeightTitle => 'Weighted code';

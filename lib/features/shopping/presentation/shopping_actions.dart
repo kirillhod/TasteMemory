@@ -135,6 +135,9 @@ Future<void> addProductToShoppingListFlow(
   WidgetRef ref, {
   required String productRef,
 }) async {
+  if (ref.read(writeSpaceProvider) == Space.group && !ref.read(canWriteGroupProvider)) {
+    return;
+  }
   final AppLocalizations l10n = AppLocalizations.of(context);
   final ScaffoldMessengerState messenger = ScaffoldMessenger.of(context);
   final List<ShoppingList> lists =

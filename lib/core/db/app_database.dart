@@ -42,9 +42,10 @@ class Products extends Table {
   ];
 }
 
-/// Local context where a product was created. Device-only, never exported or
-/// synced: it scopes products without any verdict to the context they were
-/// created in (ADR-072).
+/// Local contexts where a product card lives. Device-only, never exported or
+/// synced: an explicit origin makes a product visible in that context even
+/// without a verdict there (ADR-072, ADR-077). A product may be shared into
+/// several contexts.
 @DataClassName('ProductOriginRow')
 class ProductOrigins extends Table {
   TextColumn get productRef =>
@@ -53,7 +54,7 @@ class ProductOrigins extends Table {
   TextColumn get groupId => text().withDefault(const Constant(''))();
 
   @override
-  Set<Column<Object>> get primaryKey => <Column<Object>>{productRef};
+  Set<Column<Object>> get primaryKey => <Column<Object>>{productRef, space, groupId};
 }
 
 /// Verdicts of all authors (mine and family) + tombstones.
@@ -214,10 +215,11 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase.memory() : super(NativeDatabase.memory());
 
   /// Schema history: v1 was the initial pre-release schema; v2 adds the local
-  /// `product_origins` table (ADR-072). Existing v1 databases on devices must
-  /// be upgraded in place: data is never wiped on update.
+  /// `product_origins` table (ADR-072); v3 makes an origin a (product, context)
+  /// pair so one card can live in several contexts (ADR-077). Existing
+  /// databases on devices must be upgraded in place: data is never wiped.
   @override
-  int get schemaVersion => 2;
+  int get schemaVersion => 3;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -234,6 +236,26 @@ class AppDatabase extends _$AppDatabase {
           '"space" TEXT NOT NULL, '
           '"group_id" TEXT NOT NULL DEFAULT \'\', '
           'PRIMARY KEY ("product_ref"))',
+        );
+      }
+      if (from < 3) {
+        // v2 -> v3: one origin row per (product, context) instead of a single
+        // origin per product. Copy every existing row into the composite-PK
+        // table, then swap it in. Safe for both v1 and v2 databases.
+        await customStatement(
+          'CREATE TABLE IF NOT EXISTS "product_origins_v3" ('
+          '"product_ref" TEXT NOT NULL REFERENCES "products" ("ref") ON DELETE CASCADE, '
+          '"space" TEXT NOT NULL, '
+          '"group_id" TEXT NOT NULL DEFAULT \'\', '
+          'PRIMARY KEY ("product_ref", "space", "group_id"))',
+        );
+        await customStatement(
+          'INSERT OR IGNORE INTO "product_origins_v3" ("product_ref", "space", "group_id") '
+          'SELECT "product_ref", "space", "group_id" FROM "product_origins"',
+        );
+        await customStatement('DROP TABLE "product_origins"');
+        await customStatement(
+          'ALTER TABLE "product_origins_v3" RENAME TO "product_origins"',
         );
       }
     },

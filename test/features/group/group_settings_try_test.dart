@@ -241,6 +241,7 @@ void main() {
         value: VerdictValue.buy,
         note: 'семейное',
       );
+      await h.repo.setActiveSpace(Space.personal);
       final Product secret = await h.repo.createManualProduct(name: 'Секретный торт');
       await h.repo.putVerdict(
         productRef: secret.ref,
@@ -248,6 +249,7 @@ void main() {
         value: VerdictValue.buy,
         note: 'ЛИЧНОЕ-СЕКРЕТ',
       );
+      await h.repo.setActiveSpace(Space.group);
       await seedFamilyOpinion(
         h,
         productRef: shared.ref,

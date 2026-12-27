@@ -129,13 +129,17 @@
   "@contextTargetLabel": {
     "placeholders": { "name": { "type": "String" } }
   },
-  "transferProductAction": "Поделиться в другую группу…",
-  "transferProductTitle": "Куда перенести карточку?",
-  "transferProductDone": "Карточка и ваш вердикт перенесены в «{group}»",
+  "transferProductAction": "Поделиться карточкой…",
+  "transferProductTitle": "Куда поделиться карточкой?",
+  "transferProductDone": "Карточка и ваш вердикт скопированы в «{group}»",
   "@transferProductDone": {
     "placeholders": { "group": { "type": "String" } }
   },
-  "transferProductFailed": "Не удалось перенести карточку: {error}",
+  "transferProductCardDone": "Карточка скопирована в «{group}»",
+  "@transferProductCardDone": {
+    "placeholders": { "group": { "type": "String" } }
+  },
+  "transferProductFailed": "Не удалось поделиться карточкой: {error}",
   "@transferProductFailed": {
     "placeholders": { "error": { "type": "String" } }
   },
@@ -185,6 +189,7 @@
   "unknownNameHelper": "Можно оставить пустым — в фоне поищем название, бренд и фото в Open Food Facts. Если не найдём, товар сохранится как «Без названия» — название можно добавить позже.",
   "unknownAddButton": "Добавить товар",
   "unknownAddWithPhoto": "Добавить с фото…",
+  "unknownReadOnlyNotice": "Эта группа только для чтения. Выберите «Личное» или другую группу, чтобы создать товар.",
   "unknownWeightTitle": "Весовой код",
   "unknownWeightBody": "Код {code} — весовой (префикс 2). Привяжите его к существующему товару или создайте новый.",
   "@unknownWeightBody": {

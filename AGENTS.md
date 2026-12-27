@@ -33,9 +33,10 @@ App strings live in ARB (`lib/l10n/app_ru.arb` template + `app_en.arb`).
 - Version: `pubspec.yaml` + `kAppVersion` in `lib/core/app_info.dart` (bump together).
 - What shipped when → `CHANGELOG.md`. Open work and known limitations → `docs/BACKLOG.md`.
   Open questions → `docs/DECISIONS.md`. Do not restate them here.
-- Pre-release (ADR-047): DB schema v2; v1→v2 `onUpgrade` creates `product_origins`
-  idempotently. Existing installs must keep their data: never change schema without an
-  `onUpgrade` step and a migration test.
+- Pre-release (ADR-047/077): DB schema v3; v1→v2 `onUpgrade` creates `product_origins`
+  idempotently, v2→v3 gives it the composite PK `(product_ref, space, group_id)` and
+  copies existing rows. Existing installs must keep their data: never change schema
+  without an `onUpgrade` step and a migration test.
 - Branch `main`; push only by owner.
 
 ## 3. Scope guard (SPEC §1, §11)
@@ -176,8 +177,12 @@ Breaking any rule below is an invariant bug:
   workmanager 15-min task only then, worker checks `activeSyncGroupId()`. `joinGroup` adds
   or rejoins; `group_manifests`, active `active_group_id`/`active_space`; `GroupsScreen`
   selects/renames/leaves/rejoins/removes (`updateGroupName/leaveGroup/rejoinGroup({groupId})`).
-  Viewer/left cannot write/delete/lock; `updateMemberRole`; `transferProductToGroup` copies
-  only my verdict; `removeGroupFromDevice` local (also freshness); foreign import merges
+  Viewer/left are fully read-only (no verdicts, product edits, alias binding, deletion,
+  shopping trip/add/taken changes; ADR-077); `shareProduct` copies my verdict or adds a
+  target `product_origins` row for an unrated card to Personal/another writable group
+  (A product is visible where it has a verdict/tombstone or an explicit origin; ADR-077);
+  `updateMemberRole`; `removeGroupFromDevice` local (also freshness and group origins);
+  foreign import merges
   into active group (S6.8); freshness per group (`group_freshness` table).
 - **Providers:** Riverpod 3 only — `NotifierProvider`/`Provider`/`StreamProvider`/
   `FutureProvider` (no legacy `StateProvider`). Whole-table drift streams + in-memory

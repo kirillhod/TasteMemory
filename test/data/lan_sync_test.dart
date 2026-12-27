@@ -133,10 +133,12 @@ void main() {
 
     await alice.repo.importBundle(bobBundle);
     expect(await alice.repo.productByRef(bread.ref), isNotNull);
-    final Map<String, ({Space space, String groupId})> origins =
+    final Map<String, Set<({Space space, String groupId})>> origins =
         await alice.repo.watchProductOrigins().first;
-    expect(origins[bread.ref]?.space, Space.group);
-    expect(origins[bread.ref]?.groupId, group.groupId);
+    expect(
+      origins[bread.ref],
+      contains((space: Space.group, groupId: group.groupId)),
+    );
 
     // Personal bundle also keeps unrated personal products (no verdict yet).
     await alice.repo.setActiveSpace(Space.personal);
@@ -172,12 +174,14 @@ void main() {
       value: VerdictValue.buy,
       stars: 5,
     );
+    await alice.repo.setActiveSpace(Space.personal);
     final Product privateProduct = await alice.repo.createManualProduct(name: 'Личное');
     await alice.repo.putVerdict(
       productRef: privateProduct.ref,
       space: Space.personal,
       value: VerdictValue.never,
     );
+    await alice.repo.setActiveSpace(Space.group);
 
     await bob.start('Боб');
     await bob.repo.joinGroup(Invite.fromManifest(group));

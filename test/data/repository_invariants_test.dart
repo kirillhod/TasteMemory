@@ -488,6 +488,10 @@ void main() {
       await h.repo.createGroup(name: 'Семья');
 
       final Product shared = await h.repo.quickAddProduct(gtin14: gtinA, name: 'Йогурт');
+      // Personal-only cards are created in Personal, not in the active group:
+      // an explicit group origin would make an unrated card a group card
+      // (ADR-077).
+      await h.repo.setActiveSpace(Space.personal);
       final Product secret = await h.repo.createManualProduct(name: 'Секретный домашний рецепт');
       final Product personalOnly = await h.repo.quickAddProduct(gtin14: gtinB, name: 'Личный кефир');
 

@@ -39,10 +39,12 @@ class CatalogRow {
 /// [verdicts] must be scoped to the active context: personal rows in Personal,
 /// or ONLY the active group's rows when [space] is [Space.group] (ADR-056).
 /// [otherVerdictRefs] lists product refs that have opinions in any other
-/// space/group; they stay hidden here unless they also have a verdict in the
-/// active context. Products with no opinions anywhere are visible only in
-/// their creation context ([origins], ADR-072): legacy rows without an origin
-/// count as Personal so they never leak into a group.
+/// space/group. A product is visible here when it has a verdict (including a
+/// tombstone) in the active context OR an explicit origin in the active
+/// context ([origins], ADR-072/ADR-077; an origin keeps a shared unrated card
+/// here even after it gets a verdict in another context). Legacy rows with no
+/// origin at all count as Personal only while they have no verdicts anywhere,
+/// so they never leak into a group.
 List<CatalogRow> buildCatalog({
   required List<Product> products,
   required List<Verdict> verdicts,
@@ -52,8 +54,8 @@ List<CatalogRow> buildCatalog({
   String query = '',
   CatalogFilter filter = CatalogFilter.all,
   Set<String> otherVerdictRefs = const <String>{},
-  Map<String, ({Space space, String groupId})> origins =
-      const <String, ({Space space, String groupId})>{},
+  Map<String, Set<({Space space, String groupId})>> origins =
+      const <String, Set<({Space space, String groupId})>>{},
 }) {
   final Map<String, List<Verdict>> byProduct = <String, List<Verdict>>{};
   final Set<String> knownRefs = <String>{};
@@ -77,20 +79,27 @@ List<CatalogRow> buildCatalog({
   final List<CatalogRow> rows = <CatalogRow>[];
 
   for (final Product product in products) {
-    // Products with opinions in another space stay out of this space; products
-    // with no verdict at all (fresh scan/manual add, shopping-list product)
-    // remain visible in "All" so adding a product never hides it.
+    // Visible when the active context has a verdict (incl. tombstone) or an
+    // explicit origin (creation or share, ADR-077). Otherwise a product with
+    // origins elsewhere, or verdicts elsewhere, stays out of this context.
     if (!knownRefs.contains(product.ref)) {
-      if (anyVerdictRefs.contains(product.ref)) {
-        continue;
-      }
-      final ({Space space, String groupId})? origin = origins[product.ref];
-      final bool visible = origin == null
-          ? space == Space.personal
-          : origin.space == space &&
-                (space == Space.personal || origin.groupId == manifest?.groupId);
-      if (!visible) {
-        continue;
+      final Set<({Space space, String groupId})>? originsOf = origins[product.ref];
+      final bool hasOriginHere =
+          originsOf != null &&
+          originsOf.any(
+            (({Space space, String groupId}) o) =>
+                o.space == space &&
+                (space == Space.personal || o.groupId == manifest?.groupId),
+          );
+      if (!hasOriginHere) {
+        if (originsOf != null && originsOf.isNotEmpty) {
+          continue;
+        }
+        // Legacy row without any origin: counts as Personal only while it has
+        // no verdicts anywhere.
+        if (anyVerdictRefs.contains(product.ref) || space != Space.personal) {
+          continue;
+        }
       }
     }
     final List<Verdict> list = byProduct[product.ref] ?? const <Verdict>[];

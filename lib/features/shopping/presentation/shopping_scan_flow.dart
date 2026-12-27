@@ -28,6 +28,9 @@ Future<void> handleShoppingScanProduct({
   final TasteMemoryRepository repo = ref.read(repositoryProvider);
   final Space space = ref.read(writeSpaceProvider);
   final String? groupId = ref.read(activeVerdictGroupIdProvider);
+  if (space == Space.group && !ref.read(canWriteGroupProvider)) {
+    return;
+  }
   // Only active trips of the current space/group are valid targets; an active
   // list of another group must never receive a scan made in this context.
   final List<String> activeIds = await repo.activeShoppingListIds();

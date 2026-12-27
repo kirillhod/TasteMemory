@@ -200,8 +200,8 @@ final StreamProvider<List<Verdict>> verdictsProvider = StreamProvider<List<Verdi
 
 /// Local creation context of products (ADR-072): scopes rows without any
 /// verdict to the space/group where they were created.
-final StreamProvider<Map<String, ({Space space, String groupId})>> productOriginsProvider =
-    StreamProvider<Map<String, ({Space space, String groupId})>>(
+final StreamProvider<Map<String, Set<({Space space, String groupId})>>> productOriginsProvider =
+    StreamProvider<Map<String, Set<({Space space, String groupId})>>>(
       (Ref ref) => ref.watch(repositoryProvider).watchProductOrigins(),
     );
 
@@ -290,6 +290,10 @@ final Provider<List<String>> activeShoppingListIdsInContextProvider =
     Provider<List<String>>((Ref ref) {
       final Space space = ref.watch(writeSpaceProvider);
       final String? groupId = ref.watch(activeVerdictGroupIdProvider);
+      // A read-only group (viewer/left) cannot run or edit trips (ADR-077).
+      if (space == Space.group && !ref.watch(canWriteGroupProvider)) {
+        return const <String>[];
+      }
       final List<String> activeIds =
           activeShoppingListIdsFromSettings(ref.watch(settingsProvider).value);
       final List<ShoppingList> lists =
@@ -584,7 +588,7 @@ final Provider<List<CatalogRow>> catalogRowsProvider = Provider<List<CatalogRow>
   // verdicts or family opinions (ADR-056).
   final List<Verdict>? verdicts = ref.watch(verdictsProvider).value;
   final List<Verdict>? allVerdicts = ref.watch(allVerdictsProvider).value;
-  final Map<String, ({Space space, String groupId})>? origins =
+  final Map<String, Set<({Space space, String groupId})>>? origins =
       ref.watch(productOriginsProvider).value;
   final AuthorProfile? me = ref.watch(myProfileProvider);
   if (products == null || verdicts == null || allVerdicts == null || origins == null || me == null) {
@@ -614,7 +618,7 @@ final Provider<bool> catalogHasAnyRowsProvider = Provider<bool>((Ref ref) {
   final List<Product>? products = ref.watch(productsProvider).value;
   final List<Verdict>? verdicts = ref.watch(verdictsProvider).value;
   final List<Verdict>? allVerdicts = ref.watch(allVerdictsProvider).value;
-  final Map<String, ({Space space, String groupId})>? origins =
+  final Map<String, Set<({Space space, String groupId})>>? origins =
       ref.watch(productOriginsProvider).value;
   final AuthorProfile? me = ref.watch(myProfileProvider);
   if (products == null || verdicts == null || allVerdicts == null || origins == null || me == null) {

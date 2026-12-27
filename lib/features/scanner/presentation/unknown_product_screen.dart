@@ -186,8 +186,9 @@ class _UnknownProductScreenState extends ConsumerState<UnknownProductScreen> {
   Widget build(BuildContext context) {
     final AppLocalizations l10n = AppLocalizations.of(context);
     final ThemeData theme = Theme.of(context);
-    final Space activeSpace = ref.watch(activeSpaceProvider);
+    final Space activeSpace = ref.watch(writeSpaceProvider);
     final GroupManifest? manifest = ref.watch(manifestProvider);
+    final bool readOnly = activeSpace == Space.group && !ref.watch(canWriteGroupProvider);
     final String contextName = activeContextName(context, activeSpace, manifest);
     final String codeLabel = _isWeight ? (widget.code as WeightProductCode).code : (widget.code as GtinProductCode).gtin14;
 
@@ -222,7 +223,7 @@ class _UnknownProductScreenState extends ConsumerState<UnknownProductScreen> {
           Align(
             alignment: Alignment.centerLeft,
             child: OutlinedButton.icon(
-              onPressed: () => showContextSwitcherSheet(context, ref),
+              onPressed: () => showContextSwitcherSheet(context, ref, writableOnly: true),
               icon: Icon(
                 activeSpace == Space.personal ? Icons.lock_outline : Icons.group_outlined,
                 size: 18,
@@ -230,6 +231,25 @@ class _UnknownProductScreenState extends ConsumerState<UnknownProductScreen> {
               label: Text(l10n.contextTargetLabel(contextName)),
             ),
           ),
+          if (readOnly) ...<Widget>[
+            const SizedBox(height: 10),
+            Container(
+              padding: const EdgeInsets.all(12),
+              decoration: BoxDecoration(
+                color: theme.colorScheme.surfaceContainerHighest,
+                borderRadius: BorderRadius.circular(AppRadii.sm),
+              ),
+              child: Row(
+                children: <Widget>[
+                  Icon(Icons.lock_outline, size: 18, color: theme.colorScheme.outline),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: Text(l10n.unknownReadOnlyNotice, style: theme.textTheme.bodySmall),
+                  ),
+                ],
+              ),
+            ),
+          ],
           const SizedBox(height: 14),
           if (_isWeight) ...<Widget>[
             Text(l10n.unknownWeightBody(codeLabel), style: theme.textTheme.bodyMedium?.copyWith(height: 1.4)),
@@ -247,25 +267,25 @@ class _UnknownProductScreenState extends ConsumerState<UnknownProductScreen> {
           const SizedBox(height: 16),
           if (_isWeight) ...<Widget>[
             FilledButton.icon(
-              onPressed: _busy ? null : _addWeightAsNew,
+              onPressed: _busy || readOnly ? null : _addWeightAsNew,
               icon: const Icon(Icons.add),
               label: Text(l10n.unknownCreateNew),
             ),
             const SizedBox(height: 10),
             OutlinedButton.icon(
-              onPressed: _busy ? null : _bindWeightToExisting,
+              onPressed: _busy || readOnly ? null : _bindWeightToExisting,
               icon: const Icon(Icons.link),
               label: Text(l10n.unknownBindExisting),
             ),
           ] else ...<Widget>[
             FilledButton.icon(
-              onPressed: _busy ? null : _addGtin,
+              onPressed: _busy || readOnly ? null : _addGtin,
               icon: const Icon(Icons.add),
               label: Text(l10n.unknownAddButton),
             ),
             const SizedBox(height: 10),
             OutlinedButton.icon(
-              onPressed: _busy ? null : _addGtinWithPhoto,
+              onPressed: _busy || readOnly ? null : _addGtinWithPhoto,
               icon: const Icon(Icons.add_a_photo_outlined),
               label: Text(l10n.unknownAddWithPhoto),
             ),

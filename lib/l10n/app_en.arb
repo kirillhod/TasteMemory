@@ -105,13 +105,17 @@
   "@contextTargetLabel": {
     "placeholders": { "name": { "type": "String" } }
   },
-  "transferProductAction": "Share to another group…",
-  "transferProductTitle": "Where to share the product?",
-  "transferProductDone": "Product card and your verdict moved to “{group}”",
+  "transferProductAction": "Share product card…",
+  "transferProductTitle": "Where to share the product card?",
+  "transferProductDone": "Product card and your verdict copied to “{group}”",
   "@transferProductDone": {
     "placeholders": { "group": { "type": "String" } }
   },
-  "transferProductFailed": "Could not share the product: {error}",
+  "transferProductCardDone": "Product card copied to “{group}”",
+  "@transferProductCardDone": {
+    "placeholders": { "group": { "type": "String" } }
+  },
+  "transferProductFailed": "Could not share the product card: {error}",
   "@transferProductFailed": {
     "placeholders": { "error": { "type": "String" } }
   },
@@ -152,6 +156,7 @@
   "unknownNameHelper": "You can leave it empty — we will look up the name, brand and photo in Open Food Facts in the background. If we don’t find it, the product is saved as “Untitled” and you can add a name later.",
   "unknownAddButton": "Add product",
   "unknownAddWithPhoto": "Add with photo…",
+  "unknownReadOnlyNotice": "This group is read-only. Choose Personal or another group to create the product.",
   "unknownWeightTitle": "Weighted code",
   "unknownWeightBody": "Code {code} is a weighted code (prefix 2). Bind it to an existing product or create a new one.",
   "unknownBindExisting": "Bind to existing",

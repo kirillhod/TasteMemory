@@ -324,19 +324,24 @@ class AppLocalizationsRu extends AppLocalizations {
   }
 
   @override
-  String get transferProductAction => 'Поделиться в другую группу…';
+  String get transferProductAction => 'Поделиться карточкой…';
 
   @override
-  String get transferProductTitle => 'Куда перенести карточку?';
+  String get transferProductTitle => 'Куда поделиться карточкой?';
 
   @override
   String transferProductDone(String group) {
-    return 'Карточка и ваш вердикт перенесены в «$group»';
+    return 'Карточка и ваш вердикт скопированы в «$group»';
+  }
+
+  @override
+  String transferProductCardDone(String group) {
+    return 'Карточка скопирована в «$group»';
   }
 
   @override
   String transferProductFailed(String error) {
-    return 'Не удалось перенести карточку: $error';
+    return 'Не удалось поделиться карточкой: $error';
   }
 
   @override
@@ -454,6 +459,10 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get unknownAddWithPhoto => 'Добавить с фото…';
+
+  @override
+  String get unknownReadOnlyNotice =>
+      'Эта группа только для чтения. Выберите «Личное» или другую группу, чтобы создать товар.';
 
   @override
   String get unknownWeightTitle => 'Весовой код';
