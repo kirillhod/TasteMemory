@@ -16,8 +16,11 @@ on the group page. v0.27.0 adds a localized startup error/Retry screen instead o
 an endless splash when a core data stream fails, plus a retry banner in the shell
 for late stream errors. v0.28.0 adds shared radius tokens, a rounded input theme
 and card shape across all TextFields/cards, and localizes family-note quotes.
-Remaining P1/P2 findings (full typography/theme pass, Settings sub-pages,
-duplicate space switcher, adaptive layout, motion polish) remain open.
+v0.29.0 adds an onboarding step fade (respecting disabled animations), haptics
+for Try rate/remove and shopping item removal, and a `ReadableWidth` constraint
+(560/720 px) so Catalog, Try, Family, Settings, Onboarding and Product card stay
+readable on wide screens. Remaining P1/P2 findings (full typography/theme pass,
+Settings sub-pages, duplicate space switcher) remain open.
 **Method:** Static review of `lib/features`, `lib/core/ui`, `lib/core/theme`, ARB files
 and `AndroidManifest.xml`, checked against Material 3/Expressive, Android
 accessibility and WCAG 2.2 guidance, followed by a check on a connected device,

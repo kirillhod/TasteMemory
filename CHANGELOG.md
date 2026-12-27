@@ -3,6 +3,18 @@
 All release notes, verified build/test records and milestone history for TasteMemory.
 The product overview, setup and commands live in [README.md](README.md).
 
+## v0.29.0 - wide-screen readable width and motion polish
+
+Primary screens (Catalog, Try, Family, Settings, Onboarding, Product card) keep
+readable content widths on wide screens: up to 720 px (560 px for onboarding)
+centered in the available space, while staying full-width on phones. Onboarding
+steps cross-fade (disabled when system animations are off); Try rate/remove and
+shopping item removal give haptic feedback. Verified (2026-12-27): `flutter
+analyze` clean; 374 tests green; APKs 0.29.0 built - per-ABI (`arm64-v8a`
+30.6 MB, `armeabi-v7a` 27.5 MB, `x86_64` 32.9 MB) and universal
+(`app-release.apk`, 85.2 MB); `arm64-v8a` installed on the test phone - launch clean;
+copies `TasteMemory-0.29.0-<abi>.apk` and `TasteMemory-0.29.0-universal.apk`.
+
 ## v0.28.0 - shared theme radii, rounded inputs and localized quotes
 
 Shared `AppRadii` tokens now drive a 16 dp card shape and 12 dp rounded input

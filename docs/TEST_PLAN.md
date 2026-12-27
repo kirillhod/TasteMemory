@@ -95,6 +95,7 @@ SPEC §11).
 | `test/features/settings_layout_test.dart` | ADR-053: Settings language/theme choice chips (no segmented buttons) fit a 320 px viewport at text scale 1.6 without overflow and still persist changes |
 | `test/features/settings_unsaved_test.dart` | v0.26.0: Settings save buttons are disabled until dirty; Back with unsaved profile/group changes prompts Stay/Discard; saving clears dirty state; backup date follows the app locale |
 | `test/features/startup_error_test.dart` | v0.27.0: when a core data stream fails, TasteMemoryApp shows a localized startup error with Retry instead of an endless splash, and never shows raw error text; HomeShell adds a retry banner on late stream errors |
+| `test/features/wide_layout_test.dart` | v0.29.0: on a 1200 px wide screen Settings and Product card content stay ≤720 px and Onboarding ≤560 px |
 | `test/features/invite_link_test.dart` | ADR-053: `tastememory://invite?...` link at launch and via `onNewIntent` notification opens `JoinGroupScreen`; malformed link is ignored |
 | `test/features/product_card_add_another_test.dart` | ADR-053: scanner card bottom "Добавить ещё" pops back to the scanner, catalog card has no such action, unsaved-note dialog stay/discard works |
 | `test/features/product_photo_viewer_test.dart` | ADR-043: tapping thumbnail with a photo opens full-screen `InteractiveViewer`; no photo — no viewer |
