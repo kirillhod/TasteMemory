@@ -450,67 +450,12 @@ class _ScannerTabState extends ConsumerState<ScannerTab> with WidgetsBindingObse
                       onEnterCode: () => unawaited(_enterCode()),
                       onManual: () => unawaited(_addManually()),
                     ),
-              overlayBuilder: (BuildContext context, BoxConstraints constraints) => Stack(
-                fit: StackFit.expand,
-                children: <Widget>[
-                  IgnorePointer(
-                    child: ScannerOverlay(
-                      hint: inviteMode ? l10n.scanInviteHint : l10n.scanHint,
-                      subHint: inviteMode ? null : l10n.tapToFocusHint,
-                      accent: scannerAccent,
-                    ),
-                  ),
-                  SafeArea(
-                    child: Align(
-                      alignment: Alignment.topLeft,
-                      child: Padding(
-                        padding: const EdgeInsets.all(12),
-                        child: Column(
-                          mainAxisSize: MainAxisSize.min,
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: <Widget>[
-                            if (inviteMode)
-                              _ScannerPill(
-                                icon: Icons.qr_code_2,
-                                label: l10n.joinQrTitle,
-                                style: scannerTheme.textTheme.labelSmall,
-                              )
-                            else ...<Widget>[
-                              Semantics(
-                                button: true,
-                                label: l10n.contextTargetLabel(contextName),
-                                child: InkWell(
-                                  borderRadius: BorderRadius.circular(AppRadii.pill),
-                                  onTap: () => unawaited(showContextSwitcherSheet(context, ref)),
-                                  child: _ScannerPill(
-                                    icon: ref.watch(activeSpaceProvider) == Space.personal
-                                        ? Icons.lock_outline
-                                        : Icons.group_outlined,
-                                    label: l10n.contextTargetLabel(contextName),
-                                    style: scannerTheme.textTheme.labelSmall,
-                                    trailing: const Icon(
-                                      Icons.arrow_drop_down,
-                                      color: ScannerColors.onSurface,
-                                      size: 18,
-                                    ),
-                                  ),
-                                ),
-                              ),
-                              if (activeShoppingList != null) ...<Widget>[
-                                const SizedBox(height: 6),
-                                _ScannerPill(
-                                  icon: Icons.shopping_cart_checkout,
-                                  label: l10n.shoppingScannerBanner(activeShoppingList.name),
-                                  style: scannerTheme.textTheme.labelSmall,
-                                ),
-                              ],
-                            ],
-                          ],
-                        ),
-                      ),
-                    ),
-                  ),
-                ],
+              overlayBuilder: (BuildContext context, BoxConstraints constraints) => IgnorePointer(
+                child: ScannerOverlay(
+                  hint: inviteMode ? l10n.scanInviteHint : l10n.scanHint,
+                  subHint: inviteMode ? null : l10n.tapToFocusHint,
+                  accent: scannerAccent,
+                ),
               ),
             ),
                     ValueListenableBuilder<MobileScannerState>(
@@ -547,6 +492,62 @@ class _ScannerTabState extends ConsumerState<ScannerTab> with WidgetsBindingObse
                   ],
                 );
               },
+            ),
+            // Target chip lives above the camera/focus-tap layer so its tap is
+            // not swallowed by the full-screen focus GestureDetector.
+            SafeArea(
+              child: Align(
+                alignment: Alignment.topLeft,
+                child: Padding(
+                  padding: const EdgeInsets.all(12),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: <Widget>[
+                      if (inviteMode)
+                        _ScannerPill(
+                          icon: Icons.qr_code_2,
+                          label: l10n.joinQrTitle,
+                          style: scannerTheme.textTheme.labelSmall,
+                        )
+                      else ...<Widget>[
+                        Semantics(
+                          button: true,
+                          label: l10n.contextTargetLabel(contextName),
+                          child: Material(
+                            type: MaterialType.transparency,
+                            child: InkWell(
+                              key: const ValueKey<String>('scannerContextTarget'),
+                              borderRadius: BorderRadius.circular(AppRadii.pill),
+                              onTap: () => unawaited(showContextSwitcherSheet(context, ref)),
+                              child: _ScannerPill(
+                                icon: ref.watch(activeSpaceProvider) == Space.personal
+                                    ? Icons.lock_outline
+                                    : Icons.group_outlined,
+                                label: l10n.contextTargetLabel(contextName),
+                                style: scannerTheme.textTheme.labelSmall,
+                                trailing: const Icon(
+                                  Icons.arrow_drop_down,
+                                  color: ScannerColors.onSurface,
+                                  size: 18,
+                                ),
+                              ),
+                            ),
+                          ),
+                        ),
+                        if (activeShoppingList != null) ...<Widget>[
+                          const SizedBox(height: 6),
+                          _ScannerPill(
+                            icon: Icons.shopping_cart_checkout,
+                            label: l10n.shoppingScannerBanner(activeShoppingList.name),
+                            style: scannerTheme.textTheme.labelSmall,
+                          ),
+                        ],
+                      ],
+                    ],
+                  ),
+                ),
+              ),
             ),
             ValueListenableBuilder<MobileScannerState>(
               valueListenable: controller,

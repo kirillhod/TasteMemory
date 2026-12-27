@@ -213,16 +213,29 @@ class AppDatabase extends _$AppDatabase {
   /// In-memory database for tests.
   AppDatabase.memory() : super(NativeDatabase.memory());
 
-  /// Pre-release schema: the app is not released yet, so there is only a fresh
-  /// `onCreate` at v1. Starting with the first release, every schema change
-  /// adds a sequential `onUpgrade` step with a migration test (ADR-047).
+  /// Schema history: v1 was the initial pre-release schema; v2 adds the local
+  /// `product_origins` table (ADR-072). Existing v1 databases on devices must
+  /// be upgraded in place: data is never wiped on update.
   @override
-  int get schemaVersion => 1;
+  int get schemaVersion => 2;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
     onCreate: (Migrator m) async {
       await m.createAll();
+    },
+    onUpgrade: (Migrator m, int from, int to) async {
+      if (from < 2) {
+        // Idempotent: a fresh 0.46.0 install already created this table while
+        // still reporting schema v1.
+        await customStatement(
+          'CREATE TABLE IF NOT EXISTS "product_origins" ('
+          '"product_ref" TEXT NOT NULL REFERENCES "products" ("ref") ON DELETE CASCADE, '
+          '"space" TEXT NOT NULL, '
+          '"group_id" TEXT NOT NULL DEFAULT \'\', '
+          'PRIMARY KEY ("product_ref"))',
+        );
+      }
     },
     beforeOpen: (OpeningDetails details) async {
       await customStatement('PRAGMA foreign_keys = ON');

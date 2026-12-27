@@ -3,6 +3,28 @@
 All release notes, verified build/test records and milestone history for TasteMemory.
 The product overview, setup and commands live in [README.md](README.md).
 
+## v0.46.1 - archived group in the context chooser, tappable scanner target
+
+The global context chooser ("Куда писать вердикты?") now marks left groups the
+same way as the Groups screen: they move to a separate "Архив" section with a
+dimmed avatar/title, a "только чтение" subtitle and a lock icon; the active
+group's app-bar title also shows a lock icon when it is an archived context.
+The scanner's target chip was moved above the full-screen focus-tap layer in
+the scanner Stack, so tapping it now really opens the context chooser (before
+the tap was swallowed by the camera focus GestureDetector). Critical data
+visibility fix: the database schema is now v2 and upgrades an existing v1
+database in place by creating the missing `product_origins` table (idempotent
+`CREATE TABLE IF NOT EXISTS`), so products/verdicts from v0.45.0/0.46.0
+installs reappear instead of the catalog stream failing on a missing table.
+No product/verdict data is deleted by the update.
+Verified (2026-12-27): `flutter analyze` clean; 459 tests green (context chooser
+archive test in `feedback_batch_test.dart`, scanner target chip tap test in
+`scanner_controls_test.dart`, v1→v2 migration test in `db_smoke_test.dart`);
+APKs 0.46.1 built - per-ABI
+(`arm64-v8a`, `armeabi-v7a`, `x86_64`) and universal; `arm64-v8a` installed on
+the test phone (`versionName 0.46.1`, `versionCode 2070`) - launch clean; copies
+`TasteMemory-0.46.1-<abi>.apk` and `TasteMemory-0.46.1-universal.apk`.
+
 ## v0.46.0 - feedback batch: scanner target, shopping re-scan, swipe delete, read-only archive
 
 Feedback fixes (ADR-072, ADR-073): (1) the scanner target chip is now tappable

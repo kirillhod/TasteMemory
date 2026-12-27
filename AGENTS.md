@@ -33,8 +33,9 @@ App strings live in ARB (`lib/l10n/app_ru.arb` template + `app_en.arb`).
 - Version: `pubspec.yaml` + `kAppVersion` in `lib/core/app_info.dart` (bump together).
 - What shipped when → `CHANGELOG.md`. Open work and known limitations → `docs/BACKLOG.md`.
   Open questions → `docs/DECISIONS.md`. Do not restate them here.
-- Pre-release (ADR-047): DB schema v1, `onCreate` only, no `onUpgrade`; migrations start
-  from the first release; clear data on dev installs.
+- Pre-release (ADR-047): DB schema v2; v1→v2 `onUpgrade` creates `product_origins`
+  idempotently. Existing installs must keep their data: never change schema without an
+  `onUpgrade` step and a migration test.
 - Branch `main`; push only by owner.
 
 ## 3. Scope guard (SPEC §1, §11)

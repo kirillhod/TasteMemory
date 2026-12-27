@@ -1740,8 +1740,10 @@ go to "Open questions". Do not repeat release notes here.
   yet; the old rule showed it in every context, so a freshly created empty group
   displayed products created in another group or in Personal.
 - **Consequences:** deleting a group keeps origin rows pointing at the removed
-  group (those orphan products stay hidden unless rated elsewhere); schema v1
-  gains the table (pre-release, fresh `onCreate` only). Tests:
+  group (those orphan products stay hidden unless rated elsewhere); schema v2
+  adds the table and upgrades existing v1 databases in place with an idempotent
+  `CREATE TABLE IF NOT EXISTS` (a fresh 0.46.0 install already had the table at
+  v1; existing 0.45.0 data is preserved). Tests:
   `feedback_batch_test` (personal- and group-created unrated products absent from
   a new group, visible in their own group).
 

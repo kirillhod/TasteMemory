@@ -67,6 +67,26 @@ void main() {
     await unmountApp(tester);
   });
 
+  testWidgets('scanner target chip opens the context chooser above the focus layer', (
+    WidgetTester tester,
+  ) async {
+    tester.view.physicalSize = const Size(360, 640);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    await pumpScanner(tester);
+
+    final Finder target = find.byKey(const ValueKey<String>('scannerContextTarget'));
+    expect(target, findsOneWidget);
+    await tester.tap(target);
+    for (int i = 0; i < 10; i++) {
+      await tester.pump(const Duration(milliseconds: 50));
+    }
+    expect(find.text('Куда писать вердикты?'), findsOneWidget);
+
+    await unmountApp(tester);
+  });
+
   testWidgets('scanner bottom controls fit 200% text', (WidgetTester tester) async {
     tester.view.physicalSize = const Size(360, 640);
     tester.view.devicePixelRatio = 1.0;

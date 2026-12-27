@@ -7,6 +7,7 @@ import 'package:tastememory/core/models/models.dart';
 import 'package:tastememory/core/providers.dart';
 import 'package:tastememory/features/catalog/presentation/catalog_page.dart';
 import 'package:tastememory/features/group/groups_screen.dart';
+import 'package:tastememory/features/group/widgets/context_switcher.dart';
 import 'package:tastememory/features/scanner/presentation/unknown_product_screen.dart';
 
 import '../support/test_harness.dart';
@@ -149,6 +150,13 @@ void main() {
     );
     expect(find.text('Вернуться в группу'), findsOneWidget);
     expect(find.text('Убрать с устройства'), findsOneWidget);
+
+    // The context chooser marks the left group as archived/read-only too.
+    await tester.tap(find.byType(GroupContextSwitcher));
+    await tester.pumpAndSettle();
+    expect(find.text('Архив'), findsOneWidget);
+    expect(find.textContaining('только чтение'), findsWidgets);
+    expect(find.byIcon(Icons.lock_outline), findsWidgets);
 
     await unmountApp(tester);
   });

@@ -45,9 +45,11 @@ class GroupContextSwitcher extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final Space space = ref.watch(activeSpaceProvider);
     final GroupManifest? manifest = ref.watch(manifestProvider);
+    final AuthorProfile? me = ref.watch(myProfileProvider);
     final ThemeData theme = Theme.of(context);
     final String name = activeContextName(context, space, manifest);
     final bool personal = space == Space.personal;
+    final bool archived = !personal && manifest != null && _isGroupArchived(manifest, me);
 
     return InkWell(
       borderRadius: BorderRadius.circular(AppRadii.sm),
@@ -70,9 +72,16 @@ class GroupContextSwitcher extends ConsumerWidget {
               child: Text(
                 name,
                 overflow: TextOverflow.ellipsis,
-                style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700),
+                style: theme.textTheme.titleMedium?.copyWith(
+                  fontWeight: FontWeight.w700,
+                  color: archived ? theme.colorScheme.onSurfaceVariant : null,
+                ),
               ),
             ),
+            if (archived) ...<Widget>[
+              const SizedBox(width: 4),
+              Icon(Icons.lock_outline, size: 16, color: theme.colorScheme.onSurfaceVariant),
+            ],
             const Icon(Icons.arrow_drop_down),
           ],
         ),
@@ -129,6 +138,11 @@ Future<void> showContextSwitcherSheet(BuildContext context, WidgetRef ref) async
   ref.read(spaceSelectionProvider.notifier).select(Space.personal);
 }
 
+bool _isGroupArchived(GroupManifest group, AuthorProfile? me) {
+  final GroupMember? mine = me == null ? null : group.memberById(me.id);
+  return mine == null || mine.leftAt != null;
+}
+
 class _ContextSheet extends ConsumerWidget {
   const _ContextSheet();
 
@@ -138,7 +152,42 @@ class _ContextSheet extends ConsumerWidget {
     final ThemeData theme = Theme.of(context);
     final Space space = ref.watch(activeSpaceProvider);
     final List<GroupManifest> groups = ref.watch(manifestsProvider);
+    final AuthorProfile? me = ref.watch(myProfileProvider);
     final String? activeId = ref.watch(activeGroupIdProvider);
+    final List<GroupManifest> activeGroups =
+        groups.where((GroupManifest g) => !_isGroupArchived(g, me)).toList();
+    final List<GroupManifest> archivedGroups =
+        groups.where((GroupManifest g) => _isGroupArchived(g, me)).toList();
+
+    Widget groupTile(GroupManifest g, {required bool archived}) {
+      final bool selected = space == Space.group && activeId == g.groupId;
+      final String members = '${l10n.groupMembersTitle}: ${g.members.length}';
+      return ListTile(
+        leading: Opacity(
+          opacity: archived ? 0.5 : 1,
+          child: ProfileAvatar(emoji: g.emoji, avatar: g.avatar, size: 36),
+        ),
+        title: Text(
+          g.name,
+          overflow: TextOverflow.ellipsis,
+          style: archived ? TextStyle(color: theme.colorScheme.onSurfaceVariant) : null,
+        ),
+        subtitle: Text(
+          archived ? '$members · ${l10n.groupLeftReadOnlyBadge}' : members,
+          style: archived ? TextStyle(color: theme.colorScheme.onSurfaceVariant) : null,
+        ),
+        selected: selected,
+        trailing: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: <Widget>[
+            if (archived)
+              Icon(Icons.lock_outline, size: 18, color: theme.colorScheme.onSurfaceVariant),
+            if (selected) const Icon(Icons.check),
+          ],
+        ),
+        onTap: () => Navigator.of(context).pop(_ContextChoice.group(g)),
+      );
+    }
 
     return SafeArea(
       child: ListView(
@@ -159,17 +208,20 @@ class _ContextSheet extends ConsumerWidget {
             trailing: space == Space.personal ? const Icon(Icons.check) : null,
             onTap: () => Navigator.of(context).pop(const _ContextChoice.personal()),
           ),
-          for (final GroupManifest g in groups)
-            ListTile(
-              leading: ProfileAvatar(emoji: g.emoji, avatar: g.avatar, size: 36),
-              title: Text(g.name, overflow: TextOverflow.ellipsis),
-              subtitle: Text('${l10n.groupMembersTitle}: ${g.members.length}'),
-              selected: space == Space.group && activeId == g.groupId,
-              trailing: space == Space.group && activeId == g.groupId
-                  ? const Icon(Icons.check)
-                  : null,
-              onTap: () => Navigator.of(context).pop(_ContextChoice.group(g)),
+          for (final GroupManifest g in activeGroups) groupTile(g, archived: false),
+          if (archivedGroups.isNotEmpty) ...<Widget>[
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 8, 16, 4),
+              child: Text(
+                l10n.groupArchiveSection,
+                style: theme.textTheme.labelLarge?.copyWith(
+                  color: theme.colorScheme.onSurfaceVariant,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
             ),
+            for (final GroupManifest g in archivedGroups) groupTile(g, archived: true),
+          ],
           const Divider(),
           ListTile(
             leading: const Icon(Icons.groups_outlined),
