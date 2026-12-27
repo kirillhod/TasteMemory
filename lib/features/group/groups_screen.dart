@@ -10,6 +10,7 @@ import '../../l10n/generated/app_localizations.dart';
 import 'create_family_screen.dart';
 import 'group_actions.dart';
 import 'import_flow.dart';
+import 'invite_paste_flow.dart';
 import 'join_qr_screen.dart';
 import '../../core/ui/app_error.dart';
 
@@ -75,6 +76,11 @@ class GroupsScreen extends ConsumerWidget {
                 ),
                 icon: const Icon(Icons.qr_code_2),
                 label: Text(l10n.groupJoinQrAction),
+              ),
+              OutlinedButton.icon(
+                onPressed: () => pasteInviteLinkFlow(context),
+                icon: const Icon(Icons.content_paste_go),
+                label: Text(l10n.joinQrPasteAction),
               ),
               OutlinedButton.icon(
                 onPressed: () => startImportFlow(context, ref),

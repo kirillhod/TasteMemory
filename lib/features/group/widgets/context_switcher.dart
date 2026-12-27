@@ -10,6 +10,7 @@ import '../../../l10n/generated/app_localizations.dart';
 import '../create_family_screen.dart';
 import '../groups_screen.dart';
 import '../import_flow.dart';
+import '../invite_paste_flow.dart';
 import '../join_qr_screen.dart';
 
 /// Display name of the active context: "Личное" or the active group name.
@@ -101,6 +102,10 @@ class GroupContextSwitcher extends ConsumerWidget {
       );
       return;
     }
+    if (choice.action == 'paste') {
+      await pasteInviteLinkFlow(context);
+      return;
+    }
     if (choice.action == 'import') {
       await startImportFlow(context, ref);
       return;
@@ -172,6 +177,11 @@ class _ContextSheet extends ConsumerWidget {
             leading: const Icon(Icons.qr_code_2),
             title: Text(l10n.groupJoinQrAction),
             onTap: () => Navigator.of(context).pop(const _ContextChoice.action('join')),
+          ),
+          ListTile(
+            leading: const Icon(Icons.content_paste_go),
+            title: Text(l10n.joinQrPasteAction),
+            onTap: () => Navigator.of(context).pop(const _ContextChoice.action('paste')),
           ),
           ListTile(
             leading: const Icon(Icons.file_open_outlined),

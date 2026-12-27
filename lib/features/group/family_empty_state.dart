@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../l10n/generated/app_localizations.dart';
 import 'create_family_screen.dart';
 import 'import_flow.dart';
+import 'invite_paste_flow.dart';
 import 'join_qr_screen.dart';
 
 /// S6.0 "Семья (нет группы)": [Создать] [Войти по QR] [Импорт файла].
@@ -58,6 +59,12 @@ class FamilyEmptyState extends ConsumerWidget {
                 ),
                 icon: const Icon(Icons.qr_code_2),
                 label: Text(l10n.groupJoinQrAction),
+              ),
+              const SizedBox(height: 8),
+              OutlinedButton.icon(
+                onPressed: () => pasteInviteLinkFlow(context),
+                icon: const Icon(Icons.content_paste_go),
+                label: Text(l10n.joinQrPasteAction),
               ),
               const SizedBox(height: 16),
               Text(

@@ -245,7 +245,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get groupImportAction => 'Import file';
 
   @override
-  String get groupJoinQrAction => 'Join by QR';
+  String get groupJoinQrAction => 'Join a group';
 
   @override
   String get contextSwitchTitle => 'Where to save verdicts?';
@@ -258,7 +258,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get groupsEmpty =>
-      'No local groups yet. Create a group, join by QR or import a file.';
+      'No local groups yet. Create a group, join by QR or link, or import a file.';
 
   @override
   String get groupActiveBadge => 'active';
@@ -337,7 +337,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get joinQrBody =>
-      'Scan the QR invite with the camera or pick a screenshot image from the gallery.';
+      'Scan the QR invite with the camera, pick an image from the gallery, or paste a link from a message.';
 
   @override
   String get joinQrPickImage => 'Pick an image from the gallery';

@@ -530,7 +530,7 @@ abstract class AppLocalizations {
   /// No description provided for @groupJoinQrAction.
   ///
   /// In ru, this message translates to:
-  /// **'Войти по QR'**
+  /// **'Присоединиться'**
   String get groupJoinQrAction;
 
   /// No description provided for @contextSwitchTitle.
@@ -554,7 +554,7 @@ abstract class AppLocalizations {
   /// No description provided for @groupsEmpty.
   ///
   /// In ru, this message translates to:
-  /// **'Локальных групп пока нет. Создайте группу, войдите по QR или импортируйте файл.'**
+  /// **'Локальных групп пока нет. Создайте группу, присоединитесь по QR или ссылке либо импортируйте файл.'**
   String get groupsEmpty;
 
   /// No description provided for @groupActiveBadge.
@@ -692,7 +692,7 @@ abstract class AppLocalizations {
   /// No description provided for @joinQrBody.
   ///
   /// In ru, this message translates to:
-  /// **'Отсканируйте QR-приглашение камерой или выберите изображение со скриншотом из галереи.'**
+  /// **'Отсканируйте QR-приглашение камерой, выберите изображение из галереи или вставьте ссылку из сообщения.'**
   String get joinQrBody;
 
   /// No description provided for @joinQrPickImage.

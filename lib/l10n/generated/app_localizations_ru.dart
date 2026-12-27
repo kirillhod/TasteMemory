@@ -246,7 +246,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get groupImportAction => 'Импорт файла';
 
   @override
-  String get groupJoinQrAction => 'Войти по QR';
+  String get groupJoinQrAction => 'Присоединиться';
 
   @override
   String get contextSwitchTitle => 'Куда писать вердикты?';
@@ -259,7 +259,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get groupsEmpty =>
-      'Локальных групп пока нет. Создайте группу, войдите по QR или импортируйте файл.';
+      'Локальных групп пока нет. Создайте группу, присоединитесь по QR или ссылке либо импортируйте файл.';
 
   @override
   String get groupActiveBadge => 'активна';
@@ -338,7 +338,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get joinQrBody =>
-      'Отсканируйте QR-приглашение камерой или выберите изображение со скриншотом из галереи.';
+      'Отсканируйте QR-приглашение камерой, выберите изображение из галереи или вставьте ссылку из сообщения.';
 
   @override
   String get joinQrPickImage => 'Выбрать изображение из галереи';

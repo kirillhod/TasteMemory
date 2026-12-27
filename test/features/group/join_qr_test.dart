@@ -5,6 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mobile_scanner/mobile_scanner.dart';
 import 'package:tastememory/core/sync_core/invite.dart';
+import 'package:tastememory/features/group/family_empty_state.dart';
 import 'package:tastememory/features/group/join_group_screen.dart';
 import 'package:tastememory/features/group/join_qr_screen.dart';
 import 'package:tastememory/features/scanner/domain/scan_code.dart';
@@ -131,6 +132,37 @@ void main() {
     expect(fromMessage?.groupName, _invite.groupName);
     expect(Invite.tryParseText('$link.'), isNotNull);
     expect(Invite.tryParseText('просто текст без ссылки'), isNull);
+  });
+
+  testWidgets('Family empty state exposes Join and Paste link actions', (
+    WidgetTester tester,
+  ) async {
+    final TestHarness h = await prepare(tester);
+    tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+      SystemChannels.platform,
+      (MethodCall call) async {
+        if (call.method == 'Clipboard.getData') {
+          return <String, dynamic>{'text': _invite.toUri().toString()};
+        }
+        return null;
+      },
+    );
+    addTearDown(
+      () => tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+        SystemChannels.platform,
+        null,
+      ),
+    );
+
+    await tester.pumpWidget(wrapApp(h, const FamilyEmptyState()));
+    await tester.pumpAndSettle();
+    expect(find.text('Присоединиться'), findsOneWidget);
+    expect(find.text('Вставить ссылку'), findsOneWidget);
+
+    await tester.tap(find.text('Вставить ссылку'));
+    await tester.pumpAndSettle();
+    expect(find.byType(JoinGroupScreen), findsOneWidget);
+    await unmountApp(tester);
   });
 
   testWidgets('Paste link from a clipboard message opens the join screen', (

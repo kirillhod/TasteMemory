@@ -111,14 +111,14 @@ void main() {
       expect(find.text('Групповая база'), findsOneWidget);
       expect(find.text('Создать группу'), findsOneWidget);
       expect(find.text('Импорт файла'), findsOneWidget);
-      expect(find.text('Войти по QR'), findsOneWidget);
+      expect(find.text('Присоединиться'), findsOneWidget);
       // Personal verdicts are not shown in the family space.
       expect(find.text('Йогурт'), findsNothing);
 
       final ProviderContainer container = ProviderScope.containerOf(
         tester.element(find.byType(CatalogPage)),
       );
-      await tester.tap(find.text('Войти по QR'));
+      await tester.tap(find.text('Присоединиться'));
       await tester.pumpAndSettle();
       expect(find.byType(JoinQrScreen), findsOneWidget);
       expect(find.text('Присоединиться к группе'), findsOneWidget);
