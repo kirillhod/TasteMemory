@@ -202,7 +202,7 @@ class _ScanConfirmSheetState extends State<_ScanConfirmSheet> {
                   child: Text(
                     '$_count',
                     textAlign: TextAlign.center,
-                    style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w700),
+                    style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700),
                   ),
                 ),
                 IconButton(

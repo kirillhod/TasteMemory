@@ -7,6 +7,7 @@ import '../../../core/barcode/code_resolver.dart';
 import '../../../core/files/photo_picker.dart';
 import '../../../core/models/models.dart';
 import '../../../core/providers.dart';
+import '../../../core/theme/app_theme.dart';
 import '../../../core/ui/photo_pick_flow.dart';
 import '../../../core/ui/photo_source_sheet.dart';
 import '../../../core/ui/product_thumb.dart';
@@ -178,7 +179,7 @@ class _UnknownProductScreenState extends ConsumerState<UnknownProductScreen> {
             padding: const EdgeInsets.all(14),
             decoration: BoxDecoration(
               color: theme.colorScheme.surfaceContainerHighest,
-              borderRadius: BorderRadius.circular(14),
+              borderRadius: BorderRadius.circular(AppRadii.md),
             ),
             child: Row(
               children: <Widget>[
@@ -279,7 +280,7 @@ class _ProductPickerSheetState extends ConsumerState<_ProductPickerSheet> {
             height: 4,
             decoration: BoxDecoration(
               color: theme.colorScheme.outlineVariant,
-              borderRadius: BorderRadius.circular(2),
+              borderRadius: BorderRadius.circular(AppRadii.pill),
             ),
           ),
           Padding(

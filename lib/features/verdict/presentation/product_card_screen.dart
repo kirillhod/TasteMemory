@@ -341,7 +341,7 @@ class _ProductCardScreenState extends ConsumerState<ProductCardScreen> {
         body: l10n.d2Body,
         confirmLabel: l10n.d2Confirm,
         icon: Icons.lock_outline,
-        bodyStyle: const TextStyle(height: 1.4),
+        bodyStyle: Theme.of(context).textTheme.bodyMedium,
       );
       if (!confirmed || !mounted) {
         return;
@@ -573,7 +573,6 @@ class _ProductCardScreenState extends ConsumerState<ProductCardScreen> {
                   child: Text(
                     offAttribution,
                     style: theme.textTheme.bodySmall?.copyWith(
-                      fontSize: 11,
                       color: theme.colorScheme.outline,
                     ),
                   ),
@@ -712,7 +711,7 @@ class _ProductCardScreenState extends ConsumerState<ProductCardScreen> {
                     avatar: const Icon(Icons.link, size: 16),
                     label: Text(
                       '${alias.code} · ${alias.kind == CodeKind.weight ? l10n.cardAliasWeight : l10n.cardAliasExtra}',
-                      style: const TextStyle(fontSize: 12),
+                      style: theme.textTheme.labelMedium,
                     ),
                     visualDensity: VisualDensity.compact,
                   ),

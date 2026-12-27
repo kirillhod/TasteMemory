@@ -711,7 +711,7 @@ class _GroupOpinionHints extends StatelessWidget {
               color: assigneeNever
                   ? theme.colorScheme.errorContainer
                   : theme.colorScheme.surfaceContainerHighest,
-              borderRadius: BorderRadius.circular(999),
+              borderRadius: BorderRadius.circular(AppRadii.pill),
             ),
             child: Text(
               l10n.shoppingAssigneeOpinion(
@@ -735,7 +735,7 @@ class _GroupOpinionHints extends StatelessWidget {
             child: Row(
               mainAxisSize: MainAxisSize.min,
               children: <Widget>[
-                Text(member.emoji, style: const TextStyle(fontSize: 12)),
+                Text(member.emoji, style: theme.textTheme.labelSmall),
                 const SizedBox(width: 2),
                 VerdictDot(value: byAuthor[member.id]!.value, size: 11),
               ],
@@ -970,7 +970,7 @@ class _ShoppingItemEditSheetState extends State<_ShoppingItemEditSheet> {
                 leading: Icon(Icons.delete_outline, color: theme.colorScheme.error),
                 title: Text(
                   l10n.shoppingRemoveItem,
-                  style: TextStyle(color: theme.colorScheme.error),
+                  style: theme.textTheme.bodyMedium?.copyWith(color: theme.colorScheme.error),
                 ),
                 onTap: () => Navigator.of(context).pop(
                   const _ItemEditResult(kind: _ItemEditKind.remove),
@@ -1039,7 +1039,7 @@ class _StepperRow extends StatelessWidget {
           child: Text(
             value,
             textAlign: TextAlign.center,
-            style: const TextStyle(fontWeight: FontWeight.w700),
+            style: Theme.of(context).textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700),
           ),
         ),
         IconButton(

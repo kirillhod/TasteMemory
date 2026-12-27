@@ -9,6 +9,7 @@ import '../../core/data/view_models.dart';
 import '../../core/models/models.dart';
 import '../../core/providers.dart';
 import '../../core/reminders/reminder_window.dart';
+import '../../core/theme/app_theme.dart';
 import '../../core/ui/data_state_view.dart';
 import '../../core/ui/product_thumb.dart';
 import '../../core/ui/readable_width.dart';
@@ -115,7 +116,7 @@ class _ReminderBanner extends StatelessWidget {
       padding: const EdgeInsets.fromLTRB(12, 10, 8, 6),
       decoration: BoxDecoration(
         color: background,
-        borderRadius: BorderRadius.circular(14),
+        borderRadius: BorderRadius.circular(AppRadii.md),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -128,7 +129,7 @@ class _ReminderBanner extends StatelessWidget {
               Expanded(
                 child: Text(
                   text,
-                  style: TextStyle(color: foreground, fontSize: 13, height: 1.3),
+                  style: theme.textTheme.bodySmall?.copyWith(color: foreground, height: 1.3),
                 ),
               ),
             ],

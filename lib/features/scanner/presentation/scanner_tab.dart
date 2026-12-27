@@ -468,7 +468,7 @@ class _ScannerTabState extends ConsumerState<ScannerTab> with WidgetsBindingObse
                             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
                             decoration: BoxDecoration(
                               color: Colors.black.withValues(alpha: 0.62),
-                              borderRadius: BorderRadius.circular(999),
+                              borderRadius: BorderRadius.circular(AppRadii.pill),
                               border: Border.all(color: Colors.white24),
                             ),
                             child: Row(
@@ -493,7 +493,9 @@ class _ScannerTabState extends ConsumerState<ScannerTab> with WidgetsBindingObse
                                         ? l10n.shoppingScannerBanner(activeShoppingList.name)
                                         : l10n.contextTargetLabel(contextName),
                                     overflow: TextOverflow.ellipsis,
-                                    style: const TextStyle(color: Colors.white, fontSize: 12),
+                                    style: scannerTheme.textTheme.labelSmall?.copyWith(
+                                      color: Colors.white,
+                                    ),
                                   ),
                                 ),
                               ],
@@ -617,7 +619,9 @@ class _ScannerTabState extends ConsumerState<ScannerTab> with WidgetsBindingObse
                                               l10n.zoomPercent((zoom * 100).round()),
                                               maxLines: 1,
                                               softWrap: false,
-                                              style: const TextStyle(color: Colors.white70, fontSize: 12),
+                                              style: scannerTheme.textTheme.labelSmall?.copyWith(
+                                                color: Colors.white70,
+                                              ),
                                             ),
                                           ),
                                         ),
@@ -664,7 +668,9 @@ class _ScannerTabState extends ConsumerState<ScannerTab> with WidgetsBindingObse
                                     Text(
                                       l10n.scanOrManual,
                                       textAlign: TextAlign.center,
-                                      style: const TextStyle(color: Colors.white70, fontSize: 13),
+                                      style: scannerTheme.textTheme.bodySmall?.copyWith(
+                                        color: Colors.white70,
+                                      ),
                                     ),
                                     const SizedBox(height: 8),
                                     Row(
@@ -727,7 +733,7 @@ class _StartingIndicator extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 14),
       decoration: BoxDecoration(
         color: Colors.black.withValues(alpha: 0.6),
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(AppRadii.md),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
@@ -742,7 +748,10 @@ class _StartingIndicator extends StatelessWidget {
           ),
           const SizedBox(width: 12),
           Flexible(
-            child: Text(label, style: const TextStyle(color: Colors.white, fontSize: 14)),
+            child: Text(
+              label,
+              style: Theme.of(context).textTheme.bodyMedium?.copyWith(color: Colors.white),
+            ),
           ),
         ],
       ),
@@ -789,14 +798,19 @@ class _CameraErrorView extends StatelessWidget {
                   const SizedBox(height: 16),
                   Text(
                     l10n.cameraErrorTitle,
-                    style: const TextStyle(color: Colors.white, fontSize: 20, fontWeight: FontWeight.w700),
+                    style: Theme.of(context).textTheme.titleLarge?.copyWith(
+                      color: Colors.white,
+                      fontWeight: FontWeight.w700,
+                    ),
                     textAlign: TextAlign.center,
                   ),
                   const SizedBox(height: 8),
                   Text(
                     message,
                     textAlign: TextAlign.center,
-                    style: const TextStyle(color: Colors.white70, fontSize: 14, height: 1.4),
+                    style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                      color: Colors.white70,
+                    ),
                   ),
                   const SizedBox(height: 20),
                   Wrap(

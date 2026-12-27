@@ -5,6 +5,7 @@ import 'package:qr_flutter/qr_flutter.dart';
 import '../../core/models/models.dart';
 import '../../core/providers.dart';
 import '../../core/sync_core/invite.dart';
+import '../../core/theme/app_theme.dart';
 import '../../core/ui/data_state_view.dart';
 import '../../core/ui/freshness.dart';
 import '../../core/ui/profile_avatar.dart';
@@ -124,7 +125,7 @@ class FamilyPage extends ConsumerWidget {
                         padding: const EdgeInsets.all(8),
                         decoration: BoxDecoration(
                           color: Colors.white,
-                          borderRadius: BorderRadius.circular(14),
+                          borderRadius: BorderRadius.circular(AppRadii.md),
                         ),
                         child: QrImageView(
                           data: invitePayload,

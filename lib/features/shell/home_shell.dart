@@ -9,6 +9,7 @@ import '../../core/files/export_file_name.dart';
 import '../../core/files/invite_link.dart';
 import '../../core/files/opened_file.dart';
 import '../../core/providers.dart';
+import '../../core/theme/app_theme.dart';
 import '../../core/sync_core/export_format.dart';
 import '../../core/sync_core/invite.dart';
 import '../../l10n/generated/app_localizations.dart';
@@ -265,7 +266,7 @@ class _ScanIcon extends StatelessWidget {
       height: 30,
       decoration: BoxDecoration(
         color: selected ? scheme.primary : scheme.primaryContainer,
-        borderRadius: BorderRadius.circular(15),
+        borderRadius: BorderRadius.circular(AppRadii.pill),
       ),
       alignment: Alignment.center,
       child: Icon(

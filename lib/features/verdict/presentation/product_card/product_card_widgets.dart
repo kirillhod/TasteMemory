@@ -118,14 +118,13 @@ class _VerdictEditor extends StatelessWidget {
                     children: <Widget>[
                       Text(
                         l10n.cardMyVerdict,
-                        style: const TextStyle(color: Colors.white, fontSize: 12),
+                        style: theme.textTheme.labelMedium?.copyWith(color: Colors.white),
                       ),
                       const SizedBox(height: 2),
                       Text(
                         verdictTitle(l10n, current.value),
-                        style: const TextStyle(
+                        style: theme.textTheme.titleLarge?.copyWith(
                           color: Colors.white,
-                          fontSize: 20,
                           fontWeight: FontWeight.w700,
                         ),
                       ),
@@ -265,7 +264,7 @@ class _VerdictButton extends StatelessWidget {
       icon: Icon(verdictIcon(value), size: 18),
       label: Text(
         verdictShort(l10n, value),
-        style: const TextStyle(fontWeight: FontWeight.w700),
+        style: Theme.of(context).textTheme.labelLarge?.copyWith(fontWeight: FontWeight.w700),
       ),
     );
   }
@@ -339,7 +338,7 @@ class _FamilyOpinion extends StatelessWidget {
                   const SizedBox(width: 5),
                   Text(
                     verdictShort(l10n, verdict.value),
-                    style: const TextStyle(fontWeight: FontWeight.w700),
+                    style: theme.textTheme.labelLarge?.copyWith(fontWeight: FontWeight.w700),
                   ),
                 ],
               ),
@@ -349,7 +348,10 @@ class _FamilyOpinion extends StatelessWidget {
             const SizedBox(height: 4),
             Text(
               '${'★' * verdict.stars!}${'☆' * (5 - verdict.stars!)}',
-              style: TextStyle(color: theme.colorScheme.star, letterSpacing: 1, fontSize: 16),
+              style: theme.textTheme.titleMedium?.copyWith(
+                color: theme.colorScheme.star,
+                letterSpacing: 1,
+              ),
             ),
           ],
           if (verdict.note != null && verdict.note!.trim().isNotEmpty) ...<Widget>[
@@ -366,7 +368,7 @@ class _FamilyOpinion extends StatelessWidget {
                 Expanded(
                   child: Text(
                     l10n.cardFreshnessStale(name),
-                    style: TextStyle(fontSize: 12, color: theme.colorScheme.warning),
+                    style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.warning),
                   ),
                 ),
               ],

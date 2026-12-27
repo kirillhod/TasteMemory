@@ -531,7 +531,7 @@ class _ManualItemDialogState extends State<_ManualItemDialog> {
                 icon: const Icon(Icons.remove_circle_outline),
                 onPressed: _qty > 1 ? () => setState(() => _qty--) : null,
               ),
-              Text('$_qty', style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700)),
+              Text('$_qty', style: Theme.of(context).textTheme.titleMedium),
               IconButton(
                 icon: const Icon(Icons.add_circle_outline),
                 onPressed: () => setState(() => _qty++),

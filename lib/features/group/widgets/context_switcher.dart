@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../core/data/tastememory_repository.dart';
 import '../../../core/models/models.dart';
 import '../../../core/providers.dart';
+import '../../../core/theme/app_theme.dart';
 import '../../../core/ui/profile_avatar.dart';
 import '../../../l10n/generated/app_localizations.dart';
 import '../create_family_screen.dart';
@@ -49,7 +50,7 @@ class GroupContextSwitcher extends ConsumerWidget {
     final bool personal = space == Space.personal;
 
     return InkWell(
-      borderRadius: BorderRadius.circular(12),
+      borderRadius: BorderRadius.circular(AppRadii.sm),
       onTap: () => unawaited(_openSheet(context, ref)),
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 4),

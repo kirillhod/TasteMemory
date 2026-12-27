@@ -8,6 +8,7 @@ import '../../core/files/file_transfer.dart';
 import '../../core/models/models.dart';
 import '../../core/providers.dart';
 import '../../core/sync_core/export_format.dart';
+import '../../core/theme/app_theme.dart';
 import '../../core/ui/app_logo.dart';
 import '../../core/ui/readable_width.dart';
 import '../../core/sync_core/photo_archive.dart';
@@ -202,7 +203,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                 Semantics(
                   label: l10n.onboardingStep(_step + 1, totalSteps),
                   child: ClipRRect(
-                    borderRadius: BorderRadius.circular(999),
+                    borderRadius: BorderRadius.circular(AppRadii.pill),
                     child: LinearProgressIndicator(
                       value: (_step + 1) / totalSteps,
                       minHeight: 4,
@@ -291,7 +292,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                         Icon(
                           _notificationsGranted! ? Icons.check_circle : Icons.info_outline,
                           size: 18,
-                          color: _notificationsGranted! ? const Color(0xFF2E7D32) : theme.colorScheme.error,
+                          color: _notificationsGranted! ? theme.colorScheme.success : theme.colorScheme.error,
                         ),
                         const SizedBox(width: 8),
                         Expanded(

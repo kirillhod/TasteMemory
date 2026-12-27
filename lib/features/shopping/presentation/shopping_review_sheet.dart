@@ -202,7 +202,9 @@ class _ShoppingReviewSheet extends ConsumerWidget {
                                   vertical: 8,
                                 ),
                                 minimumSize: const Size(0, 36),
-                                textStyle: const TextStyle(fontWeight: FontWeight.w700),
+                                textStyle: Theme.of(context).textTheme.labelLarge?.copyWith(
+                                  fontWeight: FontWeight.w700,
+                                ),
                               ),
                             ),
                           ],
@@ -242,7 +244,8 @@ class _ReviewVerdictButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final AppLocalizations l10n = AppLocalizations.of(context);
-    final Brightness brightness = Theme.of(context).brightness;
+    final ThemeData theme = Theme.of(context);
+    final Brightness brightness = theme.brightness;
     final Color color = verdictColor(value);
     return FilledButton.icon(
       onPressed: onTap,
@@ -256,7 +259,7 @@ class _ReviewVerdictButton extends StatelessWidget {
         side: BorderSide(color: color.withValues(alpha: 0.5)),
         padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
         minimumSize: const Size(0, 36),
-        textStyle: const TextStyle(fontWeight: FontWeight.w700),
+        textStyle: theme.textTheme.labelLarge?.copyWith(fontWeight: FontWeight.w700),
       ),
       icon: Icon(verdictIcon(value), size: 16),
       label: Text(verdictShort(l10n, value)),

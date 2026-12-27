@@ -266,7 +266,7 @@ class _CatalogTile extends StatelessWidget {
                             const SizedBox(width: 2),
                             Text(
                               '${row.familyCount(value)}',
-                              style: const TextStyle(fontSize: 12),
+                              style: theme.textTheme.labelSmall,
                             ),
                           ],
                         ),
@@ -280,7 +280,7 @@ class _CatalogTile extends StatelessWidget {
             Semantics(
               label: l10n.cardNoVerdict,
               child: ExcludeSemantics(
-                child: Text('—', style: TextStyle(fontSize: 16, color: theme.colorScheme.outline)),
+                child: Text('—', style: theme.textTheme.titleMedium?.copyWith(color: theme.colorScheme.outline)),
               ),
             ),
         ],

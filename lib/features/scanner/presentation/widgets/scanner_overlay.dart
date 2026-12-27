@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../../../core/theme/app_theme.dart';
 import '../../domain/scanner_frame.dart';
 import '../scanner_colors.dart';
 
@@ -21,6 +22,7 @@ class ScannerOverlay extends StatelessWidget {
     return LayoutBuilder(
       builder: (BuildContext context, BoxConstraints constraints) {
         final Rect window = scannerOverlayWindow(constraints.biggest);
+        final TextTheme textTheme = Theme.of(context).textTheme;
 
         return Stack(
           children: <Widget>[
@@ -42,11 +44,10 @@ class ScannerOverlay extends StatelessWidget {
                     Text(
                       hint!,
                       textAlign: TextAlign.center,
-                      style: const TextStyle(
+                      style: textTheme.titleSmall?.copyWith(
                         color: Colors.white,
-                        fontSize: 16,
                         fontWeight: FontWeight.w600,
-                        shadows: <Shadow>[
+                        shadows: const <Shadow>[
                           Shadow(blurRadius: 8, color: Colors.black87),
                         ],
                       ),
@@ -56,10 +57,9 @@ class ScannerOverlay extends StatelessWidget {
                       Text(
                         subHint!,
                         textAlign: TextAlign.center,
-                        style: const TextStyle(
+                        style: textTheme.bodySmall?.copyWith(
                           color: Colors.white70,
-                          fontSize: 13,
-                          shadows: <Shadow>[
+                          shadows: const <Shadow>[
                             Shadow(blurRadius: 8, color: Colors.black87),
                           ],
                         ),
@@ -85,7 +85,7 @@ class _ScannerFramePainter extends CustomPainter {
   void paint(Canvas canvas, Size size) {
     final RRect rrect = RRect.fromRectAndRadius(
       window,
-      const Radius.circular(20),
+      const Radius.circular(AppRadii.lg),
     );
 
     // Dim everything outside the window.

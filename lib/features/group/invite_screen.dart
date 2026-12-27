@@ -5,6 +5,7 @@ import 'package:qr_flutter/qr_flutter.dart';
 
 import '../../core/models/models.dart';
 import '../../core/sync_core/invite.dart';
+import '../../core/theme/app_theme.dart';
 import '../../core/ui/profile_avatar.dart';
 import '../../l10n/generated/app_localizations.dart';
 import 'group_export.dart';
@@ -36,7 +37,7 @@ class InviteScreen extends ConsumerWidget {
                     padding: const EdgeInsets.all(16),
                     decoration: BoxDecoration(
                       color: Colors.white,
-                      borderRadius: BorderRadius.circular(24),
+                      borderRadius: BorderRadius.circular(AppRadii.lg),
                     ),
                     child: QrImageView(
                       data: payload,

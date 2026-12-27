@@ -37,6 +37,11 @@ void main() {
           greaterThanOrEqualTo(4.5),
           reason: 'star on $background (${scheme.brightness})',
         );
+        expect(
+          _contrast(scheme.success, background),
+          greaterThanOrEqualTo(4.5),
+          reason: 'success on $background (${scheme.brightness})',
+        );
       }
     }
   });

@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../core/models/models.dart';
 import '../../core/providers.dart';
+import '../../core/theme/app_theme.dart';
 import '../../core/ui/photo_pick_flow.dart';
 import '../../l10n/generated/app_localizations.dart';
 import '../../core/ui/app_error.dart';
@@ -205,7 +206,7 @@ class _ManualAddScreenState extends ConsumerState<ManualAddScreen> {
         children: <Widget>[
           if (_photoPath != null)
             ClipRRect(
-              borderRadius: BorderRadius.circular(16),
+              borderRadius: BorderRadius.circular(AppRadii.md),
               child: Image.file(
                 File(_photoPath!),
                 height: 180,
