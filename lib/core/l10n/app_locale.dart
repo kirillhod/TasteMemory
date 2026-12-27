@@ -1,7 +1,7 @@
 import 'dart:ui' show Locale;
 
 /// Picks the UI language: the device language when TasteMemory supports it
-/// (ru, en), otherwise Russian - the default locale of the product.
+/// (ru, en), otherwise English - the international fallback.
 ///
 /// Shared by the widget tree ([MaterialApp.localeResolutionCallback]) and
 /// non-widget services such as scheduled notification texts.
@@ -16,7 +16,12 @@ Locale resolveAppLocale(
       }
     }
   }
-  return const Locale('ru');
+  for (final Locale supported in supportedLocales) {
+    if (supported.languageCode == 'en') {
+      return supported;
+    }
+  }
+  return const Locale('en');
 }
 
 /// Value of `app_language` meaning "follow the device language".

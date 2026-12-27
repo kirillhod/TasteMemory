@@ -150,6 +150,9 @@ class FakeOffClient implements OffClient {
   String? lastGtin;
 
   @override
+  String get languageCode => 'en';
+
+  @override
   Future<OffProduct?> fetchByGtin(String gtin14) async {
     calls++;
     lastGtin = gtin14;

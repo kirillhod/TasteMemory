@@ -14,13 +14,13 @@ void main() {
       expect(resolveAppLocale(const Locale('en', 'US'), supported), const Locale('en'));
     });
 
-    test('falls back to Russian for unsupported languages', () {
-      expect(resolveAppLocale(const Locale('de', 'DE'), supported), const Locale('ru'));
-      expect(resolveAppLocale(const Locale('kk', 'KZ'), supported), const Locale('ru'));
+    test('falls back to English for unsupported languages', () {
+      expect(resolveAppLocale(const Locale('de', 'DE'), supported), const Locale('en'));
+      expect(resolveAppLocale(const Locale('kk', 'KZ'), supported), const Locale('en'));
     });
 
-    test('falls back to Russian when the device locale is unknown', () {
-      expect(resolveAppLocale(null, supported), const Locale('ru'));
+    test('falls back to English when the device locale is unknown', () {
+      expect(resolveAppLocale(null, supported), const Locale('en'));
     });
   });
 
@@ -36,7 +36,7 @@ void main() {
       );
       expect(
         resolveEffectiveLocale('unknown', const Locale('de', 'DE'), supported),
-        const Locale('ru'),
+        const Locale('en'),
       );
     });
 

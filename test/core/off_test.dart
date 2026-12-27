@@ -14,6 +14,9 @@ class _StubOff implements OffClient {
   int calls = 0;
 
   @override
+  String get languageCode => 'en';
+
+  @override
   Future<OffProduct?> fetchByGtin(String gtin14) async {
     calls++;
     if (error) {
@@ -116,6 +119,74 @@ void main() {
       expect(OffClient.toOffCode('04605825007430'), '4605825007430');
       expect(OffClient.toOffCode('00000096385074'), '96385074');
       expect(OffClient.toOffCode('00036000291452'), '36000291452');
+    });
+
+    test('picks OFF fields in the app language first', () {
+      final Map<String, dynamic> json = <String, dynamic>{
+        'status': 1,
+        'product': <String, dynamic>{
+          'product_name': 'Base name',
+          'product_name_en': 'English name',
+          'product_name_ru': 'Русское название',
+          'ingredients_text': 'Base ingredients',
+          'ingredients_text_en': 'Water, sugar',
+          'ingredients_text_ru': 'Вода, сахар',
+          'categories': 'Base category',
+          'categories_en': 'Yogurts',
+          'categories_ru': 'Йогурты',
+        },
+      };
+      final OffProduct? en =
+          OffClient.parseResponse(json, languageCode: 'en');
+      expect(en!.name, 'English name');
+      expect(en.ingredients, 'Water, sugar');
+      expect(en.categories, 'Yogurts');
+
+      final OffProduct? ru =
+          OffClient.parseResponse(json, languageCode: 'ru');
+      expect(ru!.name, 'Русское название');
+      expect(ru.ingredients, 'Вода, сахар');
+      expect(ru.categories, 'Йогурты');
+    });
+
+    test('localized OFF fields fall back to base, then the other language', () {
+      final OffProduct? base = OffClient.parseResponse(<String, dynamic>{
+        'status': 1,
+        'product': <String, dynamic>{
+          'product_name_en': 'English name',
+          'product_name': 'Base name',
+          'ingredients_text_ru': 'Вода, сахар',
+          'categories': 'Dairies',
+        },
+      }, languageCode: 'en');
+      expect(base!.name, 'English name');
+      expect(base.ingredients, 'Вода, сахар');
+      expect(base.categories, 'Dairies');
+
+      final OffProduct? russian = OffClient.parseResponse(<String, dynamic>{
+        'status': 1,
+        'product': <String, dynamic>{
+          'product_name_en': 'English name',
+          'ingredients_text': 'Water',
+        },
+      }, languageCode: 'ru');
+      expect(russian!.name, 'English name');
+      expect(russian.ingredients, 'Water');
+    });
+
+    test('unknown or missing language code falls back to English fields', () {
+      final Map<String, dynamic> json = <String, dynamic>{
+        'status': 1,
+        'product': <String, dynamic>{
+          'product_name_en': 'English name',
+          'product_name_ru': 'Русское название',
+        },
+      };
+      expect(OffClient.parseResponse(json)!.name, 'English name');
+      expect(
+        OffClient.parseResponse(json, languageCode: 'de')!.name,
+        'English name',
+      );
     });
   });
 

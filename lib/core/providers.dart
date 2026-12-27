@@ -1,8 +1,11 @@
 import 'dart:async';
+import 'dart:ui' show Locale, PlatformDispatcher;
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart' show ThemeMode;
 
+import 'l10n/app_locale.dart';
+import '../l10n/generated/app_localizations.dart';
 import 'data/active_shopping.dart';
 import 'data/tastememory_repository.dart';
 import 'data/setting_keys.dart';
@@ -40,9 +43,14 @@ final Provider<TasteMemoryRepository> repositoryProvider = Provider<TasteMemoryR
   (Ref ref) => TasteMemoryRepository(ref.watch(databaseProvider)),
 );
 
-final Provider<OffClient> offClientProvider = Provider<OffClient>(
-  (Ref ref) => OffClient(),
-);
+final Provider<OffClient> offClientProvider = Provider<OffClient>((Ref ref) {
+  final Locale locale = resolveEffectiveLocale(
+    ref.watch(appLanguageProvider),
+    PlatformDispatcher.instance.locale,
+    AppLocalizations.supportedLocales,
+  );
+  return OffClient(languageCode: locale.languageCode);
+});
 
 final Provider<OffEnricher> offEnricherProvider = Provider<OffEnricher>(
   (Ref ref) => OffEnricher(ref.watch(repositoryProvider), ref.watch(offClientProvider)),
