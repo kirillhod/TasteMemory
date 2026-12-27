@@ -254,13 +254,15 @@ void main() {
       // Export group → only group-space data, never personal notes/products.
       await tester.tap(find.text('Экспорт группы'));
       await tester.pumpAndSettle();
-      expect(h.files.lastExportedName, startsWith('tastememory-group-'));
+      expect(h.files.lastExportedName, startsWith('tastememory-group-Моя-семья-'));
       final String groupJson = h.files.lastExportedContent!;
+      expect(groupJson, contains('"name": "Моя семья"'));
       expect(groupJson, contains('семейное'));
       expect(groupJson, isNot(contains('ЛИЧНОЕ-СЕКРЕТ')));
       expect(groupJson, isNot(contains('Секретный торт')));
       final ExportBundle bundle = decodeExportBundle(groupJson);
       expect(bundle.exportKind, ExportKind.group);
+      expect(bundle.manifest!.name, 'Моя семья');
       expect(bundle.verdicts.every((Verdict v) => v.space == Space.group), isTrue);
       expect(bundle.products.map((Product p) => p.ref), <String>[shared.ref]);
 

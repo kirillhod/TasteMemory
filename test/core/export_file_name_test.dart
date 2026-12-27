@@ -6,6 +6,10 @@ void main() {
     for (final String name in <String>[
       'tastememory-group-20261225-1030.json',
       'tastememory-group-20261225-1030-with-photos.zip',
+      'tastememory-group-Семья-20261225-1030.json',
+      'tastememory-group-Семья-20261225-1030-with-photos.zip',
+      'tastememory-group-My-Group-20261225-1030.json',
+      'tastememory-group-My-Group-20261225-1030 (1).json',
       'tastememory-personal-backup-20261225-1030.json',
       'tastememory-personal-backup-20261225-1030-with-photos.zip',
       'tastememory-personal-backup-20261225-1030-with-photos (1).zip',
@@ -30,8 +34,33 @@ void main() {
       'tastememory-group-20261225-1030.json.exe',
       '../tastememory-group-20261225-1030.json',
       'tastememory-group-20261225-1030 (x).json',
+      'tastememory-group-../Семья-20261225-1030.json',
+      'tastememory-group-Семья 20261225-1030.json',
+      'tastememory-group-${'a' * 33}-20261225-1030.json',
     ]) {
       expect(isTasteMemoryExportFileName(name), isFalse, reason: '$name');
+    }
+  });
+
+  test('group export file names include a safe group name slug', () {
+    final DateTime now = DateTime(2026, 12, 25, 10, 30);
+    expect(
+      groupExportFileName(groupName: 'Семья', now: now),
+      'tastememory-group-Семья-20261225-1030.json',
+    );
+    expect(
+      groupExportFileName(groupName: 'My / Group?', now: now, withPhotos: true),
+      'tastememory-group-My-Group-20261225-1030-with-photos.zip',
+    );
+    expect(exportGroupSlug('  ...  '), 'group');
+    expect(exportGroupSlug('A' * 40).length, 32);
+    expect(exportGroupSlug('Семья и друзья'), 'Семья-и-друзья');
+    for (final String name in <String>[
+      groupExportFileName(groupName: 'Семья', now: now),
+      groupExportFileName(groupName: 'Семья', now: now, withPhotos: true),
+      groupExportFileName(groupName: 'My / Group?', now: now),
+    ]) {
+      expect(isTasteMemoryExportFileName(name), isTrue, reason: name);
     }
   });
 

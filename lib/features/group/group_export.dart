@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/data/tastememory_repository.dart';
+import '../../core/files/export_file_name.dart';
 import '../../core/files/file_stamp.dart';
 import '../../core/models/models.dart';
 import '../../core/providers.dart';
@@ -21,7 +22,10 @@ Future<void> exportGroupFlow(BuildContext context, WidgetRef ref) async {
   try {
     final ExportBundle bundle = await ref.read(repositoryProvider).buildGroupExportBundle();
     final String? saved = await ref.read(fileTransferProvider).exportText(
-      fileName: 'tastememory-group-${fileStamp(DateTime.now())}.json',
+      fileName: groupExportFileName(
+        groupName: bundle.manifest?.name ?? '',
+        now: DateTime.now(),
+      ),
       content: encodeExportBundle(bundle),
     );
     if (saved != null) {
@@ -43,7 +47,11 @@ Future<void> exportGroupWithPhotosFlow(BuildContext context, WidgetRef ref) asyn
     final Map<String, Uint8List> photos = repo.collectPhotoBytes(bundle.products);
     final Uint8List bytes = encodeExportZip(bundle, photos);
     final String? saved = await ref.read(fileTransferProvider).exportBytes(
-      fileName: 'tastememory-group-${fileStamp(DateTime.now())}-with-photos.zip',
+      fileName: groupExportFileName(
+        groupName: bundle.manifest?.name ?? '',
+        now: DateTime.now(),
+        withPhotos: true,
+      ),
       bytes: bytes,
       mimeType: 'application/zip',
     );

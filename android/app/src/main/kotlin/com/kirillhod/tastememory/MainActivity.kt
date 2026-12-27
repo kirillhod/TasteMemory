@@ -372,7 +372,7 @@ class MainActivity : FlutterActivity() {
         // Must stay in sync with Dart exportFileName regex
         // (lib/core/files/export_file_name.dart, ADR-045).
         val EXPORT_FILE_NAME_REGEX = Regex(
-            "^tastememory-(?:group-\\d{8}-\\d{4}-with-photos(?: \\(\\d+\\))?\\.zip|group-\\d{8}-\\d{4}(?: \\(\\d+\\))?\\.json|personal-backup-\\d{8}-\\d{4}-with-photos(?: \\(\\d+\\))?\\.zip|personal-backup-\\d{8}-\\d{4}(?: \\(\\d+\\))?\\.json|invite-\\d{8}-\\d{4}(?: \\(\\d+\\))?\\.json)$",
+            "^tastememory-(?:group-(?:[\\p{L}\\p{N}_-]{1,32}-)?\\d{8}-\\d{4}-with-photos(?: \\(\\d+\\))?\\.zip|group-(?:[\\p{L}\\p{N}_-]{1,32}-)?\\d{8}-\\d{4}(?: \\(\\d+\\))?\\.json|personal-backup-\\d{8}-\\d{4}-with-photos(?: \\(\\d+\\))?\\.zip|personal-backup-\\d{8}-\\d{4}(?: \\(\\d+\\))?\\.json|invite-\\d{8}-\\d{4}(?: \\(\\d+\\))?\\.json)$",
             RegexOption.IGNORE_CASE,
         )
     }
