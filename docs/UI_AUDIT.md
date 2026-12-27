@@ -9,8 +9,12 @@ visible Try buttons instead of swipe-only, and haptics on scan/verdict/finish.
 v0.25.0 closes the remaining Phase 1 P0 items: onboarding scroll/back/progress
 with a localized default profile name, a localized error mapper replacing raw
 `error.toString()` messages, and Undo for removed Try items, shopping items and
-deleted verdicts. P1/P2 findings (design system, loading/error states, settings
-split, group hierarchy, adaptive layout, motion polish) remain open.
+deleted verdicts. v0.26.0 starts Phase 2: global 48 dp targets for standard
+buttons, Settings dirty-state save buttons with discard confirmation and a
+locale-aware backup date, an empty-Catalog Scan CTA, and a primary invite action
+on the group page. Remaining P1/P2 findings (full theme token pass, loading/error
+states for lists, Settings sub-pages, duplicate space switcher, adaptive layout,
+motion polish, family-note quote localization) remain open.
 **Method:** Static review of `lib/features`, `lib/core/ui`, `lib/core/theme`, ARB files
 and `AndroidManifest.xml`, checked against Material 3/Expressive, Android
 accessibility and WCAG 2.2 guidance, followed by a check on a connected device,

@@ -3,6 +3,20 @@
 All release notes, verified build/test records and milestone history for TasteMemory.
 The product overview, setup and commands live in [README.md](README.md).
 
+## v0.26.0 - settings guard, 48 dp buttons and catalog/group polish
+
+Standard Filled/Outlined/Text buttons and IconButtons get a global minimum
+48 dp touch target from the theme. Settings now enable Save only when the
+profile or group name actually changed, prompt Stay/Discard when leaving with
+unsaved edits, and show the last-backup date in the device locale format. An
+empty Catalog offers a primary "Scan a product" button that switches to the
+Scan tab, the no-verdict catalog marker has a screen-reader label, and the
+group invite QR action is now the primary filled button. Verified (2026-12-27):
+`flutter analyze` clean; 371 tests green; APKs 0.26.0 built - per-ABI
+(`arm64-v8a` 30.6 MB, `armeabi-v7a` 27.4 MB, `x86_64` 32.8 MB) and universal
+(`app-release.apk`, 85.1 MB); `arm64-v8a` installed on the test phone - launch clean;
+copies `TasteMemory-0.26.0-<abi>.apk` and `TasteMemory-0.26.0-universal.apk`.
+
 ## v0.25.0 - onboarding navigation, localized errors and Undo
 
 Onboarding steps now scroll inside a fixed layout with a progress bar, a Back
