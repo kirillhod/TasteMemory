@@ -3,6 +3,21 @@
 All release notes, verified build/test records and milestone history for TasteMemory.
 The product overview, setup and commands live in [README.md](README.md).
 
+## v0.45.0 - compact add button during an active shopping trip
+
+Manual adding is back while a shopping trip is active (ADR-071, per request,
+superseding the hidden-button part of the v0.9.3 shopping UX revision): the
+bottom row now shows "Finish shopping" together with a compact 48 dp outlined
+`+` icon button (tooltip "Add product") on the same line. It opens the usual
+add-item sheet; read-only group lists still hide it, and outside shopping the
+full-width "Add product" button and empty-list CTA are unchanged. Verified
+(2026-12-27): `flutter analyze` clean; 452 tests green (new tests: active add
+button same row/right of Finish, 48 dp, adds an item; active row fits 200% text);
+APKs 0.45.0 built - per-ABI (`arm64-v8a`, `armeabi-v7a`, `x86_64`) and
+universal; `arm64-v8a` installed on the test phone (`versionName 0.45.0`,
+`versionCode 2068`) - launch clean; copies `TasteMemory-0.45.0-<abi>.apk` and
+`TasteMemory-0.45.0-universal.apk`.
+
 ## v0.44.0 - large import/export performance
 
 Large-backup performance for SPEC §6 #18 and S1 scale (ADR-070): import/export
@@ -92,7 +107,8 @@ launch clean; copies `TasteMemory-0.40.0-<abi>.apk` and
 The bottom navigation order is now [Products] [Try] [Lists] [Group] [Scan]:
 Scan moved from the second slot (left of centre) to the rightmost slot, closest
 to a right-hand thumb while the other hand holds a product. Tab order, state
-and camera wake/sleep behaviour are unchanged otherwise (ADR-065; decision on audit S6). Verified (2026-12-27): `flutter analyze` clean; 399
+and camera wake/sleep behaviour are unchanged otherwise (ADR-065; decision
+on audit S6). Verified (2026-12-27): `flutter analyze` clean; 399
 tests green; APKs 0.39.0 built - per-ABI (`arm64-v8a`, `armeabi-v7a`,
 `x86_64`) and universal; `arm64-v8a` installed on the test phone - launch clean; copies
 `TasteMemory-0.39.0-<abi>.apk` and `TasteMemory-0.39.0-universal.apk`.
@@ -113,7 +129,7 @@ launch clean; copies `TasteMemory-0.38.0-<abi>.apk` and
 
 ## v0.37.1 - larger text in product lists
 
-Feedback: product names in the Catalog list looked too small. Catalog and
+Product names in the Catalog list looked too small. Catalog and
 "To try" rows now use an 18 sp semibold product name, a 14 sp brand subtitle
 and 12 sp family-count digits (were 16 sp regular / 12 sp / 11 sp), so product
 lists are easier to scan while the rest of the theme typography stays the
@@ -143,7 +159,7 @@ copies `TasteMemory-0.37.0-<abi>.apk` and `TasteMemory-0.37.0-universal.apk`.
 
 ## v0.36.2 - compact profile and group profile rows
 
-Feedback on the Settings layout: the profile/group sections were too
+The profile/group sections in the Settings layout were too
 bulky. `AvatarEmojiFields` now renders one compact avatar row (avatar, photo
 button, and a delete icon for the photo) and one row with the name and emoji
 fields side by side; the duplicate avatar note is hidden on the Settings home
@@ -159,7 +175,7 @@ launch clean; copies `TasteMemory-0.36.2-<abi>.apk` and
 
 ## v0.36.1 - compact emoji field without quick-emoji chips
 
-Feedback: the quick-emoji chip rows took too much space in the user
+The quick-emoji chip rows took too much space in the user
 profile and group profile. They are removed from the shared
 `AvatarEmojiFields` widget, so the user profile (Settings and create/join
 group member profile) and the group profile (Settings group section and
@@ -262,7 +278,7 @@ redirect page / Android App Link (open question Q11). Verified (2026-12-27):
 (`app-release.apk`, 85.2 MB); `arm64-v8a` installed on the test phone - launch clean;
 copies `TasteMemory-0.31.0-<abi>.apk` and `TasteMemory-0.31.0-universal.apk`.
 
-## v0.30.0 - feedback: Back navigation, OFF attribution, group export names
+## v0.30.0 - Back navigation, OFF attribution, group export names
 
 System Back inside an embedded shopping list returns to the lists overview
 instead of exiting the app; system Back in scanner invite mode cancels invite
@@ -448,7 +464,7 @@ copies `TasteMemory-0.20.0-<abi>.apk` and `TasteMemory-0.20.0-universal.apk`. Li
 checks (framed decoding, tap focus, gallery picker) still need interactive device
 verification.
 
-## v0.19.0 — feedback polish: copy, settings layout, invite share, Add another (ADR-053)
+## v0.19.0 — polish: copy, settings layout, invite share, Add another (ADR-053)
 
 Russian and English copy pass: canonical terms «На пробу», «резервная копия» and
 «Синхронизация» (instead of «Синк сейчас»), fixed grammar («об очереди»), shorter verbose
@@ -489,7 +505,7 @@ errors in logcat; copies `TasteMemory-0.18.1-<abi>.apk` and
 
 ## v0.18.0 — app logo: launcher icons + in-app brand mark (ADR-051)
 
-The app now uses the the logo (`assets/branding/logo.svg` + `logo.png`, brand green
+The app now uses its logo (`assets/branding/logo.svg` + `logo.png`, brand green
 `#006D4E` with an off-white bookmark and cutlery): legacy + round launcher icons for all
 densities, adaptive icon (foreground inside the 66dp safe zone, monochrome) and the
 `roundIcon` manifest entry, generated by `tool/generate_icons.ps1`; the first onboarding
@@ -511,7 +527,7 @@ installed over 0.17.0 on the test phone — launch clean, no app errors in logca
 
 ## v0.17.0 — Apache-2.0 license + open-source licenses page (ADR-049)
 
-The project switched from GPL-3.0-or-later to **Apache-2.0** (decision, ADR-049):
+The project switched from GPL-3.0-or-later to **Apache-2.0** (ADR-049):
 `LICENSE` is the full Apache-2.0 text, `NOTICE` has the copyright/trademark attribution
 (the TasteMemory name/logo are not part of the code license), README License section
 updated. Settings -> About now has "Open source licenses": Flutter's license page with
@@ -651,7 +667,7 @@ Verified v0.10.2 (2026-12-25):
 - APK size: `arm64-v8a` 29.4 MB is above the ~25 MB target (23.1 MB in phase 0; +0.8 MB in
   0.5.0 from `archive`/`crypto`). Weight added by SQLite (`sqlite3`),
   `flutter_local_notifications`, `image_picker`, `flutter_image_compress`,
-  `saf_util`/`saf_stream`, `cached_network_image`, `qr_flutter`. Closed Q10: do not
+  `saf_util`/`saf_stream`, `cached_network_image`, `qr_flutter`. Q10 was closed: do not
   optimize now (ADR-020).
 
 ## v0.10.1 — verdict/product deletion and "taken" wording (ADR-038)
@@ -728,7 +744,7 @@ discovery + `shelf` HTTP exchange, content-addressed photo transfer, real "Sync 
 honest results and freshness, LocalOnlyHotspot fallback (native Kotlin), soft roles (owner
 changes editor/viewer), leave/rejoin with badge, viewer/left write guard, workmanager
 periodic background sync, Patrol cold-launch smoke skeleton. SAF folder (S6.6) was
-postponed by the maintainer for now.
+postponed for now.
 
 ## v0.5.1 — scanner camera fix (ADR-027)
 

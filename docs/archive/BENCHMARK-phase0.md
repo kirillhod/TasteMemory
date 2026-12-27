@@ -5,8 +5,8 @@
 # Phase 0 — scanner benchmark gate
 
 Gate: **time to first decode < 1 s** and **recognition of a 50-item basket from first
-aim > 90 %** on **3 budget Android phones**. Until the gate is passed and the maintainer
-decides, phase 1 does not start (SPEC §10).
+aim > 90 %** on **3 budget Android phones**. Until the gate is passed and a gate
+decision is recorded, phase 1 does not start (SPEC §10).
 
 ## 1. Build
 
@@ -56,7 +56,7 @@ requested from the user). No `SCHEDULE_EXACT_ALARM`, no storage permissions.
 
 The app computes: hit rate, mean / median / nearest-rank p90 / min / max latency over
 hits, list of misses. The "Copy report" button puts a text report on the clipboard (can
-be sent to the maintainer via any messenger).
+be shared via any messenger).
 
 ## 3. Device preparation
 
@@ -90,7 +90,7 @@ Steps per item:
    recognized". Move to the next product.
 5. After item 50 the summary opens. To finish earlier — "Finish" (unfinished item is not
    counted).
-6. Tap **"Copy report"** and send the text to the maintainer. "New run" resets the result for
+6. Tap **"Copy report"** and share the text. "New run" resets the result for
    the next device / repeat run.
 
 > Why "aim first, tap second": `mobile_scanner` does not report frames without a code,
@@ -107,7 +107,7 @@ Steps per item:
    "App start → first decode".
 4. Repeat 3 times, put the median in the table.
 
-## 5. Results table (filled by maintainer / tester)
+## 5. Results table (filled by tester)
 
 | Device (model, Android) | App → camera, ms (median of 3 launches) | Camera → 1st decode, ms | Start → 1st decode, ms | Basket: hits | Share | Latency mean / median / p90 / min / max, ms | Notes |
 |---|---|---|---|---|---|---|---|
@@ -118,7 +118,7 @@ Steps per item:
 **Run #1 log (2026-12-24, app report):**
 
 - Items in the run: 43 (not 50 — basket/early finish; 50 is desired for the gate).
-- Hits: 41. Misses: items 2 and 3 — **inverted 2D codes** (clarified by maintainer):
+- Hits: 41. Misses: items 2 and 3 — **inverted 2D codes** (clarified during review):
   "Chestny ZNAK" DataMatrix white-on-black and a white dotted QR (white code on black
   background). ML Kit Barcode Scanning does not decode inverted codes by default;
   `mobile_scanner` for Android has an `invertImage: true` flag that inverts frame colors
@@ -140,14 +140,14 @@ Steps per item:
   when "Start item" was tapped; the protocol allows this (item already aimed), but it
   means latency is "tap → nearest decode", not pure detection time.
 
-**Cold start of device 1 (one run, maintainer, 2026-12-24):**
+**Cold start of device 1 (one run, 2026-12-24):**
 "App → camera" — **643 ms**, "Camera → first decode" — **932 ms**, "App start → first
 decode" — **1575 ms**. The sum matches: 643 + 932 = 1575. Scan readiness 643 ms < 2 s ✓,
 camera → first decode 932 ms < 1 s ✓ (the protocol prefers a median of 3 launches —
 currently one run).
 
-**Gate decision (maintainer, 2026-12-24): gate ACCEPTED on device 1, no further runs.**
-It was decided "no more runs" after analyzing the misses (inverted 2D codes). Result:
+**Gate decision (2026-12-24): gate ACCEPTED on device 1, no further runs.**
+No more runs were made after analyzing the misses (inverted 2D codes). Result:
 share 41/43 = 95.3 % (> 90 %), median 151 ms / mean 264 ms (< 1 s), cold start 643 ms
 (App → camera, < 2 s) and 932 ms (camera → first decode, < 1 s). Devices 2 and 3 were
 not tested — a deliberate decision; the limitation is recorded in DECISIONS

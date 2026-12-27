@@ -4,6 +4,9 @@ Read this file, then `docs/CONTEXT_MAP.md`, before the first change. If code
 disagrees with `docs/SPEC.md`, SPEC wins. SPEC §2 decisions are fixed; new/disputed
 points go to `docs/DECISIONS.md` → Open questions (ask the owner, never decide silently).
 
+**Owner** means the project maintainer — the person who makes product decisions and
+approves scope changes.
+
 ## 1. Sources of truth
 
 One fact — one document. A fact lives in exactly one file below; everything else links

@@ -11,9 +11,9 @@ buy** — together with what your group thinks. Tried something new? Rate it at 
 keep it in your own base.
 
 TasteMemory is **offline-first**: there is no server, no account and no mandatory
-network. Everything lives on your phone. Shopping lists, notes and photos in your
-"Personal" space never leave the device; only data you explicitly share with a group
-is exchanged.
+network. Everything lives on your phone. Personal verdicts, notes, shopping lists
+and photos never leave it on their own; only data you explicitly share with a group
+is exchanged, and a personal backup is saved only when you export one yourself.
 
 ## What it does
 
@@ -30,12 +30,12 @@ is exchanged.
   shared group lists.
 - **Manual products** — add anything without a barcode (for example, apples by
   weight) with a photo, and merge duplicates.
-- **Backup** — personal backup to a ZIP with photos or JSON; the app reminds you
-  after 14 days without one.
+- **Backup** — personal backup to a ZIP with photos or JSON (groups are not
+  included); the app reminds you after 14 days without one.
 
 ## Try it
 
-1. On first launch choose "Just me" (three taps) or "With group".
+1. On first launch choose "Just me" (three taps) or "With a group".
 2. Open **Scan**, point the camera at a barcode and add the product if it is new.
 3. Set your verdict on the product card — that is the whole core loop.
 4. Add something to **Try** and rate it later at home.
@@ -44,35 +44,21 @@ is exchanged.
 
 ## Limitations
 
-TasteMemory is **pre-release** software. Honest notes before you install it:
-
 - **Android only** right now; iOS and web are planned from the same code.
-- **Pre-release data**: the database schema is version 1 and there are no migrations
-  yet, so a development update may require clearing app data. Make a backup first.
-- **Group sync is local**: phones exchange data over the same Wi-Fi network or a
-  hotspot, or through export files. Sync to a folder (SAF) is postponed for now.
-- **Two-phone scenarios are still being verified** on real devices (LAN, hotspot,
-  background sync, reminders after reboot). File exchange works as the fallback.
-- **Inverted 2D codes** (white on black) may not scan — a known ML Kit limitation.
-- **Store listings are not set up yet.** Release APKs are signed from a local
-  `android/key.properties` (upload keystore held by the maintainer, not in the repo);
-  without it the build falls back to the debug key.
-- **APK size** is about 30 MB for `arm64-v8a` and is not optimized.
-- **Open Food Facts is optional**: offline or when the service is slow, the card
-  simply stays without those details.
-- **Personal backup does not include groups** — group data is shared separately.
+- **Sync is local only**: phones exchange data over the same Wi-Fi network or via
+  export files; there is no cloud sync.
+- **No store listing yet** — builds are installed from APK files.
 
 ## Build from source
 
-Requires Flutter 3.50.4 (Dart 3.14.4) and JDK 21. Build with:
+Requires Flutter 3.50.4 (Dart 3.14.4), JDK 21 and the Android SDK. Build with:
 
 ```powershell
 flutter pub get
 flutter build apk --release --split-per-abi   # or: flutter build apk --release
 ```
 
-The APKs appear in `build/app/outputs/flutter-apk/`. The full development setup
-(Android SDK, environment variables, tests) is described in [AGENTS.md](AGENTS.md).
+The APKs appear in `build/app/outputs/flutter-apk/`.
 
 ## Documentation
 
@@ -81,8 +67,6 @@ The APKs appear in `build/app/outputs/flutter-apk/`. The full development setup
 - [docs/DECISIONS.md](docs/DECISIONS.md) — binding decisions and open questions
 - [docs/BACKLOG.md](docs/BACKLOG.md) — open work and known limitations
 - [docs/TEST_PLAN.md](docs/TEST_PLAN.md) — edge cases and how they are verified
-- [AGENTS.md](AGENTS.md) and [docs/CONTEXT_MAP.md](docs/CONTEXT_MAP.md) — for
-  contributors and coding agents
 - [docs/archive/](docs/archive/README.md) — historical documents
 
 All project documentation is in English.

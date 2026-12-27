@@ -4,16 +4,16 @@ Single place for everything **not done yet**. Rules:
 
 - Done item → delete it here and record the result in [`CHANGELOG.md`](../CHANGELOG.md)
   (plus an ADR in [`DECISIONS.md`](DECISIONS.md) if the decision is not obvious from code).
-- Maintainer questions (Q1–Q11) live only in [`DECISIONS.md`](DECISIONS.md) → Open questions;
+- Open questions (Q1–Q11) live only in [`DECISIONS.md`](DECISIONS.md) → Open questions;
   this file does not repeat them (open: Q11 clickable invite links).
 - Verified date in the heading; re-check on a device when closing an item.
 
-## Postponed by maintainer
+## Postponed
 
 - **SAF folder sync (S6.6, option C):** postponed 2026-12-24. Needs `saf_util`/`saf_stream`
   (outside SPEC §7, approval required); group only, never personal. Manual
   file exchange remains the fallback.
-- **APK size:** it was decided not to optimize (Q10, ADR-020). Not planned; listed only
+- **APK size:** not optimizing is a deliberate decision (Q10, ADR-020). Not planned; listed only
   so nobody re-opens it silently.
 
 ## Live-device checks (cannot be automated, SPEC §11)

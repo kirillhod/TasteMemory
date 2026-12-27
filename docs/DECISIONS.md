@@ -3,12 +3,12 @@
 Binding decisions and open questions only. Where facts live: requirements and fixed
 decisions (SPEC §2) → [`SPEC.md`](SPEC.md); what shipped when → [`CHANGELOG.md`](../CHANGELOG.md);
 unfinished work → [`BACKLOG.md`](BACKLOG.md). Superseded, phase-0 and one-off ADRs, and
-closed maintainer questions → [`archive/ADR-historical.md`](archive/ADR-historical.md). ADR
+closed questions → [`archive/ADR-historical.md`](archive/ADR-historical.md). ADR
 and Q numbers are stable and never reused.
 
 Entry format: **decision / why / date**. The ADRs below describe how the agent
 implements SPEC §2 in code and which working assumptions were accepted. Disputed items
-go to "Open questions" for the maintainer. Do not repeat release notes here.
+go to "Open questions". Do not repeat release notes here.
 
 ---
 
@@ -83,15 +83,15 @@ go to "Open questions" for the maintainer. Do not repeat release notes here.
 - **Date:** 2026-12-24
 - **Status:** partially superseded by ADR-049 (license — Apache-2.0; replaced the
   intermediate GPL-3.0-or-later choice in ADR-023; other points remain)
-- **Decision:** MIT license (maintainer, §13), `LICENSE` file with copyright "Khodyrev Kirill"
+- **Decision:** MIT license (§13), `LICENSE` file with copyright "Khodyrev Kirill"
   (taken from git config; wording may be adjusted). No remote is created, no push — the
   repository is local. The phase 0 release build is signed with the debug key (as in the
   `flutter create` template).
-- **Why:** §13 maintainer; §9.6 "do not push without confirmation", "remote is the the decision".
+- **Why:** §13; §9.6 "do not push without confirmation"; no remote at this stage.
 - **Consequences:** RuStore/Play need a separate upload-keystore and `key.properties`
   (in .gitignore); group keys are device data, not in the repo.
 - **Update 2026-12-27 (Q2 closed):** release builds are signed from the gitignored
-  `android/key.properties` (commit `ac58de1`) with the the upload keystore stored
+  `android/key.properties` (commit `ac58de1`) with the upload keystore stored
   outside the repo; the debug key is only a fallback when `key.properties` is absent.
 
 ## ADR-013. `kotlin.incremental=false` on Windows with pub cache and project on different drives
@@ -128,7 +128,7 @@ go to "Open questions" for the maintainer. Do not repeat release notes here.
   APK and in host tests (`flutter test` with in-memory drift works without extra setup).
 - **Why `path_provider`:** without it drift has nowhere to open the DB file; the
   alternative is a custom MethodChannel. The dependency is standard, not paid, not
-  network. Approved by maintainer (Q6 closed 2026-12-27).
+  network. Approved (Q6 closed 2026-12-27).
 - **build.yaml:** `json_serializable: explicit_to_json: true`, so nested freezed models
   in `toJson()` are immediately `Map<String, dynamic>` (needed by the import validator
   and canonical JSON for merge tie-break).
@@ -234,14 +234,14 @@ go to "Open questions" for the maintainer. Do not repeat release notes here.
 ## ADR-019. Tool caches and temp files outside the system drive
 
 - **Date:** 2026-12-24
-- **Status:** accepted requirement
+- **Status:** accepted by requirement
 - **Decision:** all build/test commands run with cache/temp variables pointing to a
   scratch directory outside the system drive:
   `PUB_CACHE=<cache>\pub-cache`, `GRADLE_USER_HOME=<cache>\gradle`,
   `ANDROID_USER_HOME=<cache>\android-home`, `TEMP=TMP=<cache>\tmp`. Settings live in
   the command environment, not in the repo (this machine's values: `AGENTS.local.md`).
-- **Why:** the maintainer noticed activity in `%USERPROFILE%\AppData` (pub cache and Gradle
-  cache created before the remark) and asked to keep the system drive clean.
+- **Why:** activity in `%USERPROFILE%\AppData` (pub cache and Gradle cache created
+  earlier) required keeping the system drive clean.
 - **Consequences:** new pub packages, Gradle dependencies, debug keystore and temp
   files go to the scratch drive. Copies created earlier (`Pub\Cache` ~707 MB,
   `.gradle` ~2.6 GB, `.android` ~9 MB) were moved there; originals on the system drive
@@ -318,7 +318,7 @@ go to "Open questions" for the maintainer. Do not repeat release notes here.
     touching `ref`, verdicts, aliases or queue; empty name/unknown `ref` →
     `ArgumentError`. `OffEnricher` overwrites the name only if it is a fallback template
     ("Product …", localized).
-- **Why:** after manual testing of v0.2.0 the maintainer asked for the more universal word
+- **Why:** after manual testing of v0.2.0, feedback asked for the more universal word
   "group" (friends, classmates, etc.), an avatar not only emoji but also a photo from
   gallery/camera, the ability to take a product photo on the spot and fix product data
   (name/brand/photo) after adding.
@@ -337,7 +337,7 @@ go to "Open questions" for the maintainer. Do not repeat release notes here.
 ## ADR-022. v0.3.2: language switch in settings, WebP photo canon, phase 2 packages
 
 - **Date:** 2026-12-24
-- **Status:** accepted decisions
+- **Status:** accepted per decisions
 - **Decision:**
   - **UI language:** new settings key `app_language` (`system` by default, `ru`, `en`).
     In settings — segment "Language: System / Russian / English"; `TasteMemoryApp` sets
@@ -355,8 +355,8 @@ go to "Open questions" for the maintainer. Do not repeat release notes here.
     floor ~15 min), `patrol ^4.12.0` (dev: integration tests on live devices). Phase 2
     sync code not started yet.
   - **Q3:** OFF parameters kept as current ("set it like that for now").
-- **Why:** the maintainer wants to review the English text himself and give feedback (Q5),
-  choose one efficient image format (Q7), approved packages for phase 2.
+- **Why:** to review the English text and give feedback (Q5), choose one efficient
+  image format (Q7), and approve packages for phase 2.
 - **Consequences:** version `0.3.2+5`; JSON schema unchanged (avatar is still a data URI,
   MIME may be `image/webp`); old JPEG avatars are valid. `workmanager` brings
   `FOREGROUND_SERVICE` and `FOREGROUND_SERVICE_SHORT_SERVICE` in its library manifest;
@@ -374,7 +374,7 @@ go to "Open questions" for the maintainer. Do not repeat release notes here.
 - **Date:** 2026-12-24
 - **Status:** accepted
 - **Decision:** the app is renamed to **TasteMemory** everywhere; no backward
-  compatibility with old data/exports (maintainer: the app is not released yet, there is no
+  compatibility with old data/exports (the app is not released yet, there is no
   data — the best moment to change).
   - **Visible name:** `android:label` / `appTitle` / `settingsVersion` / ARB strings /
     README / docs — "TasteMemory"; APK copies — `TasteMemory-<version>-<abi>.apk`.
@@ -390,10 +390,10 @@ go to "Open questions" for the maintainer. Do not repeat release notes here.
     `tastememory-personal-backup-*.json`, `tastememory-invite-*.json`.
   - **Version:** `0.4.0+6` (the new package id installs as a separate app; the old test
     install `com.kirillhod.mytaste` must be removed from the phone).
-  - In `docs/SPEC.md`, by direct maintainer instruction ("rename everywhere"), only
+  - In `docs/SPEC.md`, by direct instruction ("rename everywhere"), only
     occurrences of the name/scheme were replaced; the rest of the spec text was not
     changed.
-- **Why:** the it was decided to choose the name TasteMemory (a single "taste memory" format better
+- **Why:** the name TasteMemory was chosen (a single "taste memory" format better
   reflects the essence of the previous name); before release, changing package id,
   formats and QR scheme is safe.
 - **Consequences:** old exports/invites with the previous name and the old DB are not
@@ -417,8 +417,8 @@ go to "Open questions" for the maintainer. Do not repeat release notes here.
   `group_id` picks the name with the later `name_updated_at` (on ties — deterministic
   string tie-break), while for a foreign group it still keeps the local group's
   id/name/key.
-- **Why:** the maintainer noticed group info could not be changed; it is also important that
-  a rename reaches other devices of the same group on import.
+- **Why:** group info could not be changed; it is also important that a rename
+  reaches other devices of the same group on import.
 - **Consequences:** renaming does not break invites or sync (id/key stable); for a group
   without a manifest the section shows a hint to create a group. Covered by repo tests
   (`updateGroupName`, own/foreign group name merge, export) and a settings widget test.
@@ -446,8 +446,8 @@ go to "Open questions" for the maintainer. Do not repeat release notes here.
   content-addressed files give deduplication and integrity; ZIP solves "share with a
   person at a distance" with one file; SAF folder — automatic sync.
 - **Consequences (phase 2):** for ZIP added the pure-Dart package `archive ^4.8.0` and a
-  direct dependency `crypto ^3.0.8` (SHA-256; was transitive) — the it was confirmed the
-  ZIP option. DB schema: v3 — column `products.photo_hash` (migration `onUpgrade`).
+  direct dependency `crypto ^3.0.8` (SHA-256; was transitive) — the ZIP option was
+  confirmed. DB schema: v3 — column `products.photo_hash` (migration `onUpgrade`).
   Changes to `Product`/import affected `mergeProduct`, the export validator, `importBundle`
   and tests.
 - **Implemented in 0.5.0 (2026-12-24, phase 2 step 1):** `photo_hash` on the product,
@@ -482,7 +482,7 @@ go to "Open questions" for the maintainer. Do not repeat release notes here.
 - **Consequences:** first opening the Scan tab after launch shows the existing "Starting
   camera..." indicator while the camera starts (phase 0 gate: camera ready < 1 s);
   revisiting within 12 s is warm. The "warm camera from launch" wording in SPEC
-  §2/§3/S1 is superseded by the decision. 6 unit tests in
+  §2/§3/S1 is superseded by this decision. 6 unit tests in
   `scanner_wake_policy_test.dart` + a HomeShell/ScannerTab wiring widget test
   (`scanner_tab_lifecycle_test.dart`, fake controller); 205 tests green,
   `flutter analyze` clean. Live-device check of heating, permission dialog and first
@@ -491,8 +491,8 @@ go to "Open questions" for the maintainer. Do not repeat release notes here.
 ## ADR-028. Phase 2 LAN sync D: QR join, author bundles over HTTP, hotspot fallback, background task
 
 - **Date:** 2026-12-24
-- **Status:** accepted (it was decided to choose to skip the SAF folder step for now and
-  proceed with QR join, LAN sync, "Sync now", roles and background/live tests)
+- **Status:** accepted (the SAF folder step was skipped for now; work proceeded with
+  QR join, LAN sync, "Sync now", roles and background/live tests)
 - **Decision:**
   - **QR join (S6.3):** scanner invite dialog → `JoinGroupScreen` (profile) → D1 →
     `Repository.joinGroup(Invite)` creates a local manifest with the invite's group
@@ -522,7 +522,7 @@ go to "Open questions" for the maintainer. Do not repeat release notes here.
     scheduling (foreground-service permissions remain stripped).
   - **Live tests:** `patrol_test/smoke_test.dart` (Patrol cold-launch smoke; run with
     patrol_cli on a device).
-- **Why:** maintainer wanted D (instant local exchange) without waiting for the SAF-folder
+- **Why:** D (instant local exchange) was preferred without waiting for the SAF-folder
   work; same bundle validation/merge keeps invariants 1–7; photos remain
   content-addressed.
 - **Consequences:** SAF folder S6.6 (`group/<author_id>.json` + photos) is postponed.
@@ -559,7 +559,7 @@ go to "Open questions" for the maintainer. Do not repeat release notes here.
 ## ADR-030. Verdict status indicators are app-drawn dots/icons, not emoji
 
 - **Date:** 2026-12-24
-- **Status:** accepted (reported missing green circle on older Android)
+- **Status:** accepted (missing green circle reported on older Android)
 - **Decision:** replace system emoji for app-owned statuses (`🟢/🔴/⚪` in rows, filters,
   product-card verdict buttons/opinions, personal banner lock) with `VerdictDot`
   (Container circle using `verdictColor`) and Material `verdictIcon` icons; ARB filter
@@ -658,7 +658,7 @@ go to "Open questions" for the maintainer. Do not repeat release notes here.
 ## ADR-035. Narrow shopping lists tied to the taste base (SPEC S9)
 
 - **Date:** 2026-12-24
-- **Status:** accepted (it was confirmed; no prices, calories,
+- **Status:** accepted (confirmed; no prices, calories,
   reviews, stock/recipes)
 - **Decision:** add a narrow shopping-list feature (SPEC S9) and narrow the SPEC §1
   anti-scenario from "full shopping lists" to general-purpose list apps (prices, budgets,
@@ -680,7 +680,7 @@ go to "Open questions" for the maintainer. Do not repeat release notes here.
   active shopping mode + scan confirmation + finish, DB v6 + tests. Stage 2 — group lists,
   "for whom"/group opinion hints, sync through group bundles/LAN with per-item merge,
   privacy invariants, live two-phone check. Stage 3 — polish, verdict/queue linkage.
-- **Refinements (2026-12-24, maintainer):**
+- **Refinements (2026-12-24):**
   - **Scan shortcut:** if exactly 1 unit remains to take, scanning marks it taken without
     a dialog and shows an Undo snackbar (existing 2 s duplicate debounce still applies;
     scanning a fully taken item does not increment silently). If more than 1 remains, the
@@ -705,7 +705,7 @@ go to "Open questions" for the maintainer. Do not repeat release notes here.
     the top, bought move to a bottom "Bought" section. Sort: manual/added order (default),
     alphabetically; filter: All / To buy / Bought. "Clear bought" is an explicit action
     with confirmation.
-- **Defaults unless maintainer objects:** quantity is an integer plus optional unit label
+- **Defaults:** quantity is an integer plus optional unit label
   ("pcs" default, "kg"/"pack" editable).
 - **Stage 1 implemented (v0.9.0, UX revised in v0.9.1):** DB v6 `shopping_lists` +
   `shopping_list_items` (migration v5→v6), new bottom tab `Lists` (`ShoppingListsPage`),
@@ -722,11 +722,11 @@ go to "Open questions" for the maintainer. Do not repeat release notes here.
     the list is reusable: Finish resets taken progress to 0 and never deletes items;
     "Clear bought" deletion removed (items are removed only explicitly via the item edit
     sheet).
-  - **Bugfix v0.9.2 (report):** outside an active shopping session quick `+`/`−`
+  - **Bugfix v0.9.2:** outside an active shopping session quick `+`/`−`
     edits the planned `qtyNeeded` (row shows `N unit`, no Bought section, no Taken
     stepper in the item editor); during an active session quick `+`/`−` marks taken
     quantity and the row shows `taken/needed` with the Bought bottom section.
-  - **UX revision v0.9.3 (feedback):** Lists open inline inside the tab so the
+  - **UX revision v0.9.3:** Lists open inline inside the tab so the
     bottom navigation stays visible (one-tap Scan); an active trip replaces the list
     overview (Back still shows the overview with the "shopping started" badge); the list
     AppBar labels "Shopping started / Shopping not started"; manual "Add product" is
@@ -735,7 +735,7 @@ go to "Open questions" for the maintainer. Do not repeat release notes here.
     asks for confirmation before resetting; Catalog/Lists privacy banners removed
     (privacy info stays in Settings); the Lists overview AppBar uses
     `GroupContextSwitcher` like other tabs.
-  - **Bugfix v0.9.4 (report):** the product card no longer asks to save an
+  - **Bugfix v0.9.4:** the product card no longer asks to save an
     unchanged note on Back: the note controller listener keeps `PopScope.canPop` in
     sync while typing and after the post-frame note load rebuild, and `_confirmLeave`
     skips the dialog when the note matches the saved text.
@@ -755,8 +755,8 @@ go to "Open questions" for the maintainer. Do not repeat release notes here.
   (export/import/merge fill blanks). `ProductCardScreen` shows a collapsed
   `ExpansionTile` ("Ingredients and details") with rows for present fields;
   manufacturer falls back to brand; OFF attribution mentions details.
-- **Why:** maintainer asked to expand the card and see composition, allergens, weight,
-  category, manufacturer and place of manufacture instead of only the brand.
+- **Why:** expand the card to see composition, allergens, weight, category,
+  manufacturer and place of manufacture instead of only the brand.
 - **Consequences:** details work offline after enrichment; no new packages/network
   paths; tests in `off_test`, `repository_invariants_test`, `merge_test`,
   `db_smoke_test`, `catalog_and_card_test`. 242 tests green.
@@ -782,9 +782,9 @@ go to "Open questions" for the maintainer. Do not repeat release notes here.
   product row. In addition, Russian shopping-list wording changes from
   "bought" to "taken" (progress, section header, filter, clear-taken menu/dialog)
   to match local `takenQty`; English uses "Taken".
-- **Why:** report: "Delete verdict" made the whole product disappear from
-  the catalog, and there was no way to delete a product itself; shopping wording
-  should say "taken".
+- **Why:** "Delete verdict" made the whole product disappear from the catalog,
+  and there was no way to delete a product itself; shopping wording should say
+  "taken".
 - **Consequences:** catalog rows survive verdict tombstones (tests updated in
   `repository_invariants_test` and `catalog_and_card_test`); new `deleteProduct`
   tests and a widget flow test through the edit screen; ARB keys renamed
@@ -799,8 +799,8 @@ go to "Open questions" for the maintainer. Do not repeat release notes here.
   source sheet immediately, picks/compresses the photo, then opens `ManualAddScreen`
   with `initialPhotoPath` (preview shown, action becomes "Replace photo", name/code
   prefilled). Cancelling the source sheet or picker stays on the unknown-product screen.
-- **Why:** report — the manual form opened with a second "Choose photo" button,
-  duplicating a step and adding extra taps.
+- **Why:** the manual form opened with a second "Choose photo" button, duplicating a
+  step and adding extra taps.
 - **Consequences:** one fewer step in scan → photo → product; direct `ManualAddScreen`
   keeps the same photo flow; test added in `catalog_and_card_test.dart`. 238 tests green.
 
@@ -887,8 +887,8 @@ go to "Open questions" for the maintainer. Do not repeat release notes here.
   regardless of `updatedAt`, its blank fields stay blank, and `userEdited` is OR-ed;
   two unedited records keep the old later-`updatedAt` + blank-fill rule. Any user edit
   (including clearing a field or photo) is therefore permanent across OFF and sync.
-- **Why:** OFF data is often incomplete/outdated; the maintainer wants to build and maintain
-  an authoritative personal product base, with intentional clears surviving sync.
+- **Why:** OFF data is often incomplete/outdated; an authoritative personal product
+  base is needed, with intentional clears surviving sync.
 - **Consequences:** `Product`/DB v10 migration (guarded `add_column`), export/import
   compatibility (optional `user_edited`), OFF skip, merge rule change (tests in
   `merge_test`, `export_format_test`, `editing_avatar_test`, `repository_invariants_test`,
@@ -906,7 +906,7 @@ go to "Open questions" for the maintainer. Do not repeat release notes here.
   (`system`/`light`/`dark`, default `system`); providers feed `MaterialApp` in `app.dart`.
   Settings "Appearance" section has a theme-mode segmented button and accent chips with
   live preview; both settings are local-only and never exported. No free color picker.
-- **Why:** maintainer wanted real, well-matched accent choices and explicit system/light/dark
+- **Why:** provide real, well-matched accent choices and explicit system/light/dark
   control while preserving automatic system theme as the default.
 - **Consequences:** `app_theme_test` checks palette distinctness and WCAG contrast
   (≥4.5) in both brightnesses; widget test `settings_appearance_test` checks persistence
@@ -923,8 +923,8 @@ go to "Open questions" for the maintainer. Do not repeat release notes here.
   simple. Profile/avatar emoji is limited to one grapheme cluster (`normalizeEmoji`,
   `SingleEmojiInputFormatter`, `characters` from Flutter), applies at input/save and at
   avatar render for legacy/foreign values; empty falls back to `🙂`.
-- **Why:** maintainer wanted to inspect product photos closely and reported that arbitrary
-  long text in the emoji field broke the avatar preview.
+- **Why:** product photos needed close inspection, and arbitrary long text in the
+  emoji field broke the avatar preview.
 - **Consequences:** new `product_photo_viewer.dart`, `emoji_input.dart`, tests
   `product_photo_viewer_test`, `emoji_input_test`, `settings_appearance_test`.
 
@@ -1027,8 +1027,8 @@ go to "Open questions" for the maintainer. Do not repeat release notes here.
     broken files) and optional-field defaults are format validation, not DB migrations.
   - **From first release onward:** every DB schema change bumps `schemaVersion` and adds
     a sequential `onUpgrade` step plus a migration test (like the removed ones).
-- **Why:** it was confirmed there is no released app and asked to drop migration baggage
-  now; migrations will be added when the app is actually released.
+- **Why:** there is no released app yet, so migration baggage was dropped now;
+  migrations will be added when the app is actually released.
 - **Consequences:** existing dev installs must clear app data/reinstall (old
   `user_version` is 10, new code creates v1). Removed ~181 lines of `onUpgrade`, ~300
   lines of migration tests and ~10 lines of runtime backfill; no UI/APK changes.
@@ -1095,9 +1095,9 @@ go to "Open questions" for the maintainer. Do not repeat release notes here.
   Settings -> About gets an "Open source licenses" entry showing Flutter's
   `showLicensePage` (third-party packages + bundled `NOTICE`), and `LICENSE`/`NOTICE`
   are bundled as assets and registered in `LicenseRegistry`. `docs/SPEC.md` (which
-  mentions MIT in §13) is not edited by the agent; the the choice is recorded here.
-- **Why:** the maintainer plans free publication on Google Play/RuStore and a public
-  repository, with a possible iOS App Store build later. GPL-3.0-or-later is legally
+  mentions MIT in §13) is not edited; the choice is recorded here.
+- **Why:** free publication on Google Play/RuStore and a public
+  repository is planned, with a possible iOS App Store build later. GPL-3.0-or-later is legally
   incompatible with App Store distribution terms (DRM/signing, additional restrictions)
   and has a strict-GPL conflict with the proprietary Android ML Kit barcode SDK bundled
   by `mobile_scanner`. Apache-2.0 is permissive, App Store/ML Kit compatible, adds an
@@ -1126,8 +1126,8 @@ go to "Open questions" for the maintainer. Do not repeat release notes here.
   license entry is no longer added to `LicenseRegistry`; `LICENSE`/`NOTICE` stay
   bundled assets for `LicenseTextScreen`.
 - **Why:** Flutter's `showLicensePage` lists hundreds of transitive packages and full
-  license texts; the maintainer asked to keep the main licenses screen compact while
-  keeping notices accessible.
+  license texts; the main licenses screen was kept compact while notices stay
+  accessible.
 - **Consequences:** license compliance is preserved (`LICENSE`/`NOTICE` bundled and
   visible; all package notices remain accessible via `showLicensePage`); removed
   `app_license.dart`; `licenses_screen.dart` is new. Tests: `settings_licenses_test`
@@ -1137,7 +1137,7 @@ go to "Open questions" for the maintainer. Do not repeat release notes here.
 ## ADR-051. App logo: launcher icons and in-app brand mark (v0.18.0)
 
 - **Date:** 2026-12-26
-- **Status:** accepted (supplied `assets/branding/logo.svg` and `logo.png`)
+- **Status:** accepted (logo `assets/branding/logo.svg` and `logo.png` supplied)
 - **Decision:** `assets/branding/logo.png` (1024×1024, full-bleed brand green
   `#006D4E`, off-white bookmark with cutlery) is the single source for Android
   branding. `tool/generate_icons.ps1` derives legacy `mipmap-*/ic_launcher.png` and
@@ -1151,7 +1151,7 @@ go to "Open questions" for the maintainer. Do not repeat release notes here.
   (`assets/branding/logo.png` in pubspec assets) on the first onboarding step
   (replacing the `🛒` emoji) and in the licenses/About header. The SVG stays as the
   vector source only; no `flutter_svg` dependency.
-- **Why:** the maintainer created a logo and placed SVG+PNG in `assets/branding/`. Flat
+- **Why:** the logo SVG+PNG live in `assets/branding/`. Flat
   full-bleed art needs no new packages to generate Android icons or show in-app, so
   SPEC §7 dependencies are unchanged.
 - **Consequences:** Android-only for now (no iOS folder in the repo); re-run
@@ -1197,7 +1197,7 @@ go to "Open questions" for the maintainer. Do not repeat release notes here.
 ## ADR-053. Feedback polish: copy, settings layout, invite share, invite key, Add another (v0.19.0)
 
 - **Date:** 2026-12-27
-- **Status:** accepted (feedback round; no new branch per maintainer)
+- **Status:** accepted (feedback round; no new branch)
 - **Decision:**
   - **Copy (ru/en):** canonical Russian terms are «На пробу», «резервная копия» (instead of
     «бэкап») and «Синхронизация» (instead of «Синк сейчас»); full ARB pass fixes grammar
@@ -1241,7 +1241,7 @@ go to "Open questions" for the maintainer. Do not repeat release notes here.
 ## ADR-054. Feedback round 2: honest untitled products, QR from gallery/invite mode, framed scanner + tap focus (v0.20.0)
 
 - **Date:** 2026-12-27
-- **Status:** accepted (feedback round 2; no new branch per maintainer)
+- **Status:** accepted (feedback round 2; no new branch)
 - **Decision:**
   - **Empty product name:** `UnknownProductScreen` saves a localized placeholder
     `fallbackProductName` = «Без названия» / “Untitled” (no barcode digits); the helper
@@ -1346,8 +1346,8 @@ go to "Open questions" for the maintainer. Do not repeat release notes here.
   only in another space/group stay out of the active catalog. Products with no
   opinions anywhere still appear in "All" (fresh scan/manual add/list product,
   per ADR-031/buildCatalog rule).
-- **Why:** maintainer created a new group and saw products (and their old dots/family
-  aggregates) from the previous group; `buildCatalog` received `allVerdicts` and
+- **Why:** after creating a new group, products (and their old dots/family
+  aggregates) from the previous group appeared; `buildCatalog` received `allVerdicts` and
   treated every group's verdicts as current because the domain `Verdict` has no
   `groupId`, leaking old-group products/opinions into a new group's catalog.
 - **Consequences:** a new group starts with an empty catalog for products that
@@ -1360,8 +1360,8 @@ go to "Open questions" for the maintainer. Do not repeat release notes here.
 ## ADR-057. Creating a group from another group's base without foreign verdicts (v0.22.0)
 
 - **Date:** 2026-12-27
-- **Status:** accepted (it was confirmed: new group is either empty or based
-  on another group's base, without other people's verdicts)
+- **Status:** accepted (confirmed: new group is either empty or based on another
+  group's base, without other people's verdicts)
 - **Decision:** `createGroup` takes an optional `sourceGroupId`. With it, the new
   group's manifest contains only the creator as owner and copies only the creator's
   own non-deleted group verdicts (`authorId == me`, `space == group`,
@@ -1373,9 +1373,9 @@ go to "Open questions" for the maintainer. Do not repeat release notes here.
   "Empty" (default) or "Copy from «name»" for each group, with a note that only
   products with my verdict are copied and other members' opinions are not
   transferred. No source group data is changed; shopping lists are not copied.
-- **Why:** the maintainer wants to create a related group from an existing base without
-  rebuilding the product list, while keeping opinions private per group and never
-  inheriting other people's verdicts.
+- **Why:** creating a related group from an existing base avoids rebuilding the
+  product list, while keeping opinions private per group and never inheriting other
+  people's verdicts.
 - **Consequences:** default stays an empty group (ADR-056); copying is explicit and
   one-time. Source selection lists existing local groups only (not Personal).
   Tests: `multi_group_test` copy-only-my-verdicts/export case,
@@ -1439,7 +1439,7 @@ go to "Open questions" for the maintainer. Do not repeat release notes here.
 ## ADR-060. Group profile avatar/emoji with unified profile fields (v0.35.0)
 
 - **Date:** 2026-12-27
-- **Status:** accepted (request: let a group have an avatar like a user
+- **Status:** accepted (per request: let a group have an avatar like a user
   profile, unified)
 - **Decision:** `GroupManifest` gains `emoji` (default `👥`, JSON `emoji`),
   optional `avatar` data URI (JSON `avatar`) and `profile_updated_at`
@@ -1578,11 +1578,11 @@ go to "Open questions" for the maintainer. Do not repeat release notes here.
   left and right thumb. `HomeTab` enum order, `HomeShell` destinations and
   `IndexedStack` children follow the same order; the scan tab keeps its
   highlighted pill icon and the camera wake/sleep policy (ADR-027).
-- **Why:** the maintainer asked for the centre slot instead of the rightmost one so
+- **Why:** the centre slot was chosen instead of the rightmost one so
   a one-handed grip works for both left- and right-handed users while the other
   hand holds a product.
 - **Consequences:** `docs/SPEC.md` §3 still lists Scan second and says "Scan in
-  the center" and is updated by the maintainer; a widget test checks the destination
+  the center" and is updated separately; a widget test checks the destination
   order and that tapping the centre tab activates the scanner. Version 0.40.0
   (versionCode 2063/63).
 
@@ -1639,7 +1639,7 @@ go to "Open questions" for the maintainer. Do not repeat release notes here.
     falls back to the base field, then to the other supported language.
     `offClientProvider` derives the language from the effective app locale.
   - No schema, key, dependency or network change; all parsing is local.
-- **Why:** it was confirmed the plan and the Russian → English fallback change
+- **Why:** the plan and the Russian → English fallback change were confirmed
   (2026-12-27) to make the app relevant outside RF. English text is accepted (Q5
   closed 2026-12-27).
 - **Consequences:** tests in `gs1_test`, `code_resolver_test`, `off_test`,
@@ -1705,11 +1705,28 @@ go to "Open questions" for the maintainer. Do not repeat release notes here.
   tests stay green. On-device timing is not measured separately (host auto test
   is the gate); memory use still imports the JSON string/bundle as a whole.
 
-## Open questions to the maintainer
+## ADR-071. Active shopping keeps a compact add (+) button next to Finish (v0.45.0)
+
+- **Date:** 2026-12-27
+- **Status:** accepted (per request; supersedes the "manual Add product is hidden
+  while shopping" part of ADR-035 UX revision v0.9.3)
+- **Decision:** while a shopping trip is active, the bottom CTA row is
+  [Finish shopping] plus a compact 48 dp outlined `+` `IconButton` (tooltip and
+  semantic label `shoppingAddItemAction`) when the list is writable; it opens the
+  usual add-item sheet. Read-only group lists hide it (same `canWrite` rule as other
+  shopping actions). Outside shopping the full-width outlined "Add product" button
+  and the empty-list CTA are unchanged.
+- **Why:** bring manual adding back during an active trip without giving it the
+  space of a full-width button.
+- **Consequences:** tests in `shopping_test` (plus sits on the same row to the right
+  of Finish, 48 dp, opens the sheet and adds) and `accessible_controls_test` (active
+  row fits 200% text without overflow); SPEC S9 updated; no data/ARB change.
+
+## Open questions
 
 Only open questions stay here; closed ones (Q1, Q2, Q3, Q4, Q5, Q6, Q7, Q8, Q9, Q10) are
-in [`archive/ADR-historical.md`](archive/ADR-historical.md#closed-maintainer-questions).
+in [`archive/ADR-historical.md`](archive/ADR-historical.md#closed-questions).
 
 | # | Question | When an answer is needed | What the agent does until then |
 |---|---|---|---|
-| Q11 | Clickable invite links in messengers: custom `tastememory://invite?...` is not auto-linked by WhatsApp/Telegram/etc. A real clickable link needs an HTTPS domain/redirect page (Android App Link with `/.well-known/assetlinks.json`, or a static page that redirects to the custom scheme). Options: own domain, GitHub Pages (`kirillhod.github.io/TasteMemory/...` + maintainer enables Pages), or stay on custom scheme + Copy link | Before web-shared invites | Share text puts the link on its own line; Invite screen has "Copy link"; Join screen, Group empty state, Groups screen and context switcher have "Paste link" (clipboard or manual, parses the whole shared message); no external host added |
+| Q11 | Clickable invite links in messengers: custom `tastememory://invite?...` is not auto-linked by WhatsApp/Telegram/etc. A real clickable link needs an HTTPS domain/redirect page (Android App Link with `/.well-known/assetlinks.json`, or a static page that redirects to the custom scheme). Options: own domain, GitHub Pages (`kirillhod.github.io/TasteMemory/...` + Pages enabled manually), or stay on custom scheme + Copy link | Before web-shared invites | Share text puts the link on its own line; Invite screen has "Copy link"; Join screen, Group empty state, Groups screen and context switcher have "Paste link" (clipboard or manual, parses the whole shared message); no external host added |

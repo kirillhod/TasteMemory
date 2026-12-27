@@ -1,5 +1,5 @@
 > **ARCHIVED 2026-12-27 вЂ” historical, do not use for current state.**
-> Superseded, phase-0 and one-off ADRs plus closed maintainer questions, removed from
+> Superseded, phase-0 and one-off ADRs plus closed questions, removed from
 > the active register during the documentation audit. Binding decisions and open
 > questions live in [`docs/DECISIONS.md`](../DECISIONS.md); release history lives in
 > [`CHANGELOG.md`](../../CHANGELOG.md). ADR numbers are stable and are never reused.
@@ -23,7 +23,7 @@
   permissions/native config not yet verified on live devices. No new dependencies outside
   §7 were added.
 - **Consequences:** before phase 1 — `flutter pub add` the missing §7 packages and check
-  the build. If the maintainer wants the full list in pubspec right now — one edit, but it
+  the build. If the full list is wanted in pubspec right now — one edit, but it
   contradicts the "minimal spike".
 
 
@@ -119,7 +119,7 @@
 ## ADR-009. Basket measurement protocol and definitions (50 items)
 
 - **Date:** 2026-12-24
-- **Status:** accepted (agent working decision; the gate result is the the)
+- **Status:** accepted (agent working decision; the gate result is recorded separately)
 - **Decision:** the benchmark is built into the app ("Basket run" panel). Per item: the
   tester aims the camera at the product, taps "Start item N" and holds the phone still;
   the first supported camera decode after the tap is a hit; latency = time from tap to
@@ -161,13 +161,13 @@
 
 - **Date:** 2026-12-24
 - **Status:** accepted
-- **Decision:** the maintainer stopped benchmark runs after the first device (test Android
+- **Decision:** benchmark runs stopped after the first device (test Android
   phone, Android 13) and accepted the gate on its results:
   41/43 = 95.3 % first-aim recognition, latency median 151 ms / mean 264 ms / p90
   443 ms, cold start: App → camera 643 ms, camera → first decode 932 ms. Devices 2 and 3
   were not tested; the basket was 43 items, not 50.
 - **Why:** device 1 metrics are well within thresholds; the two misses (items 2, 3) were
-  explained by the maintainer — inverted 2D codes ("Chestny ZNAK" DataMatrix white-on-black
+  explained during review — inverted 2D codes ("Chestny ZNAK" DataMatrix white-on-black
   and a white dotted QR), which ML Kit does not read by default.
 - **Consequences:** phase 1 is open. Known limitation: inverted 2D codes are not decoded;
   a candidate fix is `invertImage: true` on `mobile_scanner` (Android), to verify in
@@ -186,9 +186,9 @@
   "License" section with the copyright notice (`Copyright (C) 2026 Khodyrev Kirill`),
   distribution terms and a note that the TasteMemory name and logo are not part of the
   code license. `docs/SPEC.md` (which mentions MIT in §13) was not edited — this is the
-  the decision recorded in an ADR.
-- **Why:** the maintainer plans to publish the app for free on Google Play/RuStore and keep
-  an open GitHub repository; GPL-3.0-or-later forbids closed forks/repackaging and
+  decision recorded in an ADR.
+- **Why:** the app is planned for free publication on Google Play/RuStore with an
+  open GitHub repository; GPL-3.0-or-later forbids closed forks/repackaging and
   requires publishing sources of distributed modified versions.
 - **Consequences:** when publishing APKs in stores, source availability must be ensured
   (e.g. public GitHub repository + link in the listing). Project dependencies
@@ -234,7 +234,7 @@
 ## ADR-065. Scan tab moved to the rightmost bottom-bar slot (v0.39.0)
 
 - **Date:** 2026-12-27
-- **Status:** superseded by ADR-066 (same day: the maintainer preferred the centre
+- **Status:** superseded by ADR-066 (same day: the centre
   slot over the rightmost one so both hands reach Scan equally well)
 - **Decision:** the bottom navigation order is `[Products] [Try] [Lists]
   [Group] [Scan]` — Scan moves from the second slot (left of centre) to the
@@ -242,31 +242,31 @@
   `HomeTab` enum order, `HomeShell` destinations and `IndexedStack` children
   follow the same order; the scan tab keeps its highlighted pill icon and the
   camera wake/sleep policy (ADR-027).
-- **Why:** the it was confirmed the in-store one-handed finding S6: the fixed
+- **Why:** the in-store one-handed finding S6 was confirmed: the fixed
   centre-left Scan slot is harder to reach while the other hand holds a
   product.
 - **Consequences:** `docs/SPEC.md` §3 still describes Scan in the center and
-  is updated by the maintainer; a widget test checks the destination order and that
+  is updated separately; a widget test checks the destination order and that
   tapping the last tab activates the scanner. Version 0.39.0 (versionCode
   2062/62).
 
 
 ---
 
-## Closed maintainer questions
+## Closed questions
 
 Kept for history. Current questions are in `docs/DECISIONS.md`.
 
 | # | Question | Resolution |
 |---|---|---|
 | Q1 | ~~Benchmark runs on 3 devices and gate decision~~ — **closed 2026-12-24:** gate accepted on device 1 (ADR-014) | — |
-| Q2 | ~~Upload-keystore and signing maintainer for RuStore/Play~~ — **closed 2026-12-27:** release builds are signed from the gitignored `android/key.properties` (commit `ac58de1`) with the the upload keystore stored outside the repo; 0.42.0 APK verified with `apksigner`: `CN=Khodyrev Kirill, O=TasteMemory, C=RU`. Keystore and passwords are held by the maintainer, not in the repo | Implemented |
-| Q3 | ~~OFF: confirm parameters~~ — **closed 2026-12-24:** maintainer said "set it like that for now" — keep `world.openfoodfacts.org` API v2, timeouts 4/6 s, User-Agent `TasteMemory/<app version> (Android; personal taste memory)` (specified as `0.3.2`; since v0.10.1 it follows `kAppVersion` in `lib/core/app_info.dart`). v0.10.0 adds detail fields (ADR-037). Revisit contact/domain if needed | Current values; network only for enrichment |
-| Q4 | ~~Copyright and license~~ — **closed 2026-12-24, revised 2026-12-25:** maintainer first chose GPL-3.0-or-later, then switched to **Apache-2.0** for store/iOS/ML Kit compatibility (free app on Google Play/RuStore + open GitHub repo; closed forks now allowed, brand/name stay protected). Copyright: `2026 Khodyrev Kirill`. `LICENSE` is full Apache-2.0 text, `NOTICE` has attribution/trademark, README License section updated — ADR-049 (supersedes ADR-023) | Implemented |
-| Q5 | ~~English draft~~ — **closed 2026-12-27:** reviewed the English text in the app and accepted it; `app_en.arb` is no longer a draft (all 552 keys present, `flutter gen-l10n`). Language switch: System / Russian / English (`app_language`), notifications follow it; non-ru/en devices use English (ADR-068) | English supported |
-| Q6 | ~~`path_provider` added beyond §7~~ — **closed 2026-12-27:** maintainer approved; needed for the DB file, photos folder and export paths (ADR-015) | Used |
-| Q7 | ~~Product photos in export~~ — **closed 2026-12-24:** it was decided to choose **option A + ZIP export with photos** (ADR-026): regular JSON — metadata; product photos — separate content-addressed files `photos/<sha256>.webp` in SAF folder/LAN; for remote sending as one file — ZIP "JSON + photos/<hash>.webp"; product field `photo_hash`; avatars are still a small data URI in JSON | Implement in phase 2 |
+| Q2 | ~~Upload-keystore and signing responsibility for RuStore/Play~~ — **closed 2026-12-27:** release builds are signed from the gitignored `android/key.properties` (commit `ac58de1`) with the upload keystore stored outside the repo; 0.42.0 APK verified with `apksigner`: `CN=Khodyrev Kirill, O=TasteMemory, C=RU`. Keystore and passwords are not in the repo | Implemented |
+| Q3 | ~~OFF: confirm parameters~~ — **closed 2026-12-24:** "set it like that for now" — keep `world.openfoodfacts.org` API v2, timeouts 4/6 s, User-Agent `TasteMemory/<app version> (Android; personal taste memory)` (specified as `0.3.2`; since v0.10.1 it follows `kAppVersion` in `lib/core/app_info.dart`). v0.10.0 adds detail fields (ADR-037). Revisit contact/domain if needed | Current values; network only for enrichment |
+| Q4 | ~~Copyright and license~~ — **closed 2026-12-24, revised 2026-12-25:** GPL-3.0-or-later was chosen first, then switched to **Apache-2.0** for store/iOS/ML Kit compatibility (free app on Google Play/RuStore + open GitHub repo; closed forks now allowed, brand/name stay protected). Copyright: `2026 Khodyrev Kirill`. `LICENSE` is full Apache-2.0 text, `NOTICE` has attribution/trademark, README License section updated — ADR-049 (supersedes ADR-023) | Implemented |
+| Q5 | ~~English draft~~ — **closed 2026-12-27:** the English text in the app was reviewed and accepted; `app_en.arb` is no longer a draft (all 552 keys present, `flutter gen-l10n`). Language switch: System / Russian / English (`app_language`), notifications follow it; non-ru/en devices use English (ADR-068) | English supported |
+| Q6 | ~~`path_provider` added beyond §7~~ — **closed 2026-12-27:** approved; needed for the DB file, photos folder and export paths (ADR-015) | Used |
+| Q7 | ~~Product photos in export~~ — **closed 2026-12-24:** **option A + ZIP export with photos** was chosen (ADR-026): regular JSON — metadata; product photos — separate content-addressed files `photos/<sha256>.webp` in SAF folder/LAN; for remote sending as one file — ZIP "JSON + photos/<hash>.webp"; product field `photo_hash`; avatars are still a small data URI in JSON | Implement in phase 2 |
 | Q8 | ~~Local notification text only in Russian~~ — **closed 2026-12-24:** notification language = app language (ru/en), like the UI; texts moved to ARB (`reminderNotificationTitle/Body`, `reminderChannelName/Description`), language choice — `resolveAppLocale` (0.3.1) | Implemented |
-| Q9 | ~~Delete artifacts on C:~~ — **closed 2026-12-24, maintainer allowed cleanup:** old pub/Gradle/Android caches on the system drive were removed after moving them to a scratch drive (ADR-019: about 3.4 GB in total). Kept `adbkey`/`adb_known_hosts`/`debug.keystore` (to keep phone authorization) and the original system SDK parts (`cmdline-tools`, `licenses`, `platforms/android-36`) | Done |
-| Q10 | ~~APK size `arm64-v8a` 28.2 MB vs "≤ ~25 MB" target~~ — **closed 2026-12-24:** it was decided not to optimize now (no R8/resource shrink, accept the size) | Not optimizing |
+| Q9 | ~~Delete artifacts on C:~~ — **closed 2026-12-24, cleanup allowed:** old pub/Gradle/Android caches on the system drive were removed after moving them to a scratch drive (ADR-019: about 3.4 GB in total). Kept `adbkey`/`adb_known_hosts`/`debug.keystore` (to keep phone authorization) and the original system SDK parts (`cmdline-tools`, `licenses`, `platforms/android-36`) | Done |
+| Q10 | ~~APK size `arm64-v8a` 28.2 MB vs "≤ ~25 MB" target~~ — **closed 2026-12-24:** not optimizing now was decided (no R8/resource shrink, accept the size) | Not optimizing |
 

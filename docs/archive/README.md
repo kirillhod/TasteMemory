@@ -12,6 +12,6 @@ state** and do not load them for every task. Each file starts with an
 
 Rules:
 
-- Nothing is deleted from the archive without the maintainer; it is where old facts go to rest.
+- Nothing is deleted from the archive; it is where old facts go to rest.
 - A new archive entry gets an `ARCHIVED <date> — historical` banner and a line in this table.
 - Open work is never stored only here: unfinished items move to `docs/BACKLOG.md` first.

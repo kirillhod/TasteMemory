@@ -99,7 +99,7 @@ reminderGateway`.
 
 | Task | Read | Tests | Be careful |
 |---|---|---|---|
-| Add/change a model or JSON field | `models.dart`, `export_format.dart` (`_validateBundle`), `merge.dart`, `repository` mappers/companions | `export_format_test`, `merge_test`, `repository_invariants_test` | do not change `schema_version` without maintainer; `build_runner` after edits |
+| Add/change a model or JSON field | `models.dart`, `export_format.dart` (`_validateBundle`), `merge.dart`, `repository` mappers/companions | `export_format_test`, `merge_test`, `repository_invariants_test` | do not change `schema_version` without approval; `build_runner` after edits |
 | Merge/import rules | `merge.dart`, `export_format.dart`, `repository.importBundle` | `merge_test`, `repository_invariants_test` (import sections) | no cross-author LWW; keep idempotent/commutative |
 | New drift table/column | `db/app_database.dart` → `build_runner` → `repository` (streams/mappers) | `db_smoke_test`, `repository_invariants_test` | pre-release v1; no `onUpgrade` (ADR-047) |
 | UI screen/flow | the `features/…` file + `providers.dart` + ARB | widget test under `test/features/…` using `test_harness` | all strings in ARB (ru template + en), `gen-l10n`; not `flutter/material.dart` |
@@ -118,7 +118,7 @@ reminderGateway`.
 
 - **LAN (D):** `bonsoir` `_tastememory._tcp` + `shelf` HTTP `/bundle`, `/photos/<sha256>`
   (`x-tm-key`, push then pull, merge via `importBundle`); hotspot in `MainActivity.kt`.
-- **SAF (C):** postponed by maintainer 2026-12-24 (`saf_util`/`saf_stream`; group only); open
+- **SAF (C):** postponed 2026-12-24 (`saf_util`/`saf_stream`; group only); open
   work and live-device checks: `docs/BACKLOG.md`.
 - **Roles/background:** `role_updated_at`, viewer/left read-only, leave/rejoin; workmanager
   15-min task; `patrol_test/smoke_test.dart`.

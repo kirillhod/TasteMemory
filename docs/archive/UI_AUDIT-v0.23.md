@@ -24,7 +24,7 @@ and card shape across all TextFields/cards, and localizes family-note quotes.
 v0.29.0 adds an onboarding step fade (respecting disabled animations), haptics
 for Try rate/remove and shopping item removal, and a `ReadableWidth` constraint
 (560/720 px) so Catalog, Try, Family, Settings, Onboarding and Product card stay
-readable on wide screens. v0.30.0 fixes feedback: system Back returns
+readable on wide screens. v0.30.0 fixes: system Back returns
 from an embedded shopping list and cancels scanner invite mode instead of
 leaving the app; OFF attribution adapts to user photos/edits; group export file
 names include the group name slug (safe for Open with) while JSON keeps the
@@ -189,7 +189,7 @@ zones as directional, not measured geometry):
 | S3 | **Scan/verdict feedback has no haptic and little redundancy.** No `HapticFeedback`; scan success is a route push (good), but unknown codes and snackbars are the only cue for failures; in noise/glare a short vibration is needed. | whole UI; Scandit guidance |
 | S4 | **Scan → rate → next:** "Add another" is already a bottom CTA when opened from the scanner (good, thumb reachable), but the verdict buttons sit below OFF details, so the quick path needs a scroll; once returned, the camera is still warm for 12 s (matches the ~8–10 s idle timeout advice; ADR-027). | `product_card_screen.dart:727–738`, `product_card_screen.dart:626–656`; `scanner_wake_policy.dart` |
 | S5 | **Shopping trip:** "Finish shopping" is top-right while the bottom zone is empty during an active trip; +/− are 40×40 dp; taken progress persists across interruptions and works offline (good). | `shopping_list_screen.dart:268–284, 518–539` |
-| S6 | **Scan tab position:** closed in v0.40.0 (decision, ADR-066). SPEC fixed the order `[Products] (SCAN) [Try] [Lists] [Group]`, placing Scan left of center. Now the order is `[Products] [Try] [Scan] [Lists] [Group]` with Scan in the centre slot, equally reachable by left and right thumbs; `docs/SPEC.md` §3 is updated by the maintainer. | `home_shell.dart`; `docs/SPEC.md:109` |
+| S6 | **Scan tab position:** closed in v0.40.0 (decision, ADR-066). SPEC fixed the order `[Products] (SCAN) [Try] [Lists] [Group]`, placing Scan left of center. Now the order is `[Products] [Try] [Scan] [Lists] [Group]` with Scan in the centre slot, equally reachable by left and right thumbs; `docs/SPEC.md` §3 is updated separately. | `home_shell.dart`; `docs/SPEC.md:109` |
 | S7 | **Interruptions / offline:** active trip and `takenQty` survive relaunch, camera sleeps on background, OFF enrichment never blocks — validated as good. | `shopping_list_screen.dart`, `scanner_wake_policy.dart`, `off_enricher.dart` |
 
 **Scenario-driven fixes (add to Phase 1):** move torch (and ideally gallery) into
@@ -198,7 +198,7 @@ an active trip (with the existing confirm); put verdict actions in the first
 screenful / thumb zone; replace Try swipes with visible buttons (swipe optional
 and not edge-based); add haptics on scan/verdict/finish and a larger failure
 toast; keep "Add another" bottom CTA; confirm 48 dp targets for cold/gloved
-hands. Raise Scan-tab centering with the maintainer separately.
+hands. Decide Scan-tab centering separately.
 
 **Scenario sources:** [How We Hold Our Gadgets (A List Apart)](https://alistapart.com/article/how-we-hold-our-gadgets/),
 [How Do Users Really Hold Mobile Devices? (UXmatters)](https://www.uxmatters.com/mt/archives/2013/02/how-do-users-really-hold-mobile-devices.php),
