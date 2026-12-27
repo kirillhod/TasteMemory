@@ -8,7 +8,7 @@ import '../../core/ui/profile_avatar.dart';
 import '../../core/ui/status_badge.dart';
 import '../../core/ui/verdict_style.dart';
 import '../../l10n/generated/app_localizations.dart';
-import 'create_family_screen.dart';
+import 'create_group_screen.dart';
 import 'group_actions.dart';
 import 'group_profile_screen.dart';
 import 'import_flow.dart';
@@ -92,7 +92,7 @@ class GroupsScreen extends ConsumerWidget {
               FilledButton.icon(
                 onPressed: () => Navigator.of(context).push(
                   MaterialPageRoute<void>(
-                    builder: (BuildContext _) => const CreateFamilyScreen(),
+                    builder: (BuildContext _) => const CreateGroupScreen(),
                   ),
                 ),
                 icon: const Icon(Icons.group_add_outlined),

@@ -2,7 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:tastememory/core/models/models.dart';
 import 'package:tastememory/features/catalog/presentation/catalog_page.dart';
-import 'package:tastememory/features/group/family_page.dart';
+import 'package:tastememory/features/group/group_page.dart';
 import 'package:tastememory/features/settings/settings_screen.dart';
 import 'package:tastememory/features/shopping/presentation/shopping_list_screen.dart';
 import 'package:tastememory/features/try_queue/try_queue_page.dart';
@@ -114,7 +114,7 @@ void main() {
               visibleText: 'Milk',
             );
             await checkScreen(const SettingsScreen(), visibleText: l10n.settingsTitle);
-            await checkScreen(const FamilyPage());
+            await checkScreen(const GroupPage());
           });
         }
       }

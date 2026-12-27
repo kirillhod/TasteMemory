@@ -298,8 +298,9 @@ go to "Open questions". Do not repeat release notes here.
     "group / group's / participants" (including the default group name "Group"); the EN
     draft updated in sync ("group"). ARB keys renamed (`spaceGroup`, `navGroup`,
     `groupTitle`, `groupIntro*`, `createGroup*`, `cardGroup*`, `groupCreateAction`, etc.),
-    family → group icons. Internal file names (`family_page.dart` etc.) and JSON/enum
-    (`Space.group`) unchanged.
+    family → group icons. Internal file names (`family_page.dart` etc.) were kept at
+    that time and later renamed to `group_page.dart`, `group_empty_state.dart`,
+    `create_group_screen.dart`; JSON/enum (`Space.group`) unchanged.
   - **Profile avatar:** `AuthorProfile.avatar` and `GroupMember.avatar` — optional data
     URI (`data:image/jpeg;base64,...`, compressed JPEG ≤ 256 px, a few KB). The avatar is
     part of the group manifest, group export and personal backup so other members see
@@ -1369,7 +1370,7 @@ go to "Open questions". Do not repeat release notes here.
   group; other members' verdicts are never copied. Product metadata/photos stay in
   the global local catalog, so referenced products are already present; the new
   group's bundle on export carries only the copied verdicts and their products.
-  `CreateFamilyScreen` shows a "New group base" choice when local groups exist:
+  `CreateGroupScreen` shows a "New group base" choice when local groups exist:
   "Empty" (default) or "Copy from «name»" for each group, with a note that only
   products with my verdict are copied and other members' opinions are not
   transferred. No source group data is changed; shopping lists are not copied.
@@ -1565,7 +1566,7 @@ go to "Open questions". Do not repeat release notes here.
 - **Why:** the audit found 7 equal-weight buttons on two cards and a tiny QR;
   one primary action per card plus menus makes the next step obvious.
 - **Consequences:** secondary actions require opening a menu; tests that tap
-  them on `FamilyPage` now open the menu first, and a new test checks the
+  them on `GroupPage` now open the menu first, and a new test checks the
   148 px QR, visible primary buttons and hidden-until-opened menu actions.
   Version 0.38.0 (versionCode 2061/61).
 

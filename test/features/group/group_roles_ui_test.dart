@@ -2,7 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:tastememory/core/models/models.dart';
 import 'package:tastememory/core/sync_core/invite.dart';
-import 'package:tastememory/features/group/family_page.dart';
+import 'package:tastememory/features/group/group_page.dart';
 
 import '../../support/test_harness.dart';
 
@@ -25,7 +25,7 @@ void main() {
     final String bobId = (await bob.repo.myProfile())!.id;
     await alice.repo.importBundle(await bob.repo.buildAuthorExportBundle());
 
-    await tester.pumpWidget(wrapApp(alice, const FamilyPage()));
+    await tester.pumpWidget(wrapApp(alice, const GroupPage()));
     await settleDatabase(tester);
 
     expect(find.text('Боб'), findsOneWidget);

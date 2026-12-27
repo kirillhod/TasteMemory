@@ -15,7 +15,7 @@ import '../../core/ui/window_size.dart';
 import '../../core/sync_core/invite.dart';
 import '../../l10n/generated/app_localizations.dart';
 import '../catalog/presentation/catalog_page.dart';
-import '../group/family_page.dart';
+import '../group/group_page.dart';
 import '../group/import_flow.dart';
 import '../group/join_group_screen.dart';
 import '../scanner/application/scanner_providers.dart';
@@ -204,7 +204,7 @@ class _HomeShellState extends ConsumerState<HomeShell> {
         const TryQueuePage(),
         ScannerTab(active: tab == HomeTab.scan),
         const ShoppingListsPage(),
-        const FamilyPage(),
+        const GroupPage(),
       ],
     );
 

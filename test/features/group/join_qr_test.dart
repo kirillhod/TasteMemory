@@ -5,7 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mobile_scanner/mobile_scanner.dart';
 import 'package:tastememory/core/sync_core/invite.dart';
-import 'package:tastememory/features/group/family_empty_state.dart';
+import 'package:tastememory/features/group/group_empty_state.dart';
 import 'package:tastememory/features/group/join_group_screen.dart';
 import 'package:tastememory/features/group/join_qr_screen.dart';
 import 'package:tastememory/features/scanner/domain/scan_code.dart';
@@ -154,7 +154,7 @@ void main() {
       ),
     );
 
-    await tester.pumpWidget(wrapApp(h, const FamilyEmptyState()));
+    await tester.pumpWidget(wrapApp(h, const GroupEmptyState()));
     await tester.pumpAndSettle();
     expect(find.text('Присоединиться'), findsOneWidget);
     expect(find.text('Вставить ссылку'), findsOneWidget);

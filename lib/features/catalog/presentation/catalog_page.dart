@@ -11,7 +11,7 @@ import '../../../core/ui/product_thumb.dart';
 import '../../../core/ui/readable_width.dart';
 import '../../../core/ui/verdict_style.dart';
 import '../../../l10n/generated/app_localizations.dart';
-import '../../group/family_empty_state.dart';
+import '../../group/group_empty_state.dart';
 import '../../group/widgets/context_switcher.dart';
 import '../../group/widgets/read_only_banner.dart';
 import '../../settings/backup_reminder.dart';
@@ -83,7 +83,7 @@ class _CatalogPageState extends ConsumerState<CatalogPage> {
         children: <Widget>[
           const ReadOnlyBanner(),
           if (familyWithoutGroup)
-            const Expanded(child: FamilyEmptyState())
+            const Expanded(child: GroupEmptyState())
           else ...<Widget>[
             if (backupReminder.due && hasProducts)
               Padding(

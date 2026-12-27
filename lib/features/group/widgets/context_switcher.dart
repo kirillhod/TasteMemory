@@ -9,7 +9,7 @@ import '../../../core/providers.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/ui/profile_avatar.dart';
 import '../../../l10n/generated/app_localizations.dart';
-import '../create_family_screen.dart';
+import '../create_group_screen.dart';
 import '../groups_screen.dart';
 import '../import_flow.dart';
 import '../invite_paste_flow.dart';
@@ -116,7 +116,7 @@ Future<void> showContextSwitcherSheet(
   }
   if (choice.action == 'create') {
     await Navigator.of(context).push(
-      MaterialPageRoute<void>(builder: (BuildContext _) => const CreateFamilyScreen()),
+      MaterialPageRoute<void>(builder: (BuildContext _) => const CreateGroupScreen()),
     );
     return;
   }

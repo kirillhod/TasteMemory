@@ -2,14 +2,14 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../l10n/generated/app_localizations.dart';
-import 'create_family_screen.dart';
+import 'create_group_screen.dart';
 import 'import_flow.dart';
 import 'invite_paste_flow.dart';
 import 'join_qr_screen.dart';
 
 /// S6.0 "Семья (нет группы)": [Создать] [Войти по QR] [Импорт файла].
-class FamilyEmptyState extends ConsumerWidget {
-  const FamilyEmptyState({super.key});
+class GroupEmptyState extends ConsumerWidget {
+  const GroupEmptyState({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -41,7 +41,7 @@ class FamilyEmptyState extends ConsumerWidget {
               const SizedBox(height: 20),
               FilledButton.icon(
                 onPressed: () => Navigator.of(context).push(
-                  MaterialPageRoute<void>(builder: (BuildContext _) => const CreateFamilyScreen()),
+                  MaterialPageRoute<void>(builder: (BuildContext _) => const CreateGroupScreen()),
                 ),
                 icon: const Icon(Icons.group_add_outlined),
                 label: Text(l10n.groupCreateAction),

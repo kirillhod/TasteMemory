@@ -16,7 +16,7 @@ import '../../core/ui/status_badge.dart';
 import '../../core/ui/verdict_style.dart';
 import '../../l10n/generated/app_localizations.dart';
 import '../settings/settings_screen.dart';
-import 'family_empty_state.dart';
+import 'group_empty_state.dart';
 import 'group_actions.dart';
 import 'group_export.dart';
 import 'group_profile_screen.dart';
@@ -30,8 +30,8 @@ import '../../core/ui/app_error.dart';
 
 /// S6 (Phase 1 part): S6.0 when there is no group; otherwise the group panel
 /// with invite QR, file export/import, members, roles and per-author freshness.
-class FamilyPage extends ConsumerWidget {
-  const FamilyPage({super.key});
+class GroupPage extends ConsumerWidget {
+  const GroupPage({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -54,7 +54,7 @@ class FamilyPage extends ConsumerWidget {
     if (manifest == null) {
       return Scaffold(
         appBar: AppBar(title: Text(l10n.groupTitle)),
-        body: const FamilyEmptyState(),
+        body: const GroupEmptyState(),
       );
     }
 

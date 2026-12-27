@@ -23,7 +23,7 @@ tables → targeted grep by symbol**. Canon: `docs/SPEC.md`. Last verified: 2026
 - big sources: `lib/core/data/tastememory_repository.dart` + `repository/*` parts,
   `lib/features/verdict/presentation/product_card_screen.dart` + `product_card/*` parts,
   `lib/features/scanner/presentation/scanner_tab.dart`,
-  `lib/features/settings/settings_screen.dart`, `lib/features/group/family_page.dart`;
+  `lib/features/settings/settings_screen.dart`, `lib/features/group/group_page.dart`;
 - never: `build/`, `.dart_tool/`, `android/.gradle/`, `pubspec.lock` (grep only).
 
 ## 2. Module map
@@ -57,14 +57,14 @@ tables → targeted grep by symbol**. Canon: `docs/SPEC.md`. Last verified: 2026
 | Screen / flow | File(s) | Notes |
 |---|---|---|
 | Root, navigation | `lib/main.dart`, `lib/app.dart`, `shell/home_shell.dart`, `core/ui/window_size.dart` | Splash → Onboarding → HomeShell; 5-tab `IndexedStack`; compact bottom bar, medium/expanded rail (ADR-069); camera policy ADR-027 |
-| S0 Onboarding | `onboarding/onboarding_screen.dart` | 3 taps to "Just me"; "With group" → `CreateFamilyScreen`; backup import → preview (ADR-048) |
+| S0 Onboarding | `onboarding/onboarding_screen.dart` | 3 taps to "Just me"; "With group" → `CreateGroupScreen`; backup import → preview (ADR-048) |
 | S1/S5 Products/Personal | `catalog/presentation/catalog_page.dart`, `catalog/domain/catalog_view.dart` | `buildCatalog`, `CatalogRow`, `CatalogFilter`, `isStaleAuthor` (> 24 h) |
 | S2 Scanner | `scanner/presentation/scanner_tab.dart`, `unknown_product_screen.dart`, `widgets/{manual_code_dialog,scanner_overlay}.dart`; `scanner/domain/{scan_formats,scan_debounce,scan_code,scanner_wake_policy}.dart`; `scanner/application/{scanner_providers,startup_channel}.dart` | `_onDetect` → `pickScannedCode` → `ScanDebouncer` → `resolveBarcode`; camera policy ADR-027; `UnknownProductScreen` = S3c/D5 |
 | S3 Product card | `verdict/presentation/product_card_screen.dart`, `product_card/*`, `manual/product_edit_screen.dart` | `_put`, `_delete` (D3), `_lock` (D2), `_toggleTry`, `_mergeInto` (D4), edit incl. `deleteProduct` (ADR-038); parts `_VerdictEditor`/`_ProductDetailsCard`/`_FamilyOpinion`; states (a)/(b) |
 | S8 Manual add / edit | `manual/manual_add_screen.dart`, `manual/product_edit_screen.dart` | pops `productRef`; optional photo; duplicate hint; edit name/brand/photo |
 | S9 Shopping lists | `shopping/presentation/{shopping_lists_page,shopping_list_screen,shopping_actions,shopping_scan_flow}.dart`, `shopping/domain/shopping_scan.dart` | `Lists` inline (bottom nav; active replaces overview; context); plan `N unit` vs `taken/needed`+/−; finish confirm; scan auto-takes; local `takenQty`; group lists/assignee/hints ADR-040 |
 | S4 Try queue | `try_queue/try_queue_page.dart` | `Dismissible` (`confirmDismiss` always `false`, list driven by stream), reminder banners |
-| S6 Group | `group/{family_page,family_empty_state,create_family_screen,invite_screen,join_group_screen,join_pairing_screen,sync_now_screen,groups_screen,group_actions,import_flow,import_preview_screen,group_export}.dart`, `widgets/{d1_dialog,hotspot_section,context_switcher,profile_fields}.dart` | S6.0–6.5/6.7/6.8; context switcher + `GroupsScreen`; roles/leave/sync; shared profile/actions |
+| S6 Group | `group/{group_page,group_empty_state,create_group_screen,invite_screen,join_group_screen,join_pairing_screen,sync_now_screen,groups_screen,group_actions,import_flow,import_preview_screen,group_export}.dart`, `widgets/{d1_dialog,hotspot_section,context_switcher,profile_fields}.dart` | S6.0–6.5/6.7/6.8; context switcher + `GroupsScreen`; roles/leave/sync; shared profile/actions |
 | S7 Settings | `settings/settings_screen.dart` (home) + `*_settings_screen.dart`, `trust_info_screen.dart`, `licenses_screen.dart` (ADR-062) | profile, window 19–21, notifications, language, OFF/ODbL, personal backup, group name/ID |
 
 ## 3. Key flows (one line each)
@@ -106,7 +106,7 @@ reminderGateway`.
 | Scanner, formats, codes | `scan_formats.dart` (`kScanFormats`), `scanner_tab.dart`, `scanner_wake_policy.dart`, `code_resolver.dart` | `scan_formats_test`, `code_resolver_test`, `scan_debounce_test`, `scanner_wake_policy_test` | fixed 6 formats; camera on demand + 12 s grace (ADR-027) |
 | Product card (S3) | `product_card_screen.dart` + `product_card/*`, `verdict_style.dart`, `freshness.dart` | `catalog_and_card_test` | D2 once; verdict delete=tombstone; product delete local (ADR-038) |
 | Manual add / D4 / D5 | `manual_add_screen.dart`, `unknown_product_screen.dart`, `repository.mergeProducts/bindCode` | `catalog_and_card_test` (D5), `repository_invariants_test` (D4) | D4 manual products only (`gtin == null`) |
-| Group: create, D1, QR, join, LAN, roles | `family_page.dart`, `groups_screen.dart`, `join_*screen.dart`, `sync_now_screen.dart`, `lan_sync.dart`, `background_sync.dart`, `hotspot.dart` | `group_settings_try_test`, `qr_join_lan_test`, `lan_sync_test`, `group_roles_*`, `groups_screen_test`, `group_management_test` | D1 both sides; own verdicts only; key header; viewer/left read-only; LAN only in active group; per-group freshness |
+| Group: create, D1, QR, join, LAN, roles | `group_page.dart`, `groups_screen.dart`, `join_*screen.dart`, `sync_now_screen.dart`, `lan_sync.dart`, `background_sync.dart`, `hotspot.dart` | `group_settings_try_test`, `qr_join_lan_test`, `lan_sync_test`, `group_roles_*`, `groups_screen_test`, `group_management_test` | D1 both sides; own verdicts only; key header; viewer/left read-only; LAN only in active group; per-group freshness |
 | Settings, OFF, backup | `settings_screen.dart`, `providers.dart`, `off_client.dart` | `group_settings_try_test` (S7), `off_test` | OFF/ODbL attribution always present |
 | Shopping lists (S9) | `shopping/presentation/*`, `shopping/domain/shopping_scan.dart`, `repository_shopping.dart`, `scanner_tab.dart` | `shopping_lists_test`, `shopping_test` | `takenQty` local; finish reset; no prices/recipes/stock; group sync ADR-040 |
 | Try queue, reminders | `try_queue_page.dart`, `reminder_gateway.dart`, `reminder_coordinator.dart`, `settings_screen.dart` | `group_settings_try_test` (S4), `platform_invariants_test` | inexact alarms only; boot receiver; honest banners |

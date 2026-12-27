@@ -5,7 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:tastememory/core/models/models.dart';
 import 'package:tastememory/core/providers.dart';
-import 'package:tastememory/features/group/family_page.dart';
+import 'package:tastememory/features/group/group_page.dart';
 import 'package:tastememory/features/shopping/presentation/shopping_lists_page.dart';
 import 'package:tastememory/features/try_queue/try_queue_page.dart';
 import 'package:tastememory/features/verdict/presentation/product_card_screen.dart';
@@ -112,7 +112,7 @@ void main() {
     await tester.pumpWidget(
       wrapApp(
         h,
-        const FamilyPage(),
+        const GroupPage(),
         overrides: [
           settingsProvider.overrideWith((Ref ref) => pending.future.asStream()),
         ],
@@ -137,7 +137,7 @@ void main() {
     await tester.pumpWidget(
       wrapApp(
         h,
-        const FamilyPage(),
+        const GroupPage(),
         overrides: [
           authorsProvider.overrideWith(
             (Ref ref) => Stream<List<AuthorProfile>>.error(StateError('db down')),

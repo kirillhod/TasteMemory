@@ -13,7 +13,7 @@ import '../../core/ui/app_logo.dart';
 import '../../core/ui/readable_width.dart';
 import '../../core/sync_core/photo_archive.dart';
 import '../../l10n/generated/app_localizations.dart';
-import '../group/create_family_screen.dart';
+import '../group/create_group_screen.dart';
 import '../group/import_flow.dart';
 import '../group/import_preview_screen.dart';
 import '../../core/ui/app_error.dart';
@@ -49,7 +49,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
       unawaited(
         navigator.push(
           MaterialPageRoute<void>(
-            builder: (BuildContext context) => const CreateFamilyScreen(),
+            builder: (BuildContext context) => const CreateGroupScreen(),
           ),
         ),
       );

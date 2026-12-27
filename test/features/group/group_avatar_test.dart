@@ -3,7 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:tastememory/core/files/photo_picker.dart';
 import 'package:tastememory/core/models/models.dart';
 import 'package:tastememory/core/ui/profile_avatar.dart';
-import 'package:tastememory/features/group/family_page.dart';
+import 'package:tastememory/features/group/group_page.dart';
 import 'package:tastememory/features/group/group_profile_screen.dart';
 import 'package:tastememory/features/settings/settings_screen.dart';
 
@@ -25,7 +25,7 @@ void main() {
     final GroupManifest created = await h.repo.createGroup(name: 'Семья');
     h.photos.nextAvatar = avatarPng;
 
-    await tester.pumpWidget(wrapApp(h, const FamilyPage()));
+    await tester.pumpWidget(wrapApp(h, const GroupPage()));
     await settleDatabase(tester);
     expect(find.byTooltip('Изменить группу'), findsOneWidget);
     expect(
@@ -95,7 +95,7 @@ void main() {
     await h.onboard(withFamily: true, name: 'Я', emoji: '🙂');
     await h.repo.createGroup(name: 'Семья');
 
-    await tester.pumpWidget(wrapApp(h, const FamilyPage()));
+    await tester.pumpWidget(wrapApp(h, const GroupPage()));
     await settleDatabase(tester);
     await tester.tap(find.byTooltip('Изменить группу'));
     await tester.pumpAndSettle();

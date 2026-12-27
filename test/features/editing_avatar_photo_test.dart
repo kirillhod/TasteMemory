@@ -8,8 +8,8 @@ import 'package:tastememory/core/files/photo_picker.dart';
 import 'package:tastememory/core/models/models.dart';
 import 'package:tastememory/core/sync_core/photo_archive.dart';
 import 'package:tastememory/core/ui/profile_avatar.dart';
-import 'package:tastememory/features/group/create_family_screen.dart';
-import 'package:tastememory/features/group/family_page.dart';
+import 'package:tastememory/features/group/create_group_screen.dart';
+import 'package:tastememory/features/group/group_page.dart';
 import 'package:tastememory/features/manual/manual_add_screen.dart';
 import 'package:tastememory/features/manual/product_edit_screen.dart';
 import 'package:tastememory/features/settings/settings_screen.dart';
@@ -205,7 +205,7 @@ void main() {
       await h.onboard(withFamily: true, name: 'Я', emoji: '🙂');
       h.photos.nextAvatar = avatarPng;
 
-      await tester.pumpWidget(wrapApp(h, const CreateFamilyScreen()));
+      await tester.pumpWidget(wrapApp(h, const CreateGroupScreen()));
       await tester.pumpAndSettle();
 
       await tester.tap(find.text('Выбрать фото'));
@@ -241,7 +241,7 @@ void main() {
       await h.repo.putVerdict(productRef: product.ref, space: Space.group, value: VerdictValue.buy);
       h.files.exportResult = 'saved.zip';
 
-      await tester.pumpWidget(wrapApp(h, const FamilyPage()));
+      await tester.pumpWidget(wrapApp(h, const GroupPage()));
       await settleDatabase(tester);
       await tester.tap(find.byTooltip('Экспорт и импорт'));
       await tester.pumpAndSettle();
@@ -285,7 +285,7 @@ void main() {
       h.files.nextImportBytes = zip;
       h.files.nextImportName = 'group-with-photos.zip';
 
-      await tester.pumpWidget(wrapApp(h, const FamilyPage()));
+      await tester.pumpWidget(wrapApp(h, const GroupPage()));
       await settleDatabase(tester);
       await tester.tap(find.text('Импорт файла'));
       await tester.pumpAndSettle();
@@ -317,7 +317,7 @@ void main() {
       await h.repo.createGroup(name: 'Группа');
       await h.repo.updateProfile(name: 'Я', emoji: '🙂', avatar: avatarPng);
 
-      await tester.pumpWidget(wrapApp(h, const FamilyPage()));
+      await tester.pumpWidget(wrapApp(h, const GroupPage()));
       await settleDatabase(tester);
       expect(find.text('Группа'), findsWidgets);
       expect(

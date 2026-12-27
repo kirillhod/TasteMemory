@@ -9,8 +9,8 @@ import 'package:tastememory/core/models/models.dart';
 import 'package:tastememory/core/providers.dart';
 import 'package:tastememory/core/sync_core/export_format.dart';
 import 'package:tastememory/core/sync_core/invite.dart';
-import 'package:tastememory/features/group/create_family_screen.dart';
-import 'package:tastememory/features/group/family_page.dart';
+import 'package:tastememory/features/group/create_group_screen.dart';
+import 'package:tastememory/features/group/group_page.dart';
 import 'package:tastememory/features/group/import_preview_screen.dart';
 import 'package:tastememory/features/group/invite_screen.dart';
 import 'package:tastememory/features/settings/settings_screen.dart';
@@ -75,7 +75,7 @@ void main() {
       addTearDown(h.close);
       await h.onboard(withFamily: true);
 
-      await tester.pumpWidget(wrapApp(h, const CreateFamilyScreen()));
+      await tester.pumpWidget(wrapApp(h, const CreateGroupScreen()));
       await tester.pumpAndSettle();
 
       expect(find.text('Новая группа'), findsOneWidget);
@@ -173,7 +173,7 @@ void main() {
         note: 'мамино',
       );
 
-      await tester.pumpWidget(wrapApp(h, const CreateFamilyScreen()));
+      await tester.pumpWidget(wrapApp(h, const CreateGroupScreen()));
       await tester.pumpAndSettle();
       expect(find.text('База новой группы'), findsOneWidget);
       expect(find.text('Пустая'), findsOneWidget);
@@ -258,7 +258,7 @@ void main() {
         receivedAgo: const Duration(hours: 2),
       );
 
-      await tester.pumpWidget(wrapApp(h, const FamilyPage()));
+      await tester.pumpWidget(wrapApp(h, const GroupPage()));
       await settleDatabase(tester);
 
       expect(find.text('Моя семья'), findsWidgets);
@@ -308,7 +308,7 @@ void main() {
       await h.onboard(withFamily: true, name: 'Я');
       await h.repo.createGroup(name: 'Семья');
 
-      await tester.pumpWidget(wrapApp(h, const FamilyPage()));
+      await tester.pumpWidget(wrapApp(h, const GroupPage()));
       await settleDatabase(tester);
 
       final QrImageView qr = tester.widget<QrImageView>(find.byType(QrImageView));
@@ -347,7 +347,7 @@ void main() {
       await h.onboard(withFamily: false);
       h.files.nextImportContent = encodeExportBundle(foreignGroupBundle());
 
-      await tester.pumpWidget(wrapApp(h, const FamilyPage()));
+      await tester.pumpWidget(wrapApp(h, const GroupPage()));
       await settleDatabase(tester);
       expect(find.text('Групповая база'), findsOneWidget);
 
@@ -400,7 +400,7 @@ void main() {
         'exported_at': '2026-12-24T12:00:00.000Z',
       });
 
-      await tester.pumpWidget(wrapApp(h, const FamilyPage()));
+      await tester.pumpWidget(wrapApp(h, const GroupPage()));
       await settleDatabase(tester);
       await tester.tap(find.text('Импорт файла'));
       await tester.pumpAndSettle();
@@ -421,7 +421,7 @@ void main() {
       await h.onboard(withFamily: false);
       h.files.nextImportContent = '{broken json';
 
-      await tester.pumpWidget(wrapApp(h, const FamilyPage()));
+      await tester.pumpWidget(wrapApp(h, const GroupPage()));
       await settleDatabase(tester);
       await tester.tap(find.text('Импорт файла'));
       await tester.pumpAndSettle();

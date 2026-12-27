@@ -11,14 +11,14 @@ import 'widgets/profile_fields.dart';
 import '../../core/ui/app_error.dart';
 
 /// S6.1: group name + my profile → D1 consent → manifest stored locally → QR.
-class CreateFamilyScreen extends ConsumerStatefulWidget {
-  const CreateFamilyScreen({super.key});
+class CreateGroupScreen extends ConsumerStatefulWidget {
+  const CreateGroupScreen({super.key});
 
   @override
-  ConsumerState<CreateFamilyScreen> createState() => _CreateFamilyScreenState();
+  ConsumerState<CreateGroupScreen> createState() => _CreateGroupScreenState();
 }
 
-class _CreateFamilyScreenState extends ConsumerState<CreateFamilyScreen> {
+class _CreateGroupScreenState extends ConsumerState<CreateGroupScreen> {
   late final TextEditingController _groupName;
   late final TextEditingController _profileName;
   late final TextEditingController _emoji;

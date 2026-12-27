@@ -3,7 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:tastememory/core/data/setting_keys.dart';
 import 'package:tastememory/core/models/models.dart';
 import 'package:tastememory/core/sync_core/export_format.dart';
-import 'package:tastememory/features/group/create_family_screen.dart';
+import 'package:tastememory/features/group/create_group_screen.dart';
 import 'package:tastememory/features/onboarding/onboarding_screen.dart';
 
 import '../../support/test_harness.dart';
@@ -128,7 +128,7 @@ void main() {
     expect(await h.repo.isOnboarded(), isTrue);
     expect(await h.repo.getSetting(SettingKeys.defaultSpace), 'group');
     expect(await h.repo.readManifest(), isNull);
-    expect(find.byType(CreateFamilyScreen), findsOneWidget);
+    expect(find.byType(CreateGroupScreen), findsOneWidget);
     expect(find.text('Новая группа'), findsOneWidget);
     await unmountApp(tester);
   });
