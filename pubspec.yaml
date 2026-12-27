@@ -60,3 +60,7 @@ flutter:
     - LICENSE
     - NOTICE
     - assets/branding/logo.png
+
+patrol:
+  android:
+    package_name: com.kirillhod.tastememory
