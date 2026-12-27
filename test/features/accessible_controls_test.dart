@@ -85,4 +85,28 @@ void main() {
     semantics.dispose();
     await unmountApp(tester);
   });
+
+  testWidgets('product card keeps the verdict above OFF details', (WidgetTester tester) async {
+    useTallViewport(tester);
+    final TestHarness h = TestHarness();
+    addTearDown(h.close);
+    await h.onboard(withFamily: false);
+    await seedPersonalVerdict(
+      h,
+      gtin: '04605825007430',
+      name: 'Milk',
+      value: VerdictValue.buy,
+      stars: 3,
+    );
+    await h.repo.updateProduct(ref: '04605825007430', name: 'Milk', ingredients: 'Milk');
+
+    await tester.pumpWidget(wrapApp(h, const ProductCardScreen(productRef: '04605825007430')));
+    await settleDatabase(tester);
+
+    expect(
+      tester.getTopLeft(find.text('Мой вердикт')).dy,
+      lessThan(tester.getTopLeft(find.text('Состав и характеристики')).dy),
+    );
+    await unmountApp(tester);
+  });
 }

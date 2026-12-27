@@ -624,7 +624,6 @@ class _ProductCardScreenState extends ConsumerState<ProductCardScreen> {
               ),
             ],
           ),
-          _ProductDetailsCard(product: product),
           if (groupReadOnly) ...<Widget>[
             const SizedBox(height: 12),
             Container(
@@ -685,6 +684,7 @@ class _ProductCardScreenState extends ConsumerState<ProductCardScreen> {
               ],
             ),
           ],
+          _ProductDetailsCard(product: product),
           if (data.aliases.isNotEmpty) ...<Widget>[
             const SizedBox(height: 12),
             Text(l10n.cardAliasesTitle, style: theme.textTheme.labelLarge),
