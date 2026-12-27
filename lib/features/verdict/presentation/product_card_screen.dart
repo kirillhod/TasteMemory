@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -131,6 +132,7 @@ class _ProductCardScreenState extends ConsumerState<ProductCardScreen> {
         stars: stars,
         note: _noteText,
       );
+      unawaited(HapticFeedback.selectionClick());
       _savedNote = _noteText ?? '';
     } on Object catch (error) {
       _snack(error.toString());
@@ -294,6 +296,7 @@ class _ProductCardScreenState extends ConsumerState<ProductCardScreen> {
       return;
     }
     await ref.read(repositoryProvider).deleteVerdict(productRef: widget.productRef, space: space);
+    unawaited(HapticFeedback.selectionClick());
     _note.clear();
     _savedNote = '';
     _snack(l10n.cardVerdictDeleted);
