@@ -81,10 +81,13 @@ void main() {
       expect(find.text('Новая группа'), findsOneWidget);
       final List<TextField> fields = tester.widgetList<TextField>(find.byType(TextField)).toList();
       expect(fields[0].controller!.text, 'Группа');
-      expect(fields[1].controller!.text, 'Я');
+      expect(fields[1].controller!.text, '👥');
+      expect(fields[2].controller!.text, 'Я');
+      expect(fields[3].controller!.text, '🙂');
 
       await tester.enterText(find.byType(TextField).at(0), 'Наша семья');
-      await tester.enterText(find.byType(TextField).at(1), 'Кирилл');
+      await tester.enterText(find.byType(TextField).at(1), '🏠');
+      await tester.enterText(find.byType(TextField).at(2), 'Кирилл');
       await tester.pump();
       await tester.tap(find.text('Создать и показать приглашение'));
       await tester.pumpAndSettle();
@@ -106,6 +109,7 @@ void main() {
 
       final GroupManifest manifest = (await h.repo.readManifest())!;
       expect(manifest.name, 'Наша семья');
+      expect(manifest.emoji, '🏠');
       expect(manifest.members.single.name, 'Кирилл');
       expect(manifest.members.single.role, MemberRole.owner);
       expect(manifest.key, matches(RegExp(r'^[0-9a-f]{32}$')));

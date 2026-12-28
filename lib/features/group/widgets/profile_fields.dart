@@ -13,6 +13,7 @@ class GroupProfileFields extends StatelessWidget {
     required this.showNameError,
     required this.onAvatarChanged,
     required this.onChanged,
+    this.showAvatar = true,
   });
 
   final TextEditingController nameController;
@@ -21,6 +22,7 @@ class GroupProfileFields extends StatelessWidget {
   final bool showNameError;
   final ValueChanged<String?> onAvatarChanged;
   final VoidCallback onChanged;
+  final bool showAvatar;
 
   @override
   Widget build(BuildContext context) {
@@ -38,6 +40,7 @@ class GroupProfileFields extends StatelessWidget {
       onAvatarChanged: onAvatarChanged,
       onChanged: onChanged,
       showNote: true,
+      showAvatar: showAvatar,
     );
   }
 }

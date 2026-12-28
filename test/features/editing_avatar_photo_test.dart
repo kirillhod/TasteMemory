@@ -196,37 +196,50 @@ void main() {
       await unmountApp(tester);
     });
 
-    testWidgets('create group: pick an avatar from the gallery and store it in the manifest', (
-      WidgetTester tester,
-    ) async {
-      useTallViewport(tester);
-      final TestHarness h = TestHarness();
-      addTearDown(h.close);
-      await h.onboard(withFamily: true, name: 'Я', emoji: '🙂');
-      h.photos.nextAvatar = avatarPng;
+    testWidgets(
+      'create group: the avatar picker sets the group avatar and leaves my profile avatar alone',
+      (WidgetTester tester) async {
+        useTallViewport(tester);
+        final TestHarness h = TestHarness();
+        addTearDown(h.close);
+        await h.onboard(withFamily: true, name: 'Я', emoji: '🙂');
+        const String profileAvatar = 'data:image/png;base64,AAAA';
+        await h.repo.updateProfile(name: 'Я', emoji: '🙂', avatar: profileAvatar);
+        h.photos.nextAvatar = avatarPng;
 
-      await tester.pumpWidget(wrapApp(h, const CreateGroupScreen()));
-      await tester.pumpAndSettle();
+        await tester.pumpWidget(wrapApp(h, const CreateGroupScreen()));
+        await tester.pumpAndSettle();
 
-      await tester.tap(find.text('Выбрать фото'));
-      await tester.pumpAndSettle();
-      await tester.tap(find.text('Выбрать из галереи'));
-      await tester.pumpAndSettle();
-      expect(h.photos.lastAvatarSource, PhotoSource.gallery);
-      expect(find.text('Заменить фото'), findsOneWidget);
+        expect(find.text('Выбрать фото'), findsOneWidget);
+        expect(find.text('Заменить фото'), findsNothing);
+        await tester.tap(find.text('Выбрать фото'));
+        await tester.pumpAndSettle();
+        await tester.tap(find.text('Выбрать из галереи'));
+        await tester.pumpAndSettle();
+        expect(h.photos.lastAvatarSource, PhotoSource.gallery);
+        expect(find.text('Заменить фото'), findsOneWidget);
+        expect(
+          find.byWidgetPredicate(
+            (Widget w) => w is ProfileAvatar && w.avatar == avatarPng && w.emoji == '👥',
+          ),
+          findsOneWidget,
+        );
 
-      await tester.tap(find.text('Создать и показать приглашение'));
-      await tester.pumpAndSettle();
-      await tester.tap(find.text('Я понимаю, что эти данные станут доступны участникам группы'));
-      await tester.pumpAndSettle();
-      await tester.tap(find.widgetWithText(FilledButton, 'Продолжить'));
-      await tester.pumpAndSettle();
+        await tester.tap(find.text('Создать и показать приглашение'));
+        await tester.pumpAndSettle();
+        await tester.tap(find.text('Я понимаю, что эти данные станут доступны участникам группы'));
+        await tester.pumpAndSettle();
+        await tester.tap(find.widgetWithText(FilledButton, 'Продолжить'));
+        await tester.pumpAndSettle();
 
-      final GroupManifest manifest = (await h.repo.readManifest())!;
-      expect(manifest.members.single.avatar, avatarPng);
-      expect((await h.repo.myProfile())!.avatar, avatarPng);
-      await unmountApp(tester);
-    });
+        final GroupManifest manifest = (await h.repo.readManifest())!;
+        expect(manifest.avatar, avatarPng);
+        expect(manifest.emoji, kDefaultGroupEmoji);
+        expect(manifest.members.single.avatar, profileAvatar);
+        expect((await h.repo.myProfile())!.avatar, profileAvatar);
+        await unmountApp(tester);
+      },
+    );
 
     testWidgets('export with photos produces a ZIP with JSON + content-addressed photo', (
       WidgetTester tester,

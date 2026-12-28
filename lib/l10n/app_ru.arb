@@ -350,7 +350,7 @@
   "createGroupNameLabel": "Название группы",
   "createGroupNameDefault": "Группа",
   "createGroupProfileLabel": "Ваше имя в группе",
-  "createGroupEmojiLabel": "Эмодзи",
+  "createGroupEmojiLabel": "Ваш эмодзи",
   "createGroupSubmit": "Создать и показать приглашение",
   "createGroupNameRequired": "Введите название группы и ваше имя",
   "createGroupBaseTitle": "База новой группы",

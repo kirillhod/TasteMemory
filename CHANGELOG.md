@@ -3,6 +3,26 @@
 All release notes, verified build/test records and milestone history for TasteMemory.
 The product overview, setup and commands live in [README.md](README.md).
 
+## v0.48.4 - create-group avatar picker edits the group, not my profile
+
+On the «Новая группа» screen the avatar picker sat right under the group name
+and was actually the member-profile picker: choosing a photo saved it as my
+personal profile avatar (and the new group still got the default 👥 with no
+photo). The screen now has a proper group profile block (avatar photo, group
+name, group emoji) passed to `createGroup`, and the member block below keeps
+only my name and emoji («Ваше имя в группе», «Ваш эмодзи»); my personal avatar
+is edited in Settings and stays untouched. `AvatarEmojiFields` gained
+`showAvatar` (used by `GroupProfileFields`) so the shared fields can render
+name + emoji without a photo picker. Tests: `editing_avatar_photo_test`
+(create group: picker stores the group avatar in the manifest, my profile
+avatar unchanged), `group_settings_try_test` (create flow field order and
+group emoji saved). Verified (2026-12-28): `flutter analyze` clean; 480 tests
+green; APKs 0.48.4 built - per-ABI (`arm64-v8a`, `armeabi-v7a`, `x86_64`) and
+universal; `arm64-v8a` installed on the test phone (`versionName 0.48.4`,
+`versionCode 2078`) preserving data - launch clean (create-group avatar flow
+still to be checked by hand on device). Copies `TasteMemory-0.48.4-<abi>.apk`
+and `TasteMemory-0.48.4-universal.apk`.
+
 ## v0.48.3 - owner removes a member with all their group verdicts
 
 The active group owner now sees «Удалить из группы» in the member menu (also

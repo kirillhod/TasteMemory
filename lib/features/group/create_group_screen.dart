@@ -4,13 +4,16 @@ import 'package:material_ui/material_ui.dart';
 import '../../core/data/tastememory_repository.dart';
 import '../../core/models/models.dart';
 import '../../core/providers.dart';
+import '../../core/ui/app_error.dart';
+import '../../core/ui/avatar_emoji_fields.dart';
+import '../../core/ui/emoji_input.dart';
 import '../../l10n/generated/app_localizations.dart';
 import 'invite_screen.dart';
 import 'widgets/d1_dialog.dart';
 import 'widgets/profile_fields.dart';
-import '../../core/ui/app_error.dart';
 
-/// S6.1: group name + my profile → D1 consent → manifest stored locally → QR.
+/// S6.1: group profile (name, emoji, avatar) + my member profile → D1 consent
+/// → manifest stored locally → QR.
 class CreateGroupScreen extends ConsumerStatefulWidget {
   const CreateGroupScreen({super.key});
 
@@ -20,10 +23,10 @@ class CreateGroupScreen extends ConsumerStatefulWidget {
 
 class _CreateGroupScreenState extends ConsumerState<CreateGroupScreen> {
   late final TextEditingController _groupName;
+  late final TextEditingController _groupEmoji;
+  String? _groupAvatar;
   late final TextEditingController _profileName;
   late final TextEditingController _emoji;
-  String? _avatar;
-  bool _avatarChanged = false;
   bool _seeded = false;
   bool _error = false;
   bool _busy = false;
@@ -39,14 +42,15 @@ class _CreateGroupScreenState extends ConsumerState<CreateGroupScreen> {
     final AppLocalizations l10n = AppLocalizations.of(context);
     final AuthorProfile? me = ref.read(myProfileProvider);
     _groupName = TextEditingController(text: l10n.createGroupNameDefault);
+    _groupEmoji = TextEditingController(text: kDefaultGroupEmoji);
     _profileName = TextEditingController(text: me?.name ?? 'Я');
     _emoji = TextEditingController(text: me?.emoji ?? '🙂');
-    _avatar = me?.avatar;
   }
 
   @override
   void dispose() {
     _groupName.dispose();
+    _groupEmoji.dispose();
     _profileName.dispose();
     _emoji.dispose();
     super.dispose();
@@ -60,8 +64,9 @@ class _CreateGroupScreenState extends ConsumerState<CreateGroupScreen> {
     final ScaffoldMessengerState messenger = ScaffoldMessenger.of(context);
     final NavigatorState navigator = Navigator.of(context);
     final String groupName = _groupName.text.trim();
+    final String groupEmoji = normalizeEmoji(_groupEmoji.text, fallback: kDefaultGroupEmoji);
     final String profileName = _profileName.text.trim();
-    final String emoji = _emoji.text.trim().isEmpty ? '🙂' : _emoji.text.trim();
+    final String emoji = normalizeEmoji(_emoji.text);
     if (groupName.isEmpty || profileName.isEmpty) {
       setState(() => _error = true);
       return;
@@ -76,15 +81,13 @@ class _CreateGroupScreenState extends ConsumerState<CreateGroupScreen> {
     setState(() => _busy = true);
     try {
       final TasteMemoryRepository repo = ref.read(repositoryProvider);
-      if (_avatarChanged) {
-        await repo.updateProfile(name: profileName, emoji: emoji, avatar: _avatar);
-      } else {
-        await repo.updateProfile(name: profileName, emoji: emoji);
-      }
+      await repo.updateProfile(name: profileName, emoji: emoji);
       final GroupManifest manifest = await repo.createGroup(
         name: groupName,
         createNew: true,
         sourceGroupId: _sourceGroupId,
+        emoji: groupEmoji,
+        avatar: _groupAvatar,
       );
       if (!mounted) {
         return;
@@ -115,29 +118,36 @@ class _CreateGroupScreenState extends ConsumerState<CreateGroupScreen> {
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: <Widget>[
-          TextField(
-            controller: _groupName,
-            textCapitalization: TextCapitalization.sentences,
-            decoration: InputDecoration(
-              labelText: l10n.createGroupNameLabel,
-              errorText: _error && _groupName.text.trim().isEmpty ? l10n.createGroupNameRequired : null,
-            ),
-            onChanged: (_) {
+          // Group identity: avatar, name and emoji fallback of the new group.
+          AvatarEmojiFields(
+            nameController: _groupName,
+            nameLabel: l10n.createGroupNameLabel,
+            nameErrorText:
+                _error && _groupName.text.trim().isEmpty ? l10n.createGroupNameRequired : null,
+            nameTextCapitalization: TextCapitalization.sentences,
+            onNameChanged: () {
               if (_error) {
                 setState(() {});
               }
             },
+            emojiController: _groupEmoji,
+            emojiLabel: l10n.groupEmojiLabel,
+            fallbackEmoji: kDefaultGroupEmoji,
+            avatar: _groupAvatar,
+            onAvatarChanged: (String? value) => setState(() => _groupAvatar = value),
+            onChanged: () => setState(() {}),
+            showNote: true,
           ),
           const SizedBox(height: 16),
+          // My member profile in the group (name + emoji only; the avatar is
+          // the personal profile photo and is edited in Settings).
           GroupProfileFields(
             nameController: _profileName,
             emojiController: _emoji,
-            avatar: _avatar,
+            avatar: null,
+            showAvatar: false,
             showNameError: _error,
-            onAvatarChanged: (String? value) => setState(() {
-              _avatar = value;
-              _avatarChanged = true;
-            }),
+            onAvatarChanged: (_) {},
             onChanged: () => setState(() {}),
           ),
           if (groups.isNotEmpty) ...<Widget>[

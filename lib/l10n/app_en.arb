@@ -278,7 +278,7 @@
   "createGroupNameLabel": "Group name",
   "createGroupNameDefault": "Group",
   "createGroupProfileLabel": "Your name in the group",
-  "createGroupEmojiLabel": "Emoji",
+  "createGroupEmojiLabel": "Your emoji",
   "createGroupSubmit": "Create and show invite",
   "createGroupNameRequired": "Enter the group name and your name",
   "createGroupBaseTitle": "New group base",

@@ -1610,7 +1610,7 @@ abstract class AppLocalizations {
   /// No description provided for @createGroupEmojiLabel.
   ///
   /// In ru, this message translates to:
-  /// **'Эмодзи'**
+  /// **'Ваш эмодзи'**
   String get createGroupEmojiLabel;
 
   /// No description provided for @createGroupSubmit.

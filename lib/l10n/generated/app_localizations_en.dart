@@ -852,7 +852,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get createGroupProfileLabel => 'Your name in the group';
 
   @override
-  String get createGroupEmojiLabel => 'Emoji';
+  String get createGroupEmojiLabel => 'Your emoji';
 
   @override
   String get createGroupSubmit => 'Create and show invite';

@@ -853,7 +853,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get createGroupProfileLabel => 'Ваше имя в группе';
 
   @override
-  String get createGroupEmojiLabel => 'Эмодзи';
+  String get createGroupEmojiLabel => 'Ваш эмодзи';
 
   @override
   String get createGroupSubmit => 'Создать и показать приглашение';

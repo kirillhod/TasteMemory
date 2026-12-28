@@ -24,6 +24,7 @@ class AvatarEmojiFields extends StatelessWidget {
     this.emojiLabel,
     this.fallbackEmoji = kDefaultEmoji,
     this.showNote = false,
+    this.showAvatar = true,
     this.size = 56,
   });
 
@@ -39,6 +40,7 @@ class AvatarEmojiFields extends StatelessWidget {
   final String? emojiLabel;
   final String fallbackEmoji;
   final bool showNote;
+  final bool showAvatar;
   final double size;
 
   @override
@@ -51,17 +53,19 @@ class AvatarEmojiFields extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: <Widget>[
-        AvatarPicker(
-          emoji: emoji,
-          avatar: avatar,
-          onChanged: onAvatarChanged,
-          size: size,
-        ),
-        if (showNote) ...<Widget>[
-          const SizedBox(height: 4),
-          Text(l10n.avatarNote, style: theme.textTheme.bodySmall?.copyWith(height: 1.35)),
+        if (showAvatar) ...<Widget>[
+          AvatarPicker(
+            emoji: emoji,
+            avatar: avatar,
+            onChanged: onAvatarChanged,
+            size: size,
+          ),
+          if (showNote) ...<Widget>[
+            const SizedBox(height: 4),
+            Text(l10n.avatarNote, style: theme.textTheme.bodySmall?.copyWith(height: 1.35)),
+          ],
+          const SizedBox(height: 12),
         ],
-        const SizedBox(height: 12),
         Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: <Widget>[
