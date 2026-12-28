@@ -14,7 +14,8 @@ concurrency:
 
 jobs:
   analyze-and-test:
-    runs-on: ubuntu-latest
+    # Golden image baselines are rendered on Windows; Linux rasterization differs.
+    runs-on: windows-latest
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
