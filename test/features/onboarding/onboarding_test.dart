@@ -11,7 +11,9 @@ import '../../support/test_harness.dart';
 void main() {
   setUpAll(setUpTestHarness);
 
-  testWidgets('onboarding shows the value phrase and walks three steps', (WidgetTester tester) async {
+  testWidgets('"Только я" walks the three steps and finishes in exactly 3 taps', (
+    WidgetTester tester,
+  ) async {
     final TestHarness h = TestHarness();
     addTearDown(h.close);
     await tester.pumpWidget(wrapApp(h, const OnboardingScreen()));
@@ -31,21 +33,7 @@ void main() {
     expect(find.text('С кем вести базу?'), findsOneWidget);
     expect(find.text('Только я'), findsOneWidget);
     expect(find.text('С группой'), findsOneWidget);
-  });
 
-  testWidgets('"Только я" finishes onboarding in exactly 3 taps, without network or account', (
-    WidgetTester tester,
-  ) async {
-    final TestHarness h = TestHarness();
-    addTearDown(h.close);
-    await tester.pumpWidget(wrapApp(h, const OnboardingScreen()));
-    await tester.pumpAndSettle();
-
-    // Tap 1, tap 2, tap 3.
-    await tester.tap(find.text('Далее'));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('Продолжить'));
-    await tester.pumpAndSettle();
     await tester.tap(find.text('Только я'));
     await tester.pumpAndSettle();
 

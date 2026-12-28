@@ -5,32 +5,19 @@ import 'package:tastememory/features/scanner/domain/scan_formats.dart';
 
 void main() {
   group('fixed format set (SPEC §2 / S2)', () {
-    test('contains exactly EAN-13/8, UPC-A/E, DataMatrix and QR', () {
-      expect(kScanFormats, <BarcodeFormat>[
+    test('contains exactly EAN-13/8, UPC-A/E, DataMatrix and QR with short labels', () {
+      const List<BarcodeFormat> formats = <BarcodeFormat>[
         BarcodeFormat.ean13,
         BarcodeFormat.ean8,
         BarcodeFormat.upcA,
         BarcodeFormat.upcE,
         BarcodeFormat.dataMatrix,
         BarcodeFormat.qrCode,
-      ]);
-    });
-
-    test('does not include any other format', () {
+      ];
+      expect(kScanFormats, formats);
       for (final BarcodeFormat format in BarcodeFormat.values) {
-        final bool expected = const <BarcodeFormat>{
-          BarcodeFormat.ean13,
-          BarcodeFormat.ean8,
-          BarcodeFormat.upcA,
-          BarcodeFormat.upcE,
-          BarcodeFormat.dataMatrix,
-          BarcodeFormat.qrCode,
-        }.contains(format);
-        expect(isSupportedScanFormat(format), expected, reason: '$format');
+        expect(isSupportedScanFormat(format), formats.contains(format), reason: '$format');
       }
-    });
-
-    test('provides short labels', () {
       expect(scanFormatLabel(BarcodeFormat.ean13), 'EAN-13');
       expect(scanFormatLabel(BarcodeFormat.ean8), 'EAN-8');
       expect(scanFormatLabel(BarcodeFormat.upcA), 'UPC-A');

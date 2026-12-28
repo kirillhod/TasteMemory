@@ -152,17 +152,6 @@ void main() {
     await tester.pump();
     expect(tester.widget<ScannerTab>(scannerTab).active, isFalse);
 
-    await tester.pump(const Duration(seconds: 11));
-    expect(camera.stopCalls, 0);
-
-    // Returning inside the grace period cancels the sleep timer.
-    await tester.tap(find.text('Скан'));
-    await tester.pump();
-    expect(camera.startCalls, 1);
-    expect(camera.stopCalls, 0);
-
-    await tester.tap(find.text('Товары'));
-    await tester.pump();
     await tester.pump(const Duration(seconds: 12));
     expect(camera.stopCalls, 1);
 

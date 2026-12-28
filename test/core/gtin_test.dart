@@ -16,6 +16,8 @@ void main() {
       expect(validateGtin('96385075'), GtinError.badCheckDigit);
       expect(validateGtin('036000291453'), GtinError.badCheckDigit);
       expect(validateGtin('15449000000994'), GtinError.badCheckDigit);
+      expect(isValidGtin('5449000000996'), isTrue);
+      expect(isValidGtin('5449000000995'), isFalse);
     });
 
     test('rejects unsupported lengths', () {
@@ -48,10 +50,5 @@ void main() {
       expect(() => normalizeToGtin14('123'), throwsArgumentError);
       expect(() => normalizeToGtin14('abc'), throwsArgumentError);
     });
-  });
-
-  test('isValidGtin mirrors validateGtin', () {
-    expect(isValidGtin('5449000000996'), isTrue);
-    expect(isValidGtin('5449000000995'), isFalse);
   });
 }

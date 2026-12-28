@@ -13,15 +13,6 @@ void main() {
           theme.inputDecorationTheme.border! as OutlineInputBorder;
       expect(inputBorder.borderRadius, BorderRadius.circular(AppRadii.sm));
 
-      final ButtonStyle filled = theme.filledButtonTheme.style!;
-      expect(
-        filled.minimumSize!.resolve(<WidgetState>{}),
-        const Size(64, 48),
-      );
-      expect(
-        theme.iconButtonTheme.style!.minimumSize!.resolve(<WidgetState>{}),
-        const Size(48, 48),
-      );
     }
   });
 

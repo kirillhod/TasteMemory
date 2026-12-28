@@ -69,6 +69,17 @@ void main() {
     expect(found, hasLength(1));
     expect(found.single.product.name, contains('4777'));
     expect(sw.elapsedMilliseconds, lessThan(200));
+
+    final List<CatalogRow> red = buildCatalog(
+      products: products,
+      verdicts: verdicts,
+      myId: me,
+      space: Space.personal,
+      manifest: null,
+      filter: CatalogFilter.never,
+    );
+    expect(red, hasLength(2500));
+    expect(red.every((CatalogRow r) => r.myValue == VerdictValue.never), isTrue);
   });
 
   test('preview of a 5000-product personal backup stays under 2 s', () async {

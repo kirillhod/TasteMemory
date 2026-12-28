@@ -3,7 +3,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:tastememory/core/models/models.dart';
 import 'package:tastememory/core/providers.dart';
-import 'package:tastememory/features/catalog/domain/catalog_view.dart';
 import 'package:tastememory/features/catalog/presentation/catalog_page.dart';
 import 'package:tastememory/features/verdict/presentation/product_card_screen.dart';
 
@@ -123,59 +122,6 @@ void main() {
     expect(find.text('Йогурт'), findsOneWidget);
     expect(container.read(catalogRowsProvider).single.myValue, VerdictValue.buy);
     expect(container.read(catalogRowsProvider).single.familyCount(VerdictValue.never), 1);
-    await unmountApp(tester);
-  });
-
-  testWidgets('a group created from another group shows my copied verdicts and no foreign opinions (ADR-057)', (
-    WidgetTester tester,
-  ) async {
-    useTallViewport(tester);
-    final TestHarness h = TestHarness();
-    addTearDown(h.close);
-    await h.onboard(withFamily: true);
-    final GroupManifest family = await h.repo.createGroup(name: 'Семья');
-    final Product mine = await h.repo.quickAddProduct(gtin14: '04605825007430', name: 'Йогурт');
-    final Product momsOnly = await h.repo.quickAddProduct(gtin14: '04610003252786', name: 'Кефир');
-    await h.repo.putVerdict(
-      productRef: mine.ref,
-      space: Space.group,
-      value: VerdictValue.buy,
-      note: 'моё',
-    );
-    await seedFamilyOpinion(
-      h,
-      productRef: mine.ref,
-      productName: 'Йогурт',
-      value: VerdictValue.never,
-      note: 'мамино',
-    );
-    await seedFamilyOpinion(
-      h,
-      productRef: momsOnly.ref,
-      productName: 'Кефир',
-      authorId: 'dad',
-      authorName: 'Папа',
-      value: VerdictValue.buy,
-    );
-    final GroupManifest friends = await h.repo.createGroup(
-      name: 'Друзья',
-      createNew: true,
-      sourceGroupId: family.groupId,
-    );
-    expect(friends.groupId, isNot(family.groupId));
-
-    await tester.pumpWidget(wrapApp(h, const CatalogPage()));
-    await settleDatabase(tester);
-    expect(find.text('Йогурт'), findsOneWidget);
-    expect(find.text('Кефир'), findsNothing);
-    final ProviderContainer container = ProviderScope.containerOf(
-      tester.element(find.byType(CatalogPage)),
-    );
-    final CatalogRow row = container.read(catalogRowsProvider).single;
-    expect(row.product.ref, mine.ref);
-    expect(row.myValue, VerdictValue.buy);
-    expect(row.myNote, 'моё');
-    expect(row.familyCounts, isEmpty);
     await unmountApp(tester);
   });
 

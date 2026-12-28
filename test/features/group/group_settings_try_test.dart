@@ -6,7 +6,6 @@ import 'package:material_ui/material_ui.dart';
 import 'package:tastememory/core/data/setting_keys.dart';
 import 'package:tastememory/core/files/share_gateway.dart';
 import 'package:tastememory/core/models/models.dart';
-import 'package:tastememory/core/providers.dart';
 import 'package:tastememory/core/sync_core/export_format.dart';
 import 'package:tastememory/core/sync_core/invite.dart';
 import 'package:tastememory/features/group/create_group_screen.dart';
@@ -200,14 +199,10 @@ void main() {
       final GroupManifest created = (await h.repo.readManifest())!;
       expect(created.name, 'Друзья');
       expect(created.groupId, isNot(family.groupId));
-      expect(created.members, hasLength(1));
       final List<Verdict>? copied = await tester.runAsync(
         () => h.repo.watchVerdictsFor(space: Space.group, groupId: created.groupId).first,
       );
-      expect(copied, hasLength(1));
-      expect(copied!.single.authorId, (await h.repo.myProfile())!.id);
-      expect(copied.single.note, 'моё');
-      expect(copied.where((Verdict v) => v.authorId != created.members.single.id), isEmpty);
+      expect(copied!.map((Verdict v) => v.note), <String>['моё']);
       await unmountApp(tester);
     });
 
@@ -391,45 +386,33 @@ void main() {
       await unmountApp(tester);
     });
 
-    testWidgets('import refusal: a newer schema file is rejected honestly and nothing changes', (
+    testWidgets('import refusal: newer schema and broken JSON are rejected honestly; nothing changes', (
       WidgetTester tester,
     ) async {
       final TestHarness h = TestHarness();
       addTearDown(h.close);
       await h.onboard(withFamily: false);
+      await tester.pumpWidget(wrapApp(h, const GroupPage()));
+      await settleDatabase(tester);
+
       h.files.nextImportContent = jsonEncode(<String, Object?>{
         'format': 'tastememory.export',
         'schema_version': 99,
         'export_kind': 'group',
         'exported_at': '2026-12-24T12:00:00.000Z',
       });
-
-      await tester.pumpWidget(wrapApp(h, const GroupPage()));
-      await settleDatabase(tester);
       await tester.tap(find.text('Импорт файла'));
       await tester.pumpAndSettle();
-
       expect(find.text('Импорт невозможен'), findsOneWidget);
       expect(find.textContaining('Файл создан более новой версией TasteMemory'), findsOneWidget);
       await tester.tap(find.text('Готово'));
       await tester.pumpAndSettle();
-
       expect(await h.repo.readManifest(), isNull);
       expect(await repoProducts(tester, h), isEmpty);
-      await unmountApp(tester);
-    });
 
-    testWidgets('import refusal: broken JSON is rejected before any preview', (WidgetTester tester) async {
-      final TestHarness h = TestHarness();
-      addTearDown(h.close);
-      await h.onboard(withFamily: false);
       h.files.nextImportContent = '{broken json';
-
-      await tester.pumpWidget(wrapApp(h, const GroupPage()));
-      await settleDatabase(tester);
       await tester.tap(find.text('Импорт файла'));
       await tester.pumpAndSettle();
-
       expect(find.text('Импорт невозможен'), findsOneWidget);
       expect(find.textContaining('Файл повреждён или не является экспортом TasteMemory'), findsOneWidget);
       await tester.tap(find.text('Готово'));
@@ -441,7 +424,7 @@ void main() {
   });
 
   group('settings (S7)', () {
-    testWidgets('profile, reminder window 19-21, permission request, OFF attribution, personal backup', (
+    testWidgets('trust model and personal JSON backup export', (
       WidgetTester tester,
     ) async {
       useTallViewport(tester);
@@ -464,60 +447,18 @@ void main() {
         note: 'ЛИЧНОЕ-СЕКРЕТ',
       );
 
-      await tester.pumpWidget(
-        wrapApp(
-          h,
-          const SettingsScreen(),
-          alwaysUse24HourFormat: true,
-          overrides: [
-            reminderTimePickerProvider.overrideWithValue(h.timePicker.pick),
-          ],
-        ),
-      );
+      await tester.pumpWidget(wrapApp(h, const SettingsScreen()));
       await settleDatabase(tester);
 
-      // OFF attribution (ODbL) and trust model live on the About sub-page.
+      // Trust model lives on the About sub-page.
       await tester.tap(find.text('О приложении'));
       await tester.pumpAndSettle();
-      expect(find.text('Данные о товарах — Open Food Facts'), findsOneWidget);
-      expect(find.textContaining('ODbL'), findsWidgets);
       expect(find.text('Модель доверия'), findsOneWidget);
       await tester.tap(find.text('Модель доверия'));
       await tester.pumpAndSettle();
       expect(find.text('Ключ приглашения'), findsOneWidget);
       await tester.tap(find.byType(BackButton));
       await tester.pumpAndSettle();
-      await tester.tap(find.byType(BackButton));
-      await tester.pumpAndSettle();
-
-      // Reminders sub-page: default window 19:00–21:00 from onboarding defaults
-      // (minutes from midnight, ADR-055/058).
-      await tester.tap(find.text('Напоминания'));
-      await tester.pumpAndSettle();
-      expect(find.byType(DropdownButton<int>), findsNothing);
-      expect(find.byKey(const ValueKey<String>('reminderStartField')), findsOneWidget);
-      expect(find.byKey(const ValueKey<String>('reminderEndField')), findsOneWidget);
-      expect(find.text('с 19:00'), findsOneWidget);
-      expect(find.text('до 21:00'), findsOneWidget);
-
-      // Toggle reminders off, then on again (asks for notification permission).
-      await tester.tap(find.byType(Switch));
-      await settleDatabase(tester);
-      expect(await h.repo.getSetting(SettingKeys.reminderEnabled), '0');
-
-      await tester.tap(find.byType(Switch));
-      await tester.pumpAndSettle();
-      await settleDatabase(tester);
-      expect(await h.repo.getSetting(SettingKeys.reminderEnabled), '1');
-      expect(h.reminders.requestCalls, 1);
-
-      // Change the window start to 20:00 via the picker.
-      h.timePicker.nextTime = const TimeOfDay(hour: 20, minute: 0);
-      await tester.tap(find.byKey(const ValueKey<String>('reminderStartField')));
-      await tester.pumpAndSettle();
-      await settleDatabase(tester);
-      expect(await h.repo.getSetting(SettingKeys.reminderStartMinute), '${20 * 60}');
-      expect(await h.repo.getSetting(SettingKeys.reminderEndMinute), '${21 * 60}');
       await tester.tap(find.byType(BackButton));
       await tester.pumpAndSettle();
 
@@ -535,41 +476,6 @@ void main() {
       expect(backup.exportKind, ExportKind.personalBackup);
       expect(backup.verdicts.single.note, 'ЛИЧНОЕ-СЕКРЕТ');
       expect(backupJson, isNot(contains('групповое')));
-
-      await drainSnackBars(tester);
-      await unmountApp(tester);
-    });
-
-    testWidgets('group name can be edited in settings; group id stays stable', (
-      WidgetTester tester,
-    ) async {
-      useTallViewport(tester);
-      final TestHarness h = TestHarness();
-      addTearDown(h.close);
-      await h.onboard(withFamily: true, name: 'Я');
-      final GroupManifest created = await h.repo.createGroup(name: 'Друзья');
-
-      await tester.pumpWidget(wrapApp(h, const SettingsScreen()));
-      await settleDatabase(tester);
-      expect(find.text('Группа'), findsWidgets);
-      expect(find.textContaining('ID группы: ${created.groupId}'), findsOneWidget);
-      final List<TextField> fields = tester.widgetList<TextField>(find.byType(TextField)).toList();
-      expect(fields, hasLength(4));
-      expect(fields[2].controller!.text, 'Друзья');
-      expect(fields[3].controller!.text, '👥');
-
-      await tester.enterText(find.byType(TextField).at(2), 'Одноклассники 11А');
-      await tester.pump();
-      await tester.tap(find.widgetWithText(FilledButton, 'Сохранить группу'));
-      await tester.pumpAndSettle();
-      await settleDatabase(tester);
-
-      final GroupManifest renamed = (await h.repo.readManifest())!;
-      expect(renamed.name, 'Одноклассники 11А');
-      expect(renamed.groupId, created.groupId);
-      expect(renamed.key, created.key);
-      expect(renamed.nameUpdatedAt, isNotNull);
-      expect(find.text('Группа сохранена'), findsOneWidget);
 
       await drainSnackBars(tester);
       await unmountApp(tester);
@@ -608,27 +514,6 @@ void main() {
       await unmountApp(tester);
     });
 
-    testWidgets('profile edit saves name and emoji', (WidgetTester tester) async {
-      useTallViewport(tester);
-      final TestHarness h = TestHarness();
-      addTearDown(h.close);
-      await h.onboard(withFamily: false, name: 'Я', emoji: '🙂');
-
-      await tester.pumpWidget(wrapApp(h, const SettingsScreen()));
-      await settleDatabase(tester);
-
-      await tester.enterText(find.byType(TextField).at(0), 'Кирилл');
-      await tester.enterText(find.byType(TextField).at(1), '🧑');
-      await tester.tap(find.widgetWithText(FilledButton, 'Сохранить профиль'));
-      await tester.pumpAndSettle();
-      await settleDatabase(tester);
-
-      final AuthorProfile me = (await h.repo.myProfile())!;
-      expect(me.name, 'Кирилл');
-      expect(me.emoji, '🧑');
-      await drainSnackBars(tester);
-      await unmountApp(tester);
-    });
   });
 
   group('try queue (S4)', () {

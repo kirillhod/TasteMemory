@@ -125,7 +125,7 @@ void main() {
     final TestHarness h = TestHarness();
     addTearDown(h.close);
     await h.onboard(withFamily: true, name: 'Я', emoji: '🙂');
-    await h.repo.createGroup(name: 'Семья');
+    final GroupManifest created = await h.repo.createGroup(name: 'Семья');
 
     await tester.pumpWidget(wrapApp(h, const SettingsScreen()));
     await settleDatabase(tester);
@@ -134,16 +134,27 @@ void main() {
     expect(find.text('Эмодзи'), findsOneWidget);
     expect(find.text('Эмодзи группы'), findsOneWidget);
     expect(find.byType(ChoiceChip), findsNothing);
+    expect(find.textContaining('ID группы: ${created.groupId}'), findsOneWidget);
+    final List<TextField> fields = tester.widgetList<TextField>(find.byType(TextField)).toList();
+    expect(fields, hasLength(4));
+    expect(fields[2].controller!.text, 'Семья');
+    expect(fields[3].controller!.text, '👥');
 
-    await tester.ensureVisible(find.byType(TextField).at(3));
+    await tester.ensureVisible(find.byType(TextField).at(2));
     await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextField).at(2), 'Друзья');
     await tester.enterText(find.byType(TextField).at(3), '🎉');
     await tester.pump();
     await tester.tap(find.widgetWithText(FilledButton, 'Сохранить группу'));
     await tester.pumpAndSettle();
     await settleDatabase(tester);
-    expect((await h.repo.readManifest())!.emoji, '🎉');
-    expect((await h.repo.readManifest())!.name, 'Семья');
+    final GroupManifest renamed = (await h.repo.readManifest())!;
+    expect(renamed.emoji, '🎉');
+    expect(renamed.name, 'Друзья');
+    expect(renamed.groupId, created.groupId);
+    expect(renamed.key, created.key);
+    expect(renamed.nameUpdatedAt, isNotNull);
+    expect(find.text('Группа сохранена'), findsOneWidget);
 
     await drainSnackBars(tester);
     await unmountApp(tester);

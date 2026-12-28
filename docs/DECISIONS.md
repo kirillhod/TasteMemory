@@ -1543,7 +1543,7 @@ go to "Open questions". Do not repeat release notes here.
   dialogs are rounded `AppRadii.lg`, snackbars/chips use `AppRadii.sm`, app
   bars lose elevation shadows, list subtitles and `bodySmall`/`labelSmall` use
   `onSurfaceVariant`. Tests: `theme_components_test` checks the typography
-  scale and each component theme in light/dark; `ui_contrast_test` checks
+  scale and each component theme in light/dark; `accessible_visuals_test` checks
   semantic `success` contrast too. Version 0.37.0 (versionCode 2059/59).
 
 ## ADR-064. Group page hierarchy: bigger QR, one primary action per card (v0.38.0)

@@ -178,29 +178,25 @@ void main() {
     });
 
     test('warning, star and success colours pass AA on theme surfaces', () {
-      final ColorScheme light = AppTheme.light().colorScheme;
-      final ColorScheme dark = AppTheme.dark().colorScheme;
-      for (final Color color in <Color>[
-        AppSemanticColors.warningFor(Brightness.light),
-        AppSemanticColors.starFor(Brightness.light),
-        AppSemanticColors.successFor(Brightness.light),
-      ]) {
-        expect(
-          _contrast(color, light.surface),
-          greaterThanOrEqualTo(4.5),
-          reason: '$color on light surface',
-        );
-      }
-      for (final Color color in <Color>[
-        AppSemanticColors.warningFor(Brightness.dark),
-        AppSemanticColors.starFor(Brightness.dark),
-        AppSemanticColors.successFor(Brightness.dark),
-      ]) {
-        expect(
-          _contrast(color, dark.surface),
-          greaterThanOrEqualTo(4.5),
-          reason: '$color on dark surface',
-        );
+      for (final ThemeData theme in <ThemeData>[AppTheme.light(), AppTheme.dark()]) {
+        final ColorScheme scheme = theme.colorScheme;
+        for (final Color background in <Color>[
+          scheme.surface,
+          scheme.surfaceContainerHighest,
+          scheme.surfaceContainerHigh,
+        ]) {
+          for (final Color color in <Color>[
+            scheme.warning,
+            scheme.star,
+            scheme.success,
+          ]) {
+            expect(
+              _contrast(color, background),
+              greaterThanOrEqualTo(4.5),
+              reason: '$color on $background (${scheme.brightness})',
+            );
+          }
+        }
       }
       for (final AppAccent accent in AppAccent.values) {
         final ColorScheme scheme = AppTheme.light(accent: accent).colorScheme;
