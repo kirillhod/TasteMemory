@@ -331,9 +331,11 @@ panel with freshness, roles, leave/return, foreign group import, D1/D2 screens.
 owner request, without reconsidering the data model.
 
 **MVP Definition of Done:** all §5 criteria green; benchmark gate passed; §6 test plan
-passed; family pilot 2–4 weeks (≥2 members, sync via D ≥ once a week, queue actually
-used); D1/D2 at the right moments; no exact-alarm permission; RuStore + Play builds
-ready; crash-free ≥ 99 %.
+passed; D1/D2 at the right moments; no exact-alarm permission; open-source 1.0 release
+on GitHub: public repository, `v1.0.0` tag, owner-signed APKs and checksums in GitHub
+Releases, CI green, clickable GitHub Pages invites (ADR-081). The 2–4 week family pilot
+(≥2 members, sync via D ≥ once a week, queue actually used) and RuStore/Play builds are
+post-1.0 goals (owner decision 2026-12-28).
 
 ---
 

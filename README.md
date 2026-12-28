@@ -23,7 +23,8 @@ is exchanged, and a personal backup is saved only when you export one yourself.
   opinion is whose.
 - **Try queue** — a list of things to try, with an optional evening reminder.
 - **Groups** — keep a Personal space and several groups (family, friends); invite by
-  QR or file, sync over local Wi-Fi or exchange export files (ZIP with photos).
+  QR, a clickable link or file, sync over local Wi-Fi or exchange export files (ZIP with
+  photos).
 - **Product cards** — name, brand, photo, ingredients and other details; Open Food
   Facts is used when online, and your edits are kept.
 - **Shopping lists** — items from your catalog, quantities, "taken" progress and
@@ -32,6 +33,14 @@ is exchanged, and a personal backup is saved only when you export one yourself.
   weight) with a photo, and merge duplicates.
 - **Backup** — personal backup to a ZIP with photos or JSON (groups are not
   included); the app reminds you after 14 days without one.
+
+## Install
+
+Download the latest APK from
+[GitHub Releases](https://github.com/kirillhod/TasteMemory/releases/latest):
+`TasteMemory-<version>-arm64-v8a.apk` for modern phones or
+`TasteMemory-<version>-universal.apk` for any device. Checksums are included in the
+release.
 
 ## Try it
 
@@ -47,7 +56,12 @@ is exchanged, and a personal backup is saved only when you export one yourself.
 - **Android only** right now; iOS and web are planned from the same code.
 - **Sync is local only**: phones exchange data over the same Wi-Fi network or via
   export files; there is no cloud sync.
-- **No store listing yet** — builds are installed from APK files.
+- **Distributed via GitHub Releases** — APKs are installed manually; there is no
+  store listing yet.
+- **Some time-based and network cases depend on the device**: inexact reminders after
+  reboot can be delayed by OEM autostart settings; inverted (white-on-black) 2D codes
+  are not decoded; the hotspot fallback is not verified on routers with client
+  isolation. See [`docs/BACKLOG.md`](docs/BACKLOG.md) for the full list.
 
 ## Build from source
 
@@ -58,7 +72,11 @@ flutter pub get
 flutter build apk --release --split-per-abi   # or: flutter build apk --release
 ```
 
-The APKs appear in `build/app/outputs/flutter-apk/`.
+The APKs appear in `build/app/outputs/flutter-apk/`. Without a local signing key
+(`android/key.properties`, not committed) release builds use the debug key: a local
+build cannot update over a GitHub Release APK, and a different signing key changes the
+device identity (`authorId`, see `docs/DECISIONS.md` ADR-048). See
+[`CONTRIBUTING.md`](CONTRIBUTING.md) for development and test commands.
 
 ## Documentation
 
@@ -68,6 +86,8 @@ The APKs appear in `build/app/outputs/flutter-apk/`.
 - [docs/BACKLOG.md](docs/BACKLOG.md) — open work and known limitations
 - [docs/TEST_PLAN.md](docs/TEST_PLAN.md) — edge cases and how they are verified
 - [docs/archive/](docs/archive/README.md) — historical documents
+- [CONTRIBUTING.md](CONTRIBUTING.md) — development, tests and pull requests
+- [SECURITY.md](SECURITY.md) — reporting security issues
 
 All project documentation is in English.
 

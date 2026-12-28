@@ -19,7 +19,7 @@ Single place for everything **not done yet**. Rules:
 ## Live-device checks (cannot be automated, SPEC §11)
 
 Verified date: 2026-12-28 (Android 13 + Android 9 test phones; completed checks
-are recorded in [`CHANGELOG.md`](../CHANGELOG.md) v0.48.1). Open items:
+are recorded in the archived 0.x log and in [`CHANGELOG.md`](../CHANGELOG.md)). Open items:
 
 - [ ] Router with client isolation → LocalOnlyHotspot fallback (SPEC §6 #10) —
       skipped by owner 2026-12-27; implementation not live-verified.

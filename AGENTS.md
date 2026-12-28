@@ -21,7 +21,7 @@ to it. Do not copy version numbers, test counts or feature lists into other docs
 | `docs/DECISIONS.md` | Binding ADRs (`## ADR-0xx`, grep) + open questions to the owner. |
 | `docs/TEST_PLAN.md` | SPEC §6 edge cases → which test/device check verifies them. |
 | `docs/BACKLOG.md` | Everything not done yet: postponed, live-device checks, limitations. |
-| `CHANGELOG.md` | What shipped in each version (release notes, test/build history). |
+| `CHANGELOG.md` | Concise release notes for each public version (detailed 0.x build/test log archived). |
 | `README.md` | Product page for users; links, never duplicates the above. |
 | `docs/archive/` | Historical only; never load by default. |
 
@@ -33,32 +33,30 @@ App strings live in ARB (`lib/l10n/app_ru.arb` template + `app_en.arb`).
 - Version: `pubspec.yaml` + `kAppVersion` in `lib/core/app_info.dart` (bump together).
 - What shipped when → `CHANGELOG.md`. Open work and known limitations → `docs/BACKLOG.md`.
   Open questions → `docs/DECISIONS.md`. Do not restate them here.
-- Pre-release (ADR-047/077): DB schema v3; v1→v2 `onUpgrade` creates `product_origins`
+- Released (1.0, ADR-081): DB schema v3; v1→v2 `onUpgrade` creates `product_origins`
   idempotently, v2→v3 gives it the composite PK `(product_ref, space, group_id)` and
-  copies existing rows. Existing installs must keep their data: never change schema
-  without an `onUpgrade` step and a migration test.
-- Branch `main`; push only by owner.
+  copies existing rows. Keep existing data: never change schema without an `onUpgrade`
+  step and a migration test.
+- Branch `main`; push only by owner. CI runs analyze + tests; releases are signed APKs +
+  checksums in GitHub Releases; invites use GitHub Pages + App Links (ADR-081).
 
 ## 3. Scope guard (SPEC §1, §11)
 
-Deliberately NOT doing: stock/expiry, calories/health, public reviews, price comparison;
-S9 lists are narrow (no prices/recipes/stock, ADR-035).
-Without owner approval do NOT add: backend, accounts, analytics, ads, paid SDKs, cloud
-sync, OCR, encryption, dependencies outside SPEC §7. Approved deviations: `sqlite3`
-(not EOL `sqlite3_flutter_libs`), `path_provider` (ADR-015, Q6), `archive`+`crypto`
-(ADR-026). Offline-first: core works without network; network only `OffEnricher`,
-errors swallowed.
+Not doing: stock/expiry, calories/health, public reviews, price comparison; S9 lists are
+narrow (no prices/recipes/stock, ADR-035).
+Never add without owner approval: backend, accounts, analytics, ads, paid SDKs, cloud
+sync, OCR, encryption, deps outside SPEC §7 (approved deviations: `sqlite3`,
+`path_provider` ADR-015/Q6, `archive`+`crypto` ADR-026). Offline-first: core works
+without network; network only `OffEnricher`, errors swallowed.
 
 ## 4. Environment and build (Windows + PowerShell)
 
-- Flutter 3.50.4 / Dart 3.14.4 (not in PATH); JDK 21 (Android Studio JBR); Android SDK
-  with platforms 34–37, build-tools 36.1.0/37.0.0, NDK 28.2.13676358; a connected
-  Android device (API 24+) for camera/notifications/LAN checks.
-- **Never write caches/SDK/temp to the system drive** (ADR-019: keep them on another
-  drive). Machine-specific paths (Flutter, JDK, SDK, cache root) and the full env
-  preamble live in `AGENTS.local.md` in the repo root (gitignored, not public). If it
-  is absent, create it from this template and export it before EVERY command with
-  flutter/dart/gradle:
+- Flutter 3.50.4/Dart 3.14.4 (not in PATH); JDK 21 (Android Studio JBR); Android SDK
+  platforms 34–37, build-tools 36.1.0/37.0.0, NDK 28.2.13676358; a connected device
+  (API 24+) for camera/notifications/LAN checks.
+- **Never write caches/SDK/temp to the system drive** (ADR-019). Machine paths and the
+  full env preamble live in `AGENTS.local.md` (gitignored, not public); if absent,
+  recreate it from this template and export before EVERY flutter/dart/gradle command:
 
 ```powershell
 $env:PUB_CACHE='<cache>\pub-cache'
@@ -71,41 +69,34 @@ $env:JAVA_HOME='<jdk>'
 $env:Path="<flutter>\bin;$env:JAVA_HOME\bin;$env:Path"
 ```
 
-- Never copy/sync caches from the system drive or touch old copies. Missing SDK
-  packages only via `sdkmanager.bat --sdk_root=$env:ANDROID_HOME "<package>"` (keep
-  `ANDROID_HOME` on the non-system SDK or AGP writes into the system SDK).
-- **Do not combine `flutter analyze` and `flutter test` in one shell call** (the second
-  flutter process may hang). One call each. Redirect long output to the scratch dir
-  outside the repo (`AGENTS.local.md`) and read the tail; avoid long pipes (`| Select-String`) —
-  they buffer. If flutter/dart/java hangs: `Get-Process dart,dartaotruntime,flutter_tester |
-  Stop-Process -Force` (for `java` only your own gradle processes), then retry once.
-- `kotlin.incremental=false` in `android/gradle.properties` (Windows: pub cache and
-  project on different drives break Kotlin cache).
-  `flutter_local_notifications 23.2` needs `compileSdk = 37` + core library desugaring
-  (`desugar_jdk_libs:2.1.4`, targetSdk stays 36). `flutter_image_compress_common` applies
-  KGP (warning only). Release builds are signed from the gitignored
-  `android/key.properties` when present (owner upload keystore outside the repo,
-  commit `ac58de1`); absent it, the debug key is used.
+- Never copy/sync caches from the system drive. Missing SDK packages only via
+  `sdkmanager.bat --sdk_root=$env:ANDROID_HOME "<package>"` (keeps AGP off the system SDK).
+- **Never combine `flutter analyze` and `flutter test` in one shell call** (the second
+  process may hang). Redirect long output to the scratch dir and read the tail; avoid
+  long pipes. If flutter/dart/java hangs: `Get-Process dart,dartaotruntime,flutter_tester |
+  Stop-Process -Force` (only your own gradle java), retry once.
+- `kotlin.incremental=false` in `android/gradle.properties` (pub cache/project on
+  different drives break Kotlin cache). `flutter_local_notifications 23.2` needs
+  `compileSdk = 37` + desugaring (`desugar_jdk_libs:2.1.4`, targetSdk 36).
+  `flutter_image_compress_common` applies KGP (warning only). Release builds use the
+  gitignored `android/key.properties` upload keystore when present, else the debug key.
 
-Commands (using the preamble):
+Commands:
 
 ```powershell
 flutter pub get [--offline]      # new packages only with owner approval
 flutter gen-l10n                 # after ARB edits
 dart run build_runner build --delete-conflicting-outputs   # after model/drift edits
 flutter analyze                  # separate call, ~10 s
-flutter test --timeout 60s       # separate call, ~7 s; one file: flutter test test/... --timeout 60s
-flutter build apk --release [--split-per-abi]   # universal + per-ABI APKs
+flutter test --timeout 60s       # separate call; one file: flutter test test/... --timeout 60s
+flutter build apk --release [--split-per-abi]   # split/universal APKs
 adb install -r build\app\outputs\flutter-apk\app-arm64-v8a-release.apk
 ```
 
 Generated files are committed (`lib/l10n/generated/*`, `*.freezed.dart`, `*.g.dart`).
-`build.yaml`: `json_serializable.explicit_to_json: true` (nested freezed models are Map
-in `toJson()`; needed by import validation and `canonicalJson`).
-
-APK artifacts: `build/app/outputs/flutter-apk/app-<abi>-release.apk` and
-`app-release.apk`; release copies `TasteMemory-<version>-<abi|universal>.apk` sit next
-to them.
+`build.yaml` sets `json_serializable.explicit_to_json: true` (nested freezed maps for
+import/canonicalJson). APK artifacts: `build/app/outputs/flutter-apk/app-<abi>-release.apk`
+and `app-release.apk`; copies `TasteMemory-<version>-<abi|universal>.apk` sit next to them.
 
 ## 5. Architecture and model rules
 
@@ -135,26 +126,26 @@ Breaking any rule below is an invariant bug:
   `updatedAt`, blanks filled (ADR-041). `mergeManifest(local, incoming)`: own group keeps
   id/name/key, foreign authors
   added, foreign `owner` → `editor`; own group id takes the later name by
-  `name_updated_at`; no local group → adopt manifest, me as `owner`. Changing merge
-  rules requires updating `test/core/merge_test.dart` and `repository_invariants_test`.
+  `name_updated_at`; no local group → adopt manifest, me as `owner`. Merge rule changes
+  update `test/core/merge_test.dart` and `repository_invariants_test`.
 - **D4 `mergeProducts`:** manual products only (`gtin == null`); moves all authors'
   verdicts (same author+space conflict → higher version), aliases, try queue.
 - **D2 lock:** `lockVerdictToPersonal` = personal copy + group tombstone (both next
   version); repository sets `lock_warned`; dialog once.
 - **Code resolver:** EAN-13/8, UPC-A, UPC-E (→ UPC-A), DataMatrix AI 01 → GTIN-14 (AI 21
   dropped); EAN-13 prefix 2 / GTIN-14 indicator 2 → `WeightProductCode` (alias, D5);
-  QR `tastememory://invite?...` → `InviteQrCode` (never a product card); else
+  QR invite link (`https://kirillhod.github.io/TasteMemory/#...` or legacy
+  `tastememory://invite?...`) → `InviteQrCode` (never a product card); else
   `UnknownCode`. Unverified check digit is rejected.
-- **Settings:** `settings` table keys in `core/data/setting_keys.dart` (profile,
-  `app_language`, `app_accent`/`app_theme_mode`, reminder window 19–21, flags, manifests).
-  Never exported.
+- **Settings:** keys in `core/data/setting_keys.dart` (profile, language, theme/accent,
+  reminder window, flags, manifests); never exported.
 - **Group manifest:** `group_id` UUID v4, `name`, 128-bit hex `key`, `members`,
   `name_updated_at`; `updateGroupName` changes only name + timestamp, id/key stable.
-- **Profile/avatar:** `AuthorProfile.avatar` / `GroupMember.avatar` is an optional data URI
-  (compressed ≤256 px WebP, JPEG fallback), included in manifest and export; fallback
-  emoji. `updateProfile(avatar: ...)`: omitted = keep, `null` = remove. DB schema v1
-  (pre-release, ADR-047): `known_authors.avatar`, `products.photo_hash`/OFF details/
-  `user_edited`, `verdicts.group_id`, `group_freshness`, shopping tables/tombstones.
+- **Profile/avatar:** `AuthorProfile.avatar`/`GroupMember.avatar` optional data URI
+  (≤256 px WebP, JPEG fallback), in manifest/export; fallback emoji.
+  `updateProfile(avatar: ...)`: omitted keeps, `null` removes. Schema (ADR-047):
+  `known_authors.avatar`, `products.photo_hash`/OFF details/`user_edited`,
+  `verdicts.group_id`, `group_freshness`, shopping tables/tombstones.
 - **Group shopping lists (ADR-040):** list PK `id`, line key `(listId, productRef)`;
   `takenQty` local-only; merge by version + `canonicalJson`; group bundle only
   `space==group && groupId==manifest.groupId`; personal lists never exported.
@@ -164,11 +155,11 @@ Breaking any rule below is an invariant bug:
   `updatedAt` bumped. OFF fallback names "Product NNNN" only (localized in RU).
 - **Photo transfer (Q7/ADR-026):** `Product.photoHash` = SHA-256 of the local file;
   group JSON is metadata-only; ZIP (`photo_archive.dart`) = `tastememory-export.json` +
-  `photos/<sha256>.webp`; `importBundle(bundle, photos:)` stores `docs/photos/<hash>.<ext>`
-  and updates `photoPath` only if the winning `photoHash` matches; `collectPhotoBytes`
-  feeds export. Picking: `PhotoPicker.pickAndCompress/pickAvatar({source})`,
-  `PhotoSource.gallery|camera`, sheet `showPhotoSourceSheet`.
-- **Shopping lists (S9/ADR-035/055):** catalog items; personal lists never exported;
+  `photos/<sha256>.webp`; `importBundle(bundle, photos:)` stores `docs/photos/<hash>.<ext>`,
+  updates `photoPath` only if the winning `photoHash` matches; `collectPhotoBytes` feeds
+  export. Picking: `PhotoPicker.pickAndCompress/pickAvatar({source})` with
+  `PhotoSource.gallery|camera` and `showPhotoSourceSheet`.
+- **Shopping lists (S9/ADR-035/055):** catalog items; personal never exported;
   `takenQty` + `active_shopping_list_ids` local-only; multi-trip progress persists,
   finish resets only that list; D4 merge moves lines; no prices/recipes/stock.
 - **LAN/roles (ADR-028/029/034):** `buildAuthorExportBundle()` = my group verdicts only;
@@ -178,12 +169,11 @@ Breaking any rule below is an invariant bug:
   or rejoins; `group_manifests`, active `active_group_id`/`active_space`; `GroupsScreen`
   selects/renames/leaves/rejoins/removes (`updateGroupName/leaveGroup/rejoinGroup({groupId})`).
   Viewer/left are fully read-only (no verdicts, product edits, alias binding, deletion,
-  shopping trip/add/taken changes; ADR-077); `shareProduct` copies my verdict or adds a
-  target `product_origins` row for an unrated card to Personal/another writable group
-  (A product is visible where it has a verdict/tombstone or an explicit origin; ADR-077);
-  `updateMemberRole`; `removeGroupFromDevice` local (also freshness and group origins);
-  foreign import merges
-  into active group (S6.8); freshness per group (`group_freshness` table).
+  shopping changes; ADR-077); `shareProduct` copies my verdict or adds a target
+  `product_origins` row for an unrated card to Personal/another writable group (visible
+  with verdict/tombstone/origin; ADR-077); `updateMemberRole`; `removeGroupFromDevice`
+  local (also freshness and group origins); foreign import merges into active group
+  (S6.8); freshness per group (`group_freshness` table).
 - **Providers:** Riverpod 3 only — `NotifierProvider`/`Provider`/`StreamProvider`/
   `FutureProvider` (no legacy `StateProvider`). Whole-table drift streams + in-memory
   filtering are intentional at personal scale (1000 products < 200 ms).
@@ -191,13 +181,13 @@ Breaking any rule below is an invariant bug:
   `AppLocalizations` (ARB ru template + en; `flutter gen-l10n`). `HomeShell` keeps
   `IndexedStack` of 5 tabs (Products, Try, Scan, Lists, Group) via `homeTabProvider`;
   scanner stays mounted, camera on demand (Scan tab, 12 s sleep, background stop; ADR-027),
-  callbacks only when active/current and `_busy` false; `ScanDebouncer`; scanner always
+  callbacks only when active and not `_busy`; `ScanDebouncer`; scanner always
   dark (`AppTheme.dark()` + `ScannerColors`). S3 card: (a) my verdict, (b) 3 buttons,
   (c) unknown → `UnknownProductScreen`. Freshness > 24 h only foreign data of the active
   group; "left" from `manifest.member.leftAt`. `ManualAddScreen` pops `productRef`; caller
   opens card. OFF fire-and-forget; photos `image_picker` → `flutter_image_compress`
   (quality 80, ≤1024 px) → `docs/photos/`. Reminders: `ReminderWindow` any minute
-  (picker/labels follow device 12/24; default 19–21), `inexactAllowWhileIdle` at start;
+  (device 12/24; default 19–21), `inexactAllowWhileIdle` at start;
   no exact alarms/full-screen/foreground (test); texts follow `app_language`.
 
 Invariant tests: `test/data/repository_invariants_test.dart`, `test/core/merge_test.dart`,
@@ -216,13 +206,13 @@ camera/notifications/SAF/LAN live-device only (SPEC §11); fakes in tests.
 - **Search before read:** `grep` the symbol/class/test first, then `read` only the
   matching range (`offset`/`limit`). Don't read >300-line files whole unless the task
   touches most of it; for big files read the section and grep callers/tests.
-- **Never read whole** generated/build files: `*.freezed.dart`, `*.g.dart`,
-  `lib/l10n/generated/*`, `build/`, `.dart_tool/`, `android/.gradle/`; `pubspec.lock`
-  only via grep. Grep them for a signature or column.
+- **Never read whole** generated/build files (`*.freezed.dart`, `*.g.dart`,
+  `lib/l10n/generated/*`, `build/`, `.dart_tool/`, `android/.gradle/`; `pubspec.lock` only
+  via grep); grep for the signature or column.
 - **Shell output:** redirect long output to the scratch dir (`AGENTS.local.md`); read
   only the tail/failures. One invocation per analyze or test.
-- **One task = one session:** knowledge lives in repo docs, not chat history. Commit
-  after each logical step. Compaction is not a plan.
+- **One task = one session:** knowledge lives in repo docs, not chat. Commit after each
+  logical step; compaction is not a plan.
 - **Numbers that drift** are not hardcoded; run `tool/context_report.ps1` for counts
   and budgets (AGENTS.md ≤ 16 KB, CONTEXT_MAP.md ≤ 14 KB, test/AGENTS.md ≤ 3 KB).
   After doc edits run `tool/docs_check.ps1` (relative links, archive banners).
@@ -232,7 +222,7 @@ camera/notifications/SAF/LAN live-device only (SPEC §11); fakes in tests.
 - Conventional Commits (`feat(scope): …`, `fix(scope): …`, `chore: …`, `test: …`,
   `docs: …`, `refactor: …`). Small atomic commits, one per logical step. Branches
   `feat/<short>`, `fix/<short>`; no force-push to `main` without the owner's explicit
-  approval; push only by owner. Tags `v0.x` on milestones.
+  approval; push only by owner. Tags `v<version>` on milestones.
 - Never commit: keys, keystore/jks, `key.properties`, `local.properties`, build artifacts,
   secrets, personal data. Group keys are app data on the device.
 - **Deliver to phone:** user-visible changes end with a version bump (`pubspec.yaml`
