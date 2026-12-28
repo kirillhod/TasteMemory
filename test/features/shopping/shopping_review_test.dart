@@ -10,9 +10,9 @@ void main() {
   setUpTestHarness();
 
   Future<void> finishShopping(WidgetTester tester) async {
-    await tester.tap(find.byTooltip('Завершить покупки'));
+    await tester.tap(find.byTooltip('Finish shopping'));
     await tester.pumpAndSettle();
-    await tester.tap(find.widgetWithText(FilledButton, 'Завершить'));
+    await tester.tap(find.widgetWithText(FilledButton, 'Finish'));
     await tester.pumpAndSettle();
     await settleDatabase(tester);
   }
@@ -31,14 +31,14 @@ void main() {
       listId: list.id,
       productRef: bananas.ref,
       qtyNeeded: 1,
-      unit: 'шт',
+      unit: 'pcs',
     ))
         .item;
     final ShoppingItem orangeItem = (await h.repo.addShoppingItem(
       listId: list.id,
       productRef: oranges.ref,
       qtyNeeded: 2,
-      unit: 'шт',
+      unit: 'pcs',
     ))
         .item;
     // Existing verdict with stars/note must be preserved when changed in review.
@@ -57,8 +57,8 @@ void main() {
     await settleDatabase(tester);
 
     await finishShopping(tester);
-    expect(find.text('Покупки завершены'), findsOneWidget);
-    expect(find.textContaining('Куплено позиций: 2'), findsOneWidget);
+    expect(find.text('Shopping finished'), findsOneWidget);
+    expect(find.textContaining('Bought items: 2'), findsOneWidget);
 
     // Change the existing verdict in the review: stars and note are kept.
     await tester.tap(
@@ -84,7 +84,7 @@ void main() {
       tryItems.singleWhere((TryEntry e) => e.productRef == oranges.ref).status,
       TryStatus.pending,
     );
-    expect(find.text('Уже в «На пробу»'), findsOneWidget);
+    expect(find.text('Already in “To try”'), findsOneWidget);
 
     await tester.tap(
       find.byKey(ValueKey<String>('shoppingReviewVerdict-${oranges.ref}-buy')),
@@ -103,11 +103,11 @@ void main() {
     );
 
     // Done closes the review; the trip is finished and progress is reset.
-    await tester.tap(find.widgetWithText(FilledButton, 'Готово'));
+    await tester.tap(find.widgetWithText(FilledButton, 'Done'));
     await tester.pumpAndSettle();
     await settleDatabase(tester);
-    expect(find.text('Покупки завершены'), findsNothing);
-    expect(find.text('Покупка не начата'), findsOneWidget);
+    expect(find.text('Shopping finished'), findsNothing);
+    expect(find.text('Shopping not started'), findsOneWidget);
     await unmountApp(tester);
   });
 
@@ -129,7 +129,7 @@ void main() {
       listId: list.id,
       productRef: cheese.ref,
       qtyNeeded: 1,
-      unit: 'шт',
+      unit: 'pcs',
     ))
         .item;
     await h.repo.startShoppingList(list.id);
@@ -138,7 +138,7 @@ void main() {
     await tester.pumpWidget(wrapApp(h, ShoppingListScreen(listId: list.id)));
     await settleDatabase(tester);
     await finishShopping(tester);
-    expect(find.text('Покупки завершены'), findsOneWidget);
+    expect(find.text('Shopping finished'), findsOneWidget);
 
     await tester.tap(
       find.byKey(ValueKey<String>('shoppingReviewVerdict-${cheese.ref}-buy')),

@@ -175,7 +175,7 @@ void main() {
       stars: 5,
     );
     await alice.repo.setActiveSpace(Space.personal);
-    final Product privateProduct = await alice.repo.createManualProduct(name: 'Личное');
+    final Product privateProduct = await alice.repo.createManualProduct(name: 'Personal');
     await alice.repo.putVerdict(
       productRef: privateProduct.ref,
       space: Space.personal,

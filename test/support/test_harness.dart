@@ -444,7 +444,7 @@ class TestHarness {
   FakeLanSyncService lan = FakeLanSyncService();
   FakeHotspotService hotspot = FakeHotspotService();
 
-  Future<void> onboard({String name = 'Я', String emoji = '🙂', bool withFamily = false}) =>
+  Future<void> onboard({String name = 'Me', String emoji = '🙂', bool withFamily = false}) =>
       repo.completeOnboarding(name: name, emoji: emoji, withFamily: withFamily);
 
   Future<String> myId() async => (await repo.myProfile())!.id;
@@ -503,7 +503,7 @@ Widget wrapApp(
   bool reactiveTheme = false,
   ThemeMode themeMode = ThemeMode.light,
   bool? alwaysUse24HourFormat,
-  Locale locale = const Locale('ru'),
+  Locale locale = const Locale('en'),
 }) {
   Widget mediaBuilder(BuildContext context, Widget? child) {
     if (alwaysUse24HourFormat == null) {

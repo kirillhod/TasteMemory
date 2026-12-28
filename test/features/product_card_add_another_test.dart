@@ -53,7 +53,7 @@ void main() {
     await settleDatabase(tester);
 
     expect(find.byType(ProductCardScreen), findsOneWidget);
-    await tester.tap(find.text('Добавить ещё'));
+    await tester.tap(find.text('Add another'));
     await tester.pumpAndSettle();
     expect(find.byType(ProductCardScreen), findsNothing);
     expect(find.text('scanner'), findsOneWidget);
@@ -63,7 +63,7 @@ void main() {
       wrapApp(h, ProductCardScreen(productRef: product.ref)),
     );
     await settleDatabase(tester);
-    expect(find.text('Добавить ещё'), findsNothing);
+    expect(find.text('Add another'), findsNothing);
     await unmountApp(tester);
   });
 
@@ -91,17 +91,17 @@ void main() {
 
     await tester.enterText(find.byType(TextField), 'приторный');
     await tester.pump();
-    await tester.ensureVisible(find.text('Добавить ещё'));
-    await tester.tap(find.text('Добавить ещё'));
+    await tester.ensureVisible(find.text('Add another'));
+    await tester.tap(find.text('Add another'));
     await tester.pumpAndSettle();
-    expect(find.text('Несохранённая заметка'), findsOneWidget);
-    await tester.tap(find.text('Остаться'));
+    expect(find.text('Unsaved note'), findsOneWidget);
+    await tester.tap(find.text('Stay'));
     await tester.pumpAndSettle();
     expect(find.byType(ProductCardScreen), findsOneWidget);
 
-    await tester.tap(find.text('Добавить ещё'));
+    await tester.tap(find.text('Add another'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Не сохранять'));
+    await tester.tap(find.text('Discard'));
     await tester.pumpAndSettle();
     expect(find.byType(ProductCardScreen), findsNothing);
     await unmountApp(tester);

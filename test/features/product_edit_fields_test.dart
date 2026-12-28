@@ -20,7 +20,7 @@ void main() {
 
     await tester.pumpWidget(wrapApp(h, ProductCardScreen(productRef: product.ref)));
     await settleDatabase(tester);
-    await tester.tap(find.byTooltip('Редактировать товар'));
+    await tester.tap(find.byTooltip('Edit product'));
     await tester.pumpAndSettle();
     await settleDatabase(tester);
     expect(find.byType(ProductEditScreen), findsOneWidget);
@@ -32,18 +32,18 @@ void main() {
       await tester.enterText(field, value);
     }
 
-    await fill('Название товара', 'Мой сыр');
-    await fill('Бренд (необязательно)', 'Ферма');
-    await fill('Состав', 'Молоко, соль');
-    await fill('Аллергены', 'лактоза');
-    await fill('Вес', '300 г');
-    await fill('Категория', 'Сыры');
-    await fill('Производитель', 'Сыроварня');
-    await fill('Место производства', 'Тверь');
+    await fill('Product name', 'Мой сыр');
+    await fill('Brand (optional)', 'Ферма');
+    await fill('Ingredients', 'Молоко, соль');
+    await fill('Allergens', 'лактоза');
+    await fill('Weight', '300 г');
+    await fill('Category', 'Сыры');
+    await fill('Manufacturer', 'Сыроварня');
+    await fill('Place of manufacture', 'Тверь');
 
-    await tester.ensureVisible(find.text('Сохранить изменения'));
+    await tester.ensureVisible(find.text('Save changes'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Сохранить изменения'));
+    await tester.tap(find.text('Save changes'));
     await tester.pumpAndSettle();
     await settleDatabase(tester);
 
@@ -60,14 +60,14 @@ void main() {
     await drainSnackBars(tester);
 
     // Reopen and clear a few fields: empty inputs become null and stay cleared.
-    await tester.tap(find.byTooltip('Редактировать товар'));
+    await tester.tap(find.byTooltip('Edit product'));
     await tester.pumpAndSettle();
     await settleDatabase(tester);
-    await fill('Состав', '');
-    await fill('Аллергены', '');
-    await tester.ensureVisible(find.text('Сохранить изменения'));
+    await fill('Ingredients', '');
+    await fill('Allergens', '');
+    await tester.ensureVisible(find.text('Save changes'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Сохранить изменения'));
+    await tester.tap(find.text('Save changes'));
     await tester.pumpAndSettle();
     await settleDatabase(tester);
     stored = (await h.repo.productByRef(product.ref))!;
@@ -106,35 +106,35 @@ void main() {
 
     await tester.pumpWidget(wrapApp(h, ProductCardScreen(productRef: product.ref)));
     await settleDatabase(tester);
-    await tester.tap(find.byTooltip('Редактировать товар'));
+    await tester.tap(find.byTooltip('Edit product'));
     await tester.pumpAndSettle();
     await settleDatabase(tester);
     expect(find.byType(ProductEditScreen), findsOneWidget);
 
     // The save button is in the persistent bottom bar even without scrolling.
-    final Finder save = find.text('Сохранить изменения');
+    final Finder save = find.text('Save changes');
     expect(save, findsOneWidget);
     final Rect saveRect = tester.getRect(save);
     final Size viewport = tester.view.physicalSize / tester.view.devicePixelRatio;
     expect(saveRect.bottom, lessThanOrEqualTo(viewport.height));
 
     // Change the photo (no text edits) and press back: discard confirmation.
-    await tester.tap(find.text('Выбрать фото'));
+    await tester.tap(find.text('Choose photo'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Выбрать из галереи'));
+    await tester.tap(find.text('Choose from gallery'));
     await tester.pumpAndSettle();
-    expect(find.text('Заменить фото'), findsOneWidget);
+    expect(find.text('Replace photo'), findsOneWidget);
 
     await tester.tap(find.byType(BackButton));
     await tester.pumpAndSettle();
-    expect(find.text('Изменения карточки не сохранены. Выйти без сохранения?'), findsOneWidget);
-    await tester.tap(find.text('Остаться'));
+    expect(find.text('Product changes are not saved. Leave without saving?'), findsOneWidget);
+    await tester.tap(find.text('Stay'));
     await tester.pumpAndSettle();
     expect(find.byType(ProductEditScreen), findsOneWidget);
 
     await tester.tap(find.byType(BackButton));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Не сохранять'));
+    await tester.tap(find.text('Discard'));
     await tester.pumpAndSettle();
     await settleDatabase(tester);
     expect(find.byType(ProductEditScreen), findsNothing);
@@ -142,13 +142,13 @@ void main() {
     expect(stored.photoPath, isNull);
 
     // A clean screen leaves without a dialog.
-    await tester.tap(find.byTooltip('Редактировать товар'));
+    await tester.tap(find.byTooltip('Edit product'));
     await tester.pumpAndSettle();
     await settleDatabase(tester);
     expect(find.byType(ProductEditScreen), findsOneWidget);
     await tester.tap(find.byType(BackButton));
     await tester.pumpAndSettle();
-    expect(find.text('Изменения карточки не сохранены. Выйти без сохранения?'), findsNothing);
+    expect(find.text('Product changes are not saved. Leave without saving?'), findsNothing);
     expect(find.byType(ProductCardScreen), findsOneWidget);
 
     await unmountApp(tester);

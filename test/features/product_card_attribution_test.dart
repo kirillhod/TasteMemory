@@ -32,7 +32,7 @@ void main() {
     );
     await tester.pumpWidget(wrapApp(h, ProductCardScreen(productRef: offProduct.ref)));
     await settleDatabase(tester);
-    expect(find.text('Бренд, фото и характеристики: Open Food Facts (ODbL)'), findsOneWidget);
+    expect(find.text('Brand, photo and details: Open Food Facts (ODbL)'), findsOneWidget);
     await unmountApp(tester);
 
     // OFF product with a user-owned local photo: photo is no longer attributed to OFF.
@@ -54,8 +54,8 @@ void main() {
     );
     await tester.pumpWidget(wrapApp(h, ProductCardScreen(productRef: photoProduct.ref)));
     await settleDatabase(tester);
-    expect(find.text('Бренд и характеристики: Open Food Facts (ODbL)'), findsOneWidget);
-    expect(find.text('Бренд, фото и характеристики: Open Food Facts (ODbL)'), findsNothing);
+    expect(find.text('Brand and details: Open Food Facts (ODbL)'), findsOneWidget);
+    expect(find.text('Brand, photo and details: Open Food Facts (ODbL)'), findsNothing);
     await unmountApp(tester);
 
     // User-edited OFF product: only "some product data" is attributed.
@@ -74,7 +74,7 @@ void main() {
     await h.repo.updateProduct(ref: editedProduct.ref, name: 'Cheese', brand: 'My brand');
     await tester.pumpWidget(wrapApp(h, ProductCardScreen(productRef: editedProduct.ref)));
     await settleDatabase(tester);
-    expect(find.text('Часть данных о товаре: Open Food Facts (ODbL)'), findsOneWidget);
+    expect(find.text('Some product data: Open Food Facts (ODbL)'), findsOneWidget);
     await unmountApp(tester);
 
     // Manual product with hand-typed characteristics has no OFF attribution.

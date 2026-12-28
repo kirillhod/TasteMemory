@@ -25,7 +25,7 @@ class Harness {
   void advance(Duration d) => now = now.add(d);
 
   Future<Harness> start({
-    String name = 'Я',
+    String name = 'Me',
     String emoji = '🙂',
     bool withFamily = false,
   }) async {
@@ -116,7 +116,7 @@ void main() {
     });
 
     test('updateProfile also updates my member entry in the group manifest', () async {
-      final Harness h = await Harness().start(name: 'Я', emoji: '🙂', withFamily: true);
+      final Harness h = await Harness().start(name: 'Me', emoji: '🙂', withFamily: true);
       addTearDown(h.close);
       await h.repo.createGroup(name: 'Семья');
 
@@ -206,7 +206,7 @@ void main() {
     });
 
     test('putVerdict validates stars and writes only as the current profile', () async {
-      final Harness h = await Harness().start(name: 'Я');
+      final Harness h = await Harness().start(name: 'Me');
       addTearDown(h.close);
       final Product p = await h.repo.quickAddProduct(gtin14: gtinA, name: 'Йогурт');
 
@@ -389,7 +389,7 @@ void main() {
 
   group('D4: merge of manual duplicates', () {
     test('preserves verdicts of all authors, aliases and the try queue', () async {
-      final Harness h = await Harness().start(name: 'Я', withFamily: true);
+      final Harness h = await Harness().start(name: 'Me', withFamily: true);
       addTearDown(h.close);
       final GroupManifest group = await h.repo.createGroup(name: 'Семья');
       final Product keep = await h.repo.createManualProduct(name: 'Хлеб бородинский');
@@ -410,7 +410,7 @@ void main() {
       final ExportBundle bobBundle = bundle(
         manifest: withBob,
         authors: <AuthorProfile>[
-          AuthorProfile(id: (await h.repo.myProfile())!.id, name: 'Я'),
+          AuthorProfile(id: (await h.repo.myProfile())!.id, name: 'Me'),
           author('bob', name: 'Боб'),
         ],
         products: <Product>[(await h.repo.productByRef(drop.ref))!],
@@ -912,8 +912,8 @@ void main() {
       // the valid product from the same bundle must NOT appear in the database.
       final ExportBundle good = bundle(
         manifest: (await h.repo.readManifest())!,
-        authors: <AuthorProfile>[author('me', name: 'Я')],
-        products: <Product>[gtinProduct(gtinB, name: 'Новый товар')],
+        authors: <AuthorProfile>[author('me', name: 'Me')],
+        products: <Product>[gtinProduct(gtinB, name: 'New product')],
         verdicts: <Verdict>[verdict(author: 'me', productRef: gtinB)],
       );
       final ExportBundle tampered = good.copyWith(
@@ -938,7 +938,7 @@ void main() {
     });
 
     test('foreign group: authors merge into my group, authorship is preserved, preview is honest', () async {
-      final Harness h = await Harness().start(name: 'Я', withFamily: true);
+      final Harness h = await Harness().start(name: 'Me', withFamily: true);
       addTearDown(h.close);
       final GroupManifest mine = await h.repo.createGroup(name: 'Моя семья');
       final Product mineProduct = await h.repo.quickAddProduct(gtin14: gtinA, name: 'Йогурт');
@@ -1037,7 +1037,7 @@ void main() {
     });
 
     test('importing a group when I have no group adopts it and adds me as owner', () async {
-      final Harness h = await Harness().start(name: 'Я');
+      final Harness h = await Harness().start(name: 'Me');
       addTearDown(h.close);
       final GroupManifest foreign = manifest(
         groupId: 'foreign',
@@ -1061,7 +1061,7 @@ void main() {
       expect(adopted.groupId, 'foreign');
       expect(adopted.members, hasLength(2));
       expect(
-        adopted.members.singleWhere((GroupMember m) => m.name == 'Я').role,
+        adopted.members.singleWhere((GroupMember m) => m.name == 'Me').role,
         MemberRole.owner,
       );
       expect(adopted.members.singleWhere((GroupMember m) => m.id == 'other').role, MemberRole.owner);
@@ -1108,7 +1108,7 @@ void main() {
 
   group('freshness (> 24 h) and catalog', () {
     test('family author becomes stale only after more than 24 hours', () async {
-      final Harness h = await Harness().start(name: 'Я', withFamily: true);
+      final Harness h = await Harness().start(name: 'Me', withFamily: true);
       addTearDown(h.close);
       final GroupManifest mine = await h.repo.createGroup(name: 'Семья');
       final ExportBundle b = bundle(
@@ -1119,7 +1119,7 @@ void main() {
           ],
         ),
         authors: <AuthorProfile>[
-          AuthorProfile(id: (await h.repo.myProfile())!.id, name: 'Я'),
+          AuthorProfile(id: (await h.repo.myProfile())!.id, name: 'Me'),
           author('mom', name: 'Мама', emoji: '👩'),
         ],
         products: <Product>[gtinProduct(gtinA, name: 'Йогурт')],
@@ -1142,7 +1142,7 @@ void main() {
       h.advance(const Duration(minutes: 1));
       expect(isStaleAuthor(momProfile, h.now), isTrue);
       // My own profile has no freshness timestamp → never stale.
-      expect(isStaleAuthor(authors.singleWhere((AuthorProfile a) => a.name == 'Я'), h.now), isFalse);
+      expect(isStaleAuthor(authors.singleWhere((AuthorProfile a) => a.name == 'Me'), h.now), isFalse);
     });
 
   });
@@ -1187,8 +1187,8 @@ void main() {
       await h.repo.bindCode(code: '2010003007911', productRef: p.ref, kind: CodeKind.weight);
       await h.repo.addTryItem(p.ref);
       final ShoppingList list = await h.repo.createShoppingList(name: 'На неделю');
-      await h.repo.addShoppingItem(listId: list.id, productRef: p.ref, qtyNeeded: 1, unit: 'шт');
-      await h.repo.addShoppingItem(listId: list.id, productRef: other.ref, qtyNeeded: 1, unit: 'шт');
+      await h.repo.addShoppingItem(listId: list.id, productRef: p.ref, qtyNeeded: 1, unit: 'pcs');
+      await h.repo.addShoppingItem(listId: list.id, productRef: other.ref, qtyNeeded: 1, unit: 'pcs');
 
       await h.repo.deleteProduct(p.ref);
 
@@ -1222,13 +1222,13 @@ void main() {
         listId: personalList.id,
         productRef: p.ref,
         qtyNeeded: 1,
-        unit: 'шт',
+        unit: 'pcs',
       );
       await h.repo.addShoppingItem(
         listId: groupList.id,
         productRef: p.ref,
         qtyNeeded: 1,
-        unit: 'шт',
+        unit: 'pcs',
       );
 
       // Delete in Personal: group verdict, group list line and product stay.

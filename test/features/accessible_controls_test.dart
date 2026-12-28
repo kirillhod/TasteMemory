@@ -49,9 +49,9 @@ void main() {
     await tester.pumpWidget(wrapApp(h, const CatalogPage()));
     await settleDatabase(tester);
 
-    expect(find.text('Пока пусто'), findsOneWidget);
-    expect(find.text('Сканировать товар'), findsOneWidget);
-    await tester.tap(find.text('Сканировать товар'));
+    expect(find.text('Nothing here yet'), findsOneWidget);
+    expect(find.text('Scan a product'), findsOneWidget);
+    await tester.tap(find.text('Scan a product'));
     await tester.pump();
     final ProviderContainer container = ProviderScope.containerOf(
       tester.element(find.byType(CatalogPage)),
@@ -93,10 +93,10 @@ void main() {
     expect(tester.getSize(minusButton).height, greaterThanOrEqualTo(48));
     expect(tester.getSize(plusButton).width, greaterThanOrEqualTo(48));
     expect(tester.getSize(plusButton).height, greaterThanOrEqualTo(48));
-    expect(find.byTooltip('Уменьшить количество'), findsOneWidget);
-    expect(find.byTooltip('Увеличить количество'), findsOneWidget);
-    expect(tester.getSemantics(minusButton).getSemanticsData().tooltip, 'Уменьшить количество');
-    expect(tester.getSemantics(plusButton).getSemanticsData().tooltip, 'Увеличить количество');
+    expect(find.byTooltip('Decrease quantity'), findsOneWidget);
+    expect(find.byTooltip('Increase quantity'), findsOneWidget);
+    expect(tester.getSemantics(minusButton).getSemanticsData().tooltip, 'Decrease quantity');
+    expect(tester.getSemantics(plusButton).getSemanticsData().tooltip, 'Increase quantity');
     expect(tester.takeException(), isNull);
 
     semantics.dispose();
@@ -120,18 +120,18 @@ void main() {
 
     await tester.pumpWidget(wrapApp(h, const ProductCardScreen(productRef: '04605825007430')));
     await settleDatabase(tester);
-    await tester.ensureVisible(find.byTooltip('Оценка 1 из 5'));
+    await tester.ensureVisible(find.byTooltip('Rate 1 out of 5'));
     await tester.pumpAndSettle();
 
-    expect(find.byTooltip('Оценка 1 из 5'), findsOneWidget);
-    expect(find.byTooltip('Оценка 5 из 5'), findsOneWidget);
+    expect(find.byTooltip('Rate 1 out of 5'), findsOneWidget);
+    expect(find.byTooltip('Rate 5 out of 5'), findsOneWidget);
     final Finder starButton = find.ancestor(
-      of: find.byTooltip('Оценка 4 из 5'),
+      of: find.byTooltip('Rate 4 out of 5'),
       matching: find.byType(IconButton),
     );
     expect(tester.getSize(starButton).width, greaterThanOrEqualTo(48));
     expect(tester.getSize(starButton).height, greaterThanOrEqualTo(48));
-    expect(tester.getSemantics(starButton).getSemanticsData().tooltip, 'Оценка 4 из 5');
+    expect(tester.getSemantics(starButton).getSemanticsData().tooltip, 'Rate 4 out of 5');
 
     semantics.dispose();
     await unmountApp(tester);
@@ -154,10 +154,10 @@ void main() {
     await tester.pumpWidget(wrapApp(h, ShoppingListScreen(listId: list.id)));
     await settleDatabase(tester);
 
-    expect(find.byTooltip('Начать покупки'), findsNothing);
-    final Finder finish = find.byTooltip('Завершить покупки');
+    expect(find.byTooltip('Start shopping'), findsNothing);
+    final Finder finish = find.byTooltip('Finish shopping');
     expect(finish, findsOneWidget);
-    expect(find.text('Завершить покупки'), findsOneWidget);
+    expect(find.text('Finish shopping'), findsOneWidget);
     expect(tester.getCenter(finish).dy, greaterThan(640 * 0.65));
     expect(tester.getSize(find.byType(FilledButton)), isNotNull);
     expect(tester.takeException(), isNull);
@@ -187,8 +187,8 @@ void main() {
     await tester.pumpWidget(wrapApp(h, ShoppingListScreen(listId: list.id)));
     await settleDatabase(tester);
 
-    final Finder finish = find.byTooltip('Завершить покупки');
-    final Finder add = find.byTooltip('Добавить товар');
+    final Finder finish = find.byTooltip('Finish shopping');
+    final Finder add = find.byTooltip('Add item');
     expect(finish, findsOneWidget);
     expect(add, findsOneWidget);
     expect(tester.getSize(finish).height, greaterThanOrEqualTo(48));
@@ -217,8 +217,8 @@ void main() {
     await settleDatabase(tester);
 
     expect(
-      tester.getTopLeft(find.text('Мой вердикт')).dy,
-      lessThan(tester.getTopLeft(find.text('Состав и характеристики')).dy),
+      tester.getTopLeft(find.text('My verdict')).dy,
+      lessThan(tester.getTopLeft(find.text('Ingredients and details')).dy),
     );
     await unmountApp(tester);
   });
@@ -236,12 +236,12 @@ void main() {
     await settleDatabase(tester);
     expect(find.text('Yogurt'), findsOneWidget);
 
-    await tester.tap(find.byTooltip('Убрать'));
+    await tester.tap(find.byTooltip('Remove'));
     await tester.pumpAndSettle();
     await settleDatabase(tester);
     expect(find.text('Yogurt'), findsNothing);
 
-    await tester.tap(find.text('Отменить'));
+    await tester.tap(find.text('Undo'));
     await tester.pumpAndSettle();
     await settleDatabase(tester);
     expect(find.text('Yogurt'), findsOneWidget);
@@ -268,22 +268,22 @@ void main() {
 
     await tester.pumpWidget(wrapApp(h, const ProductCardScreen(productRef: '04605825007430')));
     await settleDatabase(tester);
-    expect(find.text('Мой вердикт'), findsOneWidget);
+    expect(find.text('My verdict'), findsOneWidget);
 
-    await tester.ensureVisible(find.text('Удалить вердикт'));
+    await tester.ensureVisible(find.text('Delete verdict'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Удалить вердикт'));
+    await tester.tap(find.text('Delete verdict'));
     await tester.pumpAndSettle();
-    await tester.tap(find.widgetWithText(FilledButton, 'Удалить'));
+    await tester.tap(find.widgetWithText(FilledButton, 'Delete'));
     await tester.pumpAndSettle();
     await settleDatabase(tester);
-    expect(find.text('Вердикт удалён'), findsOneWidget);
-    expect(find.text('Мой вердикт'), findsNothing);
+    expect(find.text('Verdict deleted'), findsOneWidget);
+    expect(find.text('My verdict'), findsNothing);
 
-    await tester.tap(find.text('Отменить'));
+    await tester.tap(find.text('Undo'));
     await tester.pumpAndSettle();
     await settleDatabase(tester);
-    expect(find.text('Мой вердикт'), findsOneWidget);
+    expect(find.text('My verdict'), findsOneWidget);
     final List<Verdict> restored = await repoVerdicts(tester, h);
     expect(restored.single.value, VerdictValue.buy);
     expect(restored.single.stars, 3);
@@ -316,13 +316,13 @@ void main() {
     await settleDatabase(tester);
     await tester.tap(find.text('Bananas'));
     await tester.pumpAndSettle();
-    await tester.ensureVisible(find.text('Удалить из списка'));
-    await tester.tap(find.text('Удалить из списка'));
+    await tester.ensureVisible(find.text('Remove from list'));
+    await tester.tap(find.text('Remove from list'));
     await tester.pumpAndSettle();
     await settleDatabase(tester);
     expect(find.text('Bananas'), findsNothing);
 
-    await tester.tap(find.text('Отменить'));
+    await tester.tap(find.text('Undo'));
     await tester.pumpAndSettle();
     await settleDatabase(tester);
     expect(find.text('Bananas'), findsOneWidget);

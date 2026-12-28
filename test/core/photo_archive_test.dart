@@ -20,8 +20,8 @@ void main() {
   ExportBundle groupBundle({String? photoHash}) => ExportBundle(
     exportedAt: t0,
     exportKind: ExportKind.group,
-    manifest: manifest(members: <GroupMember>[member('me', name: 'Я', role: MemberRole.owner)]),
-    authors: <AuthorProfile>[author('me', name: 'Я')],
+    manifest: manifest(members: <GroupMember>[member('me', name: 'Me', role: MemberRole.owner)]),
+    authors: <AuthorProfile>[author('me', name: 'Me')],
     products: <Product>[
       gtinProduct(gtinA, name: 'Йогурт').copyWith(
         photoPath: '/old-device/photos/photo.webp',

@@ -72,9 +72,9 @@ void main() {
     final List<String?> labels = bar.destinations
         .map((Widget d) => (d as NavigationDestination).label)
         .toList();
-    expect(labels, <String>['Товары', 'На пробу', 'Скан', 'Списки', 'Группа']);
+    expect(labels, <String>['Products', 'To try', 'Scan', 'Lists', 'Group']);
 
-    await tester.tap(find.text('Скан'));
+    await tester.tap(find.text('Scan'));
     await tester.pump();
     expect(camera.startCalls, 1);
 
@@ -103,7 +103,7 @@ void main() {
     for (int i = 0; i < 6; i++) {
       await tester.pump(const Duration(milliseconds: 20));
     }
-    await tester.tap(find.text('Скан'));
+    await tester.tap(find.text('Scan'));
     await tester.pump();
     expect(camera.startCalls, 1);
 
@@ -143,12 +143,12 @@ void main() {
     expect(camera.startCalls, 0);
     expect(tester.widget<ScannerTab>(scannerTab).active, isFalse);
 
-    await tester.tap(find.text('Скан'));
+    await tester.tap(find.text('Scan'));
     await tester.pump();
     expect(tester.widget<ScannerTab>(scannerTab).active, isTrue);
     expect(camera.startCalls, 1);
 
-    await tester.tap(find.text('Товары'));
+    await tester.tap(find.text('Products'));
     await tester.pump();
     expect(tester.widget<ScannerTab>(scannerTab).active, isFalse);
 
@@ -156,7 +156,7 @@ void main() {
     expect(camera.stopCalls, 1);
 
     // After sleeping, opening the Scan tab again starts the camera again.
-    await tester.tap(find.text('Скан'));
+    await tester.tap(find.text('Scan'));
     await tester.pump();
     expect(camera.startCalls, 2);
 
@@ -200,7 +200,7 @@ void main() {
     for (int i = 0; i < 6; i++) {
       await tester.pump(const Duration(milliseconds: 20));
     }
-    await tester.tap(find.text('Скан'));
+    await tester.tap(find.text('Scan'));
     await tester.pump();
     expect(camera.startCalls, 1);
 

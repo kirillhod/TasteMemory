@@ -52,18 +52,18 @@ void main() {
     await tester.pumpWidget(wrapApp(bob, JoinGroupScreen(invite: invite)));
     await tester.pumpAndSettle();
 
-    expect(find.text('Вход в группу'), findsOneWidget);
+    expect(find.text('Join group'), findsNWidgets(2));
     expect(find.text('Семья'), findsOneWidget);
-    expect(find.text('Войти в группу'), findsOneWidget);
+    expect(find.widgetWithText(FilledButton, 'Join group'), findsOneWidget);
 
-    await tester.tap(find.widgetWithText(FilledButton, 'Войти в группу'));
+    await tester.tap(find.widgetWithText(FilledButton, 'Join group'));
     await tester.pumpAndSettle();
     // D1 consent is required before anything is stored.
-    expect(find.text('Что увидят другие'), findsOneWidget);
+    expect(find.text('What others will see'), findsOneWidget);
     expect(await bob.repo.readManifest(), isNull);
-    await tester.tap(find.text('Я понимаю, что эти данные станут доступны участникам группы'));
+    await tester.tap(find.text('I understand that this data will be available to the group members'));
     await tester.pumpAndSettle();
-    await tester.tap(find.widgetWithText(FilledButton, 'Продолжить'));
+    await tester.tap(find.widgetWithText(FilledButton, 'Continue'));
     await tester.pumpAndSettle();
 
     final GroupManifest joined = (await bob.repo.readManifest())!;
@@ -72,16 +72,16 @@ void main() {
     expect(joined.memberById((await bob.repo.myProfile())!.id)!.role, MemberRole.editor);
 
     // Pairing screen shows the discovered peer and exchanges data.
-    expect(find.text('Подключение к группе'), findsOneWidget);
+    expect(find.text('Connect to group'), findsOneWidget);
     expect(find.text('Алиса'), findsOneWidget);
-    await tester.tap(find.widgetWithText(FilledButton, 'Обменяться'));
+    await tester.tap(find.widgetWithText(FilledButton, 'Exchange'));
     await tester.pumpAndSettle();
-    expect(find.text('Синхронизация завершена'), findsOneWidget);
-    expect(find.textContaining('фото: 1'), findsOneWidget);
+    expect(find.text('Synchronization complete'), findsOneWidget);
+    expect(find.textContaining('photos: 1'), findsOneWidget);
     final ProviderContainer container = ProviderScope.containerOf(
       tester.element(find.byType(JoinPairingScreen)),
     );
-    await tester.tap(find.widgetWithText(FilledButton, 'Готово'));
+    await tester.tap(find.widgetWithText(FilledButton, 'Done'));
     await tester.pumpAndSettle();
     expect(container.read(homeTabProvider), HomeTab.group);
 
@@ -106,37 +106,37 @@ void main() {
 
     await tester.pumpWidget(wrapApp(h, const SyncNowScreen()));
     await tester.pumpAndSettle();
-    expect(find.text('Синхронизация'), findsOneWidget);
+    expect(find.text('Sync'), findsOneWidget);
     expect(find.text('Мама'), findsOneWidget);
 
-    await tester.tap(find.widgetWithText(FilledButton, 'Обменяться'));
+    await tester.tap(find.widgetWithText(FilledButton, 'Exchange'));
     await tester.pumpAndSettle();
-    expect(find.textContaining('Получено от Мама: товаров — 1, вердиктов — 2, фото — 0'), findsOneWidget);
+    expect(find.textContaining('Received from Мама: 1 products, 2 verdicts, 0 photos'), findsOneWidget);
     await drainSnackBars(tester);
 
     h.lan.onSync = (LanPeer p) => _result(p);
-    await tester.tap(find.widgetWithText(FilledButton, 'Обменяться'));
+    await tester.tap(find.widgetWithText(FilledButton, 'Exchange'));
     await tester.pumpAndSettle();
-    expect(find.text('С Мама: всё уже актуально — изменений нет'), findsOneWidget);
+    expect(find.text('Мама: everything is up to date — no changes'), findsOneWidget);
     await drainSnackBars(tester);
 
     h.lan.nextSyncError = const LanSyncException('boom');
-    await tester.tap(find.widgetWithText(FilledButton, 'Обменяться'));
+    await tester.tap(find.widgetWithText(FilledButton, 'Exchange'));
     await tester.pumpAndSettle();
-    expect(find.textContaining('Ошибка синхронизации'), findsOneWidget);
+    expect(find.textContaining('Synchronization error'), findsOneWidget);
     await drainSnackBars(tester);
 
     // Hotspot fallback: native bridge fake shows SSID/password and can stop.
-    await tester.tap(find.text('Включить точку доступа'));
+    await tester.tap(find.text('Start hotspot'));
     await tester.pumpAndSettle();
-    expect(find.text('Точка доступа TasteMemory'), findsOneWidget);
-    expect(find.text('Сеть: TasteMemory-test'), findsOneWidget);
-    expect(find.text('Пароль: 12345678'), findsOneWidget);
+    expect(find.text('TasteMemory hotspot'), findsOneWidget);
+    expect(find.text('Network: TasteMemory-test'), findsOneWidget);
+    expect(find.text('Password: 12345678'), findsOneWidget);
     expect(h.hotspot.startCalls, 1);
-    await tester.tap(find.text('Остановить'));
+    await tester.tap(find.text('Stop'));
     await tester.pumpAndSettle();
     expect(h.hotspot.stopCalls, 1);
-    expect(find.text('Включить точку доступа'), findsOneWidget);
+    expect(find.text('Start hotspot'), findsOneWidget);
 
     await unmountApp(tester);
   });

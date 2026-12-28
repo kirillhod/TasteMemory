@@ -197,9 +197,9 @@ void main() {
     });
 
     test('blank fields of the base are filled from the other record', () {
-      final Product a = gtinProduct('04605825007430', name: 'Имя')
+      final Product a = gtinProduct('04605825007430', name: 'Name')
           .copyWith(brand: 'Бренд', updatedAt: at(10));
-      final Product b = gtinProduct('04605825007430', name: 'Имя')
+      final Product b = gtinProduct('04605825007430', name: 'Name')
           .copyWith(imageUrl: 'https://img/x.jpg', updatedAt: at(1));
       final Product merged = mergeProduct(a, b);
       expect(merged.brand, 'Бренд');
@@ -304,7 +304,7 @@ void main() {
   });
 
   group('mergeMember & mergeManifest', () {
-    final GroupMember me = member('me', name: 'Я', role: MemberRole.owner);
+    final GroupMember me = member('me', name: 'Me', role: MemberRole.owner);
 
     test('legacy leave/rejoin without timestamps: active record wins', () {
       final GroupMember left = member('mom', name: 'Мама', leftAt: at(100));
@@ -409,7 +409,7 @@ void main() {
     test('same group keeps the real owner when a joiner merges the creator manifest', () {
       final GroupManifest joiner = manifest(
         groupId: 'same',
-        name: 'Группа',
+        name: 'Group',
         key: 'k',
         members: <GroupMember>[
           member('joiner', name: 'Новичок', role: MemberRole.editor),
@@ -417,7 +417,7 @@ void main() {
       );
       final GroupManifest creator = manifest(
         groupId: 'same',
-        name: 'Группа',
+        name: 'Group',
         key: 'k',
         members: <GroupMember>[
           member('creator', name: 'Создатель', role: MemberRole.owner),
@@ -453,7 +453,7 @@ void main() {
         null,
         foreign,
         meId: 'me',
-        meName: 'Я',
+        meName: 'Me',
       );
       expect(adopted.groupId, 'foreign');
       expect(adopted.members.map((GroupMember m) => m.id), containsAll(<String>['other', 'me']));

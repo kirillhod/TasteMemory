@@ -21,13 +21,13 @@ void main() {
     useTallViewport(tester);
     final TestHarness h = TestHarness();
     addTearDown(h.close);
-    await h.onboard(withFamily: true, name: 'Я', emoji: '🙂');
+    await h.onboard(withFamily: true, name: 'Me', emoji: '🙂');
     final GroupManifest created = await h.repo.createGroup(name: 'Семья');
     h.photos.nextAvatar = avatarPng;
 
     await tester.pumpWidget(wrapApp(h, const GroupPage()));
     await settleDatabase(tester);
-    expect(find.byTooltip('Изменить группу'), findsOneWidget);
+    expect(find.byTooltip('Edit group'), findsOneWidget);
     expect(
       find.byWidgetPredicate(
         (Widget w) => w is ProfileAvatar && w.emoji == kDefaultGroupEmoji && w.avatar == null,
@@ -35,21 +35,21 @@ void main() {
       findsWidgets,
     );
 
-    await tester.tap(find.byTooltip('Изменить группу'));
+    await tester.tap(find.byTooltip('Edit group'));
     await tester.pumpAndSettle();
     expect(find.byType(GroupProfileScreen), findsOneWidget);
-    expect(find.text('Профиль группы'), findsOneWidget);
+    expect(find.text('Group profile'), findsOneWidget);
     expect(find.byType(TextField), findsNWidgets(2));
 
     // Pick a custom photo avatar from the gallery.
-    await tester.tap(find.text('Выбрать фото'));
+    await tester.tap(find.text('Choose photo'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Выбрать из галереи'));
+    await tester.tap(find.text('Choose from gallery'));
     await tester.pumpAndSettle();
     expect(h.photos.avatarCalls, 1);
     expect(h.photos.lastAvatarSource, PhotoSource.gallery);
-    expect(find.text('Заменить фото'), findsOneWidget);
-    expect(find.byTooltip('Убрать фото'), findsOneWidget);
+    expect(find.text('Replace photo'), findsOneWidget);
+    expect(find.byTooltip('Remove photo'), findsOneWidget);
     expect(tester.widget<ProfileAvatar>(find.byType(ProfileAvatar)).avatar, avatarPng);
 
     // Name + emoji field (no bulky emoji chips).
@@ -58,10 +58,10 @@ void main() {
     await tester.enterText(find.byType(TextField).at(1), '🎉');
     await tester.pump();
     final FilledButton save = tester.widget<FilledButton>(
-      find.widgetWithText(FilledButton, 'Сохранить группу'),
+      find.widgetWithText(FilledButton, 'Save group'),
     );
     expect(save.onPressed, isNotNull);
-    await tester.tap(find.widgetWithText(FilledButton, 'Сохранить группу'));
+    await tester.tap(find.widgetWithText(FilledButton, 'Save group'));
     await tester.pumpAndSettle();
     await settleDatabase(tester);
 
@@ -92,26 +92,26 @@ void main() {
     useTallViewport(tester);
     final TestHarness h = TestHarness();
     addTearDown(h.close);
-    await h.onboard(withFamily: true, name: 'Я', emoji: '🙂');
+    await h.onboard(withFamily: true, name: 'Me', emoji: '🙂');
     await h.repo.createGroup(name: 'Семья');
 
     await tester.pumpWidget(wrapApp(h, const GroupPage()));
     await settleDatabase(tester);
-    await tester.tap(find.byTooltip('Изменить группу'));
+    await tester.tap(find.byTooltip('Edit group'));
     await tester.pumpAndSettle();
 
     await tester.enterText(find.byType(TextField).at(1), '🏠');
     await tester.pump();
     await tester.tap(find.byType(BackButton));
     await tester.pumpAndSettle();
-    expect(find.text('Есть несохранённые изменения'), findsOneWidget);
-    await tester.tap(find.text('Остаться'));
+    expect(find.text('Unsaved changes'), findsOneWidget);
+    await tester.tap(find.text('Stay'));
     await tester.pumpAndSettle();
     expect(find.byType(GroupProfileScreen), findsOneWidget);
 
     await tester.tap(find.byType(BackButton));
     await tester.pumpAndSettle();
-    await tester.tap(find.widgetWithText(FilledButton, 'Не сохранять'));
+    await tester.tap(find.widgetWithText(FilledButton, 'Discard'));
     await tester.pumpAndSettle();
     expect(find.byType(GroupProfileScreen), findsNothing);
     expect((await h.repo.readManifest())!.emoji, kDefaultGroupEmoji);
@@ -124,17 +124,17 @@ void main() {
     useTallViewport(tester);
     final TestHarness h = TestHarness();
     addTearDown(h.close);
-    await h.onboard(withFamily: true, name: 'Я', emoji: '🙂');
+    await h.onboard(withFamily: true, name: 'Me', emoji: '🙂');
     final GroupManifest created = await h.repo.createGroup(name: 'Семья');
 
     await tester.pumpWidget(wrapApp(h, const SettingsScreen()));
     await settleDatabase(tester);
-    expect(find.text('Выбрать фото'), findsNWidgets(2));
+    expect(find.text('Choose photo'), findsNWidgets(2));
     expect(find.byType(ProfileAvatar), findsNWidgets(2));
-    expect(find.text('Эмодзи'), findsOneWidget);
-    expect(find.text('Эмодзи группы'), findsOneWidget);
+    expect(find.text('Emoji'), findsOneWidget);
+    expect(find.text('Group emoji'), findsOneWidget);
     expect(find.byType(ChoiceChip), findsNothing);
-    expect(find.textContaining('ID группы: ${created.groupId}'), findsOneWidget);
+    expect(find.textContaining('Group ID: ${created.groupId}'), findsOneWidget);
     final List<TextField> fields = tester.widgetList<TextField>(find.byType(TextField)).toList();
     expect(fields, hasLength(4));
     expect(fields[2].controller!.text, 'Семья');
@@ -145,7 +145,7 @@ void main() {
     await tester.enterText(find.byType(TextField).at(2), 'Друзья');
     await tester.enterText(find.byType(TextField).at(3), '🎉');
     await tester.pump();
-    await tester.tap(find.widgetWithText(FilledButton, 'Сохранить группу'));
+    await tester.tap(find.widgetWithText(FilledButton, 'Save group'));
     await tester.pumpAndSettle();
     await settleDatabase(tester);
     final GroupManifest renamed = (await h.repo.readManifest())!;
@@ -154,7 +154,7 @@ void main() {
     expect(renamed.groupId, created.groupId);
     expect(renamed.key, created.key);
     expect(renamed.nameUpdatedAt, isNotNull);
-    expect(find.text('Группа сохранена'), findsOneWidget);
+    expect(find.text('Group saved'), findsOneWidget);
 
     await drainSnackBars(tester);
     await unmountApp(tester);

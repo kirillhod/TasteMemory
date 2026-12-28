@@ -140,8 +140,8 @@ void main() {
     );
     await _pumpShell(tester);
     expect(find.byType(ImportPreviewScreen), findsNothing);
-    expect(find.text('Импорт невозможен'), findsOneWidget);
-    expect(find.textContaining('не файл экспорта TasteMemory'), findsOneWidget);
+    expect(find.text('Import is not possible'), findsOneWidget);
+    expect(find.textContaining('This is not a TasteMemory export file'), findsOneWidget);
     await unmountApp(tester);
   });
 

@@ -35,7 +35,7 @@ void main() {
   test('creating a group from another group copies only my verdicts, not other members (ADR-057)', () async {
     final TestHarness h = TestHarness();
     addTearDown(h.close);
-    await h.onboard(name: 'Я', withFamily: true);
+    await h.onboard(name: 'Me', withFamily: true);
     final GroupManifest family = await h.repo.createGroup(name: 'Семья');
     final String meId = (await h.repo.myProfile())!.id;
     final Product yogurt = await h.repo.createManualProduct(name: 'Йогурт');
@@ -101,7 +101,7 @@ void main() {
   test('multiple groups isolate verdicts/exports; transfer copies only my verdict; remove group is local', () async {
     final TestHarness h = TestHarness();
     addTearDown(h.close);
-    await h.onboard(name: 'Я', withFamily: true);
+    await h.onboard(name: 'Me', withFamily: true);
     final GroupManifest family = await h.repo.createGroup(name: 'Семья');
     final Product p = await h.repo.createManualProduct(name: 'Йогурт');
     await h.repo.putVerdict(
@@ -157,7 +157,7 @@ void main() {
       exportKind: ExportKind.group,
       manifest: familyWithFriend,
       authors: <AuthorProfile>[
-        AuthorProfile(id: meId, name: 'Я'),
+        AuthorProfile(id: meId, name: 'Me'),
         AuthorProfile(id: 'friend', name: 'Друг'),
       ],
       products: <Product>[p],
@@ -216,7 +216,7 @@ void main() {
   test('sharing an unrated personal card into a group keeps it in both contexts (ADR-077)', () async {
     final TestHarness h = TestHarness();
     addTearDown(h.close);
-    await h.onboard(name: 'Я', withFamily: true);
+    await h.onboard(name: 'Me', withFamily: true);
     final GroupManifest family = await h.repo.createGroup(name: 'Семья');
     await h.repo.setActiveSpace(Space.personal);
     final Product p = await h.repo.createManualProduct(name: 'Домашний');
@@ -264,7 +264,7 @@ void main() {
   test('sharing a rated card to Personal copies only my verdict; left groups are not writable targets (ADR-077)', () async {
     final TestHarness h = TestHarness();
     addTearDown(h.close);
-    await h.onboard(name: 'Я', withFamily: true);
+    await h.onboard(name: 'Me', withFamily: true);
     final GroupManifest family = await h.repo.createGroup(name: 'Семья');
     final String meId = (await h.repo.myProfile())!.id;
 

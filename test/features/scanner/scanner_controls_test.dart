@@ -39,7 +39,7 @@ void main() {
     for (int i = 0; i < 8; i++) {
       await tester.pump(const Duration(milliseconds: 30));
     }
-    await tester.tap(find.text('Скан'));
+    await tester.tap(find.text('Scan'));
     for (int i = 0; i < 8; i++) {
       await tester.pump(const Duration(milliseconds: 30));
     }
@@ -62,7 +62,7 @@ void main() {
     await pumpScanner(tester);
 
     final Finder gallery = find.byKey(const ValueKey<String>('scannerGalleryButton'));
-    final Finder torch = find.byTooltip('Фонарик');
+    final Finder torch = find.byTooltip('Flashlight');
     expect(gallery, findsOneWidget);
     expect(torch, findsOneWidget);
     final Rect scannerRect = tester.getRect(find.byType(ScannerTab));
@@ -92,7 +92,7 @@ void main() {
     for (int i = 0; i < 10; i++) {
       await tester.pump(const Duration(milliseconds: 50));
     }
-    expect(find.text('Куда писать вердикты?'), findsOneWidget);
+    expect(find.text('Where to save verdicts?'), findsOneWidget);
 
     await unmountApp(tester);
   });
@@ -114,7 +114,7 @@ void main() {
 
     final Finder chip = find.byKey(const ValueKey<String>('scannerShoppingTarget'));
     expect(chip, findsOneWidget);
-    expect(find.text('Список: Дача'), findsOneWidget);
+    expect(find.text('List: Дача'), findsOneWidget);
     final Rect scannerRect = tester.getRect(find.byType(ScannerTab));
     final Rect chipRect = tester.getRect(chip);
     final Rect sliderRect = tester.getRect(find.byType(Slider));
@@ -123,10 +123,10 @@ void main() {
 
     await tester.tap(chip);
     await pumpFrames(tester);
-    expect(find.text('В какой список записывать?'), findsOneWidget);
+    expect(find.text('Which list to scan into?'), findsOneWidget);
     await tester.tap(find.byKey(ValueKey<String>('scannerList_${food.id}')));
     await pumpFrames(tester);
-    expect(find.text('Список: Продукты'), findsOneWidget);
+    expect(find.text('List: Продукты'), findsOneWidget);
 
     // A group context does not see Personal active trips; its own list is used.
     final GroupManifest group = await h.repo.createGroup(name: 'Семья');
@@ -139,7 +139,7 @@ void main() {
     );
     await h.repo.startShoppingList(groupList.id);
     await pumpFrames(tester);
-    expect(find.text('Список: Групповые'), findsOneWidget);
+    expect(find.text('List: Групповые'), findsOneWidget);
 
     // Back to Personal: Personal target is remembered, not the group list.
     final ProviderContainer container = ProviderScope.containerOf(
@@ -147,8 +147,8 @@ void main() {
     );
     container.read(spaceSelectionProvider.notifier).select(Space.personal);
     await pumpFrames(tester);
-    expect(find.text('Список: Продукты'), findsOneWidget);
-    expect(find.text('Список: Групповые'), findsNothing);
+    expect(find.text('List: Продукты'), findsOneWidget);
+    expect(find.text('List: Групповые'), findsNothing);
 
     await unmountApp(tester);
   });
@@ -163,7 +163,7 @@ void main() {
     await pumpScanner(tester);
 
     expect(find.byKey(const ValueKey<String>('scannerGalleryButton')), findsOneWidget);
-    expect(find.byTooltip('Фонарик'), findsOneWidget);
+    expect(find.byTooltip('Flashlight'), findsOneWidget);
     expect(tester.takeException(), isNull);
 
     // The compact zoom value keeps its natural width and the system text scale
@@ -178,8 +178,8 @@ void main() {
     expect(tester.getSize(slider).width, greaterThanOrEqualTo(60));
     final Slider sliderWidget = tester.widget<Slider>(slider);
     expect(sliderWidget.semanticFormatterCallback, isNotNull);
-    expect(sliderWidget.semanticFormatterCallback!(0.5), 'Зум: 50%');
-    expect(find.byTooltip('Фонарик'), findsOneWidget);
+    expect(sliderWidget.semanticFormatterCallback!(0.5), 'Zoom: 50%');
+    expect(find.byTooltip('Flashlight'), findsOneWidget);
 
     await unmountApp(tester);
   });
@@ -201,12 +201,12 @@ void main() {
     for (int i = 0; i < 8; i++) {
       await tester.pump(const Duration(milliseconds: 30));
     }
-    await tester.tap(find.text('Скан'));
+    await tester.tap(find.text('Scan'));
     for (int i = 0; i < 8; i++) {
       await tester.pump(const Duration(milliseconds: 30));
     }
 
-    final ThemeData scannerTheme = Theme.of(tester.element(find.byTooltip('Фонарик')));
+    final ThemeData scannerTheme = Theme.of(tester.element(find.byTooltip('Flashlight')));
     expect(scannerTheme.brightness, Brightness.dark);
     expect(
       scannerTheme.colorScheme.primary,

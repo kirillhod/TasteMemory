@@ -29,24 +29,24 @@ void main() {
     await settleDatabase(tester);
 
     expect(find.text('Боб'), findsOneWidget);
-    expect(find.text('редактор'), findsOneWidget);
+    expect(find.text('editor'), findsOneWidget);
 
     // Change Bob's role to viewer via the owner's menu.
     await tester.tap(find.byIcon(Icons.manage_accounts_outlined));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('читатель').last);
+    await tester.tap(find.text('viewer').last);
     await tester.pumpAndSettle();
     expect((await alice.repo.readManifest())!.memberById(bobId)!.role, MemberRole.viewer);
-    expect(find.text('читатель'), findsOneWidget);
+    expect(find.text('viewer'), findsOneWidget);
     await drainSnackBars(tester);
 
     // Owner removes Bob: confirmation, member disappears, verdicts deleted.
     await tester.tap(find.byIcon(Icons.manage_accounts_outlined));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Удалить из группы').last);
+    await tester.tap(find.text('Remove from group').last);
     await tester.pumpAndSettle();
-    expect(find.text('Удалить участника?'), findsOneWidget);
-    await tester.tap(find.widgetWithText(FilledButton, 'Удалить из группы'));
+    expect(find.text('Remove member?'), findsOneWidget);
+    await tester.tap(find.widgetWithText(FilledButton, 'Remove from group'));
     await tester.pumpAndSettle();
     expect((await alice.repo.readManifest())!.memberById(bobId)!.removedAt, isNotNull);
     expect(find.text('Боб'), findsNothing);
@@ -54,23 +54,23 @@ void main() {
     await drainSnackBars(tester);
 
     // Leave the group: badge + data stays + rejoin action appears.
-    await tester.tap(find.text('Выйти из группы'));
+    await tester.tap(find.text('Leave group'));
     await tester.pumpAndSettle();
-    expect(find.text('Выйти из группы?'), findsOneWidget);
-    await tester.tap(find.widgetWithText(FilledButton, 'Выйти'));
+    expect(find.text('Leave the group?'), findsOneWidget);
+    await tester.tap(find.widgetWithText(FilledButton, 'Leave'));
     await tester.pumpAndSettle();
     final String aliceId = (await alice.repo.myProfile())!.id;
     expect((await alice.repo.readManifest())!.memberById(aliceId)!.leftAt, isNotNull);
-    expect(find.text('вышел'), findsOneWidget);
-    expect(find.text('Вернуться в группу'), findsOneWidget);
+    expect(find.text('left'), findsOneWidget);
+    expect(find.text('Rejoin group'), findsOneWidget);
     await drainSnackBars(tester);
 
     // Rejoin clears the badge.
-    await tester.tap(find.text('Вернуться в группу'));
+    await tester.tap(find.text('Rejoin group'));
     await tester.pumpAndSettle();
     expect((await alice.repo.readManifest())!.memberById(aliceId)!.leftAt, isNull);
-    expect(find.text('вышел'), findsNothing);
-    expect(find.text('Выйти из группы'), findsOneWidget);
+    expect(find.text('left'), findsNothing);
+    expect(find.text('Leave group'), findsOneWidget);
     await drainSnackBars(tester);
 
     await unmountApp(tester);

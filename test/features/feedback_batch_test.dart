@@ -65,8 +65,8 @@ void main() {
 
     await tester.drag(find.text('Йогурт'), const Offset(-500, 0));
     await tester.pumpAndSettle();
-    expect(find.text('Удалить товар?'), findsOneWidget);
-    await tester.tap(find.widgetWithText(FilledButton, 'Удалить'));
+    expect(find.text('Delete product?'), findsOneWidget);
+    await tester.tap(find.widgetWithText(FilledButton, 'Delete'));
     await tester.pumpAndSettle();
     await settleDatabase(tester);
 
@@ -98,7 +98,7 @@ void main() {
     await tester.pumpAndSettle();
     await settleDatabase(tester);
     await tester.enterText(find.byType(TextField), 'Новый йогурт');
-    await tester.tap(find.text('Добавить товар'));
+    await tester.tap(find.text('Add product'));
     await tester.pumpAndSettle();
     await settleDatabase(tester);
 
@@ -130,9 +130,9 @@ void main() {
       matching: find.byIcon(Icons.more_vert),
     ));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Выйти из группы'));
+    await tester.tap(find.text('Leave group'));
     await tester.pumpAndSettle();
-    await tester.tap(find.widgetWithText(FilledButton, 'Выйти'));
+    await tester.tap(find.widgetWithText(FilledButton, 'Leave'));
     await tester.pumpAndSettle();
     await settleDatabase(tester);
 
@@ -145,17 +145,17 @@ void main() {
     await tester.pumpWidget(wrapApp(h, const CatalogPage()));
     await settleDatabase(tester);
     expect(
-      find.text('Вы вышли из группы — данные доступны только для чтения'),
+      find.text('You left the group — data is read-only'),
       findsOneWidget,
     );
-    expect(find.text('Вернуться в группу'), findsOneWidget);
-    expect(find.text('Убрать с устройства'), findsOneWidget);
+    expect(find.text('Rejoin group'), findsOneWidget);
+    expect(find.text('Remove from device'), findsOneWidget);
 
     // The context chooser marks the left group as archived/read-only too.
     await tester.tap(find.byType(GroupContextSwitcher));
     await tester.pumpAndSettle();
-    expect(find.text('Архив'), findsOneWidget);
-    expect(find.textContaining('только чтение'), findsWidgets);
+    expect(find.text('Archive'), findsOneWidget);
+    expect(find.textContaining('read-only'), findsWidgets);
     expect(find.byIcon(Icons.lock_outline), findsWidgets);
 
     await unmountApp(tester);
@@ -178,7 +178,7 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
-    await tester.enterText(find.byType(TextField), 'Новый товар');
+    await tester.enterText(find.byType(TextField), 'New product');
     await tester.testTextInput.receiveAction(TextInputAction.done);
     await tester.pumpAndSettle();
     await settleDatabase(tester);
@@ -211,15 +211,15 @@ void main() {
     final ProviderContainer container = ProviderScope.containerOf(
       tester.element(find.byType(UnknownProductScreen)),
     );
-    expect(find.text('Пишу в: Личное'), findsOneWidget);
+    expect(find.text('Saving to: Personal'), findsOneWidget);
 
-    await tester.tap(find.text('Пишу в: Личное'));
+    await tester.tap(find.text('Saving to: Personal'));
     await tester.pumpAndSettle();
-    expect(find.text('Куда писать вердикты?'), findsOneWidget);
+    expect(find.text('Where to save verdicts?'), findsOneWidget);
     await tester.tap(find.text('Семья').last);
     await tester.pumpAndSettle();
     expect(container.read(activeSpaceProvider), Space.group);
-    expect(find.text('Пишу в: Семья'), findsOneWidget);
+    expect(find.text('Saving to: Семья'), findsOneWidget);
 
     await unmountApp(tester);
   });
@@ -246,24 +246,24 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(
-      find.text('Эта группа только для чтения. Выберите «Личное» или другую группу, чтобы создать товар.'),
+      find.text('This group is read-only. Choose Personal or another group to create the product.'),
       findsOneWidget,
     );
     final FilledButton add = tester.widget<FilledButton>(
-      find.widgetWithText(FilledButton, 'Добавить товар'),
+      find.widgetWithText(FilledButton, 'Add product'),
     );
     expect(add.onPressed, isNull);
     final OutlinedButton addPhoto = tester.widget<OutlinedButton>(
-      find.widgetWithText(OutlinedButton, 'Добавить с фото…'),
+      find.widgetWithText(OutlinedButton, 'Add with photo…'),
     );
     expect(addPhoto.onPressed, isNull);
 
-    await tester.tap(find.text('Пишу в: Семья'));
+    await tester.tap(find.text('Saving to: Семья'));
     await tester.pumpAndSettle();
-    expect(find.widgetWithText(ListTile, 'Личное'), findsOneWidget);
+    expect(find.widgetWithText(ListTile, 'Personal'), findsOneWidget);
     expect(find.widgetWithText(ListTile, 'Семья'), findsNothing);
-    expect(find.widgetWithText(ListTile, 'Создать группу'), findsNothing);
-    expect(find.widgetWithText(ListTile, 'Управление группами'), findsNothing);
+    expect(find.widgetWithText(ListTile, 'Create group'), findsNothing);
+    expect(find.widgetWithText(ListTile, 'Manage groups'), findsNothing);
     await tester.tapAt(const Offset(5, 5));
     await tester.pumpAndSettle();
     await unmountApp(tester);

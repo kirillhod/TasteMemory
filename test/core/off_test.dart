@@ -197,7 +197,7 @@ void main() {
     setUp(() async {
       db = AppDatabase.memory();
       repo = TasteMemoryRepository(db, clock: () => DateTime.utc(2026, 12, 24, 12));
-      await repo.completeOnboarding(name: 'Я', emoji: '🙂', withFamily: false);
+      await repo.completeOnboarding(name: 'Me', emoji: '🙂', withFamily: false);
     });
 
     tearDown(() => db.close());
@@ -265,7 +265,7 @@ void main() {
     });
 
     test('isFallbackName recognises generated placeholder names only', () {
-      expect(OffEnricher.isFallbackName('Без названия'), isTrue);
+      expect(OffEnricher.isFallbackName('Untitled'), isTrue);
       expect(OffEnricher.isFallbackName('Untitled'), isTrue);
       expect(OffEnricher.isFallbackName('Товар'), isTrue);
       expect(OffEnricher.isFallbackName('Товар 7430'), isTrue);
@@ -275,14 +275,14 @@ void main() {
     });
 
     test('new placeholder name is replaced by the OFF name; no match keeps it', () async {
-      final Product found = await repo.quickAddProduct(gtin14: '04605825007430', name: 'Без названия');
+      final Product found = await repo.quickAddProduct(gtin14: '04605825007430', name: 'Untitled');
       final _StubOff off = _StubOff(const OffProduct(name: 'Йогурт из OFF'));
       await OffEnricher(repo, off).enrich(found.ref);
       expect((await repo.productByRef(found.ref))!.name, 'Йогурт из OFF');
 
-      final Product missing = await repo.quickAddProduct(gtin14: '04607003121549', name: 'Без названия');
+      final Product missing = await repo.quickAddProduct(gtin14: '04607003121549', name: 'Untitled');
       await OffEnricher(repo, _StubOff(null)).enrich(missing.ref);
-      expect((await repo.productByRef(missing.ref))!.name, 'Без названия');
+      expect((await repo.productByRef(missing.ref))!.name, 'Untitled');
     });
   });
 }

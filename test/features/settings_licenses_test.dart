@@ -11,11 +11,11 @@ void main() {
   Future<void> openLicenses(WidgetTester tester, TestHarness h) async {
     await tester.pumpWidget(wrapApp(h, const SettingsScreen()));
     await settleDatabase(tester);
-    await tester.ensureVisible(find.text('О приложении'));
+    await tester.ensureVisible(find.text('About'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('О приложении'));
+    await tester.tap(find.text('About'));
     await tester.pumpAndSettle();
-    final Finder tile = find.text('Лицензии открытого ПО');
+    final Finder tile = find.text('Open source licenses');
     await tester.ensureVisible(tile);
     await tester.pumpAndSettle();
     await tester.tap(tile);
@@ -35,7 +35,7 @@ void main() {
     expect(find.textContaining('Apache License 2.0'), findsWidgets);
     expect(find.textContaining('Open Food Facts'), findsWidgets);
 
-    final Finder full = find.text('Полный текст лицензии Apache-2.0');
+    final Finder full = find.text('Full Apache-2.0 license text');
     await tester.ensureVisible(full);
     await tester.pumpAndSettle();
     await tester.tap(full);
@@ -57,7 +57,7 @@ void main() {
     await h.onboard(withFamily: false);
     await openLicenses(tester, h);
 
-    final Finder thirdParty = find.text('Сторонние библиотеки');
+    final Finder thirdParty = find.text('Third-party libraries');
     await tester.ensureVisible(thirdParty);
     await tester.pumpAndSettle();
     await tester.tap(thirdParty);

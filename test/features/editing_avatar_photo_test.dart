@@ -55,20 +55,20 @@ void main() {
       await tester.enterText(find.byType(TextField).first, 'Йогурт домашний');
       await tester.pump();
 
-      await tester.tap(find.text('Выбрать фото'));
+      await tester.tap(find.text('Choose photo'));
       await tester.pumpAndSettle();
-      expect(find.text('Откуда взять фото?'), findsOneWidget);
-      expect(find.text('Сделать фото'), findsOneWidget);
-      expect(find.text('Выбрать из галереи'), findsOneWidget);
+      expect(find.text('Where should the photo come from?'), findsOneWidget);
+      expect(find.text('Take a photo'), findsOneWidget);
+      expect(find.text('Choose from gallery'), findsOneWidget);
 
-      await tester.tap(find.text('Сделать фото'));
+      await tester.tap(find.text('Take a photo'));
       await tester.pumpAndSettle();
       expect(h.photos.calls, 1);
       expect(h.photos.lastSource, PhotoSource.camera);
-      expect(find.text('Заменить фото'), findsOneWidget);
-      expect(find.text('Убрать фото'), findsOneWidget);
+      expect(find.text('Replace photo'), findsOneWidget);
+      expect(find.text('Remove photo'), findsOneWidget);
 
-      await tester.tap(find.text('Добавить товар'));
+      await tester.tap(find.text('Add product'));
       await tester.pumpAndSettle();
       await settleDatabase(tester);
       final List<Product> products = await repoProducts(tester, h);
@@ -104,11 +104,11 @@ void main() {
       await settleDatabase(tester);
       expect(find.text('Товар 7430'), findsOneWidget);
 
-      await tester.tap(find.byTooltip('Редактировать товар'));
+      await tester.tap(find.byTooltip('Edit product'));
       await tester.pumpAndSettle();
       await settleDatabase(tester);
       expect(find.byType(ProductEditScreen), findsOneWidget);
-      expect(find.text('Редактировать товар'), findsOneWidget);
+      expect(find.text('Edit product'), findsOneWidget);
       final List<TextField> fields = tester.widgetList<TextField>(find.byType(TextField)).toList();
       expect(fields, hasLength(8));
       expect(fields[0].controller!.text, 'Товар 7430');
@@ -121,14 +121,14 @@ void main() {
       await tester.enterText(find.byType(TextField).at(1), 'Молочная ферма');
       await tester.pump();
 
-      await tester.tap(find.text('Выбрать фото'));
+      await tester.tap(find.text('Choose photo'));
       await tester.pumpAndSettle();
-      await tester.tap(find.text('Выбрать из галереи'));
+      await tester.tap(find.text('Choose from gallery'));
       await tester.pumpAndSettle();
       expect(h.photos.lastSource, PhotoSource.gallery);
-      expect(find.text('Заменить фото'), findsOneWidget);
+      expect(find.text('Replace photo'), findsOneWidget);
 
-      await tester.tap(find.text('Сохранить изменения'));
+      await tester.tap(find.text('Save changes'));
       await tester.pumpAndSettle();
       await settleDatabase(tester);
 
@@ -136,7 +136,7 @@ void main() {
       expect(find.byType(ProductCardScreen), findsOneWidget);
       expect(find.text('Йогурт клубничный'), findsOneWidget);
       expect(find.text('Молочная ферма'), findsOneWidget);
-      expect(find.text('Мой вердикт'), findsOneWidget);
+      expect(find.text('My verdict'), findsOneWidget);
 
       final Product saved = (await h.repo.productByRef(product.ref))!;
       expect(saved.name, 'Йогурт клубничный');
@@ -144,7 +144,7 @@ void main() {
       expect(saved.photoPath, photo.path);
       final List<Verdict> verdicts = await repoVerdicts(tester, h);
       expect(verdicts.single.note, 'любимый');
-      expect(find.text('Товар сохранён'), findsOneWidget);
+      expect(find.text('Product saved'), findsOneWidget);
 
       await drainSnackBars(tester);
       await unmountApp(tester);
@@ -158,35 +158,35 @@ void main() {
       useTallViewport(tester);
       final TestHarness h = TestHarness();
       addTearDown(h.close);
-      await h.onboard(withFamily: true, name: 'Я', emoji: '🙂');
+      await h.onboard(withFamily: true, name: 'Me', emoji: '🙂');
       await h.repo.createGroup(name: 'Друзья');
       h.photos.nextAvatar = avatarPng;
 
       await tester.pumpWidget(wrapApp(h, const SettingsScreen()));
       await settleDatabase(tester);
-      expect(find.text('Выбрать фото'), findsNWidgets(2));
+      expect(find.text('Choose photo'), findsNWidgets(2));
       expect(find.byType(ProfileAvatar), findsNWidgets(2));
 
-      await tester.tap(find.text('Выбрать фото').first);
+      await tester.tap(find.text('Choose photo').first);
       await tester.pumpAndSettle();
-      expect(find.text('Откуда взять фото?'), findsOneWidget);
-      await tester.tap(find.text('Сделать фото'));
+      expect(find.text('Where should the photo come from?'), findsOneWidget);
+      await tester.tap(find.text('Take a photo'));
       await tester.pumpAndSettle();
       expect(h.photos.avatarCalls, 1);
       expect(h.photos.lastAvatarSource, PhotoSource.camera);
-      expect(find.byTooltip('Убрать фото'), findsOneWidget);
+      expect(find.byTooltip('Remove photo'), findsOneWidget);
       expect(tester.widget<ProfileAvatar>(find.byType(ProfileAvatar).first).avatar, avatarPng);
 
-      await tester.tap(find.widgetWithText(FilledButton, 'Сохранить профиль'));
+      await tester.tap(find.widgetWithText(FilledButton, 'Save profile'));
       await tester.pumpAndSettle();
       await settleDatabase(tester);
       expect((await h.repo.myProfile())!.avatar, avatarPng);
       expect((await h.repo.readManifest())!.members.single.avatar, avatarPng);
 
-      await tester.tap(find.byTooltip('Убрать фото'));
+      await tester.tap(find.byTooltip('Remove photo'));
       await tester.pumpAndSettle();
       expect(tester.widget<ProfileAvatar>(find.byType(ProfileAvatar).first).avatar, isNull);
-      await tester.tap(find.widgetWithText(FilledButton, 'Сохранить профиль'));
+      await tester.tap(find.widgetWithText(FilledButton, 'Save profile'));
       await tester.pumpAndSettle();
       await settleDatabase(tester);
       expect((await h.repo.myProfile())!.avatar, isNull);
@@ -202,22 +202,22 @@ void main() {
         useTallViewport(tester);
         final TestHarness h = TestHarness();
         addTearDown(h.close);
-        await h.onboard(withFamily: true, name: 'Я', emoji: '🙂');
+        await h.onboard(withFamily: true, name: 'Me', emoji: '🙂');
         const String profileAvatar = 'data:image/png;base64,AAAA';
-        await h.repo.updateProfile(name: 'Я', emoji: '🙂', avatar: profileAvatar);
+        await h.repo.updateProfile(name: 'Me', emoji: '🙂', avatar: profileAvatar);
         h.photos.nextAvatar = avatarPng;
 
         await tester.pumpWidget(wrapApp(h, const CreateGroupScreen()));
         await tester.pumpAndSettle();
 
-        expect(find.text('Выбрать фото'), findsOneWidget);
-        expect(find.text('Заменить фото'), findsNothing);
-        await tester.tap(find.text('Выбрать фото'));
+        expect(find.text('Choose photo'), findsOneWidget);
+        expect(find.text('Replace photo'), findsNothing);
+        await tester.tap(find.text('Choose photo'));
         await tester.pumpAndSettle();
-        await tester.tap(find.text('Выбрать из галереи'));
+        await tester.tap(find.text('Choose from gallery'));
         await tester.pumpAndSettle();
         expect(h.photos.lastAvatarSource, PhotoSource.gallery);
-        expect(find.text('Заменить фото'), findsOneWidget);
+        expect(find.text('Replace photo'), findsOneWidget);
         expect(
           find.byWidgetPredicate(
             (Widget w) => w is ProfileAvatar && w.avatar == avatarPng && w.emoji == '👥',
@@ -225,11 +225,11 @@ void main() {
           findsOneWidget,
         );
 
-        await tester.tap(find.text('Создать и показать приглашение'));
+        await tester.tap(find.text('Create and show invite'));
         await tester.pumpAndSettle();
-        await tester.tap(find.text('Я понимаю, что эти данные станут доступны участникам группы'));
+        await tester.tap(find.text('I understand that this data will be available to the group members'));
         await tester.pumpAndSettle();
-        await tester.tap(find.widgetWithText(FilledButton, 'Продолжить'));
+        await tester.tap(find.widgetWithText(FilledButton, 'Continue'));
         await tester.pumpAndSettle();
 
         final GroupManifest manifest = (await h.repo.readManifest())!;
@@ -248,7 +248,7 @@ void main() {
       final TestHarness h = TestHarness();
       addTearDown(h.close);
       await h.onboard(withFamily: true);
-      await h.repo.createGroup(name: 'Группа');
+      await h.repo.createGroup(name: 'Group');
       final File photo = writeTempPng();
       final Product product = await h.repo.createManualProduct(name: 'Йогурт', photoPath: photo.path);
       await h.repo.putVerdict(productRef: product.ref, space: Space.group, value: VerdictValue.buy);
@@ -256,9 +256,9 @@ void main() {
 
       await tester.pumpWidget(wrapApp(h, const GroupPage()));
       await settleDatabase(tester);
-      await tester.tap(find.byTooltip('Экспорт и импорт'));
+      await tester.tap(find.byTooltip('Export and import'));
       await tester.pumpAndSettle();
-      await tester.tap(find.text('Экспорт с фото'));
+      await tester.tap(find.text('Export with photos'));
       await tester.pumpAndSettle();
       await settleDatabase(tester);
 
@@ -282,7 +282,7 @@ void main() {
       final TestHarness source = TestHarness();
       addTearDown(source.close);
       await source.onboard(withFamily: true);
-      await source.repo.createGroup(name: 'Группа');
+      await source.repo.createGroup(name: 'Group');
       final File photo = writeTempPng();
       final Product product = await source.repo.createManualProduct(name: 'Йогурт', photoPath: photo.path);
       await source.repo.putVerdict(productRef: product.ref, space: Space.group, value: VerdictValue.buy);
@@ -300,16 +300,16 @@ void main() {
 
       await tester.pumpWidget(wrapApp(h, const GroupPage()));
       await settleDatabase(tester);
-      await tester.tap(find.text('Импорт файла'));
+      await tester.tap(find.text('Import file'));
       await tester.pumpAndSettle();
-      expect(find.text('Проверка импорта'), findsOneWidget);
-      expect(find.text('Фото в архиве: 1'), findsOneWidget);
+      expect(find.text('Import preview'), findsOneWidget);
+      expect(find.text('Photos in archive: 1'), findsOneWidget);
 
-      await tester.tap(find.text('Импортировать'));
+      await tester.tap(find.text('Import'));
       await tester.pumpAndSettle();
       await settleDatabase(tester);
-      expect(find.text('Импорт завершён'), findsOneWidget);
-      await tester.tap(find.text('Готово'));
+      expect(find.text('Import complete'), findsOneWidget);
+      await tester.tap(find.text('Done'));
       await tester.pumpAndSettle();
       await settleDatabase(tester);
 
@@ -326,13 +326,13 @@ void main() {
       useTallViewport(tester);
       final TestHarness h = TestHarness();
       addTearDown(h.close);
-      await h.onboard(withFamily: true, name: 'Я', emoji: '🙂');
-      await h.repo.createGroup(name: 'Группа');
-      await h.repo.updateProfile(name: 'Я', emoji: '🙂', avatar: avatarPng);
+      await h.onboard(withFamily: true, name: 'Me', emoji: '🙂');
+      await h.repo.createGroup(name: 'Group');
+      await h.repo.updateProfile(name: 'Me', emoji: '🙂', avatar: avatarPng);
 
       await tester.pumpWidget(wrapApp(h, const GroupPage()));
       await settleDatabase(tester);
-      expect(find.text('Группа'), findsWidgets);
+      expect(find.text('Group'), findsWidgets);
       expect(
         find.byWidgetPredicate((Widget w) => w is ProfileAvatar && w.avatar == avatarPng),
         findsWidgets,

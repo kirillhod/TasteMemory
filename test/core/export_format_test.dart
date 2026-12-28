@@ -21,7 +21,7 @@ void main() {
     final GroupManifest m = manifestOverride ??
         manifest(
           members: <GroupMember>[
-            member('me', name: 'Я', role: MemberRole.owner),
+            member('me', name: 'Me', role: MemberRole.owner),
             member('mom', name: 'Мама', emoji: '👩', role: MemberRole.editor),
           ],
         );
@@ -30,7 +30,7 @@ void main() {
       exportKind: ExportKind.group,
       manifest: m,
       authors: authors ??
-          <AuthorProfile>[author('me', name: 'Я'), author('mom', name: 'Мама')],
+          <AuthorProfile>[author('me', name: 'Me'), author('mom', name: 'Мама')],
       products: products ?? <Product>[gtinProduct(gtin, name: 'Йогурт')],
       aliases: aliases ??
           <CodeAlias>[
@@ -84,7 +84,7 @@ void main() {
       final ExportBundle original = ExportBundle(
         exportedAt: t0,
         exportKind: ExportKind.personalBackup,
-        authors: <AuthorProfile>[author('me', name: 'Я')],
+        authors: <AuthorProfile>[author('me', name: 'Me')],
         products: <Product>[manualProduct('uuid-1', name: 'Домашний суп')],
         verdicts: <Verdict>[
           verdict(
@@ -143,7 +143,7 @@ void main() {
             id: 'item-1',
             productRef: gtin,
             qtyNeeded: 3,
-            unit: 'шт',
+            unit: 'pcs',
             assigneeId: 'mom',
             note: 'Клубника',
             sortOrder: 1,
@@ -383,7 +383,7 @@ void main() {
 
     test('verdict author must be a member of the manifest', () {
       final ExportBundle bundle = groupBundle(
-        authors: <AuthorProfile>[author('me', name: 'Я'), author('mom', name: 'Мама'), author('stranger')],
+        authors: <AuthorProfile>[author('me', name: 'Me'), author('mom', name: 'Мама'), author('stranger')],
         verdicts: <Verdict>[verdict(author: 'stranger', productRef: gtin)],
       );
       expect(problemOf(encodeExportBundle(bundle)), ImportProblem.invalidData);

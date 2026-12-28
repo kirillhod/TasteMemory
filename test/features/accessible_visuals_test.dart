@@ -54,12 +54,12 @@ void main() {
 
       expect(find.text('Milk'), findsOneWidget);
       expect(
-        find.byWidgetPredicate((Widget w) => _hasLabel(w, 'Беру: 1')),
+        find.byWidgetPredicate((Widget w) => _hasLabel(w, 'Buy: 1')),
         findsOneWidget,
       );
       expect(
         find.byWidgetPredicate(
-          (Widget w) => _hasLabel(w, 'Мой вердикт: Не беру'),
+          (Widget w) => _hasLabel(w, 'My verdict: Never'),
         ),
         findsOneWidget,
       );
@@ -96,7 +96,7 @@ void main() {
       await settleDatabase(tester);
 
       expect(
-        find.byWidgetPredicate((Widget w) => _hasLabel(w, 'Оценка 4 из 5')),
+        find.byWidgetPredicate((Widget w) => _hasLabel(w, 'Rate 4 out of 5')),
         findsWidgets,
       );
       await unmountApp(tester);
@@ -112,13 +112,13 @@ void main() {
         wrapApp(
           h,
           const Scaffold(
-            body: ScannerOverlay(hint: 'Наведите камеру на штрихкод'),
+            body: ScannerOverlay(hint: 'Point the camera at a barcode'),
           ),
         ),
       );
       expect(
         find.byWidgetPredicate(
-          (Widget w) => _hasLabel(w, 'Рамка сканирования кода'),
+          (Widget w) => _hasLabel(w, 'Code scanning frame'),
         ),
         findsOneWidget,
       );
@@ -149,8 +149,8 @@ void main() {
       await tester.pumpAndSettle();
 
       // Two steppers: needed quantity and taken quantity.
-      final Finder minus = find.byTooltip('Уменьшить количество');
-      final Finder plus = find.byTooltip('Увеличить количество');
+      final Finder minus = find.byTooltip('Decrease quantity');
+      final Finder plus = find.byTooltip('Increase quantity');
       expect(minus, findsNWidgets(2));
       expect(plus, findsNWidgets(2));
       for (final Element element in minus.evaluate()) {

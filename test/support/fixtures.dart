@@ -83,7 +83,7 @@ GroupManifest manifest({
   members:
       members ??
       <GroupMember>[
-        member('me', name: 'Я', role: MemberRole.owner),
+        member('me', name: 'Me', role: MemberRole.owner),
       ],
 );
 

@@ -26,7 +26,7 @@ to it. Do not copy version numbers, test counts or feature lists into other docs
 | `docs/archive/` | Historical only; never load by default. |
 
 **Language:** docs (`AGENTS.md`, nested `AGENTS.md`, `README.md`, `docs/*`) are English.
-App strings live in ARB (`lib/l10n/app_ru.arb` template + `app_en.arb`).
+App strings live in ARB (`lib/l10n/app_en.arb` template + `app_ru.arb`).
 
 ## 2. Current state
 

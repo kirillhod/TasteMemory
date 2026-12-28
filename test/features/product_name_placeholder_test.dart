@@ -30,22 +30,22 @@ void main() {
     );
     await tester.pumpAndSettle();
     expect(
-      find.textContaining('сохранится как «Без названия»'),
+      find.textContaining('saved as “Untitled”'),
       findsOneWidget,
     );
 
-    await tester.tap(find.text('Добавить товар'));
+    await tester.tap(find.text('Add product'));
     await tester.pumpAndSettle();
     await settleDatabase(tester);
 
     final Product product = (await h.repo.productByRef('04605825007430'))!;
-    expect(product.name, 'Без названия');
+    expect(product.name, 'Untitled');
     expect(h.off.calls, 1);
     expect(find.byType(ProductCardScreen), findsOneWidget);
-    expect(find.text('Название не указано'), findsOneWidget);
+    expect(find.text('No name yet'), findsOneWidget);
 
-    await tester.ensureVisible(find.text('Указать название'));
-    await tester.tap(find.text('Указать название'));
+    await tester.ensureVisible(find.text('Add a name'));
+    await tester.tap(find.text('Add a name'));
     await tester.pumpAndSettle();
     expect(find.byType(ProductEditScreen), findsOneWidget);
 
@@ -69,8 +69,8 @@ void main() {
       wrapApp(h, ProductCardScreen(productRef: product.ref)),
     );
     await settleDatabase(tester);
-    expect(find.text('Название не указано'), findsNothing);
-    expect(find.text('Указать название'), findsNothing);
+    expect(find.text('No name yet'), findsNothing);
+    expect(find.text('Add a name'), findsNothing);
     await unmountApp(tester);
   });
 }

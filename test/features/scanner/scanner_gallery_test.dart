@@ -54,7 +54,7 @@ void main() {
       ),
     );
     await _pumpShell(tester);
-    await tester.tap(find.text('Скан'));
+    await tester.tap(find.text('Scan'));
     await _pumpShell(tester);
 
     await tester.tap(find.byKey(const ValueKey<String>('scannerGalleryButton')));
@@ -100,14 +100,14 @@ void main() {
       ),
     ];
 
-    expect(find.text('Вручную'), findsNothing);
-    expect(find.text('Ввести код'), findsNothing);
-    expect(find.text('Из галереи'), findsOneWidget);
+    expect(find.text('Manually'), findsNothing);
+    expect(find.text('Enter code'), findsNothing);
+    expect(find.text('From gallery'), findsOneWidget);
 
-    await tester.tap(find.text('Из галереи'));
+    await tester.tap(find.text('From gallery'));
     await _pumpShell(tester);
-    expect(find.text('Приглашение в группу'), findsOneWidget);
-    await tester.tap(find.widgetWithText(FilledButton, 'Войти'));
+    expect(find.text('Group invite'), findsOneWidget);
+    await tester.tap(find.widgetWithText(FilledButton, 'Join'));
     await _pumpShell(tester);
     expect(find.byType(JoinGroupScreen), findsOneWidget);
     expect(container.read(scannerPurposeProvider), ScannerPurpose.product);

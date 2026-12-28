@@ -9,7 +9,7 @@ void main() {
   test('per-group freshness is isolated; group actions target requested group; sync context follows active space', () async {
     final TestHarness h = TestHarness();
     addTearDown(h.close);
-    await h.onboard(name: 'Я', withFamily: true);
+    await h.onboard(name: 'Me', withFamily: true);
     final GroupManifest family = await h.repo.createGroup(name: 'Семья');
     final Product p = await h.repo.createManualProduct(name: 'Йогурт');
     await h.repo.putVerdict(

@@ -44,7 +44,7 @@ void main() {
 
     await tester.pumpWidget(wrapApp(h, const JoinQrScreen()));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Выбрать изображение из галереи'));
+    await tester.tap(find.text('Pick an image from the gallery'));
     await tester.pumpAndSettle();
 
     expect(h.gallery.calls, 1);
@@ -69,11 +69,11 @@ void main() {
 
     await tester.pumpWidget(wrapApp(h, const JoinQrScreen()));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Выбрать изображение из галереи'));
+    await tester.tap(find.text('Pick an image from the gallery'));
     await tester.pumpAndSettle();
 
     expect(find.byType(JoinGroupScreen), findsNothing);
-    expect(find.text('На изображении не найдено QR-приглашение'), findsOneWidget);
+    expect(find.text('No QR invite found in the image'), findsOneWidget);
     await drainSnackBars(tester);
     await unmountApp(tester);
   });
@@ -85,9 +85,9 @@ void main() {
 
     await tester.pumpWidget(wrapApp(h, const JoinQrScreen()));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Выбрать изображение из галереи'));
+    await tester.tap(find.text('Pick an image from the gallery'));
     await tester.pumpAndSettle();
-    expect(find.text('На изображении не найден штрихкод или QR-код'), findsOneWidget);
+    expect(find.text('No barcode or QR code found in the image'), findsOneWidget);
     await drainSnackBars(tester);
     await unmountApp(tester);
   });
@@ -99,7 +99,7 @@ void main() {
 
     await tester.pumpWidget(wrapApp(h, const JoinQrScreen()));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Открыть файл приглашения'));
+    await tester.tap(find.text('Open invite file'));
     await tester.pumpAndSettle();
     expect(find.byType(JoinGroupScreen), findsOneWidget);
     expect(find.text('Семья'), findsOneWidget);
@@ -115,10 +115,10 @@ void main() {
 
     await tester.pumpWidget(wrapApp(h, const JoinQrScreen()));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Открыть файл приглашения'));
+    await tester.tap(find.text('Open invite file'));
     await tester.pumpAndSettle();
     expect(find.byType(JoinGroupScreen), findsNothing);
-    expect(find.text('Это не файл приглашения TasteMemory'), findsOneWidget);
+    expect(find.text('This is not a TasteMemory invite file'), findsOneWidget);
     await drainSnackBars(tester);
     await unmountApp(tester);
   });
@@ -156,10 +156,10 @@ void main() {
 
     await tester.pumpWidget(wrapApp(h, const GroupEmptyState()));
     await tester.pumpAndSettle();
-    expect(find.text('Присоединиться'), findsOneWidget);
-    expect(find.text('Вставить ссылку'), findsOneWidget);
+    expect(find.text('Join a group'), findsOneWidget);
+    expect(find.text('Paste link'), findsOneWidget);
 
-    await tester.tap(find.text('Вставить ссылку'));
+    await tester.tap(find.text('Paste link'));
     await tester.pumpAndSettle();
     expect(find.byType(JoinGroupScreen), findsOneWidget);
     await unmountApp(tester);
@@ -188,7 +188,7 @@ void main() {
 
     await tester.pumpWidget(wrapApp(h, const JoinQrScreen()));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Вставить ссылку'));
+    await tester.tap(find.text('Paste link'));
     await tester.pumpAndSettle();
     expect(find.byType(JoinGroupScreen), findsOneWidget);
     expect(find.text('Семья'), findsOneWidget);
@@ -217,17 +217,17 @@ void main() {
 
     await tester.pumpWidget(wrapApp(h, const JoinQrScreen()));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Вставить ссылку'));
+    await tester.tap(find.text('Paste link'));
     await tester.pumpAndSettle();
-    expect(find.text('Вставьте ссылку-приглашение'), findsOneWidget);
+    expect(find.text('Paste invite link'), findsOneWidget);
 
-    await tester.tap(find.text('Открыть'));
+    await tester.tap(find.text('Open'));
     await tester.pumpAndSettle();
-    expect(find.text('В тексте нет ссылки-приглашения TasteMemory'), findsOneWidget);
+    expect(find.text('No TasteMemory invite link found in the text'), findsOneWidget);
 
     await tester.enterText(find.byType(TextField), _invite.toUri().toString());
     await tester.pump();
-    await tester.tap(find.text('Открыть'));
+    await tester.tap(find.text('Open'));
     await tester.pumpAndSettle();
     expect(find.byType(JoinGroupScreen), findsOneWidget);
     await unmountApp(tester);

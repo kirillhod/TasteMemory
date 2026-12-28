@@ -24,7 +24,7 @@ void main() {
       wrapApp(h, const SettingsScreen(), reactiveTheme: true),
     );
     await settleDatabase(tester);
-    await tester.tap(find.text('Оформление'));
+    await tester.tap(find.text('Appearance'));
     await tester.pumpAndSettle();
     await settleDatabase(tester);
     final ProviderContainer container = ProviderScope.containerOf(
@@ -33,22 +33,22 @@ void main() {
     expect(container.read(appAccentProvider), AppAccent.forest);
     expect(container.read(appThemeModeProvider), ThemeMode.system);
 
-    await tester.ensureVisible(find.text('Океан'));
+    await tester.ensureVisible(find.text('Ocean'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Океан'));
+    await tester.tap(find.text('Ocean'));
     await tester.pumpAndSettle();
     await settleDatabase(tester);
     expect(await h.repo.getSetting(SettingKeys.appAccent), 'ocean');
     expect(container.read(appAccentProvider), AppAccent.ocean);
-    expect(find.text('Океан'), findsOneWidget);
+    expect(find.text('Ocean'), findsOneWidget);
     expect(
       Theme.of(tester.element(find.byType(AppearanceSettingsScreen))).colorScheme.primary,
       AppTheme.light(accent: AppAccent.ocean).colorScheme.primary,
     );
 
-    await tester.ensureVisible(find.text('Тёмная'));
+    await tester.ensureVisible(find.text('Dark'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Тёмная'));
+    await tester.tap(find.text('Dark'));
     await tester.pumpAndSettle();
     await settleDatabase(tester);
     expect(await h.repo.getSetting(SettingKeys.appThemeMode), 'dark');
@@ -58,7 +58,7 @@ void main() {
       Brightness.dark,
     );
 
-    await tester.tap(find.text('Светлая'));
+    await tester.tap(find.text('Light'));
     await tester.pumpAndSettle();
     await settleDatabase(tester);
     expect(await h.repo.getSetting(SettingKeys.appThemeMode), 'light');
@@ -80,7 +80,7 @@ void main() {
 
     await tester.pumpWidget(wrapApp(h, const SettingsScreen()));
     await settleDatabase(tester);
-    final Finder emojiField = find.widgetWithText(TextField, 'Эмодзи');
+    final Finder emojiField = find.widgetWithText(TextField, 'Emoji');
     expect(emojiField, findsOneWidget);
     await tester.enterText(emojiField, '😀😀😀');
     await tester.pump();
@@ -88,9 +88,9 @@ void main() {
     expect(field.controller!.text, '😀');
     // Avatar preview shows the single emoji, not the whole text.
     expect(find.text('😀'), findsWidgets);
-    await tester.ensureVisible(find.text('Сохранить профиль'));
+    await tester.ensureVisible(find.text('Save profile'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Сохранить профиль'));
+    await tester.tap(find.text('Save profile'));
     await tester.pumpAndSettle();
     await settleDatabase(tester);
     expect((await h.repo.myProfile())!.emoji, '😀');

@@ -273,7 +273,7 @@ shop and sees "Dad 🟢 buy the strawberry one". Fully offline.
      features/
        scanner/  catalog/  verdict/  try_queue/
        group/    sync/     settings/  onboarding/
-     l10n/        (ARB, ru by default, en)
+     l10n/        (ARB, en by default, ru)
    test/          (unit + invariants)
    integration_test/
    docs/          (SPEC.md, DECISIONS.md, TEST_PLAN.md)
@@ -285,7 +285,7 @@ shop and sees "Dad 🟢 buy the strawberry one". Fully offline.
    Storage permissions are NOT needed (SAF).
 5. pubspec: dependencies from §7. Generated files (*.g.dart, *.freezed.dart) are
    committed for reproducibility; run build_runner when models change.
-6. Localization: ru by default, strings in ARB (i18n-ready). Material 3.
+6. Localization: en by default (template), ru translation; strings in ARB (i18n-ready). Material 3.
 7. Verify `flutter analyze` and `flutter test` are green before the first feature commit.
 
 ---

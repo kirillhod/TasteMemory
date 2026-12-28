@@ -53,7 +53,7 @@ void main() {
   test('personal shopping lists: create/rename/delete, catalog + manual products, quantities, taken progress, start/finish reset', () async {
     final TestHarness h = TestHarness();
     addTearDown(h.close);
-    await h.onboard(name: 'Я', withFamily: false);
+    await h.onboard(name: 'Me', withFamily: false);
     final Product yogurt = await h.repo.quickAddProduct(gtin14: '04605825007430', name: 'Йогурт');
     final Product apples = await h.repo.createManualProduct(name: 'Яблоки Гала');
 
@@ -67,14 +67,14 @@ void main() {
       listId: list.id,
       productRef: yogurt.ref,
       qtyNeeded: 1,
-      unit: 'шт',
+      unit: 'pcs',
     );
     expect(first.created, isTrue);
     final ShoppingAddResult second = await h.repo.addShoppingItem(
       listId: list.id,
       productRef: yogurt.ref,
       qtyNeeded: 2,
-      unit: 'шт',
+      unit: 'pcs',
     );
     expect(second.created, isFalse);
     expect(second.item.qtyNeeded, 3);
@@ -84,7 +84,7 @@ void main() {
       listId: list.id,
       productRef: apples.ref,
       qtyNeeded: 10,
-      unit: 'шт',
+      unit: 'pcs',
     )).item;
     expect(apples.gtin, isNull);
     expect(apples.ref, apples.localId);
@@ -154,7 +154,7 @@ void main() {
   test('several active shopping lists keep independent taken progress (ADR-055)', () async {
     final TestHarness h = TestHarness();
     addTearDown(h.close);
-    await h.onboard(name: 'Я', withFamily: false);
+    await h.onboard(name: 'Me', withFamily: false);
     final Product bread = await h.repo.createManualProduct(name: 'Хлеб');
     final Product soap = await h.repo.createManualProduct(name: 'Мыло');
     final ShoppingList food = await h.repo.createShoppingList(name: 'Продукты');
@@ -205,7 +205,7 @@ void main() {
   test('legacy single active shopping list setting is read as a one-list set', () async {
     final TestHarness h = TestHarness();
     addTearDown(h.close);
-    await h.onboard(name: 'Я', withFamily: false);
+    await h.onboard(name: 'Me', withFamily: false);
     final ShoppingList list = await h.repo.createShoppingList(name: 'Старый');
     await h.repo.setSetting(SettingKeys.activeShoppingListId, list.id);
     expect(await h.repo.activeShoppingListIds(), <String>[list.id]);
@@ -214,7 +214,7 @@ void main() {
   test('merging manual products moves/merges shopping list lines', () async {
     final TestHarness h = TestHarness();
     addTearDown(h.close);
-    await h.onboard(name: 'Я', withFamily: false);
+    await h.onboard(name: 'Me', withFamily: false);
     final Product a = await h.repo.createManualProduct(name: 'Яблоки');
     final Product b = await h.repo.createManualProduct(name: 'Яблоки Гала');
     final ShoppingList list1 = await h.repo.createShoppingList(name: 'Список 1');
@@ -245,7 +245,7 @@ void main() {
   test('deleting a list cascades its items', () async {
     final TestHarness h = TestHarness();
     addTearDown(h.close);
-    await h.onboard(name: 'Я', withFamily: false);
+    await h.onboard(name: 'Me', withFamily: false);
     final Product p = await h.repo.createManualProduct(name: 'Хлеб');
     final ShoppingList list = await h.repo.createShoppingList(name: 'Хлеб');
     await h.repo.addShoppingItem(listId: list.id, productRef: p.ref);
@@ -276,7 +276,7 @@ void main() {
       listId: groupList.id,
       productRef: yogurt.ref,
       qtyNeeded: 2,
-      unit: 'шт',
+      unit: 'pcs',
     );
     final ShoppingItem appleItem = (await h.repo.addShoppingItem(
       listId: groupList.id,
@@ -453,7 +453,7 @@ void main() {
       listId: list.id,
       productRef: apples.ref,
       qtyNeeded: 2,
-      unit: 'шт',
+      unit: 'pcs',
     );
     await alice.repo.addShoppingItem(
       listId: list.id,

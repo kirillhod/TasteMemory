@@ -41,7 +41,7 @@ void main() {
 
     await tester.pumpWidget(wrapApp(h, ProductCardScreen(productRef: product.ref)));
     await settleDatabase(tester);
-    expect(find.byTooltip('Открыть фото'), findsOneWidget);
+    expect(find.byTooltip('Open photo'), findsOneWidget);
 
     await tester.tap(find.byType(ProductThumb).first);
     await tester.pumpAndSettle();
@@ -66,7 +66,7 @@ void main() {
 
     await tester.pumpWidget(wrapApp(h, ProductCardScreen(productRef: product.ref)));
     await settleDatabase(tester);
-    expect(find.byTooltip('Открыть фото'), findsNothing);
+    expect(find.byTooltip('Open photo'), findsNothing);
     await tester.tap(find.byType(ProductThumb).first);
     await tester.pumpAndSettle();
     expect(find.byType(ProductPhotoViewer), findsNothing);

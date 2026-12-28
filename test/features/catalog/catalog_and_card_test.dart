@@ -55,14 +55,14 @@ void main() {
       expect(_rowDot(VerdictValue.buy), findsOneWidget);
       expect(_rowDot(VerdictValue.never), findsOneWidget);
 
-      // Filter "Не беру": only "Кефир" remains.
-      await tester.tap(find.text('Не беру'));
+      // Filter "Never": only "Кефир" remains.
+      await tester.tap(find.text('Never'));
       await tester.pumpAndSettle();
       expect(find.text('Кефир'), findsOneWidget);
       expect(find.text('Йогурт клубничный'), findsNothing);
 
-      // Filter "Все" again.
-      await tester.tap(find.text('Все'));
+      // Filter "All" again.
+      await tester.tap(find.text('All'));
       await tester.pumpAndSettle();
       expect(find.text('Йогурт клубничный'), findsOneWidget);
       expect(find.text('Кефир'), findsOneWidget);
@@ -76,10 +76,10 @@ void main() {
       // Search with no matches shows the honest "nothing found" state.
       await tester.enterText(find.byType(TextField), 'нет такого');
       await tester.pumpAndSettle();
-      expect(find.text('Ничего не найдено'), findsOneWidget);
+      expect(find.text('Nothing found'), findsOneWidget);
 
       // Clear restores both rows.
-      await tester.tap(find.byTooltip('Очистить'));
+      await tester.tap(find.byTooltip('Clear'));
       await tester.pumpAndSettle();
       expect(find.text('Йогурт клубничный'), findsOneWidget);
       expect(find.text('Кефир'), findsOneWidget);
@@ -89,8 +89,8 @@ void main() {
       await tester.pumpAndSettle();
       await settleDatabase(tester);
       expect(find.byType(ProductCardScreen), findsOneWidget);
-      expect(find.text('Мой вердикт'), findsOneWidget);
-      expect(find.text('Беру — понравилось'), findsOneWidget);
+      expect(find.text('My verdict'), findsOneWidget);
+      expect(find.text('Buy — liked it'), findsOneWidget);
 
       await unmountApp(tester);
     });
@@ -113,18 +113,18 @@ void main() {
       container.read(spaceSelectionProvider.notifier).select(Space.group);
       await tester.pumpAndSettle();
 
-      expect(find.text('Групповая база'), findsOneWidget);
-      expect(find.text('Создать группу'), findsOneWidget);
-      expect(find.text('Импорт файла'), findsOneWidget);
-      expect(find.text('Присоединиться'), findsOneWidget);
+      expect(find.text('Group base'), findsOneWidget);
+      expect(find.text('Create group'), findsOneWidget);
+      expect(find.text('Import file'), findsOneWidget);
+      expect(find.text('Join a group'), findsOneWidget);
       // Personal verdicts are not shown in the family space.
       expect(find.text('Йогурт'), findsNothing);
 
-      await tester.tap(find.text('Присоединиться'));
+      await tester.tap(find.text('Join a group'));
       await tester.pumpAndSettle();
       expect(find.byType(JoinQrScreen), findsOneWidget);
-      expect(find.text('Присоединиться к группе'), findsOneWidget);
-      await tester.tap(find.text('Сканировать камерой'));
+      expect(find.text('Join a group'), findsOneWidget);
+      await tester.tap(find.text('Scan with camera'));
       await tester.pumpAndSettle();
       expect(find.byType(JoinQrScreen), findsNothing);
       expect(container.read(homeTabProvider), HomeTab.scan);
@@ -165,10 +165,10 @@ void main() {
       expect(find.byType(SegmentedButton<Space>), findsNothing);
       await tester.tap(find.byIcon(Icons.arrow_drop_down));
       await tester.pumpAndSettle();
-      await tester.tap(find.text('Личное'));
+      await tester.tap(find.text('Personal'));
       await tester.pumpAndSettle();
       expect(find.text('Йогурт'), findsNothing);
-      expect(find.text('Пока пусто'), findsOneWidget);
+      expect(find.text('Nothing here yet'), findsOneWidget);
 
       // The product card also shows the current target space without a
       // second switcher.
@@ -181,7 +181,7 @@ void main() {
       await settleDatabase(tester);
       expect(find.byType(ProductCardScreen), findsOneWidget);
       expect(find.byType(SegmentedButton<Space>), findsNothing);
-      expect(find.text('Пишу в: Семья'), findsOneWidget);
+      expect(find.text('Saving to: Семья'), findsOneWidget);
 
       await unmountApp(tester);
     });
@@ -199,10 +199,10 @@ void main() {
       expect(find.text('Йогурт без вердикта'), findsOneWidget);
 
       // Verdict filters exclude it, "Все" shows it again.
-      await tester.tap(find.text('Не беру'));
+      await tester.tap(find.text('Never'));
       await tester.pumpAndSettle();
       expect(find.text('Йогурт без вердикта'), findsNothing);
-      await tester.tap(find.text('Все'));
+      await tester.tap(find.text('All'));
       await tester.pumpAndSettle();
       expect(find.text('Йогурт без вердикта'), findsOneWidget);
 
@@ -212,7 +212,7 @@ void main() {
       await tester.pumpAndSettle();
       await settleDatabase(tester);
       expect(find.byType(ProductCardScreen), findsOneWidget);
-      expect(find.text('Вашего вердикта пока нет'), findsOneWidget);
+      expect(find.text('You have no verdict yet'), findsOneWidget);
       await tester.tap(find.byType(BackButton));
       await tester.pumpAndSettle();
       await settleDatabase(tester);
@@ -236,11 +236,11 @@ void main() {
       await settleDatabase(tester);
 
       // State (b): no verdict yet.
-      expect(find.text('Вашего вердикта пока нет'), findsOneWidget);
-      expect(find.text('Оцените товар — один тап, работает офлайн'), findsOneWidget);
+      expect(find.text('You have no verdict yet'), findsOneWidget);
+      expect(find.text('Rate it — one tap, works offline'), findsOneWidget);
 
       // One tap → verdict written instantly, offline.
-      await tester.tap(find.text('Беру'));
+      await tester.tap(find.text('Buy'));
       await settleDatabase(tester);
       Verdict verdict = (await repoVerdicts(tester, h)).single;
       expect(verdict.value, VerdictValue.buy);
@@ -248,16 +248,16 @@ void main() {
       expect(startVersion, greaterThan(1)); // epoch-ms floor, ADR-048
       expect(verdict.space, Space.personal);
       expect(verdict.authorId, await h.myId());
-      expect(find.text('Мой вердикт'), findsOneWidget);
-      expect(find.text('Беру — понравилось'), findsOneWidget);
+      expect(find.text('My verdict'), findsOneWidget);
+      expect(find.text('Buy — liked it'), findsOneWidget);
 
       // Change verdict value.
-      await tester.tap(find.text('Не беру'));
+      await tester.tap(find.text('Never'));
       await settleDatabase(tester);
       verdict = (await repoVerdicts(tester, h)).single;
       expect(verdict.value, VerdictValue.never);
       expect(verdict.version, startVersion + 1);
-      expect(find.text('Не беру'), findsWidgets);
+      expect(find.text('Never'), findsWidgets);
 
       // Stars: tap the 4th star.
       await tester.tap(find.byIcon(Icons.star_border_rounded).at(3));
@@ -269,32 +269,32 @@ void main() {
 
       // Note.
       await tester.enterText(find.byType(TextField), 'приторный');
-      await tester.tap(find.text('Сохранить заметку'));
+      await tester.tap(find.text('Save note'));
       await settleDatabase(tester);
       verdict = (await repoVerdicts(tester, h)).single;
       expect(verdict.note, 'приторный');
       expect(verdict.version, startVersion + 3);
 
       // "На пробу" toggle.
-      await tester.tap(find.text('На пробу'));
+      await tester.tap(find.text('To try'));
       await settleDatabase(tester);
       expect((await repoTryItems(tester, h)).single.status, TryStatus.pending);
-      expect(find.text('Убрать из «На пробу»'), findsOneWidget);
-      await tester.tap(find.text('Убрать из «На пробу»'));
+      expect(find.text('Remove from “To try”'), findsOneWidget);
+      await tester.tap(find.text('Remove from “To try”'));
       await settleDatabase(tester);
       expect(await repoTryItems(tester, h), isEmpty);
 
       // D3: delete → confirmation → tombstone, UI returns to state (b).
-      await tester.tap(find.text('Удалить вердикт'));
+      await tester.tap(find.text('Delete verdict'));
       await tester.pumpAndSettle();
-      expect(find.text('Удалить вердикт?'), findsOneWidget);
-      await tester.tap(find.widgetWithText(FilledButton, 'Удалить'));
+      expect(find.text('Delete verdict?'), findsOneWidget);
+      await tester.tap(find.widgetWithText(FilledButton, 'Delete'));
       await settleDatabase(tester);
       verdict = (await repoVerdicts(tester, h)).single;
       expect(verdict.deleted, isTrue);
       expect(verdict.version, startVersion + 4);
-      expect(find.text('Вашего вердикта пока нет'), findsOneWidget);
-      expect(find.text('Беру — понравилось'), findsNothing);
+      expect(find.text('You have no verdict yet'), findsOneWidget);
+      expect(find.text('Buy — liked it'), findsNothing);
 
       await drainSnackBars(tester);
       await unmountApp(tester);
@@ -324,11 +324,11 @@ void main() {
       await tester.tap(find.text('Йогурт клубничный'));
       await tester.pumpAndSettle();
       await settleDatabase(tester);
-      await tester.tap(find.text('Удалить вердикт'));
+      await tester.tap(find.text('Delete verdict'));
       await tester.pumpAndSettle();
-      await tester.tap(find.widgetWithText(FilledButton, 'Удалить'));
+      await tester.tap(find.widgetWithText(FilledButton, 'Delete'));
       await settleDatabase(tester);
-      expect(find.text('Вашего вердикта пока нет'), findsOneWidget);
+      expect(find.text('You have no verdict yet'), findsOneWidget);
 
       // Back in the catalog the product remains, without my dot.
       await tester.tap(find.byType(BackButton));
@@ -342,20 +342,20 @@ void main() {
       await tester.tap(find.text('Йогурт клубничный'));
       await tester.pumpAndSettle();
       await settleDatabase(tester);
-      await tester.tap(find.byTooltip('Редактировать товар'));
+      await tester.tap(find.byTooltip('Edit product'));
       await tester.pumpAndSettle();
-      await tester.ensureVisible(find.text('Удалить товар'));
-      await tester.tap(find.text('Удалить товар'));
+      await tester.ensureVisible(find.text('Delete product'));
+      await tester.tap(find.text('Delete product'));
       await tester.pumpAndSettle();
-      expect(find.text('Удалить товар?'), findsOneWidget);
-      await tester.tap(find.widgetWithText(FilledButton, 'Удалить'));
+      expect(find.text('Delete product?'), findsOneWidget);
+      await tester.tap(find.widgetWithText(FilledButton, 'Delete'));
       await settleDatabase(tester);
       await tester.pumpAndSettle();
 
       expect(await h.repo.productByRef(p.ref), isNull);
       expect(find.byType(ProductCardScreen), findsNothing);
       expect(find.text('Йогурт клубничный'), findsNothing);
-      expect(find.text('Пока пусто'), findsOneWidget);
+      expect(find.text('Nothing here yet'), findsOneWidget);
 
       await drainSnackBars(tester);
       await unmountApp(tester);
@@ -380,16 +380,16 @@ void main() {
 
       await tester.pumpWidget(wrapApp(h, ProductCardScreen(productRef: p.ref)));
       await settleDatabase(tester);
-      expect(find.text('Беру — понравилось'), findsOneWidget);
-      expect(find.text('Мнения группы'), findsOneWidget);
-      expect(find.text('Других мнений пока нет — пригласите участников в группу.'), findsOneWidget);
+      expect(find.text('Buy — liked it'), findsOneWidget);
+      expect(find.text('Group opinions'), findsOneWidget);
+      expect(find.text('No other opinions yet — invite people to the group.'), findsOneWidget);
 
       // First lock: D2 is shown; cancel changes nothing.
-      await tester.tap(find.text('Только для меня'));
+      await tester.tap(find.text('Only for me'));
       await tester.pumpAndSettle();
-      expect(find.text('Нельзя развидеть'), findsOneWidget);
-      expect(find.textContaining('гарантировать, что он нигде не остался, нельзя'), findsOneWidget);
-      await tester.tap(find.text('Отмена'));
+      expect(find.text('Can’t be unseen'), findsOneWidget);
+      expect(find.textContaining('cannot guarantee it is gone everywhere'), findsOneWidget);
+      await tester.tap(find.text('Cancel'));
       await tester.pumpAndSettle();
 
       List<Verdict> rows = await repoVerdicts(tester, h);
@@ -399,9 +399,9 @@ void main() {
       expect(await h.repo.getSetting(SettingKeys.lockWarned), isNull);
 
       // Confirm: personal copy + group tombstone + warning remembered.
-      await tester.tap(find.text('Только для меня'));
+      await tester.tap(find.text('Only for me'));
       await tester.pumpAndSettle();
-      await tester.tap(find.text('Всё равно скрыть'));
+      await tester.tap(find.text('Hide anyway'));
       await settleDatabase(tester);
 
       rows = await repoVerdicts(tester, h);
@@ -415,8 +415,8 @@ void main() {
       expect(group.version, groupVersion + 1);
       expect(await h.repo.getSetting(SettingKeys.lockWarned), '1');
       // The card is still in the group space: my group verdict is gone.
-      expect(find.text('Вашего вердикта пока нет'), findsOneWidget);
-      expect(find.text('Беру — понравилось'), findsNothing);
+      expect(find.text('You have no verdict yet'), findsOneWidget);
+      expect(find.text('Buy — liked it'), findsNothing);
 
       await drainSnackBars(tester);
       await unmountApp(tester);
@@ -445,12 +445,12 @@ void main() {
       await tester.pumpWidget(wrapApp(h, ProductCardScreen(productRef: p.ref)));
       await settleDatabase(tester);
 
-      expect(find.text('Мнения группы'), findsOneWidget);
+      expect(find.text('Group opinions'), findsOneWidget);
       expect(find.text('Мама'), findsOneWidget);
-      expect(find.text('вышел'), findsOneWidget);
+      expect(find.text('left'), findsOneWidget);
       expect(find.text('★★★★☆'), findsOneWidget);
-      expect(find.text('«детям нравится»'), findsOneWidget);
-      expect(find.textContaining('Данные от Мама получены больше 24 часов назад'), findsOneWidget);
+      expect(find.text('“детям нравится”'), findsOneWidget);
+      expect(find.textContaining('Data from Мама was received more than 24 hours ago'), findsOneWidget);
 
       await unmountApp(tester);
     });
@@ -480,10 +480,10 @@ void main() {
       await settleDatabase(tester);
 
       expect(find.text('Папа'), findsOneWidget);
-      expect(find.text('«кислый»'), findsOneWidget);
-      expect(find.text('вышел'), findsNothing);
+      expect(find.text('“кислый”'), findsOneWidget);
+      expect(find.text('left'), findsNothing);
       expect(find.textContaining('получены больше 24 часов назад'), findsNothing);
-      expect(find.text('Данные от Папа получены больше 24 часов назад'), findsNothing);
+      expect(find.text('Data from Папа was received more than 24 hours ago'), findsNothing);
 
       await unmountApp(tester);
     });
@@ -513,23 +513,23 @@ void main() {
       await tester.pumpWidget(wrapApp(h, ProductCardScreen(productRef: p.ref)));
       await settleDatabase(tester);
 
-      expect(find.text('Состав и характеристики'), findsOneWidget);
+      expect(find.text('Ingredients and details'), findsOneWidget);
       // Collapsed by default; details are revealed on tap.
       expect(find.text('Молоко, закваска'), findsNothing);
-      await tester.tap(find.text('Состав и характеристики'));
+      await tester.tap(find.text('Ingredients and details'));
       await tester.pumpAndSettle();
 
-      expect(find.text('Состав'), findsOneWidget);
+      expect(find.text('Ingredients'), findsOneWidget);
       expect(find.text('Молоко, закваска'), findsOneWidget);
-      expect(find.text('Аллергены'), findsOneWidget);
+      expect(find.text('Allergens'), findsOneWidget);
       expect(find.text('молоко'), findsOneWidget);
-      expect(find.text('Вес'), findsOneWidget);
+      expect(find.text('Weight'), findsOneWidget);
       expect(find.text('500 г'), findsOneWidget);
-      expect(find.text('Категория'), findsOneWidget);
+      expect(find.text('Category'), findsOneWidget);
       expect(find.text('Йогурты'), findsOneWidget);
-      expect(find.text('Производитель'), findsOneWidget);
+      expect(find.text('Manufacturer'), findsOneWidget);
       expect(find.text('Молочная ферма'), findsOneWidget);
-      expect(find.text('Место производства'), findsOneWidget);
+      expect(find.text('Place of manufacture'), findsOneWidget);
       expect(find.text('Россия, Москва'), findsOneWidget);
       await unmountApp(tester);
     });
@@ -552,13 +552,13 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      expect(find.text('Новый товар'), findsOneWidget);
-      expect(find.text('Штрихкод: 04605825007430'), findsOneWidget);
-      expect(find.text('Добавить товар'), findsOneWidget);
-      expect(find.text('Добавить с фото…'), findsOneWidget);
+      expect(find.text('New product'), findsOneWidget);
+      expect(find.text('Barcode: 04605825007430'), findsOneWidget);
+      expect(find.text('Add product'), findsOneWidget);
+      expect(find.text('Add with photo…'), findsOneWidget);
 
       await tester.enterText(find.byType(TextField), 'Йогурт клубничный');
-      await tester.tap(find.text('Добавить товар'));
+      await tester.tap(find.text('Add product'));
       await tester.pumpAndSettle();
       await settleDatabase(tester);
 
@@ -575,7 +575,7 @@ void main() {
       // The card replaced the quick-add screen.
       expect(find.byType(ProductCardScreen), findsOneWidget);
       expect(find.text('Йогурт клубничный'), findsOneWidget);
-      expect(find.text('Вашего вердикта пока нет'), findsOneWidget);
+      expect(find.text('You have no verdict yet'), findsOneWidget);
 
       await drainSnackBars(tester);
       await unmountApp(tester);
@@ -601,21 +601,21 @@ void main() {
       await tester.pumpAndSettle();
       await tester.enterText(find.byType(TextField), 'Йогурт с фото');
 
-      await tester.tap(find.text('Добавить с фото…'));
+      await tester.tap(find.text('Add with photo…'));
       await tester.pumpAndSettle();
-      expect(find.text('Откуда взять фото?'), findsOneWidget);
-      await tester.tap(find.text('Сделать фото'));
+      expect(find.text('Where should the photo come from?'), findsOneWidget);
+      await tester.tap(find.text('Take a photo'));
       await tester.pumpAndSettle();
 
       // Photo was picked before the form opened; no second "Choose photo" tap.
       expect(h.photos.calls, 1);
       expect(h.photos.lastSource, PhotoSource.camera);
-      expect(find.text('Заменить фото'), findsOneWidget);
-      expect(find.text('Убрать фото'), findsOneWidget);
-      expect(find.text('Выбрать фото'), findsNothing);
+      expect(find.text('Replace photo'), findsOneWidget);
+      expect(find.text('Remove photo'), findsOneWidget);
+      expect(find.text('Choose photo'), findsNothing);
       expect(tester.widgetList<TextField>(find.byType(TextField)).first.controller!.text, 'Йогурт с фото');
 
-      await tester.tap(find.text('Добавить товар'));
+      await tester.tap(find.text('Add product'));
       await tester.pumpAndSettle();
       await settleDatabase(tester);
 
@@ -646,7 +646,7 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      await tester.tap(find.text('Добавить товар'));
+      await tester.tap(find.text('Add product'));
       await tester.pumpAndSettle();
       await settleDatabase(tester);
 
@@ -677,15 +677,15 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      expect(find.text('Весовой код'), findsOneWidget);
-      expect(find.textContaining('Код 2010003007911 — весовой (префикс 2)'), findsOneWidget);
-      expect(find.text('Создать новый товар'), findsOneWidget);
-      expect(find.text('Привязать к существующему'), findsOneWidget);
+      expect(find.text('Weighted code'), findsOneWidget);
+      expect(find.textContaining('Code 2010003007911 is a weighted code (prefix 2)'), findsOneWidget);
+      expect(find.text('Create new product'), findsOneWidget);
+      expect(find.text('Bind to existing'), findsOneWidget);
 
       // Bind to the existing product through the picker sheet.
-      await tester.tap(find.text('Привязать к существующему'));
+      await tester.tap(find.text('Bind to existing'));
       await tester.pumpAndSettle();
-      expect(find.text('Найти товар по названию'), findsOneWidget);
+      expect(find.text('Find a product by name'), findsOneWidget);
       await tester.tap(find.text('Бананы').last);
       await tester.pumpAndSettle();
       await settleDatabase(tester);
@@ -693,7 +693,7 @@ void main() {
       expect(await h.repo.lookupProductRef('2010003007911'), existing.ref);
       expect(find.byType(ProductCardScreen), findsOneWidget);
       expect(find.text('Бананы'), findsOneWidget);
-      expect(find.textContaining('2010003007911 · весовой'), findsOneWidget);
+      expect(find.textContaining('2010003007911 · weighted'), findsOneWidget);
 
       await drainSnackBars(tester);
       await unmountApp(tester);

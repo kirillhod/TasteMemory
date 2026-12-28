@@ -30,7 +30,7 @@ class _H {
   late final TasteMemoryRepository repo;
   DateTime now = DateTime.utc(2026, 12, 24, 12);
 
-  Future<void> start({String name = 'Я', bool withFamily = false}) async {
+  Future<void> start({String name = 'Me', bool withFamily = false}) async {
     await repo.completeOnboarding(name: name, emoji: '🙂', withFamily: withFamily);
   }
 
@@ -60,7 +60,7 @@ void main() {
     final _H alice = _H(aliceDocs);
     addTearDown(alice.close);
     await alice.start(withFamily: true);
-    await alice.repo.createGroup(name: 'Группа');
+    await alice.repo.createGroup(name: 'Group');
 
     final File source = File('${aliceDocs.path}/source.png')..writeAsBytesSync(pngBytes);
     final Product product = await alice.repo.createManualProduct(
@@ -130,7 +130,7 @@ void main() {
     final _H alice = _H(aliceDocs);
     addTearDown(alice.close);
     await alice.start(withFamily: true);
-    await alice.repo.createGroup(name: 'Группа');
+    await alice.repo.createGroup(name: 'Group');
 
     final List<int> oldBytes = <int>[...pngBytes, 1];
     final List<int> newBytes = <int>[...pngBytes, 2];
@@ -181,7 +181,7 @@ void main() {
     final _H bob = _H(bobDocs);
     addTearDown(bob.close);
     await bob.start(withFamily: true);
-    await bob.repo.createGroup(name: 'Группа');
+    await bob.repo.createGroup(name: 'Group');
     final String hash = photoHashHex(pngBytes);
     final Directory photosDir = Directory('${bobDocs.path}/photos')..createSync(recursive: true);
     final File stored = File('${photosDir.path}/$hash.webp')..writeAsBytesSync(pngBytes);
@@ -210,7 +210,7 @@ void main() {
     final _H alice = _H(aliceDocs);
     addTearDown(alice.close);
     await alice.start(withFamily: true);
-    await alice.repo.createGroup(name: 'Группа');
+    await alice.repo.createGroup(name: 'Group');
     final File source = File('${aliceDocs.path}/source.png')..writeAsBytesSync(pngBytes);
     final Product created = await alice.repo.createManualProduct(name: 'Йогурт', photoPath: source.path);
     await alice.repo.putVerdict(productRef: created.ref, space: Space.group, value: VerdictValue.buy);
@@ -245,7 +245,7 @@ void main() {
     final _H bob = _H(bobDocs);
     addTearDown(bob.close);
     await bob.start(withFamily: true);
-    await bob.repo.createGroup(name: 'Группа');
+    await bob.repo.createGroup(name: 'Group');
     final String hash = photoHashHex(pngBytes);
     final String storedPath = p.join(bobDocs.path, 'photos', '$hash.webp');
     Directory(p.dirname(storedPath)).createSync(recursive: true);

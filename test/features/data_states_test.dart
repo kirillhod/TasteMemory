@@ -35,7 +35,7 @@ void main() {
     await tester.pump();
 
     expect(find.byType(CircularProgressIndicator), findsOneWidget);
-    expect(find.text('Очередь пуста'), findsNothing);
+    expect(find.text('The queue is empty'), findsNothing);
 
     await unmountApp(tester);
   });
@@ -61,14 +61,14 @@ void main() {
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 80));
 
-    expect(find.text('Не удалось загрузить данные'), findsOneWidget);
-    expect(find.text('Повторить'), findsOneWidget);
+    expect(find.text('Could not load data'), findsOneWidget);
+    expect(find.text('Retry'), findsOneWidget);
     expect(find.textContaining('db down'), findsNothing);
-    expect(find.text('Очередь пуста'), findsNothing);
+    expect(find.text('The queue is empty'), findsNothing);
 
-    await tester.tap(find.text('Повторить'));
+    await tester.tap(find.text('Retry'));
     await tester.pump(const Duration(milliseconds: 80));
-    expect(find.text('Не удалось загрузить данные'), findsOneWidget);
+    expect(find.text('Could not load data'), findsOneWidget);
 
     await unmountApp(tester);
   });
@@ -94,10 +94,10 @@ void main() {
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 80));
 
-    expect(find.text('Не удалось загрузить данные'), findsOneWidget);
-    expect(find.text('Повторить'), findsOneWidget);
+    expect(find.text('Could not load data'), findsOneWidget);
+    expect(find.text('Retry'), findsOneWidget);
     expect(find.textContaining('db down'), findsNothing);
-    expect(find.text('Списков пока нет'), findsNothing);
+    expect(find.text('No lists yet'), findsNothing);
 
     await unmountApp(tester);
   });
@@ -121,7 +121,7 @@ void main() {
     await tester.pump();
 
     expect(find.byType(CircularProgressIndicator), findsOneWidget);
-    expect(find.text('Групповая база'), findsNothing);
+    expect(find.text('Group base'), findsNothing);
 
     await unmountApp(tester);
   });
@@ -149,8 +149,8 @@ void main() {
     await tester.pump(const Duration(milliseconds: 80));
     await tester.pump(const Duration(milliseconds: 80));
 
-    expect(find.text('Не удалось загрузить данные'), findsOneWidget);
-    expect(find.text('Повторить'), findsOneWidget);
+    expect(find.text('Could not load data'), findsOneWidget);
+    expect(find.text('Retry'), findsOneWidget);
     expect(find.textContaining('db down'), findsNothing);
 
     await unmountApp(tester);
@@ -177,8 +177,8 @@ void main() {
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 80));
 
-    expect(find.text('Не удалось загрузить данные'), findsOneWidget);
-    expect(find.text('Повторить'), findsOneWidget);
+    expect(find.text('Could not load data'), findsOneWidget);
+    expect(find.text('Retry'), findsOneWidget);
     expect(find.textContaining('db down'), findsNothing);
     expect(find.byType(CircularProgressIndicator), findsNothing);
 

@@ -66,12 +66,12 @@ go to "Open questions". Do not repeat release notes here.
 ## ADR-010. Localization
 
 - **Date:** 2026-12-24
-- **Status:** accepted
-- **Decision:** ARB in `lib/l10n/` (`app_ru.arb` — template, `app_en.arb` — English,
-  reviewed, Q5 closed 2026-12-27), generated files live in `lib/l10n/generated/`
-  and are committed. Language: Russian by default; if the system language is `en` —
-  English; otherwise Russian (`resolveAppLocale`; non-ru/en devices fall back to English
-  per ADR-068).
+- **Status:** accepted (localization part superseded by ADR-082: English is the
+  template and primary language; Russian is a translation)
+- **Decision:** ARB in `lib/l10n/` (`app_en.arb` — template/primary since ADR-082,
+  `app_ru.arb` — Russian translation; Q5 closed 2026-12-27), generated files live in
+  `lib/l10n/generated/` and are committed. The UI follows the system language when it
+  is `ru` or `en`; unsupported devices fall back to English (ADR-068).
 - **Why:** SPEC §8.6 "ru by default, strings in ARB (i18n-ready)"; the Flutter 3.50
   generator takes Material delegates from `material_ui`, so
   `AppLocalizations.localizationsDelegates` is used directly.
@@ -1974,6 +1974,28 @@ go to "Open questions". Do not repeat release notes here.
   Invites shared before 1.0 still work. No DB schema change. Tests:
   `code_resolver_test`, `invite_link_test`, `platform_invariants_test`,
   `group_settings_try_test`.
+
+## ADR-082. English is the primary localization language (owner decision)
+
+- **Date:** 2026-12-28
+- **Status:** accepted (owner decision; supersedes the localization part of ADR-010,
+  refines ADR-068; no version bump — runtime behavior is unchanged)
+- **Decision:** `l10n.yaml` uses `app_en.arb` as the template; it carries the full
+  placeholder metadata. `app_ru.arb` is the Russian translation. The UI still follows
+  the system language when it is `ru` or `en` and falls back to English otherwise
+  (`resolveAppLocale`); the in-app language setting is unchanged. Widget tests
+  (`wrapApp`) default to English; Russian-specific behavior stays explicitly tested
+  (locale resolution, accessibility matrix, 12-hour picker, notifications). Russian
+  fixture data (product/group names, notes) remains to exercise UTF-8 and Cyrillic
+  search/export; UI expectation strings and docs are English.
+- **Why:** owner decision: English is the primary/source language of the public
+  repository and app; the previous `app_ru.arb` template and Russian test default were
+  legacy from the Russian-first prototype.
+- **Consequences:** new ARB keys and placeholder metadata go into `app_en.arb` first;
+  generated `app_localizations.dart` doc comments are English; golden screenshots were
+  regenerated in English. `flutter gen-l10n` after ARB edits; tests:
+  `locale_test`, `group_settings_try_test` (language/notifications), reminder and
+  accessibility matrices.
 
 ## Open questions
 

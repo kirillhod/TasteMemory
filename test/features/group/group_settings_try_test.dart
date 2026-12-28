@@ -77,9 +77,9 @@ void main() {
       await tester.pumpWidget(wrapApp(h, const CreateGroupScreen()));
       await tester.pumpAndSettle();
 
-      expect(find.text('Новая группа'), findsOneWidget);
+      expect(find.text('New group'), findsOneWidget);
       final List<TextField> fields = tester.widgetList<TextField>(find.byType(TextField)).toList();
-      expect(fields[0].controller!.text, 'Группа');
+      expect(fields[0].controller!.text, 'Group');
       expect(fields[1].controller!.text, '👥');
       expect(fields[2].controller!.text, 'Я');
       expect(fields[3].controller!.text, '🙂');
@@ -88,22 +88,22 @@ void main() {
       await tester.enterText(find.byType(TextField).at(1), '🏠');
       await tester.enterText(find.byType(TextField).at(2), 'Кирилл');
       await tester.pump();
-      await tester.tap(find.text('Создать и показать приглашение'));
+      await tester.tap(find.text('Create and show invite'));
       await tester.pumpAndSettle();
 
-      // D1 "Что увидят другие" is shown to the creator with explicit consent.
-      expect(find.text('Что увидят другие'), findsOneWidget);
-      expect(find.textContaining('Они НЕ увидят ваши личные вердикты'), findsOneWidget);
+      // D1 "What others will see" is shown to the creator with explicit consent.
+      expect(find.text('What others will see'), findsOneWidget);
+      expect(find.textContaining('They will NOT see your personal verdicts'), findsOneWidget);
       FilledButton confirm() =>
-          tester.widget<FilledButton>(find.widgetWithText(FilledButton, 'Продолжить'));
+          tester.widget<FilledButton>(find.widgetWithText(FilledButton, 'Continue'));
       expect(confirm().onPressed, isNull);
-      await tester.tap(find.text('Я понимаю, что эти данные станут доступны участникам группы'));
+      await tester.tap(find.text('I understand that this data will be available to the group members'));
       await tester.pumpAndSettle();
       expect(confirm().onPressed, isNotNull);
       // Nothing is stored before the consent is confirmed.
       expect(await h.repo.readManifest(), isNull);
 
-      await tester.tap(find.widgetWithText(FilledButton, 'Продолжить'));
+      await tester.tap(find.widgetWithText(FilledButton, 'Continue'));
       await tester.pumpAndSettle();
 
       final GroupManifest manifest = (await h.repo.readManifest())!;
@@ -115,15 +115,15 @@ void main() {
       expect((await h.repo.myProfile())!.name, 'Кирилл');
 
       // S6.2: big QR invite.
-      expect(find.text('Приглашение в группу'), findsOneWidget);
+      expect(find.text('Group invite'), findsOneWidget);
       expect(find.byType(QrImageView), findsOneWidget);
 
       final String inviteLink = Invite.fromManifest(manifest).toWebUri().toString();
-      await tester.tap(find.text('Поделиться'));
+      await tester.tap(find.text('Share'));
       await tester.pumpAndSettle();
       expect(h.share.calls, 1);
-      expect(h.share.lastSubject, 'Приглашение в группу');
-      expect(h.share.lastText, contains('«Наша семья»'));
+      expect(h.share.lastSubject, 'Group invite');
+      expect(h.share.lastText, contains('“Наша семья”'));
       expect(h.share.lastText, endsWith('\n\n$inviteLink'));
 
       tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
@@ -136,11 +136,11 @@ void main() {
           null,
         ),
       );
-      await tester.tap(find.text('Скопировать ссылку'));
+      await tester.tap(find.text('Copy link'));
       await tester.pumpAndSettle();
-      expect(find.text('Ссылка скопирована'), findsOneWidget);
+      expect(find.text('Link copied'), findsOneWidget);
 
-      await tester.tap(find.text('Сохранить файл-приглашение'));
+      await tester.tap(find.text('Save invite file'));
       await tester.pumpAndSettle();
       expect(h.files.lastExportedName, startsWith('tastememory-invite-'));
       final Map<String, dynamic> inviteJson =
@@ -178,22 +178,22 @@ void main() {
 
       await tester.pumpWidget(wrapApp(h, const CreateGroupScreen()));
       await tester.pumpAndSettle();
-      expect(find.text('База новой группы'), findsOneWidget);
-      expect(find.text('Пустая'), findsOneWidget);
-      expect(find.text('Скопировать из «Семья»'), findsOneWidget);
+      expect(find.text('New group base'), findsOneWidget);
+      expect(find.text('Empty'), findsOneWidget);
+      expect(find.text('Copy from “Семья”'), findsOneWidget);
       final List<ChoiceChip> chips =
           tester.widgetList<ChoiceChip>(find.byType(ChoiceChip)).toList();
       expect(chips.first.selected, isTrue);
       expect(chips[1].selected, isFalse);
 
       await tester.enterText(find.byType(TextField).at(0), 'Друзья');
-      await tester.tap(find.text('Скопировать из «Семья»'));
+      await tester.tap(find.text('Copy from “Семья”'));
       await tester.pump();
-      await tester.tap(find.text('Создать и показать приглашение'));
+      await tester.tap(find.text('Create and show invite'));
       await tester.pumpAndSettle();
-      await tester.tap(find.text('Я понимаю, что эти данные станут доступны участникам группы'));
+      await tester.tap(find.text('I understand that this data will be available to the group members'));
       await tester.pumpAndSettle();
-      await tester.tap(find.widgetWithText(FilledButton, 'Продолжить'));
+      await tester.tap(find.widgetWithText(FilledButton, 'Continue'));
       await tester.pumpAndSettle();
 
       final GroupManifest created = (await h.repo.readManifest())!;
@@ -218,9 +218,9 @@ void main() {
 
       await tester.pumpWidget(wrapApp(h, InviteScreen(manifest: manifest)));
       await tester.pumpAndSettle();
-      await tester.tap(find.text('Поделиться'));
+      await tester.tap(find.text('Share'));
       await tester.pumpAndSettle();
-      expect(find.text('Не удалось открыть меню «Поделиться»'), findsOneWidget);
+      expect(find.text('Could not open the share sheet'), findsOneWidget);
       await drainSnackBars(tester);
       await unmountApp(tester);
     });
@@ -231,7 +231,7 @@ void main() {
       useTallViewport(tester);
       final TestHarness h = TestHarness();
       addTearDown(h.close);
-      await h.onboard(withFamily: true, name: 'Я');
+      await h.onboard(withFamily: true, name: 'Me');
       await h.repo.createGroup(name: 'Моя семья');
       final Product shared = await h.repo.quickAddProduct(gtin14: gtinYogurt, name: 'Йогурт');
       await h.repo.putVerdict(
@@ -261,17 +261,17 @@ void main() {
       await settleDatabase(tester);
 
       expect(find.text('Моя семья'), findsWidgets);
-      expect(find.text('Участники'), findsOneWidget);
-      expect(find.text('это вы'), findsOneWidget);
-      expect(find.text('владелец'), findsOneWidget);
+      expect(find.text('Members'), findsOneWidget);
+      expect(find.text('you'), findsOneWidget);
+      expect(find.text('owner'), findsOneWidget);
       expect(find.text('Мама'), findsOneWidget);
-      expect(find.text('2 ч назад'), findsOneWidget);
+      expect(find.text('2 h ago'), findsOneWidget);
 
       // Export group (secondary action in the export/import menu) → only
       // group-space data, never personal notes/products.
-      await tester.tap(find.byTooltip('Экспорт и импорт'));
+      await tester.tap(find.byTooltip('Export and import'));
       await tester.pumpAndSettle();
-      await tester.tap(find.text('Экспорт группы'));
+      await tester.tap(find.text('Export group'));
       await tester.pumpAndSettle();
       expect(h.files.lastExportedName, startsWith('tastememory-group-Моя-семья-'));
       final String groupJson = h.files.lastExportedContent!;
@@ -285,11 +285,11 @@ void main() {
       expect(bundle.verdicts.every((Verdict v) => v.space == Space.group), isTrue);
       expect(bundle.products.map((Product p) => p.ref), <String>[shared.ref]);
 
-      // "Синхронизация" opens the real LAN sync screen (fake LAN node in tests).
-      await tester.tap(find.text('Синхронизация'));
+      // "Sync" opens the real LAN sync screen (fake LAN node in tests).
+      await tester.tap(find.text('Sync'));
       await tester.pumpAndSettle();
-      expect(find.text('Синхронизация'), findsOneWidget);
-      expect(find.textContaining('Пока никого не видно в локальной сети'), findsOneWidget);
+      expect(find.text('Sync'), findsOneWidget);
+      expect(find.textContaining('Nobody is visible on the local network yet'), findsOneWidget);
       expect(h.lan.startCalls, greaterThanOrEqualTo(1));
       await tester.tap(find.byType(BackButton));
       await tester.pumpAndSettle();
@@ -304,7 +304,7 @@ void main() {
       useTallViewport(tester);
       final TestHarness h = TestHarness();
       addTearDown(h.close);
-      await h.onboard(withFamily: true, name: 'Я');
+      await h.onboard(withFamily: true, name: 'Me');
       await h.repo.createGroup(name: 'Семья');
 
       await tester.pumpWidget(wrapApp(h, const GroupPage()));
@@ -312,26 +312,26 @@ void main() {
 
       final QrImageView qr = tester.widget<QrImageView>(find.byType(QrImageView));
       expect(qr.size, greaterThanOrEqualTo(140));
-      expect(find.text('Приглашение в группу'), findsOneWidget);
-      expect(find.text('Синхронизация'), findsOneWidget);
-      expect(find.text('Поделиться'), findsNothing);
-      expect(find.text('Сохранить файл-приглашение'), findsNothing);
-      expect(find.text('Экспорт группы'), findsNothing);
-      expect(find.text('Экспорт с фото'), findsNothing);
-      expect(find.text('Импорт файла'), findsNothing);
+      expect(find.text('Group invite'), findsOneWidget);
+      expect(find.text('Sync'), findsOneWidget);
+      expect(find.text('Share'), findsNothing);
+      expect(find.text('Save invite file'), findsNothing);
+      expect(find.text('Export group'), findsNothing);
+      expect(find.text('Export with photos'), findsNothing);
+      expect(find.text('Import file'), findsNothing);
 
-      await tester.tap(find.byTooltip('Другие действия'));
+      await tester.tap(find.byTooltip('More actions'));
       await tester.pumpAndSettle();
-      expect(find.text('Поделиться'), findsOneWidget);
-      expect(find.text('Сохранить файл-приглашение'), findsOneWidget);
+      expect(find.text('Share'), findsOneWidget);
+      expect(find.text('Save invite file'), findsOneWidget);
       await tester.tapAt(const Offset(5, 5));
       await tester.pumpAndSettle();
 
-      await tester.tap(find.byTooltip('Экспорт и импорт'));
+      await tester.tap(find.byTooltip('Export and import'));
       await tester.pumpAndSettle();
-      expect(find.text('Экспорт группы'), findsOneWidget);
-      expect(find.text('Экспорт с фото'), findsOneWidget);
-      expect(find.text('Импорт файла'), findsOneWidget);
+      expect(find.text('Export group'), findsOneWidget);
+      expect(find.text('Export with photos'), findsOneWidget);
+      expect(find.text('Import file'), findsOneWidget);
       await tester.tapAt(const Offset(5, 5));
       await tester.pumpAndSettle();
       await unmountApp(tester);
@@ -348,25 +348,25 @@ void main() {
 
       await tester.pumpWidget(wrapApp(h, const GroupPage()));
       await settleDatabase(tester);
-      expect(find.text('Групповая база'), findsOneWidget);
+      expect(find.text('Group base'), findsOneWidget);
 
-      await tester.tap(find.text('Импорт файла'));
+      await tester.tap(find.text('Import file'));
       await tester.pumpAndSettle();
 
       // Preview screen: nothing has been written yet.
-      expect(find.text('Проверка импорта'), findsOneWidget);
-      expect(find.text('Экспорт группы «Чужая группа»'), findsOneWidget);
-      expect(find.textContaining('Группа «Чужая группа» будет создана'), findsOneWidget);
-      expect(find.textContaining('Новых товаров: 1 · новых вердиктов: 1'), findsOneWidget);
+      expect(find.text('Import preview'), findsOneWidget);
+      expect(find.text('Group export “Чужая группа”'), findsOneWidget);
+      expect(find.textContaining('The group “Чужая группа” will be created'), findsOneWidget);
+      expect(find.textContaining('New products: 1 · new verdicts: 1'), findsOneWidget);
       expect(await h.repo.readManifest(), isNull);
 
-      await tester.tap(find.text('Импортировать'));
+      await tester.tap(find.text('Import'));
       await tester.pumpAndSettle();
       await settleDatabase(tester);
 
-      expect(find.text('Импорт завершён'), findsOneWidget);
-      expect(find.textContaining('Добавлено товаров: 1, вердиктов: 1'), findsOneWidget);
-      await tester.tap(find.text('Готово'));
+      expect(find.text('Import complete'), findsOneWidget);
+      expect(find.textContaining('Products added: 1, verdicts added: 1'), findsOneWidget);
+      await tester.tap(find.text('Done'));
       await tester.pumpAndSettle();
       await settleDatabase(tester);
 
@@ -377,7 +377,7 @@ void main() {
       expect(manifest.groupId, 'foreign');
       expect(manifest.memberById(me)!.role, MemberRole.owner);
       expect(manifest.memberById('other')!.role, MemberRole.owner);
-      expect(find.text('Участники'), findsOneWidget);
+      expect(find.text('Members'), findsOneWidget);
       expect(find.text('Другой'), findsOneWidget);
       final List<Verdict> verdicts = await repoVerdicts(tester, h);
       expect(verdicts.single.authorId, 'other');
@@ -401,21 +401,21 @@ void main() {
         'export_kind': 'group',
         'exported_at': '2026-12-24T12:00:00.000Z',
       });
-      await tester.tap(find.text('Импорт файла'));
+      await tester.tap(find.text('Import file'));
       await tester.pumpAndSettle();
-      expect(find.text('Импорт невозможен'), findsOneWidget);
-      expect(find.textContaining('Файл создан более новой версией TasteMemory'), findsOneWidget);
-      await tester.tap(find.text('Готово'));
+      expect(find.text('Import is not possible'), findsOneWidget);
+      expect(find.textContaining('created by a newer version of TasteMemory'), findsOneWidget);
+      await tester.tap(find.text('Done'));
       await tester.pumpAndSettle();
       expect(await h.repo.readManifest(), isNull);
       expect(await repoProducts(tester, h), isEmpty);
 
       h.files.nextImportContent = '{broken json';
-      await tester.tap(find.text('Импорт файла'));
+      await tester.tap(find.text('Import file'));
       await tester.pumpAndSettle();
-      expect(find.text('Импорт невозможен'), findsOneWidget);
-      expect(find.textContaining('Файл повреждён или не является экспортом TasteMemory'), findsOneWidget);
-      await tester.tap(find.text('Готово'));
+      expect(find.text('Import is not possible'), findsOneWidget);
+      expect(find.textContaining('damaged or is not a TasteMemory export'), findsOneWidget);
+      await tester.tap(find.text('Done'));
       await tester.pumpAndSettle();
       expect(await h.repo.readManifest(), isNull);
 
@@ -430,7 +430,7 @@ void main() {
       useTallViewport(tester);
       final TestHarness h = TestHarness();
       addTearDown(h.close);
-      await h.onboard(withFamily: true, name: 'Я');
+      await h.onboard(withFamily: true, name: 'Me');
       await h.repo.createGroup(name: 'Семья');
       final Product shared = await h.repo.quickAddProduct(gtin14: gtinYogurt, name: 'Йогурт');
       await h.repo.putVerdict(
@@ -451,23 +451,23 @@ void main() {
       await settleDatabase(tester);
 
       // Trust model lives on the About sub-page.
-      await tester.tap(find.text('О приложении'));
+      await tester.tap(find.text('About'));
       await tester.pumpAndSettle();
-      expect(find.text('Модель доверия'), findsOneWidget);
-      await tester.tap(find.text('Модель доверия'));
+      expect(find.text('Trust model'), findsOneWidget);
+      await tester.tap(find.text('Trust model'));
       await tester.pumpAndSettle();
-      expect(find.text('Ключ приглашения'), findsOneWidget);
+      expect(find.text('Invite key'), findsOneWidget);
       await tester.tap(find.byType(BackButton));
       await tester.pumpAndSettle();
       await tester.tap(find.byType(BackButton));
       await tester.pumpAndSettle();
 
       // Personal backup sub-page: SAF export contains personal data only.
-      await tester.tap(find.text('Резервная копия'));
+      await tester.tap(find.text('Backup'));
       await tester.pumpAndSettle();
-      await tester.ensureVisible(find.text('Только JSON (без фото)'));
+      await tester.ensureVisible(find.text('JSON only (no photos)'));
       await tester.pumpAndSettle();
-      await tester.tap(find.text('Только JSON (без фото)'));
+      await tester.tap(find.text('JSON only (no photos)'));
       await tester.pumpAndSettle();
       await settleDatabase(tester);
       expect(h.files.lastExportedName, startsWith('tastememory-personal-backup-'));
@@ -491,23 +491,23 @@ void main() {
 
       await tester.pumpWidget(wrapApp(h, const SettingsScreen()));
       await settleDatabase(tester);
-      await tester.tap(find.text('Оформление'));
+      await tester.tap(find.text('Appearance'));
       await tester.pumpAndSettle();
       await settleDatabase(tester);
-      expect(find.text('Язык'), findsOneWidget);
-      expect(find.text('Как в системе'), findsOneWidget);
+      expect(find.text('Language'), findsOneWidget);
+      expect(find.text('System'), findsNWidgets(2));
 
       await tester.tap(find.text('English'));
       await tester.pumpAndSettle();
       await settleDatabase(tester);
       expect(await h.repo.getSetting(SettingKeys.appLanguage), 'en');
 
-      await tester.tap(find.text('Русский'));
+      await tester.tap(find.text('Russian'));
       await tester.pumpAndSettle();
       await settleDatabase(tester);
       expect(await h.repo.getSetting(SettingKeys.appLanguage), 'ru');
 
-      await tester.tap(find.text('Как в системе'));
+      await tester.tap(find.text('System').first);
       await tester.pumpAndSettle();
       await settleDatabase(tester);
       expect(await h.repo.getSetting(SettingKeys.appLanguage), 'system');
@@ -537,7 +537,7 @@ void main() {
 
       expect(find.text('Йогурт'), findsOneWidget);
       expect(find.text('Кефир'), findsOneWidget);
-      expect(find.textContaining('Напоминаем с 19:00 до 21:00'), findsOneWidget);
+      expect(find.textContaining('Reminder from 19:00 to 21:00'), findsOneWidget);
 
       // The coordinator scheduled one daily inexact reminder at the window start.
       expect(h.reminders.scheduleCalls, greaterThanOrEqualTo(1));
@@ -545,15 +545,15 @@ void main() {
       expect(h.reminders.lastEndMinutes, 21 * 60);
 
       // Visible buttons: rate and remove on each row, no hidden swipe required.
-      expect(find.byTooltip('Оценить'), findsNWidgets(2));
-      expect(find.byTooltip('Убрать'), findsNWidgets(2));
+      expect(find.byTooltip('Rate'), findsNWidgets(2));
+      expect(find.byTooltip('Remove'), findsNWidgets(2));
 
-      // Tap "Убрать" on kefir: the product leaves the queue without a verdict.
+      // Tap "Remove" on kefir: the product leaves the queue without a verdict.
       final Finder kefirTile = find.ancestor(
         of: find.text('Кефир'),
         matching: find.byType(ListTile),
       );
-      await tester.tap(find.descendant(of: kefirTile, matching: find.byTooltip('Убрать')));
+      await tester.tap(find.descendant(of: kefirTile, matching: find.byTooltip('Remove')));
       await tester.pumpAndSettle();
       await settleDatabase(tester);
       expect(find.text('Кефир'), findsNothing);
@@ -566,7 +566,7 @@ void main() {
       expect(find.byType(ProductCardScreen), findsOneWidget);
 
       // One-tap verdict removes the product from the queue.
-      await tester.tap(find.text('Беру'));
+      await tester.tap(find.text('Buy'));
       await settleDatabase(tester);
       final List<TryEntry> items = await repoTryItems(tester, h);
       expect(items.single.productRef, yogurt.ref);
@@ -575,7 +575,7 @@ void main() {
       await tester.tap(find.byType(BackButton));
       await tester.pumpAndSettle();
       await settleDatabase(tester);
-      expect(find.text('Очередь пуста'), findsOneWidget);
+      expect(find.text('The queue is empty'), findsOneWidget);
       expect(find.text('Йогурт'), findsNothing);
 
       await drainSnackBars(tester);
@@ -641,7 +641,7 @@ void main() {
 
       expect(find.text('Йогурт'), findsOneWidget);
       expect(
-        find.textContaining('Уведомления запрещены — напоминаний не будет'),
+        find.textContaining('Notifications are blocked'),
         findsOneWidget,
       );
       expect(h.reminders.scheduleCalls, 0);
@@ -661,7 +661,7 @@ void main() {
       await tester.pumpWidget(wrapApp(h, const TryQueuePage()));
       await settleDatabase(tester);
 
-      expect(find.text('Напоминания выключены — очередь работает, но напоминать не будем.'), findsOneWidget);
+      expect(find.text('Reminders are off — the queue works, but we won’t remind you.'), findsOneWidget);
       expect(h.reminders.scheduleCalls, 0);
       expect(h.reminders.cancelCalls, greaterThanOrEqualTo(1));
 

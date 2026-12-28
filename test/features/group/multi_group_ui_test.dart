@@ -53,9 +53,9 @@ void main() {
     );
     await tester.tap(find.text('Друзья'));
     await tester.pumpAndSettle();
-    expect(find.text('Куда писать вердикты?'), findsOneWidget);
+    expect(find.text('Where to save verdicts?'), findsOneWidget);
     expect(find.text('Семья'), findsOneWidget);
-    expect(find.text('Личное'), findsWidgets);
+    expect(find.text('Personal'), findsWidgets);
 
     await tester.tap(find.text('Семья').last);
     await tester.pumpAndSettle();
@@ -65,10 +65,10 @@ void main() {
 
     await tester.tap(find.text('Семья'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Личное').last);
+    await tester.tap(find.text('Personal').last);
     await tester.pumpAndSettle();
     expect(container.read(activeSpaceProvider), Space.personal);
-    expect(find.text('Личное'), findsWidgets);
+    expect(find.text('Personal'), findsWidgets);
 
     await unmountApp(tester);
   });
@@ -105,7 +105,7 @@ void main() {
     // old family aggregate must not leak into its catalog.
     expect(find.text('Друзья'), findsOneWidget);
     expect(find.text('Йогурт'), findsNothing);
-    expect(find.text('Пока пусто'), findsOneWidget);
+    expect(find.text('Nothing here yet'), findsOneWidget);
     final ProviderContainer container = ProviderScope.containerOf(
       tester.element(find.byType(CatalogPage)),
     );
@@ -145,16 +145,16 @@ void main() {
     await tester.pumpWidget(wrapApp(h, ProductCardScreen(productRef: p.ref)));
     await settleDatabase(tester);
 
-    expect(find.text('Пишу в: Друзья'), findsOneWidget);
+    expect(find.text('Saving to: Друзья'), findsOneWidget);
     await tester.tap(find.byType(PopupMenuButton<String>));
     await tester.pumpAndSettle();
-    expect(find.text('Поделиться карточкой…'), findsOneWidget);
-    await tester.tap(find.text('Поделиться карточкой…'));
+    expect(find.text('Share product card…'), findsOneWidget);
+    await tester.tap(find.text('Share product card…'));
     await tester.pumpAndSettle();
-    expect(find.text('Куда поделиться карточкой?'), findsOneWidget);
+    expect(find.text('Where to share the product card?'), findsOneWidget);
     await tester.tap(find.text('Семья').last);
     await tester.pumpAndSettle();
-    expect(find.textContaining('скопированы в «Семья»'), findsOneWidget);
+    expect(find.textContaining('Product card and your verdict copied to “Семья”'), findsOneWidget);
 
     final GroupManifest family = (await h.repo.readManifests())
         .firstWhere((GroupManifest m) => m.name == 'Семья');
@@ -184,15 +184,15 @@ void main() {
 
     await tester.tap(find.byType(PopupMenuButton<String>));
     await tester.pumpAndSettle();
-    expect(find.text('Поделиться карточкой…'), findsOneWidget);
-    await tester.tap(find.text('Поделиться карточкой…'));
+    expect(find.text('Share product card…'), findsOneWidget);
+    await tester.tap(find.text('Share product card…'));
     await tester.pumpAndSettle();
-    expect(find.text('Куда поделиться карточкой?'), findsOneWidget);
-    expect(find.text('Личное'), findsNothing);
+    expect(find.text('Where to share the product card?'), findsOneWidget);
+    expect(find.text('Personal'), findsNothing);
     expect(find.text('Семья'), findsOneWidget);
     await tester.tap(find.text('Семья'));
     await tester.pumpAndSettle();
-    expect(find.textContaining('Карточка скопирована в «Семья»'), findsOneWidget);
+    expect(find.textContaining('Product card copied to “Семья”'), findsOneWidget);
 
     final Map<String, Set<({Space space, String groupId})>> origins =
         (await tester.runAsync(() => h.repo.watchProductOrigins().first))!;
@@ -231,13 +231,13 @@ void main() {
 
     await tester.tap(find.byType(PopupMenuButton<String>));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Поделиться карточкой…'));
+    await tester.tap(find.text('Share product card…'));
     await tester.pumpAndSettle();
-    expect(find.text('Личное'), findsOneWidget);
+    expect(find.text('Personal'), findsOneWidget);
     expect(find.text('Семья'), findsNothing);
-    await tester.tap(find.text('Личное'));
+    await tester.tap(find.text('Personal'));
     await tester.pumpAndSettle();
-    expect(find.textContaining('скопированы в «Личное»'), findsOneWidget);
+    expect(find.textContaining('Product card and your verdict copied to “Personal”'), findsOneWidget);
 
     final List<Verdict> personal = (await tester.runAsync(
       () => h.repo.watchVerdictsFor(space: Space.personal).first,
@@ -279,12 +279,12 @@ void main() {
     expect(addToList.onPressed, isNull);
     await tester.tap(find.byType(PopupMenuButton<String>));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Поделиться карточкой…'));
+    await tester.tap(find.text('Share product card…'));
     await tester.pumpAndSettle();
-    expect(find.text('Личное'), findsOneWidget);
-    await tester.tap(find.text('Личное'));
+    expect(find.text('Personal'), findsOneWidget);
+    await tester.tap(find.text('Personal'));
     await tester.pumpAndSettle();
-    expect(find.textContaining('скопированы в «Личное»'), findsOneWidget);
+    expect(find.textContaining('Product card and your verdict copied to “Personal”'), findsOneWidget);
 
     final List<Verdict> personal = (await tester.runAsync(
       () => h.repo.watchVerdictsFor(space: Space.personal).first,
@@ -318,17 +318,17 @@ void main() {
     await tester.pump();
     await tester.tap(find.byType(BackButton));
     await tester.pumpAndSettle();
-    expect(find.text('Несохранённая заметка'), findsOneWidget);
+    expect(find.text('Unsaved note'), findsOneWidget);
 
     // Stay keeps the card and the typed text.
-    await tester.tap(find.text('Остаться'));
+    await tester.tap(find.text('Stay'));
     await tester.pumpAndSettle();
     expect(find.byType(ProductCardScreen), findsOneWidget);
 
     // Discard leaves without changing the stored note.
     await tester.tap(find.byType(BackButton));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Не сохранять'));
+    await tester.tap(find.text('Discard'));
     await tester.pumpAndSettle();
     expect(find.byType(ProductCardScreen), findsNothing);
     expect((await repoVerdicts(tester, h)).single.note, 'старая');
@@ -340,7 +340,7 @@ void main() {
     await tester.pump();
     await tester.tap(find.byType(BackButton));
     await tester.pumpAndSettle();
-    await tester.tap(find.widgetWithText(FilledButton, 'Сохранить заметку'));
+    await tester.tap(find.widgetWithText(FilledButton, 'Save note'));
     await settleDatabase(tester);
     expect(find.byType(ProductCardScreen), findsNothing);
     expect((await repoVerdicts(tester, h)).single.note, 'сохранённая');
@@ -373,7 +373,7 @@ void main() {
     // Simply viewing the card and going back must not ask to save a note.
     await tester.tap(find.byType(BackButton));
     await tester.pumpAndSettle();
-    expect(find.text('Несохранённая заметка'), findsNothing);
+    expect(find.text('Unsaved note'), findsNothing);
     expect(find.byType(ProductCardScreen), findsNothing);
     await drainSnackBars(tester);
     await unmountApp(tester);

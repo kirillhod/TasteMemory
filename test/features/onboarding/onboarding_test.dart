@@ -19,22 +19,22 @@ void main() {
     await tester.pumpWidget(wrapApp(h, const OnboardingScreen()));
     await tester.pumpAndSettle();
 
-    expect(find.text('Ваша память о вкусе'), findsOneWidget);
-    expect(find.textContaining('Даже без интернета'), findsOneWidget);
+    expect(find.text('Your taste memory'), findsOneWidget);
+    expect(find.textContaining('Even offline.'), findsOneWidget);
 
-    await tester.tap(find.text('Далее'));
+    await tester.tap(find.text('Next'));
     await tester.pumpAndSettle();
-    expect(find.text('Что нужно приложению'), findsOneWidget);
-    expect(find.text('Камера'), findsOneWidget);
-    expect(find.text('Уведомления'), findsOneWidget);
+    expect(find.text('What the app needs'), findsOneWidget);
+    expect(find.text('Camera'), findsOneWidget);
+    expect(find.text('Notifications'), findsOneWidget);
 
-    await tester.tap(find.text('Продолжить'));
+    await tester.tap(find.text('Continue'));
     await tester.pumpAndSettle();
-    expect(find.text('С кем вести базу?'), findsOneWidget);
-    expect(find.text('Только я'), findsOneWidget);
-    expect(find.text('С группой'), findsOneWidget);
+    expect(find.text('Who is this base for?'), findsOneWidget);
+    expect(find.text('Just me'), findsOneWidget);
+    expect(find.text('With a group'), findsOneWidget);
 
-    await tester.tap(find.text('Только я'));
+    await tester.tap(find.text('Just me'));
     await tester.pumpAndSettle();
 
     expect(await h.repo.isOnboarded(), isTrue);
@@ -42,7 +42,7 @@ void main() {
     expect(await h.repo.getSetting(SettingKeys.reminderEnabled), '1');
     expect(await h.repo.getSetting(SettingKeys.reminderStartMinute), '1140');
     expect(await h.repo.getSetting(SettingKeys.reminderEndMinute), '1260');
-    expect((await h.repo.myProfile())!.name, 'Я');
+    expect((await h.repo.myProfile())!.name, 'Me');
     expect(await h.repo.readManifest(), isNull);
     expect(h.reminders.scheduleCalls, 0);
     expect(h.files.exportedNames, isEmpty);
@@ -54,7 +54,7 @@ void main() {
     await tester.pumpWidget(wrapApp(h, const OnboardingScreen()));
     await tester.pumpAndSettle();
 
-    await tester.tap(find.text('Пропустить'));
+    await tester.tap(find.text('Skip'));
     await tester.pumpAndSettle();
 
     expect(await h.repo.isOnboarded(), isTrue);
@@ -70,17 +70,17 @@ void main() {
     await tester.pumpWidget(wrapApp(h, const OnboardingScreen()));
     await tester.pumpAndSettle();
 
-    await tester.tap(find.text('Далее'));
+    await tester.tap(find.text('Next'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Разрешить уведомления'));
+    await tester.tap(find.text('Allow notifications'));
     await tester.pumpAndSettle();
 
     expect(h.reminders.requestCalls, 1);
-    expect(find.text('Уведомления не разрешены — их можно включить позже в настройках'), findsOneWidget);
+    expect(find.text('Notifications are not allowed — you can enable them later in settings'), findsOneWidget);
 
-    await tester.tap(find.text('Продолжить'));
+    await tester.tap(find.text('Continue'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Только я'));
+    await tester.tap(find.text('Just me'));
     await tester.pumpAndSettle();
 
     expect(await h.repo.isOnboarded(), isTrue);
@@ -92,12 +92,12 @@ void main() {
     await tester.pumpWidget(wrapApp(h, const OnboardingScreen()));
     await tester.pumpAndSettle();
 
-    await tester.tap(find.text('Далее'));
+    await tester.tap(find.text('Next'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Разрешить уведомления'));
+    await tester.tap(find.text('Allow notifications'));
     await tester.pumpAndSettle();
 
-    expect(find.text('Уведомления разрешены'), findsOneWidget);
+    expect(find.text('Notifications are allowed'), findsOneWidget);
   });
 
   testWidgets('"С семьёй" stores the family default and opens family creation', (WidgetTester tester) async {
@@ -106,18 +106,18 @@ void main() {
     await tester.pumpWidget(wrapApp(h, const OnboardingScreen()));
     await tester.pumpAndSettle();
 
-    await tester.tap(find.text('Далее'));
+    await tester.tap(find.text('Next'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Продолжить'));
+    await tester.tap(find.text('Continue'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('С группой'));
+    await tester.tap(find.text('With a group'));
     await tester.pumpAndSettle();
 
     expect(await h.repo.isOnboarded(), isTrue);
     expect(await h.repo.getSetting(SettingKeys.defaultSpace), 'group');
     expect(await h.repo.readManifest(), isNull);
     expect(find.byType(CreateGroupScreen), findsOneWidget);
-    expect(find.text('Новая группа'), findsOneWidget);
+    expect(find.text('New group'), findsOneWidget);
     await unmountApp(tester);
   });
 
@@ -145,23 +145,23 @@ void main() {
     h.files.nextImportName = 'tastememory-personal-backup-20261225-1200.json';
     await tester.pumpWidget(wrapApp(h, const OnboardingScreen()));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Далее'));
+    await tester.tap(find.text('Next'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Продолжить'));
+    await tester.tap(find.text('Continue'));
     await tester.pumpAndSettle();
-    expect(find.text('Импортировать резервную копию'), findsOneWidget);
+    expect(find.text('Import backup'), findsOneWidget);
 
-    await tester.tap(find.text('Импортировать резервную копию'));
+    await tester.tap(find.text('Import backup'));
     await tester.pumpAndSettle();
     await settleDatabase(tester);
-    expect(find.text('Проверка импорта'), findsOneWidget);
-    expect(find.textContaining('Личная резервная копия'), findsOneWidget);
+    expect(find.text('Import preview'), findsOneWidget);
+    expect(find.textContaining('Personal backup'), findsOneWidget);
 
-    await tester.tap(find.text('Импортировать'));
+    await tester.tap(find.text('Import'));
     await tester.pumpAndSettle();
     await settleDatabase(tester);
-    expect(find.text('Импорт завершён'), findsOneWidget);
-    await tester.tap(find.text('Готово'));
+    expect(find.text('Import complete'), findsOneWidget);
+    await tester.tap(find.text('Done'));
     await tester.pumpAndSettle();
 
     expect(await h.repo.isOnboarded(), isTrue);
@@ -193,16 +193,16 @@ void main() {
     h.files.nextImportName = 'tastememory-group-20261225-1200.json';
     await tester.pumpWidget(wrapApp(h, const OnboardingScreen()));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Далее'));
+    await tester.tap(find.text('Next'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Продолжить'));
+    await tester.tap(find.text('Continue'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Импортировать резервную копию'));
+    await tester.tap(find.text('Import backup'));
     await tester.pumpAndSettle();
 
-    expect(find.text('Импорт невозможен'), findsOneWidget);
-    expect(find.textContaining('нужна личная резервная копия'), findsOneWidget);
-    await tester.tap(find.text('Готово'));
+    expect(find.text('Import is not possible'), findsOneWidget);
+    expect(find.textContaining('First-launch import needs a personal TasteMemory backup'), findsOneWidget);
+    await tester.tap(find.text('Done'));
     await tester.pumpAndSettle();
     expect(await h.repo.isOnboarded(), isFalse);
     expect(await h.repo.myProfile(), isNull);
@@ -225,21 +225,21 @@ void main() {
     await tester.pumpAndSettle();
     expect(tester.takeException(), isNull);
 
-    await tester.tap(find.text('Далее'));
+    await tester.tap(find.text('Next'));
     await tester.pumpAndSettle();
-    expect(find.text('Что нужно приложению'), findsOneWidget);
+    expect(find.text('What the app needs'), findsOneWidget);
     expect(find.byType(LinearProgressIndicator), findsOneWidget);
     expect(tester.takeException(), isNull);
 
     await tester.tap(find.byIcon(Icons.arrow_back));
     await tester.pumpAndSettle();
-    expect(find.text('Ваша память о вкусе'), findsOneWidget);
+    expect(find.text('Your taste memory'), findsOneWidget);
 
-    await tester.tap(find.text('Далее'));
+    await tester.tap(find.text('Next'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Продолжить'));
+    await tester.tap(find.text('Continue'));
     await tester.pumpAndSettle();
-    expect(find.text('С кем вести базу?'), findsOneWidget);
+    expect(find.text('Who is this base for?'), findsOneWidget);
     expect(tester.takeException(), isNull);
     await unmountApp(tester);
   });

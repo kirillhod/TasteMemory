@@ -25,11 +25,11 @@ void main() {
     await tester.pumpWidget(wrapApp(h, const GroupsScreen()));
     await settleDatabase(tester);
 
-    expect(find.text('Группы'), findsOneWidget);
+    expect(find.text('Groups'), findsOneWidget);
     expect(find.text('Семья'), findsOneWidget);
     expect(find.text('Друзья'), findsOneWidget);
-    expect(find.text('активна'), findsOneWidget);
-    expect(find.textContaining('Участники: 1'), findsNWidgets(2));
+    expect(find.text('active'), findsOneWidget);
+    expect(find.textContaining('Members: 1'), findsNWidgets(2));
 
     final ProviderContainer container = ProviderScope.containerOf(
       tester.element(find.byType(GroupsScreen)),
@@ -38,7 +38,7 @@ void main() {
     await settleDatabase(tester);
     expect(container.read(activeGroupIdProvider), family.groupId);
     expect(container.read(activeSpaceProvider), Space.group);
-    expect(find.text('активна'), findsOneWidget);
+    expect(find.text('active'), findsOneWidget);
 
     await unmountApp(tester);
   });
@@ -64,12 +64,12 @@ void main() {
     // Edit the first group profile (name, emoji and avatar live in one screen).
     await tester.tap(menuFor('Семья'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Изменить группу'));
+    await tester.tap(find.text('Edit group'));
     await tester.pumpAndSettle();
-    expect(find.text('Профиль группы'), findsOneWidget);
+    expect(find.text('Group profile'), findsOneWidget);
     await tester.enterText(find.byType(TextField).first, 'Семья 2');
     await tester.pump();
-    await tester.tap(find.widgetWithText(FilledButton, 'Сохранить группу'));
+    await tester.tap(find.widgetWithText(FilledButton, 'Save group'));
     await tester.pumpAndSettle();
     await settleDatabase(tester);
     expect((await h.repo.readManifest(groupId: family.groupId))!.name, 'Семья 2');
@@ -81,36 +81,36 @@ void main() {
     // Leave the group: badge appears; rejoin clears it.
     await tester.tap(menuFor('Семья 2'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Выйти из группы'));
+    await tester.tap(find.text('Leave group'));
     await tester.pumpAndSettle();
-    expect(find.text('Выйти из группы?'), findsOneWidget);
-    await tester.tap(find.widgetWithText(FilledButton, 'Выйти'));
+    expect(find.text('Leave the group?'), findsOneWidget);
+    await tester.tap(find.widgetWithText(FilledButton, 'Leave'));
     await tester.pumpAndSettle();
-    expect(find.text('вышел'), findsOneWidget);
+    expect(find.text('left'), findsOneWidget);
     await drainSnackBars(tester);
 
     await tester.tap(menuFor('Семья 2'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Вернуться в группу'));
+    await tester.tap(find.text('Rejoin group'));
     await tester.pumpAndSettle();
-    expect(find.text('вышел'), findsNothing);
+    expect(find.text('left'), findsNothing);
     await drainSnackBars(tester);
 
     // Leave again, then remove the local copy from the device.
     await tester.tap(menuFor('Семья 2'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Выйти из группы'));
+    await tester.tap(find.text('Leave group'));
     await tester.pumpAndSettle();
-    await tester.tap(find.widgetWithText(FilledButton, 'Выйти'));
+    await tester.tap(find.widgetWithText(FilledButton, 'Leave'));
     await tester.pumpAndSettle();
     await drainSnackBars(tester);
 
     await tester.tap(menuFor('Семья 2'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Убрать с устройства'));
+    await tester.tap(find.text('Remove from device'));
     await tester.pumpAndSettle();
-    expect(find.text('Убрать группу с устройства?'), findsOneWidget);
-    await tester.tap(find.widgetWithText(FilledButton, 'Убрать с устройства'));
+    expect(find.text('Remove group from device?'), findsOneWidget);
+    await tester.tap(find.widgetWithText(FilledButton, 'Remove from device'));
     await tester.pumpAndSettle();
 
     expect(find.text('Семья 2'), findsNothing);
@@ -134,11 +134,11 @@ void main() {
 
     await tester.tap(find.text('Семья'));
     await tester.pumpAndSettle();
-    expect(find.text('Управление группами'), findsOneWidget);
-    await tester.tap(find.text('Управление группами'));
+    expect(find.text('Manage groups'), findsOneWidget);
+    await tester.tap(find.text('Manage groups'));
     await tester.pumpAndSettle();
     expect(find.byType(GroupsScreen), findsOneWidget);
-    expect(find.text('Группы'), findsOneWidget);
+    expect(find.text('Groups'), findsOneWidget);
 
     await unmountApp(tester);
   });
@@ -181,15 +181,15 @@ void main() {
 
     await tester.pumpWidget(wrapApp(h, ProductCardScreen(productRef: p.ref)));
     await settleDatabase(tester);
-    expect(find.text('«свежее»'), findsOneWidget);
-    expect(find.textContaining('получены больше 24 часов назад'), findsNothing);
+    expect(find.text('“свежее”'), findsOneWidget);
+    expect(find.textContaining('received more than 24 hours ago'), findsNothing);
 
     // Switch the active group to the family: only its timestamp applies.
     await h.repo.setActiveGroup(family.groupId);
     await settleDatabase(tester);
     await tester.pumpAndSettle();
-    expect(find.text('«старое»'), findsOneWidget);
-    expect(find.textContaining('больше 24 часов назад'), findsOneWidget);
+    expect(find.text('“старое”'), findsOneWidget);
+    expect(find.textContaining('more than 24 hours ago'), findsOneWidget);
 
     await drainSnackBars(tester);
     await unmountApp(tester);

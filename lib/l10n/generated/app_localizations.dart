@@ -97,2108 +97,2108 @@ abstract class AppLocalizations {
 
   /// No description provided for @appTitle.
   ///
-  /// In ru, this message translates to:
+  /// In en, this message translates to:
   /// **'TasteMemory'**
   String get appTitle;
 
   /// No description provided for @cameraStarting.
   ///
-  /// In ru, this message translates to:
-  /// **'Запуск камеры…'**
+  /// In en, this message translates to:
+  /// **'Starting camera…'**
   String get cameraStarting;
 
   /// No description provided for @cameraErrorTitle.
   ///
-  /// In ru, this message translates to:
-  /// **'Камера недоступна'**
+  /// In en, this message translates to:
+  /// **'Camera unavailable'**
   String get cameraErrorTitle;
 
   /// No description provided for @cameraPermissionDenied.
   ///
-  /// In ru, this message translates to:
-  /// **'Нет доступа к камере. Разрешите камеру в настройках или введите код вручную.'**
+  /// In en, this message translates to:
+  /// **'No camera access. Allow the camera in settings or enter the code manually.'**
   String get cameraPermissionDenied;
 
   /// No description provided for @cameraErrorGeneric.
   ///
-  /// In ru, this message translates to:
-  /// **'Не удалось запустить камеру: {message}'**
+  /// In en, this message translates to:
+  /// **'Could not start the camera: {message}'**
   String cameraErrorGeneric(String message);
 
   /// No description provided for @retry.
   ///
-  /// In ru, this message translates to:
-  /// **'Повторить'**
+  /// In en, this message translates to:
+  /// **'Retry'**
   String get retry;
 
   /// No description provided for @enterCode.
   ///
-  /// In ru, this message translates to:
-  /// **'Ввести код'**
+  /// In en, this message translates to:
+  /// **'Enter code'**
   String get enterCode;
 
   /// No description provided for @scanHint.
   ///
-  /// In ru, this message translates to:
-  /// **'Наведите камеру на штрихкод'**
+  /// In en, this message translates to:
+  /// **'Point the camera at a barcode'**
   String get scanHint;
 
   /// No description provided for @scanOverlayLabel.
   ///
-  /// In ru, this message translates to:
-  /// **'Рамка сканирования кода'**
+  /// In en, this message translates to:
+  /// **'Code scanning frame'**
   String get scanOverlayLabel;
 
   /// No description provided for @tapToFocusHint.
   ///
-  /// In ru, this message translates to:
-  /// **'Тап по кадру — фокус'**
+  /// In en, this message translates to:
+  /// **'Tap the frame to focus'**
   String get tapToFocusHint;
 
   /// No description provided for @torchOn.
   ///
-  /// In ru, this message translates to:
-  /// **'Фонарик'**
+  /// In en, this message translates to:
+  /// **'Flashlight'**
   String get torchOn;
 
   /// No description provided for @torchOff.
   ///
-  /// In ru, this message translates to:
-  /// **'Выключить фонарик'**
+  /// In en, this message translates to:
+  /// **'Turn off flashlight'**
   String get torchOff;
 
   /// No description provided for @zoomPercent.
   ///
-  /// In ru, this message translates to:
-  /// **'Зум: {percent}%'**
+  /// In en, this message translates to:
+  /// **'Zoom: {percent}%'**
   String zoomPercent(int percent);
 
   /// No description provided for @zoomValue.
   ///
-  /// In ru, this message translates to:
+  /// In en, this message translates to:
   /// **'{percent}%'**
   String zoomValue(int percent);
 
   /// No description provided for @manualEntryTitle.
   ///
-  /// In ru, this message translates to:
-  /// **'Ввод кода вручную'**
+  /// In en, this message translates to:
+  /// **'Enter code manually'**
   String get manualEntryTitle;
 
   /// No description provided for @manualEntryHint.
   ///
-  /// In ru, this message translates to:
-  /// **'8–14 цифр штрихкода'**
+  /// In en, this message translates to:
+  /// **'8–14 barcode digits'**
   String get manualEntryHint;
 
   /// No description provided for @manualEntryFormatError.
   ///
-  /// In ru, this message translates to:
-  /// **'Нужно 8, 12, 13 или 14 цифр'**
+  /// In en, this message translates to:
+  /// **'Enter 8, 12, 13 or 14 digits'**
   String get manualEntryFormatError;
 
   /// No description provided for @manualEntryChecksumError.
   ///
-  /// In ru, this message translates to:
-  /// **'Неверная контрольная цифра'**
+  /// In en, this message translates to:
+  /// **'Invalid check digit'**
   String get manualEntryChecksumError;
 
   /// No description provided for @manualEntryValid.
   ///
-  /// In ru, this message translates to:
-  /// **'Контрольная цифра верна · GTIN-14: {gtin}'**
+  /// In en, this message translates to:
+  /// **'Check digit is valid · GTIN-14: {gtin}'**
   String manualEntryValid(String gtin);
 
   /// No description provided for @cancel.
   ///
-  /// In ru, this message translates to:
-  /// **'Отмена'**
+  /// In en, this message translates to:
+  /// **'Cancel'**
   String get cancel;
 
   /// No description provided for @errorGeneric.
   ///
-  /// In ru, this message translates to:
-  /// **'Не удалось выполнить действие. Попробуйте ещё раз.'**
+  /// In en, this message translates to:
+  /// **'Could not complete the action. Please try again.'**
   String get errorGeneric;
 
   /// No description provided for @startupErrorTitle.
   ///
-  /// In ru, this message translates to:
-  /// **'Не удалось загрузить данные'**
+  /// In en, this message translates to:
+  /// **'Could not load data'**
   String get startupErrorTitle;
 
   /// No description provided for @errorNetwork.
   ///
-  /// In ru, this message translates to:
-  /// **'Не удалось связаться с устройством. Проверьте, что оба телефона в одной сети.'**
+  /// In en, this message translates to:
+  /// **'Could not reach the other device. Check that both phones are on the same network.'**
   String get errorNetwork;
 
   /// No description provided for @errorFileAccess.
   ///
-  /// In ru, this message translates to:
-  /// **'Не удалось открыть или сохранить файл. Проверьте доступ к хранилищу.'**
+  /// In en, this message translates to:
+  /// **'Could not open or save the file. Check storage access.'**
   String get errorFileAccess;
 
   /// No description provided for @apply.
   ///
-  /// In ru, this message translates to:
-  /// **'Применить'**
+  /// In en, this message translates to:
+  /// **'Apply'**
   String get apply;
 
   /// No description provided for @save.
   ///
-  /// In ru, this message translates to:
-  /// **'Сохранить'**
+  /// In en, this message translates to:
+  /// **'Save'**
   String get save;
 
   /// No description provided for @clear.
   ///
-  /// In ru, this message translates to:
-  /// **'Очистить'**
+  /// In en, this message translates to:
+  /// **'Clear'**
   String get clear;
 
   /// No description provided for @spacePersonal.
   ///
-  /// In ru, this message translates to:
-  /// **'Личное'**
+  /// In en, this message translates to:
+  /// **'Personal'**
   String get spacePersonal;
 
   /// No description provided for @spaceGroup.
   ///
-  /// In ru, this message translates to:
-  /// **'Группа'**
+  /// In en, this message translates to:
+  /// **'Group'**
   String get spaceGroup;
 
   /// No description provided for @verdictBuy.
   ///
-  /// In ru, this message translates to:
-  /// **'Беру'**
+  /// In en, this message translates to:
+  /// **'Buy'**
   String get verdictBuy;
 
   /// No description provided for @verdictNeutral.
   ///
-  /// In ru, this message translates to:
-  /// **'Нейтрально'**
+  /// In en, this message translates to:
+  /// **'Neutral'**
   String get verdictNeutral;
 
   /// No description provided for @verdictNever.
   ///
-  /// In ru, this message translates to:
-  /// **'Не беру'**
+  /// In en, this message translates to:
+  /// **'Never'**
   String get verdictNever;
 
   /// No description provided for @verdictBuyTitle.
   ///
-  /// In ru, this message translates to:
-  /// **'Беру — понравилось'**
+  /// In en, this message translates to:
+  /// **'Buy — liked it'**
   String get verdictBuyTitle;
 
   /// No description provided for @verdictNeutralTitle.
   ///
-  /// In ru, this message translates to:
-  /// **'Нейтрально'**
+  /// In en, this message translates to:
+  /// **'Neutral'**
   String get verdictNeutralTitle;
 
   /// No description provided for @verdictNeverTitle.
   ///
-  /// In ru, this message translates to:
-  /// **'Не беру'**
+  /// In en, this message translates to:
+  /// **'Never buy'**
   String get verdictNeverTitle;
 
   /// No description provided for @onboardingTitle1.
   ///
-  /// In ru, this message translates to:
-  /// **'Ваша память о вкусе'**
+  /// In en, this message translates to:
+  /// **'Your taste memory'**
   String get onboardingTitle1;
 
   /// No description provided for @onboardingBody1.
   ///
-  /// In ru, this message translates to:
-  /// **'Сканируйте штрихкод в магазине и сразу видьте, что вы и другие участники группы думаете о товаре. Даже без интернета.'**
+  /// In en, this message translates to:
+  /// **'Scan a barcode in a store and instantly see what you and other group members think about the product. Even offline.'**
   String get onboardingBody1;
 
   /// No description provided for @onboardingNext.
   ///
-  /// In ru, this message translates to:
-  /// **'Далее'**
+  /// In en, this message translates to:
+  /// **'Next'**
   String get onboardingNext;
 
   /// No description provided for @onboardingSkip.
   ///
-  /// In ru, this message translates to:
-  /// **'Пропустить'**
+  /// In en, this message translates to:
+  /// **'Skip'**
   String get onboardingSkip;
 
   /// No description provided for @onboardingStep.
   ///
-  /// In ru, this message translates to:
-  /// **'Шаг {step} из {total}'**
+  /// In en, this message translates to:
+  /// **'Step {step} of {total}'**
   String onboardingStep(int step, int total);
 
   /// No description provided for @defaultProfileName.
   ///
-  /// In ru, this message translates to:
-  /// **'Я'**
+  /// In en, this message translates to:
+  /// **'Me'**
   String get defaultProfileName;
 
   /// No description provided for @onboardingPermissionsTitle.
   ///
-  /// In ru, this message translates to:
-  /// **'Что нужно приложению'**
+  /// In en, this message translates to:
+  /// **'What the app needs'**
   String get onboardingPermissionsTitle;
 
   /// No description provided for @onboardingCameraTitle.
   ///
-  /// In ru, this message translates to:
-  /// **'Камера'**
+  /// In en, this message translates to:
+  /// **'Camera'**
   String get onboardingCameraTitle;
 
   /// No description provided for @onboardingCameraBody.
   ///
-  /// In ru, this message translates to:
-  /// **'Нужна для сканирования штрихкодов. Если не разрешите — останутся ввод кода и ручное добавление.'**
+  /// In en, this message translates to:
+  /// **'Needed to scan barcodes. If you don’t allow it, code entry and manual adding still work.'**
   String get onboardingCameraBody;
 
   /// No description provided for @onboardingNotificationsTitle.
   ///
-  /// In ru, this message translates to:
-  /// **'Уведомления'**
+  /// In en, this message translates to:
+  /// **'Notifications'**
   String get onboardingNotificationsTitle;
 
   /// No description provided for @onboardingNotificationsBody.
   ///
-  /// In ru, this message translates to:
-  /// **'Необязательно: одно неточное напоминание о товарах из очереди «На пробу».'**
+  /// In en, this message translates to:
+  /// **'Optional: one inexact reminder about the “To try” queue.'**
   String get onboardingNotificationsBody;
 
   /// No description provided for @onboardingAllowNotifications.
   ///
-  /// In ru, this message translates to:
-  /// **'Разрешить уведомления'**
+  /// In en, this message translates to:
+  /// **'Allow notifications'**
   String get onboardingAllowNotifications;
 
   /// No description provided for @onboardingNotificationsGranted.
   ///
-  /// In ru, this message translates to:
-  /// **'Уведомления разрешены'**
+  /// In en, this message translates to:
+  /// **'Notifications are allowed'**
   String get onboardingNotificationsGranted;
 
   /// No description provided for @onboardingNotificationsDenied.
   ///
-  /// In ru, this message translates to:
-  /// **'Уведомления не разрешены — их можно включить позже в настройках'**
+  /// In en, this message translates to:
+  /// **'Notifications are not allowed — you can enable them later in settings'**
   String get onboardingNotificationsDenied;
 
   /// No description provided for @onboardingContinue.
   ///
-  /// In ru, this message translates to:
-  /// **'Продолжить'**
+  /// In en, this message translates to:
+  /// **'Continue'**
   String get onboardingContinue;
 
   /// No description provided for @onboardingChoiceTitle.
   ///
-  /// In ru, this message translates to:
-  /// **'С кем вести базу?'**
+  /// In en, this message translates to:
+  /// **'Who is this base for?'**
   String get onboardingChoiceTitle;
 
   /// No description provided for @onboardingChoiceBody.
   ///
-  /// In ru, this message translates to:
-  /// **'«Только я» — личные вердикты останутся только на этом телефоне. «С группой» — создадим группу и пригласим участников.'**
+  /// In en, this message translates to:
+  /// **'“Just me” — personal verdicts stay on this phone only. “With a group” — we will create a group and invite members.'**
   String get onboardingChoiceBody;
 
   /// No description provided for @onboardingSolo.
   ///
-  /// In ru, this message translates to:
-  /// **'Только я'**
+  /// In en, this message translates to:
+  /// **'Just me'**
   String get onboardingSolo;
 
   /// No description provided for @onboardingWithGroup.
   ///
-  /// In ru, this message translates to:
-  /// **'С группой'**
+  /// In en, this message translates to:
+  /// **'With a group'**
   String get onboardingWithGroup;
 
   /// No description provided for @onboardingSoloHint.
   ///
-  /// In ru, this message translates to:
-  /// **'Без группы и лишних шагов'**
+  /// In en, this message translates to:
+  /// **'No group, no extra steps'**
   String get onboardingSoloHint;
 
   /// No description provided for @onboardingGroupHint.
   ///
-  /// In ru, this message translates to:
-  /// **'Создадим группу на следующем шаге'**
+  /// In en, this message translates to:
+  /// **'We will create a group on the next step'**
   String get onboardingGroupHint;
 
   /// No description provided for @onboardingImport.
   ///
-  /// In ru, this message translates to:
-  /// **'Импортировать резервную копию'**
+  /// In en, this message translates to:
+  /// **'Import backup'**
   String get onboardingImport;
 
   /// No description provided for @onboardingImportHint.
   ///
-  /// In ru, this message translates to:
-  /// **'Восстановить профиль и личные данные из сохранённого файла'**
+  /// In en, this message translates to:
+  /// **'Restore your profile and personal data from a saved file'**
   String get onboardingImportHint;
 
   /// No description provided for @onboardingImportOnlyPersonal.
   ///
-  /// In ru, this message translates to:
-  /// **'Для импорта при первом запуске нужна личная резервная копия TasteMemory (JSON или ZIP). Экспорт группы можно импортировать позже в разделе «Группа».'**
+  /// In en, this message translates to:
+  /// **'First-launch import needs a personal TasteMemory backup (JSON or ZIP). A group export can be imported later in the Group section.'**
   String get onboardingImportOnlyPersonal;
 
   /// No description provided for @navProducts.
   ///
-  /// In ru, this message translates to:
-  /// **'Товары'**
+  /// In en, this message translates to:
+  /// **'Products'**
   String get navProducts;
 
   /// No description provided for @navScan.
   ///
-  /// In ru, this message translates to:
-  /// **'Скан'**
+  /// In en, this message translates to:
+  /// **'Scan'**
   String get navScan;
 
   /// No description provided for @navTry.
   ///
-  /// In ru, this message translates to:
-  /// **'На пробу'**
+  /// In en, this message translates to:
+  /// **'To try'**
   String get navTry;
 
   /// No description provided for @navGroup.
   ///
-  /// In ru, this message translates to:
-  /// **'Группа'**
+  /// In en, this message translates to:
+  /// **'Group'**
   String get navGroup;
 
   /// No description provided for @searchHint.
   ///
-  /// In ru, this message translates to:
-  /// **'Поиск по названию, бренду или коду'**
+  /// In en, this message translates to:
+  /// **'Search by name, brand or code'**
   String get searchHint;
 
   /// No description provided for @filterAll.
   ///
-  /// In ru, this message translates to:
-  /// **'Все'**
+  /// In en, this message translates to:
+  /// **'All'**
   String get filterAll;
 
   /// No description provided for @filterBuy.
   ///
-  /// In ru, this message translates to:
-  /// **'Беру'**
+  /// In en, this message translates to:
+  /// **'Buy'**
   String get filterBuy;
 
   /// No description provided for @filterNever.
   ///
-  /// In ru, this message translates to:
-  /// **'Не беру'**
+  /// In en, this message translates to:
+  /// **'Never'**
   String get filterNever;
 
   /// No description provided for @filterNeutral.
   ///
-  /// In ru, this message translates to:
-  /// **'Нейтрально'**
+  /// In en, this message translates to:
+  /// **'Neutral'**
   String get filterNeutral;
 
   /// No description provided for @catalogFamilyCount.
   ///
-  /// In ru, this message translates to:
+  /// In en, this message translates to:
   /// **'{verdict}: {count}'**
   String catalogFamilyCount(String verdict, int count);
 
   /// No description provided for @catalogEmptyTitle.
   ///
-  /// In ru, this message translates to:
-  /// **'Пока пусто'**
+  /// In en, this message translates to:
+  /// **'Nothing here yet'**
   String get catalogEmptyTitle;
 
   /// No description provided for @catalogEmptyBody.
   ///
-  /// In ru, this message translates to:
-  /// **'Отсканируйте первый товар или добавьте его вручную — вердикт появится здесь.'**
+  /// In en, this message translates to:
+  /// **'Scan your first product or add one manually — its verdict will appear here.'**
   String get catalogEmptyBody;
 
   /// No description provided for @catalogEmptyScan.
   ///
-  /// In ru, this message translates to:
-  /// **'Сканировать товар'**
+  /// In en, this message translates to:
+  /// **'Scan a product'**
   String get catalogEmptyScan;
 
   /// No description provided for @catalogNoMatches.
   ///
-  /// In ru, this message translates to:
-  /// **'Ничего не найдено'**
+  /// In en, this message translates to:
+  /// **'Nothing found'**
   String get catalogNoMatches;
 
   /// No description provided for @groupCreateAction.
   ///
-  /// In ru, this message translates to:
-  /// **'Создать группу'**
+  /// In en, this message translates to:
+  /// **'Create group'**
   String get groupCreateAction;
 
   /// No description provided for @groupImportAction.
   ///
-  /// In ru, this message translates to:
-  /// **'Импорт файла'**
+  /// In en, this message translates to:
+  /// **'Import file'**
   String get groupImportAction;
 
   /// No description provided for @groupJoinQrAction.
   ///
-  /// In ru, this message translates to:
-  /// **'Присоединиться'**
+  /// In en, this message translates to:
+  /// **'Join a group'**
   String get groupJoinQrAction;
 
   /// No description provided for @contextSwitchTitle.
   ///
-  /// In ru, this message translates to:
-  /// **'Куда писать вердикты?'**
+  /// In en, this message translates to:
+  /// **'Where to save verdicts?'**
   String get contextSwitchTitle;
 
   /// No description provided for @groupsManageTitle.
   ///
-  /// In ru, this message translates to:
-  /// **'Группы'**
+  /// In en, this message translates to:
+  /// **'Groups'**
   String get groupsManageTitle;
 
   /// No description provided for @groupsManageAction.
   ///
-  /// In ru, this message translates to:
-  /// **'Управление группами'**
+  /// In en, this message translates to:
+  /// **'Manage groups'**
   String get groupsManageAction;
 
   /// No description provided for @groupsEmpty.
   ///
-  /// In ru, this message translates to:
-  /// **'Локальных групп пока нет. Создайте группу, присоединитесь по QR или ссылке либо импортируйте файл.'**
+  /// In en, this message translates to:
+  /// **'No local groups yet. Create a group, join by QR or link, or import a file.'**
   String get groupsEmpty;
 
   /// No description provided for @groupActiveBadge.
   ///
-  /// In ru, this message translates to:
-  /// **'активна'**
+  /// In en, this message translates to:
+  /// **'active'**
   String get groupActiveBadge;
 
   /// No description provided for @groupSelectAction.
   ///
-  /// In ru, this message translates to:
-  /// **'Выбрать'**
+  /// In en, this message translates to:
+  /// **'Select'**
   String get groupSelectAction;
 
   /// No description provided for @groupNotMember.
   ///
-  /// In ru, this message translates to:
-  /// **'вы не участник'**
+  /// In en, this message translates to:
+  /// **'not a member'**
   String get groupNotMember;
 
   /// No description provided for @groupMembersCount.
   ///
-  /// In ru, this message translates to:
-  /// **'Участники: {n}'**
+  /// In en, this message translates to:
+  /// **'Members: {n}'**
   String groupMembersCount(int n);
 
   /// No description provided for @groupRenameAction.
   ///
-  /// In ru, this message translates to:
-  /// **'Переименовать'**
+  /// In en, this message translates to:
+  /// **'Rename'**
   String get groupRenameAction;
 
   /// No description provided for @groupRenameTitle.
   ///
-  /// In ru, this message translates to:
-  /// **'Переименовать группу'**
+  /// In en, this message translates to:
+  /// **'Rename group'**
   String get groupRenameTitle;
 
   /// No description provided for @groupRenameRequired.
   ///
-  /// In ru, this message translates to:
-  /// **'Введите название группы'**
+  /// In en, this message translates to:
+  /// **'Enter a group name'**
   String get groupRenameRequired;
 
   /// No description provided for @groupRenamed.
   ///
-  /// In ru, this message translates to:
-  /// **'Группа переименована'**
+  /// In en, this message translates to:
+  /// **'Group renamed'**
   String get groupRenamed;
 
   /// No description provided for @groupEditAction.
   ///
-  /// In ru, this message translates to:
-  /// **'Изменить группу'**
+  /// In en, this message translates to:
+  /// **'Edit group'**
   String get groupEditAction;
 
   /// No description provided for @groupProfileTitle.
   ///
-  /// In ru, this message translates to:
-  /// **'Профиль группы'**
+  /// In en, this message translates to:
+  /// **'Group profile'**
   String get groupProfileTitle;
 
   /// No description provided for @groupProfileSaved.
   ///
-  /// In ru, this message translates to:
-  /// **'Профиль группы сохранён'**
+  /// In en, this message translates to:
+  /// **'Group profile saved'**
   String get groupProfileSaved;
 
   /// No description provided for @groupEmojiLabel.
   ///
-  /// In ru, this message translates to:
-  /// **'Эмодзи группы'**
+  /// In en, this message translates to:
+  /// **'Group emoji'**
   String get groupEmojiLabel;
 
   /// No description provided for @groupNotFound.
   ///
-  /// In ru, this message translates to:
-  /// **'Группа не найдена'**
+  /// In en, this message translates to:
+  /// **'Group not found'**
   String get groupNotFound;
 
   /// No description provided for @groupActionsMenu.
   ///
-  /// In ru, this message translates to:
-  /// **'Действия с группой'**
+  /// In en, this message translates to:
+  /// **'Group actions'**
   String get groupActionsMenu;
 
   /// No description provided for @contextTargetLabel.
   ///
-  /// In ru, this message translates to:
-  /// **'Пишу в: {name}'**
+  /// In en, this message translates to:
+  /// **'Saving to: {name}'**
   String contextTargetLabel(String name);
 
   /// No description provided for @transferProductAction.
   ///
-  /// In ru, this message translates to:
-  /// **'Поделиться карточкой…'**
+  /// In en, this message translates to:
+  /// **'Share product card…'**
   String get transferProductAction;
 
   /// No description provided for @transferProductTitle.
   ///
-  /// In ru, this message translates to:
-  /// **'Куда поделиться карточкой?'**
+  /// In en, this message translates to:
+  /// **'Where to share the product card?'**
   String get transferProductTitle;
 
   /// No description provided for @transferProductDone.
   ///
-  /// In ru, this message translates to:
-  /// **'Карточка и ваш вердикт скопированы в «{group}»'**
+  /// In en, this message translates to:
+  /// **'Product card and your verdict copied to “{group}”'**
   String transferProductDone(String group);
 
   /// No description provided for @transferProductCardDone.
   ///
-  /// In ru, this message translates to:
-  /// **'Карточка скопирована в «{group}»'**
+  /// In en, this message translates to:
+  /// **'Product card copied to “{group}”'**
   String transferProductCardDone(String group);
 
   /// No description provided for @transferProductFailed.
   ///
-  /// In ru, this message translates to:
-  /// **'Не удалось поделиться карточкой: {error}'**
+  /// In en, this message translates to:
+  /// **'Could not share the product card: {error}'**
   String transferProductFailed(String error);
 
   /// No description provided for @groupRemoveAction.
   ///
-  /// In ru, this message translates to:
-  /// **'Убрать с устройства'**
+  /// In en, this message translates to:
+  /// **'Remove from device'**
   String get groupRemoveAction;
 
   /// No description provided for @groupRemoveTitle.
   ///
-  /// In ru, this message translates to:
-  /// **'Убрать группу с устройства?'**
+  /// In en, this message translates to:
+  /// **'Remove group from device?'**
   String get groupRemoveTitle;
 
   /// No description provided for @groupRemoveBody.
   ///
-  /// In ru, this message translates to:
-  /// **'Локальная копия этой группы и её вердикты будут удалены с этого телефона. У других участников данные останутся.'**
+  /// In en, this message translates to:
+  /// **'The local copy of this group and its verdicts will be removed from this phone. Other members keep their data.'**
   String get groupRemoveBody;
 
   /// No description provided for @groupRemoveDone.
   ///
-  /// In ru, this message translates to:
-  /// **'Группа убрана с устройства'**
+  /// In en, this message translates to:
+  /// **'Group removed from device'**
   String get groupRemoveDone;
 
   /// No description provided for @joinGroupTitle.
   ///
-  /// In ru, this message translates to:
-  /// **'Вход в группу'**
+  /// In en, this message translates to:
+  /// **'Join group'**
   String get joinGroupTitle;
 
   /// No description provided for @joinGroupSubmit.
   ///
-  /// In ru, this message translates to:
-  /// **'Войти в группу'**
+  /// In en, this message translates to:
+  /// **'Join group'**
   String get joinGroupSubmit;
 
   /// No description provided for @joinInviteConfirm.
   ///
-  /// In ru, this message translates to:
-  /// **'Войти'**
+  /// In en, this message translates to:
+  /// **'Join'**
   String get joinInviteConfirm;
 
   /// No description provided for @joinQrTitle.
   ///
-  /// In ru, this message translates to:
-  /// **'Присоединиться к группе'**
+  /// In en, this message translates to:
+  /// **'Join a group'**
   String get joinQrTitle;
 
   /// No description provided for @joinQrBody.
   ///
-  /// In ru, this message translates to:
-  /// **'Отсканируйте QR-приглашение камерой, выберите изображение из галереи или вставьте ссылку из сообщения.'**
+  /// In en, this message translates to:
+  /// **'Scan the QR invite with the camera, pick an image from the gallery, or paste a link from a message.'**
   String get joinQrBody;
 
   /// No description provided for @joinQrPickImage.
   ///
-  /// In ru, this message translates to:
-  /// **'Выбрать изображение из галереи'**
+  /// In en, this message translates to:
+  /// **'Pick an image from the gallery'**
   String get joinQrPickImage;
 
   /// No description provided for @joinQrScanCamera.
   ///
-  /// In ru, this message translates to:
-  /// **'Сканировать камерой'**
+  /// In en, this message translates to:
+  /// **'Scan with camera'**
   String get joinQrScanCamera;
 
   /// No description provided for @joinQrPickFile.
   ///
-  /// In ru, this message translates to:
-  /// **'Открыть файл приглашения'**
+  /// In en, this message translates to:
+  /// **'Open invite file'**
   String get joinQrPickFile;
 
   /// No description provided for @joinQrPasteAction.
   ///
-  /// In ru, this message translates to:
-  /// **'Вставить ссылку'**
+  /// In en, this message translates to:
+  /// **'Paste link'**
   String get joinQrPasteAction;
 
   /// No description provided for @joinQrPasteTitle.
   ///
-  /// In ru, this message translates to:
-  /// **'Вставьте ссылку-приглашение'**
+  /// In en, this message translates to:
+  /// **'Paste invite link'**
   String get joinQrPasteTitle;
 
   /// No description provided for @joinQrPasteHint.
   ///
-  /// In ru, this message translates to:
-  /// **'Ссылка-приглашение или текст приглашения'**
+  /// In en, this message translates to:
+  /// **'An invite link or the invite message'**
   String get joinQrPasteHint;
 
   /// No description provided for @joinQrPasteOpen.
   ///
-  /// In ru, this message translates to:
-  /// **'Открыть'**
+  /// In en, this message translates to:
+  /// **'Open'**
   String get joinQrPasteOpen;
 
   /// No description provided for @joinQrNotInviteLink.
   ///
-  /// In ru, this message translates to:
-  /// **'В тексте нет ссылки-приглашения TasteMemory'**
+  /// In en, this message translates to:
+  /// **'No TasteMemory invite link found in the text'**
   String get joinQrNotInviteLink;
 
   /// No description provided for @joinQrNoInvite.
   ///
-  /// In ru, this message translates to:
-  /// **'На изображении не найдено QR-приглашение'**
+  /// In en, this message translates to:
+  /// **'No QR invite found in the image'**
   String get joinQrNoInvite;
 
   /// No description provided for @joinQrNotInviteFile.
   ///
-  /// In ru, this message translates to:
-  /// **'Это не файл приглашения TasteMemory'**
+  /// In en, this message translates to:
+  /// **'This is not a TasteMemory invite file'**
   String get joinQrNotInviteFile;
 
   /// No description provided for @joinQrDecoding.
   ///
-  /// In ru, this message translates to:
-  /// **'Распознаём изображение…'**
+  /// In en, this message translates to:
+  /// **'Reading the image…'**
   String get joinQrDecoding;
 
   /// No description provided for @scanManualAction.
   ///
-  /// In ru, this message translates to:
-  /// **'Вручную'**
+  /// In en, this message translates to:
+  /// **'Manually'**
   String get scanManualAction;
 
   /// No description provided for @scanFromGallery.
   ///
-  /// In ru, this message translates to:
-  /// **'Из галереи'**
+  /// In en, this message translates to:
+  /// **'From gallery'**
   String get scanFromGallery;
 
   /// No description provided for @scanImageNoCode.
   ///
-  /// In ru, this message translates to:
-  /// **'На изображении не найден штрихкод или QR-код'**
+  /// In en, this message translates to:
+  /// **'No barcode or QR code found in the image'**
   String get scanImageNoCode;
 
   /// No description provided for @scanImageFailed.
   ///
-  /// In ru, this message translates to:
-  /// **'Не удалось распознать изображение'**
+  /// In en, this message translates to:
+  /// **'Could not read the image'**
   String get scanImageFailed;
 
   /// No description provided for @scanInviteHint.
   ///
-  /// In ru, this message translates to:
-  /// **'Наведите камеру на QR-приглашение'**
+  /// In en, this message translates to:
+  /// **'Point the camera at the QR invite'**
   String get scanInviteHint;
 
   /// No description provided for @scanNotInvite.
   ///
-  /// In ru, this message translates to:
-  /// **'Это не QR-приглашение'**
+  /// In en, this message translates to:
+  /// **'This is not a QR invite'**
   String get scanNotInvite;
 
   /// No description provided for @scanUnknownBody.
   ///
-  /// In ru, this message translates to:
-  /// **'Код не похож на штрихкод товара: {value}'**
+  /// In en, this message translates to:
+  /// **'This code does not look like a product barcode: {value}'**
   String scanUnknownBody(String value);
 
   /// No description provided for @scanInviteTitle.
   ///
-  /// In ru, this message translates to:
-  /// **'Приглашение в группу'**
+  /// In en, this message translates to:
+  /// **'Group invite'**
   String get scanInviteTitle;
 
   /// No description provided for @scanInviteBody.
   ///
-  /// In ru, this message translates to:
-  /// **'Это приглашение в группу «{name}». Войдите, чтобы настроить профиль и подключиться.'**
+  /// In en, this message translates to:
+  /// **'This is an invite to the group “{name}”. Join to set up your profile and connect.'**
   String scanInviteBody(String name);
 
   /// No description provided for @unknownTitle.
   ///
-  /// In ru, this message translates to:
-  /// **'Новый товар'**
+  /// In en, this message translates to:
+  /// **'New product'**
   String get unknownTitle;
 
   /// No description provided for @unknownCodeLabel.
   ///
-  /// In ru, this message translates to:
-  /// **'Штрихкод: {code}'**
+  /// In en, this message translates to:
+  /// **'Barcode: {code}'**
   String unknownCodeLabel(String code);
 
   /// No description provided for @unknownNameHint.
   ///
-  /// In ru, this message translates to:
-  /// **'Название товара'**
+  /// In en, this message translates to:
+  /// **'Product name'**
   String get unknownNameHint;
 
   /// No description provided for @unknownNameHelper.
   ///
-  /// In ru, this message translates to:
-  /// **'Можно оставить пустым — в фоне поищем название, бренд и фото в Open Food Facts. Если не найдём, товар сохранится как «Без названия» — название можно добавить позже.'**
+  /// In en, this message translates to:
+  /// **'You can leave it empty — we will look up the name, brand and photo in Open Food Facts in the background. If we don’t find it, the product is saved as “Untitled” and you can add a name later.'**
   String get unknownNameHelper;
 
   /// No description provided for @unknownAddButton.
   ///
-  /// In ru, this message translates to:
-  /// **'Добавить товар'**
+  /// In en, this message translates to:
+  /// **'Add product'**
   String get unknownAddButton;
 
   /// No description provided for @unknownAddWithPhoto.
   ///
-  /// In ru, this message translates to:
-  /// **'Добавить с фото…'**
+  /// In en, this message translates to:
+  /// **'Add with photo…'**
   String get unknownAddWithPhoto;
 
   /// No description provided for @unknownReadOnlyNotice.
   ///
-  /// In ru, this message translates to:
-  /// **'Эта группа только для чтения. Выберите «Личное» или другую группу, чтобы создать товар.'**
+  /// In en, this message translates to:
+  /// **'This group is read-only. Choose Personal or another group to create the product.'**
   String get unknownReadOnlyNotice;
 
   /// No description provided for @unknownWeightTitle.
   ///
-  /// In ru, this message translates to:
-  /// **'Весовой код'**
+  /// In en, this message translates to:
+  /// **'Weighted code'**
   String get unknownWeightTitle;
 
   /// No description provided for @unknownWeightBody.
   ///
-  /// In ru, this message translates to:
-  /// **'Код {code} — весовой (префикс 2). Привяжите его к существующему товару или создайте новый.'**
+  /// In en, this message translates to:
+  /// **'Code {code} is a weighted code (prefix 2). Bind it to an existing product or create a new one.'**
   String unknownWeightBody(String code);
 
   /// No description provided for @unknownBindExisting.
   ///
-  /// In ru, this message translates to:
-  /// **'Привязать к существующему'**
+  /// In en, this message translates to:
+  /// **'Bind to existing'**
   String get unknownBindExisting;
 
   /// No description provided for @unknownCreateNew.
   ///
-  /// In ru, this message translates to:
-  /// **'Создать новый товар'**
+  /// In en, this message translates to:
+  /// **'Create new product'**
   String get unknownCreateNew;
 
   /// No description provided for @unknownBindSearchHint.
   ///
-  /// In ru, this message translates to:
-  /// **'Найти товар по названию'**
+  /// In en, this message translates to:
+  /// **'Find a product by name'**
   String get unknownBindSearchHint;
 
   /// No description provided for @unknownBindEmpty.
   ///
-  /// In ru, this message translates to:
-  /// **'В каталоге пока нет товаров для привязки.'**
+  /// In en, this message translates to:
+  /// **'There are no products to bind to yet.'**
   String get unknownBindEmpty;
 
   /// No description provided for @fallbackProductName.
   ///
-  /// In ru, this message translates to:
-  /// **'Без названия'**
+  /// In en, this message translates to:
+  /// **'Untitled'**
   String get fallbackProductName;
 
   /// No description provided for @codeBound.
   ///
-  /// In ru, this message translates to:
-  /// **'Код привязан к товару «{name}»'**
+  /// In en, this message translates to:
+  /// **'Code bound to “{name}”'**
   String codeBound(String name);
 
   /// No description provided for @codeTaken.
   ///
-  /// In ru, this message translates to:
-  /// **'Этот код уже привязан к товару «{name}»'**
+  /// In en, this message translates to:
+  /// **'This code is already bound to “{name}”'**
   String codeTaken(String name);
 
   /// No description provided for @cardTitle.
   ///
-  /// In ru, this message translates to:
-  /// **'Карточка товара'**
+  /// In en, this message translates to:
+  /// **'Product card'**
   String get cardTitle;
 
   /// No description provided for @cardNotFound.
   ///
-  /// In ru, this message translates to:
-  /// **'Товар не найден'**
+  /// In en, this message translates to:
+  /// **'Product not found'**
   String get cardNotFound;
 
   /// No description provided for @cardAddAnother.
   ///
-  /// In ru, this message translates to:
-  /// **'Добавить ещё'**
+  /// In en, this message translates to:
+  /// **'Add another'**
   String get cardAddAnother;
 
   /// No description provided for @cardNameMissing.
   ///
-  /// In ru, this message translates to:
-  /// **'Название не указано'**
+  /// In en, this message translates to:
+  /// **'No name yet'**
   String get cardNameMissing;
 
   /// No description provided for @cardNameMissingAction.
   ///
-  /// In ru, this message translates to:
-  /// **'Указать название'**
+  /// In en, this message translates to:
+  /// **'Add a name'**
   String get cardNameMissingAction;
 
   /// No description provided for @cardMyVerdict.
   ///
-  /// In ru, this message translates to:
-  /// **'Мой вердикт'**
+  /// In en, this message translates to:
+  /// **'My verdict'**
   String get cardMyVerdict;
 
   /// No description provided for @cardNoVerdict.
   ///
-  /// In ru, this message translates to:
-  /// **'Вашего вердикта пока нет'**
+  /// In en, this message translates to:
+  /// **'You have no verdict yet'**
   String get cardNoVerdict;
 
   /// No description provided for @cardChooseVerdict.
   ///
-  /// In ru, this message translates to:
-  /// **'Оцените товар — один тап, работает офлайн'**
+  /// In en, this message translates to:
+  /// **'Rate it — one tap, works offline'**
   String get cardChooseVerdict;
 
   /// No description provided for @cardChangeVerdict.
   ///
-  /// In ru, this message translates to:
-  /// **'Изменить вердикт'**
+  /// In en, this message translates to:
+  /// **'Change verdict'**
   String get cardChangeVerdict;
 
   /// No description provided for @cardNoteHint.
   ///
-  /// In ru, this message translates to:
-  /// **'Заметка (например: «приторный»)'**
+  /// In en, this message translates to:
+  /// **'Note (e.g. “too sweet”)'**
   String get cardNoteHint;
 
   /// No description provided for @cardSaveNote.
   ///
-  /// In ru, this message translates to:
-  /// **'Сохранить заметку'**
+  /// In en, this message translates to:
+  /// **'Save note'**
   String get cardSaveNote;
 
   /// No description provided for @cardUnsavedNoteTitle.
   ///
-  /// In ru, this message translates to:
-  /// **'Несохранённая заметка'**
+  /// In en, this message translates to:
+  /// **'Unsaved note'**
   String get cardUnsavedNoteTitle;
 
   /// No description provided for @cardUnsavedNoteBody.
   ///
-  /// In ru, this message translates to:
-  /// **'Сохранить заметку перед выходом?'**
+  /// In en, this message translates to:
+  /// **'Save the note before leaving?'**
   String get cardUnsavedNoteBody;
 
   /// No description provided for @cardUnsavedNoteNoVerdict.
   ///
-  /// In ru, this message translates to:
-  /// **'Заметка сохраняется вместе с вердиктом. Остаться и выбрать вердикт или выйти без сохранения?'**
+  /// In en, this message translates to:
+  /// **'A note is saved together with a verdict. Stay and pick a verdict or leave without saving?'**
   String get cardUnsavedNoteNoVerdict;
 
   /// No description provided for @cardUnsavedNoteDiscard.
   ///
-  /// In ru, this message translates to:
-  /// **'Не сохранять'**
+  /// In en, this message translates to:
+  /// **'Discard'**
   String get cardUnsavedNoteDiscard;
 
   /// No description provided for @cardUnsavedNoteStay.
   ///
-  /// In ru, this message translates to:
-  /// **'Остаться'**
+  /// In en, this message translates to:
+  /// **'Stay'**
   String get cardUnsavedNoteStay;
 
   /// No description provided for @cardNoteSaved.
   ///
-  /// In ru, this message translates to:
-  /// **'Заметка сохранена'**
+  /// In en, this message translates to:
+  /// **'Note saved'**
   String get cardNoteSaved;
 
   /// No description provided for @cardStarTooltip.
   ///
-  /// In ru, this message translates to:
-  /// **'Оценка {star} из 5'**
+  /// In en, this message translates to:
+  /// **'Rate {star} out of 5'**
   String cardStarTooltip(int star);
 
   /// No description provided for @cardTryAdd.
   ///
-  /// In ru, this message translates to:
-  /// **'На пробу'**
+  /// In en, this message translates to:
+  /// **'To try'**
   String get cardTryAdd;
 
   /// No description provided for @cardTryAdded.
   ///
-  /// In ru, this message translates to:
-  /// **'Добавлено в «На пробу»'**
+  /// In en, this message translates to:
+  /// **'Added to “To try”'**
   String get cardTryAdded;
 
   /// No description provided for @cardTryRemove.
   ///
-  /// In ru, this message translates to:
-  /// **'Убрать из «На пробу»'**
+  /// In en, this message translates to:
+  /// **'Remove from “To try”'**
   String get cardTryRemove;
 
   /// No description provided for @cardTryRemoved.
   ///
-  /// In ru, this message translates to:
-  /// **'Убрано из очереди'**
+  /// In en, this message translates to:
+  /// **'Removed from the queue'**
   String get cardTryRemoved;
 
   /// No description provided for @cardDelete.
   ///
-  /// In ru, this message translates to:
-  /// **'Удалить вердикт'**
+  /// In en, this message translates to:
+  /// **'Delete verdict'**
   String get cardDelete;
 
   /// No description provided for @cardDeleteTitle.
   ///
-  /// In ru, this message translates to:
-  /// **'Удалить вердикт?'**
+  /// In en, this message translates to:
+  /// **'Delete verdict?'**
   String get cardDeleteTitle;
 
   /// No description provided for @cardDeleteBody.
   ///
-  /// In ru, this message translates to:
-  /// **'Вердикт исчезнет из базы «{space}». При синхронизации он удалится и у остальных участников. Позже вердикт можно поставить заново.'**
+  /// In en, this message translates to:
+  /// **'The verdict will disappear from the “{space}” base. On sync it will be removed for other members too. You can add it again later.'**
   String cardDeleteBody(String space);
 
   /// No description provided for @cardDeleteConfirm.
   ///
-  /// In ru, this message translates to:
-  /// **'Удалить'**
+  /// In en, this message translates to:
+  /// **'Delete'**
   String get cardDeleteConfirm;
 
   /// No description provided for @cardVerdictDeleted.
   ///
-  /// In ru, this message translates to:
-  /// **'Вердикт удалён'**
+  /// In en, this message translates to:
+  /// **'Verdict deleted'**
   String get cardVerdictDeleted;
 
   /// No description provided for @cardLock.
   ///
-  /// In ru, this message translates to:
-  /// **'Только для меня'**
+  /// In en, this message translates to:
+  /// **'Only for me'**
   String get cardLock;
 
   /// No description provided for @cardLockedMessage.
   ///
-  /// In ru, this message translates to:
-  /// **'Вердикт перенесён в «Личное» и скрыт из групповой базы'**
+  /// In en, this message translates to:
+  /// **'Verdict moved to “Personal” and hidden from the group base'**
   String get cardLockedMessage;
 
   /// No description provided for @cardGroupTitle.
   ///
-  /// In ru, this message translates to:
-  /// **'Мнения группы'**
+  /// In en, this message translates to:
+  /// **'Group opinions'**
   String get cardGroupTitle;
 
   /// No description provided for @cardGroupEmpty.
   ///
-  /// In ru, this message translates to:
-  /// **'Других мнений пока нет — пригласите участников в группу.'**
+  /// In en, this message translates to:
+  /// **'No other opinions yet — invite people to the group.'**
   String get cardGroupEmpty;
 
   /// No description provided for @cardFamilyNote.
   ///
-  /// In ru, this message translates to:
-  /// **'«{note}»'**
+  /// In en, this message translates to:
+  /// **'“{note}”'**
   String cardFamilyNote(String note);
 
   /// No description provided for @cardFreshnessStale.
   ///
-  /// In ru, this message translates to:
-  /// **'Данные от {name} получены больше 24 часов назад'**
+  /// In en, this message translates to:
+  /// **'Data from {name} was received more than 24 hours ago'**
   String cardFreshnessStale(String name);
 
   /// No description provided for @cardLeftBadge.
   ///
-  /// In ru, this message translates to:
-  /// **'вышел'**
+  /// In en, this message translates to:
+  /// **'left'**
   String get cardLeftBadge;
 
   /// No description provided for @cardAliasesTitle.
   ///
-  /// In ru, this message translates to:
-  /// **'Привязанные коды'**
+  /// In en, this message translates to:
+  /// **'Bound codes'**
   String get cardAliasesTitle;
 
   /// No description provided for @cardAliasWeight.
   ///
-  /// In ru, this message translates to:
-  /// **'весовой'**
+  /// In en, this message translates to:
+  /// **'weighted'**
   String get cardAliasWeight;
 
   /// No description provided for @cardAliasExtra.
   ///
-  /// In ru, this message translates to:
-  /// **'доп. код'**
+  /// In en, this message translates to:
+  /// **'extra code'**
   String get cardAliasExtra;
 
   /// No description provided for @cardMergeAction.
   ///
-  /// In ru, this message translates to:
-  /// **'Объединить с другим товаром…'**
+  /// In en, this message translates to:
+  /// **'Merge with another product…'**
   String get cardMergeAction;
 
   /// No description provided for @cardMergeHint.
   ///
-  /// In ru, this message translates to:
-  /// **'Выберите ручной товар-дубль, который нужно присоединить к этому'**
+  /// In en, this message translates to:
+  /// **'Pick a manual duplicate to attach to this product'**
   String get cardMergeHint;
 
   /// No description provided for @cardMergeEmpty.
   ///
-  /// In ru, this message translates to:
-  /// **'Других ручных товаров без штрихкода нет'**
+  /// In en, this message translates to:
+  /// **'No other manual products without a barcode'**
   String get cardMergeEmpty;
 
   /// No description provided for @cardMergeConfirmTitle.
   ///
-  /// In ru, this message translates to:
-  /// **'Объединить товары?'**
+  /// In en, this message translates to:
+  /// **'Merge products?'**
   String get cardMergeConfirmTitle;
 
   /// No description provided for @cardMergeConfirmBody.
   ///
-  /// In ru, this message translates to:
-  /// **'«{drop}» будет присоединён к «{keep}». Вердикты всех авторов, коды и очередь сохранятся.'**
+  /// In en, this message translates to:
+  /// **'“{drop}” will be attached to “{keep}”. Verdicts of all authors, codes and the queue are preserved.'**
   String cardMergeConfirmBody(String drop, String keep);
 
   /// No description provided for @cardMergeConfirm.
   ///
-  /// In ru, this message translates to:
-  /// **'Объединить'**
+  /// In en, this message translates to:
+  /// **'Merge'**
   String get cardMergeConfirm;
 
   /// No description provided for @cardMergeDone.
   ///
-  /// In ru, this message translates to:
-  /// **'Товары объединены'**
+  /// In en, this message translates to:
+  /// **'Products merged'**
   String get cardMergeDone;
 
   /// No description provided for @cardOffAttribution.
   ///
-  /// In ru, this message translates to:
-  /// **'Бренд, фото и характеристики: Open Food Facts (ODbL)'**
+  /// In en, this message translates to:
+  /// **'Brand, photo and details: Open Food Facts (ODbL)'**
   String get cardOffAttribution;
 
   /// No description provided for @cardOffAttributionNoPhoto.
   ///
-  /// In ru, this message translates to:
-  /// **'Бренд и характеристики: Open Food Facts (ODbL)'**
+  /// In en, this message translates to:
+  /// **'Brand and details: Open Food Facts (ODbL)'**
   String get cardOffAttributionNoPhoto;
 
   /// No description provided for @cardOffAttributionPartial.
   ///
-  /// In ru, this message translates to:
-  /// **'Часть данных о товаре: Open Food Facts (ODbL)'**
+  /// In en, this message translates to:
+  /// **'Some product data: Open Food Facts (ODbL)'**
   String get cardOffAttributionPartial;
 
   /// No description provided for @cardPhotoOpen.
   ///
-  /// In ru, this message translates to:
-  /// **'Открыть фото'**
+  /// In en, this message translates to:
+  /// **'Open photo'**
   String get cardPhotoOpen;
 
   /// No description provided for @cardDetailsTitle.
   ///
-  /// In ru, this message translates to:
-  /// **'Состав и характеристики'**
+  /// In en, this message translates to:
+  /// **'Ingredients and details'**
   String get cardDetailsTitle;
 
   /// No description provided for @cardDetailsIngredients.
   ///
-  /// In ru, this message translates to:
-  /// **'Состав'**
+  /// In en, this message translates to:
+  /// **'Ingredients'**
   String get cardDetailsIngredients;
 
   /// No description provided for @cardDetailsAllergens.
   ///
-  /// In ru, this message translates to:
-  /// **'Аллергены'**
+  /// In en, this message translates to:
+  /// **'Allergens'**
   String get cardDetailsAllergens;
 
   /// No description provided for @cardDetailsQuantity.
   ///
-  /// In ru, this message translates to:
-  /// **'Вес'**
+  /// In en, this message translates to:
+  /// **'Weight'**
   String get cardDetailsQuantity;
 
   /// No description provided for @cardDetailsCategories.
   ///
-  /// In ru, this message translates to:
-  /// **'Категория'**
+  /// In en, this message translates to:
+  /// **'Category'**
   String get cardDetailsCategories;
 
   /// No description provided for @cardDetailsManufacturer.
   ///
-  /// In ru, this message translates to:
-  /// **'Производитель'**
+  /// In en, this message translates to:
+  /// **'Manufacturer'**
   String get cardDetailsManufacturer;
 
   /// No description provided for @cardDetailsOrigin.
   ///
-  /// In ru, this message translates to:
-  /// **'Место производства'**
+  /// In en, this message translates to:
+  /// **'Place of manufacture'**
   String get cardDetailsOrigin;
 
   /// No description provided for @d2Title.
   ///
-  /// In ru, this message translates to:
-  /// **'Нельзя развидеть'**
+  /// In en, this message translates to:
+  /// **'Can’t be unseen'**
   String get d2Title;
 
   /// No description provided for @d2Body.
   ///
-  /// In ru, this message translates to:
-  /// **'Вердикт уже мог попасть в копии у других участников. Мы удалим его из групповой базы, и при синхронизации он исчезнет у них, но гарантировать, что он нигде не остался, нельзя.\n\nВердикт останется только в «Личном» на этом телефоне.'**
+  /// In en, this message translates to:
+  /// **'The verdict may already be in copies held by other members. We will delete it from the group base and it will disappear on sync, but we cannot guarantee it is gone everywhere.\n\nThe verdict will stay only in “Personal” on this phone.'**
   String get d2Body;
 
   /// No description provided for @d2Confirm.
   ///
-  /// In ru, this message translates to:
-  /// **'Всё равно скрыть'**
+  /// In en, this message translates to:
+  /// **'Hide anyway'**
   String get d2Confirm;
 
   /// No description provided for @manualTitle.
   ///
-  /// In ru, this message translates to:
-  /// **'Добавить вручную'**
+  /// In en, this message translates to:
+  /// **'Add manually'**
   String get manualTitle;
 
   /// No description provided for @manualPhotoPick.
   ///
-  /// In ru, this message translates to:
-  /// **'Выбрать фото'**
+  /// In en, this message translates to:
+  /// **'Choose photo'**
   String get manualPhotoPick;
 
   /// No description provided for @manualPhotoChange.
   ///
-  /// In ru, this message translates to:
-  /// **'Заменить фото'**
+  /// In en, this message translates to:
+  /// **'Replace photo'**
   String get manualPhotoChange;
 
   /// No description provided for @manualPhotoRemove.
   ///
-  /// In ru, this message translates to:
-  /// **'Убрать фото'**
+  /// In en, this message translates to:
+  /// **'Remove photo'**
   String get manualPhotoRemove;
 
   /// No description provided for @manualPhotoNote.
   ///
-  /// In ru, this message translates to:
-  /// **'Фото сжимается и хранится только на этом телефоне'**
+  /// In en, this message translates to:
+  /// **'The photo is compressed and stored on this phone only'**
   String get manualPhotoNote;
 
   /// No description provided for @manualPhotoFailed.
   ///
-  /// In ru, this message translates to:
-  /// **'Не удалось выбрать фото'**
+  /// In en, this message translates to:
+  /// **'Could not pick a photo'**
   String get manualPhotoFailed;
 
   /// No description provided for @photoSourceTitle.
   ///
-  /// In ru, this message translates to:
-  /// **'Откуда взять фото?'**
+  /// In en, this message translates to:
+  /// **'Where should the photo come from?'**
   String get photoSourceTitle;
 
   /// No description provided for @photoSourceCamera.
   ///
-  /// In ru, this message translates to:
-  /// **'Сделать фото'**
+  /// In en, this message translates to:
+  /// **'Take a photo'**
   String get photoSourceCamera;
 
   /// No description provided for @photoSourceGallery.
   ///
-  /// In ru, this message translates to:
-  /// **'Выбрать из галереи'**
+  /// In en, this message translates to:
+  /// **'Choose from gallery'**
   String get photoSourceGallery;
 
   /// No description provided for @manualNameLabel.
   ///
-  /// In ru, this message translates to:
-  /// **'Название товара'**
+  /// In en, this message translates to:
+  /// **'Product name'**
   String get manualNameLabel;
 
   /// No description provided for @manualNameRequired.
   ///
-  /// In ru, this message translates to:
-  /// **'Введите название'**
+  /// In en, this message translates to:
+  /// **'Enter a name'**
   String get manualNameRequired;
 
   /// No description provided for @manualCodeLabel.
   ///
-  /// In ru, this message translates to:
-  /// **'Доп. код (необязательно)'**
+  /// In en, this message translates to:
+  /// **'Extra code (optional)'**
   String get manualCodeLabel;
 
   /// No description provided for @manualCodeHint.
   ///
-  /// In ru, this message translates to:
-  /// **'Весовой или другой штрихкод'**
+  /// In en, this message translates to:
+  /// **'Weighted or other barcode'**
   String get manualCodeHint;
 
   /// No description provided for @manualCodeFixed.
   ///
-  /// In ru, this message translates to:
-  /// **'Код будет привязан к новому товару'**
+  /// In en, this message translates to:
+  /// **'The code will be bound to the new product'**
   String get manualCodeFixed;
 
   /// No description provided for @manualSave.
   ///
-  /// In ru, this message translates to:
-  /// **'Добавить товар'**
+  /// In en, this message translates to:
+  /// **'Add product'**
   String get manualSave;
 
   /// No description provided for @manualSaved.
   ///
-  /// In ru, this message translates to:
-  /// **'Товар добавлен'**
+  /// In en, this message translates to:
+  /// **'Product added'**
   String get manualSaved;
 
   /// No description provided for @manualSimilarTitle.
   ///
-  /// In ru, this message translates to:
-  /// **'Похоже, этот товар уже есть'**
+  /// In en, this message translates to:
+  /// **'Looks like this product already exists'**
   String get manualSimilarTitle;
 
   /// No description provided for @manualSimilarOpen.
   ///
-  /// In ru, this message translates to:
-  /// **'Открыть «{name}»'**
+  /// In en, this message translates to:
+  /// **'Open “{name}”'**
   String manualSimilarOpen(String name);
 
   /// No description provided for @manualBindExisting.
   ///
-  /// In ru, this message translates to:
-  /// **'Привязать код к «{name}»'**
+  /// In en, this message translates to:
+  /// **'Bind code to “{name}”'**
   String manualBindExisting(String name);
 
   /// No description provided for @productEditTitle.
   ///
-  /// In ru, this message translates to:
-  /// **'Редактировать товар'**
+  /// In en, this message translates to:
+  /// **'Edit product'**
   String get productEditTitle;
 
   /// No description provided for @productEditBrandLabel.
   ///
-  /// In ru, this message translates to:
-  /// **'Бренд (необязательно)'**
+  /// In en, this message translates to:
+  /// **'Brand (optional)'**
   String get productEditBrandLabel;
 
   /// No description provided for @productEditSave.
   ///
-  /// In ru, this message translates to:
-  /// **'Сохранить изменения'**
+  /// In en, this message translates to:
+  /// **'Save changes'**
   String get productEditSave;
 
   /// No description provided for @productEditSaved.
   ///
-  /// In ru, this message translates to:
-  /// **'Товар сохранён'**
+  /// In en, this message translates to:
+  /// **'Product saved'**
   String get productEditSaved;
 
   /// No description provided for @productEditUnsavedBody.
   ///
-  /// In ru, this message translates to:
-  /// **'Изменения карточки не сохранены. Выйти без сохранения?'**
+  /// In en, this message translates to:
+  /// **'Product changes are not saved. Leave without saving?'**
   String get productEditUnsavedBody;
 
   /// No description provided for @productDeleteAction.
   ///
-  /// In ru, this message translates to:
-  /// **'Удалить товар'**
+  /// In en, this message translates to:
+  /// **'Delete product'**
   String get productDeleteAction;
 
   /// No description provided for @productDeleteTitle.
   ///
-  /// In ru, this message translates to:
-  /// **'Удалить товар?'**
+  /// In en, this message translates to:
+  /// **'Delete product?'**
   String get productDeleteTitle;
 
   /// No description provided for @productDeleteBody.
   ///
-  /// In ru, this message translates to:
-  /// **'Товар будет удалён из текущего пространства (личного или этой группы) на этом телефоне вместе с вердиктами и позициями в списках покупок этого пространства. В других пространствах и группах он останется. Если товар есть в групповой базе у других участников, при синхронизации он может вернуться.'**
+  /// In en, this message translates to:
+  /// **'The product will be deleted from the current space (Personal or this group) on this phone together with verdicts and shopping-list items of this space. It stays in other spaces and groups. If the product is in a group base on other members\' devices, a sync may bring it back.'**
   String get productDeleteBody;
 
   /// No description provided for @productDeleteConfirm.
   ///
-  /// In ru, this message translates to:
-  /// **'Удалить'**
+  /// In en, this message translates to:
+  /// **'Delete'**
   String get productDeleteConfirm;
 
   /// No description provided for @productDeleted.
   ///
-  /// In ru, this message translates to:
-  /// **'Товар удалён'**
+  /// In en, this message translates to:
+  /// **'Product deleted'**
   String get productDeleted;
 
   /// No description provided for @tryEmptyTitle.
   ///
-  /// In ru, this message translates to:
-  /// **'Очередь пуста'**
+  /// In en, this message translates to:
+  /// **'The queue is empty'**
   String get tryEmptyTitle;
 
   /// No description provided for @tryEmptyBody.
   ///
-  /// In ru, this message translates to:
-  /// **'Добавляйте товары кнопкой «На пробу» в карточке товара, когда сомневаетесь в покупке.'**
+  /// In en, this message translates to:
+  /// **'Add products with the “To try” button on a product card when you are unsure about buying.'**
   String get tryEmptyBody;
 
   /// No description provided for @tryReminderOn.
   ///
-  /// In ru, this message translates to:
-  /// **'Напоминаем с {start} до {end}'**
+  /// In en, this message translates to:
+  /// **'Reminder from {start} to {end}'**
   String tryReminderOn(String start, String end);
 
   /// No description provided for @tryReminderOff.
   ///
-  /// In ru, this message translates to:
-  /// **'Напоминания выключены — очередь работает, но напоминать не будем.'**
+  /// In en, this message translates to:
+  /// **'Reminders are off — the queue works, but we won’t remind you.'**
   String get tryReminderOff;
 
   /// No description provided for @tryReminderDenied.
   ///
-  /// In ru, this message translates to:
-  /// **'Уведомления запрещены — напоминаний не будет. Очередь работает; включить уведомления можно в настройках телефона.'**
+  /// In en, this message translates to:
+  /// **'Notifications are blocked — no reminders will come. The queue works; you can enable notifications in the phone settings.'**
   String get tryReminderDenied;
 
   /// No description provided for @trySwipeRate.
   ///
-  /// In ru, this message translates to:
-  /// **'Оценить'**
+  /// In en, this message translates to:
+  /// **'Rate'**
   String get trySwipeRate;
 
   /// No description provided for @trySwipeRemove.
   ///
-  /// In ru, this message translates to:
-  /// **'Убрать'**
+  /// In en, this message translates to:
+  /// **'Remove'**
   String get trySwipeRemove;
 
   /// No description provided for @tryReminderSettings.
   ///
-  /// In ru, this message translates to:
-  /// **'Настройки напоминаний'**
+  /// In en, this message translates to:
+  /// **'Reminder settings'**
   String get tryReminderSettings;
 
   /// No description provided for @reminderNotificationTitle.
   ///
-  /// In ru, this message translates to:
-  /// **'Что нового попробовать?'**
+  /// In en, this message translates to:
+  /// **'Anything new to try?'**
   String get reminderNotificationTitle;
 
   /// No description provided for @reminderNotificationBody.
   ///
-  /// In ru, this message translates to:
-  /// **'Загляните в «На пробу» и оцените товары, которые уже пробовали.'**
+  /// In en, this message translates to:
+  /// **'Check “To try” and rate the products you have already tasted.'**
   String get reminderNotificationBody;
 
   /// No description provided for @reminderChannelName.
   ///
-  /// In ru, this message translates to:
-  /// **'Напоминания о дегустации'**
+  /// In en, this message translates to:
+  /// **'Tasting reminders'**
   String get reminderChannelName;
 
   /// No description provided for @reminderChannelDescription.
   ///
-  /// In ru, this message translates to:
-  /// **'Неточное напоминание об очереди «На пробу»'**
+  /// In en, this message translates to:
+  /// **'Inexact reminder about the “To try” queue'**
   String get reminderChannelDescription;
 
   /// No description provided for @groupTitle.
   ///
-  /// In ru, this message translates to:
-  /// **'Группа'**
+  /// In en, this message translates to:
+  /// **'Group'**
   String get groupTitle;
 
   /// No description provided for @groupIntroTitle.
   ///
-  /// In ru, this message translates to:
-  /// **'Групповая база'**
+  /// In en, this message translates to:
+  /// **'Group base'**
   String get groupIntroTitle;
 
   /// No description provided for @groupIntroBody.
   ///
-  /// In ru, this message translates to:
-  /// **'Создайте группу — семью, друзей или одноклассников — и делитесь вердиктами. Групп может быть несколько, а личные вердикты в них не попадают никогда.'**
+  /// In en, this message translates to:
+  /// **'Create a group — family, friends or classmates — and share verdicts. You can keep several groups; personal verdicts never get into them.'**
   String get groupIntroBody;
 
   /// No description provided for @groupImportHint.
   ///
-  /// In ru, this message translates to:
-  /// **'Файл экспорта TasteMemory (JSON) — «подарок базы» от участников группы или ваша личная резервная копия.'**
+  /// In en, this message translates to:
+  /// **'A TasteMemory export file (JSON) — a “base gift” from group members or your personal backup.'**
   String get groupImportHint;
 
   /// No description provided for @createGroupTitle.
   ///
-  /// In ru, this message translates to:
-  /// **'Новая группа'**
+  /// In en, this message translates to:
+  /// **'New group'**
   String get createGroupTitle;
 
   /// No description provided for @createGroupNameLabel.
   ///
-  /// In ru, this message translates to:
-  /// **'Название группы'**
+  /// In en, this message translates to:
+  /// **'Group name'**
   String get createGroupNameLabel;
 
   /// No description provided for @createGroupNameDefault.
   ///
-  /// In ru, this message translates to:
-  /// **'Группа'**
+  /// In en, this message translates to:
+  /// **'Group'**
   String get createGroupNameDefault;
 
   /// No description provided for @createGroupProfileLabel.
   ///
-  /// In ru, this message translates to:
-  /// **'Ваше имя в группе'**
+  /// In en, this message translates to:
+  /// **'Your name in the group'**
   String get createGroupProfileLabel;
 
   /// No description provided for @createGroupEmojiLabel.
   ///
-  /// In ru, this message translates to:
-  /// **'Ваш эмодзи'**
+  /// In en, this message translates to:
+  /// **'Your emoji'**
   String get createGroupEmojiLabel;
 
   /// No description provided for @createGroupSubmit.
   ///
-  /// In ru, this message translates to:
-  /// **'Создать и показать приглашение'**
+  /// In en, this message translates to:
+  /// **'Create and show invite'**
   String get createGroupSubmit;
 
   /// No description provided for @createGroupNameRequired.
   ///
-  /// In ru, this message translates to:
-  /// **'Введите название группы и ваше имя'**
+  /// In en, this message translates to:
+  /// **'Enter the group name and your name'**
   String get createGroupNameRequired;
 
   /// No description provided for @createGroupBaseTitle.
   ///
-  /// In ru, this message translates to:
-  /// **'База новой группы'**
+  /// In en, this message translates to:
+  /// **'New group base'**
   String get createGroupBaseTitle;
 
   /// No description provided for @createGroupBaseEmpty.
   ///
-  /// In ru, this message translates to:
-  /// **'Пустая'**
+  /// In en, this message translates to:
+  /// **'Empty'**
   String get createGroupBaseEmpty;
 
   /// No description provided for @createGroupBaseFromGroup.
   ///
-  /// In ru, this message translates to:
-  /// **'Скопировать из «{name}»'**
+  /// In en, this message translates to:
+  /// **'Copy from “{name}”'**
   String createGroupBaseFromGroup(String name);
 
   /// No description provided for @createGroupBaseNote.
   ///
-  /// In ru, this message translates to:
-  /// **'Копируются товары, по которым у вас есть вердикт; мнения других участников не переносятся.'**
+  /// In en, this message translates to:
+  /// **'Products with your verdict are copied; other members’ opinions are not transferred.'**
   String get createGroupBaseNote;
 
   /// No description provided for @d1Title.
   ///
-  /// In ru, this message translates to:
-  /// **'Что увидят другие'**
+  /// In en, this message translates to:
+  /// **'What others will see'**
   String get d1Title;
 
   /// No description provided for @d1Body.
   ///
-  /// In ru, this message translates to:
-  /// **'В группе участники увидят:\n• ваше имя и аватар (эмодзи или фото);\n• ваши вердикты «Беру / Нейтрально / Не беру», звёзды и заметки в группе;\n• названия, бренды и фото товаров из групповой базы.\n\nОни НЕ увидят ваши личные вердикты, заметки и очередь «На пробу».\n\nГрупповые файлы — открытый JSON без шифрования: любой, у кого есть файл или доступ к папке синхронизации, прочитает данные группы, включая ваш аватар.'**
+  /// In en, this message translates to:
+  /// **'In the group members will see:\n• your name and avatar (emoji or photo);\n• your verdicts “Buy / Neutral / Never”, stars and notes in the group;\n• names, brands and photos of products from the group base.\n\nThey will NOT see your personal verdicts, notes or the “To try” queue.\n\nGroup files are open JSON without encryption: anyone who has the file or access to the sync folder can read the group data, including your avatar.'**
   String get d1Body;
 
   /// No description provided for @d1Check.
   ///
-  /// In ru, this message translates to:
-  /// **'Я понимаю, что эти данные станут доступны участникам группы'**
+  /// In en, this message translates to:
+  /// **'I understand that this data will be available to the group members'**
   String get d1Check;
 
   /// No description provided for @d1Confirm.
   ///
-  /// In ru, this message translates to:
-  /// **'Продолжить'**
+  /// In en, this message translates to:
+  /// **'Continue'**
   String get d1Confirm;
 
   /// No description provided for @d1HintCheck.
   ///
-  /// In ru, this message translates to:
-  /// **'Отметьте подтверждение, чтобы продолжить'**
+  /// In en, this message translates to:
+  /// **'Tick the confirmation to continue'**
   String get d1HintCheck;
 
   /// No description provided for @inviteTitle.
   ///
-  /// In ru, this message translates to:
-  /// **'Приглашение в группу'**
+  /// In en, this message translates to:
+  /// **'Group invite'**
   String get inviteTitle;
 
   /// No description provided for @inviteBody.
   ///
-  /// In ru, this message translates to:
-  /// **'Покажите QR или отправьте ссылку тому, кого приглашаете. Не пересылайте приглашение посторонним: оно открывает доступ к группе.'**
+  /// In en, this message translates to:
+  /// **'Show the QR code or send the link to the person you invite. Don’t forward the invite to strangers: it gives access to the group.'**
   String get inviteBody;
 
   /// No description provided for @inviteShare.
   ///
-  /// In ru, this message translates to:
-  /// **'Поделиться'**
+  /// In en, this message translates to:
+  /// **'Share'**
   String get inviteShare;
 
   /// No description provided for @inviteShareText.
   ///
-  /// In ru, this message translates to:
-  /// **'Приглашаю в группу «{name}» в TasteMemory.\n\n{link}'**
+  /// In en, this message translates to:
+  /// **'Join the group “{name}” in TasteMemory.\n\n{link}'**
   String inviteShareText(String name, String link);
 
   /// No description provided for @inviteCopyLink.
   ///
-  /// In ru, this message translates to:
-  /// **'Скопировать ссылку'**
+  /// In en, this message translates to:
+  /// **'Copy link'**
   String get inviteCopyLink;
 
   /// No description provided for @inviteLinkCopied.
   ///
-  /// In ru, this message translates to:
-  /// **'Ссылка скопирована'**
+  /// In en, this message translates to:
+  /// **'Link copied'**
   String get inviteLinkCopied;
 
   /// No description provided for @inviteShareFailed.
   ///
-  /// In ru, this message translates to:
-  /// **'Не удалось открыть меню «Поделиться»'**
+  /// In en, this message translates to:
+  /// **'Could not open the share sheet'**
   String get inviteShareFailed;
 
   /// No description provided for @inviteSaveFile.
   ///
-  /// In ru, this message translates to:
-  /// **'Сохранить файл-приглашение'**
+  /// In en, this message translates to:
+  /// **'Save invite file'**
   String get inviteSaveFile;
 
   /// No description provided for @inviteSaved.
   ///
-  /// In ru, this message translates to:
-  /// **'Файл-приглашение сохранён: {name}'**
+  /// In en, this message translates to:
+  /// **'Invite file saved: {name}'**
   String inviteSaved(String name);
 
   /// No description provided for @groupMembersTitle.
   ///
-  /// In ru, this message translates to:
-  /// **'Участники'**
+  /// In en, this message translates to:
+  /// **'Members'**
   String get groupMembersTitle;
 
   /// No description provided for @groupMeBadge.
   ///
-  /// In ru, this message translates to:
-  /// **'это вы'**
+  /// In en, this message translates to:
+  /// **'you'**
   String get groupMeBadge;
 
   /// No description provided for @groupLeftBadge.
   ///
-  /// In ru, this message translates to:
-  /// **'вышел'**
+  /// In en, this message translates to:
+  /// **'left'**
   String get groupLeftBadge;
 
   /// No description provided for @groupLeftReadOnlyBadge.
   ///
-  /// In ru, this message translates to:
-  /// **'только чтение'**
+  /// In en, this message translates to:
+  /// **'read-only'**
   String get groupLeftReadOnlyBadge;
 
   /// No description provided for @groupReadOnlyLeftBanner.
   ///
-  /// In ru, this message translates to:
-  /// **'Вы вышли из группы — данные доступны только для чтения'**
+  /// In en, this message translates to:
+  /// **'You left the group — data is read-only'**
   String get groupReadOnlyLeftBanner;
 
   /// No description provided for @groupReadOnlyViewerBanner.
   ///
-  /// In ru, this message translates to:
-  /// **'Только чтение — ваша роль в группе: просмотр'**
+  /// In en, this message translates to:
+  /// **'Read-only — your role in this group is viewer'**
   String get groupReadOnlyViewerBanner;
 
   /// No description provided for @groupArchiveSection.
   ///
-  /// In ru, this message translates to:
-  /// **'Архив'**
+  /// In en, this message translates to:
+  /// **'Archive'**
   String get groupArchiveSection;
 
   /// No description provided for @groupRoleMenu.
   ///
-  /// In ru, this message translates to:
-  /// **'Изменить роль'**
+  /// In en, this message translates to:
+  /// **'Change role'**
   String get groupRoleMenu;
 
   /// No description provided for @groupRoleUpdated.
   ///
-  /// In ru, this message translates to:
-  /// **'Роль участника {name}: {role}'**
+  /// In en, this message translates to:
+  /// **'Role of {name}: {role}'**
   String groupRoleUpdated(String name, String role);
 
   /// No description provided for @groupRejoinAction.
   ///
-  /// In ru, this message translates to:
-  /// **'Вернуться в группу'**
+  /// In en, this message translates to:
+  /// **'Rejoin group'**
   String get groupRejoinAction;
 
   /// No description provided for @groupRejoined.
   ///
-  /// In ru, this message translates to:
-  /// **'Вы снова в группе'**
+  /// In en, this message translates to:
+  /// **'You are back in the group'**
   String get groupRejoined;
 
   /// No description provided for @groupLeaveAction.
   ///
-  /// In ru, this message translates to:
-  /// **'Выйти из группы'**
+  /// In en, this message translates to:
+  /// **'Leave group'**
   String get groupLeaveAction;
 
   /// No description provided for @groupLeaveTitle.
   ///
-  /// In ru, this message translates to:
-  /// **'Выйти из группы?'**
+  /// In en, this message translates to:
+  /// **'Leave the group?'**
   String get groupLeaveTitle;
 
   /// No description provided for @groupLeaveBody.
   ///
-  /// In ru, this message translates to:
-  /// **'Ваши вердикты останутся в группе с пометкой «вышел». Данные останутся на телефоне в режиме чтения; вернуться можно в любой момент, удалить — позже в разделе «Группы».'**
+  /// In en, this message translates to:
+  /// **'Your verdicts stay in the group with a “left” badge. The data stays on this phone in read-only mode; you can rejoin at any time and remove it later in Groups.'**
   String get groupLeaveBody;
 
   /// No description provided for @groupLeaveConfirm.
   ///
-  /// In ru, this message translates to:
-  /// **'Выйти'**
+  /// In en, this message translates to:
+  /// **'Leave'**
   String get groupLeaveConfirm;
 
   /// No description provided for @groupLeftDone.
   ///
-  /// In ru, this message translates to:
-  /// **'Вы вышли из группы — данные остались'**
+  /// In en, this message translates to:
+  /// **'You left the group — your data stays'**
   String get groupLeftDone;
 
   /// No description provided for @groupRemoveMemberAction.
   ///
-  /// In ru, this message translates to:
-  /// **'Удалить из группы'**
+  /// In en, this message translates to:
+  /// **'Remove from group'**
   String get groupRemoveMemberAction;
 
   /// No description provided for @groupRemoveMemberTitle.
   ///
-  /// In ru, this message translates to:
-  /// **'Удалить участника?'**
+  /// In en, this message translates to:
+  /// **'Remove member?'**
   String get groupRemoveMemberTitle;
 
   /// No description provided for @groupRemoveMemberBody.
   ///
-  /// In ru, this message translates to:
-  /// **'Участник и все его вердикты в этой группе будут удалены у вас и у остальных участников при синхронизации. Действие нельзя отменить.'**
+  /// In en, this message translates to:
+  /// **'The member and all their verdicts in this group will be deleted here and on other members\' phones after sync. This cannot be undone.'**
   String get groupRemoveMemberBody;
 
   /// No description provided for @groupRemoveMemberDone.
   ///
-  /// In ru, this message translates to:
-  /// **'Участник удалён из группы'**
+  /// In en, this message translates to:
+  /// **'Member removed from the group'**
   String get groupRemoveMemberDone;
 
   /// No description provided for @groupReadOnlyRemovedBanner.
   ///
-  /// In ru, this message translates to:
-  /// **'Вас удалили из группы — данные доступны только для чтения'**
+  /// In en, this message translates to:
+  /// **'You were removed from the group — data is read-only'**
   String get groupReadOnlyRemovedBanner;
 
   /// No description provided for @groupRemovedNotice.
   ///
-  /// In ru, this message translates to:
-  /// **'Вас удалили из группы. Вернуться в неё нельзя; данные остались в режиме чтения.'**
+  /// In en, this message translates to:
+  /// **'You were removed from the group. You cannot rejoin; data stays read-only.'**
   String get groupRemovedNotice;
 
   /// No description provided for @roleViewerNotice.
   ///
-  /// In ru, this message translates to:
-  /// **'Вы читатель в этой группе — новые вердикты не записываются.'**
+  /// In en, this message translates to:
+  /// **'You are a viewer in this group — new verdicts cannot be saved.'**
   String get roleViewerNotice;
 
   /// No description provided for @groupLeftNotice.
   ///
-  /// In ru, this message translates to:
-  /// **'Вы вышли из группы. Вернитесь в группу, чтобы снова писать вердикты.'**
+  /// In en, this message translates to:
+  /// **'You left the group. Rejoin it to write verdicts again.'**
   String get groupLeftNotice;
 
   /// No description provided for @roleOwner.
   ///
-  /// In ru, this message translates to:
-  /// **'владелец'**
+  /// In en, this message translates to:
+  /// **'owner'**
   String get roleOwner;
 
   /// No description provided for @roleEditor.
   ///
-  /// In ru, this message translates to:
-  /// **'редактор'**
+  /// In en, this message translates to:
+  /// **'editor'**
   String get roleEditor;
 
   /// No description provided for @roleViewer.
   ///
-  /// In ru, this message translates to:
-  /// **'читатель'**
+  /// In en, this message translates to:
+  /// **'viewer'**
   String get roleViewer;
 
   /// No description provided for @freshnessThisDevice.
   ///
-  /// In ru, this message translates to:
-  /// **'на этом устройстве'**
+  /// In en, this message translates to:
+  /// **'on this device'**
   String get freshnessThisDevice;
 
   /// No description provided for @freshnessUnknown.
   ///
-  /// In ru, this message translates to:
-  /// **'данных ещё не было'**
+  /// In en, this message translates to:
+  /// **'no data received yet'**
   String get freshnessUnknown;
 
   /// No description provided for @freshnessNow.
   ///
-  /// In ru, this message translates to:
-  /// **'только что'**
+  /// In en, this message translates to:
+  /// **'just now'**
   String get freshnessNow;
 
   /// No description provided for @freshnessMinutes.
   ///
-  /// In ru, this message translates to:
-  /// **'{n} мин назад'**
+  /// In en, this message translates to:
+  /// **'{n} min ago'**
   String freshnessMinutes(int n);
 
   /// No description provided for @freshnessHours.
   ///
-  /// In ru, this message translates to:
-  /// **'{n} ч назад'**
+  /// In en, this message translates to:
+  /// **'{n} h ago'**
   String freshnessHours(int n);
 
   /// No description provided for @freshnessDays.
   ///
-  /// In ru, this message translates to:
-  /// **'{n} дн. назад'**
+  /// In en, this message translates to:
+  /// **'{n} d ago'**
   String freshnessDays(int n);
 
   /// No description provided for @groupInviteTitle.
   ///
-  /// In ru, this message translates to:
-  /// **'Пригласить участников'**
+  /// In en, this message translates to:
+  /// **'Invite members'**
   String get groupInviteTitle;
 
   /// No description provided for @groupSyncAction.
   ///
-  /// In ru, this message translates to:
-  /// **'Синхронизация'**
+  /// In en, this message translates to:
+  /// **'Sync'**
   String get groupSyncAction;
 
   /// No description provided for @joinPairingTitle.
   ///
-  /// In ru, this message translates to:
-  /// **'Подключение к группе'**
+  /// In en, this message translates to:
+  /// **'Connect to group'**
   String get joinPairingTitle;
 
   /// No description provided for @joinPairingIntro.
   ///
-  /// In ru, this message translates to:
-  /// **'Вы в группе «{group}». Найдите устройство с той же группой в локальной сети Wi‑Fi и обменяйтесь данными. Если устройства не видят друг друга, используйте файл группы.'**
+  /// In en, this message translates to:
+  /// **'You are in the group “{group}”. Find a device with the same group on the local Wi‑Fi network and exchange data. If the devices cannot see each other, use the group file.'**
   String joinPairingIntro(String group);
 
   /// No description provided for @joinPairingWaiting.
   ///
-  /// In ru, this message translates to:
-  /// **'Ищем устройства в локальной сети…'**
+  /// In en, this message translates to:
+  /// **'Looking for devices on the local network…'**
   String get joinPairingWaiting;
 
   /// No description provided for @joinPairingNoPeers.
   ///
-  /// In ru, this message translates to:
-  /// **'Пока никого не видно. Откройте TasteMemory на другом устройстве в той же Wi‑Fi сети и нажмите «Обновить».'**
+  /// In en, this message translates to:
+  /// **'Nobody is visible yet. Open TasteMemory on another device on the same Wi‑Fi network and tap “Refresh”.'**
   String get joinPairingNoPeers;
 
   /// No description provided for @joinPairingFileAction.
   ///
-  /// In ru, this message translates to:
-  /// **'Импортировать файл группы'**
+  /// In en, this message translates to:
+  /// **'Import group file'**
   String get joinPairingFileAction;
 
   /// No description provided for @syncTitle.
   ///
-  /// In ru, this message translates to:
-  /// **'Синхронизация'**
+  /// In en, this message translates to:
+  /// **'Sync'**
   String get syncTitle;
 
   /// No description provided for @syncExchanging.
   ///
-  /// In ru, this message translates to:
-  /// **'Обмениваемся данными…'**
+  /// In en, this message translates to:
+  /// **'Exchanging data…'**
   String get syncExchanging;
 
   /// No description provided for @syncFoundTitle.
   ///
-  /// In ru, this message translates to:
-  /// **'Найденные устройства'**
+  /// In en, this message translates to:
+  /// **'Found devices'**
   String get syncFoundTitle;
 
   /// No description provided for @syncPeerAction.
   ///
-  /// In ru, this message translates to:
-  /// **'Обменяться'**
+  /// In en, this message translates to:
+  /// **'Exchange'**
   String get syncPeerAction;
 
   /// No description provided for @syncNoPeers.
   ///
-  /// In ru, this message translates to:
-  /// **'Пока никого не видно в локальной сети. Откройте TasteMemory на другом устройстве в той же Wi‑Fi сети и нажмите «Обновить».'**
+  /// In en, this message translates to:
+  /// **'Nobody is visible on the local network yet. Open TasteMemory on another device on the same Wi‑Fi network and tap “Refresh”.'**
   String get syncNoPeers;
 
   /// No description provided for @syncRefreshAction.
   ///
-  /// In ru, this message translates to:
-  /// **'Обновить'**
+  /// In en, this message translates to:
+  /// **'Refresh'**
   String get syncRefreshAction;
 
   /// No description provided for @syncLanUnavailable.
   ///
-  /// In ru, this message translates to:
-  /// **'Поиск по локальной сети недоступен. Можно обменяться файлом группы.'**
+  /// In en, this message translates to:
+  /// **'Local network discovery is unavailable. You can exchange a group file instead.'**
   String get syncLanUnavailable;
 
   /// No description provided for @syncHotspotHint.
   ///
-  /// In ru, this message translates to:
-  /// **'Не видно друг друга? Включите точку доступа на одном телефоне, подключите второй к ней и нажмите «Обновить».'**
+  /// In en, this message translates to:
+  /// **'Can’t see each other? Turn on a hotspot on one phone, connect the other to it and tap “Refresh”.'**
   String get syncHotspotHint;
 
   /// No description provided for @hotspotAction.
   ///
-  /// In ru, this message translates to:
-  /// **'Включить точку доступа'**
+  /// In en, this message translates to:
+  /// **'Start hotspot'**
   String get hotspotAction;
 
   /// No description provided for @hotspotTitle.
   ///
-  /// In ru, this message translates to:
-  /// **'Точка доступа TasteMemory'**
+  /// In en, this message translates to:
+  /// **'TasteMemory hotspot'**
   String get hotspotTitle;
 
   /// No description provided for @hotspotBody.
   ///
-  /// In ru, this message translates to:
-  /// **'Подключите второе устройство к этой сети Wi‑Fi, затем нажмите «Обновить» на обоих телефонах.'**
+  /// In en, this message translates to:
+  /// **'Connect the other device to this Wi‑Fi network, then tap “Refresh” on both phones.'**
   String get hotspotBody;
 
   /// No description provided for @hotspotSsid.
   ///
-  /// In ru, this message translates to:
-  /// **'Сеть: {ssid}'**
+  /// In en, this message translates to:
+  /// **'Network: {ssid}'**
   String hotspotSsid(String ssid);
 
   /// No description provided for @hotspotPassword.
   ///
-  /// In ru, this message translates to:
-  /// **'Пароль: {password}'**
+  /// In en, this message translates to:
+  /// **'Password: {password}'**
   String hotspotPassword(String password);
 
   /// No description provided for @hotspotStop.
   ///
-  /// In ru, this message translates to:
-  /// **'Остановить'**
+  /// In en, this message translates to:
+  /// **'Stop'**
   String get hotspotStop;
 
   /// No description provided for @hotspotUnavailable.
   ///
-  /// In ru, this message translates to:
-  /// **'Не удалось включить точку доступа: {error}'**
+  /// In en, this message translates to:
+  /// **'Could not start the hotspot: {error}'**
   String hotspotUnavailable(String error);
 
   /// No description provided for @syncFailed.
   ///
-  /// In ru, this message translates to:
-  /// **'Ошибка синхронизации: {error}'**
+  /// In en, this message translates to:
+  /// **'Synchronization error: {error}'**
   String syncFailed(String error);
 
   /// No description provided for @syncDoneNoChanges.
   ///
-  /// In ru, this message translates to:
-  /// **'Синхронизация завершена. Новых данных нет — всё уже актуально.'**
+  /// In en, this message translates to:
+  /// **'Synchronization complete. Nothing new — everything is up to date.'**
   String get syncDoneNoChanges;
 
   /// No description provided for @syncPeerChanged.
   ///
-  /// In ru, this message translates to:
-  /// **'Получено от {name}: товаров — {products}, вердиктов — {verdicts}, фото — {photos}'**
+  /// In en, this message translates to:
+  /// **'Received from {name}: {products} products, {verdicts} verdicts, {photos} photos'**
   String syncPeerChanged(String name, int products, int verdicts, int photos);
 
   /// No description provided for @syncPeerNoChanges.
   ///
-  /// In ru, this message translates to:
-  /// **'С {name}: всё уже актуально — изменений нет'**
+  /// In en, this message translates to:
+  /// **'{name}: everything is up to date — no changes'**
   String syncPeerNoChanges(String name);
 
   /// No description provided for @syncPeerUnreachable.
   ///
-  /// In ru, this message translates to:
-  /// **'Не удалось подключиться к {name}. Убедитесь, что TasteMemory открыта на обоих телефонах, и обновите список.'**
+  /// In en, this message translates to:
+  /// **'Could not connect to {name}. Make sure TasteMemory is open on both phones and refresh the list.'**
   String syncPeerUnreachable(String name);
 
   /// No description provided for @syncBothOpenHint.
   ///
-  /// In ru, this message translates to:
-  /// **'Держите TasteMemory открытой на обоих телефонах во время синхронизации.'**
+  /// In en, this message translates to:
+  /// **'Keep TasteMemory open on both phones during sync.'**
   String get syncBothOpenHint;
 
   /// No description provided for @syncDoneTitle.
   ///
-  /// In ru, this message translates to:
-  /// **'Синхронизация завершена'**
+  /// In en, this message translates to:
+  /// **'Synchronization complete'**
   String get syncDoneTitle;
 
   /// No description provided for @syncDoneBody.
   ///
-  /// In ru, this message translates to:
-  /// **'Товаров: {products}, вердиктов: {verdicts}, фото: {photos}, новых авторов: {authors}.'**
+  /// In en, this message translates to:
+  /// **'Products: {products}, verdicts: {verdicts}, photos: {photos}, new authors: {authors}.'**
   String syncDoneBody(int products, int verdicts, int photos, int authors);
 
   /// No description provided for @groupExportAction.
   ///
-  /// In ru, this message translates to:
-  /// **'Экспорт группы'**
+  /// In en, this message translates to:
+  /// **'Export group'**
   String get groupExportAction;
 
   /// No description provided for @groupExportWithPhotosAction.
   ///
-  /// In ru, this message translates to:
-  /// **'Экспорт с фото'**
+  /// In en, this message translates to:
+  /// **'Export with photos'**
   String get groupExportWithPhotosAction;
 
   /// No description provided for @groupExportHint.
   ///
-  /// In ru, this message translates to:
-  /// **'В файл попадут только групповые вердикты всех участников. Личное не попадёт.'**
+  /// In en, this message translates to:
+  /// **'Only group verdicts of all members go into the file. Personal data never does.'**
   String get groupExportHint;
 
   /// No description provided for @groupMoreActions.
   ///
-  /// In ru, this message translates to:
-  /// **'Другие действия'**
+  /// In en, this message translates to:
+  /// **'More actions'**
   String get groupMoreActions;
 
   /// No description provided for @groupExportImportMenu.
   ///
-  /// In ru, this message translates to:
-  /// **'Экспорт и импорт'**
+  /// In en, this message translates to:
+  /// **'Export and import'**
   String get groupExportImportMenu;
 
   /// No description provided for @exportSaved.
   ///
-  /// In ru, this message translates to:
-  /// **'Файл сохранён: {name}'**
+  /// In en, this message translates to:
+  /// **'File saved: {name}'**
   String exportSaved(String name);
 
   /// No description provided for @exportFailed.
   ///
-  /// In ru, this message translates to:
-  /// **'Не удалось сохранить файл: {error}'**
+  /// In en, this message translates to:
+  /// **'Could not save the file: {error}'**
   String exportFailed(String error);
 
   /// No description provided for @importPickFailed.
   ///
-  /// In ru, this message translates to:
-  /// **'Не удалось прочитать файл: {error}'**
+  /// In en, this message translates to:
+  /// **'Could not read the file: {error}'**
   String importPickFailed(String error);
 
   /// No description provided for @importFailedTitle.
   ///
-  /// In ru, this message translates to:
-  /// **'Импорт невозможен'**
+  /// In en, this message translates to:
+  /// **'Import is not possible'**
   String get importFailedTitle;
 
   /// No description provided for @importPreviewTitle.
   ///
-  /// In ru, this message translates to:
-  /// **'Проверка импорта'**
+  /// In en, this message translates to:
+  /// **'Import preview'**
   String get importPreviewTitle;
 
   /// No description provided for @importPreviewKindGroup.
   ///
-  /// In ru, this message translates to:
-  /// **'Экспорт группы «{name}»'**
+  /// In en, this message translates to:
+  /// **'Group export “{name}”'**
   String importPreviewKindGroup(String name);
 
   /// No description provided for @importPreviewKindPersonal.
   ///
-  /// In ru, this message translates to:
-  /// **'Личная резервная копия (только личные вердикты)'**
+  /// In en, this message translates to:
+  /// **'Personal backup (personal verdicts only)'**
   String get importPreviewKindPersonal;
 
   /// No description provided for @importPreviewForeign.
   ///
-  /// In ru, this message translates to:
-  /// **'Это группа «{name}» с другого устройства — её авторы и вердикты добавятся в вашу группу, а ваша группа сохранит название и ключ.'**
+  /// In en, this message translates to:
+  /// **'This is the group “{name}” from another device — its authors and verdicts will be added to your group, while your group keeps its name and key.'**
   String importPreviewForeign(String name);
 
   /// No description provided for @importPreviewNewGroup.
   ///
-  /// In ru, this message translates to:
-  /// **'Группа «{name}» будет создана, вы станете её владельцем.'**
+  /// In en, this message translates to:
+  /// **'The group “{name}” will be created and you will become its owner.'**
   String importPreviewNewGroup(String name);
 
   /// No description provided for @importPreviewCounts.
   ///
-  /// In ru, this message translates to:
-  /// **'Новых товаров: {products} · новых вердиктов: {verdicts} · обновится вердиктов: {updated} · новых авторов: {authors}'**
+  /// In en, this message translates to:
+  /// **'New products: {products} · new verdicts: {verdicts} · verdicts updated: {updated} · new authors: {authors}'**
   String importPreviewCounts(
     int products,
     int verdicts,
@@ -2208,1316 +2208,1316 @@ abstract class AppLocalizations {
 
   /// No description provided for @importPreviewPhotos.
   ///
-  /// In ru, this message translates to:
-  /// **'Фото в архиве: {count}'**
+  /// In en, this message translates to:
+  /// **'Photos in archive: {count}'**
   String importPreviewPhotos(int count);
 
   /// No description provided for @importPreviewUnchanged.
   ///
-  /// In ru, this message translates to:
-  /// **'Без изменений: {count} вердиктов'**
+  /// In en, this message translates to:
+  /// **'Unchanged: {count} verdicts'**
   String importPreviewUnchanged(int count);
 
   /// No description provided for @importPreviewConfirm.
   ///
-  /// In ru, this message translates to:
-  /// **'Импортировать'**
+  /// In en, this message translates to:
+  /// **'Import'**
   String get importPreviewConfirm;
 
   /// No description provided for @importPreviewNote.
   ///
-  /// In ru, this message translates to:
-  /// **'Импорт ничего не меняет, пока вы не нажмёте «Импортировать». Файл проверен целиком: при ошибке данные не изменятся.'**
+  /// In en, this message translates to:
+  /// **'Nothing changes until you tap “Import”. The whole file has been validated: on error nothing will change.'**
   String get importPreviewNote;
 
   /// No description provided for @importDoneTitle.
   ///
-  /// In ru, this message translates to:
-  /// **'Импорт завершён'**
+  /// In en, this message translates to:
+  /// **'Import complete'**
   String get importDoneTitle;
 
   /// No description provided for @importDoneBody.
   ///
-  /// In ru, this message translates to:
-  /// **'Добавлено товаров: {products}, вердиктов: {verdicts}, обновлено вердиктов: {updated}, авторов: {authors}.'**
+  /// In en, this message translates to:
+  /// **'Products added: {products}, verdicts added: {verdicts}, verdicts updated: {updated}, authors added: {authors}.'**
   String importDoneBody(int products, int verdicts, int updated, int authors);
 
   /// No description provided for @importOk.
   ///
-  /// In ru, this message translates to:
-  /// **'Готово'**
+  /// In en, this message translates to:
+  /// **'Done'**
   String get importOk;
 
   /// No description provided for @importNoChanges.
   ///
-  /// In ru, this message translates to:
-  /// **'Всё уже актуально — импортировать нечего.'**
+  /// In en, this message translates to:
+  /// **'Everything is already up to date — nothing to import.'**
   String get importNoChanges;
 
   /// No description provided for @importNewer.
   ///
-  /// In ru, this message translates to:
-  /// **'Файл создан более новой версией TasteMemory. Обновите приложение — импорт отменён, данные не изменены.'**
+  /// In en, this message translates to:
+  /// **'The file was created by a newer version of TasteMemory. Update the app — import cancelled, nothing changed.'**
   String get importNewer;
 
   /// No description provided for @importOlder.
   ///
-  /// In ru, this message translates to:
-  /// **'Файл использует неподдерживаемую старую схему. Импорт отменён, данные не изменены.'**
+  /// In en, this message translates to:
+  /// **'The file uses an unsupported old schema. Import cancelled, nothing changed.'**
   String get importOlder;
 
   /// No description provided for @importUnsupported.
   ///
-  /// In ru, this message translates to:
-  /// **'Это не файл экспорта TasteMemory. Импорт отменён, данные не изменены.'**
+  /// In en, this message translates to:
+  /// **'This is not a TasteMemory export file. Import cancelled, nothing changed.'**
   String get importUnsupported;
 
   /// No description provided for @importBroken.
   ///
-  /// In ru, this message translates to:
-  /// **'Файл повреждён или не является экспортом TasteMemory. Импорт отменён, данные не изменены.'**
+  /// In en, this message translates to:
+  /// **'The file is damaged or is not a TasteMemory export. Import cancelled, nothing changed.'**
   String get importBroken;
 
   /// No description provided for @importInvalid.
   ///
-  /// In ru, this message translates to:
-  /// **'Файл не прошёл проверку: {reason}\nИмпорт отменён, данные не изменены.'**
+  /// In en, this message translates to:
+  /// **'The file failed validation: {reason}\nImport cancelled, nothing changed.'**
   String importInvalid(String reason);
 
   /// No description provided for @importIssueGeneric.
   ///
-  /// In ru, this message translates to:
-  /// **'Файл не соответствует формату TasteMemory.'**
+  /// In en, this message translates to:
+  /// **'The file does not match the TasteMemory format.'**
   String get importIssueGeneric;
 
   /// No description provided for @importIssueMissingSchema.
   ///
-  /// In ru, this message translates to:
-  /// **'В файле нет номера версии схемы.'**
+  /// In en, this message translates to:
+  /// **'The file has no schema version number.'**
   String get importIssueMissingSchema;
 
   /// No description provided for @importIssueParseFailed.
   ///
-  /// In ru, this message translates to:
-  /// **'Не удалось разобрать данные файла.'**
+  /// In en, this message translates to:
+  /// **'The file data could not be parsed.'**
   String get importIssueParseFailed;
 
   /// No description provided for @importIssueIncompatibleSchema.
   ///
-  /// In ru, this message translates to:
-  /// **'Файл содержит данные несовместимой версии схемы.'**
+  /// In en, this message translates to:
+  /// **'The file contains data with an incompatible schema version.'**
   String get importIssueIncompatibleSchema;
 
   /// No description provided for @importIssueGroupMissingManifest.
   ///
-  /// In ru, this message translates to:
-  /// **'В экспорте группы нет манифеста.'**
+  /// In en, this message translates to:
+  /// **'The group export has no group manifest.'**
   String get importIssueGroupMissingManifest;
 
   /// No description provided for @importIssueGroupHasPersonal.
   ///
-  /// In ru, this message translates to:
-  /// **'Экспорт группы содержит личные вердикты.'**
+  /// In en, this message translates to:
+  /// **'The group export contains personal verdicts.'**
   String get importIssueGroupHasPersonal;
 
   /// No description provided for @importIssuePersonalHasManifest.
   ///
-  /// In ru, this message translates to:
-  /// **'Личная резервная копия содержит данные группы.'**
+  /// In en, this message translates to:
+  /// **'The personal backup contains group data.'**
   String get importIssuePersonalHasManifest;
 
   /// No description provided for @importIssuePersonalHasGroup.
   ///
-  /// In ru, this message translates to:
-  /// **'Личная резервная копия содержит групповые вердикты.'**
+  /// In en, this message translates to:
+  /// **'The personal backup contains group verdicts.'**
   String get importIssuePersonalHasGroup;
 
   /// No description provided for @importIssuePersonalIdentityWithGroups.
   ///
-  /// In ru, this message translates to:
-  /// **'Нельзя восстановить другой профиль из личной резервной копии, пока на устройстве есть группы. Сначала выйдите из групп и удалите их с устройства, затем повторите импорт.'**
+  /// In en, this message translates to:
+  /// **'Cannot restore another profile from a personal backup while groups exist on this device. Leave and remove the groups first, then repeat the import.'**
   String get importIssuePersonalIdentityWithGroups;
 
   /// No description provided for @importIssueProductIdentity.
   ///
-  /// In ru, this message translates to:
-  /// **'Товар без идентификатора или названия.'**
+  /// In en, this message translates to:
+  /// **'A product has no identifier or name.'**
   String get importIssueProductIdentity;
 
   /// No description provided for @importIssueProductGtin.
   ///
-  /// In ru, this message translates to:
-  /// **'Товар содержит некорректный GTIN-14.'**
+  /// In en, this message translates to:
+  /// **'A product contains an invalid GTIN-14.'**
   String get importIssueProductGtin;
 
   /// No description provided for @importIssueProductPhotoHash.
   ///
-  /// In ru, this message translates to:
-  /// **'Товар содержит некорректный photo_hash.'**
+  /// In en, this message translates to:
+  /// **'A product contains an invalid photo_hash.'**
   String get importIssueProductPhotoHash;
 
   /// No description provided for @importIssueDuplicateProduct.
   ///
-  /// In ru, this message translates to:
-  /// **'В файле есть повторяющийся товар.'**
+  /// In en, this message translates to:
+  /// **'The file contains a duplicate product.'**
   String get importIssueDuplicateProduct;
 
   /// No description provided for @importIssueAuthorIdentity.
   ///
-  /// In ru, this message translates to:
-  /// **'Автор без идентификатора или имени.'**
+  /// In en, this message translates to:
+  /// **'An author has no identifier or name.'**
   String get importIssueAuthorIdentity;
 
   /// No description provided for @importIssueDuplicateAuthor.
   ///
-  /// In ru, this message translates to:
-  /// **'В файле есть повторяющийся автор.'**
+  /// In en, this message translates to:
+  /// **'The file contains a duplicate author.'**
   String get importIssueDuplicateAuthor;
 
   /// No description provided for @importIssueManifestIncomplete.
   ///
-  /// In ru, this message translates to:
-  /// **'Манифест группы неполный.'**
+  /// In en, this message translates to:
+  /// **'The group manifest is incomplete.'**
   String get importIssueManifestIncomplete;
 
   /// No description provided for @importIssueMemberIdentity.
   ///
-  /// In ru, this message translates to:
-  /// **'Участник группы без идентификатора или имени.'**
+  /// In en, this message translates to:
+  /// **'A group member has no identifier or name.'**
   String get importIssueMemberIdentity;
 
   /// No description provided for @importIssueDuplicateMember.
   ///
-  /// In ru, this message translates to:
-  /// **'В манифесте есть повторяющийся участник.'**
+  /// In en, this message translates to:
+  /// **'The manifest contains a duplicate member.'**
   String get importIssueDuplicateMember;
 
   /// No description provided for @importIssueVerdictIdentity.
   ///
-  /// In ru, this message translates to:
-  /// **'Вердикт без автора или товара.'**
+  /// In en, this message translates to:
+  /// **'A verdict has no author or product.'**
   String get importIssueVerdictIdentity;
 
   /// No description provided for @importIssueVerdictVersion.
   ///
-  /// In ru, this message translates to:
-  /// **'Вердикт с некорректной версией.'**
+  /// In en, this message translates to:
+  /// **'A verdict has an invalid version.'**
   String get importIssueVerdictVersion;
 
   /// No description provided for @importIssueVerdictStars.
   ///
-  /// In ru, this message translates to:
-  /// **'Оценка звёздами должна быть от 1 до 5.'**
+  /// In en, this message translates to:
+  /// **'The star rating must be from 1 to 5.'**
   String get importIssueVerdictStars;
 
   /// No description provided for @importIssueVerdictUnknownAuthor.
   ///
-  /// In ru, this message translates to:
-  /// **'Вердикт ссылается на неизвестного автора.'**
+  /// In en, this message translates to:
+  /// **'A verdict references an unknown author.'**
   String get importIssueVerdictUnknownAuthor;
 
   /// No description provided for @importIssueVerdictMissingProduct.
   ///
-  /// In ru, this message translates to:
-  /// **'Вердикт ссылается на отсутствующий товар.'**
+  /// In en, this message translates to:
+  /// **'A verdict references a missing product.'**
   String get importIssueVerdictMissingProduct;
 
   /// No description provided for @importIssueVerdictAuthorNotMember.
   ///
-  /// In ru, this message translates to:
-  /// **'Автор вердикта не входит в манифест группы.'**
+  /// In en, this message translates to:
+  /// **'A verdict author is not a member of the group manifest.'**
   String get importIssueVerdictAuthorNotMember;
 
   /// No description provided for @importIssueDuplicateVerdict.
   ///
-  /// In ru, this message translates to:
-  /// **'В файле несколько вердиктов одного автора на один товар.'**
+  /// In en, this message translates to:
+  /// **'The file contains several verdicts by one author for one product.'**
   String get importIssueDuplicateVerdict;
 
   /// No description provided for @importIssueAliasEmpty.
   ///
-  /// In ru, this message translates to:
-  /// **'Пустой дополнительный код.'**
+  /// In en, this message translates to:
+  /// **'An extra code is empty.'**
   String get importIssueAliasEmpty;
 
   /// No description provided for @importIssueAliasMissingProduct.
   ///
-  /// In ru, this message translates to:
-  /// **'Код ссылается на отсутствующий товар.'**
+  /// In en, this message translates to:
+  /// **'A code references a missing product.'**
   String get importIssueAliasMissingProduct;
 
   /// No description provided for @importIssueDuplicateAlias.
   ///
-  /// In ru, this message translates to:
-  /// **'В файле есть повторяющийся код.'**
+  /// In en, this message translates to:
+  /// **'The file contains a duplicate code.'**
   String get importIssueDuplicateAlias;
 
   /// No description provided for @importIssueArchivePhotoHash.
   ///
-  /// In ru, this message translates to:
-  /// **'Фото в архиве не совпадает с SHA-256-хешем.'**
+  /// In en, this message translates to:
+  /// **'A photo in the archive does not match its SHA-256 hash.'**
   String get importIssueArchivePhotoHash;
 
   /// No description provided for @importIssueGroupHasPersonalLists.
   ///
-  /// In ru, this message translates to:
-  /// **'Экспорт группы содержит личные списки покупок.'**
+  /// In en, this message translates to:
+  /// **'The group export contains personal shopping lists.'**
   String get importIssueGroupHasPersonalLists;
 
   /// No description provided for @importIssuePersonalHasLists.
   ///
-  /// In ru, this message translates to:
-  /// **'Личная резервная копия содержит списки покупок.'**
+  /// In en, this message translates to:
+  /// **'The personal backup contains shopping lists.'**
   String get importIssuePersonalHasLists;
 
   /// No description provided for @importIssueShoppingListWrongGroup.
   ///
-  /// In ru, this message translates to:
-  /// **'Список покупок относится к другой группе.'**
+  /// In en, this message translates to:
+  /// **'A shopping list belongs to another group.'**
   String get importIssueShoppingListWrongGroup;
 
   /// No description provided for @importIssueShoppingListIdentity.
   ///
-  /// In ru, this message translates to:
-  /// **'Список покупок без идентификатора или названия.'**
+  /// In en, this message translates to:
+  /// **'A shopping list has no identifier or name.'**
   String get importIssueShoppingListIdentity;
 
   /// No description provided for @importIssueShoppingListVersion.
   ///
-  /// In ru, this message translates to:
-  /// **'Список покупок с некорректной версией.'**
+  /// In en, this message translates to:
+  /// **'A shopping list has an invalid version.'**
   String get importIssueShoppingListVersion;
 
   /// No description provided for @importIssueDuplicateShoppingList.
   ///
-  /// In ru, this message translates to:
-  /// **'В файле есть повторяющийся список покупок.'**
+  /// In en, this message translates to:
+  /// **'The file contains a duplicate shopping list.'**
   String get importIssueDuplicateShoppingList;
 
   /// No description provided for @importIssueShoppingItemIdentity.
   ///
-  /// In ru, this message translates to:
-  /// **'Позиция списка без идентификатора, списка или товара.'**
+  /// In en, this message translates to:
+  /// **'A shopping list line has no identifier, list or product.'**
   String get importIssueShoppingItemIdentity;
 
   /// No description provided for @importIssueShoppingItemMissingList.
   ///
-  /// In ru, this message translates to:
-  /// **'Позиция списка ссылается на отсутствующий список.'**
+  /// In en, this message translates to:
+  /// **'A shopping list line references a missing list.'**
   String get importIssueShoppingItemMissingList;
 
   /// No description provided for @importIssueShoppingItemMissingProduct.
   ///
-  /// In ru, this message translates to:
-  /// **'Позиция списка ссылается на отсутствующий товар.'**
+  /// In en, this message translates to:
+  /// **'A shopping list line references a missing product.'**
   String get importIssueShoppingItemMissingProduct;
 
   /// No description provided for @importIssueShoppingItemQty.
   ///
-  /// In ru, this message translates to:
-  /// **'Позиция списка с некорректным количеством.'**
+  /// In en, this message translates to:
+  /// **'A shopping list line has an invalid quantity.'**
   String get importIssueShoppingItemQty;
 
   /// No description provided for @importIssueShoppingItemVersion.
   ///
-  /// In ru, this message translates to:
-  /// **'Позиция списка с некорректной версией.'**
+  /// In en, this message translates to:
+  /// **'A shopping list line has an invalid version.'**
   String get importIssueShoppingItemVersion;
 
   /// No description provided for @importIssueDuplicateShoppingItem.
   ///
-  /// In ru, this message translates to:
-  /// **'В файле есть повторяющаяся позиция списка.'**
+  /// In en, this message translates to:
+  /// **'The file contains a duplicate shopping list line.'**
   String get importIssueDuplicateShoppingItem;
 
   /// No description provided for @importPreviewShoppingLists.
   ///
-  /// In ru, this message translates to:
-  /// **'Списки покупок: списков — {lists}, позиций — {items}'**
+  /// In en, this message translates to:
+  /// **'Shopping lists: {lists} lists, {items} items'**
   String importPreviewShoppingLists(int lists, int items);
 
   /// No description provided for @settingsTitle.
   ///
-  /// In ru, this message translates to:
-  /// **'Настройки'**
+  /// In en, this message translates to:
+  /// **'Settings'**
   String get settingsTitle;
 
   /// No description provided for @settingsProfileSection.
   ///
-  /// In ru, this message translates to:
-  /// **'Профиль'**
+  /// In en, this message translates to:
+  /// **'Profile'**
   String get settingsProfileSection;
 
   /// No description provided for @settingsNameLabel.
   ///
-  /// In ru, this message translates to:
-  /// **'Имя'**
+  /// In en, this message translates to:
+  /// **'Name'**
   String get settingsNameLabel;
 
   /// No description provided for @settingsEmojiLabel.
   ///
-  /// In ru, this message translates to:
-  /// **'Эмодзи'**
+  /// In en, this message translates to:
+  /// **'Emoji'**
   String get settingsEmojiLabel;
 
   /// No description provided for @settingsSaveProfile.
   ///
-  /// In ru, this message translates to:
-  /// **'Сохранить профиль'**
+  /// In en, this message translates to:
+  /// **'Save profile'**
   String get settingsSaveProfile;
 
   /// No description provided for @settingsProfileSaved.
   ///
-  /// In ru, this message translates to:
-  /// **'Профиль сохранён'**
+  /// In en, this message translates to:
+  /// **'Profile saved'**
   String get settingsProfileSaved;
 
   /// No description provided for @settingsUnsavedTitle.
   ///
-  /// In ru, this message translates to:
-  /// **'Есть несохранённые изменения'**
+  /// In en, this message translates to:
+  /// **'Unsaved changes'**
   String get settingsUnsavedTitle;
 
   /// No description provided for @settingsUnsavedBody.
   ///
-  /// In ru, this message translates to:
-  /// **'Изменения профиля или группы не сохранены. Выйти без сохранения?'**
+  /// In en, this message translates to:
+  /// **'Profile or group changes are not saved. Leave without saving?'**
   String get settingsUnsavedBody;
 
   /// No description provided for @settingsGroupSection.
   ///
-  /// In ru, this message translates to:
-  /// **'Группа'**
+  /// In en, this message translates to:
+  /// **'Group'**
   String get settingsGroupSection;
 
   /// No description provided for @settingsGroupNameLabel.
   ///
-  /// In ru, this message translates to:
-  /// **'Название группы'**
+  /// In en, this message translates to:
+  /// **'Group name'**
   String get settingsGroupNameLabel;
 
   /// No description provided for @settingsGroupId.
   ///
-  /// In ru, this message translates to:
-  /// **'ID группы: {id}'**
+  /// In en, this message translates to:
+  /// **'Group ID: {id}'**
   String settingsGroupId(String id);
 
   /// No description provided for @settingsSaveGroup.
   ///
-  /// In ru, this message translates to:
-  /// **'Сохранить группу'**
+  /// In en, this message translates to:
+  /// **'Save group'**
   String get settingsSaveGroup;
 
   /// No description provided for @settingsGroupSaved.
   ///
-  /// In ru, this message translates to:
-  /// **'Группа сохранена'**
+  /// In en, this message translates to:
+  /// **'Group saved'**
   String get settingsGroupSaved;
 
   /// No description provided for @settingsGroupNameRequired.
   ///
-  /// In ru, this message translates to:
-  /// **'Введите название группы'**
+  /// In en, this message translates to:
+  /// **'Enter a group name'**
   String get settingsGroupNameRequired;
 
   /// No description provided for @settingsGroupEmpty.
   ///
-  /// In ru, this message translates to:
-  /// **'Группы пока нет — создайте её на вкладке «Группа».'**
+  /// In en, this message translates to:
+  /// **'No group yet — create one on the Group tab.'**
   String get settingsGroupEmpty;
 
   /// No description provided for @settingsLanguageSection.
   ///
-  /// In ru, this message translates to:
-  /// **'Язык'**
+  /// In en, this message translates to:
+  /// **'Language'**
   String get settingsLanguageSection;
 
   /// No description provided for @settingsAppearanceSection.
   ///
-  /// In ru, this message translates to:
-  /// **'Оформление'**
+  /// In en, this message translates to:
+  /// **'Appearance'**
   String get settingsAppearanceSection;
 
   /// No description provided for @settingsThemeModeLabel.
   ///
-  /// In ru, this message translates to:
-  /// **'Тема'**
+  /// In en, this message translates to:
+  /// **'Theme'**
   String get settingsThemeModeLabel;
 
   /// No description provided for @themeModeSystem.
   ///
-  /// In ru, this message translates to:
-  /// **'Системная'**
+  /// In en, this message translates to:
+  /// **'System'**
   String get themeModeSystem;
 
   /// No description provided for @themeModeLight.
   ///
-  /// In ru, this message translates to:
-  /// **'Светлая'**
+  /// In en, this message translates to:
+  /// **'Light'**
   String get themeModeLight;
 
   /// No description provided for @themeModeDark.
   ///
-  /// In ru, this message translates to:
-  /// **'Тёмная'**
+  /// In en, this message translates to:
+  /// **'Dark'**
   String get themeModeDark;
 
   /// No description provided for @settingsAccentLabel.
   ///
-  /// In ru, this message translates to:
-  /// **'Акцентный цвет'**
+  /// In en, this message translates to:
+  /// **'Accent color'**
   String get settingsAccentLabel;
 
   /// No description provided for @accentForest.
   ///
-  /// In ru, this message translates to:
-  /// **'Лес'**
+  /// In en, this message translates to:
+  /// **'Forest'**
   String get accentForest;
 
   /// No description provided for @accentOcean.
   ///
-  /// In ru, this message translates to:
-  /// **'Океан'**
+  /// In en, this message translates to:
+  /// **'Ocean'**
   String get accentOcean;
 
   /// No description provided for @accentPlum.
   ///
-  /// In ru, this message translates to:
-  /// **'Слива'**
+  /// In en, this message translates to:
+  /// **'Plum'**
   String get accentPlum;
 
   /// No description provided for @accentTerracotta.
   ///
-  /// In ru, this message translates to:
-  /// **'Терракота'**
+  /// In en, this message translates to:
+  /// **'Terracotta'**
   String get accentTerracotta;
 
   /// No description provided for @accentGraphite.
   ///
-  /// In ru, this message translates to:
-  /// **'Графит'**
+  /// In en, this message translates to:
+  /// **'Graphite'**
   String get accentGraphite;
 
   /// No description provided for @languageSystem.
   ///
-  /// In ru, this message translates to:
-  /// **'Как в системе'**
+  /// In en, this message translates to:
+  /// **'System'**
   String get languageSystem;
 
   /// No description provided for @languageRussian.
   ///
-  /// In ru, this message translates to:
-  /// **'Русский'**
+  /// In en, this message translates to:
+  /// **'Russian'**
   String get languageRussian;
 
   /// No description provided for @languageEnglish.
   ///
-  /// In ru, this message translates to:
+  /// In en, this message translates to:
   /// **'English'**
   String get languageEnglish;
 
   /// No description provided for @avatarLabel.
   ///
-  /// In ru, this message translates to:
-  /// **'Аватар'**
+  /// In en, this message translates to:
+  /// **'Avatar'**
   String get avatarLabel;
 
   /// No description provided for @avatarPick.
   ///
-  /// In ru, this message translates to:
-  /// **'Выбрать фото'**
+  /// In en, this message translates to:
+  /// **'Choose photo'**
   String get avatarPick;
 
   /// No description provided for @avatarChange.
   ///
-  /// In ru, this message translates to:
-  /// **'Заменить фото'**
+  /// In en, this message translates to:
+  /// **'Replace photo'**
   String get avatarChange;
 
   /// No description provided for @avatarRemove.
   ///
-  /// In ru, this message translates to:
-  /// **'Убрать фото'**
+  /// In en, this message translates to:
+  /// **'Remove photo'**
   String get avatarRemove;
 
   /// No description provided for @avatarPickFailed.
   ///
-  /// In ru, this message translates to:
-  /// **'Не удалось выбрать фото'**
+  /// In en, this message translates to:
+  /// **'Could not pick a photo'**
   String get avatarPickFailed;
 
   /// No description provided for @avatarNote.
   ///
-  /// In ru, this message translates to:
-  /// **'Фото сжимается в маленький аватар и попадает в экспорт группы. Без фото показывается эмодзи.'**
+  /// In en, this message translates to:
+  /// **'The photo is compressed into a small avatar and included in group exports. Without a photo the emoji is shown.'**
   String get avatarNote;
 
   /// No description provided for @settingsRemindersSection.
   ///
-  /// In ru, this message translates to:
-  /// **'Напоминания'**
+  /// In en, this message translates to:
+  /// **'Reminders'**
   String get settingsRemindersSection;
 
   /// No description provided for @settingsRemindersEnabled.
   ///
-  /// In ru, this message translates to:
-  /// **'Напоминать об очереди «На пробу»'**
+  /// In en, this message translates to:
+  /// **'Remind me about the “To try” queue'**
   String get settingsRemindersEnabled;
 
   /// No description provided for @settingsReminderWindow.
   ///
-  /// In ru, this message translates to:
-  /// **'Когда напоминать'**
+  /// In en, this message translates to:
+  /// **'When to remind'**
   String get settingsReminderWindow;
 
   /// No description provided for @settingsReminderFrom.
   ///
-  /// In ru, this message translates to:
-  /// **'с'**
+  /// In en, this message translates to:
+  /// **'from'**
   String get settingsReminderFrom;
 
   /// No description provided for @settingsReminderTo.
   ///
-  /// In ru, this message translates to:
-  /// **'до'**
+  /// In en, this message translates to:
+  /// **'to'**
   String get settingsReminderTo;
 
   /// No description provided for @settingsReminderNote.
   ///
-  /// In ru, this message translates to:
-  /// **'Напоминание неточное: система доставит его в выбранном интервале, даже после перезапуска приложения или телефона.'**
+  /// In en, this message translates to:
+  /// **'The reminder is inexact: the system delivers it within the chosen range, even after an app restart or phone reboot.'**
   String get settingsReminderNote;
 
   /// No description provided for @settingsReminderEndAfterStart.
   ///
-  /// In ru, this message translates to:
-  /// **'Время окончания должно быть позже времени начала'**
+  /// In en, this message translates to:
+  /// **'End time must be later than start time'**
   String get settingsReminderEndAfterStart;
 
   /// No description provided for @settingsNotificationsOn.
   ///
-  /// In ru, this message translates to:
-  /// **'Уведомления разрешены'**
+  /// In en, this message translates to:
+  /// **'Notifications are allowed'**
   String get settingsNotificationsOn;
 
   /// No description provided for @settingsNotificationsOff.
   ///
-  /// In ru, this message translates to:
-  /// **'Уведомления не разрешены'**
+  /// In en, this message translates to:
+  /// **'Notifications are not allowed'**
   String get settingsNotificationsOff;
 
   /// No description provided for @settingsRequestNotifications.
   ///
-  /// In ru, this message translates to:
-  /// **'Разрешить уведомления'**
+  /// In en, this message translates to:
+  /// **'Allow notifications'**
   String get settingsRequestNotifications;
 
   /// No description provided for @settingsTrust.
   ///
-  /// In ru, this message translates to:
-  /// **'Модель доверия'**
+  /// In en, this message translates to:
+  /// **'Trust model'**
   String get settingsTrust;
 
   /// No description provided for @settingsTrustSubtitle.
   ///
-  /// In ru, this message translates to:
-  /// **'Что увидят другие, роли, открытый JSON'**
+  /// In en, this message translates to:
+  /// **'What others see, roles, open JSON'**
   String get settingsTrustSubtitle;
 
   /// No description provided for @settingsOffTitle.
   ///
-  /// In ru, this message translates to:
-  /// **'Данные о товарах — Open Food Facts'**
+  /// In en, this message translates to:
+  /// **'Product data — Open Food Facts'**
   String get settingsOffTitle;
 
   /// No description provided for @settingsOffBody.
   ///
-  /// In ru, this message translates to:
-  /// **'Названия, бренды и фото некоторых товаров приходят из Open Food Facts (openfoodfacts.org) под лицензией ODbL (opendatacommons.org/licenses/odbl). Приложение полностью работает и без сети.'**
+  /// In en, this message translates to:
+  /// **'Names, brands and photos of some products come from Open Food Facts (openfoodfacts.org) under the ODbL licence (opendatacommons.org/licenses/odbl). The app works fully offline.'**
   String get settingsOffBody;
 
   /// No description provided for @settingsBackupPersonal.
   ///
-  /// In ru, this message translates to:
-  /// **'Личная резервная копия'**
+  /// In en, this message translates to:
+  /// **'Personal backup'**
   String get settingsBackupPersonal;
 
   /// No description provided for @settingsBackupPersonalNote.
   ///
-  /// In ru, this message translates to:
-  /// **'Личное: только личные вердикты, товары и профиль. Данные групп сюда не входят — для групп используйте экспорт группы или синхронизацию. ZIP с фото — полная личная копия; JSON — только метаданные. Храните файл в надёжном месте: в нём ваши личные заметки.'**
+  /// In en, this message translates to:
+  /// **'Personal data: personal verdicts, products and profile only. Group data is not included — use group export or sync for groups. ZIP with photos is a complete personal backup; JSON is metadata only. Keep the file in a safe place: it contains your personal notes.'**
   String get settingsBackupPersonalNote;
 
   /// No description provided for @settingsBackupPersonalWithPhotos.
   ///
-  /// In ru, this message translates to:
-  /// **'Резервная копия с фото (ZIP)'**
+  /// In en, this message translates to:
+  /// **'Backup with photos (ZIP)'**
   String get settingsBackupPersonalWithPhotos;
 
   /// No description provided for @settingsBackupPersonalJson.
   ///
-  /// In ru, this message translates to:
-  /// **'Только JSON (без фото)'**
+  /// In en, this message translates to:
+  /// **'JSON only (no photos)'**
   String get settingsBackupPersonalJson;
 
   /// No description provided for @settingsBackupNever.
   ///
-  /// In ru, this message translates to:
-  /// **'Резервная копия ещё не делалась'**
+  /// In en, this message translates to:
+  /// **'No backup yet'**
   String get settingsBackupNever;
 
   /// No description provided for @settingsBackupLast.
   ///
-  /// In ru, this message translates to:
-  /// **'Последняя резервная копия: {date}'**
+  /// In en, this message translates to:
+  /// **'Last backup: {date}'**
   String settingsBackupLast(String date);
 
   /// No description provided for @settingsBackupLastOverdue.
   ///
-  /// In ru, this message translates to:
-  /// **'Последняя резервная копия: {date} — пора обновить'**
+  /// In en, this message translates to:
+  /// **'Last backup: {date} — time to update'**
   String settingsBackupLastOverdue(String date);
 
   /// No description provided for @backupReminderTitle.
   ///
-  /// In ru, this message translates to:
-  /// **'Давно не делали резервную копию'**
+  /// In en, this message translates to:
+  /// **'It’s been a while since your last backup'**
   String get backupReminderTitle;
 
   /// No description provided for @backupReminderBody.
   ///
-  /// In ru, this message translates to:
-  /// **'Сохраните копию с фото — её можно будет открыть в TasteMemory даже после переустановки.'**
+  /// In en, this message translates to:
+  /// **'Save a copy with photos — it can be opened in TasteMemory even after reinstalling.'**
   String get backupReminderBody;
 
   /// No description provided for @backupReminderAction.
   ///
-  /// In ru, this message translates to:
-  /// **'Сохранить резервную копию'**
+  /// In en, this message translates to:
+  /// **'Save backup'**
   String get backupReminderAction;
 
   /// No description provided for @backupReminderLater.
   ///
-  /// In ru, this message translates to:
-  /// **'Позже'**
+  /// In en, this message translates to:
+  /// **'Later'**
   String get backupReminderLater;
 
   /// No description provided for @settingsBackupSaved.
   ///
-  /// In ru, this message translates to:
-  /// **'Резервная копия сохранена: {name}'**
+  /// In en, this message translates to:
+  /// **'Backup saved: {name}'**
   String settingsBackupSaved(String name);
 
   /// No description provided for @settingsAppearanceTileSubtitle.
   ///
-  /// In ru, this message translates to:
-  /// **'Тема, акцент и язык'**
+  /// In en, this message translates to:
+  /// **'Theme, accent and language'**
   String get settingsAppearanceTileSubtitle;
 
   /// No description provided for @settingsRemindersTileSubtitle.
   ///
-  /// In ru, this message translates to:
-  /// **'Очередь «На пробу» и окно напоминания'**
+  /// In en, this message translates to:
+  /// **'“To try” queue and reminder window'**
   String get settingsRemindersTileSubtitle;
 
   /// No description provided for @settingsBackupTileTitle.
   ///
-  /// In ru, this message translates to:
-  /// **'Резервная копия'**
+  /// In en, this message translates to:
+  /// **'Backup'**
   String get settingsBackupTileTitle;
 
   /// No description provided for @settingsBackupTileSubtitle.
   ///
-  /// In ru, this message translates to:
-  /// **'Личная копия с фото или JSON'**
+  /// In en, this message translates to:
+  /// **'Personal backup with photos or JSON'**
   String get settingsBackupTileSubtitle;
 
   /// No description provided for @settingsAboutTileSubtitle.
   ///
-  /// In ru, this message translates to:
-  /// **'Версия, лицензии, Open Food Facts'**
+  /// In en, this message translates to:
+  /// **'Version, licenses, Open Food Facts'**
   String get settingsAboutTileSubtitle;
 
   /// No description provided for @settingsAbout.
   ///
-  /// In ru, this message translates to:
-  /// **'О приложении'**
+  /// In en, this message translates to:
+  /// **'About'**
   String get settingsAbout;
 
   /// No description provided for @settingsVersion.
   ///
-  /// In ru, this message translates to:
-  /// **'TasteMemory {version} · работает офлайн, без аккаунтов и серверов'**
+  /// In en, this message translates to:
+  /// **'TasteMemory {version} · works offline, no accounts, no servers'**
   String settingsVersion(String version);
 
   /// No description provided for @settingsLicenses.
   ///
-  /// In ru, this message translates to:
-  /// **'Лицензии открытого ПО'**
+  /// In en, this message translates to:
+  /// **'Open source licenses'**
   String get settingsLicenses;
 
   /// No description provided for @settingsLicensesSubtitle.
   ///
-  /// In ru, this message translates to:
-  /// **'Apache-2.0 и сторонние библиотеки'**
+  /// In en, this message translates to:
+  /// **'Apache-2.0 and third-party libraries'**
   String get settingsLicensesSubtitle;
 
   /// No description provided for @settingsLicenseLegalese.
   ///
-  /// In ru, this message translates to:
+  /// In en, this message translates to:
   /// **'© 2026 Khodyrev Kirill · Apache License 2.0'**
   String get settingsLicenseLegalese;
 
   /// No description provided for @licensesApache.
   ///
-  /// In ru, this message translates to:
-  /// **'Распространяется по лицензии Apache License 2.0'**
+  /// In en, this message translates to:
+  /// **'Licensed under the Apache License, Version 2.0'**
   String get licensesApache;
 
   /// No description provided for @licensesNotice.
   ///
-  /// In ru, this message translates to:
-  /// **'Название и логотип TasteMemory не входят в лицензию кода: форки не должны выдавать себя за оригинальное приложение.'**
+  /// In en, this message translates to:
+  /// **'The TasteMemory name and logo are not part of the code license: forks must not pretend to be the original app.'**
   String get licensesNotice;
 
   /// No description provided for @licensesApacheFull.
   ///
-  /// In ru, this message translates to:
-  /// **'Полный текст лицензии Apache-2.0'**
+  /// In en, this message translates to:
+  /// **'Full Apache-2.0 license text'**
   String get licensesApacheFull;
 
   /// No description provided for @licensesThirdParty.
   ///
-  /// In ru, this message translates to:
-  /// **'Сторонние библиотеки'**
+  /// In en, this message translates to:
+  /// **'Third-party libraries'**
   String get licensesThirdParty;
 
   /// No description provided for @licensesThirdPartySubtitle.
   ///
-  /// In ru, this message translates to:
-  /// **'Лицензии пакетов Flutter и зависимостей'**
+  /// In en, this message translates to:
+  /// **'Licenses of Flutter packages and dependencies'**
   String get licensesThirdPartySubtitle;
 
   /// No description provided for @licensesLoadFailed.
   ///
-  /// In ru, this message translates to:
-  /// **'Не удалось загрузить текст лицензии'**
+  /// In en, this message translates to:
+  /// **'Could not load the license text'**
   String get licensesLoadFailed;
 
   /// No description provided for @trustRolesTitle.
   ///
-  /// In ru, this message translates to:
-  /// **'Роли участников'**
+  /// In en, this message translates to:
+  /// **'Member roles'**
   String get trustRolesTitle;
 
   /// No description provided for @trustRolesBody.
   ///
-  /// In ru, this message translates to:
-  /// **'Владелец и редактор пишут вердикты. Читатель получает базу, но его правки не принимаются. Роли — договорённость, а не защита: файлы открытые.'**
+  /// In en, this message translates to:
+  /// **'Owner and editor write verdicts. A viewer receives the base, but their edits are not accepted. Roles are an agreement, not protection: the files are open.'**
   String get trustRolesBody;
 
   /// No description provided for @trustOpenTitle.
   ///
-  /// In ru, this message translates to:
-  /// **'Открытый JSON'**
+  /// In en, this message translates to:
+  /// **'Open JSON'**
   String get trustOpenTitle;
 
   /// No description provided for @trustOpenBody.
   ///
-  /// In ru, this message translates to:
-  /// **'База — это JSON-файлы с версией схемы. Любой, у кого есть файл или доступ к папке, может прочитать данные группы. Личное не покидает телефон физически: оно не попадает ни в экспорт группы, ни в синхронизацию.'**
+  /// In en, this message translates to:
+  /// **'The base is JSON files with a schema version. Anyone who has the file or access to the folder can read the group data. Personal data physically never leaves the phone: it is not part of group exports or sync.'**
   String get trustOpenBody;
 
   /// No description provided for @trustInviteKeyTitle.
   ///
-  /// In ru, this message translates to:
-  /// **'Ключ приглашения'**
+  /// In en, this message translates to:
+  /// **'Invite key'**
   String get trustInviteKeyTitle;
 
   /// No description provided for @trustInviteKeyBody.
   ///
-  /// In ru, this message translates to:
-  /// **'В QR-коде и ссылке-приглашении есть ID группы и ключ доступа. Он не шифрует данные, а подтверждает, что устройства синхронизируют одну и ту же группу. Кто получил приглашение, получает доступ к группе — отправляйте его только своим.'**
+  /// In en, this message translates to:
+  /// **'The QR code and invite link contain the group ID and an access key. It does not encrypt data; it confirms that devices sync the same group. Anyone who gets the invite gets access to the group — send it only to people you trust.'**
   String get trustInviteKeyBody;
 
   /// No description provided for @trustWhatTitle.
   ///
-  /// In ru, this message translates to:
-  /// **'Что видят другие'**
+  /// In en, this message translates to:
+  /// **'What others see'**
   String get trustWhatTitle;
 
   /// No description provided for @navShopping.
   ///
-  /// In ru, this message translates to:
-  /// **'Списки'**
+  /// In en, this message translates to:
+  /// **'Lists'**
   String get navShopping;
 
   /// No description provided for @shoppingTitle.
   ///
-  /// In ru, this message translates to:
-  /// **'Списки покупок'**
+  /// In en, this message translates to:
+  /// **'Shopping lists'**
   String get shoppingTitle;
 
   /// No description provided for @shoppingEmptyTitle.
   ///
-  /// In ru, this message translates to:
-  /// **'Списков пока нет'**
+  /// In en, this message translates to:
+  /// **'No lists yet'**
   String get shoppingEmptyTitle;
 
   /// No description provided for @shoppingEmptyBody.
   ///
-  /// In ru, this message translates to:
-  /// **'Создайте список, добавьте товары из каталога или вручную — а в магазине отмечайте взятое сканированием.'**
+  /// In en, this message translates to:
+  /// **'Create a list, add products from the catalog or manually — and mark what you take by scanning in the store.'**
   String get shoppingEmptyBody;
 
   /// No description provided for @shoppingCreateAction.
   ///
-  /// In ru, this message translates to:
-  /// **'Создать список'**
+  /// In en, this message translates to:
+  /// **'Create list'**
   String get shoppingCreateAction;
 
   /// No description provided for @shoppingCreateTitle.
   ///
-  /// In ru, this message translates to:
-  /// **'Новый список покупок'**
+  /// In en, this message translates to:
+  /// **'New shopping list'**
   String get shoppingCreateTitle;
 
   /// No description provided for @shoppingRenameTitle.
   ///
-  /// In ru, this message translates to:
-  /// **'Переименовать список'**
+  /// In en, this message translates to:
+  /// **'Rename list'**
   String get shoppingRenameTitle;
 
   /// No description provided for @shoppingRenameAction.
   ///
-  /// In ru, this message translates to:
-  /// **'Переименовать'**
+  /// In en, this message translates to:
+  /// **'Rename'**
   String get shoppingRenameAction;
 
   /// No description provided for @shoppingNameLabel.
   ///
-  /// In ru, this message translates to:
-  /// **'Название списка'**
+  /// In en, this message translates to:
+  /// **'List name'**
   String get shoppingNameLabel;
 
   /// No description provided for @shoppingNameDefault.
   ///
-  /// In ru, this message translates to:
-  /// **'Покупки'**
+  /// In en, this message translates to:
+  /// **'Shopping'**
   String get shoppingNameDefault;
 
   /// No description provided for @shoppingNameRequired.
   ///
-  /// In ru, this message translates to:
-  /// **'Введите название списка'**
+  /// In en, this message translates to:
+  /// **'Enter a list name'**
   String get shoppingNameRequired;
 
   /// No description provided for @shoppingDeleteAction.
   ///
-  /// In ru, this message translates to:
-  /// **'Удалить список'**
+  /// In en, this message translates to:
+  /// **'Delete list'**
   String get shoppingDeleteAction;
 
   /// No description provided for @shoppingDeleteTitle.
   ///
-  /// In ru, this message translates to:
-  /// **'Удалить список?'**
+  /// In en, this message translates to:
+  /// **'Delete list?'**
   String get shoppingDeleteTitle;
 
   /// No description provided for @shoppingDeleteBody.
   ///
-  /// In ru, this message translates to:
-  /// **'Список и все его позиции будут удалены с этого телефона. Прогресс покупок тоже.'**
+  /// In en, this message translates to:
+  /// **'The list and all its items will be deleted from this phone, including shopping progress.'**
   String get shoppingDeleteBody;
 
   /// No description provided for @shoppingDeleteGroupBody.
   ///
-  /// In ru, this message translates to:
-  /// **'Список и все его позиции будут удалены у всех участников группы при следующей синхронизации. Прогресс на этом телефоне тоже сбросится.'**
+  /// In en, this message translates to:
+  /// **'The list and all its items will be removed for all group members on the next sync. Progress on this phone is reset too.'**
   String get shoppingDeleteGroupBody;
 
   /// No description provided for @shoppingDeleteConfirm.
   ///
-  /// In ru, this message translates to:
-  /// **'Удалить'**
+  /// In en, this message translates to:
+  /// **'Delete'**
   String get shoppingDeleteConfirm;
 
   /// No description provided for @shoppingActiveBadge.
   ///
-  /// In ru, this message translates to:
-  /// **'идёт покупка'**
+  /// In en, this message translates to:
+  /// **'shopping in progress'**
   String get shoppingActiveBadge;
 
   /// No description provided for @shoppingStatusActive.
   ///
-  /// In ru, this message translates to:
-  /// **'Идёт покупка'**
+  /// In en, this message translates to:
+  /// **'Shopping in progress'**
   String get shoppingStatusActive;
 
   /// No description provided for @shoppingStatusPlanned.
   ///
-  /// In ru, this message translates to:
-  /// **'Покупка не начата'**
+  /// In en, this message translates to:
+  /// **'Shopping not started'**
   String get shoppingStatusPlanned;
 
   /// No description provided for @shoppingStartAction.
   ///
-  /// In ru, this message translates to:
-  /// **'Начать покупки'**
+  /// In en, this message translates to:
+  /// **'Start shopping'**
   String get shoppingStartAction;
 
   /// No description provided for @shoppingFinishAction.
   ///
-  /// In ru, this message translates to:
-  /// **'Завершить покупки'**
+  /// In en, this message translates to:
+  /// **'Finish shopping'**
   String get shoppingFinishAction;
 
   /// No description provided for @shoppingFinishConfirmTitle.
   ///
-  /// In ru, this message translates to:
-  /// **'Завершить покупки?'**
+  /// In en, this message translates to:
+  /// **'Finish shopping?'**
   String get shoppingFinishConfirmTitle;
 
   /// No description provided for @shoppingFinishConfirmBody.
   ///
-  /// In ru, this message translates to:
-  /// **'Отметки о взятом сбросятся, а список и товары останутся для следующих покупок.'**
+  /// In en, this message translates to:
+  /// **'Taken marks will be reset; the list and its products stay for next time.'**
   String get shoppingFinishConfirmBody;
 
   /// No description provided for @shoppingFinishConfirm.
   ///
-  /// In ru, this message translates to:
-  /// **'Завершить'**
+  /// In en, this message translates to:
+  /// **'Finish'**
   String get shoppingFinishConfirm;
 
   /// No description provided for @shoppingReviewTitle.
   ///
-  /// In ru, this message translates to:
-  /// **'Покупки завершены'**
+  /// In en, this message translates to:
+  /// **'Shopping finished'**
   String get shoppingReviewTitle;
 
   /// No description provided for @shoppingReviewSubtitle.
   ///
-  /// In ru, this message translates to:
-  /// **'Куплено позиций: {count}. Можно сразу оценить товары или добавить их в «На пробу».'**
+  /// In en, this message translates to:
+  /// **'Bought items: {count}. Rate them right away or add them to “To try”.'**
   String shoppingReviewSubtitle(int count);
 
   /// No description provided for @shoppingReviewTryAction.
   ///
-  /// In ru, this message translates to:
-  /// **'Добавить в «На пробу»'**
+  /// In en, this message translates to:
+  /// **'Add to “To try”'**
   String get shoppingReviewTryAction;
 
   /// No description provided for @shoppingReviewInTry.
   ///
-  /// In ru, this message translates to:
-  /// **'Уже в «На пробу»'**
+  /// In en, this message translates to:
+  /// **'Already in “To try”'**
   String get shoppingReviewInTry;
 
   /// No description provided for @shoppingReviewDone.
   ///
-  /// In ru, this message translates to:
-  /// **'Готово'**
+  /// In en, this message translates to:
+  /// **'Done'**
   String get shoppingReviewDone;
 
   /// No description provided for @shoppingScannerBanner.
   ///
-  /// In ru, this message translates to:
-  /// **'Покупки: {name}'**
+  /// In en, this message translates to:
+  /// **'Shopping: {name}'**
   String shoppingScannerBanner(String name);
 
   /// No description provided for @shoppingScanListTarget.
   ///
-  /// In ru, this message translates to:
-  /// **'Список: {name}'**
+  /// In en, this message translates to:
+  /// **'List: {name}'**
   String shoppingScanListTarget(String name);
 
   /// No description provided for @shoppingScanPickListTitle.
   ///
-  /// In ru, this message translates to:
-  /// **'В какой список записывать?'**
+  /// In en, this message translates to:
+  /// **'Which list to scan into?'**
   String get shoppingScanPickListTitle;
 
   /// No description provided for @shoppingProgressLabel.
   ///
-  /// In ru, this message translates to:
-  /// **'Взято {taken} из {total}'**
+  /// In en, this message translates to:
+  /// **'Taken {taken} of {total}'**
   String shoppingProgressLabel(int taken, int total);
 
   /// No description provided for @shoppingAddItemAction.
   ///
-  /// In ru, this message translates to:
-  /// **'Добавить товар'**
+  /// In en, this message translates to:
+  /// **'Add item'**
   String get shoppingAddItemAction;
 
   /// No description provided for @shoppingAddTitle.
   ///
-  /// In ru, this message translates to:
-  /// **'Добавить в список'**
+  /// In en, this message translates to:
+  /// **'Add to list'**
   String get shoppingAddTitle;
 
   /// No description provided for @shoppingSearchCatalog.
   ///
-  /// In ru, this message translates to:
-  /// **'Поиск по каталогу'**
+  /// In en, this message translates to:
+  /// **'Search catalog'**
   String get shoppingSearchCatalog;
 
   /// No description provided for @shoppingNoProducts.
   ///
-  /// In ru, this message translates to:
-  /// **'В каталоге пока нет товаров'**
+  /// In en, this message translates to:
+  /// **'No products in the catalog yet'**
   String get shoppingNoProducts;
 
   /// No description provided for @shoppingNoMatches.
   ///
-  /// In ru, this message translates to:
-  /// **'Ничего не найдено'**
+  /// In en, this message translates to:
+  /// **'Nothing found'**
   String get shoppingNoMatches;
 
   /// No description provided for @shoppingCreateFromQuery.
   ///
-  /// In ru, this message translates to:
-  /// **'Создать «{name}» без кода'**
+  /// In en, this message translates to:
+  /// **'Create “{name}” without a code'**
   String shoppingCreateFromQuery(String name);
 
   /// No description provided for @shoppingManualAddAction.
   ///
-  /// In ru, this message translates to:
-  /// **'Создать товар без кода'**
+  /// In en, this message translates to:
+  /// **'Create product without code'**
   String get shoppingManualAddAction;
 
   /// No description provided for @shoppingManualCreateTitle.
   ///
-  /// In ru, this message translates to:
-  /// **'Товар без штрихкода'**
+  /// In en, this message translates to:
+  /// **'Product without barcode'**
   String get shoppingManualCreateTitle;
 
   /// No description provided for @shoppingManualNameLabel.
   ///
-  /// In ru, this message translates to:
-  /// **'Название (например, Яблоки Гала)'**
+  /// In en, this message translates to:
+  /// **'Name (e.g. Gala apples)'**
   String get shoppingManualNameLabel;
 
   /// No description provided for @shoppingQuantityLabel.
   ///
-  /// In ru, this message translates to:
-  /// **'Количество'**
+  /// In en, this message translates to:
+  /// **'Quantity'**
   String get shoppingQuantityLabel;
 
   /// No description provided for @shoppingUnitLabel.
   ///
-  /// In ru, this message translates to:
-  /// **'Единица'**
+  /// In en, this message translates to:
+  /// **'Unit'**
   String get shoppingUnitLabel;
 
   /// No description provided for @shoppingUnitDefault.
   ///
-  /// In ru, this message translates to:
-  /// **'шт'**
+  /// In en, this message translates to:
+  /// **'pcs'**
   String get shoppingUnitDefault;
 
   /// No description provided for @shoppingManualNameRequired.
   ///
-  /// In ru, this message translates to:
-  /// **'Введите название товара'**
+  /// In en, this message translates to:
+  /// **'Enter a product name'**
   String get shoppingManualNameRequired;
 
   /// No description provided for @shoppingAddToAction.
   ///
-  /// In ru, this message translates to:
-  /// **'В список покупок'**
+  /// In en, this message translates to:
+  /// **'Add to shopping list'**
   String get shoppingAddToAction;
 
   /// No description provided for @shoppingChooseList.
   ///
-  /// In ru, this message translates to:
-  /// **'В какой список добавить?'**
+  /// In en, this message translates to:
+  /// **'Which list to add to?'**
   String get shoppingChooseList;
 
   /// No description provided for @shoppingNoLists.
   ///
-  /// In ru, this message translates to:
-  /// **'Списков пока нет — создайте первый.'**
+  /// In en, this message translates to:
+  /// **'No lists yet — create one.'**
   String get shoppingNoLists;
 
   /// No description provided for @shoppingNewListAction.
   ///
-  /// In ru, this message translates to:
-  /// **'Новый список…'**
+  /// In en, this message translates to:
+  /// **'New list…'**
   String get shoppingNewListAction;
 
   /// No description provided for @shoppingAddedToList.
   ///
-  /// In ru, this message translates to:
-  /// **'Добавлено в «{name}»'**
+  /// In en, this message translates to:
+  /// **'Added to “{name}”'**
   String shoppingAddedToList(String name);
 
   /// No description provided for @shoppingQuantityIncreased.
   ///
-  /// In ru, this message translates to:
-  /// **'Количество увеличено в «{name}»'**
+  /// In en, this message translates to:
+  /// **'Quantity increased in “{name}”'**
   String shoppingQuantityIncreased(String name);
 
   /// No description provided for @shoppingTakenSection.
   ///
-  /// In ru, this message translates to:
-  /// **'Взято ({count})'**
+  /// In en, this message translates to:
+  /// **'Taken ({count})'**
   String shoppingTakenSection(int count);
 
   /// No description provided for @shoppingSortAdded.
   ///
-  /// In ru, this message translates to:
-  /// **'По порядку добавления'**
+  /// In en, this message translates to:
+  /// **'By addition order'**
   String get shoppingSortAdded;
 
   /// No description provided for @shoppingSortAlpha.
   ///
-  /// In ru, this message translates to:
-  /// **'По алфавиту'**
+  /// In en, this message translates to:
+  /// **'Alphabetically'**
   String get shoppingSortAlpha;
 
   /// No description provided for @shoppingSortTooltip.
   ///
-  /// In ru, this message translates to:
-  /// **'Сортировка'**
+  /// In en, this message translates to:
+  /// **'Sort'**
   String get shoppingSortTooltip;
 
   /// No description provided for @shoppingDecreaseQty.
   ///
-  /// In ru, this message translates to:
-  /// **'Уменьшить количество'**
+  /// In en, this message translates to:
+  /// **'Decrease quantity'**
   String get shoppingDecreaseQty;
 
   /// No description provided for @shoppingIncreaseQty.
   ///
-  /// In ru, this message translates to:
-  /// **'Увеличить количество'**
+  /// In en, this message translates to:
+  /// **'Increase quantity'**
   String get shoppingIncreaseQty;
 
   /// No description provided for @shoppingListActionsMenu.
   ///
-  /// In ru, this message translates to:
-  /// **'Действия со списком'**
+  /// In en, this message translates to:
+  /// **'List actions'**
   String get shoppingListActionsMenu;
 
   /// No description provided for @shoppingEditItemTitle.
   ///
-  /// In ru, this message translates to:
-  /// **'Позиция списка'**
+  /// In en, this message translates to:
+  /// **'List item'**
   String get shoppingEditItemTitle;
 
   /// No description provided for @shoppingTakenLabel.
   ///
-  /// In ru, this message translates to:
-  /// **'Взято'**
+  /// In en, this message translates to:
+  /// **'Taken'**
   String get shoppingTakenLabel;
 
   /// No description provided for @shoppingAssigneeLabel.
   ///
-  /// In ru, this message translates to:
-  /// **'Для кого'**
+  /// In en, this message translates to:
+  /// **'For whom'**
   String get shoppingAssigneeLabel;
 
   /// No description provided for @shoppingAssigneeAnyone.
   ///
-  /// In ru, this message translates to:
-  /// **'Для всех'**
+  /// In en, this message translates to:
+  /// **'For everyone'**
   String get shoppingAssigneeAnyone;
 
   /// No description provided for @shoppingAssigneeChip.
   ///
-  /// In ru, this message translates to:
-  /// **'Для: {name}'**
+  /// In en, this message translates to:
+  /// **'For: {name}'**
   String shoppingAssigneeChip(String name);
 
   /// No description provided for @shoppingAssigneeOpinion.
   ///
-  /// In ru, this message translates to:
-  /// **'Для: {name} — {verdict}'**
+  /// In en, this message translates to:
+  /// **'For: {name} — {verdict}'**
   String shoppingAssigneeOpinion(String name, String verdict);
 
   /// No description provided for @shoppingAssigneeNoOpinion.
   ///
-  /// In ru, this message translates to:
-  /// **'нет мнения'**
+  /// In en, this message translates to:
+  /// **'no opinion'**
   String get shoppingAssigneeNoOpinion;
 
   /// No description provided for @shoppingNoGroupOpinions.
   ///
-  /// In ru, this message translates to:
-  /// **'Мнений в группе пока нет'**
+  /// In en, this message translates to:
+  /// **'No group opinions yet'**
   String get shoppingNoGroupOpinions;
 
   /// No description provided for @shoppingOpenProduct.
   ///
-  /// In ru, this message translates to:
-  /// **'Открыть карточку'**
+  /// In en, this message translates to:
+  /// **'Open product card'**
   String get shoppingOpenProduct;
 
   /// No description provided for @shoppingRemoveItem.
   ///
-  /// In ru, this message translates to:
-  /// **'Удалить из списка'**
+  /// In en, this message translates to:
+  /// **'Remove from list'**
   String get shoppingRemoveItem;
 
   /// No description provided for @shoppingItemRemoved.
   ///
-  /// In ru, this message translates to:
-  /// **'Позиция удалена'**
+  /// In en, this message translates to:
+  /// **'Item removed'**
   String get shoppingItemRemoved;
 
   /// No description provided for @shoppingNoItemsTitle.
   ///
-  /// In ru, this message translates to:
-  /// **'Список пуст'**
+  /// In en, this message translates to:
+  /// **'The list is empty'**
   String get shoppingNoItemsTitle;
 
   /// No description provided for @shoppingNoItemsBody.
   ///
-  /// In ru, this message translates to:
-  /// **'Добавьте товары из каталога или создайте товар без кода.'**
+  /// In en, this message translates to:
+  /// **'Add products from the catalog or create a product without a code.'**
   String get shoppingNoItemsBody;
 
   /// No description provided for @shoppingActiveEmptyBody.
   ///
-  /// In ru, this message translates to:
-  /// **'Сканируйте товары — они добавятся в список и отметятся взятыми.'**
+  /// In en, this message translates to:
+  /// **'Scan products — they will be added to the list and marked as taken.'**
   String get shoppingActiveEmptyBody;
 
   /// No description provided for @shoppingScanSheetTitle.
   ///
-  /// In ru, this message translates to:
-  /// **'Товар из списка'**
+  /// In en, this message translates to:
+  /// **'Product from the list'**
   String get shoppingScanSheetTitle;
 
   /// No description provided for @shoppingScanTakenNow.
   ///
-  /// In ru, this message translates to:
-  /// **'Взято: {name}'**
+  /// In en, this message translates to:
+  /// **'Taken: {name}'**
   String shoppingScanTakenNow(String name);
 
   /// No description provided for @shoppingScanUndo.
   ///
-  /// In ru, this message translates to:
-  /// **'Отменить'**
+  /// In en, this message translates to:
+  /// **'Undo'**
   String get shoppingScanUndo;
 
   /// No description provided for @shoppingScanAlreadyTaken.
   ///
-  /// In ru, this message translates to:
-  /// **'Уже взято: {name}'**
+  /// In en, this message translates to:
+  /// **'Already taken: {name}'**
   String shoppingScanAlreadyTaken(String name);
 
   /// No description provided for @shoppingScanTakeCount.
   ///
-  /// In ru, this message translates to:
-  /// **'Отметить взятыми: {count}'**
+  /// In en, this message translates to:
+  /// **'Mark taken: {count}'**
   String shoppingScanTakeCount(int count);
 
   /// No description provided for @shoppingScanTakeAll.
   ///
-  /// In ru, this message translates to:
-  /// **'Отметить всё ({remaining})'**
+  /// In en, this message translates to:
+  /// **'Mark all taken ({remaining})'**
   String shoppingScanTakeAll(int remaining);
 }
 

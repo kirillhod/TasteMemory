@@ -43,10 +43,10 @@ void main() {
     useTallViewport(tester);
     final TestHarness h = TestHarness();
     addTearDown(h.close);
-    await h.onboard(withFamily: false, name: 'Я');
+    await h.onboard(withFamily: false, name: 'Me');
     await openSettings(tester, h);
 
-    final Finder saveButton = find.widgetWithText(FilledButton, 'Сохранить профиль');
+    final Finder saveButton = find.widgetWithText(FilledButton, 'Save profile');
     expect(tester.widget<FilledButton>(saveButton).onPressed, isNull);
 
     await tester.enterText(find.byType(TextField).at(0), 'Алиса');
@@ -55,17 +55,17 @@ void main() {
 
     await tester.tap(find.byType(BackButton));
     await tester.pumpAndSettle();
-    expect(find.text('Есть несохранённые изменения'), findsOneWidget);
-    await tester.tap(find.text('Остаться'));
+    expect(find.text('Unsaved changes'), findsOneWidget);
+    await tester.tap(find.text('Stay'));
     await tester.pumpAndSettle();
     expect(find.byType(SettingsScreen), findsOneWidget);
 
     await tester.tap(find.byType(BackButton));
     await tester.pumpAndSettle();
-    await tester.tap(find.widgetWithText(FilledButton, 'Не сохранять'));
+    await tester.tap(find.widgetWithText(FilledButton, 'Discard'));
     await tester.pumpAndSettle();
     expect(find.byType(SettingsScreen), findsNothing);
-    expect((await h.repo.myProfile())!.name, 'Я');
+    expect((await h.repo.myProfile())!.name, 'Me');
 
     await unmountApp(tester);
   });
@@ -76,19 +76,19 @@ void main() {
     useTallViewport(tester);
     final TestHarness h = TestHarness();
     addTearDown(h.close);
-    await h.onboard(withFamily: true, name: 'Я');
+    await h.onboard(withFamily: true, name: 'Me');
     await h.repo.createGroup(name: 'Семья');
     await openSettings(tester, h);
 
     await tester.enterText(find.byType(TextField).at(0), 'Алиса');
     await tester.pump();
-    await tester.tap(find.widgetWithText(FilledButton, 'Сохранить профиль'));
+    await tester.tap(find.widgetWithText(FilledButton, 'Save profile'));
     await tester.pumpAndSettle();
     await settleDatabase(tester);
     expect((await h.repo.myProfile())!.name, 'Алиса');
-    expect(tester.widget<FilledButton>(find.widgetWithText(FilledButton, 'Сохранить профиль')).onPressed, isNull);
+    expect(tester.widget<FilledButton>(find.widgetWithText(FilledButton, 'Save profile')).onPressed, isNull);
 
-    final Finder groupSave = find.widgetWithText(FilledButton, 'Сохранить группу');
+    final Finder groupSave = find.widgetWithText(FilledButton, 'Save group');
     expect(tester.widget<FilledButton>(groupSave).onPressed, isNull);
     await tester.enterText(find.byType(TextField).at(2), 'Друзья');
     await tester.pump();
@@ -96,8 +96,8 @@ void main() {
 
     await tester.tap(find.byType(BackButton));
     await tester.pumpAndSettle();
-    expect(find.text('Есть несохранённые изменения'), findsOneWidget);
-    await tester.tap(find.text('Остаться'));
+    expect(find.text('Unsaved changes'), findsOneWidget);
+    await tester.tap(find.text('Stay'));
     await tester.pumpAndSettle();
     await tester.tap(groupSave);
     await tester.pumpAndSettle();

@@ -64,11 +64,11 @@ void main() {
     expect(rail.destinations.length, 5);
     expect(tester.takeException(), isNull);
 
-    await tester.tap(find.text('На пробу'));
+    await tester.tap(find.text('To try'));
     await tester.pump();
     expect(container.read(homeTabProvider), HomeTab.tryQueue);
 
-    await tester.tap(find.text('Списки'));
+    await tester.tap(find.text('Lists'));
     await tester.pump();
     expect(container.read(homeTabProvider), HomeTab.shopping);
     expect(tester.takeException(), isNull);
@@ -99,7 +99,7 @@ void main() {
         .first;
     expect(tester.getSize(content).width, lessThanOrEqualTo(720));
 
-    await tester.tap(find.text('Группа'));
+    await tester.tap(find.text('Group'));
     await tester.pump();
     expect(container.read(homeTabProvider), HomeTab.group);
     expect(tester.takeException(), isNull);

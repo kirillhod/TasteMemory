@@ -21,7 +21,7 @@ class _RepoHarness {
   late final TasteMemoryRepository repo;
   DateTime now = DateTime.utc(2026, 12, 24, 12);
 
-  Future<void> start({String name = 'Я', bool withFamily = false}) async {
+  Future<void> start({String name = 'Me', bool withFamily = false}) async {
     await repo.completeOnboarding(name: name, emoji: '🙂', withFamily: withFamily);
   }
 
@@ -312,7 +312,7 @@ void main() {
       final _RepoHarness solo = _RepoHarness();
       addTearDown(solo.close);
       await solo.start();
-      await expectLater(solo.repo.updateGroupName('Группа'), throwsStateError);
+      await expectLater(solo.repo.updateGroupName('Group'), throwsStateError);
     });
 
     test('group rename propagates to the same group id; foreign group keeps my name', () async {
@@ -328,7 +328,7 @@ void main() {
         groupId: 'same-group',
         name: 'Старое имя',
         key: 'k',
-        members: <GroupMember>[me('Я')],
+        members: <GroupMember>[me('Me')],
         nameUpdatedAt: t0,
       );
       final GroupManifest incomingSame = local.copyWith(
@@ -511,7 +511,7 @@ void main() {
       final DateTime t0 = DateTime.utc(2026, 12, 24, 10);
       GroupMember me() => GroupMember(
         id: 'me',
-        name: 'Я',
+        name: 'Me',
         emoji: '🙂',
         role: MemberRole.owner,
         joinedAt: t0,
