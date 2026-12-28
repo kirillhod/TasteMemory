@@ -133,6 +133,20 @@ void main() {
       expect(manifestXml, contains('android:host="invite"'));
       expect(manifestXml, contains('android.intent.category.BROWSABLE'));
     });
+
+    test('HTTPS invite links are verified App Links on the GitHub Pages host (ADR-081)', () {
+      expect(manifestXml, contains('android:scheme="https"'));
+      expect(manifestXml, contains('android:host="kirillhod.github.io"'));
+      expect(manifestXml, contains('android:pathPrefix="/TasteMemory/"'));
+      expect(manifestXml, contains('android:autoVerify="true"'));
+    });
+
+    test('GitHub Pages invite landing page uses the same HTTPS base and custom scheme', () {
+      final String site = File('site/index.html').readAsStringSync();
+      expect(site, contains('https://kirillhod.github.io/TasteMemory/'));
+      expect(site, contains('tastememory://invite?'));
+      expect(site, contains('no-referrer'));
+    });
   });
 
   group('build configuration', () {

@@ -2,10 +2,22 @@ import 'dart:convert';
 
 import '../models/models.dart';
 
-/// QR / file invite of a family group: group id + open key (SPEC S6.2).
+/// Base URL of the public GitHub Pages invite landing page (ADR-081).
+/// The invite payload lives in the URL fragment so the group key is never sent
+/// to the static host.
+const String kInviteWebBase = 'https://kirillhod.github.io/TasteMemory/';
+
+/// Host/path parts verified by the Android App Links intent filter.
+const String kInviteWebHost = 'kirillhod.github.io';
+const String kInviteWebPath = '/TasteMemory/';
+
+/// QR / file / HTTPS-link invite of a family group: group id + open key
+/// (SPEC S6.2, Q11, ADR-081).
 ///
-/// Payload: `tastememory://invite?v=1&group_id=<id>&name=<name>&key=<key>`.
-/// In Phase 1 invites are generated and shown as QR; joining arrives in Phase 2.
+/// Canonical shared link: `https://kirillhod.github.io/TasteMemory/#v=1&group_id=<id>&name=<name>&key=<key>`
+/// (opens the app through Android App Links or the landing page button).
+/// Legacy payload: `tastememory://invite?v=1&group_id=<id>&name=<name>&key=<key>`
+/// — still parsed for compatibility with older QR codes and messages.
 class Invite {
   const Invite({
     required this.groupId,
@@ -25,16 +37,25 @@ class Invite {
   final String key;
   final int version;
 
+  Map<String, String> _queryParameters() => <String, String>{
+    'v': '$version',
+    'group_id': groupId,
+    'name': groupName,
+    'key': key,
+  };
+
+  /// Legacy custom-scheme URI (`tastememory://invite?...`).
   Uri toUri() => Uri(
     scheme: 'tastememory',
     host: 'invite',
-    queryParameters: <String, String>{
-      'v': '$version',
-      'group_id': groupId,
-      'name': groupName,
-      'key': key,
-    },
+    queryParameters: _queryParameters(),
   );
+
+  /// Clickable HTTPS invite link shared in messengers and encoded in QR codes.
+  Uri toWebUri() {
+    final String query = Uri(queryParameters: _queryParameters()).query;
+    return Uri.parse('$kInviteWebBase#$query');
+  }
 
   Map<String, Object?> toJson() => <String, Object?>{
     'format': 'tastememory.invite',
@@ -54,10 +75,57 @@ class Invite {
       return _tryParseJson(trimmed);
     }
     final Uri? uri = Uri.tryParse(trimmed);
-    if (uri == null || uri.scheme != 'tastememory' || uri.host != 'invite') {
+    if (uri == null) {
       return null;
     }
-    final Map<String, String> q = uri.queryParameters;
+    if (uri.scheme == 'tastememory' && uri.host == 'invite') {
+      return _fromQuery(uri.queryParameters);
+    }
+    final bool isWebInvite =
+        uri.scheme == 'https' &&
+        uri.host == kInviteWebHost &&
+        (uri.path == kInviteWebPath || uri.path == '/TasteMemory');
+    if (!isWebInvite) {
+      return null;
+    }
+    try {
+      // The payload is in the fragment to keep the group key out of server logs;
+      // the query string is accepted too for manually edited links.
+      final Map<String, String> params = uri.fragment.isNotEmpty
+          ? Uri.splitQueryString(uri.fragment)
+          : uri.queryParameters;
+      return _fromQuery(params);
+    } on FormatException {
+      return null;
+    }
+  }
+
+  /// Parses an invite from pasted text: either the bare URI/JSON or a shared
+  /// message that contains an HTTPS invite link or the legacy custom-scheme link.
+  static Invite? tryParseText(String raw) {
+    final Invite? direct = tryParse(raw);
+    if (direct != null) {
+      return direct;
+    }
+    final RegExp pattern = RegExp(
+      r'tastememory://invite\?[^\s<>]+'
+      r'|https://kirillhod\.github\.io/TasteMemory/[^\s<>]+',
+    );
+    for (final Match match in pattern.allMatches(raw)) {
+      String candidate = match.group(0)!;
+      while (candidate.isNotEmpty &&
+          ".,;:!?)]»”\"'".contains(candidate[candidate.length - 1])) {
+        candidate = candidate.substring(0, candidate.length - 1);
+      }
+      final Invite? invite = tryParse(candidate);
+      if (invite != null) {
+        return invite;
+      }
+    }
+    return null;
+  }
+
+  static Invite? _fromQuery(Map<String, String> q) {
     final String? groupId = q['group_id'];
     final String? key = q['key'];
     if (groupId == null || groupId.isEmpty || key == null || key.isEmpty) {
@@ -69,28 +137,6 @@ class Invite {
       key: key,
       version: int.tryParse(q['v'] ?? '1') ?? 1,
     );
-  }
-
-  /// Parses an invite from pasted text: either the bare URI/JSON or a shared
-  /// message that contains `tastemory://invite?...` anywhere in the text.
-  static Invite? tryParseText(String raw) {
-    final Invite? direct = tryParse(raw);
-    if (direct != null) {
-      return direct;
-    }
-    final RegExp pattern = RegExp(r'tastememory://invite\?[^\s<>]+');
-    for (final Match match in pattern.allMatches(raw)) {
-      String candidate = match.group(0)!;
-      while (candidate.isNotEmpty &&
-          ".,;:!?)»”\"'".contains(candidate[candidate.length - 1])) {
-        candidate = candidate.substring(0, candidate.length - 1);
-      }
-      final Invite? invite = tryParse(candidate);
-      if (invite != null) {
-        return invite;
-      }
-    }
-    return null;
   }
 
   static Invite? _tryParseJson(String raw) {

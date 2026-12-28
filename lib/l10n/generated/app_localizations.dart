@@ -782,7 +782,7 @@ abstract class AppLocalizations {
   /// No description provided for @joinQrPasteHint.
   ///
   /// In ru, this message translates to:
-  /// **'Ссылка tastememory://invite?... или текст приглашения'**
+  /// **'Ссылка-приглашение или текст приглашения'**
   String get joinQrPasteHint;
 
   /// No description provided for @joinQrPasteOpen.

@@ -63,11 +63,11 @@ Future<void> exportGroupWithPhotosFlow(BuildContext context, WidgetRef ref) asyn
   }
 }
 
-/// Opens the system share sheet with the invite link (`tastememory://invite...`).
+/// Opens the system share sheet with the clickable HTTPS invite link (ADR-081).
 Future<void> shareInviteFlow(BuildContext context, WidgetRef ref, GroupManifest manifest) async {
   final AppLocalizations l10n = AppLocalizations.of(context);
   final ScaffoldMessengerState messenger = ScaffoldMessenger.of(context);
-  final String link = Invite.fromManifest(manifest).toUri().toString();
+  final String link = Invite.fromManifest(manifest).toWebUri().toString();
   try {
     await ref.read(shareGatewayProvider).shareText(
       text: l10n.inviteShareText(manifest.name, link),

@@ -157,8 +157,10 @@ void main() {
         groupName: 'Наша семья',
         key: 'k-secret',
       );
-      final String payload = invite.toUri().toString();
-      expect(payload, startsWith('tastememory://invite?'));
+      final String payload = invite.toWebUri().toString();
+      expect(payload, startsWith('https://kirillhod.github.io/TasteMemory/#'));
+      expect(payload, isNot(contains('?v=1')));
+      expect(payload, contains('key=k-secret'));
 
       final ResolvedCode code =
           resolveBarcode(rawValue: payload, format: BarcodeFormat.qrCode);
@@ -167,6 +169,20 @@ void main() {
       expect(parsed.groupId, 'g-123');
       expect(parsed.groupName, 'Наша семья');
       expect(parsed.key, 'k-secret');
+    });
+
+    test('legacy custom-scheme invite QR still resolves (backward compatible)', () {
+      const Invite invite = Invite(
+        groupId: 'g-123',
+        groupName: 'Наша семья',
+        key: 'k-secret',
+      );
+      final String payload = invite.toUri().toString();
+      expect(payload, startsWith('tastememory://invite?'));
+      final ResolvedCode code =
+          resolveBarcode(rawValue: payload, format: BarcodeFormat.qrCode);
+      expect(code, isA<InviteQrCode>());
+      expect((code as InviteQrCode).invite.key, 'k-secret');
     });
 
     test('URL QR from a package (team-clean.ru) is not a product code', () {
@@ -220,10 +236,40 @@ void main() {
 
     test('invite parser rejects other schemes and incomplete links', () {
       expect(Invite.tryParse('https://tastememory.example/invite?group_id=g&key=k'), isNull);
+      expect(Invite.tryParse('https://kirillhod.github.io/Other/#group_id=g&key=k'), isNull);
+      expect(Invite.tryParse('https://kirillhod.github.io/TasteMemory/#group_id=g'), isNull);
+      expect(Invite.tryParse('http://kirillhod.github.io/TasteMemory/#group_id=g&key=k'), isNull);
       expect(Invite.tryParse('tastememory://invite?group_id=g'), isNull);
       expect(Invite.tryParse('tastememory://invite?key=k'), isNull);
       expect(Invite.tryParse('tastememory://other?group_id=g&key=k'), isNull);
       expect(Invite.tryParse('just text'), isNull);
+    });
+
+    test('HTTPS invite link round-trips and parses from a shared message', () {
+      const Invite invite = Invite(
+        groupId: 'g-123',
+        groupName: 'Наша семья',
+        key: '0123456789abcdef0123456789abcdef',
+      );
+      final String link = invite.toWebUri().toString();
+      final Invite? parsed = Invite.tryParse(link);
+      expect(parsed, isNotNull);
+      expect(parsed!.groupId, invite.groupId);
+      expect(parsed.groupName, invite.groupName);
+      expect(parsed.key, invite.key);
+      expect(parsed.version, invite.version);
+
+      final Invite? fromMessage = Invite.tryParseText(
+        'Приглашаю в группу «Наша семья» в TasteMemory.\n\n$link',
+      );
+      expect(fromMessage?.groupId, invite.groupId);
+      expect(fromMessage?.key, invite.key);
+      expect(Invite.tryParseText('$link.'), isNotNull);
+      expect(Invite.tryParseText('($link)'), isNotNull);
+
+      final Invite? legacy = Invite.tryParse(invite.toUri().toString());
+      expect(legacy?.groupId, invite.groupId);
+      expect(legacy?.key, invite.key);
     });
 
     test('invite file JSON parses back to the same invite', () {

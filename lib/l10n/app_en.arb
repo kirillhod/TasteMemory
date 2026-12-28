@@ -133,7 +133,7 @@
   "joinQrPickFile": "Open invite file",
   "joinQrPasteAction": "Paste link",
   "joinQrPasteTitle": "Paste invite link",
-  "joinQrPasteHint": "A tastememory://invite?... link or the invite message",
+  "joinQrPasteHint": "An invite link or the invite message",
   "joinQrPasteOpen": "Open",
   "joinQrNotInviteLink": "No TasteMemory invite link found in the text",
   "joinQrNoInvite": "No QR invite found in the image",

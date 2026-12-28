@@ -20,7 +20,7 @@ class InviteScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final AppLocalizations l10n = AppLocalizations.of(context);
     final ThemeData theme = Theme.of(context);
-    final String payload = Invite.fromManifest(manifest).toUri().toString();
+    final String payload = Invite.fromManifest(manifest).toWebUri().toString();
 
     return Scaffold(
       appBar: AppBar(title: Text(l10n.inviteTitle)),

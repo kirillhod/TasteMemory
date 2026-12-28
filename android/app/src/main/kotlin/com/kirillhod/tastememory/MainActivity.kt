@@ -67,7 +67,11 @@ class MainActivity : FlutterActivity() {
             return false
         }
         val data = intent.data ?: return false
-        if (data.scheme != "tastememory" || data.host != "invite") {
+        val legacy = data.scheme == "tastememory" && data.host == "invite"
+        val web = data.scheme == "https" &&
+            data.host == "kirillhod.github.io" &&
+            (data.path == "/TasteMemory" || data.path?.startsWith("/TasteMemory/") == true)
+        if (!legacy && !web) {
             return false
         }
         pendingInviteUri = data.toString()

@@ -388,8 +388,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get joinQrPasteTitle => 'Paste invite link';
 
   @override
-  String get joinQrPasteHint =>
-      'A tastememory://invite?... link or the invite message';
+  String get joinQrPasteHint => 'An invite link or the invite message';
 
   @override
   String get joinQrPasteOpen => 'Open';

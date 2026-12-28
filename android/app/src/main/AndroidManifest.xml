@@ -86,12 +86,24 @@
                 <data android:mimeType="application/json"/>
             </intent-filter>
             <!-- Invite links shared via the system share sheet or messengers:
-                 tastememory://invite?... opens the join-group flow. -->
+                 legacy tastememory://invite?... opens the join-group flow. -->
             <intent-filter>
                 <action android:name="android.intent.action.VIEW"/>
                 <category android:name="android.intent.category.DEFAULT"/>
                 <category android:name="android.intent.category.BROWSABLE"/>
                 <data android:scheme="tastememory" android:host="invite"/>
+            </intent-filter>
+            <!-- Clickable HTTPS invite links (ADR-081, Q11): GitHub Pages hosts
+                 the landing page and /.well-known/assetlinks.json on the root
+                 domain; the payload lives in the URL fragment. -->
+            <intent-filter android:autoVerify="true">
+                <action android:name="android.intent.action.VIEW"/>
+                <category android:name="android.intent.category.DEFAULT"/>
+                <category android:name="android.intent.category.BROWSABLE"/>
+                <data
+                    android:scheme="https"
+                    android:host="kirillhod.github.io"
+                    android:pathPrefix="/TasteMemory/"/>
             </intent-filter>
         </activity>
         <!-- flutter_local_notifications: deliver scheduled reminders and reschedule

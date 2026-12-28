@@ -1940,11 +1940,42 @@ go to "Open questions". Do not repeat release notes here.
   optional `removed_at` (old manifests work; no DB schema change). Tests:
   `merge_test`, `repository_invariants_test`, `group_roles_ui_test`.
 
+## ADR-081. Public 1.0 open-source release, CI and GitHub Pages invite links (v1.0.0)
+
+- **Date:** 2026-12-28
+- **Status:** accepted (owner decision; closes Q11)
+- **Decision:**
+  - 1.0 is an open-source GitHub release: public `kirillhod/TasteMemory` repo
+    (Apache-2.0), tag `v1.0.0`, owner-signed APKs for all four ABIs plus
+    `SHA256SUMS.txt` in GitHub Releases. SPEC §10 DoD replaces the family pilot and
+    RuStore/Play builds with this release gate; pilot and stores are post-1.0 goals.
+  - CI (`.github/workflows/ci.yml`) runs `flutter analyze` and
+    `flutter test --timeout 60s` on pushes to `main` and pull requests, with no
+    signing secrets. Contributor docs: `CONTRIBUTING.md`, PR template, `SECURITY.md`.
+  - Clickable invite links (Q11): HTTPS
+    `https://kirillhod.github.io/TasteMemory/#v=1&group_id=...&name=...&key=...`
+    is shared, copied and encoded in QR codes (payload in the fragment so the group
+    key never reaches the host). `Invite.tryParse`/`tryParseText` accept this URL
+    and the legacy `tastememory://invite?...` payload for backward compatibility.
+    Android App Links: `autoVerify` intent-filter on the host/path with
+    `/.well-known/assetlinks.json` served at the root of the existing
+    `kirillhod/kirillhod.github.io` repo (upload certificate SHA-256). The static
+    landing page in `site/` (deployed by `.github/workflows/pages.yml`) offers an
+    "Open TasteMemory" button to the custom scheme and an APK fallback.
+  - `CHANGELOG.md` becomes concise public release notes; the detailed 0.x
+    development/build log moves to `docs/archive/CHANGELOG-0.x.md`.
+- **Why:** zero-server distribution that stays free; GitHub Pages already exists
+  under the owner's domain and gives stable HTTPS links; App Links make shared
+  invites clickable in messengers; the owner no longer considers the pilot/store
+  gate relevant for 1.0.
+- **Consequences:** changing the upload signing key requires updating
+  `assetlinks.json`; locally built debug APKs cannot update over release APKs and
+  use a different `authorId` (ADR-048), documented in README/CONTRIBUTING.
+  Invites shared before 1.0 still work. No DB schema change. Tests:
+  `code_resolver_test`, `invite_link_test`, `platform_invariants_test`,
+  `group_settings_try_test`.
+
 ## Open questions
 
-Only open questions stay here; closed ones (Q1, Q2, Q3, Q4, Q5, Q6, Q7, Q8, Q9, Q10) are
-in [`archive/ADR-historical.md`](archive/ADR-historical.md#closed-questions).
-
-| # | Question | When an answer is needed | What the agent does until then |
-|---|---|---|---|
-| Q11 | Clickable invite links in messengers: custom `tastememory://invite?...` is not auto-linked by WhatsApp/Telegram/etc. A real clickable link needs an HTTPS domain/redirect page (Android App Link with `/.well-known/assetlinks.json`, or a static page that redirects to the custom scheme). Options: own domain, GitHub Pages (`kirillhod.github.io/TasteMemory/...` + Pages enabled manually), or stay on custom scheme + Copy link | Before web-shared invites | Share text puts the link on its own line; Invite screen has "Copy link"; Join screen, Group empty state, Groups screen and context switcher have "Paste link" (clipboard or manual, parses the whole shared message); no external host added |
+No open questions. Closed ones (Q1–Q11) are in
+[`archive/ADR-historical.md`](archive/ADR-historical.md#closed-questions).

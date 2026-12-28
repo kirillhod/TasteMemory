@@ -119,7 +119,7 @@ void main() {
       expect(find.text('Приглашение в группу'), findsOneWidget);
       expect(find.byType(QrImageView), findsOneWidget);
 
-      final String inviteLink = Invite.fromManifest(manifest).toUri().toString();
+      final String inviteLink = Invite.fromManifest(manifest).toWebUri().toString();
       await tester.tap(find.text('Поделиться'));
       await tester.pumpAndSettle();
       expect(h.share.calls, 1);

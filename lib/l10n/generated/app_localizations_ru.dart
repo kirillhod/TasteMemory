@@ -389,8 +389,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get joinQrPasteTitle => 'Вставьте ссылку-приглашение';
 
   @override
-  String get joinQrPasteHint =>
-      'Ссылка tastememory://invite?... или текст приглашения';
+  String get joinQrPasteHint => 'Ссылка-приглашение или текст приглашения';
 
   @override
   String get joinQrPasteOpen => 'Открыть';

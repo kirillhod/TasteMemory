@@ -1,7 +1,8 @@
 import 'package:flutter/services.dart';
 
-/// Deep link receiver for `tastememory://invite?...` links opened from the
-/// system share sheet or a browser.
+/// Deep link receiver for `https://kirillhod.github.io/TasteMemory/#...`
+/// (Android App Links) and legacy `tastememory://invite?...` links opened from
+/// the system share sheet or a browser.
 abstract class InviteLinkGateway {
   Future<String?> takeInviteLink();
 

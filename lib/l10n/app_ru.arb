@@ -157,7 +157,7 @@
   "joinQrPickFile": "Открыть файл приглашения",
   "joinQrPasteAction": "Вставить ссылку",
   "joinQrPasteTitle": "Вставьте ссылку-приглашение",
-  "joinQrPasteHint": "Ссылка tastememory://invite?... или текст приглашения",
+  "joinQrPasteHint": "Ссылка-приглашение или текст приглашения",
   "joinQrPasteOpen": "Открыть",
   "joinQrNotInviteLink": "В тексте нет ссылки-приглашения TasteMemory",
   "joinQrNoInvite": "На изображении не найдено QR-приглашение",

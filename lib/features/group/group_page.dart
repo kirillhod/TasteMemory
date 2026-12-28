@@ -84,7 +84,7 @@ class GroupPage extends ConsumerWidget {
     final bool iLeft = myMember?.leftAt != null;
     final bool iRemoved = myMember?.removedAt != null;
     final DateTime now = DateTime.now();
-    final String invitePayload = Invite.fromManifest(manifest).toUri().toString();
+    final String invitePayload = Invite.fromManifest(manifest).toWebUri().toString();
 
     return Scaffold(
       appBar: AppBar(
