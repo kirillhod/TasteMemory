@@ -225,7 +225,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get navGroup => 'Group';
 
   @override
-  String get searchHint => 'Search by name, brand or code';
+  String get searchHint => 'Search by name, brand, code or note';
 
   @override
   String get filterAll => 'All';
@@ -238,6 +238,30 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get filterNeutral => 'Neutral';
+
+  @override
+  String get filterUnrated => 'No verdict';
+
+  @override
+  String get catalogSortButton => 'Sort';
+
+  @override
+  String get catalogSortTitle => 'Sort products';
+
+  @override
+  String get catalogSortName => 'By name';
+
+  @override
+  String get catalogSortNewest => 'Recently added';
+
+  @override
+  String get catalogSortRated => 'Recently rated';
+
+  @override
+  String get catalogSortStars => 'Top rated';
+
+  @override
+  String get catalogResetAction => 'Reset search and filters';
 
   @override
   String catalogFamilyCount(String verdict, int count) {

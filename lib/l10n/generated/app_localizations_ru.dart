@@ -228,7 +228,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get navGroup => 'Группа';
 
   @override
-  String get searchHint => 'Поиск по названию, бренду или коду';
+  String get searchHint => 'Поиск по названию, бренду, коду или заметке';
 
   @override
   String get filterAll => 'Все';
@@ -241,6 +241,30 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get filterNeutral => 'Нейтрально';
+
+  @override
+  String get filterUnrated => 'Без оценки';
+
+  @override
+  String get catalogSortButton => 'Сортировка';
+
+  @override
+  String get catalogSortTitle => 'Сортировка товаров';
+
+  @override
+  String get catalogSortName => 'По названию';
+
+  @override
+  String get catalogSortNewest => 'Недавно добавленные';
+
+  @override
+  String get catalogSortRated => 'Недавно оценённые';
+
+  @override
+  String get catalogSortStars => 'По моей оценке';
+
+  @override
+  String get catalogResetAction => 'Сбросить поиск и фильтры';
 
   @override
   String catalogFamilyCount(String verdict, int count) {

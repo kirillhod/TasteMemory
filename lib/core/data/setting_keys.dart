@@ -55,4 +55,7 @@ abstract final class SettingKeys {
 
   /// The first-product guide on the empty Products tab was dismissed ("Later").
   static const String ftueFirstProductDismissed = 'ftue_first_product_dismissed';
+
+  /// Last catalog sort order (`CatalogSort.name`), local-only.
+  static const String catalogSort = 'catalog_sort';
 }

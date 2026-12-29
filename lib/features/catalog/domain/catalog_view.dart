@@ -2,8 +2,11 @@ import 'package:flutter/foundation.dart';
 
 import '../../../core/models/models.dart';
 
-/// Filter chips of the catalog (SPEC S1: buy / never / neutral / all).
-enum CatalogFilter { all, buy, never, neutral }
+/// Filter chips of the catalog (SPEC S1: buy / never / neutral / all + no verdict).
+enum CatalogFilter { all, buy, never, neutral, unrated }
+
+/// Sort order of the catalog rows.
+enum CatalogSort { nameAsc, recentlyAdded, recentlyRated, myStars }
 
 /// One row of the catalog list: product + my verdict in the active space +
 /// aggregate of other (active) family authors.
@@ -14,6 +17,7 @@ class CatalogRow {
     required this.myValue,
     required this.myStars,
     required this.myNote,
+    this.myUpdatedAt,
     required this.familyCounts,
     required this.familyAuthors,
   });
@@ -22,6 +26,9 @@ class CatalogRow {
   final VerdictValue? myValue;
   final int? myStars;
   final String? myNote;
+
+  /// When my verdict was last changed (used by the "recently rated" sort).
+  final DateTime? myUpdatedAt;
 
   /// Non-deleted group verdicts of other active authors, by value.
   final Map<VerdictValue, int> familyCounts;
@@ -32,9 +39,29 @@ class CatalogRow {
   int familyCount(VerdictValue value) => familyCounts[value] ?? 0;
 }
 
-/// Builds the visible catalog for the active [space], search [query] and
-/// [filter]. Pure and synchronous: with ~1000 products it runs in single-digit
-/// milliseconds, well under the 200 ms budget (S1).
+String _normalize(String value) => value.toLowerCase().replaceAll('ё', 'е');
+
+List<String> _queryTokens(String query) {
+  return _normalize(query)
+      .trim()
+      .split(RegExp(r'\s+'))
+      .where((String token) => token.isNotEmpty)
+      .toList(growable: false);
+}
+
+bool _matchesFilter(VerdictValue? mine, CatalogFilter filter) {
+  return switch (filter) {
+    CatalogFilter.all => true,
+    CatalogFilter.buy => mine == VerdictValue.buy,
+    CatalogFilter.never => mine == VerdictValue.never,
+    CatalogFilter.neutral => mine == VerdictValue.neutral,
+    CatalogFilter.unrated => mine == null,
+  };
+}
+
+/// Builds the visible catalog for the active [space], search [query],
+/// [filter] and [sort]. Pure and synchronous: with ~1000 products it runs in
+/// single-digit milliseconds, well under the 200 ms budget (S1).
 ///
 /// [verdicts] must be scoped to the active context: personal rows in Personal,
 /// or ONLY the active group's rows when [space] is [Space.group] (ADR-056).
@@ -53,6 +80,7 @@ List<CatalogRow> buildCatalog({
   required GroupManifest? manifest,
   String query = '',
   CatalogFilter filter = CatalogFilter.all,
+  CatalogSort sort = CatalogSort.nameAsc,
   Set<String> otherVerdictRefs = const <String>{},
   Map<String, Set<({Space space, String groupId})>> origins =
       const <String, Set<({Space space, String groupId})>>{},
@@ -75,7 +103,7 @@ List<CatalogRow> buildCatalog({
     (byProduct[v.productRef] ??= <Verdict>[]).add(v);
   }
 
-  final String q = query.trim().toLowerCase();
+  final List<String> tokens = _queryTokens(query);
   final List<CatalogRow> rows = <CatalogRow>[];
 
   for (final Product product in products) {
@@ -123,26 +151,21 @@ List<CatalogRow> buildCatalog({
       }
     }
 
-    if (filter != CatalogFilter.all) {
-      final VerdictValue wanted = switch (filter) {
-        CatalogFilter.buy => VerdictValue.buy,
-        CatalogFilter.never => VerdictValue.never,
-        CatalogFilter.neutral => VerdictValue.neutral,
-        CatalogFilter.all => VerdictValue.neutral,
-      };
-      if (mine?.value != wanted) {
-        continue;
-      }
+    if (!_matchesFilter(mine?.value, filter)) {
+      continue;
     }
 
-    if (q.isNotEmpty) {
-      final String haystack = <String>[
-        product.name,
-        product.brand ?? '',
-        product.gtin ?? '',
-        product.localId,
-      ].join(' ').toLowerCase();
-      if (!haystack.contains(q)) {
+    if (tokens.isNotEmpty) {
+      final String haystack = _normalize(
+        <String>[
+          product.name,
+          product.brand ?? '',
+          product.gtin ?? '',
+          product.localId,
+          mine?.note ?? '',
+        ].join(' '),
+      );
+      if (!tokens.every(haystack.contains)) {
         continue;
       }
     }
@@ -153,17 +176,89 @@ List<CatalogRow> buildCatalog({
         myValue: mine?.value,
         myStars: mine?.stars,
         myNote: mine?.note,
+        myUpdatedAt: mine?.updatedAt,
         familyCounts: familyCounts,
         familyAuthors: familyAuthors,
       ),
     );
   }
 
-  rows.sort(
-    (CatalogRow a, CatalogRow b) =>
-        a.product.name.toLowerCase().compareTo(b.product.name.toLowerCase()),
-  );
+  rows.sort((CatalogRow a, CatalogRow b) => _compareRows(a, b, sort));
   return rows;
+}
+
+/// Counts of rows per filter chip for the current search [rows] (already
+/// scoped to the active space and search query; unfiltered by verdict).
+Map<CatalogFilter, int> countCatalogFilters(List<CatalogRow> rows) {
+  final Map<CatalogFilter, int> counts = <CatalogFilter, int>{
+    for (final CatalogFilter filter in CatalogFilter.values) filter: 0,
+  };
+  for (final CatalogRow row in rows) {
+    counts[CatalogFilter.all] = counts[CatalogFilter.all]! + 1;
+    final CatalogFilter target = switch (row.myValue) {
+      VerdictValue.buy => CatalogFilter.buy,
+      VerdictValue.never => CatalogFilter.never,
+      VerdictValue.neutral => CatalogFilter.neutral,
+      null => CatalogFilter.unrated,
+    };
+    counts[target] = counts[target]! + 1;
+  }
+  return counts;
+}
+
+int _compareByName(CatalogRow a, CatalogRow b) {
+  final int byName = _normalize(a.product.name).compareTo(_normalize(b.product.name));
+  if (byName != 0) {
+    return byName;
+  }
+  return a.product.ref.compareTo(b.product.ref);
+}
+
+int _compareRows(CatalogRow a, CatalogRow b, CatalogSort sort) {
+  return switch (sort) {
+    CatalogSort.nameAsc => _compareByName(a, b),
+    CatalogSort.recentlyAdded => _compareNullableDateDesc(
+      a.product.createdAt,
+      b.product.createdAt,
+      a,
+      b,
+    ),
+    CatalogSort.recentlyRated => _compareNullableDateDesc(
+      a.myUpdatedAt,
+      b.myUpdatedAt,
+      a,
+      b,
+    ),
+    CatalogSort.myStars => _compareNullableIntDesc(a.myStars, b.myStars, a, b),
+  };
+}
+
+int _compareNullableDateDesc(DateTime? a, DateTime? b, CatalogRow rowA, CatalogRow rowB) {
+  if (a == null && b == null) {
+    return _compareByName(rowA, rowB);
+  }
+  if (a == null) {
+    return 1;
+  }
+  if (b == null) {
+    return -1;
+  }
+  final int byDate = b.compareTo(a);
+  return byDate != 0 ? byDate : _compareByName(rowA, rowB);
+}
+
+int _compareNullableIntDesc(int? a, int? b, CatalogRow rowA, CatalogRow rowB) {
+  if (a == null && b == null) {
+    return _compareByName(rowA, rowB);
+  }
+  if (a == null) {
+    return 1;
+  }
+  if (b == null) {
+    return -1;
+  }
+  final int byValue = b.compareTo(a);
+  return byValue != 0 ? byValue : _compareByName(rowA, rowB);
 }
 
 /// Whether opinions of [authorId] are stale: data received more than 24 hours

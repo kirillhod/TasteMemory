@@ -47,6 +47,52 @@ class _CatalogPageState extends ConsumerState<CatalogPage> {
         .setSetting(SettingKeys.ftueFirstProductDismissed, '1');
   }
 
+  void _resetFilters() {
+    _search.clear();
+    ref.read(catalogQueryProvider.notifier).set('');
+    ref.read(catalogFilterProvider.notifier).set(CatalogFilter.all);
+  }
+
+  Future<void> _showSortSheet(BuildContext context, CatalogSort current) async {
+    final AppLocalizations l10n = AppLocalizations.of(context);
+    final CatalogSort? selected = await showModalBottomSheet<CatalogSort>(
+      context: context,
+      builder: (BuildContext sheetContext) {
+        final ThemeData sheetTheme = Theme.of(sheetContext);
+        return SafeArea(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: <Widget>[
+              Padding(
+                padding: const EdgeInsets.fromLTRB(24, 16, 24, 8),
+                child: Text(
+                  l10n.catalogSortTitle,
+                  style: sheetTheme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700),
+                ),
+              ),
+              for (final CatalogSort option in CatalogSort.values)
+                ListTile(
+                  leading: Icon(
+                    option == current
+                        ? Icons.radio_button_checked
+                        : Icons.radio_button_unchecked,
+                  ),
+                  title: Text(_sortLabel(l10n, option)),
+                  selected: option == current,
+                  onTap: () => Navigator.of(sheetContext).pop(option),
+                ),
+              const SizedBox(height: 8),
+            ],
+          ),
+        );
+      },
+    );
+    if (selected != null && selected != current) {
+      await ref.read(repositoryProvider).setSetting(SettingKeys.catalogSort, selected.name);
+    }
+  }
+
   Future<void> _addManually() async {
     if (_manualBusy) {
       return;
@@ -97,6 +143,8 @@ class _CatalogPageState extends ConsumerState<CatalogPage> {
     final bool hasAny = ref.watch(catalogHasAnyRowsProvider);
     final String query = ref.watch(catalogQueryProvider);
     final CatalogFilter filter = ref.watch(catalogFilterProvider);
+    final Map<CatalogFilter, int> filterCounts = ref.watch(catalogFilterCountsProvider);
+    final CatalogSort sort = ref.watch(catalogSortProvider);
     final bool ready = ref.watch(dataReadyProvider);
     final bool familyWithoutGroup = space == Space.group && manifest == null;
     final BackupReminderStatus backupReminder = ref.watch(backupReminderProvider);
@@ -205,19 +253,37 @@ class _CatalogPageState extends ConsumerState<CatalogPage> {
             ),
             SizedBox(
               height: 48,
-              child: ListView(
-                scrollDirection: Axis.horizontal,
-                padding: const EdgeInsets.symmetric(horizontal: 16),
+              child: Row(
                 children: <Widget>[
-                  for (final CatalogFilter option in CatalogFilter.values)
-                    Padding(
-                      padding: const EdgeInsets.only(right: 8),
-                      child: ChoiceChip(
-                        label: _filterChipLabel(l10n, option),
-                        selected: filter == option,
-                        onSelected: (_) => ref.read(catalogFilterProvider.notifier).set(option),
+                  Expanded(
+                    child: SingleChildScrollView(
+                      scrollDirection: Axis.horizontal,
+                      padding: const EdgeInsets.only(left: 16),
+                      child: Row(
+                        children: <Widget>[
+                          for (final CatalogFilter option in CatalogFilter.values)
+                            Padding(
+                              padding: const EdgeInsets.only(right: 8),
+                              child: ChoiceChip(
+                                label: _filterChipLabel(l10n, option, filterCounts[option] ?? 0),
+                                selected: filter == option,
+                                onSelected: (_) =>
+                                    ref.read(catalogFilterProvider.notifier).set(option),
+                              ),
+                            ),
+                        ],
                       ),
                     ),
+                  ),
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(4, 0, 12, 0),
+                    child: ActionChip(
+                      avatar: const Icon(Icons.sort, size: 18),
+                      label: Text(l10n.catalogSortButton),
+                      tooltip: l10n.catalogSortTitle,
+                      onPressed: () => _showSortSheet(context, sort),
+                    ),
+                  ),
                 ],
               ),
             ),
@@ -232,6 +298,8 @@ class _CatalogPageState extends ConsumerState<CatalogPage> {
                       canWrite: canWrite,
                       showFtue: !ftueDismissed && canWrite,
                       onDismissFtue: _dismissFtue,
+                      hasActiveQuery: query.isNotEmpty || filter != CatalogFilter.all,
+                      onReset: _resetFilters,
                     )
                   : ListView.separated(
                       padding: const EdgeInsets.only(top: 4, bottom: 24),
@@ -261,13 +329,21 @@ class _CatalogPageState extends ConsumerState<CatalogPage> {
   }
 }
 
-Widget _filterChipLabel(AppLocalizations l10n, CatalogFilter option) {
-  return switch (option) {
-    CatalogFilter.all => Text(l10n.filterAll),
-    CatalogFilter.buy => _verdictFilterChip(VerdictValue.buy, l10n.filterBuy),
-    CatalogFilter.never => _verdictFilterChip(VerdictValue.never, l10n.filterNever),
-    CatalogFilter.neutral => _verdictFilterChip(VerdictValue.neutral, l10n.filterNeutral),
-  };
+Widget _filterChipLabel(AppLocalizations l10n, CatalogFilter option, int count) {
+  return Row(
+    mainAxisSize: MainAxisSize.min,
+    children: <Widget>[
+      switch (option) {
+        CatalogFilter.all => Text(l10n.filterAll),
+        CatalogFilter.buy => _verdictFilterChip(VerdictValue.buy, l10n.filterBuy),
+        CatalogFilter.never => _verdictFilterChip(VerdictValue.never, l10n.filterNever),
+        CatalogFilter.neutral => _verdictFilterChip(VerdictValue.neutral, l10n.filterNeutral),
+        CatalogFilter.unrated => Text(l10n.filterUnrated),
+      },
+      const SizedBox(width: 4),
+      Text(count.toString()),
+    ],
+  );
 }
 
 Widget _verdictFilterChip(VerdictValue value, String label) {
@@ -279,6 +355,15 @@ Widget _verdictFilterChip(VerdictValue value, String label) {
       Text(label),
     ],
   );
+}
+
+String _sortLabel(AppLocalizations l10n, CatalogSort sort) {
+  return switch (sort) {
+    CatalogSort.nameAsc => l10n.catalogSortName,
+    CatalogSort.recentlyAdded => l10n.catalogSortNewest,
+    CatalogSort.recentlyRated => l10n.catalogSortRated,
+    CatalogSort.myStars => l10n.catalogSortStars,
+  };
 }
 
 Future<bool> _confirmDeleteProduct(BuildContext context, AppLocalizations l10n) {
@@ -454,6 +539,8 @@ class _EmptyCatalog extends StatelessWidget {
     required this.canWrite,
     required this.showFtue,
     required this.onDismissFtue,
+    required this.hasActiveQuery,
+    required this.onReset,
   });
 
   final bool hasAny;
@@ -462,6 +549,8 @@ class _EmptyCatalog extends StatelessWidget {
   final bool canWrite;
   final bool showFtue;
   final VoidCallback onDismissFtue;
+  final bool hasActiveQuery;
+  final VoidCallback onReset;
 
   @override
   Widget build(BuildContext context) {
@@ -469,7 +558,22 @@ class _EmptyCatalog extends StatelessWidget {
     final ThemeData theme = Theme.of(context);
     if (hasAny) {
       return Center(
-        child: Text(l10n.catalogNoMatches, style: theme.textTheme.bodyLarge),
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.all(24),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: <Widget>[
+              Text(l10n.catalogNoMatches, style: theme.textTheme.bodyLarge),
+              if (hasActiveQuery) ...<Widget>[
+                const SizedBox(height: 8),
+                TextButton(
+                  onPressed: onReset,
+                  child: Text(l10n.catalogResetAction),
+                ),
+              ],
+            ],
+          ),
+        ),
       );
     }
     return Center(

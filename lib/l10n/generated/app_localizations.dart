@@ -488,7 +488,7 @@ abstract class AppLocalizations {
   /// No description provided for @searchHint.
   ///
   /// In en, this message translates to:
-  /// **'Search by name, brand or code'**
+  /// **'Search by name, brand, code or note'**
   String get searchHint;
 
   /// No description provided for @filterAll.
@@ -514,6 +514,54 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Neutral'**
   String get filterNeutral;
+
+  /// No description provided for @filterUnrated.
+  ///
+  /// In en, this message translates to:
+  /// **'No verdict'**
+  String get filterUnrated;
+
+  /// No description provided for @catalogSortButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Sort'**
+  String get catalogSortButton;
+
+  /// No description provided for @catalogSortTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Sort products'**
+  String get catalogSortTitle;
+
+  /// No description provided for @catalogSortName.
+  ///
+  /// In en, this message translates to:
+  /// **'By name'**
+  String get catalogSortName;
+
+  /// No description provided for @catalogSortNewest.
+  ///
+  /// In en, this message translates to:
+  /// **'Recently added'**
+  String get catalogSortNewest;
+
+  /// No description provided for @catalogSortRated.
+  ///
+  /// In en, this message translates to:
+  /// **'Recently rated'**
+  String get catalogSortRated;
+
+  /// No description provided for @catalogSortStars.
+  ///
+  /// In en, this message translates to:
+  /// **'Top rated'**
+  String get catalogSortStars;
+
+  /// No description provided for @catalogResetAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Reset search and filters'**
+  String get catalogResetAction;
 
   /// No description provided for @catalogFamilyCount.
   ///

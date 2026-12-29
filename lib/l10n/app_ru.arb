@@ -87,11 +87,19 @@
   "navTry": "На пробу",
   "navGroup": "Группа",
 
-  "searchHint": "Поиск по названию, бренду или коду",
+  "searchHint": "Поиск по названию, бренду, коду или заметке",
   "filterAll": "Все",
   "filterBuy": "Беру",
   "filterNever": "Не беру",
   "filterNeutral": "Нейтрально",
+  "filterUnrated": "Без оценки",
+  "catalogSortButton": "Сортировка",
+  "catalogSortTitle": "Сортировка товаров",
+  "catalogSortName": "По названию",
+  "catalogSortNewest": "Недавно добавленные",
+  "catalogSortRated": "Недавно оценённые",
+  "catalogSortStars": "По моей оценке",
+  "catalogResetAction": "Сбросить поиск и фильтры",
   "catalogFamilyCount": "{verdict}: {count}",
   "@catalogFamilyCount": {
     "placeholders": {

@@ -582,7 +582,23 @@ class CatalogFilterNotifier extends Notifier<CatalogFilter> {
   void set(CatalogFilter value) => state = value;
 }
 
-final Provider<List<CatalogRow>> catalogRowsProvider = Provider<List<CatalogRow>>((Ref ref) {
+/// Persisted catalog sort order (default: by name).
+final Provider<CatalogSort> catalogSortProvider = Provider<CatalogSort>((Ref ref) {
+  final String? raw = ref.watch(settingsProvider).value?[SettingKeys.catalogSort];
+  for (final CatalogSort sort in CatalogSort.values) {
+    if (sort.name == raw) {
+      return sort;
+    }
+  }
+  return CatalogSort.nameAsc;
+});
+
+List<CatalogRow>? _catalogRowsFor(
+  Ref ref, {
+  required CatalogFilter filter,
+  required CatalogSort sort,
+  String query = '',
+}) {
   final List<Product>? products = ref.watch(productsProvider).value;
   // Active-context verdicts only: a new group must not inherit another group's
   // verdicts or family opinions (ADR-056).
@@ -592,7 +608,7 @@ final Provider<List<CatalogRow>> catalogRowsProvider = Provider<List<CatalogRow>
       ref.watch(productOriginsProvider).value;
   final AuthorProfile? me = ref.watch(myProfileProvider);
   if (products == null || verdicts == null || allVerdicts == null || origins == null || me == null) {
-    return const <CatalogRow>[];
+    return null;
   }
   final Space space = ref.watch(activeSpaceProvider);
   final GroupManifest? manifest = ref.watch(manifestProvider);
@@ -607,37 +623,45 @@ final Provider<List<CatalogRow>> catalogRowsProvider = Provider<List<CatalogRow>
     myId: me.id,
     space: space,
     manifest: manifest,
-    query: ref.watch(catalogQueryProvider),
-    filter: ref.watch(catalogFilterProvider),
+    query: query,
+    filter: filter,
+    sort: sort,
   );
+}
+
+final Provider<List<CatalogRow>> catalogRowsProvider = Provider<List<CatalogRow>>((Ref ref) {
+  return _catalogRowsFor(
+        ref,
+        filter: ref.watch(catalogFilterProvider),
+        sort: ref.watch(catalogSortProvider),
+        query: ref.watch(catalogQueryProvider),
+      ) ??
+      const <CatalogRow>[];
 });
+
+/// Counts per filter chip for the current space and search query.
+final Provider<Map<CatalogFilter, int>> catalogFilterCountsProvider =
+    Provider<Map<CatalogFilter, int>>((Ref ref) {
+      final List<CatalogRow> rows =
+          _catalogRowsFor(
+            ref,
+            filter: CatalogFilter.all,
+            sort: CatalogSort.nameAsc,
+            query: ref.watch(catalogQueryProvider),
+          ) ??
+          const <CatalogRow>[];
+      return countCatalogFilters(rows);
+    });
 
 /// All products of the active space (ignoring search/filter), used for empty
 /// state decisions ("Пока пусто" vs "Ничего не найдено").
 final Provider<bool> catalogHasAnyRowsProvider = Provider<bool>((Ref ref) {
-  final List<Product>? products = ref.watch(productsProvider).value;
-  final List<Verdict>? verdicts = ref.watch(verdictsProvider).value;
-  final List<Verdict>? allVerdicts = ref.watch(allVerdictsProvider).value;
-  final Map<String, Set<({Space space, String groupId})>>? origins =
-      ref.watch(productOriginsProvider).value;
-  final AuthorProfile? me = ref.watch(myProfileProvider);
-  if (products == null || verdicts == null || allVerdicts == null || origins == null || me == null) {
-    return false;
-  }
-  final Space space = ref.watch(activeSpaceProvider);
-  final GroupManifest? manifest = ref.watch(manifestProvider);
-  if (space == Space.group && manifest == null) {
-    return false;
-  }
-  return buildCatalog(
-    products: products,
-    verdicts: verdicts,
-    otherVerdictRefs: <String>{for (final Verdict v in allVerdicts) v.productRef},
-    origins: origins,
-    myId: me.id,
-    space: space,
-    manifest: manifest,
-  ).isNotEmpty;
+  final List<CatalogRow>? rows = _catalogRowsFor(
+    ref,
+    filter: CatalogFilter.all,
+    sort: CatalogSort.nameAsc,
+  );
+  return rows != null && rows.isNotEmpty;
 });
 
 // -----------------------------------------------------------------------------
