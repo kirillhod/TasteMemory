@@ -77,6 +77,7 @@ class SettingsAccentChoice extends StatelessWidget {
     final Color swatch =
         ColorScheme.fromSeed(seedColor: accent.seed, brightness: brightness).primary;
     final String label = switch (accent) {
+      AppAccent.coral => l10n.accentCoral,
       AppAccent.forest => l10n.accentForest,
       AppAccent.ocean => l10n.accentOcean,
       AppAccent.plum => l10n.accentPlum,

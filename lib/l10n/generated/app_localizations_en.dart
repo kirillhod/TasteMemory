@@ -1592,6 +1592,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settingsAccentLabel => 'Accent color';
 
   @override
+  String get accentCoral => 'Coral';
+
+  @override
   String get accentForest => 'Forest';
 
   @override

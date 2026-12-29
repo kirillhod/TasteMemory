@@ -2818,6 +2818,12 @@ abstract class AppLocalizations {
   /// **'Accent color'**
   String get settingsAccentLabel;
 
+  /// No description provided for @accentCoral.
+  ///
+  /// In en, this message translates to:
+  /// **'Coral'**
+  String get accentCoral;
+
   /// No description provided for @accentForest.
   ///
   /// In en, this message translates to:

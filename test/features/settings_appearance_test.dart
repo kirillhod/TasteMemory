@@ -30,7 +30,7 @@ void main() {
     final ProviderContainer container = ProviderScope.containerOf(
       tester.element(find.byType(AppearanceSettingsScreen)),
     );
-    expect(container.read(appAccentProvider), AppAccent.forest);
+    expect(container.read(appAccentProvider), AppAccent.coral);
     expect(container.read(appThemeModeProvider), ThemeMode.system);
 
     await tester.ensureVisible(find.text('Ocean'));

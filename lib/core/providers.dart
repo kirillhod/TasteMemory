@@ -441,7 +441,7 @@ final Provider<String?> appLanguageProvider = Provider<String?>((Ref ref) {
   return ref.watch(settingsProvider).value?[SettingKeys.appLanguage];
 });
 
-/// Selected accent palette (defaults to [AppAccent.forest]).
+/// Selected accent palette (defaults to [AppAccent.coral]).
 final Provider<AppAccent> appAccentProvider = Provider<AppAccent>((Ref ref) {
   return AppAccent.fromId(ref.watch(settingsProvider).value?[SettingKeys.appAccent]);
 });

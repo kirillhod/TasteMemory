@@ -1588,6 +1588,9 @@ class AppLocalizationsRu extends AppLocalizations {
   String get settingsAccentLabel => 'Акцентный цвет';
 
   @override
+  String get accentCoral => 'Коралл';
+
+  @override
   String get accentForest => 'Лес';
 
   @override

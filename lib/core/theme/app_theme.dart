@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 /// Curated accent palettes for Material 3 [ColorScheme.fromSeed]. Seeds are
 /// chosen to stay legible in both light and dark themes.
 enum AppAccent {
+  coral('coral', Color(0xFFF26D7A)),
   forest('forest', Color(0xFF006D4E)),
   ocean('ocean', Color(0xFF1565C0)),
   plum('plum', Color(0xFF6A3D9A)),
@@ -20,7 +21,7 @@ enum AppAccent {
         return accent;
       }
     }
-    return forest;
+    return coral;
   }
 }
 
@@ -65,13 +66,13 @@ extension AppSemanticColorScheme on ColorScheme {
 /// shared component themes (app bar, dialogs, snackbars, sheets, chips,
 /// lists, inputs, cards and 48 dp buttons).
 abstract final class AppTheme {
-  /// Deep green: calm, "food / fresh" association, high contrast with white.
-  static const Color seedColor = Color(0xFF006D4E);
+  /// Brand coral, the default accent seed (matches the app logo gradient).
+  static const Color seedColor = Color(0xFFF26D7A);
 
-  static ThemeData light({AppAccent accent = AppAccent.forest}) =>
+  static ThemeData light({AppAccent accent = AppAccent.coral}) =>
       _build(Brightness.light, accent);
 
-  static ThemeData dark({AppAccent accent = AppAccent.forest}) =>
+  static ThemeData dark({AppAccent accent = AppAccent.coral}) =>
       _build(Brightness.dark, accent);
 
   static ThemeData _build(Brightness brightness, AppAccent accent) {

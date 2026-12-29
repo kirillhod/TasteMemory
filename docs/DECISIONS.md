@@ -899,7 +899,8 @@ go to "Open questions". Do not repeat release notes here.
 ## ADR-042. Appearance: accent palettes and theme mode
 
 - **Date:** 2026-12-25
-- **Status:** accepted/implemented (v0.12.0)
+- **Status:** accepted/implemented (v0.12.0; amended by ADR-084: coral added and
+  made the default accent, forest kept as an option)
 - **Decision:** five curated accent seeds (`AppAccent`: forest #006D4E, ocean #1565C0,
   plum #6A3D9A, terracotta #B0512F, graphite #455A64) generate Material 3 light/dark
   schemes via `ColorScheme.fromSeed`; `AppTheme.light/dark(accent:)` keeps forest as
@@ -1138,7 +1139,8 @@ go to "Open questions". Do not repeat release notes here.
 ## ADR-051. App logo: launcher icons and in-app brand mark (v0.18.0)
 
 - **Date:** 2026-12-26
-- **Status:** accepted (logo `assets/branding/logo.svg` and `logo.png` supplied)
+- **Status:** accepted (logo `assets/branding/logo.svg` and `logo.png` supplied;
+  logo colours and adaptive-icon background superseded by ADR-084)
 - **Decision:** `assets/branding/logo.png` (1024×1024, full-bleed brand green
   `#006D4E`, off-white bookmark with cutlery) is the single source for Android
   branding. `tool/generate_icons.ps1` derives legacy `mipmap-*/ic_launcher.png` and
@@ -2024,6 +2026,33 @@ go to "Open questions". Do not repeat release notes here.
   Tests: `onboarding_test`, `ftue_first_product_test`, `catalog_view_test`,
   `catalog_sort_filter_test`, `catalog_bulk_test`, `batch_operations_test`,
   `group_roles_test`.
+
+## ADR-084. Coral gradient logo and default Coral accent (v1.1.4)
+
+- **Date:** 2026-12-30
+- **Status:** accepted (owner choice after palette exploration in Figma; amends the
+  default accent of ADR-042 and the logo colours / adaptive-icon background of
+  ADR-051)
+- **Decision:** `assets/branding/logo.svg` and `logo.png` (1024×1024) use a diagonal
+  linear gradient `#FF9D7A → #E8476E` (top-left → bottom-right) with a dark `#33101C`
+  bookmark whose cutlery is cut out (the gradient shows through). `tool/generate_icons.ps1`
+  evaluates the gradient per pixel when keying out the dark mark for
+  `mipmap-*/ic_launcher_foreground.png` (the monochrome icon reuses the same alpha
+  mask) and writes `drawable/ic_launcher_background.xml` (rectangle shape,
+  `android:angle="315"`, same two stops) referenced by the adaptive-icon XML; the
+  flat `values/colors.xml` `ic_launcher_background` colour is removed. Legacy and
+  round icons are still resized/cropped from the gradient PNG. `AppAccent` gains
+  `coral` (`#F26D7A`, the gradient midpoint) as the default and `fromId` fallback
+  (`AppTheme.light/dark`, `AppTheme.seedColor`, `app_accent` default); `forest`
+  remains an option and explicit stored accent ids keep working.
+- **Why:** the old dark green read as cold and generic; the owner picked the coral
+  gradient from palette explorations as warmer, more distinctive and food-related.
+  Matching the default accent to the logo keeps the app and brand coherent.
+- **Consequences:** no schema, dependency or export changes (accent stays
+  device-local). Appearance now shows six accent chips. `flutter gen-l10n` after the
+  new `accentCoral` ARB key; tests updated (`app_theme_test`,
+  `settings_appearance_test`); goldens regenerated for the new default accent.
+  Re-run `tool/generate_icons.ps1` after any logo change.
 
 ## Open questions
 

@@ -20,14 +20,14 @@ double _contrast(Color a, Color b) {
 }
 
 void main() {
-  test('AppAccent.fromId falls back to forest and parses ids', () {
-    expect(AppAccent.fromId(null), AppAccent.forest);
-    expect(AppAccent.fromId('unknown'), AppAccent.forest);
+  test('AppAccent.fromId falls back to coral and parses ids', () {
+    expect(AppAccent.fromId(null), AppAccent.coral);
+    expect(AppAccent.fromId('unknown'), AppAccent.coral);
     for (final AppAccent accent in AppAccent.values) {
       expect(AppAccent.fromId(accent.id), accent);
     }
-    expect(AppAccent.values, hasLength(5));
-    expect(AppTheme.seedColor, AppAccent.forest.seed);
+    expect(AppAccent.values, hasLength(6));
+    expect(AppTheme.seedColor, AppAccent.coral.seed);
   });
 
   test('all accent palettes keep readable contrast in light and dark themes', () {

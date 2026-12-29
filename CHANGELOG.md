@@ -4,6 +4,14 @@ Release notes for TasteMemory. The detailed pre-1.0 development history (per-bui
 records, test counts and APK notes) is archived in
 [`docs/archive/CHANGELOG-0.x.md`](docs/archive/CHANGELOG-0.x.md).
 
+## 1.1.4 — 2026-12-30
+
+- New brand logo: a diagonal coral gradient (`#FF9D7A → #E8476E`) with a dark
+  bookmark whose cutlery is cut out. Launcher icons were regenerated; the adaptive
+  icon background is now a matching gradient.
+- The default app accent is now **Coral** (also available in Appearance → accent
+  choices); previously saved accent choices are kept.
+
 ## 1.1.3 — 2026-12-29
 
 - Settings → About now has a "Source code" entry that opens the public GitHub

@@ -1,13 +1,15 @@
 # Generates Android launcher icons from assets/branding/logo.png.
 #
-# The source logo is a full-bleed square (brand green background #006D4E with an
-# off-white bookmark). This script writes:
+# The source logo is a full-bleed square (diagonal coral gradient #FF9D7A ->
+# #E8476E with a dark #33101C bookmark whose cutlery is cut out). This script
+# writes:
 #   * legacy launcher icons (mipmap-*/ic_launcher.png, 48dp);
 #   * legacy round icons (mipmap-*/ic_launcher_round.png, 48dp circle);
 #   * adaptive-icon foregrounds (mipmap-*/ic_launcher_foreground.png, 108dp,
-#     transparent background, content scaled into the 66dp safe zone);
+#     transparent background, the dark mark keyed out of the gradient and
+#     scaled into the 66dp safe zone);
 #   * the adaptive-icon XML (mipmap-anydpi-v26/ic_launcher{,_round}.xml) and
-#     values/colors.xml with the background color.
+#     drawable/ic_launcher_background.xml with the same diagonal gradient.
 #
 # Run from the repo root:  powershell -ExecutionPolicy Bypass -File tool\generate_icons.ps1
 
@@ -29,9 +31,11 @@ using System.Runtime.InteropServices;
 
 public static class IconGen
 {
-    // Brand colors from logo.svg.
-    static readonly Color Bg = Color.FromArgb(0, 109, 78);
-    static readonly Color Fg = Color.FromArgb(240, 240, 236);
+    // Brand colors from logo.svg: diagonal gradient top-left -> bottom-right
+    // and the dark bookmark mark painted over it.
+    static readonly Color BgStart = Color.FromArgb(255, 157, 122);
+    static readonly Color BgEnd = Color.FromArgb(232, 71, 110);
+    static readonly Color Fg = Color.FromArgb(51, 16, 28);
 
     public static Bitmap Load(string path)
     {
@@ -51,8 +55,9 @@ public static class IconGen
         }
     }
 
-    // Turns the green background (and the green cutlery "holes") transparent,
-    // keeping the off-white bookmark with an antialiased alpha edge.
+    // Turns the gradient background (and the cutlery "holes" that show it)
+    // transparent, keeping the dark bookmark with an antialiased alpha edge.
+    // The expected background color is evaluated per pixel along the gradient.
     public static Bitmap KeyOutBackground(Bitmap src)
     {
         int w = src.Width, h = src.Height;
@@ -64,8 +69,7 @@ public static class IconGen
             int bytes = w * 4;
             byte[] row = new byte[bytes];
             byte[] outRow = new byte[bytes];
-            double dr = Fg.R - Bg.R, dg = Fg.G - Bg.G, db = Fg.B - Bg.B;
-            double len2 = dr * dr + dg * dg + db * db;
+            double span = (w - 1) + (h - 1);
             for (int y = 0; y < h; y++)
             {
                 Marshal.Copy(IntPtr.Add(sd.Scan0, y * sd.Stride), row, 0, bytes);
@@ -75,8 +79,14 @@ public static class IconGen
                     // BGRA order in memory.
                     double p0 = row[i], p1 = row[i + 1], p2 = row[i + 2];
                     double a = row[i + 3] / 255.0;
-                    double t = ((p2 - Bg.R) * dr + (p1 - Bg.G) * dg + (p0 - Bg.B) * db) / len2;
-                    if (t < 0) t = 0;
+                    double g = span > 0 ? (x + y) / span : 0.0;
+                    double br = BgStart.R + (BgEnd.R - BgStart.R) * g;
+                    double bg = BgStart.G + (BgEnd.G - BgStart.G) * g;
+                    double bb = BgStart.B + (BgEnd.B - BgStart.B) * g;
+                    double dr = Fg.R - br, dg = Fg.G - bg, db = Fg.B - bb;
+                    double len2 = dr * dr + dg * dg + db * db;
+                    double t = ((p2 - br) * dr + (p1 - bg) * dg + (p0 - bb) * db) / len2;
+                    if (t < 0.02) t = 0;
                     if (t > 1) t = 1;
                     outRow[i] = (byte)Fg.B;
                     outRow[i + 1] = (byte)Fg.G;
@@ -190,7 +200,7 @@ $logo.Dispose()
 $adaptiveXml = @'
 <?xml version="1.0" encoding="utf-8"?>
 <adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
-    <background android:drawable="@color/ic_launcher_background" />
+    <background android:drawable="@drawable/ic_launcher_background" />
     <foreground android:drawable="@mipmap/ic_launcher_foreground" />
     <monochrome android:drawable="@mipmap/ic_launcher_foreground" />
 </adaptive-icon>
@@ -201,17 +211,18 @@ New-Item -ItemType Directory -Force -Path $anydpi | Out-Null
 Set-Content -Path (Join-Path $anydpi 'ic_launcher.xml') -Value $adaptiveXml -Encoding UTF8
 Set-Content -Path (Join-Path $anydpi 'ic_launcher_round.xml') -Value $adaptiveXml -Encoding UTF8
 
-$values = Join-Path $ResDir 'values'
-New-Item -ItemType Directory -Force -Path $values | Out-Null
-$colorsPath = Join-Path $values 'colors.xml'
-if (-not (Test-Path $colorsPath)) {
-    $colorsXml = @'
+$drawable = Join-Path $ResDir 'drawable'
+New-Item -ItemType Directory -Force -Path $drawable | Out-Null
+$backgroundXml = @'
 <?xml version="1.0" encoding="utf-8"?>
-<resources>
-    <color name="ic_launcher_background">#006D4E</color>
-</resources>
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+    <gradient
+        android:angle="315"
+        android:startColor="#FF9D7A"
+        android:endColor="#E8476E"
+        android:type="linear" />
+</shape>
 '@
-    Set-Content -Path $colorsPath -Value $colorsXml -Encoding UTF8
-}
+Set-Content -Path (Join-Path $drawable 'ic_launcher_background.xml') -Value $backgroundXml -Encoding UTF8
 
 Write-Host "Launcher icons generated in $ResDir"
