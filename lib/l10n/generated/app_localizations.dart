@@ -563,6 +563,84 @@ abstract class AppLocalizations {
   /// **'Reset search and filters'**
   String get catalogResetAction;
 
+  /// No description provided for @catalogSelectAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Select'**
+  String get catalogSelectAction;
+
+  /// No description provided for @catalogSelectionCancel.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel selection'**
+  String get catalogSelectionCancel;
+
+  /// No description provided for @catalogSelectedCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{n} selected'**
+  String catalogSelectedCount(int n);
+
+  /// No description provided for @catalogSelectAll.
+  ///
+  /// In en, this message translates to:
+  /// **'Select all'**
+  String get catalogSelectAll;
+
+  /// No description provided for @catalogBulkVerdict.
+  ///
+  /// In en, this message translates to:
+  /// **'Verdict'**
+  String get catalogBulkVerdict;
+
+  /// No description provided for @catalogBulkVerdictTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Set verdict'**
+  String get catalogBulkVerdictTitle;
+
+  /// No description provided for @catalogBulkVerdictDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Verdicts updated: {n}'**
+  String catalogBulkVerdictDone(int n);
+
+  /// No description provided for @catalogBulkTry.
+  ///
+  /// In en, this message translates to:
+  /// **'To try'**
+  String get catalogBulkTry;
+
+  /// No description provided for @catalogBulkTryDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Added to “To try”: {n}'**
+  String catalogBulkTryDone(int n);
+
+  /// No description provided for @catalogBulkDelete.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete'**
+  String get catalogBulkDelete;
+
+  /// No description provided for @catalogBulkDeleteTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete products: {n}?'**
+  String catalogBulkDeleteTitle(int n);
+
+  /// No description provided for @catalogBulkDeleteBody.
+  ///
+  /// In en, this message translates to:
+  /// **'The selected products will be deleted from the current space (Personal or this group) on this phone together with verdicts and shopping-list items of this space. They stay in other spaces and groups. If they are in a group base on other members\' devices, a sync may bring them back.'**
+  String get catalogBulkDeleteBody;
+
+  /// No description provided for @catalogBulkDeleted.
+  ///
+  /// In en, this message translates to:
+  /// **'Products deleted: {n}'**
+  String catalogBulkDeleted(int n);
+
   /// No description provided for @catalogFamilyCount.
   ///
   /// In en, this message translates to:

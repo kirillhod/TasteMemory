@@ -264,6 +264,56 @@ class AppLocalizationsEn extends AppLocalizations {
   String get catalogResetAction => 'Reset search and filters';
 
   @override
+  String get catalogSelectAction => 'Select';
+
+  @override
+  String get catalogSelectionCancel => 'Cancel selection';
+
+  @override
+  String catalogSelectedCount(int n) {
+    return '$n selected';
+  }
+
+  @override
+  String get catalogSelectAll => 'Select all';
+
+  @override
+  String get catalogBulkVerdict => 'Verdict';
+
+  @override
+  String get catalogBulkVerdictTitle => 'Set verdict';
+
+  @override
+  String catalogBulkVerdictDone(int n) {
+    return 'Verdicts updated: $n';
+  }
+
+  @override
+  String get catalogBulkTry => 'To try';
+
+  @override
+  String catalogBulkTryDone(int n) {
+    return 'Added to “To try”: $n';
+  }
+
+  @override
+  String get catalogBulkDelete => 'Delete';
+
+  @override
+  String catalogBulkDeleteTitle(int n) {
+    return 'Delete products: $n?';
+  }
+
+  @override
+  String get catalogBulkDeleteBody =>
+      'The selected products will be deleted from the current space (Personal or this group) on this phone together with verdicts and shopping-list items of this space. They stay in other spaces and groups. If they are in a group base on other members\' devices, a sync may bring them back.';
+
+  @override
+  String catalogBulkDeleted(int n) {
+    return 'Products deleted: $n';
+  }
+
+  @override
   String catalogFamilyCount(String verdict, int count) {
     return '$verdict: $count';
   }

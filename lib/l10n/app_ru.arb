@@ -100,6 +100,34 @@
   "catalogSortRated": "Недавно оценённые",
   "catalogSortStars": "По моей оценке",
   "catalogResetAction": "Сбросить поиск и фильтры",
+  "catalogSelectAction": "Выбрать",
+  "catalogSelectionCancel": "Отменить выбор",
+  "catalogSelectedCount": "Выбрано: {n}",
+  "@catalogSelectedCount": {
+    "placeholders": { "n": { "type": "int" } }
+  },
+  "catalogSelectAll": "Выбрать все",
+  "catalogBulkVerdict": "Вердикт",
+  "catalogBulkVerdictTitle": "Выставить вердикт",
+  "catalogBulkVerdictDone": "Вердиктов выставлено: {n}",
+  "@catalogBulkVerdictDone": {
+    "placeholders": { "n": { "type": "int" } }
+  },
+  "catalogBulkTry": "На пробу",
+  "catalogBulkTryDone": "Добавлено в «На пробу»: {n}",
+  "@catalogBulkTryDone": {
+    "placeholders": { "n": { "type": "int" } }
+  },
+  "catalogBulkDelete": "Удалить",
+  "catalogBulkDeleteTitle": "Удалить товары: {n}?",
+  "@catalogBulkDeleteTitle": {
+    "placeholders": { "n": { "type": "int" } }
+  },
+  "catalogBulkDeleteBody": "Выбранные товары будут удалены из текущего пространства (Личное или эта группа) на этом телефоне вместе с вердиктами и строками списков покупок этого пространства. В других пространствах и группах они останутся. Если товары есть в групповой базе на других устройствах, синхронизация может вернуть их.",
+  "catalogBulkDeleted": "Удалено товаров: {n}",
+  "@catalogBulkDeleted": {
+    "placeholders": { "n": { "type": "int" } }
+  },
   "catalogFamilyCount": "{verdict}: {count}",
   "@catalogFamilyCount": {
     "placeholders": {

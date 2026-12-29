@@ -115,6 +115,54 @@
   "catalogSortRated": "Recently rated",
   "catalogSortStars": "Top rated",
   "catalogResetAction": "Reset search and filters",
+  "catalogSelectAction": "Select",
+  "catalogSelectionCancel": "Cancel selection",
+  "catalogSelectedCount": "{n} selected",
+  "@catalogSelectedCount": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "catalogSelectAll": "Select all",
+  "catalogBulkVerdict": "Verdict",
+  "catalogBulkVerdictTitle": "Set verdict",
+  "catalogBulkVerdictDone": "Verdicts updated: {n}",
+  "@catalogBulkVerdictDone": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "catalogBulkTry": "To try",
+  "catalogBulkTryDone": "Added to “To try”: {n}",
+  "@catalogBulkTryDone": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "catalogBulkDelete": "Delete",
+  "catalogBulkDeleteTitle": "Delete products: {n}?",
+  "@catalogBulkDeleteTitle": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "catalogBulkDeleteBody": "The selected products will be deleted from the current space (Personal or this group) on this phone together with verdicts and shopping-list items of this space. They stay in other spaces and groups. If they are in a group base on other members' devices, a sync may bring them back.",
+  "catalogBulkDeleted": "Products deleted: {n}",
+  "@catalogBulkDeleted": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
   "catalogFamilyCount": "{verdict}: {count}",
   "@catalogFamilyCount": {
     "placeholders": {

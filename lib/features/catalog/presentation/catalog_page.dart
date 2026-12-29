@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/data/setting_keys.dart';
+import '../../../core/data/tastememory_repository.dart';
 import '../../../core/models/models.dart';
 import '../../../core/providers.dart';
 import '../../../core/ui/app_error.dart';
@@ -34,6 +35,9 @@ class CatalogPage extends ConsumerStatefulWidget {
 class _CatalogPageState extends ConsumerState<CatalogPage> {
   final TextEditingController _search = TextEditingController();
   bool _manualBusy = false;
+  bool _selectionMode = false;
+  bool _bulkBusy = false;
+  final Set<String> _selected = <String>{};
 
   @override
   void dispose() {
@@ -93,6 +97,55 @@ class _CatalogPageState extends ConsumerState<CatalogPage> {
     }
   }
 
+  bool _canWriteNow() =>
+      ref.read(writeSpaceProvider) != Space.group || ref.read(canWriteGroupProvider);
+
+  void _enterSelection({String? ref_}) {
+    if (!_canWriteNow()) {
+      return;
+    }
+    setState(() {
+      _selectionMode = true;
+      if (ref_ != null) {
+        _selected.add(ref_);
+      }
+    });
+  }
+
+  void _exitSelection() {
+    if (!_selectionMode && _selected.isEmpty) {
+      return;
+    }
+    setState(() {
+      _selectionMode = false;
+      _selected.clear();
+    });
+  }
+
+  void _toggleSelected(String ref_) {
+    if (!_canWriteNow()) {
+      return;
+    }
+    setState(() {
+      _selectionMode = true;
+      if (!_selected.remove(ref_)) {
+        _selected.add(ref_);
+      }
+    });
+  }
+
+  void _selectAllVisible(List<CatalogRow> rows) {
+    setState(() => _selected.addAll(rows.map((CatalogRow row) => row.product.ref)));
+  }
+
+  List<String> _selectedExistingRefs() {
+    final Set<String> existing = <String>{
+      for (final Product product in ref.read(productsProvider).value ?? const <Product>[])
+        product.ref,
+    };
+    return _selected.where(existing.contains).toList(growable: false);
+  }
+
   Future<void> _addManually() async {
     if (_manualBusy) {
       return;
@@ -121,6 +174,131 @@ class _CatalogPageState extends ConsumerState<CatalogPage> {
     } finally {
       _manualBusy = false;
     }
+  }
+
+  Future<void> _runBulk(
+    Future<int> Function(TasteMemoryRepository repo) action,
+    String Function(int count) done,
+  ) async {
+    if (_bulkBusy) {
+      return;
+    }
+    setState(() => _bulkBusy = true);
+    final AppLocalizations l10n = AppLocalizations.of(context);
+    final ScaffoldMessengerState messenger = ScaffoldMessenger.of(context);
+    try {
+      final int count = await action(ref.read(repositoryProvider));
+      if (!mounted) {
+        return;
+      }
+      _exitSelection();
+      messenger.showSnackBar(SnackBar(content: Text(done(count))));
+    } on Object catch (error) {
+      if (mounted) {
+        messenger.showSnackBar(SnackBar(content: Text(appErrorMessage(l10n, error))));
+      }
+    } finally {
+      if (mounted) {
+        setState(() => _bulkBusy = false);
+      }
+    }
+  }
+
+  Future<void> _bulkTry() async {
+    final AppLocalizations l10n = AppLocalizations.of(context);
+    final List<String> refs = _selectedExistingRefs();
+    if (refs.isEmpty) {
+      return;
+    }
+    await _runBulk(
+      (TasteMemoryRepository repo) => repo.addTryItems(refs),
+      (int n) => l10n.catalogBulkTryDone(n),
+    );
+  }
+
+  Future<void> _bulkDelete() async {
+    if (_bulkBusy) {
+      return;
+    }
+    final AppLocalizations l10n = AppLocalizations.of(context);
+    final List<String> refs = _selectedExistingRefs();
+    if (refs.isEmpty) {
+      return;
+    }
+    final bool confirmed = await showConfirmDialog(
+      context,
+      title: l10n.catalogBulkDeleteTitle(refs.length),
+      body: l10n.catalogBulkDeleteBody,
+      confirmLabel: l10n.productDeleteConfirm,
+      confirmColor: Theme.of(context).colorScheme.error,
+    );
+    if (!confirmed || !mounted) {
+      return;
+    }
+    await _runBulk(
+      (TasteMemoryRepository repo) => repo.deleteProductsInContext(
+        refs,
+        space: ref.read(writeSpaceProvider),
+        groupId: ref.read(activeVerdictGroupIdProvider),
+      ),
+      (int n) => l10n.catalogBulkDeleted(n),
+    );
+  }
+
+  Future<void> _bulkVerdict() async {
+    if (_bulkBusy) {
+      return;
+    }
+    final AppLocalizations l10n = AppLocalizations.of(context);
+    final List<String> refs = _selectedExistingRefs();
+    if (refs.isEmpty) {
+      return;
+    }
+    final VerdictValue? value = await showModalBottomSheet<VerdictValue>(
+      context: context,
+      builder: (BuildContext sheetContext) {
+        return SafeArea(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: <Widget>[
+              Padding(
+                padding: const EdgeInsets.fromLTRB(24, 16, 24, 8),
+                child: Text(
+                  l10n.catalogBulkVerdictTitle,
+                  style: Theme.of(sheetContext).textTheme.titleMedium?.copyWith(
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+              ),
+              for (final VerdictValue option in VerdictValue.values)
+                ListTile(
+                  leading: VerdictDot(value: option, size: 14),
+                  title: Text(switch (option) {
+                    VerdictValue.buy => l10n.verdictBuy,
+                    VerdictValue.neutral => l10n.verdictNeutral,
+                    VerdictValue.never => l10n.verdictNever,
+                  }),
+                  onTap: () => Navigator.of(sheetContext).pop(option),
+                ),
+              const SizedBox(height: 8),
+            ],
+          ),
+        );
+      },
+    );
+    if (value == null || !mounted) {
+      return;
+    }
+    await _runBulk(
+      (TasteMemoryRepository repo) => repo.putVerdictsForProducts(
+        refs,
+        space: ref.read(writeSpaceProvider),
+        value: value,
+        groupId: ref.read(activeVerdictGroupIdProvider),
+      ),
+      (int n) => l10n.catalogBulkVerdictDone(n),
+    );
   }
 
   Future<void> _snoozeBackupReminder() async {
@@ -154,20 +332,53 @@ class _CatalogPageState extends ConsumerState<CatalogPage> {
         ref.watch(settingsProvider).value?[SettingKeys.ftueFirstProductDismissed] == '1';
     final bool canWrite = ref.watch(writeSpaceProvider) != Space.group ||
         ref.watch(canWriteGroupProvider);
+    ref.listen<Space>(activeSpaceProvider, (Space? previous, Space next) {
+      if (previous != next) {
+        _exitSelection();
+      }
+    });
 
-    return Scaffold(
-      appBar: AppBar(
-        title: const GroupContextSwitcher(),
-        actions: <Widget>[
-          IconButton(
-            tooltip: l10n.settingsTitle,
-            icon: const Icon(Icons.settings_outlined),
-            onPressed: () => Navigator.of(context).push(
-              MaterialPageRoute<void>(builder: (BuildContext _) => const SettingsScreen()),
+    return PopScope(
+      canPop: !_selectionMode,
+      onPopInvokedWithResult: (bool didPop, Object? _) {
+        if (!didPop && _selectionMode) {
+          _exitSelection();
+        }
+      },
+      child: Scaffold(
+      appBar: _selectionMode
+          ? AppBar(
+              leading: IconButton(
+                tooltip: l10n.catalogSelectionCancel,
+                icon: const Icon(Icons.close),
+                onPressed: _exitSelection,
+              ),
+              title: Text(l10n.catalogSelectedCount(_selected.length)),
+              actions: <Widget>[
+                TextButton(
+                  onPressed: rows.isEmpty || _bulkBusy ? null : () => _selectAllVisible(rows),
+                  child: Text(l10n.catalogSelectAll),
+                ),
+              ],
+            )
+          : AppBar(
+              title: const GroupContextSwitcher(),
+              actions: <Widget>[
+                if (canWrite && ready && rows.isNotEmpty)
+                  IconButton(
+                    tooltip: l10n.catalogSelectAction,
+                    icon: const Icon(Icons.checklist),
+                    onPressed: () => _enterSelection(),
+                  ),
+                IconButton(
+                  tooltip: l10n.settingsTitle,
+                  icon: const Icon(Icons.settings_outlined),
+                  onPressed: () => Navigator.of(context).push(
+                    MaterialPageRoute<void>(builder: (BuildContext _) => const SettingsScreen()),
+                  ),
+                ),
+              ],
             ),
-          ),
-        ],
-      ),
       body: ReadableWidth(
         child: Column(
         children: <Widget>[
@@ -308,6 +519,18 @@ class _CatalogPageState extends ConsumerState<CatalogPage> {
                           const Divider(height: 1, indent: 76),
                       itemBuilder: (BuildContext context, int index) {
                         final CatalogRow row = rows[index];
+                        final Widget tile = _CatalogTile(
+                          row: row,
+                          selecting: _selectionMode,
+                          selected: _selected.contains(row.product.ref),
+                          onToggle: () => _toggleSelected(row.product.ref),
+                          onLongPress: canWrite
+                              ? () => _enterSelection(ref_: row.product.ref)
+                              : null,
+                        );
+                        if (_selectionMode) {
+                          return tile;
+                        }
                         return Dismissible(
                           key: ValueKey<String>('catalog-${row.product.ref}'),
                           direction: DismissDirection.endToStart,
@@ -316,14 +539,23 @@ class _CatalogPageState extends ConsumerState<CatalogPage> {
                               _confirmDeleteProduct(context, l10n),
                           onDismissed: (DismissDirection _) =>
                               _deleteProduct(context, ref, row.product.ref),
-                          child: _CatalogTile(row: row),
+                          child: tile,
                         );
                       },
                     ),
             ),
+            if (_selectionMode)
+              _SelectionBar(
+                busy: _bulkBusy,
+                canAct: _selected.isNotEmpty,
+                onVerdict: _bulkVerdict,
+                onTry: _bulkTry,
+                onDelete: _bulkDelete,
+              ),
           ],
         ],
         ),
+      ),
       ),
     );
   }
@@ -421,15 +653,29 @@ class _DeleteSwipeBackground extends StatelessWidget {
 }
 
 class _CatalogTile extends ConsumerWidget {
-  const _CatalogTile({required this.row});
+  const _CatalogTile({
+    required this.row,
+    this.selecting = false,
+    this.selected = false,
+    this.onToggle,
+    this.onLongPress,
+  });
 
   final CatalogRow row;
+  final bool selecting;
+  final bool selected;
+  final VoidCallback? onToggle;
+  final VoidCallback? onLongPress;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final AppLocalizations l10n = AppLocalizations.of(context);
     final ThemeData theme = Theme.of(context);
     final bool hasFamily = row.familyCounts.values.any((int count) => count > 0);
+    final Widget tile = _buildTile(context, l10n, theme, hasFamily);
+    if (selecting) {
+      return tile;
+    }
 
     return Semantics(
       customSemanticsActions: <CustomSemanticsAction, VoidCallback>{
@@ -440,7 +686,7 @@ class _CatalogTile extends ConsumerWidget {
           }
         },
       },
-      child: _buildTile(context, l10n, theme, hasFamily),
+      child: tile,
     );
   }
 
@@ -451,12 +697,18 @@ class _CatalogTile extends ConsumerWidget {
     bool hasFamily,
   ) {
     return ListTile(
-      onTap: () => Navigator.of(context).push(
-        MaterialPageRoute<void>(
-          builder: (BuildContext _) => ProductCardScreen(productRef: row.product.ref),
-        ),
-      ),
-      leading: ProductThumb(product: row.product, size: 46),
+      onTap: selecting
+          ? onToggle
+          : () => Navigator.of(context).push(
+              MaterialPageRoute<void>(
+                builder: (BuildContext _) => ProductCardScreen(productRef: row.product.ref),
+              ),
+            ),
+      onLongPress: selecting ? null : onLongPress,
+      selected: selecting && selected,
+      leading: selecting
+          ? Checkbox(value: selected, onChanged: (_) => onToggle?.call())
+          : ProductThumb(product: row.product, size: 46),
       title: Text(
         row.product.name,
         maxLines: 2,
@@ -526,6 +778,67 @@ class _CatalogTile extends ConsumerWidget {
               ),
             ),
         ],
+      ),
+    );
+  }
+}
+
+class _SelectionBar extends StatelessWidget {
+  const _SelectionBar({
+    required this.busy,
+    required this.canAct,
+    required this.onVerdict,
+    required this.onTry,
+    required this.onDelete,
+  });
+
+  final bool busy;
+  final bool canAct;
+  final VoidCallback onVerdict;
+  final VoidCallback onTry;
+  final VoidCallback onDelete;
+
+  @override
+  Widget build(BuildContext context) {
+    final AppLocalizations l10n = AppLocalizations.of(context);
+    final bool enabled = canAct && !busy;
+    final ButtonStyle style = FilledButton.styleFrom(
+      padding: const EdgeInsets.symmetric(horizontal: 8),
+      visualDensity: VisualDensity.compact,
+    );
+    return SafeArea(
+      top: false,
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(12, 6, 12, 8),
+        child: Row(
+          children: <Widget>[
+            Expanded(
+              child: FilledButton.tonal(
+                style: style,
+                onPressed: enabled ? onVerdict : null,
+                child: Text(l10n.catalogBulkVerdict, maxLines: 1, overflow: TextOverflow.ellipsis),
+              ),
+            ),
+            const SizedBox(width: 6),
+            Expanded(
+              child: FilledButton.tonal(
+                style: style,
+                onPressed: enabled ? onTry : null,
+                child: Text(l10n.catalogBulkTry, maxLines: 1, overflow: TextOverflow.ellipsis),
+              ),
+            ),
+            const SizedBox(width: 6),
+            Expanded(
+              child: FilledButton.tonal(
+                style: style.copyWith(
+                  foregroundColor: WidgetStatePropertyAll<Color>(Theme.of(context).colorScheme.error),
+                ),
+                onPressed: enabled ? onDelete : null,
+                child: Text(l10n.catalogBulkDelete, maxLines: 1, overflow: TextOverflow.ellipsis),
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }

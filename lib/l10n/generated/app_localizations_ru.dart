@@ -267,6 +267,56 @@ class AppLocalizationsRu extends AppLocalizations {
   String get catalogResetAction => 'Сбросить поиск и фильтры';
 
   @override
+  String get catalogSelectAction => 'Выбрать';
+
+  @override
+  String get catalogSelectionCancel => 'Отменить выбор';
+
+  @override
+  String catalogSelectedCount(int n) {
+    return 'Выбрано: $n';
+  }
+
+  @override
+  String get catalogSelectAll => 'Выбрать все';
+
+  @override
+  String get catalogBulkVerdict => 'Вердикт';
+
+  @override
+  String get catalogBulkVerdictTitle => 'Выставить вердикт';
+
+  @override
+  String catalogBulkVerdictDone(int n) {
+    return 'Вердиктов выставлено: $n';
+  }
+
+  @override
+  String get catalogBulkTry => 'На пробу';
+
+  @override
+  String catalogBulkTryDone(int n) {
+    return 'Добавлено в «На пробу»: $n';
+  }
+
+  @override
+  String get catalogBulkDelete => 'Удалить';
+
+  @override
+  String catalogBulkDeleteTitle(int n) {
+    return 'Удалить товары: $n?';
+  }
+
+  @override
+  String get catalogBulkDeleteBody =>
+      'Выбранные товары будут удалены из текущего пространства (Личное или эта группа) на этом телефоне вместе с вердиктами и строками списков покупок этого пространства. В других пространствах и группах они останутся. Если товары есть в групповой базе на других устройствах, синхронизация может вернуть их.';
+
+  @override
+  String catalogBulkDeleted(int n) {
+    return 'Удалено товаров: $n';
+  }
+
+  @override
   String catalogFamilyCount(String verdict, int count) {
     return '$verdict: $count';
   }
