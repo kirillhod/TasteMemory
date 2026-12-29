@@ -52,7 +52,7 @@ void main() {
     expect(find.text('No verdict'), findsOneWidget);
 
     // Sort by my stars: Beta (5) → Alpha (3) → Gamma (unrated).
-    await tester.tap(find.text('Sort'));
+    await tester.tap(find.byTooltip('Sort products'));
     await tester.pumpAndSettle();
     expect(find.text('Sort products'), findsOneWidget);
     await tester.tap(find.text('Top rated'));
@@ -62,7 +62,7 @@ void main() {
     expect(await h.repo.getSetting(SettingKeys.catalogSort), 'myStars');
 
     // Sort by recently added: Beta (day 3) → Gamma (day 2) → Alpha (day 1).
-    await tester.tap(find.text('Sort'));
+    await tester.tap(find.byTooltip('Sort products'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Recently added'));
     await tester.pumpAndSettle();

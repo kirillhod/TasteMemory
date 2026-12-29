@@ -4,6 +4,12 @@ Release notes for TasteMemory. The detailed pre-1.0 development history (per-bui
 records, test counts and APK notes) is archived in
 [`docs/archive/CHANGELOG-0.x.md`](docs/archive/CHANGELOG-0.x.md).
 
+## 1.1.1 — 2026-12-29
+
+- Fixed the Products filter row layout on narrow phones: filter chips now wrap onto
+  multiple lines instead of being clipped by a horizontal scroll, and sorting is a
+  compact icon button with a tooltip.
+
 ## 1.1.0 — 2026-12-29
 
 - **Onboarding & first-product FTUE (ADR-083):** two-step onboarding (value + how it

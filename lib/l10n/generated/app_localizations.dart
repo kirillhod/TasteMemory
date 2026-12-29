@@ -521,12 +521,6 @@ abstract class AppLocalizations {
   /// **'No verdict'**
   String get filterUnrated;
 
-  /// No description provided for @catalogSortButton.
-  ///
-  /// In en, this message translates to:
-  /// **'Sort'**
-  String get catalogSortButton;
-
   /// No description provided for @catalogSortTitle.
   ///
   /// In en, this message translates to:

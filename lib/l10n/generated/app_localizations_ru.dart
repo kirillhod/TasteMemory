@@ -246,9 +246,6 @@ class AppLocalizationsRu extends AppLocalizations {
   String get filterUnrated => 'Без оценки';
 
   @override
-  String get catalogSortButton => 'Сортировка';
-
-  @override
   String get catalogSortTitle => 'Сортировка товаров';
 
   @override

@@ -462,38 +462,23 @@ class _CatalogPageState extends ConsumerState<CatalogPage> {
                 ),
               ),
             ),
-            SizedBox(
-              height: 48,
-              child: Row(
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 4, 16, 0),
+              child: Wrap(
+                spacing: 8,
+                runSpacing: 4,
+                crossAxisAlignment: WrapCrossAlignment.center,
                 children: <Widget>[
-                  Expanded(
-                    child: SingleChildScrollView(
-                      scrollDirection: Axis.horizontal,
-                      padding: const EdgeInsets.only(left: 16),
-                      child: Row(
-                        children: <Widget>[
-                          for (final CatalogFilter option in CatalogFilter.values)
-                            Padding(
-                              padding: const EdgeInsets.only(right: 8),
-                              child: ChoiceChip(
-                                label: _filterChipLabel(l10n, option, filterCounts[option] ?? 0),
-                                selected: filter == option,
-                                onSelected: (_) =>
-                                    ref.read(catalogFilterProvider.notifier).set(option),
-                              ),
-                            ),
-                        ],
-                      ),
+                  for (final CatalogFilter option in CatalogFilter.values)
+                    ChoiceChip(
+                      label: _filterChipLabel(l10n, option, filterCounts[option] ?? 0),
+                      selected: filter == option,
+                      onSelected: (_) => ref.read(catalogFilterProvider.notifier).set(option),
                     ),
-                  ),
-                  Padding(
-                    padding: const EdgeInsets.fromLTRB(4, 0, 12, 0),
-                    child: ActionChip(
-                      avatar: const Icon(Icons.sort, size: 18),
-                      label: Text(l10n.catalogSortButton),
-                      tooltip: l10n.catalogSortTitle,
-                      onPressed: () => _showSortSheet(context, sort),
-                    ),
+                  IconButton(
+                    tooltip: l10n.catalogSortTitle,
+                    icon: const Icon(Icons.sort),
+                    onPressed: () => _showSortSheet(context, sort),
                   ),
                 ],
               ),
@@ -562,8 +547,9 @@ class _CatalogPageState extends ConsumerState<CatalogPage> {
 }
 
 Widget _filterChipLabel(AppLocalizations l10n, CatalogFilter option, int count) {
-  return Row(
-    mainAxisSize: MainAxisSize.min,
+  return Wrap(
+    spacing: 4,
+    crossAxisAlignment: WrapCrossAlignment.center,
     children: <Widget>[
       switch (option) {
         CatalogFilter.all => Text(l10n.filterAll),
@@ -572,18 +558,17 @@ Widget _filterChipLabel(AppLocalizations l10n, CatalogFilter option, int count) 
         CatalogFilter.neutral => _verdictFilterChip(VerdictValue.neutral, l10n.filterNeutral),
         CatalogFilter.unrated => Text(l10n.filterUnrated),
       },
-      const SizedBox(width: 4),
       Text(count.toString()),
     ],
   );
 }
 
 Widget _verdictFilterChip(VerdictValue value, String label) {
-  return Row(
-    mainAxisSize: MainAxisSize.min,
+  return Wrap(
+    spacing: 6,
+    crossAxisAlignment: WrapCrossAlignment.center,
     children: <Widget>[
       VerdictDot(value: value, size: 10),
-      const SizedBox(width: 6),
       Text(label),
     ],
   );

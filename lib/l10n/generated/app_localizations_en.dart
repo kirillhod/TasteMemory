@@ -243,9 +243,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get filterUnrated => 'No verdict';
 
   @override
-  String get catalogSortButton => 'Sort';
-
-  @override
   String get catalogSortTitle => 'Sort products';
 
   @override
