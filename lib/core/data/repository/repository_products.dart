@@ -380,6 +380,142 @@ mixin _ProductOps on _RepositoryCore {
     });
   }
 
+  /// Batch form of [deleteProductInContext] in one transaction; unknown refs
+  /// are ignored. Returns how many existing products were touched.
+  Future<int> deleteProductsInContext(
+    Iterable<String> refs, {
+    required Space space,
+    String? groupId,
+  }) async {
+    final List<String> unique = refs.toSet().toList(growable: false);
+    if (unique.isEmpty) {
+      return 0;
+    }
+    final String gid = space == Space.group
+        ? (groupId ?? _activeGroupIdFromSettings(await _settingsMap()) ?? '')
+        : '';
+    if (space == Space.group) {
+      await _ensureCanWriteGroupContext(gid);
+    }
+    final List<List<String>> chunks = <List<String>>[
+      for (int i = 0; i < unique.length; i += 400)
+        unique.sublist(i, i + 400 > unique.length ? unique.length : i + 400),
+    ];
+    final Set<String> removedPhotos = <String>{};
+    int touched = 0;
+    await db.transaction(() async {
+      final List<ProductRow> existing = <ProductRow>[];
+      for (final List<String> chunk in chunks) {
+        existing.addAll(
+          await (db.select(db.products)..where((t) => t.ref.isIn(chunk))).get(),
+        );
+      }
+      touched = existing.length;
+      if (touched == 0) {
+        return;
+      }
+      final List<ShoppingListRow> contextLists = await (db.select(db.shoppingLists)
+            ..where(
+              (t) => space == Space.personal
+                  ? t.space.equalsValue(Space.personal)
+                  : t.space.equalsValue(Space.group) & t.groupId.equals(gid),
+            ))
+          .get();
+      final List<String> listIds =
+          contextLists.map((ShoppingListRow l) => l.id).toList(growable: false);
+      for (final List<String> chunk in chunks) {
+        if (space == Space.personal) {
+          await (db.delete(db.verdicts)
+                ..where(
+                  (t) => t.productRef.isIn(chunk) & t.space.equalsValue(Space.personal),
+                ))
+              .go();
+          await (db.delete(db.productOrigins)
+                ..where(
+                  (t) => t.productRef.isIn(chunk) & t.space.equalsValue(Space.personal),
+                ))
+              .go();
+          await (db.delete(db.tryItems)..where((t) => t.productRef.isIn(chunk))).go();
+        } else {
+          await (db.delete(db.verdicts)
+                ..where(
+                  (t) =>
+                      t.productRef.isIn(chunk) &
+                      t.space.equalsValue(Space.group) &
+                      t.groupId.equals(gid),
+                ))
+              .go();
+          await (db.delete(db.productOrigins)
+                ..where(
+                  (t) =>
+                      t.productRef.isIn(chunk) &
+                      t.space.equalsValue(Space.group) &
+                      t.groupId.equals(gid),
+                ))
+              .go();
+        }
+        if (listIds.isNotEmpty) {
+          for (int i = 0; i < listIds.length; i += 400) {
+            final List<String> listChunk = listIds.sublist(
+              i,
+              i + 400 > listIds.length ? listIds.length : i + 400,
+            );
+            await (db.delete(db.shoppingListItems)
+                  ..where((t) => t.productRef.isIn(chunk) & t.listId.isIn(listChunk)))
+                .go();
+          }
+        }
+      }
+      final Set<String> referenced = <String>{};
+      for (final List<String> chunk in chunks) {
+        for (final VerdictRow row in await (db.select(db.verdicts)
+              ..where((t) => t.productRef.isIn(chunk)))
+            .get()) {
+          referenced.add(row.productRef);
+        }
+        for (final ProductOriginRow row in await (db.select(db.productOrigins)
+              ..where((t) => t.productRef.isIn(chunk)))
+            .get()) {
+          referenced.add(row.productRef);
+        }
+        for (final ShoppingItemRow row in await (db.select(db.shoppingListItems)
+              ..where((t) => t.productRef.isIn(chunk)))
+            .get()) {
+          referenced.add(row.productRef);
+        }
+        for (final TryRow row in await (db.select(db.tryItems)
+              ..where((t) => t.productRef.isIn(chunk)))
+            .get()) {
+          referenced.add(row.productRef);
+        }
+      }
+      final List<String> orphanRefs = <String>[
+        for (final ProductRow row in existing)
+          if (!referenced.contains(row.ref)) row.ref,
+      ];
+      for (int i = 0; i < orphanRefs.length; i += 400) {
+        final List<String> chunk = orphanRefs.sublist(
+          i,
+          i + 400 > orphanRefs.length ? orphanRefs.length : i + 400,
+        );
+        await (db.delete(db.productCodes)..where((t) => t.productRef.isIn(chunk))).go();
+        await (db.delete(db.products)..where((t) => t.ref.isIn(chunk))).go();
+      }
+      for (final ProductRow row in existing) {
+        if (!referenced.contains(row.ref)) {
+          final String? path = row.photoPath;
+          if (path != null && path.isNotEmpty) {
+            removedPhotos.add(path);
+          }
+        }
+      }
+    });
+    for (final String path in removedPhotos) {
+      await _removeOrphanPhoto(path);
+    }
+    return touched;
+  }
+
   Future<void> _removeOrphanPhoto(String? photoPath) async {
     if (photoPath == null || photoPath.isEmpty) {
       return;

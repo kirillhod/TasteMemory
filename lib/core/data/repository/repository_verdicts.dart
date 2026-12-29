@@ -62,6 +62,80 @@ mixin _VerdictOps on _RepositoryCore, _GroupOps {
     });
   }
 
+  /// Batch [putVerdict] for several products in one transaction. Existing
+  /// stars/note are kept when only the value changes; returns rows written.
+  Future<int> putVerdictsForProducts(
+    Iterable<String> productRefs, {
+    required Space space,
+    required VerdictValue value,
+    String? groupId,
+  }) async {
+    final List<String> unique = productRefs.toSet().toList(growable: false);
+    if (unique.isEmpty) {
+      return 0;
+    }
+    return db.transaction(() async {
+      final AuthorProfile me = await _requireProfile();
+      final String gid = await _resolveGroupId(space, groupId);
+      if (space == Space.group) {
+        await _ensureCanWriteGroup(me, gid);
+      }
+      final DateTime now = _now();
+      final int floor = await _versionFloor();
+      final Map<String, VerdictRow> prevByRef = <String, VerdictRow>{};
+      for (int i = 0; i < unique.length; i += 400) {
+        final List<String> chunk = unique.sublist(
+          i,
+          i + 400 > unique.length ? unique.length : i + 400,
+        );
+        final List<VerdictRow> rows = await (db.select(db.verdicts)
+              ..where(
+                (t) =>
+                    t.authorId.equals(me.id) &
+                    t.space.equalsValue(space) &
+                    t.groupId.equals(gid) &
+                    t.productRef.isIn(chunk),
+              ))
+            .get();
+        for (final VerdictRow row in rows) {
+          prevByRef[row.productRef] = row;
+        }
+      }
+      int written = 0;
+      for (final String ref in unique) {
+        final VerdictRow? prev = prevByRef[ref];
+        final int candidate = (prev?.version ?? 0) + 1;
+        final Verdict next = Verdict(
+          authorId: me.id,
+          productRef: ref,
+          space: space,
+          value: value,
+          stars: prev == null || prev.deleted ? null : prev.stars,
+          note: prev == null || prev.deleted ? null : prev.note,
+          updatedAt: now,
+          version: candidate > floor ? candidate : floor,
+          deleted: false,
+        );
+        await db
+            .into(db.verdicts)
+            .insertOnConflictUpdate(_verdictCompanion(next, groupId: gid));
+        written++;
+      }
+      for (int i = 0; i < unique.length; i += 400) {
+        final List<String> chunk = unique.sublist(
+          i,
+          i + 400 > unique.length ? unique.length : i + 400,
+        );
+        await (db.update(db.tryItems)
+              ..where(
+                (t) => t.productRef.isIn(chunk) & t.status.equalsValue(TryStatus.pending),
+              ))
+            .write(const TryItemsCompanion(status: Value<TryStatus>(TryStatus.done)));
+      }
+      return written;
+    });
+  }
+
   /// Tombstone (D3): the row stays with `deleted = true` and a higher version.
   Future<void> deleteVerdict({
     required String productRef,
@@ -162,6 +236,46 @@ mixin _VerdictOps on _RepositoryCore, _GroupOps {
         status: TryStatus.pending,
       ),
     );
+  }
+
+  /// Batch form of [addTryItem]: adds pending queue entries in one transaction.
+  Future<int> addTryItems(Iterable<String> productRefs) async {
+    final List<String> unique = productRefs.toSet().toList(growable: false);
+    if (unique.isEmpty) {
+      return 0;
+    }
+    return db.transaction(() async {
+      final Map<String, TryRow> existing = <String, TryRow>{};
+      for (int i = 0; i < unique.length; i += 400) {
+        final List<String> chunk = unique.sublist(
+          i,
+          i + 400 > unique.length ? unique.length : i + 400,
+        );
+        final List<TryRow> rows = await (db.select(db.tryItems)
+              ..where((t) => t.productRef.isIn(chunk)))
+            .get();
+        for (final TryRow row in rows) {
+          existing[row.productRef] = row;
+        }
+      }
+      final DateTime now = _now();
+      int added = 0;
+      for (final String ref in unique) {
+        final TryRow? row = existing[ref];
+        if (row != null && row.status == TryStatus.pending) {
+          continue;
+        }
+        await db.into(db.tryItems).insertOnConflictUpdate(
+          TryItemsCompanion.insert(
+            productRef: ref,
+            addedAt: row?.addedAt.toUtc() ?? now,
+            status: TryStatus.pending,
+          ),
+        );
+        added++;
+      }
+      return added;
+    });
   }
 
   /// Swipe "убрать": the product leaves the queue without a verdict.

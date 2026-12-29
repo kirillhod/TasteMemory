@@ -57,6 +57,24 @@ void main() {
       bob.repo.deleteProductInContext(p.ref, space: Space.group, groupId: group.groupId),
       throwsStateError,
     );
+    await expectLater(
+      bob.repo.putVerdictsForProducts(
+        <String>[p.ref],
+        space: Space.group,
+        value: VerdictValue.buy,
+        groupId: group.groupId,
+      ),
+      throwsStateError,
+    );
+    await expectLater(
+      bob.repo.deleteProductsInContext(
+        <String>[p.ref],
+        space: Space.group,
+        groupId: group.groupId,
+      ),
+      throwsStateError,
+    );
+    expect(await bob.repo.productByRef(p.ref), isNotNull);
     await bob.repo.setActiveSpace(Space.personal);
 
     // Owner restores editor; the newer timestamp wins over the older viewer.
