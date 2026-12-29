@@ -22,6 +22,7 @@ to it. Do not copy version numbers, test counts or feature lists into other docs
 | `docs/TEST_PLAN.md` | SPEC §6 edge cases → which test/device check verifies them. |
 | `docs/BACKLOG.md` | Everything not done yet: postponed, live-device checks, limitations. |
 | `CHANGELOG.md` | Concise release notes for each public version (detailed 0.x build/test log archived). |
+| `docs/RELEASE.md` | Release checklist + GitHub release-notes rules (short, user-facing, factual). |
 | `README.md` | Product page for users; links, never duplicates the above. |
 | `docs/archive/` | Historical only; never load by default. |
 
@@ -225,10 +226,9 @@ camera/notifications/SAF/LAN live-device only (SPEC §11); fakes in tests.
   approval; push only by owner. Tags `v<version>` on milestones.
 - Never commit: keys, keystore/jks, `key.properties`, `local.properties`, build artifacts,
   secrets, personal data. Group keys are app data on the device.
-- **Deliver to phone:** user-visible changes end with a version bump (`pubspec.yaml`
-  version+build and `kAppVersion` in `lib/core/app_info.dart`), analyze/test, build
-  split-per-abi + universal, copy `TasteMemory-<ver>-<abi|universal>.apk`,
-  `adb install -r` on the connected phone, launch/logcat check, commit + tag `v<ver>`.
+- **Release:** version bump (`pubspec.yaml` + `kAppVersion`), analyze/test, build
+  split-per-abi + universal, named APKs, `adb install -r`, launch/logcat check, commit,
+  tag `v<ver>`, GitHub release + assets: follow `docs/RELEASE.md` (notes rules too).
 - Docs: one fact — one document (see §1). Found a fact in two places → keep the owner,
   delete the copy or leave a link. New ADR only when a decision is not obvious from code
   or SPEC: concise decision / why / date / status in `docs/DECISIONS.md`; no release

@@ -44,7 +44,7 @@ release.
 
 ## Try it
 
-1. On first launch choose "Just me" (three taps) or "With a group".
+1. On first launch choose "Just me" (two taps) or "With a group" (create or join).
 2. Open **Scan**, point the camera at a barcode and add the product if it is new.
 3. Set your verdict on the product card — that is the whole core loop.
 4. Add something to **Try** and rate it later at home.
@@ -58,38 +58,6 @@ release.
   export files; there is no cloud sync.
 - **Distributed via GitHub Releases** — APKs are installed manually; there is no
   store listing yet.
-- **Some time-based and network cases depend on the device**: inexact reminders after
-  reboot can be delayed by OEM autostart settings; inverted (white-on-black) 2D codes
-  are not decoded; the hotspot fallback is not verified on routers with client
-  isolation. See [`docs/BACKLOG.md`](docs/BACKLOG.md) for the full list.
-
-## Build from source
-
-Requires Flutter 3.50.4 (Dart 3.14.4), JDK 21 and the Android SDK. Build with:
-
-```powershell
-flutter pub get
-flutter build apk --release --split-per-abi   # or: flutter build apk --release
-```
-
-The APKs appear in `build/app/outputs/flutter-apk/`. Without a local signing key
-(`android/key.properties`, not committed) release builds use the debug key: a local
-build cannot update over a GitHub Release APK, and a different signing key changes the
-device identity (`authorId`, see `docs/DECISIONS.md` ADR-048). See
-[`CONTRIBUTING.md`](CONTRIBUTING.md) for development and test commands.
-
-## Documentation
-
-- [docs/SPEC.md](docs/SPEC.md) — product specification
-- [CHANGELOG.md](CHANGELOG.md) — what changed in each version
-- [docs/DECISIONS.md](docs/DECISIONS.md) — binding decisions and open questions
-- [docs/BACKLOG.md](docs/BACKLOG.md) — open work and known limitations
-- [docs/TEST_PLAN.md](docs/TEST_PLAN.md) — edge cases and how they are verified
-- [docs/archive/](docs/archive/README.md) — historical documents
-- [CONTRIBUTING.md](CONTRIBUTING.md) — development, tests and pull requests
-- [SECURITY.md](SECURITY.md) — reporting security issues
-
-All project documentation is in English.
 
 ## License
 
