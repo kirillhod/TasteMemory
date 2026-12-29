@@ -103,4 +103,21 @@ void main() {
     };
     expect(primaries, hasLength(AppAccent.values.length));
   });
+
+  test('coral stays visibly pink next to terracotta', () {
+    double chroma(Color c) {
+      final double hi = math.max(c.r, math.max(c.g, c.b));
+      final double lo = math.min(c.r, math.min(c.g, c.b));
+      return hi - lo;
+    }
+
+    final ColorScheme coral = AppTheme.light(accent: AppAccent.coral).colorScheme;
+    final ColorScheme terracotta =
+        AppTheme.light(accent: AppAccent.terracotta).colorScheme;
+    // Coral keeps the seed's saturated pink container; terracotta's is pale orange.
+    expect(
+      chroma(coral.primaryContainer),
+      greaterThan(chroma(terracotta.primaryContainer) + 0.2),
+    );
+  });
 }

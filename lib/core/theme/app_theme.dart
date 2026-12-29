@@ -3,17 +3,32 @@ import 'package:material_ui/material_ui.dart';
 /// Curated accent palettes for Material 3 [ColorScheme.fromSeed]. Seeds are
 /// chosen to stay legible in both light and dark themes.
 enum AppAccent {
-  coral('coral', Color(0xFFF26D7A)),
+  coral('coral', Color(0xFFF26D7A), DynamicSchemeVariant.fidelity),
   forest('forest', Color(0xFF006D4E)),
   ocean('ocean', Color(0xFF1565C0)),
   plum('plum', Color(0xFF6A3D9A)),
   terracotta('terracotta', Color(0xFFB0512F)),
   graphite('graphite', Color(0xFF455A64));
 
-  const AppAccent(this.id, this.seed);
+  const AppAccent(
+    this.id,
+    this.seed, [
+    this.variant = DynamicSchemeVariant.tonalSpot,
+  ]);
 
   final String id;
   final Color seed;
+
+  /// Coral uses [DynamicSchemeVariant.fidelity] to keep its pink chroma; the
+  /// default tonal-spot mapping turns it into a brownish rose close to terracotta.
+  final DynamicSchemeVariant variant;
+
+  /// Material 3 colour scheme generated for this accent.
+  ColorScheme schemeFor(Brightness brightness) => ColorScheme.fromSeed(
+    seedColor: seed,
+    brightness: brightness,
+    dynamicSchemeVariant: variant,
+  );
 
   static AppAccent fromId(String? id) {
     for (final AppAccent accent in values) {
@@ -76,10 +91,7 @@ abstract final class AppTheme {
       _build(Brightness.dark, accent);
 
   static ThemeData _build(Brightness brightness, AppAccent accent) {
-    final ColorScheme colorScheme = ColorScheme.fromSeed(
-      seedColor: accent.seed,
-      brightness: brightness,
-    );
+    final ColorScheme colorScheme = accent.schemeFor(brightness);
     final ThemeData base = ThemeData(
       colorScheme: colorScheme,
       visualDensity: VisualDensity.standard,

@@ -74,8 +74,7 @@ class SettingsAccentChoice extends StatelessWidget {
   Widget build(BuildContext context) {
     final AppLocalizations l10n = AppLocalizations.of(context);
     final Brightness brightness = Theme.of(context).brightness;
-    final Color swatch =
-        ColorScheme.fromSeed(seedColor: accent.seed, brightness: brightness).primary;
+    final Color swatch = accent.schemeFor(brightness).primary;
     final String label = switch (accent) {
       AppAccent.coral => l10n.accentCoral,
       AppAccent.forest => l10n.accentForest,

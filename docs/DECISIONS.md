@@ -2044,15 +2044,20 @@ go to "Open questions". Do not repeat release notes here.
   round icons are still resized/cropped from the gradient PNG. `AppAccent` gains
   `coral` (`#F26D7A`, the gradient midpoint) as the default and `fromId` fallback
   (`AppTheme.light/dark`, `AppTheme.seedColor`, `app_accent` default); `forest`
-  remains an option and explicit stored accent ids keep working.
+  remains an option and explicit stored accent ids keep working. `coral` is generated
+  with `DynamicSchemeVariant.fidelity` (other accents keep `tonalSpot`) and the
+  settings swatch uses the same `AppAccent.schemeFor(brightness)` helper: tonal-spot
+  mapping collapsed the coral seed into a brownish rose almost identical to
+  terracotta (`#8F4A4F` vs `#8F4C35` light primary); fidelity keeps the pink chroma
+  (`#A83544` primary, `#F26D7A` light container).
 - **Why:** the old dark green read as cold and generic; the owner picked the coral
   gradient from palette explorations as warmer, more distinctive and food-related.
   Matching the default accent to the logo keeps the app and brand coherent.
 - **Consequences:** no schema, dependency or export changes (accent stays
   device-local). Appearance now shows six accent chips. `flutter gen-l10n` after the
-  new `accentCoral` ARB key; tests updated (`app_theme_test`,
-  `settings_appearance_test`); goldens regenerated for the new default accent.
-  Re-run `tool/generate_icons.ps1` after any logo change.
+  new `accentCoral` ARB key; tests updated (`app_theme_test` including a coral vs
+  terracotta chroma check, `settings_appearance_test`); goldens regenerated for the
+  new default accent. Re-run `tool/generate_icons.ps1` after any logo change.
 
 ## Open questions
 
