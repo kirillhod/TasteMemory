@@ -1744,6 +1744,12 @@ class AppLocalizationsRu extends AppLocalizations {
   }
 
   @override
+  String get settingsRepo => 'Исходный код';
+
+  @override
+  String get settingsRepoOpenFailed => 'Не удалось открыть ссылку';
+
+  @override
   String get settingsLicenses => 'Лицензии открытого ПО';
 
   @override

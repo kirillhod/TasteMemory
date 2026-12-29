@@ -3100,6 +3100,18 @@ abstract class AppLocalizations {
   /// **'TasteMemory {version} · works offline, no accounts, no servers'**
   String settingsVersion(String version);
 
+  /// No description provided for @settingsRepo.
+  ///
+  /// In en, this message translates to:
+  /// **'Source code'**
+  String get settingsRepo;
+
+  /// No description provided for @settingsRepoOpenFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not open the link'**
+  String get settingsRepoOpenFailed;
+
   /// No description provided for @settingsLicenses.
   ///
   /// In en, this message translates to:

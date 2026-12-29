@@ -1749,6 +1749,12 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get settingsRepo => 'Source code';
+
+  @override
+  String get settingsRepoOpenFailed => 'Could not open the link';
+
+  @override
   String get settingsLicenses => 'Open source licenses';
 
   @override

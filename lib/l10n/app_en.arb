@@ -997,6 +997,8 @@
       }
     }
   },
+  "settingsRepo": "Source code",
+  "settingsRepoOpenFailed": "Could not open the link",
   "settingsLicenses": "Open source licenses",
   "settingsLicensesSubtitle": "Apache-2.0 and third-party libraries",
   "settingsLicenseLegalese": "© 2026 Khodyrev Kirill · Apache License 2.0",

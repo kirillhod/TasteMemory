@@ -10,6 +10,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:tastememory/core/data/tastememory_repository.dart';
 import 'package:tastememory/core/files/device_identity.dart';
+import 'package:tastememory/core/files/external_link.dart';
 import 'package:tastememory/core/files/gallery_image_picker.dart';
 import 'package:tastememory/core/files/invite_link.dart';
 import 'package:tastememory/core/files/opened_file.dart';
@@ -230,6 +231,21 @@ class FakeShareGateway implements ShareGateway {
   }
 }
 
+class FakeExternalLinkGateway implements ExternalLinkGateway {
+  final List<String> openedUrls = <String>[];
+  Object? nextError;
+
+  @override
+  Future<void> openUrl(String url) async {
+    openedUrls.add(url);
+    final Object? error = nextError;
+    if (error != null) {
+      nextError = null;
+      throw error;
+    }
+  }
+}
+
 class FakeGalleryImagePicker implements GalleryImagePicker {
   String? nextPath;
   int calls = 0;
@@ -437,6 +453,7 @@ class TestHarness {
   FakePhotoPicker photos = FakePhotoPicker();
   FakeOpenedFileGateway openedFiles = FakeOpenedFileGateway();
   FakeShareGateway share = FakeShareGateway();
+  FakeExternalLinkGateway externalLinks = FakeExternalLinkGateway();
   FakeInviteLinkGateway inviteLinks = FakeInviteLinkGateway();
   FakeGalleryImagePicker gallery = FakeGalleryImagePicker();
   FakeImageCodeDecoder imageDecoder = FakeImageCodeDecoder();
@@ -487,6 +504,7 @@ List<Override> harnessOverrides(
     photoPickerProvider.overrideWithValue(h.photos),
     openedFileGatewayProvider.overrideWithValue(h.openedFiles),
     shareGatewayProvider.overrideWithValue(h.share),
+    externalLinkGatewayProvider.overrideWithValue(h.externalLinks),
     inviteLinkGatewayProvider.overrideWithValue(h.inviteLinks),
     galleryImagePickerProvider.overrideWithValue(h.gallery),
     imageCodeDecoderProvider.overrideWithValue(h.imageDecoder),

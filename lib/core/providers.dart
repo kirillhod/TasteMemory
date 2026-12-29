@@ -11,6 +11,7 @@ import 'data/tastememory_repository.dart';
 import 'data/setting_keys.dart';
 import 'data/view_models.dart';
 import 'db/app_database.dart';
+import 'files/external_link.dart';
 import 'files/file_transfer.dart';
 import 'files/gallery_image_picker.dart';
 import 'files/invite_link.dart';
@@ -71,6 +72,10 @@ final Provider<InviteLinkGateway> inviteLinkGatewayProvider =
 /// Native system share sheet (invite link).
 final Provider<ShareGateway> shareGatewayProvider =
     Provider<ShareGateway>((Ref ref) => const MethodChannelShareGateway());
+
+/// External http(s) links (repository) opened in the system browser.
+final Provider<ExternalLinkGateway> externalLinkGatewayProvider =
+    Provider<ExternalLinkGateway>((Ref ref) => const MethodChannelExternalLinkGateway());
 
 /// System gallery image picker for decoding barcodes/QR from pictures.
 final Provider<GalleryImagePicker> galleryImagePickerProvider =

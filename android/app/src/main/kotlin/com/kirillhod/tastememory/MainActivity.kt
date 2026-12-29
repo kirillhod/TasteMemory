@@ -126,6 +126,15 @@ class MainActivity : FlutterActivity() {
                 }
             }
 
+        // External http(s) links (repository) in the system browser.
+        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, LINK_CHANNEL)
+            .setMethodCallHandler { call, result ->
+                when (call.method) {
+                    "openUrl" -> openUrl(call.argument<String>("url"), result)
+                    else -> result.notImplemented()
+                }
+            }
+
         // Deep link receiver for tastememory://invite?... links.
         val linkChannel = MethodChannel(flutterEngine.dartExecutor.binaryMessenger, INVITE_CHANNEL)
         inviteChannel = linkChannel
@@ -169,6 +178,25 @@ class MainActivity : FlutterActivity() {
             result.success(true)
         } catch (error: Exception) {
             result.error("shareFailed", error.message ?: "Cannot open share sheet", null)
+        }
+    }
+
+    private fun openUrl(url: String?, result: MethodChannel.Result) {
+        if (url.isNullOrBlank()) {
+            result.error("invalidArgs", "URL is empty", null)
+            return
+        }
+        val uri = Uri.parse(url)
+        val scheme = uri.scheme?.lowercase()
+        if (scheme != "http" && scheme != "https") {
+            result.error("invalidArgs", "Only http(s) links can be opened", null)
+            return
+        }
+        try {
+            startActivity(Intent(Intent.ACTION_VIEW, uri))
+            result.success(true)
+        } catch (error: Exception) {
+            result.error("linkFailed", error.message ?: "Cannot open link", null)
         }
     }
 
@@ -370,6 +398,7 @@ class MainActivity : FlutterActivity() {
         const val HOTSPOT_CHANNEL = "com.kirillhod.tastememory/hotspot"
         const val OPEN_FILE_CHANNEL = "com.kirillhod.tastememory/open_file"
         const val SHARE_CHANNEL = "com.kirillhod.tastememory/share"
+        const val LINK_CHANNEL = "com.kirillhod.tastememory/links"
         const val INVITE_CHANNEL = "com.kirillhod.tastememory/invite"
         const val HOTSPOT_PERMISSION_REQUEST = 4107
 

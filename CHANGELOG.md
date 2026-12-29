@@ -4,6 +4,12 @@ Release notes for TasteMemory. The detailed pre-1.0 development history (per-bui
 records, test counts and APK notes) is archived in
 [`docs/archive/CHANGELOG-0.x.md`](docs/archive/CHANGELOG-0.x.md).
 
+## 1.1.3 — 2026-12-29
+
+- Settings → About now has a "Source code" entry that opens the public GitHub
+  repository in the system browser. The link is opened only on tap; the app stays
+  offline-first.
+
 ## 1.1.2 — 2026-12-29
 
 - Products filters are now a single compact chip showing the active filter and its

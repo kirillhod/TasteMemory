@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/app_info.dart';
+import '../../core/providers.dart';
 import '../../core/ui/readable_width.dart';
 import '../../l10n/generated/app_localizations.dart';
 import 'licenses_screen.dart';
@@ -48,6 +49,15 @@ class AboutSettingsScreen extends ConsumerWidget {
                 ),
               ),
               const Divider(height: 24),
+              ListTile(
+                contentPadding: EdgeInsets.zero,
+                leading: const Icon(Icons.code),
+                title: Text(l10n.settingsRepo),
+                subtitle: Text(kRepoUrl),
+                trailing: const Icon(Icons.open_in_new),
+                onTap: () => _openRepo(context, ref, l10n),
+              ),
+              const Divider(height: 24),
               // Open Food Facts attribution (ODbL) — always present (S7).
               Card(
                 margin: EdgeInsets.zero,
@@ -79,5 +89,18 @@ class AboutSettingsScreen extends ConsumerWidget {
         ),
       ),
     );
+  }
+
+  Future<void> _openRepo(
+    BuildContext context,
+    WidgetRef ref,
+    AppLocalizations l10n,
+  ) async {
+    final ScaffoldMessengerState messenger = ScaffoldMessenger.of(context);
+    try {
+      await ref.read(externalLinkGatewayProvider).openUrl(kRepoUrl);
+    } on Object {
+      messenger.showSnackBar(SnackBar(content: Text(l10n.settingsRepoOpenFailed)));
+    }
   }
 }

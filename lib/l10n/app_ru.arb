@@ -744,6 +744,8 @@
   "@settingsVersion": {
     "placeholders": { "version": { "type": "String" } }
   },
+  "settingsRepo": "Исходный код",
+  "settingsRepoOpenFailed": "Не удалось открыть ссылку",
   "settingsLicenses": "Лицензии открытого ПО",
   "settingsLicensesSubtitle": "Apache-2.0 и сторонние библиотеки",
   "settingsLicenseLegalese": "© 2026 Khodyrev Kirill · Apache License 2.0",
