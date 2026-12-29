@@ -9,8 +9,7 @@ tables → targeted grep by symbol**. Canon: `docs/SPEC.md`. Last verified: 2026
 2. This file — routing "task → files".
 3. Needed sections of `docs/SPEC.md` and/or one ADR from `docs/DECISIONS.md`.
 4. Sources §2/§4; grep usages before editing.
-5. Open work/limitations only: `docs/BACKLOG.md`. `docs/archive/` is historical — load
-   only when a task asks about history.
+5. Open work/limitations only: `docs/BACKLOG.md`. `docs/archive/` is historical.
 
 **Do not read whole** (grep, or `read` matching ranges only):
 - generated: `lib/core/models/*.freezed.dart`, `*.g.dart`, `lib/core/db/app_database.g.dart`,
@@ -57,8 +56,8 @@ tables → targeted grep by symbol**. Canon: `docs/SPEC.md`. Last verified: 2026
 | Screen / flow | File(s) | Notes |
 |---|---|---|
 | Root, navigation | `lib/main.dart`, `lib/app.dart`, `shell/home_shell.dart`, `core/ui/window_size.dart` | Splash → Onboarding → HomeShell; 5-tab `IndexedStack`; compact bottom bar, medium/expanded rail (ADR-069); camera policy ADR-027 |
-| S0 Onboarding | `onboarding/onboarding_screen.dart` | 3 taps to "Just me"; "With group" → `CreateGroupScreen`; backup import → preview (ADR-048) |
-| S1/S5 Products/Personal | `catalog/presentation/catalog_page.dart`, `catalog/domain/catalog_view.dart` | `buildCatalog`, `CatalogRow`, `CatalogFilter`, `isStaleAuthor` (> 24 h) |
+| S0 Onboarding | `onboarding/onboarding_screen.dart`, `group/group_start_screen.dart` | 2 steps, 2 taps to "Just me"; "With a group" → create/join choice, leaving → Personal; no in-onboarding notification request (ADR-083); backup import → preview (ADR-048) |
+| S1/S5 Products/Personal | `catalog/presentation/catalog_page.dart`, `catalog/domain/catalog_view.dart` | `buildCatalog`, `CatalogRow`, `CatalogFilter` (incl. unrated), `CatalogSort`, `countCatalogFilters`; first-product FTUE; selection/bulk actions (ADR-083); `isStaleAuthor` (> 24 h) |
 | S2 Scanner | `scanner/presentation/scanner_tab.dart`, `unknown_product_screen.dart`, `widgets/{manual_code_dialog,scanner_overlay}.dart`; `scanner/domain/{scan_formats,scan_debounce,scan_code,scanner_wake_policy}.dart`; `scanner/application/{scanner_providers,startup_channel}.dart` | `_onDetect` → `pickScannedCode` → `ScanDebouncer` → `resolveBarcode`; camera policy ADR-027; `UnknownProductScreen` = S3c/D5 |
 | S3 Product card | `verdict/presentation/product_card_screen.dart`, `product_card/*`, `manual/product_edit_screen.dart` | `_put`, `_delete` (D3), `_lock` (D2), `_toggleTry`, `_mergeInto` (D4), edit incl. `deleteProduct` (ADR-038); parts `_VerdictEditor`/`_ProductDetailsCard`/`_FamilyOpinion`; states (a)/(b) |
 | S8 Manual add / edit | `manual/manual_add_screen.dart`, `manual/product_edit_screen.dart` | pops `productRef`; optional photo; duplicate hint; edit name/brand/photo |

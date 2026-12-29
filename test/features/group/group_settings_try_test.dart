@@ -81,7 +81,7 @@ void main() {
       final List<TextField> fields = tester.widgetList<TextField>(find.byType(TextField)).toList();
       expect(fields[0].controller!.text, 'Group');
       expect(fields[1].controller!.text, '👥');
-      expect(fields[2].controller!.text, 'Я');
+      expect(fields[2].controller!.text, 'Me');
       expect(fields[3].controller!.text, '🙂');
 
       await tester.enterText(find.byType(TextField).at(0), 'Наша семья');

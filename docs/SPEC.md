@@ -113,8 +113,8 @@ verdict is written.
 
 | ID | Screen | Essence |
 |---|---|---|
-| S0 | Onboarding | Value in one phrase → permissions (camera required, notifications optional) → "Just me / With family" (skippable) |
-| S1 | Products | Space switch, search, filters (🟢/🔴/⚪/all), row: photo+name+my dot+family aggregate |
+| S0 | Onboarding | Two steps: value + how it works → "Just me / With a group / Import backup" (skippable; "With a group" offers create or join; leaving without a group falls back to Personal). Camera is requested on first scan; notifications are optional and requested later in context ("To try") |
+| S1 | Products | Space switch, search (name/brand/code/note, all tokens), filters (🟢/🔴/⚪/no verdict/all with counts), sort (name/recently added/recently rated/my stars), long-press or Select → bulk verdict / To try / delete; row: photo+name+my dot+family aggregate; empty tab shows a dismissible first-product guide |
 | S2 | Scanner | Fullscreen, fixed formats, torch, tap-focus, zoom, duplicate debounce; "Can't scan? Enter code / manually"; group QR → route to join |
 | S3 | Product card | 3 states: (a) my verdict exists — banner+stars+note+family opinions+lock; (b) no verdict — 3 verdict buttons + "try"; (c) unknown — quick add, OFF async, prefix 2 → binding, DataMatrix → GTIN silently; expandable OFF details (ingredients, allergens, weight, category, manufacturer, place of manufacture) |
 | S4 | Try | List of unrated items, swipe to rate/remove, inexact evening reminder → S3b |
@@ -146,10 +146,13 @@ shop and sees "Dad 🟢 buy the strawberry one". Fully offline.
 
 ## 5. ACCEPTANCE CRITERIA (each one verifiable)
 
-- S0: no network/account; camera denial → manual path works; notification denial does
-  not block; "just me" ≤ 3 taps to S1.
+- S0: no network/account; camera denial → manual path works; onboarding never asks for
+  notifications and their denial does not block; "just me" ≤ 3 taps to S1; "with a
+  group" offers create and join, and leaving it falls back to Personal.
 - S1: search over 1000 products < 200 ms; verdict is written to the active space; camera
-  is warm.
+  is warm; sort/filter persist or reset as specified; bulk actions respect the active
+  context and are unavailable in read-only groups; the first-product guide can be
+  dismissed for good.
 - S2: decodes EAN-13/8, UPC-A/E, DataMatrix, QR; ignores others; first decode < 1 s;
   repeat of the same code < 2 s → one card; manual input validates the check digit;
   fully offline; group QR → join, not a product card.

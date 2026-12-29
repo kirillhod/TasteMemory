@@ -1997,6 +1997,34 @@ go to "Open questions". Do not repeat release notes here.
   `locale_test`, `group_settings_try_test` (language/notifications), reminder and
   accessibility matrices.
 
+## ADR-083. FTUE: two-step onboarding, deferred notifications, first-product guide, catalog sort/filter and bulk actions (2026-12-29)
+
+- **Status:** accepted (owner decision; updates SPEC S0/S1).
+- **Decision:** (1) Onboarding is two steps: value + "how it works" (with a note that
+  camera access is requested on the first scan and notifications are optional later) →
+  "Just me / With a group / Import backup"; "Just me" is 2 taps, Skip finishes with
+  defaults; notifications are requested only in context (Try banner / reminder
+  settings). (2) "With a group" opens a start screen with Create group / Join group
+  (QR/link/file); leaving it before a group exists switches the default and active
+  space back to Personal and lands on Products with the first-product guide. (3) An
+  empty Products tab shows a dismissible first-product guide (how it works, Scan,
+  Add manually, Later); dismissal is stored locally (`ftue_first_product_dismissed`,
+  never exported) and the guide hides automatically once a product exists.
+  (4) Catalog sort (name / recently added / recently rated / my stars) is persisted
+  locally (`catalog_sort`); filter adds "No verdict" and per-chip counts for the
+  current space + search; search is tokenized, case-insensitive, folds ё→е and matches
+  my verdict note. (5) Bulk mode (long-press or Select) offers Verdict (keeps existing
+  stars/note), To try and Delete in the active writable context; batch repository
+  methods run one transaction and reuse single-action semantics (read-only groups
+  rejected, unknown refs ignored on delete, photos of orphaned products removed).
+- **Why:** fewer early steps and a premature permission prompt; joining a group is as
+  important as creating one; the empty tab had no path to the first product; the
+  catalog needed clustering tools and safe multi-select at personal scale.
+- **Consequences:** no schema or dependency changes; new local setting keys only.
+  Tests: `onboarding_test`, `ftue_first_product_test`, `catalog_view_test`,
+  `catalog_sort_filter_test`, `catalog_bulk_test`, `batch_operations_test`,
+  `group_roles_test`.
+
 ## Open questions
 
 No open questions. Closed ones (Q1–Q11) are in

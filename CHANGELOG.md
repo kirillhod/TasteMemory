@@ -4,6 +4,19 @@ Release notes for TasteMemory. The detailed pre-1.0 development history (per-bui
 records, test counts and APK notes) is archived in
 [`docs/archive/CHANGELOG-0.x.md`](docs/archive/CHANGELOG-0.x.md).
 
+## 1.1.0 — 2026-12-29
+
+- **Onboarding & first-product FTUE (ADR-083):** two-step onboarding (value + how it
+  works → choice); "Just me" in 2 taps; "With a group" offers create or join and
+  falls back to Personal if left before a group exists; notifications are no longer
+  requested in onboarding — enable them from the "To try" banner or reminder settings.
+  The empty Products tab shows a first-product guide (Scan / Add manually / Later).
+- **Products catalog:** sort by name, recently added, recently rated or my stars
+  (persisted); "No verdict" filter and per-chip counts; tokenized search by name,
+  brand, code or my note; reset action for empty results.
+- **Bulk actions:** long-press or Select in Products → set verdict, add to "To try" or
+  delete selected products in the active writable space (read-only groups excluded).
+
 ## 1.0.0 — 2026-12-28
 
 First public release. TasteMemory is an offline-first Android app: your verdicts,
