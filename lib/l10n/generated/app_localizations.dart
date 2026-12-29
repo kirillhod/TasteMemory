@@ -521,6 +521,12 @@ abstract class AppLocalizations {
   /// **'No verdict'**
   String get filterUnrated;
 
+  /// No description provided for @catalogFilterTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Filter by verdict'**
+  String get catalogFilterTitle;
+
   /// No description provided for @catalogSortTitle.
   ///
   /// In en, this message translates to:

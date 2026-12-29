@@ -114,7 +114,7 @@ verdict is written.
 | ID | Screen | Essence |
 |---|---|---|
 | S0 | Onboarding | Two steps: value + how it works → "Just me / With a group / Import backup" (skippable; "With a group" offers create or join; leaving without a group falls back to Personal). Camera is requested on first scan; notifications are optional and requested later in context ("To try") |
-| S1 | Products | Space switch, search (name/brand/code/note, all tokens), filters (🟢/🔴/⚪/no verdict/all with counts), sort (name/recently added/recently rated/my stars), long-press or Select → bulk verdict / To try / delete; row: photo+name+my dot+family aggregate; empty tab shows a dismissible first-product guide |
+| S1 | Products | Space switch, search (name/brand/code/note, all tokens), filter chip with count (bottom sheet: all/🟢/🔴/⚪/no verdict with counts), sort (name/recently added/recently rated/my stars), long-press or Select → bulk verdict / To try / delete; row: photo+name+my dot+family aggregate; empty tab shows a dismissible first-product guide |
 | S2 | Scanner | Fullscreen, fixed formats, torch, tap-focus, zoom, duplicate debounce; "Can't scan? Enter code / manually"; group QR → route to join |
 | S3 | Product card | 3 states: (a) my verdict exists — banner+stars+note+family opinions+lock; (b) no verdict — 3 verdict buttons + "try"; (c) unknown — quick add, OFF async, prefix 2 → binding, DataMatrix → GTIN silently; expandable OFF details (ingredients, allergens, weight, category, manufacturer, place of manufacture) |
 | S4 | Try | List of unrated items, swipe to rate/remove, inexact evening reminder → S3b |

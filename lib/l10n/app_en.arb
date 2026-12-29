@@ -108,6 +108,7 @@
   "filterNever": "Never",
   "filterNeutral": "Neutral",
   "filterUnrated": "No verdict",
+  "catalogFilterTitle": "Filter by verdict",
   "catalogSortTitle": "Sort products",
   "catalogSortName": "By name",
   "catalogSortNewest": "Recently added",

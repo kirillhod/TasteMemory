@@ -1,7 +1,7 @@
 name: tastememory
 description: "TasteMemory — personal taste memory for store products."
 publish_to: 'none'
-version: 1.1.1+81
+version: 1.1.2+82
 
 environment:
   sdk: ^3.14.4

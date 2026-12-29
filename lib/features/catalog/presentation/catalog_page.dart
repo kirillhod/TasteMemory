@@ -57,6 +57,50 @@ class _CatalogPageState extends ConsumerState<CatalogPage> {
     ref.read(catalogFilterProvider.notifier).set(CatalogFilter.all);
   }
 
+  Future<void> _showFilterSheet(
+    CatalogFilter current,
+    Map<CatalogFilter, int> counts,
+  ) async {
+    final AppLocalizations l10n = AppLocalizations.of(context);
+    final CatalogFilter? selected = await showModalBottomSheet<CatalogFilter>(
+      context: context,
+      builder: (BuildContext sheetContext) {
+        final ThemeData sheetTheme = Theme.of(sheetContext);
+        return SafeArea(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: <Widget>[
+              Padding(
+                padding: const EdgeInsets.fromLTRB(24, 16, 24, 8),
+                child: Text(
+                  l10n.catalogFilterTitle,
+                  style: sheetTheme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700),
+                ),
+              ),
+              for (final CatalogFilter option in CatalogFilter.values)
+                ListTile(
+                  leading: Icon(
+                    option == current
+                        ? Icons.radio_button_checked
+                        : Icons.radio_button_unchecked,
+                  ),
+                  title: Text(_filterName(l10n, option)),
+                  trailing: Text('${counts[option] ?? 0}'),
+                  selected: option == current,
+                  onTap: () => Navigator.of(sheetContext).pop(option),
+                ),
+              const SizedBox(height: 8),
+            ],
+          ),
+        );
+      },
+    );
+    if (selected != null && selected != current) {
+      ref.read(catalogFilterProvider.notifier).set(selected);
+    }
+  }
+
   Future<void> _showSortSheet(BuildContext context, CatalogSort current) async {
     final AppLocalizations l10n = AppLocalizations.of(context);
     final CatalogSort? selected = await showModalBottomSheet<CatalogSort>(
@@ -463,18 +507,24 @@ class _CatalogPageState extends ConsumerState<CatalogPage> {
               ),
             ),
             Padding(
-              padding: const EdgeInsets.fromLTRB(16, 4, 16, 0),
-              child: Wrap(
-                spacing: 8,
-                runSpacing: 4,
-                crossAxisAlignment: WrapCrossAlignment.center,
+              padding: const EdgeInsets.fromLTRB(16, 4, 8, 0),
+              child: Row(
                 children: <Widget>[
-                  for (final CatalogFilter option in CatalogFilter.values)
-                    ChoiceChip(
-                      label: _filterChipLabel(l10n, option, filterCounts[option] ?? 0),
-                      selected: filter == option,
-                      onSelected: (_) => ref.read(catalogFilterProvider.notifier).set(option),
+                  Expanded(
+                    child: Align(
+                      alignment: Alignment.centerLeft,
+                      child: ActionChip(
+                        avatar: _filterAvatar(filter),
+                        label: Text(
+                          '${_filterName(l10n, filter)} · ${filterCounts[filter] ?? 0}',
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                        tooltip: l10n.catalogFilterTitle,
+                        onPressed: () => _showFilterSheet(filter, filterCounts),
+                      ),
                     ),
+                  ),
                   IconButton(
                     tooltip: l10n.catalogSortTitle,
                     icon: const Icon(Icons.sort),
@@ -546,32 +596,24 @@ class _CatalogPageState extends ConsumerState<CatalogPage> {
   }
 }
 
-Widget _filterChipLabel(AppLocalizations l10n, CatalogFilter option, int count) {
-  return Wrap(
-    spacing: 4,
-    crossAxisAlignment: WrapCrossAlignment.center,
-    children: <Widget>[
-      switch (option) {
-        CatalogFilter.all => Text(l10n.filterAll),
-        CatalogFilter.buy => _verdictFilterChip(VerdictValue.buy, l10n.filterBuy),
-        CatalogFilter.never => _verdictFilterChip(VerdictValue.never, l10n.filterNever),
-        CatalogFilter.neutral => _verdictFilterChip(VerdictValue.neutral, l10n.filterNeutral),
-        CatalogFilter.unrated => Text(l10n.filterUnrated),
-      },
-      Text(count.toString()),
-    ],
-  );
+String _filterName(AppLocalizations l10n, CatalogFilter option) {
+  return switch (option) {
+    CatalogFilter.all => l10n.filterAll,
+    CatalogFilter.buy => l10n.filterBuy,
+    CatalogFilter.never => l10n.filterNever,
+    CatalogFilter.neutral => l10n.filterNeutral,
+    CatalogFilter.unrated => l10n.filterUnrated,
+  };
 }
 
-Widget _verdictFilterChip(VerdictValue value, String label) {
-  return Wrap(
-    spacing: 6,
-    crossAxisAlignment: WrapCrossAlignment.center,
-    children: <Widget>[
-      VerdictDot(value: value, size: 10),
-      Text(label),
-    ],
-  );
+Widget _filterAvatar(CatalogFilter option) {
+  return switch (option) {
+    CatalogFilter.all => const Icon(Icons.filter_list, size: 18),
+    CatalogFilter.buy => const VerdictDot(value: VerdictValue.buy, size: 12),
+    CatalogFilter.never => const VerdictDot(value: VerdictValue.never, size: 12),
+    CatalogFilter.neutral => const VerdictDot(value: VerdictValue.neutral, size: 12),
+    CatalogFilter.unrated => const Icon(Icons.radio_button_unchecked, size: 16),
+  };
 }
 
 String _sortLabel(AppLocalizations l10n, CatalogSort sort) {

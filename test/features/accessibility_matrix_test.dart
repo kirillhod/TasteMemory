@@ -103,7 +103,10 @@ void main() {
               await unmountApp(tester);
             }
 
-            await checkScreen(const CatalogPage(), visibleText: l10n.filterAll);
+            await checkScreen(
+              const CatalogPage(),
+              visibleText: '${l10n.filterAll} · 1',
+            );
             await checkScreen(
               ProductCardScreen(productRef: product.ref),
               visibleText: l10n.cardMyVerdict,

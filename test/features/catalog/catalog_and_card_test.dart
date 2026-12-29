@@ -56,12 +56,16 @@ void main() {
       expect(_rowDot(VerdictValue.never), findsOneWidget);
 
       // Filter "Never": only "Кефир" remains.
+      await tester.tap(find.byTooltip('Filter by verdict'));
+      await tester.pumpAndSettle();
       await tester.tap(find.text('Never'));
       await tester.pumpAndSettle();
       expect(find.text('Кефир'), findsOneWidget);
       expect(find.text('Йогурт клубничный'), findsNothing);
 
       // Filter "All" again.
+      await tester.tap(find.byTooltip('Filter by verdict'));
+      await tester.pumpAndSettle();
       await tester.tap(find.text('All'));
       await tester.pumpAndSettle();
       expect(find.text('Йогурт клубничный'), findsOneWidget);
@@ -199,9 +203,13 @@ void main() {
       expect(find.text('Йогурт без вердикта'), findsOneWidget);
 
       // Verdict filters exclude it, "Все" shows it again.
+      await tester.tap(find.byTooltip('Filter by verdict'));
+      await tester.pumpAndSettle();
       await tester.tap(find.text('Never'));
       await tester.pumpAndSettle();
       expect(find.text('Йогурт без вердикта'), findsNothing);
+      await tester.tap(find.byTooltip('Filter by verdict'));
+      await tester.pumpAndSettle();
       await tester.tap(find.text('All'));
       await tester.pumpAndSettle();
       expect(find.text('Йогурт без вердикта'), findsOneWidget);

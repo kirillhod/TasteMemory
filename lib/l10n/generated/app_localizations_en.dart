@@ -243,6 +243,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get filterUnrated => 'No verdict';
 
   @override
+  String get catalogFilterTitle => 'Filter by verdict';
+
+  @override
   String get catalogSortTitle => 'Sort products';
 
   @override

@@ -4,6 +4,12 @@ Release notes for TasteMemory. The detailed pre-1.0 development history (per-bui
 records, test counts and APK notes) is archived in
 [`docs/archive/CHANGELOG-0.x.md`](docs/archive/CHANGELOG-0.x.md).
 
+## 1.1.2 — 2026-12-29
+
+- Products filters are now a single compact chip showing the active filter and its
+  count (e.g. "All · 17"); tapping it opens a bottom sheet with all verdict filters and
+  counts. Sorting stays a compact icon next to it, so the filter row takes one line.
+
 ## 1.1.1 — 2026-12-29
 
 - Fixed the Products filter row layout on narrow phones: filter chips now wrap onto

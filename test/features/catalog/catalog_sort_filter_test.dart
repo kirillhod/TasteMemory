@@ -49,7 +49,8 @@ void main() {
     await settleDatabase(tester);
 
     expect(visibleNames(tester), <String>['Alpha', 'Beta', 'Gamma']);
-    expect(find.text('No verdict'), findsOneWidget);
+    expect(find.text('All · 3'), findsOneWidget);
+    expect(find.byTooltip('Filter by verdict'), findsOneWidget);
 
     // Sort by my stars: Beta (5) → Alpha (3) → Gamma (unrated).
     await tester.tap(find.byTooltip('Sort products'));
@@ -70,14 +71,14 @@ void main() {
     expect(visibleNames(tester), <String>['Beta', 'Gamma', 'Alpha']);
 
     // Filter "No verdict" shows only Gamma.
-    await tester.ensureVisible(find.text('No verdict'));
+    await tester.tap(find.byTooltip('Filter by verdict'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('No verdict'));
     await tester.pumpAndSettle();
     expect(visibleNames(tester), <String>['Gamma']);
 
     // Search matches my verdict note, together with the active filter reset.
-    await tester.ensureVisible(find.text('All'));
+    await tester.tap(find.byTooltip('Filter by verdict'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('All'));
     await tester.pumpAndSettle();

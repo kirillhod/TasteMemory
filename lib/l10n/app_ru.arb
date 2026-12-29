@@ -93,6 +93,7 @@
   "filterNever": "Не беру",
   "filterNeutral": "Нейтрально",
   "filterUnrated": "Без оценки",
+  "catalogFilterTitle": "Фильтр по вердикту",
   "catalogSortTitle": "Сортировка товаров",
   "catalogSortName": "По названию",
   "catalogSortNewest": "Недавно добавленные",
