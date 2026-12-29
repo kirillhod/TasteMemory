@@ -4,6 +4,8 @@ import 'package:tastememory/core/data/setting_keys.dart';
 import 'package:tastememory/core/models/models.dart';
 import 'package:tastememory/core/sync_core/export_format.dart';
 import 'package:tastememory/features/group/create_group_screen.dart';
+import 'package:tastememory/features/group/group_start_screen.dart';
+import 'package:tastememory/features/group/join_qr_screen.dart';
 import 'package:tastememory/features/onboarding/onboarding_screen.dart';
 
 import '../../support/test_harness.dart';
@@ -11,7 +13,7 @@ import '../../support/test_harness.dart';
 void main() {
   setUpAll(setUpTestHarness);
 
-  testWidgets('"Только я" walks the three steps and finishes in exactly 3 taps', (
+  testWidgets('"Just me" walks the two steps in exactly 2 taps and never asks for notifications', (
     WidgetTester tester,
   ) async {
     final TestHarness h = TestHarness();
@@ -21,18 +23,16 @@ void main() {
 
     expect(find.text('Your taste memory'), findsOneWidget);
     expect(find.textContaining('Even offline.'), findsOneWidget);
+    expect(find.text('Scan a barcode in a store'), findsOneWidget);
+    expect(find.text('Tap Buy, Never or Neutral'), findsOneWidget);
+    expect(find.text('See what your group thinks — offline too'), findsOneWidget);
 
     await tester.tap(find.text('Next'));
-    await tester.pumpAndSettle();
-    expect(find.text('What the app needs'), findsOneWidget);
-    expect(find.text('Camera'), findsOneWidget);
-    expect(find.text('Notifications'), findsOneWidget);
-
-    await tester.tap(find.text('Continue'));
     await tester.pumpAndSettle();
     expect(find.text('Who is this base for?'), findsOneWidget);
     expect(find.text('Just me'), findsOneWidget);
     expect(find.text('With a group'), findsOneWidget);
+    expect(find.text('Import backup'), findsOneWidget);
 
     await tester.tap(find.text('Just me'));
     await tester.pumpAndSettle();
@@ -45,10 +45,11 @@ void main() {
     expect((await h.repo.myProfile())!.name, 'Me');
     expect(await h.repo.readManifest(), isNull);
     expect(h.reminders.scheduleCalls, 0);
+    expect(h.reminders.requestCalls, 0);
     expect(h.files.exportedNames, isEmpty);
   });
 
-  testWidgets('"Пропустить" works from the first step and defaults to solo', (WidgetTester tester) async {
+  testWidgets('"Skip" works from the first step and defaults to solo', (WidgetTester tester) async {
     final TestHarness h = TestHarness();
     addTearDown(h.close);
     await tester.pumpWidget(wrapApp(h, const OnboardingScreen()));
@@ -59,56 +60,18 @@ void main() {
 
     expect(await h.repo.isOnboarded(), isTrue);
     expect(await h.repo.getSetting(SettingKeys.defaultSpace), 'personal');
+    expect(h.reminders.requestCalls, 0);
   });
 
-  testWidgets('declining notifications does not block onboarding (honest status shown)', (
+  testWidgets('"With a group" opens the group start screen with create and join choices', (
     WidgetTester tester,
   ) async {
     final TestHarness h = TestHarness();
-    h.reminders.permissionResult = false;
     addTearDown(h.close);
     await tester.pumpWidget(wrapApp(h, const OnboardingScreen()));
     await tester.pumpAndSettle();
 
     await tester.tap(find.text('Next'));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('Allow notifications'));
-    await tester.pumpAndSettle();
-
-    expect(h.reminders.requestCalls, 1);
-    expect(find.text('Notifications are not allowed — you can enable them later in settings'), findsOneWidget);
-
-    await tester.tap(find.text('Continue'));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('Just me'));
-    await tester.pumpAndSettle();
-
-    expect(await h.repo.isOnboarded(), isTrue);
-  });
-
-  testWidgets('granting notifications shows the granted status', (WidgetTester tester) async {
-    final TestHarness h = TestHarness();
-    addTearDown(h.close);
-    await tester.pumpWidget(wrapApp(h, const OnboardingScreen()));
-    await tester.pumpAndSettle();
-
-    await tester.tap(find.text('Next'));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('Allow notifications'));
-    await tester.pumpAndSettle();
-
-    expect(find.text('Notifications are allowed'), findsOneWidget);
-  });
-
-  testWidgets('"С семьёй" stores the family default and opens family creation', (WidgetTester tester) async {
-    final TestHarness h = TestHarness();
-    addTearDown(h.close);
-    await tester.pumpWidget(wrapApp(h, const OnboardingScreen()));
-    await tester.pumpAndSettle();
-
-    await tester.tap(find.text('Next'));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('Continue'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('With a group'));
     await tester.pumpAndSettle();
@@ -116,8 +79,55 @@ void main() {
     expect(await h.repo.isOnboarded(), isTrue);
     expect(await h.repo.getSetting(SettingKeys.defaultSpace), 'group');
     expect(await h.repo.readManifest(), isNull);
+    expect(find.byType(GroupStartScreen), findsOneWidget);
+    expect(find.text('Create a group'), findsOneWidget);
+    expect(find.text('Join a group'), findsOneWidget);
+
+    await tester.tap(find.text('Create a group'));
+    await tester.pumpAndSettle();
     expect(find.byType(CreateGroupScreen), findsOneWidget);
     expect(find.text('New group'), findsOneWidget);
+    await unmountApp(tester);
+  });
+
+  testWidgets('"With a group" → join opens the join screen', (WidgetTester tester) async {
+    final TestHarness h = TestHarness();
+    addTearDown(h.close);
+    await tester.pumpWidget(wrapApp(h, const OnboardingScreen()));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Next'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('With a group'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Join a group'));
+    await tester.pumpAndSettle();
+
+    expect(find.byType(JoinQrScreen), findsOneWidget);
+    await unmountApp(tester);
+  });
+
+  testWidgets('leaving the group start without a group falls back to Personal', (
+    WidgetTester tester,
+  ) async {
+    final TestHarness h = TestHarness();
+    addTearDown(h.close);
+    await tester.pumpWidget(wrapApp(h, const OnboardingScreen()));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Next'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('With a group'));
+    await tester.pumpAndSettle();
+    expect(find.byType(GroupStartScreen), findsOneWidget);
+
+    await tester.tap(find.text('Later'));
+    await tester.pumpAndSettle();
+
+    expect(find.byType(GroupStartScreen), findsNothing);
+    expect(await h.repo.readManifest(), isNull);
+    expect(await h.repo.getSetting(SettingKeys.defaultSpace), 'personal');
+    expect(await h.repo.getSetting(SettingKeys.activeSpace), 'personal');
     await unmountApp(tester);
   });
 
@@ -146,8 +156,6 @@ void main() {
     await tester.pumpWidget(wrapApp(h, const OnboardingScreen()));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Next'));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('Continue'));
     await tester.pumpAndSettle();
     expect(find.text('Import backup'), findsOneWidget);
 
@@ -195,8 +203,6 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('Next'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Continue'));
-    await tester.pumpAndSettle();
     await tester.tap(find.text('Import backup'));
     await tester.pumpAndSettle();
 
@@ -227,7 +233,7 @@ void main() {
 
     await tester.tap(find.text('Next'));
     await tester.pumpAndSettle();
-    expect(find.text('What the app needs'), findsOneWidget);
+    expect(find.text('Who is this base for?'), findsOneWidget);
     expect(find.byType(LinearProgressIndicator), findsOneWidget);
     expect(tester.takeException(), isNull);
 
@@ -237,9 +243,11 @@ void main() {
 
     await tester.tap(find.text('Next'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Continue'));
+    await tester.ensureVisible(find.text('With a group'));
     await tester.pumpAndSettle();
-    expect(find.text('Who is this base for?'), findsOneWidget);
+    await tester.tap(find.text('With a group'));
+    await tester.pumpAndSettle();
+    expect(find.byType(GroupStartScreen), findsOneWidget);
     expect(tester.takeException(), isNull);
     await unmountApp(tester);
   });
@@ -256,8 +264,6 @@ void main() {
     expect(find.text('Your taste memory'), findsOneWidget);
 
     await tester.tap(find.text('Next'));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('Continue'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Just me'));
     await tester.pumpAndSettle();

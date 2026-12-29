@@ -8,19 +8,20 @@ import '../../core/files/file_transfer.dart';
 import '../../core/models/models.dart';
 import '../../core/providers.dart';
 import '../../core/sync_core/export_format.dart';
+import '../../core/sync_core/photo_archive.dart';
 import '../../core/theme/app_theme.dart';
+import '../../core/ui/app_error.dart';
 import '../../core/ui/app_logo.dart';
 import '../../core/ui/readable_width.dart';
-import '../../core/sync_core/photo_archive.dart';
 import '../../l10n/generated/app_localizations.dart';
-import '../group/create_group_screen.dart';
+import '../group/group_start_screen.dart';
 import '../group/import_flow.dart';
 import '../group/import_preview_screen.dart';
-import '../../core/ui/app_error.dart';
 
-/// S0: value in one phrase → permissions (notifications optional; camera is
-/// requested by the system when the scanner starts) → "Только я / С семьёй".
-/// "Только я" is exactly 3 taps from launch: Начать → Продолжить → Только я.
+/// S0: value + "how it works" → "Just me / With a group / Import backup".
+/// Notifications are requested later, in context ("To try"); camera is
+/// requested by the system when the scanner starts. "Just me" is 2 taps from
+/// launch: Next → Just me (Skip finishes immediately with defaults).
 class OnboardingScreen extends ConsumerStatefulWidget {
   const OnboardingScreen({super.key});
 
@@ -30,36 +31,38 @@ class OnboardingScreen extends ConsumerStatefulWidget {
 
 class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
   int _step = 0;
-  bool? _notificationsGranted;
   bool _busy = false;
 
   Future<void> _finish({required bool withFamily}) async {
     if (_busy) {
       return;
     }
-    _busy = true;
+    setState(() => _busy = true);
     final NavigatorState navigator = Navigator.of(context);
-    final String defaultName = AppLocalizations.of(context).defaultProfileName;
-    await ref
-        .read(repositoryProvider)
-        .completeOnboarding(name: defaultName, emoji: '🙂', withFamily: withFamily);
+    final AppLocalizations l10n = AppLocalizations.of(context);
+    final ScaffoldMessengerState messenger = ScaffoldMessenger.of(context);
+    final String defaultName = l10n.defaultProfileName;
+    try {
+      await ref
+          .read(repositoryProvider)
+          .completeOnboarding(name: defaultName, emoji: '🙂', withFamily: withFamily);
+    } on Object catch (error) {
+      if (mounted) {
+        setState(() => _busy = false);
+        messenger.showSnackBar(SnackBar(content: Text(appErrorMessage(l10n, error))));
+      }
+      return;
+    }
     if (withFamily) {
-      // The app root switches to the shell underneath; the create-family route
-      // stays on top until the owner finishes or closes it.
+      // The app root switches to the shell underneath; the group start route
+      // stays on top until the owner creates/joins a group or chooses Later.
       unawaited(
         navigator.push(
           MaterialPageRoute<void>(
-            builder: (BuildContext context) => const CreateGroupScreen(),
+            builder: (BuildContext context) => const GroupStartScreen(),
           ),
         ),
       );
-    }
-  }
-
-  Future<void> _askNotifications() async {
-    final bool granted = await ref.read(reminderGatewayProvider).requestPermission();
-    if (mounted) {
-      setState(() => _notificationsGranted = granted);
     }
   }
 
@@ -148,17 +151,23 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
     }
   }
 
+  void _back() {
+    if (!_busy && _step > 0) {
+      setState(() => _step -= 1);
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final AppLocalizations l10n = AppLocalizations.of(context);
     final ThemeData theme = Theme.of(context);
-    const int totalSteps = 3;
+    const int totalSteps = 2;
 
     return PopScope(
       canPop: _step == 0,
       onPopInvokedWithResult: (bool didPop, Object? _) {
-        if (!didPop && _step > 0 && !_busy) {
-          setState(() => _step -= 1);
+        if (!didPop) {
+          _back();
         }
       },
       child: Scaffold(
@@ -166,77 +175,72 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
           child: ReadableWidth(
             maxWidth: 560,
             child: Padding(
-            padding: const EdgeInsets.fromLTRB(24, 8, 24, 24),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: <Widget>[
-                Row(
-                  children: <Widget>[
-                    SizedBox(
-                      width: 48,
-                      child: _step > 0
-                          ? IconButton(
-                              tooltip: MaterialLocalizations.of(context).backButtonTooltip,
-                              icon: const Icon(Icons.arrow_back),
-                              onPressed: _busy ? null : () => setState(() => _step -= 1),
-                            )
-                          : null,
-                    ),
-                    Expanded(
-                      child: Align(
-                        alignment: Alignment.centerRight,
-                        child: _step < totalSteps - 1
-                            ? TextButton(
-                                onPressed: _busy ? null : () => _finish(withFamily: false),
-                                child: Text(
-                                  l10n.onboardingSkip,
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
-                                ),
+              padding: const EdgeInsets.fromLTRB(24, 8, 24, 24),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: <Widget>[
+                  Row(
+                    children: <Widget>[
+                      SizedBox(
+                        width: 48,
+                        child: _step > 0
+                            ? IconButton(
+                                tooltip: MaterialLocalizations.of(context).backButtonTooltip,
+                                icon: const Icon(Icons.arrow_back),
+                                onPressed: _busy ? null : _back,
                               )
-                            : const SizedBox.shrink(),
+                            : null,
+                      ),
+                      Expanded(
+                        child: Align(
+                          alignment: Alignment.centerRight,
+                          child: _step < totalSteps - 1
+                              ? TextButton(
+                                  onPressed: _busy ? null : () => _finish(withFamily: false),
+                                  child: Text(
+                                    l10n.onboardingSkip,
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                  ),
+                                )
+                              : const SizedBox.shrink(),
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 4),
+                  Semantics(
+                    label: l10n.onboardingStep(_step + 1, totalSteps),
+                    child: ClipRRect(
+                      borderRadius: BorderRadius.circular(AppRadii.pill),
+                      child: LinearProgressIndicator(
+                        value: (_step + 1) / totalSteps,
+                        minHeight: 4,
                       ),
                     ),
-                  ],
-                ),
-                const SizedBox(height: 4),
-                Semantics(
-                  label: l10n.onboardingStep(_step + 1, totalSteps),
-                  child: ClipRRect(
-                    borderRadius: BorderRadius.circular(AppRadii.pill),
-                    child: LinearProgressIndicator(
-                      value: (_step + 1) / totalSteps,
-                      minHeight: 4,
-                    ),
                   ),
-                ),
-                const SizedBox(height: 16),
-                Expanded(
-                  child: SingleChildScrollView(
-                    padding: const EdgeInsets.only(bottom: 8),
-                    child: AnimatedSwitcher(
-                      duration: MediaQuery.disableAnimationsOf(context)
-                          ? Duration.zero
-                          : const Duration(milliseconds: 200),
-                      child: KeyedSubtree(
-                        key: ValueKey<int>(_step),
-                        child: _buildStep(context, l10n, theme),
+                  const SizedBox(height: 16),
+                  Expanded(
+                    child: SingleChildScrollView(
+                      padding: const EdgeInsets.only(bottom: 8),
+                      child: AnimatedSwitcher(
+                        duration: MediaQuery.disableAnimationsOf(context)
+                            ? Duration.zero
+                            : const Duration(milliseconds: 200),
+                        child: KeyedSubtree(
+                          key: ValueKey<int>(_step),
+                          child: _buildStep(context, l10n, theme),
+                        ),
                       ),
                     ),
                   ),
-                ),
-                if (_step == 0)
-                  FilledButton(
-                    onPressed: () => setState(() => _step = 1),
-                    child: Text(l10n.onboardingNext),
-                  )
-                else if (_step == 1)
-                  FilledButton(
-                    onPressed: () => setState(() => _step = 2),
-                    child: Text(l10n.onboardingContinue),
-                  ),
-              ],
-            ),
+                  if (_step == 0)
+                    FilledButton(
+                      onPressed: _busy ? null : () => setState(() => _step = 1),
+                      child: Text(l10n.onboardingNext),
+                    ),
+                ],
+              ),
             ),
           ),
         ),
@@ -253,58 +257,61 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
             const SizedBox(height: 16),
             const AppLogo(size: 88),
             const SizedBox(height: 16),
-            Text(l10n.onboardingTitle1, style: theme.textTheme.headlineMedium?.copyWith(fontWeight: FontWeight.w800)),
-            const SizedBox(height: 12),
-            Text(l10n.onboardingBody1, style: theme.textTheme.bodyLarge?.copyWith(height: 1.4)),
-          ],
-        );
-
-      case 1:
-        return Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: <Widget>[
-            const SizedBox(height: 8),
-            Text(l10n.onboardingPermissionsTitle, style: theme.textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.w700)),
-            const SizedBox(height: 16),
-            _PermissionCard(
-              icon: Icons.photo_camera_outlined,
-              title: l10n.onboardingCameraTitle,
-              body: l10n.onboardingCameraBody,
+            Text(
+              l10n.onboardingTitle1,
+              style: theme.textTheme.headlineMedium?.copyWith(fontWeight: FontWeight.w800),
             ),
             const SizedBox(height: 12),
-            _PermissionCard(
-              icon: Icons.notifications_outlined,
-              title: l10n.onboardingNotificationsTitle,
-              body: l10n.onboardingNotificationsBody,
-              footer: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: <Widget>[
-                  const SizedBox(height: 8),
-                  if (_notificationsGranted == null)
-                    OutlinedButton.icon(
-                      onPressed: _askNotifications,
-                      icon: const Icon(Icons.notifications_active_outlined),
-                      label: Text(l10n.onboardingAllowNotifications),
-                    )
-                  else
-                    Row(
-                      children: <Widget>[
-                        Icon(
-                          _notificationsGranted! ? Icons.check_circle : Icons.info_outline,
-                          size: 18,
-                          color: _notificationsGranted! ? theme.colorScheme.success : theme.colorScheme.error,
-                        ),
-                        const SizedBox(width: 8),
-                        Expanded(
-                          child: Text(
-                            _notificationsGranted! ? l10n.onboardingNotificationsGranted : l10n.onboardingNotificationsDenied,
-                            style: theme.textTheme.bodySmall,
-                          ),
-                        ),
-                      ],
+            Text(
+              l10n.onboardingBody1,
+              style: theme.textTheme.bodyLarge?.copyWith(height: 1.4),
+            ),
+            const SizedBox(height: 20),
+            Card(
+              margin: EdgeInsets.zero,
+              child: Padding(
+                padding: const EdgeInsets.all(16),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: <Widget>[
+                    _HowItWorksRow(
+                      icon: Icons.qr_code_scanner,
+                      text: l10n.onboardingHowScan,
                     ),
-                ],
+                    const SizedBox(height: 12),
+                    _HowItWorksRow(
+                      icon: Icons.touch_app_outlined,
+                      text: l10n.onboardingHowVerdict,
+                    ),
+                    const SizedBox(height: 12),
+                    _HowItWorksRow(
+                      icon: Icons.groups_outlined,
+                      text: l10n.onboardingHowSee,
+                    ),
+                  ],
+                ),
               ),
+            ),
+            const SizedBox(height: 16),
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: <Widget>[
+                Icon(
+                  Icons.privacy_tip_outlined,
+                  size: 18,
+                  color: theme.colorScheme.onSurfaceVariant,
+                ),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: Text(
+                    l10n.onboardingPermissionsNote,
+                    style: theme.textTheme.bodySmall?.copyWith(
+                      color: theme.colorScheme.onSurfaceVariant,
+                      height: 1.35,
+                    ),
+                  ),
+                ),
+              ],
             ),
           ],
         );
@@ -314,9 +321,15 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: <Widget>[
             const SizedBox(height: 8),
-            Text(l10n.onboardingChoiceTitle, style: theme.textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.w700)),
+            Text(
+              l10n.onboardingChoiceTitle,
+              style: theme.textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.w700),
+            ),
             const SizedBox(height: 8),
-            Text(l10n.onboardingChoiceBody, style: theme.textTheme.bodyMedium?.copyWith(height: 1.4)),
+            Text(
+              l10n.onboardingChoiceBody,
+              style: theme.textTheme.bodyMedium?.copyWith(height: 1.4),
+            ),
             const SizedBox(height: 20),
             _ChoiceCard(
               icon: Icons.person_outline,
@@ -344,42 +357,27 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
   }
 }
 
-class _PermissionCard extends StatelessWidget {
-  const _PermissionCard({
-    required this.icon,
-    required this.title,
-    required this.body,
-    this.footer,
-  });
+class _HowItWorksRow extends StatelessWidget {
+  const _HowItWorksRow({required this.icon, required this.text});
 
   final IconData icon;
-  final String title;
-  final String body;
-  final Widget? footer;
+  final String text;
 
   @override
   Widget build(BuildContext context) {
     final ThemeData theme = Theme.of(context);
-    return Card(
-      margin: EdgeInsets.zero,
-      child: Padding(
-        padding: const EdgeInsets.all(16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: <Widget>[
-            Row(
-              children: <Widget>[
-                Icon(icon, color: theme.colorScheme.primary),
-                const SizedBox(width: 10),
-                Expanded(child: Text(title, style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700))),
-              ],
-            ),
-            const SizedBox(height: 8),
-            Text(body, style: theme.textTheme.bodyMedium?.copyWith(height: 1.35)),
-            ?footer,
-          ],
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: <Widget>[
+        Icon(icon, size: 22, color: theme.colorScheme.primary),
+        const SizedBox(width: 12),
+        Expanded(
+          child: Text(
+            text,
+            style: theme.textTheme.bodyMedium?.copyWith(height: 1.35),
+          ),
         ),
-      ),
+      ],
     );
   }
 }

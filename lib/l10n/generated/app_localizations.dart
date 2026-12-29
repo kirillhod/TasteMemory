@@ -317,6 +317,30 @@ abstract class AppLocalizations {
   /// **'Scan a barcode in a store and instantly see what you and other group members think about the product. Even offline.'**
   String get onboardingBody1;
 
+  /// No description provided for @onboardingHowScan.
+  ///
+  /// In en, this message translates to:
+  /// **'Scan a barcode in a store'**
+  String get onboardingHowScan;
+
+  /// No description provided for @onboardingHowVerdict.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap Buy, Never or Neutral'**
+  String get onboardingHowVerdict;
+
+  /// No description provided for @onboardingHowSee.
+  ///
+  /// In en, this message translates to:
+  /// **'See what your group thinks — offline too'**
+  String get onboardingHowSee;
+
+  /// No description provided for @onboardingPermissionsNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Camera access is requested when you first open the scanner. Notifications are optional and can be enabled later in “To try”.'**
+  String get onboardingPermissionsNote;
+
   /// No description provided for @onboardingNext.
   ///
   /// In en, this message translates to:
@@ -341,60 +365,6 @@ abstract class AppLocalizations {
   /// **'Me'**
   String get defaultProfileName;
 
-  /// No description provided for @onboardingPermissionsTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'What the app needs'**
-  String get onboardingPermissionsTitle;
-
-  /// No description provided for @onboardingCameraTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Camera'**
-  String get onboardingCameraTitle;
-
-  /// No description provided for @onboardingCameraBody.
-  ///
-  /// In en, this message translates to:
-  /// **'Needed to scan barcodes. If you don’t allow it, code entry and manual adding still work.'**
-  String get onboardingCameraBody;
-
-  /// No description provided for @onboardingNotificationsTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Notifications'**
-  String get onboardingNotificationsTitle;
-
-  /// No description provided for @onboardingNotificationsBody.
-  ///
-  /// In en, this message translates to:
-  /// **'Optional: one inexact reminder about the “To try” queue.'**
-  String get onboardingNotificationsBody;
-
-  /// No description provided for @onboardingAllowNotifications.
-  ///
-  /// In en, this message translates to:
-  /// **'Allow notifications'**
-  String get onboardingAllowNotifications;
-
-  /// No description provided for @onboardingNotificationsGranted.
-  ///
-  /// In en, this message translates to:
-  /// **'Notifications are allowed'**
-  String get onboardingNotificationsGranted;
-
-  /// No description provided for @onboardingNotificationsDenied.
-  ///
-  /// In en, this message translates to:
-  /// **'Notifications are not allowed — you can enable them later in settings'**
-  String get onboardingNotificationsDenied;
-
-  /// No description provided for @onboardingContinue.
-  ///
-  /// In en, this message translates to:
-  /// **'Continue'**
-  String get onboardingContinue;
-
   /// No description provided for @onboardingChoiceTitle.
   ///
   /// In en, this message translates to:
@@ -404,7 +374,7 @@ abstract class AppLocalizations {
   /// No description provided for @onboardingChoiceBody.
   ///
   /// In en, this message translates to:
-  /// **'“Just me” — personal verdicts stay on this phone only. “With a group” — we will create a group and invite members.'**
+  /// **'“Just me” — personal verdicts stay on this phone only. “With a group” — create a group or join one with a QR code or link.'**
   String get onboardingChoiceBody;
 
   /// No description provided for @onboardingSolo.
@@ -428,7 +398,7 @@ abstract class AppLocalizations {
   /// No description provided for @onboardingGroupHint.
   ///
   /// In en, this message translates to:
-  /// **'We will create a group on the next step'**
+  /// **'Create a group or join an existing one'**
   String get onboardingGroupHint;
 
   /// No description provided for @onboardingImport.
@@ -448,6 +418,48 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'First-launch import needs a personal TasteMemory backup (JSON or ZIP). A group export can be imported later in the Group section.'**
   String get onboardingImportOnlyPersonal;
+
+  /// No description provided for @groupStartTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Group'**
+  String get groupStartTitle;
+
+  /// No description provided for @groupStartBody.
+  ///
+  /// In en, this message translates to:
+  /// **'With a group, verdicts and products sync between members. Create a new group or join an existing one.'**
+  String get groupStartBody;
+
+  /// No description provided for @groupStartCreate.
+  ///
+  /// In en, this message translates to:
+  /// **'Create a group'**
+  String get groupStartCreate;
+
+  /// No description provided for @groupStartCreateHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Invite family or friends with a QR code'**
+  String get groupStartCreateHint;
+
+  /// No description provided for @groupStartJoin.
+  ///
+  /// In en, this message translates to:
+  /// **'Join a group'**
+  String get groupStartJoin;
+
+  /// No description provided for @groupStartJoinHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Scan an invite QR, open a link or an invite file'**
+  String get groupStartJoinHint;
+
+  /// No description provided for @groupStartLater.
+  ///
+  /// In en, this message translates to:
+  /// **'Later'**
+  String get groupStartLater;
 
   /// No description provided for @navProducts.
   ///
@@ -1528,6 +1540,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Remove'**
   String get trySwipeRemove;
+
+  /// No description provided for @tryEnableNotifications.
+  ///
+  /// In en, this message translates to:
+  /// **'Enable notifications'**
+  String get tryEnableNotifications;
 
   /// No description provided for @tryReminderSettings.
   ///

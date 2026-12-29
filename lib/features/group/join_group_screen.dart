@@ -38,7 +38,9 @@ class _JoinGroupScreenState extends ConsumerState<JoinGroupScreen> {
     }
     _seeded = true;
     final AuthorProfile? me = ref.read(myProfileProvider);
-    _profileName = TextEditingController(text: me?.name ?? 'Я');
+    _profileName = TextEditingController(
+      text: me?.name ?? AppLocalizations.of(context).defaultProfileName,
+    );
     _emoji = TextEditingController(text: me?.emoji ?? '🙂');
     _avatar = me?.avatar;
   }

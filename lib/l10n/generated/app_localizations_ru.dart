@@ -134,6 +134,20 @@ class AppLocalizationsRu extends AppLocalizations {
       'Сканируйте штрихкод в магазине и сразу видьте, что вы и другие участники группы думаете о товаре. Даже без интернета.';
 
   @override
+  String get onboardingHowScan => 'Сканируйте штрихкод в магазине';
+
+  @override
+  String get onboardingHowVerdict =>
+      'Нажмите «Беру», «Не беру» или «Нейтрально»';
+
+  @override
+  String get onboardingHowSee => 'Смотрите мнения группы — даже без интернета';
+
+  @override
+  String get onboardingPermissionsNote =>
+      'Доступ к камере спросим при первом открытии сканера. Уведомления необязательны — их можно включить позже во вкладке «На пробу».';
+
+  @override
   String get onboardingNext => 'Далее';
 
   @override
@@ -148,41 +162,11 @@ class AppLocalizationsRu extends AppLocalizations {
   String get defaultProfileName => 'Я';
 
   @override
-  String get onboardingPermissionsTitle => 'Что нужно приложению';
-
-  @override
-  String get onboardingCameraTitle => 'Камера';
-
-  @override
-  String get onboardingCameraBody =>
-      'Нужна для сканирования штрихкодов. Если не разрешите — останутся ввод кода и ручное добавление.';
-
-  @override
-  String get onboardingNotificationsTitle => 'Уведомления';
-
-  @override
-  String get onboardingNotificationsBody =>
-      'Необязательно: одно неточное напоминание о товарах из очереди «На пробу».';
-
-  @override
-  String get onboardingAllowNotifications => 'Разрешить уведомления';
-
-  @override
-  String get onboardingNotificationsGranted => 'Уведомления разрешены';
-
-  @override
-  String get onboardingNotificationsDenied =>
-      'Уведомления не разрешены — их можно включить позже в настройках';
-
-  @override
-  String get onboardingContinue => 'Продолжить';
-
-  @override
   String get onboardingChoiceTitle => 'С кем вести базу?';
 
   @override
   String get onboardingChoiceBody =>
-      '«Только я» — личные вердикты останутся только на этом телефоне. «С группой» — создадим группу и пригласим участников.';
+      '«Только я» — личные вердикты останутся только на этом телефоне. «С группой» — создайте группу или присоединитесь по QR-коду или ссылке.';
 
   @override
   String get onboardingSolo => 'Только я';
@@ -194,7 +178,8 @@ class AppLocalizationsRu extends AppLocalizations {
   String get onboardingSoloHint => 'Без группы и лишних шагов';
 
   @override
-  String get onboardingGroupHint => 'Создадим группу на следующем шаге';
+  String get onboardingGroupHint =>
+      'Создать группу или присоединиться к существующей';
 
   @override
   String get onboardingImport => 'Импортировать резервную копию';
@@ -206,6 +191,29 @@ class AppLocalizationsRu extends AppLocalizations {
   @override
   String get onboardingImportOnlyPersonal =>
       'Для импорта при первом запуске нужна личная резервная копия TasteMemory (JSON или ZIP). Экспорт группы можно импортировать позже в разделе «Группа».';
+
+  @override
+  String get groupStartTitle => 'Группа';
+
+  @override
+  String get groupStartBody =>
+      'С группой вердикты и товары синхронизируются между участниками. Создайте новую группу или присоединитесь к существующей.';
+
+  @override
+  String get groupStartCreate => 'Создать группу';
+
+  @override
+  String get groupStartCreateHint => 'Пригласите близких по QR-коду';
+
+  @override
+  String get groupStartJoin => 'Присоединиться к группе';
+
+  @override
+  String get groupStartJoinHint =>
+      'Отсканируйте QR-приглашение, откройте ссылку или файл-приглашение';
+
+  @override
+  String get groupStartLater => 'Позже';
 
   @override
   String get navProducts => 'Товары';
@@ -807,6 +815,9 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get trySwipeRemove => 'Убрать';
+
+  @override
+  String get tryEnableNotifications => 'Включить уведомления';
 
   @override
   String get tryReminderSettings => 'Настройки напоминаний';

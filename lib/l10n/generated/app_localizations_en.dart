@@ -133,6 +133,19 @@ class AppLocalizationsEn extends AppLocalizations {
       'Scan a barcode in a store and instantly see what you and other group members think about the product. Even offline.';
 
   @override
+  String get onboardingHowScan => 'Scan a barcode in a store';
+
+  @override
+  String get onboardingHowVerdict => 'Tap Buy, Never or Neutral';
+
+  @override
+  String get onboardingHowSee => 'See what your group thinks — offline too';
+
+  @override
+  String get onboardingPermissionsNote =>
+      'Camera access is requested when you first open the scanner. Notifications are optional and can be enabled later in “To try”.';
+
+  @override
   String get onboardingNext => 'Next';
 
   @override
@@ -147,41 +160,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get defaultProfileName => 'Me';
 
   @override
-  String get onboardingPermissionsTitle => 'What the app needs';
-
-  @override
-  String get onboardingCameraTitle => 'Camera';
-
-  @override
-  String get onboardingCameraBody =>
-      'Needed to scan barcodes. If you don’t allow it, code entry and manual adding still work.';
-
-  @override
-  String get onboardingNotificationsTitle => 'Notifications';
-
-  @override
-  String get onboardingNotificationsBody =>
-      'Optional: one inexact reminder about the “To try” queue.';
-
-  @override
-  String get onboardingAllowNotifications => 'Allow notifications';
-
-  @override
-  String get onboardingNotificationsGranted => 'Notifications are allowed';
-
-  @override
-  String get onboardingNotificationsDenied =>
-      'Notifications are not allowed — you can enable them later in settings';
-
-  @override
-  String get onboardingContinue => 'Continue';
-
-  @override
   String get onboardingChoiceTitle => 'Who is this base for?';
 
   @override
   String get onboardingChoiceBody =>
-      '“Just me” — personal verdicts stay on this phone only. “With a group” — we will create a group and invite members.';
+      '“Just me” — personal verdicts stay on this phone only. “With a group” — create a group or join one with a QR code or link.';
 
   @override
   String get onboardingSolo => 'Just me';
@@ -193,7 +176,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get onboardingSoloHint => 'No group, no extra steps';
 
   @override
-  String get onboardingGroupHint => 'We will create a group on the next step';
+  String get onboardingGroupHint => 'Create a group or join an existing one';
 
   @override
   String get onboardingImport => 'Import backup';
@@ -205,6 +188,29 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get onboardingImportOnlyPersonal =>
       'First-launch import needs a personal TasteMemory backup (JSON or ZIP). A group export can be imported later in the Group section.';
+
+  @override
+  String get groupStartTitle => 'Group';
+
+  @override
+  String get groupStartBody =>
+      'With a group, verdicts and products sync between members. Create a new group or join an existing one.';
+
+  @override
+  String get groupStartCreate => 'Create a group';
+
+  @override
+  String get groupStartCreateHint => 'Invite family or friends with a QR code';
+
+  @override
+  String get groupStartJoin => 'Join a group';
+
+  @override
+  String get groupStartJoinHint =>
+      'Scan an invite QR, open a link or an invite file';
+
+  @override
+  String get groupStartLater => 'Later';
 
   @override
   String get navProducts => 'Products';
@@ -806,6 +812,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get trySwipeRemove => 'Remove';
+
+  @override
+  String get tryEnableNotifications => 'Enable notifications';
 
   @override
   String get tryReminderSettings => 'Reminder settings';

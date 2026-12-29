@@ -43,7 +43,7 @@ class _CreateGroupScreenState extends ConsumerState<CreateGroupScreen> {
     final AuthorProfile? me = ref.read(myProfileProvider);
     _groupName = TextEditingController(text: l10n.createGroupNameDefault);
     _groupEmoji = TextEditingController(text: kDefaultGroupEmoji);
-    _profileName = TextEditingController(text: me?.name ?? 'Я');
+    _profileName = TextEditingController(text: me?.name ?? l10n.defaultProfileName);
     _emoji = TextEditingController(text: me?.emoji ?? '🙂');
   }
 

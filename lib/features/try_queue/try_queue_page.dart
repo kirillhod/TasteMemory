@@ -80,7 +80,7 @@ class TryQueuePage extends ConsumerWidget {
   }
 }
 
-class _ReminderBanner extends StatelessWidget {
+class _ReminderBanner extends ConsumerWidget {
   const _ReminderBanner({
     required this.remindersEnabled,
     required this.notificationsAllowed,
@@ -91,8 +91,13 @@ class _ReminderBanner extends StatelessWidget {
   final bool? notificationsAllowed;
   final ReminderWindow window;
 
+  Future<void> _askNotifications(WidgetRef ref) async {
+    await ref.read(reminderCoordinatorProvider).requestPermission();
+    ref.invalidate(notificationsEnabledProvider);
+  }
+
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final AppLocalizations l10n = AppLocalizations.of(context);
     final ThemeData theme = Theme.of(context);
     final Color background;
@@ -142,16 +147,24 @@ class _ReminderBanner extends StatelessWidget {
               ),
             ],
           ),
-          Align(
-            alignment: Alignment.centerRight,
-            child: TextButton(
-              onPressed: () => Navigator.of(context).push(
-                MaterialPageRoute<void>(
-                  builder: (BuildContext _) => const RemindersSettingsScreen(),
+          Wrap(
+            alignment: WrapAlignment.end,
+            spacing: 4,
+            children: <Widget>[
+              if (remindersEnabled && notificationsAllowed == false)
+                TextButton(
+                  onPressed: () => _askNotifications(ref),
+                  child: Text(l10n.tryEnableNotifications),
                 ),
+              TextButton(
+                onPressed: () => Navigator.of(context).push(
+                  MaterialPageRoute<void>(
+                    builder: (BuildContext _) => const RemindersSettingsScreen(),
+                  ),
+                ),
+                child: Text(l10n.tryReminderSettings),
               ),
-              child: Text(l10n.tryReminderSettings),
-            ),
+            ],
           ),
         ],
       ),
