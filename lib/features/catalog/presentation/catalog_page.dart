@@ -14,6 +14,7 @@ import '../../../l10n/generated/app_localizations.dart';
 import '../../group/group_empty_state.dart';
 import '../../group/widgets/context_switcher.dart';
 import '../../group/widgets/read_only_banner.dart';
+import '../../manual/manual_add_screen.dart';
 import '../../settings/backup_reminder.dart';
 import '../../settings/personal_backup.dart';
 import '../../settings/settings_screen.dart';
@@ -32,11 +33,48 @@ class CatalogPage extends ConsumerStatefulWidget {
 
 class _CatalogPageState extends ConsumerState<CatalogPage> {
   final TextEditingController _search = TextEditingController();
+  bool _manualBusy = false;
 
   @override
   void dispose() {
     _search.dispose();
     super.dispose();
+  }
+
+  Future<void> _dismissFtue() async {
+    await ref
+        .read(repositoryProvider)
+        .setSetting(SettingKeys.ftueFirstProductDismissed, '1');
+  }
+
+  Future<void> _addManually() async {
+    if (_manualBusy) {
+      return;
+    }
+    if (ref.read(writeSpaceProvider) == Space.group &&
+        !ref.read(canWriteGroupProvider)) {
+      final AppLocalizations l10n = AppLocalizations.of(context);
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(l10n.unknownReadOnlyNotice)),
+      );
+      return;
+    }
+    _manualBusy = true;
+    final NavigatorState navigator = Navigator.of(context);
+    try {
+      final String? productRef = await navigator.push<String?>(
+        MaterialPageRoute<String?>(builder: (BuildContext _) => const ManualAddScreen()),
+      );
+      if (productRef != null && mounted) {
+        await navigator.push(
+          MaterialPageRoute<void>(
+            builder: (BuildContext _) => ProductCardScreen(productRef: productRef),
+          ),
+        );
+      }
+    } finally {
+      _manualBusy = false;
+    }
   }
 
   Future<void> _snoozeBackupReminder() async {
@@ -64,6 +102,10 @@ class _CatalogPageState extends ConsumerState<CatalogPage> {
     final BackupReminderStatus backupReminder = ref.watch(backupReminderProvider);
     final bool hasProducts =
         (ref.watch(productsProvider).value ?? const <Product>[]).isNotEmpty;
+    final bool ftueDismissed =
+        ref.watch(settingsProvider).value?[SettingKeys.ftueFirstProductDismissed] == '1';
+    final bool canWrite = ref.watch(writeSpaceProvider) != Space.group ||
+        ref.watch(canWriteGroupProvider);
 
     return Scaffold(
       appBar: AppBar(
@@ -186,6 +228,10 @@ class _CatalogPageState extends ConsumerState<CatalogPage> {
                   ? _EmptyCatalog(
                       hasAny: hasAny,
                       onScan: () => ref.read(homeTabProvider.notifier).select(HomeTab.scan),
+                      onManualAdd: _addManually,
+                      canWrite: canWrite,
+                      showFtue: !ftueDismissed && canWrite,
+                      onDismissFtue: _dismissFtue,
                     )
                   : ListView.separated(
                       padding: const EdgeInsets.only(top: 4, bottom: 24),
@@ -401,10 +447,21 @@ class _CatalogTile extends ConsumerWidget {
 }
 
 class _EmptyCatalog extends StatelessWidget {
-  const _EmptyCatalog({required this.hasAny, required this.onScan});
+  const _EmptyCatalog({
+    required this.hasAny,
+    required this.onScan,
+    required this.onManualAdd,
+    required this.canWrite,
+    required this.showFtue,
+    required this.onDismissFtue,
+  });
 
   final bool hasAny;
   final VoidCallback onScan;
+  final VoidCallback onManualAdd;
+  final bool canWrite;
+  final bool showFtue;
+  final VoidCallback onDismissFtue;
 
   @override
   Widget build(BuildContext context) {
@@ -417,12 +474,14 @@ class _EmptyCatalog extends StatelessWidget {
     }
     return Center(
       child: SingleChildScrollView(
-        padding: const EdgeInsets.all(32),
+        padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: <Widget>[
-            Icon(Icons.shopping_basket_outlined, size: 64, color: theme.colorScheme.outline),
-            const SizedBox(height: 16),
+            if (!showFtue) ...<Widget>[
+              Icon(Icons.shopping_basket_outlined, size: 64, color: theme.colorScheme.outline),
+              const SizedBox(height: 16),
+            ],
             Text(
               l10n.catalogEmptyTitle,
               style: theme.textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w700),
@@ -434,15 +493,74 @@ class _EmptyCatalog extends StatelessWidget {
               style: theme.textTheme.bodyMedium,
               textAlign: TextAlign.center,
             ),
-            const SizedBox(height: 20),
+            const SizedBox(height: 16),
+            if (showFtue) ...<Widget>[
+              Card(
+                margin: EdgeInsets.zero,
+                child: Padding(
+                  padding: const EdgeInsets.all(12),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: <Widget>[
+                      _FtueStep(icon: Icons.qr_code_scanner, text: l10n.onboardingHowScan),
+                      const SizedBox(height: 8),
+                      _FtueStep(icon: Icons.touch_app_outlined, text: l10n.onboardingHowVerdict),
+                      const SizedBox(height: 8),
+                      _FtueStep(icon: Icons.groups_outlined, text: l10n.onboardingHowSee),
+                    ],
+                  ),
+                ),
+              ),
+              const SizedBox(height: 16),
+            ],
             FilledButton.icon(
               onPressed: onScan,
               icon: const Icon(Icons.qr_code_scanner),
               label: Text(l10n.catalogEmptyScan),
             ),
+            if (canWrite) ...<Widget>[
+              const SizedBox(height: 8),
+              OutlinedButton.icon(
+                onPressed: onManualAdd,
+                icon: const Icon(Icons.edit_outlined),
+                label: Text(l10n.manualTitle),
+              ),
+            ],
+            if (showFtue) ...<Widget>[
+              const SizedBox(height: 4),
+              TextButton(
+                onPressed: onDismissFtue,
+                child: Text(l10n.catalogFtueLater),
+              ),
+            ],
           ],
         ),
       ),
+    );
+  }
+}
+
+class _FtueStep extends StatelessWidget {
+  const _FtueStep({required this.icon, required this.text});
+
+  final IconData icon;
+  final String text;
+
+  @override
+  Widget build(BuildContext context) {
+    final ThemeData theme = Theme.of(context);
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: <Widget>[
+        Icon(icon, size: 20, color: theme.colorScheme.primary),
+        const SizedBox(width: 10),
+        Expanded(
+          child: Text(
+            text,
+            style: theme.textTheme.bodyMedium?.copyWith(height: 1.3),
+          ),
+        ),
+      ],
     );
   }
 }

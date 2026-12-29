@@ -52,4 +52,7 @@ abstract final class SettingKeys {
   /// Currently targeted active shopping list (scanner, never exported). Also
   /// the legacy single-active value read as a fallback for old installs.
   static const String activeShoppingListId = 'active_shopping_list_id';
+
+  /// The first-product guide on the empty Products tab was dismissed ("Later").
+  static const String ftueFirstProductDismissed = 'ftue_first_product_dismissed';
 }

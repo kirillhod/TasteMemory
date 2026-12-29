@@ -258,6 +258,9 @@ class AppLocalizationsRu extends AppLocalizations {
   String get catalogEmptyScan => 'Сканировать товар';
 
   @override
+  String get catalogFtueLater => 'Позже';
+
+  @override
   String get catalogNoMatches => 'Ничего не найдено';
 
   @override

@@ -121,6 +121,7 @@
   "catalogEmptyTitle": "Nothing here yet",
   "catalogEmptyBody": "Scan your first product or add one manually — its verdict will appear here.",
   "catalogEmptyScan": "Scan a product",
+  "catalogFtueLater": "Later",
   "catalogNoMatches": "Nothing found",
   "groupCreateAction": "Create group",
   "groupImportAction": "Import file",

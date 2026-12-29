@@ -255,6 +255,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get catalogEmptyScan => 'Scan a product';
 
   @override
+  String get catalogFtueLater => 'Later';
+
+  @override
   String get catalogNoMatches => 'Nothing found';
 
   @override

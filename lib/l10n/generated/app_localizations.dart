@@ -539,6 +539,12 @@ abstract class AppLocalizations {
   /// **'Scan a product'**
   String get catalogEmptyScan;
 
+  /// No description provided for @catalogFtueLater.
+  ///
+  /// In en, this message translates to:
+  /// **'Later'**
+  String get catalogFtueLater;
+
   /// No description provided for @catalogNoMatches.
   ///
   /// In en, this message translates to:
