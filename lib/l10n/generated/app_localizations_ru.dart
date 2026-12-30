@@ -805,11 +805,11 @@ class AppLocalizationsRu extends AppLocalizations {
   String get manualNameLabel => 'Название товара';
 
   @override
-  String get manualNameHint => 'Например: Кола Zero';
+  String get manualNameHint => 'Например: Йогурт клубничный';
 
   @override
   String get manualNameHelper =>
-      'Что это и какой вариант. Бренд укажите отдельно; объём, упаковку и акции писать не нужно.';
+      'Что это и какой вариант. Бренд — в отдельном поле, например «Активиа». Без объёма, упаковки и акций.';
 
   @override
   String get manualNameRequired => 'Введите название';

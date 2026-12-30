@@ -802,11 +802,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get manualNameLabel => 'Product name';
 
   @override
-  String get manualNameHint => 'e.g. Cola Zero';
+  String get manualNameHint => 'e.g. Strawberry yogurt';
 
   @override
   String get manualNameHelper =>
-      'What it is and which variant. Put the brand in its own field; skip volume, packaging and promotions.';
+      'What it is and which variant. Put the brand in its own field, e.g. “Activia”. Skip volume, packaging and promotions.';
 
   @override
   String get manualNameRequired => 'Enter a name';

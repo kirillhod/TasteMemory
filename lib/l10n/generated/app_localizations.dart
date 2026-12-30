@@ -1520,13 +1520,13 @@ abstract class AppLocalizations {
   /// No description provided for @manualNameHint.
   ///
   /// In en, this message translates to:
-  /// **'e.g. Cola Zero'**
+  /// **'e.g. Strawberry yogurt'**
   String get manualNameHint;
 
   /// No description provided for @manualNameHelper.
   ///
   /// In en, this message translates to:
-  /// **'What it is and which variant. Put the brand in its own field; skip volume, packaging and promotions.'**
+  /// **'What it is and which variant. Put the brand in its own field, e.g. “Activia”. Skip volume, packaging and promotions.'**
   String get manualNameHelper;
 
   /// No description provided for @manualNameRequired.
