@@ -12,7 +12,7 @@ Notes are not a status report for maintainers or contributors.
 **Shape (keep it short — one screen):**
 
 1. `## <version> — <YYYY-MM-DD>` heading.
-2. One or two lines about the download: signed APKs + `SHA256SUMS.txt` are attached;
+2. One or two lines about the download: signed APKs are attached;
    `arm64-v8a` (most phones), `armeabi-v7a`, `x86_64`, `universal`; whether installing
    over the previous version keeps data (only when true); Android only / local sync
    when relevant.
@@ -38,8 +38,8 @@ Notes are not a status report for maintainers or contributors.
 ```markdown
 ## 1.2.0 — 2026-01-15
 
-Signed APKs and `SHA256SUMS.txt` are below: `arm64-v8a` (most phones), `armeabi-v7a`,
-`x86_64`, `universal`. Installs over 1.1.2 and keeps your data.
+Signed APKs are below: `arm64-v8a` (most phones), `armeabi-v7a`, `x86_64`,
+`universal`. Installs over 1.1.2 and keeps your data.
 
 ### Changes since 1.1.2
 
@@ -54,22 +54,24 @@ Signed APKs and `SHA256SUMS.txt` are below: `arm64-v8a` (most phones), `armeabi-
 3. Build split-per-abi + universal; copy
    `TasteMemory-<ver>-<abi|universal>.apk` next to the Gradle outputs; confirm the APK
    is signed with the release keystore (`apksigner verify --print-certs`, not debug).
-4. Generate `SHA256SUMS.txt` from the final named APKs (`<lowercase sha256>  <file>`).
+4. Do not attach a separate checksums file: GitHub shows the SHA-256 digest of every
+   release asset on the release page, and the API returns it in the asset `digest`
+   field.
 5. Install `TasteMemory-<ver>-arm64-v8a.apk` with `adb install -r`, launch it, verify
    the process stays alive and logcat has no `FATAL EXCEPTION` / `E/flutter`. If no
    device is connected, report it as a blocker instead of claiming the check passed.
 6. Commit (Conventional Commit), tag `v<ver>`. Push `main` and tags only when the owner
    asks for a release/push.
 7. Create a **draft** GitHub release for tag `v<ver>`, title `TasteMemory <ver>`, body
-   per the rules above. Attach the four named APKs and `SHA256SUMS.txt` while it is a
-   draft (assets from the final build; do not rebuild after hashing), then publish it
+   per the rules above. Attach the four named APKs while it is a draft (assets from the
+   final build; do not rebuild after uploading), then publish it
    (`draft=false`, not prerelease unless the owner asks). Immutable releases are
    enabled for the repository: published assets and the tag are locked, so nothing can
    be added, replaced or deleted afterwards; a bad release needs a new version
    (deleting it does not free the tag name).
-8. Verify through the API: tag, 4 APKs + `SHA256SUMS.txt`, `draft=false`,
+8. Verify through the API: tag, 4 APKs (each with a non-empty `digest`), `draft=false`,
    `immutable=true`, and that the body contains no control characters (e.g. `0x1A`)
-   and keeps `—`/`→`/Cyrillic intact`.
+   and keeps `—`/`→`/Cyrillic intact.
 
 ## API/Windows gotchas
 
