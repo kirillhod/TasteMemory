@@ -60,11 +60,16 @@ Signed APKs and `SHA256SUMS.txt` are below: `arm64-v8a` (most phones), `armeabi-
    device is connected, report it as a blocker instead of claiming the check passed.
 6. Commit (Conventional Commit), tag `v<ver>`. Push `main` and tags only when the owner
    asks for a release/push.
-7. Create the GitHub release for tag `v<ver>`, title `TasteMemory <ver>`, body per the
-   rules above (not draft/prerelease unless the owner asks). Attach the four named APKs
-   and `SHA256SUMS.txt` (assets from the final build; do not rebuild after hashing).
-8. Verify through the API: tag, 4 APKs + `SHA256SUMS.txt`, `draft=false`, and that the
-   body contains no control characters (e.g. `0x1A`) and keeps `—`/`→`/Cyrillic intact`.
+7. Create a **draft** GitHub release for tag `v<ver>`, title `TasteMemory <ver>`, body
+   per the rules above. Attach the four named APKs and `SHA256SUMS.txt` while it is a
+   draft (assets from the final build; do not rebuild after hashing), then publish it
+   (`draft=false`, not prerelease unless the owner asks). Immutable releases are
+   enabled for the repository: published assets and the tag are locked, so nothing can
+   be added, replaced or deleted afterwards; a bad release needs a new version
+   (deleting it does not free the tag name).
+8. Verify through the API: tag, 4 APKs + `SHA256SUMS.txt`, `draft=false`,
+   `immutable=true`, and that the body contains no control characters (e.g. `0x1A`)
+   and keeps `—`/`→`/Cyrillic intact`.
 
 ## API/Windows gotchas
 
