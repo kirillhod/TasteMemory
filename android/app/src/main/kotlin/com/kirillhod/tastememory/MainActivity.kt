@@ -1,6 +1,7 @@
 package com.kirillhod.tastememory
 
 import android.Manifest
+import android.content.ClipData
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
@@ -12,10 +13,12 @@ import android.os.Handler
 import android.os.Looper
 import android.provider.OpenableColumns
 import android.provider.Settings
+import androidx.core.content.FileProvider
 import io.flutter.embedding.android.FlutterActivity
 import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.plugin.common.MethodChannel
 import java.io.ByteArrayOutputStream
+import java.io.File
 import java.util.TimeZone
 
 class MainActivity : FlutterActivity() {
@@ -113,12 +116,18 @@ class MainActivity : FlutterActivity() {
             }
         }
 
-        // System share sheet for the invite link.
+        // System share sheet for the invite link and group ZIP exports.
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, SHARE_CHANNEL)
             .setMethodCallHandler { call, result ->
                 when (call.method) {
                     "shareText" -> shareText(
                         call.argument<String>("text"),
+                        call.argument<String>("subject"),
+                        result,
+                    )
+                    "shareFile" -> shareFile(
+                        call.argument<String>("path"),
+                        call.argument<String>("mimeType"),
                         call.argument<String>("subject"),
                         result,
                     )
@@ -178,6 +187,45 @@ class MainActivity : FlutterActivity() {
             result.success(true)
         } catch (error: Exception) {
             result.error("shareFailed", error.message ?: "Cannot open share sheet", null)
+        }
+    }
+
+    private fun shareFile(
+        path: String?,
+        mimeType: String?,
+        subject: String?,
+        result: MethodChannel.Result,
+    ) {
+        if (path.isNullOrBlank() || mimeType.isNullOrBlank()) {
+            result.error("invalidArgs", "File path and MIME type are required", null)
+            return
+        }
+        try {
+            // Only cache/shared_exports (ADR-086) may be exposed; never app data
+            // or photos from the documents directory.
+            val root = File(cacheDir, "shared_exports").canonicalFile
+            val file = File(path).canonicalFile
+            if (!file.isFile || !file.path.startsWith(root.path + File.separator)) {
+                result.error("invalidArgs", "File is outside the shared exports cache", null)
+                return
+            }
+            val uri = FileProvider.getUriForFile(this, "$packageName.fileprovider", file)
+            val send = Intent(Intent.ACTION_SEND).apply {
+                type = mimeType
+                putExtra(Intent.EXTRA_STREAM, uri)
+                if (!subject.isNullOrBlank()) {
+                    putExtra(Intent.EXTRA_SUBJECT, subject)
+                }
+                clipData = ClipData.newUri(contentResolver, file.name, uri)
+                addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+            }
+            val chooser = Intent.createChooser(send, null).apply {
+                addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+            }
+            startActivity(chooser)
+            result.success(true)
+        } catch (error: Exception) {
+            result.error("shareFailed", error.message ?: "Cannot share file", null)
         }
     }
 

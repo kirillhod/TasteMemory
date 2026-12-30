@@ -259,29 +259,29 @@ class GroupPage extends ConsumerWidget {
                         tooltip: l10n.groupExportImportMenu,
                         icon: const Icon(Icons.more_horiz),
                         onSelected: (String value) {
-                          if (value == 'export') {
-                            unawaited(exportGroupFlow(context, ref));
-                          } else if (value == 'export_photos') {
-                            unawaited(exportGroupWithPhotosFlow(context, ref));
+                          if (value == 'share') {
+                            unawaited(shareGroupFlow(context, ref));
+                          } else if (value == 'save') {
+                            unawaited(openGroupSaveMenu(context, ref));
                           } else if (value == 'import') {
                             unawaited(startImportFlow(context, ref));
                           }
                         },
                         itemBuilder: (BuildContext context) => <PopupMenuEntry<String>>[
                           PopupMenuItem<String>(
-                            value: 'export',
+                            value: 'share',
                             child: ListTile(
                               contentPadding: EdgeInsets.zero,
-                              leading: const Icon(Icons.upload_file_outlined),
-                              title: Text(l10n.groupExportAction),
+                              leading: const Icon(Icons.share_outlined),
+                              title: Text(l10n.groupShareAction),
                             ),
                           ),
                           PopupMenuItem<String>(
-                            value: 'export_photos',
+                            value: 'save',
                             child: ListTile(
                               contentPadding: EdgeInsets.zero,
-                              leading: const Icon(Icons.photo_library_outlined),
-                              title: Text(l10n.groupExportWithPhotosAction),
+                              leading: const Icon(Icons.save_alt),
+                              title: Text(l10n.groupSaveAction),
                             ),
                           ),
                           PopupMenuItem<String>(

@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:io';
 
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -8,6 +9,7 @@ import 'package:tastememory/core/files/share_gateway.dart';
 import 'package:tastememory/core/models/models.dart';
 import 'package:tastememory/core/sync_core/export_format.dart';
 import 'package:tastememory/core/sync_core/invite.dart';
+import 'package:tastememory/core/sync_core/photo_archive.dart';
 import 'package:tastememory/features/group/create_group_screen.dart';
 import 'package:tastememory/features/group/group_page.dart';
 import 'package:tastememory/features/group/import_preview_screen.dart';
@@ -21,6 +23,8 @@ import '../../support/test_harness.dart';
 
 const String gtinYogurt = '04605825007430';
 const String gtinKefir = '04607003121549';
+const String _pngBase64 =
+    'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=';
 
 ExportBundle foreignGroupBundle() => ExportBundle(
   exportedAt: DateTime.utc(2026, 12, 20),
@@ -267,11 +271,13 @@ void main() {
       expect(find.text('Мама'), findsOneWidget);
       expect(find.text('2 h ago'), findsOneWidget);
 
-      // Export group (secondary action in the export/import menu) → only
-      // group-space data, never personal notes/products.
-      await tester.tap(find.byTooltip('Export and import'));
+      // Save to files → data only (secondary action): only group-space data,
+      // never personal notes/products.
+      await tester.tap(find.byTooltip('Share and export'));
       await tester.pumpAndSettle();
-      await tester.tap(find.text('Export group'));
+      await tester.tap(find.text('Save to files'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Data only (JSON)'));
       await tester.pumpAndSettle();
       expect(h.files.lastExportedName, startsWith('tastememory-group-Моя-семья-'));
       final String groupJson = h.files.lastExportedContent!;
@@ -316,8 +322,8 @@ void main() {
       expect(find.text('Sync'), findsOneWidget);
       expect(find.text('Share'), findsNothing);
       expect(find.text('Save invite file'), findsNothing);
-      expect(find.text('Export group'), findsNothing);
-      expect(find.text('Export with photos'), findsNothing);
+      expect(find.text('Share group'), findsNothing);
+      expect(find.text('Save to files'), findsNothing);
       expect(find.text('Import file'), findsNothing);
 
       await tester.tap(find.byTooltip('More actions'));
@@ -327,13 +333,135 @@ void main() {
       await tester.tapAt(const Offset(5, 5));
       await tester.pumpAndSettle();
 
-      await tester.tap(find.byTooltip('Export and import'));
+      await tester.tap(find.byTooltip('Share and export'));
       await tester.pumpAndSettle();
-      expect(find.text('Export group'), findsOneWidget);
-      expect(find.text('Export with photos'), findsOneWidget);
+      expect(find.text('Share group'), findsOneWidget);
+      expect(find.text('Save to files'), findsOneWidget);
       expect(find.text('Import file'), findsOneWidget);
+      // Sharing the group is the primary action: it comes before saving/import.
+      expect(
+        tester.getTopLeft(find.text('Share group')).dy,
+        lessThan(tester.getTopLeft(find.text('Save to files')).dy),
+      );
+      expect(
+        tester.getTopLeft(find.text('Save to files')).dy,
+        lessThan(tester.getTopLeft(find.text('Import file')).dy),
+      );
       await tester.tapAt(const Offset(5, 5));
       await tester.pumpAndSettle();
+      await unmountApp(tester);
+    });
+
+    testWidgets('group page: share is always the photo ZIP and excludes personal data', (
+      WidgetTester tester,
+    ) async {
+      useTallViewport(tester);
+      final TestHarness h = TestHarness();
+      addTearDown(h.close);
+      final Directory dir = Directory.systemTemp.createTempSync('tm_group_share_');
+      addTearDown(() {
+        try {
+          dir.deleteSync(recursive: true);
+        } on Object {
+          // best-effort cleanup
+        }
+      });
+      final Uint8List photoBytes = Uint8List.fromList(base64Decode(_pngBase64));
+      final File photo = File('${dir.path}/p.png')..writeAsBytesSync(photoBytes);
+      await h.onboard(withFamily: true, name: 'Me');
+      await h.repo.createGroup(name: 'Семья');
+      final Product shared = await h.repo.createManualProduct(
+        name: 'Сыр',
+        photoPath: photo.path,
+      );
+      await h.repo.putVerdict(
+        productRef: shared.ref,
+        space: Space.group,
+        value: VerdictValue.buy,
+        note: 'вкусный',
+      );
+      await h.repo.setActiveSpace(Space.personal);
+      final Product secret = await h.repo.createManualProduct(name: 'Секрет');
+      await h.repo.putVerdict(
+        productRef: secret.ref,
+        space: Space.personal,
+        value: VerdictValue.buy,
+        note: 'ЛИЧНОЕ-СЕКРЕТ',
+      );
+      await h.repo.setActiveSpace(Space.group);
+
+      await tester.pumpWidget(wrapApp(h, const GroupPage()));
+      await settleDatabase(tester);
+      await tester.tap(find.byTooltip('Share and export'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Share group'));
+      await tester.pumpAndSettle();
+
+      expect(find.textContaining('It is not encrypted'), findsOneWidget);
+      expect(find.textContaining('Personal data is never included'), findsOneWidget);
+      await tester.tap(find.text('Share'));
+      await tester.pumpAndSettle();
+      await settleDatabase(tester);
+
+      expect(h.share.fileCalls, 1);
+      expect(h.files.lastExportedName, isNull);
+      expect(
+        h.share.lastFileName,
+        matches(RegExp(r'^tastememory-group-Семья-\d{8}-\d{4}-with-photos\.zip$')),
+      );
+      expect(h.share.lastFileMime, 'application/zip');
+      final DecodedExportArchive archive = decodeExportBytes(h.share.lastFileBytes!);
+      expect(archive.bundle.exportKind, ExportKind.group);
+      expect(archive.bundle.manifest!.name, 'Семья');
+      expect(archive.bundle.verdicts.every((Verdict v) => v.space == Space.group), isTrue);
+      expect(archive.bundle.verdicts.single.note, 'вкусный');
+      expect(archive.bundle.products.map((Product p) => p.ref), <String>[shared.ref]);
+      expect(archive.photos[photoHashHex(photoBytes)], photoBytes);
+      await unmountApp(tester);
+    });
+
+    testWidgets('group page: save offers the photo ZIP or data-only JSON', (
+      WidgetTester tester,
+    ) async {
+      useTallViewport(tester);
+      final TestHarness h = TestHarness();
+      addTearDown(h.close);
+      await h.onboard(withFamily: true, name: 'Me');
+      await h.repo.createGroup(name: 'Семья');
+      final Product product = await h.repo.createManualProduct(name: 'Сыр');
+      await h.repo.putVerdict(
+        productRef: product.ref,
+        space: Space.group,
+        value: VerdictValue.buy,
+      );
+
+      await tester.pumpWidget(wrapApp(h, const GroupPage()));
+      await settleDatabase(tester);
+
+      await tester.tap(find.byTooltip('Share and export'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Save to files'));
+      await tester.pumpAndSettle();
+      expect(find.text('With photos (ZIP)'), findsOneWidget);
+      expect(find.text('Data only (JSON)'), findsOneWidget);
+      await tester.tap(find.text('Data only (JSON)'));
+      await tester.pumpAndSettle();
+      expect(h.files.lastExportedName, endsWith('.json'));
+      final ExportBundle jsonBundle = decodeExportBundle(h.files.lastExportedContent!);
+      expect(jsonBundle.exportKind, ExportKind.group);
+      await drainSnackBars(tester);
+
+      await tester.tap(find.byTooltip('Share and export'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Save to files'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('With photos (ZIP)'));
+      await tester.pumpAndSettle();
+      expect(h.files.lastExportedName, endsWith('-with-photos.zip'));
+      expect(h.files.lastExportedMime, 'application/zip');
+      final DecodedExportArchive zipArchive = decodeExportBytes(h.files.lastExportedBytes!);
+      expect(zipArchive.bundle.exportKind, ExportKind.group);
+      expect(zipArchive.bundle.verdicts.single.productRef, product.ref);
       await unmountApp(tester);
     });
 

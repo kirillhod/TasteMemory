@@ -1240,10 +1240,43 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get groupExportAction => 'Export group';
+  String get groupShareAction => 'Share group';
 
   @override
-  String get groupExportWithPhotosAction => 'Export with photos';
+  String groupShareConfirmTitle(String name) {
+    return 'Share group “$name”?';
+  }
+
+  @override
+  String groupShareConfirmBody(String size) {
+    return 'A ZIP with product photos will be created, about $size. It is not encrypted: it contains group verdicts, photos and the group key. The selected messenger will receive a copy. Personal data is never included.';
+  }
+
+  @override
+  String get groupShareConfirm => 'Share';
+
+  @override
+  String groupShareSubject(String name) {
+    return 'TasteMemory: group “$name”';
+  }
+
+  @override
+  String get groupShareFailed => 'Could not open the share sheet';
+
+  @override
+  String get groupSaveAction => 'Save to files';
+
+  @override
+  String get groupSaveWithPhotosAction => 'With photos (ZIP)';
+
+  @override
+  String get groupSaveWithPhotosHint => 'Complete copy with product photos';
+
+  @override
+  String get groupSaveDataOnlyAction => 'Data only (JSON)';
+
+  @override
+  String get groupSaveDataOnlyHint => 'Smaller, without photos';
 
   @override
   String get groupExportHint =>
@@ -1253,7 +1286,17 @@ class AppLocalizationsEn extends AppLocalizations {
   String get groupMoreActions => 'More actions';
 
   @override
-  String get groupExportImportMenu => 'Export and import';
+  String get groupExportImportMenu => 'Share and export';
+
+  @override
+  String fileSizeKb(String size) {
+    return '$size KB';
+  }
+
+  @override
+  String fileSizeMb(String size) {
+    return '$size MB';
+  }
 
   @override
   String exportSaved(String name) {

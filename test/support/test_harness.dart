@@ -216,6 +216,11 @@ class FakeShareGateway implements ShareGateway {
   String? lastText;
   String? lastSubject;
   int calls = 0;
+  int fileCalls = 0;
+  String? lastFileName;
+  Uint8List? lastFileBytes;
+  String? lastFileMime;
+  String? lastFileSubject;
   Object? nextError;
 
   @override
@@ -223,6 +228,25 @@ class FakeShareGateway implements ShareGateway {
     calls++;
     lastText = text;
     lastSubject = subject;
+    final Object? error = nextError;
+    if (error != null) {
+      nextError = null;
+      throw error;
+    }
+  }
+
+  @override
+  Future<void> shareFile({
+    required String fileName,
+    required Uint8List bytes,
+    required String mimeType,
+    String? subject,
+  }) async {
+    fileCalls++;
+    lastFileName = fileName;
+    lastFileBytes = bytes;
+    lastFileMime = mimeType;
+    lastFileSubject = subject;
     final Object? error = nextError;
     if (error != null) {
       nextError = null;

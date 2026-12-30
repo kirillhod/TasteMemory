@@ -718,11 +718,37 @@
       }
     }
   },
-  "groupExportAction": "Export group",
-  "groupExportWithPhotosAction": "Export with photos",
+  "groupShareAction": "Share group",
+  "groupShareConfirmTitle": "Share group “{name}”?",
+  "@groupShareConfirmTitle": {
+    "placeholders": { "name": { "type": "String" } }
+  },
+  "groupShareConfirmBody": "A ZIP with product photos will be created, about {size}. It is not encrypted: it contains group verdicts, photos and the group key. The selected messenger will receive a copy. Personal data is never included.",
+  "@groupShareConfirmBody": {
+    "placeholders": { "size": { "type": "String" } }
+  },
+  "groupShareConfirm": "Share",
+  "groupShareSubject": "TasteMemory: group “{name}”",
+  "@groupShareSubject": {
+    "placeholders": { "name": { "type": "String" } }
+  },
+  "groupShareFailed": "Could not open the share sheet",
+  "groupSaveAction": "Save to files",
+  "groupSaveWithPhotosAction": "With photos (ZIP)",
+  "groupSaveWithPhotosHint": "Complete copy with product photos",
+  "groupSaveDataOnlyAction": "Data only (JSON)",
+  "groupSaveDataOnlyHint": "Smaller, without photos",
   "groupExportHint": "Only group verdicts of all members go into the file. Personal data never does.",
   "groupMoreActions": "More actions",
-  "groupExportImportMenu": "Export and import",
+  "groupExportImportMenu": "Share and export",
+  "fileSizeKb": "{size} KB",
+  "@fileSizeKb": {
+    "placeholders": { "size": { "type": "String" } }
+  },
+  "fileSizeMb": "{size} MB",
+  "@fileSizeMb": {
+    "placeholders": { "size": { "type": "String" } }
+  },
   "exportSaved": "File saved: {name}",
   "@exportSaved": {
     "placeholders": {

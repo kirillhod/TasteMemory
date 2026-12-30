@@ -38,6 +38,11 @@ are recorded in the archived 0.x log and in [`CHANGELOG.md`](../CHANGELOG.md)). 
       it right after the update; re-check after a reboot/next backup pass). Still
       open: on a test device (not owner data) verify uninstall + online reinstall
       does not restore an old Auto Backup snapshot.
+- [ ] Group share sheet (ADR-086): on a test phone share a group ZIP to a messenger
+      (e.g. Telegram/WhatsApp), confirm the attachment has the full name and size,
+      download it on another device and import via TasteMemory (or "Open with") with
+      photos restored. Automated tests cover the ZIP content and the FileProvider
+      manifest; the system chooser/messenger path is live-device only.
 - [ ] On-device product card render measurement (< 200 ms, SPEC §5); adb input
       dispatch latency prevents an isolated sub-200 ms measurement.
 - [ ] On-device 5000-product preview < 2 s isolated timing: no ANR on Android 9

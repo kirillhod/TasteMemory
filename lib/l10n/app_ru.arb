@@ -540,11 +540,37 @@
       "authors": { "type": "int" }
     }
   },
-  "groupExportAction": "Экспорт группы",
-  "groupExportWithPhotosAction": "Экспорт с фото",
+  "groupShareAction": "Поделиться группой",
+  "groupShareConfirmTitle": "Поделиться группой «{name}»?",
+  "@groupShareConfirmTitle": {
+    "placeholders": { "name": { "type": "String" } }
+  },
+  "groupShareConfirmBody": "Будет создан архив с фото товаров, около {size}. Он не зашифрован: в нём групповые вердикты, фото и ключ группы. Выбранный мессенджер получит копию файла. Личные данные не попадут.",
+  "@groupShareConfirmBody": {
+    "placeholders": { "size": { "type": "String" } }
+  },
+  "groupShareConfirm": "Поделиться",
+  "groupShareSubject": "TasteMemory: группа «{name}»",
+  "@groupShareSubject": {
+    "placeholders": { "name": { "type": "String" } }
+  },
+  "groupShareFailed": "Не удалось открыть меню «Поделиться»",
+  "groupSaveAction": "Сохранить в файлы",
+  "groupSaveWithPhotosAction": "С фото (ZIP)",
+  "groupSaveWithPhotosHint": "Полная копия с фотографиями товаров",
+  "groupSaveDataOnlyAction": "Только данные (JSON)",
+  "groupSaveDataOnlyHint": "Компактнее, без фотографий",
   "groupExportHint": "В файл попадут только групповые вердикты всех участников. Личное не попадёт.",
   "groupMoreActions": "Другие действия",
-  "groupExportImportMenu": "Экспорт и импорт",
+  "groupExportImportMenu": "Поделиться и экспорт",
+  "fileSizeKb": "{size} КБ",
+  "@fileSizeKb": {
+    "placeholders": { "size": { "type": "String" } }
+  },
+  "fileSizeMb": "{size} МБ",
+  "@fileSizeMb": {
+    "placeholders": { "size": { "type": "String" } }
+  },
   "exportSaved": "Файл сохранён: {name}",
   "@exportSaved": {
     "placeholders": { "name": { "type": "String" } }

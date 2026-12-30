@@ -1243,10 +1243,43 @@ class AppLocalizationsRu extends AppLocalizations {
   }
 
   @override
-  String get groupExportAction => 'Экспорт группы';
+  String get groupShareAction => 'Поделиться группой';
 
   @override
-  String get groupExportWithPhotosAction => 'Экспорт с фото';
+  String groupShareConfirmTitle(String name) {
+    return 'Поделиться группой «$name»?';
+  }
+
+  @override
+  String groupShareConfirmBody(String size) {
+    return 'Будет создан архив с фото товаров, около $size. Он не зашифрован: в нём групповые вердикты, фото и ключ группы. Выбранный мессенджер получит копию файла. Личные данные не попадут.';
+  }
+
+  @override
+  String get groupShareConfirm => 'Поделиться';
+
+  @override
+  String groupShareSubject(String name) {
+    return 'TasteMemory: группа «$name»';
+  }
+
+  @override
+  String get groupShareFailed => 'Не удалось открыть меню «Поделиться»';
+
+  @override
+  String get groupSaveAction => 'Сохранить в файлы';
+
+  @override
+  String get groupSaveWithPhotosAction => 'С фото (ZIP)';
+
+  @override
+  String get groupSaveWithPhotosHint => 'Полная копия с фотографиями товаров';
+
+  @override
+  String get groupSaveDataOnlyAction => 'Только данные (JSON)';
+
+  @override
+  String get groupSaveDataOnlyHint => 'Компактнее, без фотографий';
 
   @override
   String get groupExportHint =>
@@ -1256,7 +1289,17 @@ class AppLocalizationsRu extends AppLocalizations {
   String get groupMoreActions => 'Другие действия';
 
   @override
-  String get groupExportImportMenu => 'Экспорт и импорт';
+  String get groupExportImportMenu => 'Поделиться и экспорт';
+
+  @override
+  String fileSizeKb(String size) {
+    return '$size КБ';
+  }
+
+  @override
+  String fileSizeMb(String size) {
+    return '$size МБ';
+  }
 
   @override
   String exportSaved(String name) {

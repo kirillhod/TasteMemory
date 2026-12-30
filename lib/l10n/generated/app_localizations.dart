@@ -2261,17 +2261,71 @@ abstract class AppLocalizations {
   /// **'Products: {products}, verdicts: {verdicts}, photos: {photos}, new authors: {authors}.'**
   String syncDoneBody(int products, int verdicts, int photos, int authors);
 
-  /// No description provided for @groupExportAction.
+  /// No description provided for @groupShareAction.
   ///
   /// In en, this message translates to:
-  /// **'Export group'**
-  String get groupExportAction;
+  /// **'Share group'**
+  String get groupShareAction;
 
-  /// No description provided for @groupExportWithPhotosAction.
+  /// No description provided for @groupShareConfirmTitle.
   ///
   /// In en, this message translates to:
-  /// **'Export with photos'**
-  String get groupExportWithPhotosAction;
+  /// **'Share group “{name}”?'**
+  String groupShareConfirmTitle(String name);
+
+  /// No description provided for @groupShareConfirmBody.
+  ///
+  /// In en, this message translates to:
+  /// **'A ZIP with product photos will be created, about {size}. It is not encrypted: it contains group verdicts, photos and the group key. The selected messenger will receive a copy. Personal data is never included.'**
+  String groupShareConfirmBody(String size);
+
+  /// No description provided for @groupShareConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Share'**
+  String get groupShareConfirm;
+
+  /// No description provided for @groupShareSubject.
+  ///
+  /// In en, this message translates to:
+  /// **'TasteMemory: group “{name}”'**
+  String groupShareSubject(String name);
+
+  /// No description provided for @groupShareFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not open the share sheet'**
+  String get groupShareFailed;
+
+  /// No description provided for @groupSaveAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Save to files'**
+  String get groupSaveAction;
+
+  /// No description provided for @groupSaveWithPhotosAction.
+  ///
+  /// In en, this message translates to:
+  /// **'With photos (ZIP)'**
+  String get groupSaveWithPhotosAction;
+
+  /// No description provided for @groupSaveWithPhotosHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Complete copy with product photos'**
+  String get groupSaveWithPhotosHint;
+
+  /// No description provided for @groupSaveDataOnlyAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Data only (JSON)'**
+  String get groupSaveDataOnlyAction;
+
+  /// No description provided for @groupSaveDataOnlyHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Smaller, without photos'**
+  String get groupSaveDataOnlyHint;
 
   /// No description provided for @groupExportHint.
   ///
@@ -2288,8 +2342,20 @@ abstract class AppLocalizations {
   /// No description provided for @groupExportImportMenu.
   ///
   /// In en, this message translates to:
-  /// **'Export and import'**
+  /// **'Share and export'**
   String get groupExportImportMenu;
+
+  /// No description provided for @fileSizeKb.
+  ///
+  /// In en, this message translates to:
+  /// **'{size} KB'**
+  String fileSizeKb(String size);
+
+  /// No description provided for @fileSizeMb.
+  ///
+  /// In en, this message translates to:
+  /// **'{size} MB'**
+  String fileSizeMb(String size);
 
   /// No description provided for @exportSaved.
   ///

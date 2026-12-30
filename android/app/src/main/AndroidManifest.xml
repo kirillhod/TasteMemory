@@ -132,6 +132,19 @@
             </intent-filter>
         </receiver>
 
+        <!-- ADR-086: group ZIP exports are shared through the system share sheet.
+             FileProvider exposes only cache/shared_exports as a temporary
+             content:// URI with a one-shot read grant; no storage permission. -->
+        <provider
+            android:name="androidx.core.content.FileProvider"
+            android:authorities="${applicationId}.fileprovider"
+            android:exported="false"
+            android:grantUriPermissions="true">
+            <meta-data
+                android:name="android.support.FILE_PROVIDER_PATHS"
+                android:resource="@xml/file_paths" />
+        </provider>
+
         <!-- Don't delete the meta-data below.
              This is used by the Flutter tool to generate GeneratedPluginRegistrant.java -->
         <meta-data

@@ -2088,6 +2088,34 @@ go to "Open questions". Do not repeat release notes here.
   flags no longer include `ALLOW_BACKUP` and `dumpsys backup` stops listing the app
   as a backup participant.
 
+## ADR-086. Group sharing is always the photo ZIP; saving files is secondary (v1.2.0)
+
+- **Date:** 2026-12-30
+- **Status:** accepted/implemented (v1.2.0)
+- **Decision:** The group menu has three actions: primary **Share group** (always one
+  ZIP with `tastememory-export.json` and `photos/<sha256>.webp`), secondary **Save to
+  files** (choice of the same photo ZIP or a compact data-only JSON), and **Import**.
+  There is no separate "share without photos". Sharing opens the Android system share
+  sheet via `ACTION_SEND` and `FileProvider`; only a temporary copy under
+  `cache/shared_exports/` is exposed as `content://` with a read grant, and no storage
+  permission is added. Before the chooser, a confirmation shows the approximate
+  archive size and warns that the file is unencrypted and contains group verdicts,
+  photos and the group key; personal data is still excluded by the existing export
+  invariants. The share sheet is offered only when the user taps Share, so the app
+  itself uploads nothing.
+- **Why:** a group is incomplete for a recipient without product photos, and there is
+  no separate photo-only sync for an imported group. Making JSON the primary "share"
+  option would routinely send half a group; keeping JSON as a file-export format
+  preserves a compact, readable fallback for backups and constrained transfers. The
+  one-tap photo ZIP is the expected result when sharing through messengers.
+- **Consequences:** no schema, export-format, or dependency changes. `MainActivity`
+  gets a `shareFile` channel method; the manifest gains the `FileProvider` restricted
+  to the share cache; `ShareGateway` gains `shareFile`; old shared copies are cleaned
+  up after a day. Tests: `group_settings_try_test` (primary share includes photos and
+  excludes personal data; save offers ZIP/JSON), `editing_avatar_photo_test` and
+  `platform_invariants_test` (provider/cache-only guard). Live-device check with a
+  messenger remains in `BACKLOG.md`.
+
 ## Open questions
 
 No open questions. Closed ones (Q1–Q11) are in

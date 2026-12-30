@@ -4,6 +4,18 @@ Release notes for TasteMemory. The detailed pre-1.0 development history (per-bui
 records, test counts and APK notes) is archived in
 [`docs/archive/CHANGELOG-0.x.md`](docs/archive/CHANGELOG-0.x.md).
 
+## 1.2.0 — 2026-12-30
+
+- Sharing a group is now one action: TasteMemory creates a complete ZIP with product
+  photos and opens the system share sheet, so it can be sent through a messenger.
+  The archive is not encrypted and contains group data, photos and the group key;
+  the app shows this warning and the approximate size before sharing. Personal data
+  is never included.
+- Saving a group to files is a secondary action with two choices: the complete ZIP
+  with photos or a smaller JSON with data only.
+- Recipient flow: open the shared ZIP with TasteMemory or import it from the group
+  menu; product photos are restored from the archive.
+
 ## 1.1.5 — 2026-12-30
 
 - App data now stays strictly on the phone: Android's system backup and phone-to-phone

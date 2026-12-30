@@ -196,6 +196,32 @@ void main() {
     });
   });
 
+  group('group export sharing (ADR-086)', () {
+    test('shared exports use FileProvider restricted to the cache share folder', () {
+      expect(manifestXml, contains('androidx.core.content.FileProvider'));
+      expect(manifestXml, contains(r'android:authorities="${applicationId}.fileprovider"'));
+      expect(manifestXml, contains('android:exported="false"'));
+      expect(manifestXml, contains('android:grantUriPermissions="true"'));
+      expect(manifestXml, contains('android.support.FILE_PROVIDER_PATHS'));
+      expect(manifestXml, contains('@xml/file_paths'));
+
+      final String paths = File(
+        'android/app/src/main/res/xml/file_paths.xml',
+      ).readAsStringSync();
+      expect(paths, contains('<cache-path'));
+      expect(paths, contains('path="shared_exports/"'));
+
+      final String activity = File(
+        'android/app/src/main/kotlin/com/kirillhod/tastememory/MainActivity.kt',
+      ).readAsStringSync();
+      expect(activity, contains('FileProvider.getUriForFile'));
+      expect(activity, contains('Intent.ACTION_SEND'));
+      expect(activity, contains('ClipData.newUri'));
+      expect(activity, contains('FLAG_GRANT_READ_URI_PERMISSION'));
+      expect(activity, contains('shared_exports'));
+    });
+  });
+
   group('build configuration', () {
     test('minSdk is 24 (Android 7.0, owner-confirmed)', () {
       expect(appGradle, contains('minSdk = 24'));

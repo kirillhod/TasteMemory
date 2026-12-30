@@ -256,9 +256,11 @@ void main() {
 
       await tester.pumpWidget(wrapApp(h, const GroupPage()));
       await settleDatabase(tester);
-      await tester.tap(find.byTooltip('Export and import'));
+      await tester.tap(find.byTooltip('Share and export'));
       await tester.pumpAndSettle();
-      await tester.tap(find.text('Export with photos'));
+      await tester.tap(find.text('Save to files'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('With photos (ZIP)'));
       await tester.pumpAndSettle();
       await settleDatabase(tester);
 

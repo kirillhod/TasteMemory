@@ -23,8 +23,8 @@ is exchanged, and a personal backup is saved only when you export one yourself.
   opinion is whose.
 - **Try queue** — a list of things to try, with an optional evening reminder.
 - **Groups** — keep a Personal space and several groups (family, friends); invite by
-  QR, a clickable link or file, sync over local Wi-Fi or exchange export files (ZIP with
-  photos).
+  QR, a clickable link or file, sync over local Wi-Fi, or share a ZIP with photos
+  through the system share sheet (also saves to files).
 - **Product cards** — name, brand, photo, ingredients and other details; Open Food
   Facts is used when online, and your edits are kept.
 - **Shopping lists** — items from your catalog, quantities, "taken" progress and
