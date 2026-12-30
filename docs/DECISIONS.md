@@ -2119,7 +2119,7 @@ go to "Open questions". Do not repeat release notes here.
 ## ADR-087. Product naming stays human; search derives aliases; brand and manufacturer are separate (2026-12-31)
 
 - **Date:** 2026-12-31
-- **Status:** accepted/implemented (unreleased)
+- **Status:** accepted/implemented (v1.3.0)
 - **Decision:** Product names remain free-form user data and are never rewritten
   automatically. Manual add offers an optional brand field and a short naming hint:
   name = what the product is plus its important variant, brand separately, without

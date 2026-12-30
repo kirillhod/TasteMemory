@@ -4,6 +4,14 @@ Release notes for TasteMemory. The detailed pre-1.0 development history (per-bui
 records, test counts and APK notes) is archived in
 [`docs/archive/CHANGELOG-0.x.md`](docs/archive/CHANGELOG-0.x.md).
 
+## 1.3.0 — 2026-12-31
+
+- Search understands the spelling you remember: Russian and original Latin names,
+  common synonyms, word endings and small typos; results are ranked by relevance.
+- Adding a product manually now has an optional brand field and a naming hint.
+- Brand and manufacturer are separate: the product card shows only a real
+  manufacturer and no longer substitutes the brand for it.
+
 ## 1.2.0 — 2026-12-30
 
 - Sharing a group is now one action: TasteMemory creates a complete ZIP with product
