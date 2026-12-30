@@ -57,9 +57,12 @@ Signed APKs are below: `arm64-v8a` (most phones), `armeabi-v7a`, `x86_64`,
 4. Do not attach a separate checksums file: GitHub shows the SHA-256 digest of every
    release asset on the release page, and the API returns it in the asset `digest`
    field.
-5. Install `TasteMemory-<ver>-arm64-v8a.apk` with `adb install -r`, launch it, verify
-   the process stays alive and logcat has no `FATAL EXCEPTION` / `E/flutter`. If no
-   device is connected, report it as a blocker instead of claiming the check passed.
+5. Before installing, check `adb devices`. If the list is empty, report the missing
+   device as a blocker immediately and do not start `adb install` — it waits for a
+   device indefinitely instead of failing. Otherwise install
+   `TasteMemory-<ver>-arm64-v8a.apk` with `adb install -r`, launch it, verify the
+   process stays alive and logcat has no `FATAL EXCEPTION` / `E/flutter`. If no device
+   is connected, report it as a blocker instead of claiming the check passed.
 6. Commit (Conventional Commit), tag `v<ver>`. Push `main` and tags only when the owner
    asks for a release/push.
 7. Create a **draft** GitHub release for tag `v<ver>`, title `TasteMemory <ver>`, body
