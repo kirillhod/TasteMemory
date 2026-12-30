@@ -7,6 +7,7 @@ import '../../../core/barcode/code_resolver.dart';
 import '../../../core/files/photo_picker.dart';
 import '../../../core/models/models.dart';
 import '../../../core/providers.dart';
+import '../../../core/search/product_search.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/ui/photo_pick_flow.dart';
 import '../../../core/ui/photo_source_sheet.dart';
@@ -317,11 +318,25 @@ class _ProductPickerSheetState extends ConsumerState<_ProductPickerSheet> {
     final AppLocalizations l10n = AppLocalizations.of(context);
     final ThemeData theme = Theme.of(context);
     final List<Product> all = ref.watch(productsProvider).value ?? const <Product>[];
-    final String q = _search.text.trim().toLowerCase();
-    final List<Product> visible = all
-        .where((Product p) => q.isEmpty || p.name.toLowerCase().contains(q) || (p.brand ?? '').toLowerCase().contains(q))
-        .toList()
-      ..sort((Product a, Product b) => a.name.toLowerCase().compareTo(b.name.toLowerCase()));
+    final ProductSearchQuery search = ProductSearchQuery.parse(_search.text);
+    int byName(Product a, Product b) => a.name.toLowerCase().compareTo(b.name.toLowerCase());
+    final List<Product> visible;
+    if (search.isEmpty) {
+      visible = <Product>[...all]..sort(byName);
+    } else {
+      final List<({Product product, int score})> hits = <({Product product, int score})>[];
+      for (final Product product in all) {
+        final int? score = search.scoreProduct(product, includeDetails: false);
+        if (score != null) {
+          hits.add((product: product, score: score));
+        }
+      }
+      hits.sort((({Product product, int score}) a, ({Product product, int score}) b) {
+        final int byScore = b.score.compareTo(a.score);
+        return byScore != 0 ? byScore : byName(a.product, b.product);
+      });
+      visible = <Product>[for (final ({Product product, int score}) hit in hits) hit.product];
+    }
 
     return SafeArea(
       child: Column(

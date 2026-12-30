@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../core/data/tastememory_repository.dart';
 import '../../../core/models/models.dart';
 import '../../../core/providers.dart';
+import '../../../core/search/product_search.dart';
 import '../../../core/ui/product_thumb.dart';
 import '../../../l10n/generated/app_localizations.dart';
 import '../../../core/ui/app_error.dart';
@@ -344,22 +345,33 @@ class _AddShoppingItemSheetState extends ConsumerState<_AddShoppingItemSheet> {
     }
   }
 
+  List<Product> _searchProducts(List<Product> products, ProductSearchQuery search) {
+    int byName(Product a, Product b) => a.name.toLowerCase().compareTo(b.name.toLowerCase());
+    if (search.isEmpty) {
+      return <Product>[...products]..sort(byName);
+    }
+    final List<({Product product, int score})> hits = <({Product product, int score})>[];
+    for (final Product product in products) {
+      final int? score = search.scoreProduct(product);
+      if (score != null) {
+        hits.add((product: product, score: score));
+      }
+    }
+    hits.sort((({Product product, int score}) a, ({Product product, int score}) b) {
+      final int byScore = b.score.compareTo(a.score);
+      return byScore != 0 ? byScore : byName(a.product, b.product);
+    });
+    return <Product>[for (final ({Product product, int score}) hit in hits) hit.product];
+  }
+
   @override
   Widget build(BuildContext context) {
     final AppLocalizations l10n = AppLocalizations.of(context);
     final ThemeData theme = Theme.of(context);
     final List<Product> products = ref.watch(productsProvider).value ?? const <Product>[];
     final String queryText = _search.text.trim();
-    final String q = _query.trim().toLowerCase();
-    final List<Product> filtered = <Product>[
-      for (final Product p in products)
-        if (q.isEmpty ||
-            p.name.toLowerCase().contains(q) ||
-            (p.brand ?? '').toLowerCase().contains(q) ||
-            (p.gtin ?? '').contains(q) ||
-            p.localId.toLowerCase().contains(q))
-          p,
-    ]..sort((Product a, Product b) => a.name.toLowerCase().compareTo(b.name.toLowerCase()));
+    final ProductSearchQuery search = ProductSearchQuery.parse(_query);
+    final List<Product> filtered = _searchProducts(products, search);
 
     return SafeArea(
       child: SizedBox(

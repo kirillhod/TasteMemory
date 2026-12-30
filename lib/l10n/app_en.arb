@@ -434,6 +434,8 @@
   "photoSourceCamera": "Take a photo",
   "photoSourceGallery": "Choose from gallery",
   "manualNameLabel": "Product name",
+  "manualNameHint": "e.g. Cola Zero",
+  "manualNameHelper": "What it is and which variant. Put the brand in its own field; skip volume, packaging and promotions.",
   "manualNameRequired": "Enter a name",
   "manualCodeLabel": "Extra code (optional)",
   "manualCodeHint": "Weighted or other barcode",

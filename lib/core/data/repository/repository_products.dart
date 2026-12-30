@@ -36,6 +36,7 @@ mixin _ProductOps on _RepositoryCore {
   Future<Product> quickAddProduct({
     String? gtin14,
     required String name,
+    String? brand,
     String? photoPath,
   }) async {
     await _ensureCanWriteCurrentContext();
@@ -57,6 +58,7 @@ mixin _ProductOps on _RepositoryCore {
       localId: localId,
       gtin: gtin,
       name: name.trim().isEmpty ? 'Без названия' : name.trim(),
+      brand: brand?.trim().isEmpty ?? true ? null : brand!.trim(),
       photoPath: photoPath,
       photoHash: _RepositoryCore.photoHashForPath(photoPath),
       source: gtin != null ? ProductSource.off : ProductSource.manual,
@@ -71,6 +73,7 @@ mixin _ProductOps on _RepositoryCore {
   /// Creates a manual product (S8) and optionally binds its first extra code.
   Future<Product> createManualProduct({
     required String name,
+    String? brand,
     String? photoPath,
     String? bindCode,
     CodeKind bindKind = CodeKind.extra,
@@ -83,9 +86,11 @@ mixin _ProductOps on _RepositoryCore {
     return db.transaction(() async {
       final DateTime now = _now();
       final String id = _uuid.v4();
+      final String? cleanBrand = brand?.trim().isEmpty ?? true ? null : brand!.trim();
       final Product product = Product(
         localId: id,
         name: cleanName,
+        brand: cleanBrand,
         photoPath: photoPath,
         photoHash: _RepositoryCore.photoHashForPath(photoPath),
         source: ProductSource.manual,

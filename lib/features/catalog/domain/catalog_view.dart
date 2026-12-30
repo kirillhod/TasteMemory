@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart';
 
 import '../../../core/models/models.dart';
+import '../../../core/search/product_search.dart';
 
 /// Filter chips of the catalog (SPEC S1: buy / never / neutral / all + no verdict).
 enum CatalogFilter { all, buy, never, neutral, unrated }
@@ -20,6 +21,7 @@ class CatalogRow {
     this.myUpdatedAt,
     required this.familyCounts,
     required this.familyAuthors,
+    this.searchScore = 0,
   });
 
   final Product product;
@@ -36,17 +38,10 @@ class CatalogRow {
   /// Author ids of those family verdicts (for the avatar stack / tooltip).
   final List<String> familyAuthors;
 
+  /// Relevance for the current non-empty search query (0 without a query).
+  final int searchScore;
+
   int familyCount(VerdictValue value) => familyCounts[value] ?? 0;
-}
-
-String _normalize(String value) => value.toLowerCase().replaceAll('ё', 'е');
-
-List<String> _queryTokens(String query) {
-  return _normalize(query)
-      .trim()
-      .split(RegExp(r'\s+'))
-      .where((String token) => token.isNotEmpty)
-      .toList(growable: false);
 }
 
 bool _matchesFilter(VerdictValue? mine, CatalogFilter filter) {
@@ -103,7 +98,7 @@ List<CatalogRow> buildCatalog({
     (byProduct[v.productRef] ??= <Verdict>[]).add(v);
   }
 
-  final List<String> tokens = _queryTokens(query);
+  final ProductSearchQuery search = ProductSearchQuery.parse(query);
   final List<CatalogRow> rows = <CatalogRow>[];
 
   for (final Product product in products) {
@@ -155,19 +150,11 @@ List<CatalogRow> buildCatalog({
       continue;
     }
 
-    if (tokens.isNotEmpty) {
-      final String haystack = _normalize(
-        <String>[
-          product.name,
-          product.brand ?? '',
-          product.gtin ?? '',
-          product.localId,
-          mine?.note ?? '',
-        ].join(' '),
-      );
-      if (!tokens.every(haystack.contains)) {
-        continue;
-      }
+    final int? searchScore = search.isEmpty
+        ? null
+        : search.scoreProduct(product, note: mine?.note);
+    if (!search.isEmpty && searchScore == null) {
+      continue;
     }
 
     rows.add(
@@ -179,11 +166,17 @@ List<CatalogRow> buildCatalog({
         myUpdatedAt: mine?.updatedAt,
         familyCounts: familyCounts,
         familyAuthors: familyAuthors,
+        searchScore: searchScore ?? 0,
       ),
     );
   }
 
-  rows.sort((CatalogRow a, CatalogRow b) => _compareRows(a, b, sort));
+  rows.sort((CatalogRow a, CatalogRow b) {
+    if (!search.isEmpty && a.searchScore != b.searchScore) {
+      return b.searchScore.compareTo(a.searchScore);
+    }
+    return _compareRows(a, b, sort);
+  });
   return rows;
 }
 
@@ -207,7 +200,9 @@ Map<CatalogFilter, int> countCatalogFilters(List<CatalogRow> rows) {
 }
 
 int _compareByName(CatalogRow a, CatalogRow b) {
-  final int byName = _normalize(a.product.name).compareTo(_normalize(b.product.name));
+  final int byName = a.product.name.toLowerCase().replaceAll('ё', 'е').compareTo(
+    b.product.name.toLowerCase().replaceAll('ё', 'е'),
+  );
   if (byName != 0) {
     return byName;
   }

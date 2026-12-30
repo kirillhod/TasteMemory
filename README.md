@@ -25,6 +25,8 @@ is exchanged, and a personal backup is saved only when you export one yourself.
 - **Groups** — keep a Personal space and several groups (family, friends); invite by
   QR, a clickable link or file, sync over local Wi-Fi, or share a ZIP with photos
   through the system share sheet (also saves to files).
+- **Search** — finds products by the spelling you remember: Russian or original
+  Latin names, common synonyms, word endings and small typos.
 - **Product cards** — name, brand, photo, ingredients and other details; Open Food
   Facts is used when online, and your edits are kept.
 - **Shopping lists** — items from your catalog, quantities, "taken" progress and

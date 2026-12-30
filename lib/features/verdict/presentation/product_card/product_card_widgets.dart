@@ -18,8 +18,7 @@ class _ProductDetailsCard extends StatelessWidget {
     final String? allergens = _productDetailText(product.allergens);
     final String? quantity = _productDetailText(product.quantity);
     final String? categories = _productDetailText(product.categories);
-    final String? manufacturer =
-        _productDetailText(product.manufacturer) ?? _productDetailText(product.brand);
+    final String? manufacturer = _productDetailText(product.manufacturer);
     final String? origin = _productDetailText(product.origin);
     final List<(String, String)> details = <(String, String)>[
       if (ingredients != null) (l10n.cardDetailsIngredients, ingredients),

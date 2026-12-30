@@ -2116,6 +2116,41 @@ go to "Open questions". Do not repeat release notes here.
   `platform_invariants_test` (provider/cache-only guard). Live-device check with a
   messenger remains in `BACKLOG.md`.
 
+## ADR-087. Product naming stays human; search derives aliases; brand and manufacturer are separate (2026-12-31)
+
+- **Date:** 2026-12-31
+- **Status:** accepted/implemented (unreleased)
+- **Decision:** Product names remain free-form user data and are never rewritten
+  automatically. Manual add offers an optional brand field and a short naming hint:
+  name = what the product is plus its important variant, brand separately, without
+  volume, packaging, store or promotions; only whitespace is trimmed on save. Search
+  is a shared offline module (`core/search/product_search.dart`) used by the catalog,
+  manual duplicate suggestions, shopping search and the unknown-product picker. It
+  normalizes case/`ё`/punctuation, matches whole words with a small Russian-stem and
+  infix-free prefix rule, and derives on the fly transliteration, phonetic Latin
+  variants, a small bilingual synonym dictionary and one-edit typo tolerance. Every
+  query word must match; name, brand, manufacturer, code and note have different
+  weights, and a non-empty query ranks by relevance before the selected sort. No
+  keys are stored, so export/import and sync are unchanged. `Product.brand` and
+  `Product.manufacturer` stay separate: the list/card header shows the brand, the
+  details block shows only a real manufacturer and no longer substitutes the brand;
+  manual creation can set a brand, while manufacturer stays in product editing.
+- **Why:** users type what they remember (`кола`, `сникерс`, `чипсы`) and products
+  arrive with different scripts and spellings from OFF and groups. Forcing one
+  canonical stored name would alter group data and imports; deriving aliases at
+  query time gets the recall without a schema or migration. Treating a brand as a
+  manufacturer is factually wrong: one brand has many plants and one plant makes
+  many brands.
+- **Consequences:** no schema, export-format, dependency or network change.
+  `ProductSearchQuery` scores a product or returns null; catalog rows carry an
+  in-memory `searchScore`; `createManualProduct`/`quickAddProduct` accept an optional
+  brand. The small synonym list is curated offline. Tests: `product_search_test`
+  (cross-script, stems, dictionary, typos, false positives, relevance, brand vs
+  manufacturer), `product_naming_test` (manual brand, duplicate suggestion, card does
+  not label a brand as manufacturer), `catalog_view_test`, `product_naming_test`,
+  `performance_test` (search budget). Live-device checks are not required for this
+  logic, apart from the existing catalog UX checks.
+
 ## Open questions
 
 No open questions. Closed ones (Q1–Q11) are in

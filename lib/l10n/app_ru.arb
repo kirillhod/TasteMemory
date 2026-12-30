@@ -336,6 +336,8 @@
   "photoSourceCamera": "Сделать фото",
   "photoSourceGallery": "Выбрать из галереи",
   "manualNameLabel": "Название товара",
+  "manualNameHint": "Например: Кола Zero",
+  "manualNameHelper": "Что это и какой вариант. Бренд укажите отдельно; объём, упаковку и акции писать не нужно.",
   "manualNameRequired": "Введите название",
   "manualCodeLabel": "Доп. код (необязательно)",
   "manualCodeHint": "Весовой или другой штрихкод",

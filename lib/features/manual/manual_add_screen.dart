@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../core/models/models.dart';
 import '../../core/providers.dart';
+import '../../core/search/product_search.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/ui/photo_pick_flow.dart';
 import '../../l10n/generated/app_localizations.dart';
@@ -47,6 +48,7 @@ class ManualAddScreen extends ConsumerStatefulWidget {
 
 class _ManualAddScreenState extends ConsumerState<ManualAddScreen> {
   late final TextEditingController _name;
+  late final TextEditingController _brand;
   late final TextEditingController _code;
   String? _photoPath;
   bool _nameError = false;
@@ -56,6 +58,7 @@ class _ManualAddScreenState extends ConsumerState<ManualAddScreen> {
   void initState() {
     super.initState();
     _name = TextEditingController(text: widget.initialName);
+    _brand = TextEditingController();
     _code = TextEditingController(text: widget.initialCode ?? '');
     _photoPath = widget.initialPhotoPath;
   }
@@ -63,6 +66,7 @@ class _ManualAddScreenState extends ConsumerState<ManualAddScreen> {
   @override
   void dispose() {
     _name.dispose();
+    _brand.dispose();
     _code.dispose();
     super.dispose();
   }
@@ -144,6 +148,7 @@ class _ManualAddScreenState extends ConsumerState<ManualAddScreen> {
         product = await repo.quickAddProduct(
           gtin14: widget.initialGtin,
           name: typedName,
+          brand: _brand.text,
           photoPath: _photoPath,
         );
         if (code.isNotEmpty) {
@@ -153,6 +158,7 @@ class _ManualAddScreenState extends ConsumerState<ManualAddScreen> {
       } else {
         product = await repo.createManualProduct(
           name: typedName,
+          brand: _brand.text,
           photoPath: _photoPath,
           bindCode: code.isEmpty ? null : code,
           bindKind: widget.initialCodeKind,
@@ -173,22 +179,29 @@ class _ManualAddScreenState extends ConsumerState<ManualAddScreen> {
   }
 
   /// Best duplicate suggestion for the typed name (ignored for barcode adds
-  /// with an explicit GTIN unless names match strongly).
-  Product? _suggestion(List<Product> products, AppLocalizations l10n) {
-    final String q = _name.text.trim().toLowerCase();
-    if (q.length < 3) {
+  /// with the same explicit GTIN). Uses only name and brand, never notes or
+  /// codes, and never merges automatically.
+  Product? _suggestion(List<Product> products) {
+    if (_name.text.trim().length < 3) {
       return null;
     }
+    final ProductSearchQuery query = ProductSearchQuery.parse(_name.text);
+    if (query.isEmpty) {
+      return null;
+    }
+    Product? best;
+    int bestScore = -1;
     for (final Product p in products) {
       if (p.gtin != null && p.gtin == widget.initialGtin) {
         continue;
       }
-      final String n = p.name.toLowerCase();
-      if (n == q || n.contains(q) || q.contains(n)) {
-        return p;
+      final int? score = query.scoreProduct(p, includeDetails: false);
+      if (score != null && score > bestScore) {
+        best = p;
+        bestScore = score;
       }
     }
-    return null;
+    return best;
   }
 
   @override
@@ -196,7 +209,7 @@ class _ManualAddScreenState extends ConsumerState<ManualAddScreen> {
     final AppLocalizations l10n = AppLocalizations.of(context);
     final ThemeData theme = Theme.of(context);
     final List<Product> products = ref.watch(productsProvider).value ?? const <Product>[];
-    final Product? similar = _suggestion(products, l10n);
+    final Product? similar = _suggestion(products);
     final String code = _code.text.trim();
 
     return Scaffold(
@@ -247,9 +260,20 @@ class _ManualAddScreenState extends ConsumerState<ManualAddScreen> {
             textCapitalization: TextCapitalization.sentences,
             decoration: InputDecoration(
               labelText: l10n.manualNameLabel,
+              hintText: l10n.manualNameHint,
+              helperText: l10n.manualNameHelper,
+              helperMaxLines: 3,
               errorText: _nameError ? l10n.manualNameRequired : null,
             ),
             onChanged: (_) => setState(() => _nameError = false),
+          ),
+          const SizedBox(height: 12),
+          TextField(
+            controller: _brand,
+            textCapitalization: TextCapitalization.words,
+            decoration: InputDecoration(
+              labelText: l10n.productEditBrandLabel,
+            ),
           ),
           if (similar != null) ...<Widget>[
             const SizedBox(height: 12),
