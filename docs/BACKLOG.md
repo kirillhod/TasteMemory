@@ -32,6 +32,12 @@ are recorded in the archived 0.x log and in [`CHANGELOG.md`](../CHANGELOG.md)). 
       rescheduled until the app was launched manually — test on the Android 9 phone
       or verify the OEM autostart caveat.
 - [ ] Live shopping scan in a store (auto-take last unit, partial quantity sheet).
+- [ ] Android OS backup opt-out (ADR-085): v1.1.5 installed over 1.1.4 on the
+      Android 13 test phone — `pkgFlags` no longer includes `ALLOW_BACKUP` and the app
+      left the Full backup queue (`dumpsys backup` Participants snapshot still listed
+      it right after the update; re-check after a reboot/next backup pass). Still
+      open: on a test device (not owner data) verify uninstall + online reinstall
+      does not restore an old Auto Backup snapshot.
 - [ ] On-device product card render measurement (< 200 ms, SPEC §5); adb input
       dispatch latency prevents an isolated sub-200 ms measurement.
 - [ ] On-device 5000-product preview < 2 s isolated timing: no ANR on Android 9

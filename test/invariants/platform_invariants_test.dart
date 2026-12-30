@@ -149,6 +149,53 @@ void main() {
     });
   });
 
+  group('Android backup disabled (ADR-085)', () {
+    test('manifest opts out of Auto Backup, full backup and D2D transfer', () {
+      final RegExpMatch? application = RegExp(
+        r'<application[\s\S]*?>',
+      ).firstMatch(manifestXml);
+      expect(application, isNotNull);
+      final String appTag = application!.group(0)!;
+      expect(appTag, contains('android:allowBackup="false"'));
+      expect(appTag, contains('android:fullBackupContent="false"'));
+      expect(
+        appTag,
+        contains('android:dataExtractionRules="@xml/data_extraction_rules"'),
+      );
+    });
+
+    test('data extraction rules exclude every domain for cloud and D2D', () {
+      final String rules = File(
+        'android/app/src/main/res/xml/data_extraction_rules.xml',
+      ).readAsStringSync();
+      for (final String section in <String>['cloud-backup', 'device-transfer']) {
+        final RegExpMatch? block = RegExp(
+          '<$section>([\\s\\S]*?)</$section>',
+        ).firstMatch(rules);
+        expect(block, isNotNull, reason: section);
+        final String body = block!.group(1)!;
+        expect(body, isNot(contains('<include')), reason: section);
+        for (final String domain in <String>[
+          'root',
+          'file',
+          'database',
+          'sharedpref',
+          'external',
+          'device_root',
+          'device_file',
+          'device_database',
+          'device_sharedpref',
+        ]) {
+          expect(
+            body,
+            contains('<exclude domain="$domain" path="."'),
+            reason: '$section/$domain',
+          );
+        }
+      }
+    });
+  });
+
   group('build configuration', () {
     test('minSdk is 24 (Android 7.0, owner-confirmed)', () {
       expect(appGradle, contains('minSdk = 24'));

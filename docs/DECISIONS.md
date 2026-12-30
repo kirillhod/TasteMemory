@@ -2059,6 +2059,35 @@ go to "Open questions". Do not repeat release notes here.
   terracotta chroma check, `settings_appearance_test`); goldens regenerated for the
   new default accent. Re-run `tool/generate_icons.ps1` after any logo change.
 
+## ADR-085. Android Auto Backup and D2D transfer are disabled (v1.1.5)
+
+- **Date:** 2026-12-30
+- **Status:** accepted/implemented (v1.1.5)
+- **Decision:** The app opts out of Android Auto Backup and device-to-device transfer
+  on every API level. `AndroidManifest.xml` sets `android:allowBackup="false"`,
+  `android:fullBackupContent="false"` and
+  `android:dataExtractionRules="@xml/data_extraction_rules"`;
+  `res/xml/data_extraction_rules.xml` excludes all nine domains (`root`, `file`,
+  `database`, `sharedpref`, `external`, `device_root`, `device_file`,
+  `device_database`, `device_sharedpref`) in both `<cloud-backup>` and
+  `<device-transfer>`. The SQLite DB (verdicts, profile, group manifests/keys,
+  settings) and photos never leave the device via the OS; the only recovery paths
+  are explicit personal backup (JSON/ZIP, ADR-046/048), group export/import and LAN
+  sync. Guarded by `platform_invariants_test`.
+- **Why:** Android defaults `allowBackup` to true, so installs were silently backing
+  up the whole database (including group keys) to Google Drive and restoring stale
+  data on reinstall while online (feedback: reinstall in airplane mode stayed clean,
+  online reinstall brought the old DB back). That contradicts SPEC §2 ("personal
+  never leaves the device"), the no-cloud scope (SPEC §1/§11) and ADR-046. Auto
+  Backup is also all-or-nothing at 25 MB (photos push it over) and depends on the
+  user's Google backup account/settings, so it is not a reliable recovery story.
+- **Consequences:** no schema/export/network changes. New builds are excluded from
+  cloud and device-to-device backups; explicit export/import remains the documented
+  recovery path. Snapshots already uploaded to a user's Google Drive before the
+  update are outside the app's control. Live check after release: installed package
+  flags no longer include `ALLOW_BACKUP` and `dumpsys backup` stops listing the app
+  as a backup participant.
+
 ## Open questions
 
 No open questions. Closed ones (Q1–Q11) are in

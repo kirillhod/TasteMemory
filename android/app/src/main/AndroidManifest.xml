@@ -44,11 +44,20 @@
         android:name="android.hardware.camera.flash"
         android:required="false" />
 
+    <!-- ADR-085: all app data (SQLite DB, photos, settings, group keys) stays
+         device-local. Opt out of Android Auto Backup and device-to-device transfer:
+         allowBackup/fullBackupContent cover API 24-30, dataExtractionRules excludes
+         every domain from cloud-backup and device-transfer on Android 12+. Recovery
+         is explicit export/import only. -->
     <application
         android:label="TasteMemory"
         android:name="${applicationName}"
         android:icon="@mipmap/ic_launcher"
-        android:roundIcon="@mipmap/ic_launcher_round">
+        android:roundIcon="@mipmap/ic_launcher_round"
+        android:allowBackup="false"
+        android:fullBackupContent="false"
+        android:dataExtractionRules="@xml/data_extraction_rules"
+        tools:targetApi="31">
         <activity
             android:name=".MainActivity"
             android:exported="true"
