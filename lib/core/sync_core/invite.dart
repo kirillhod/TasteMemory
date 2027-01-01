@@ -84,7 +84,7 @@ class Invite {
     final bool isWebInvite =
         uri.scheme == 'https' &&
         uri.host == kInviteWebHost &&
-        (uri.path == kInviteWebPath || uri.path == '/TasteMemory');
+        (uri.path == '/TasteMemory' || uri.path.startsWith(kInviteWebPath));
     if (!isWebInvite) {
       return null;
     }

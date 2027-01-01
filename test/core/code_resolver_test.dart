@@ -239,6 +239,14 @@ void main() {
       expect(Invite.tryParse('https://kirillhod.github.io/Other/#group_id=g&key=k'), isNull);
       expect(Invite.tryParse('https://kirillhod.github.io/TasteMemory/#group_id=g'), isNull);
       expect(Invite.tryParse('http://kirillhod.github.io/TasteMemory/#group_id=g&key=k'), isNull);
+      // A subpath under the landing page is accepted like the native App Links
+      // guard does (payload still lives in the fragment).
+      expect(
+        Invite.tryParse(
+          'https://kirillhod.github.io/TasteMemory/join/#v=1&group_id=g&key=k',
+        )?.groupId,
+        'g',
+      );
       expect(Invite.tryParse('tastememory://invite?group_id=g'), isNull);
       expect(Invite.tryParse('tastememory://invite?key=k'), isNull);
       expect(Invite.tryParse('tastememory://other?group_id=g&key=k'), isNull);
