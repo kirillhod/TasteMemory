@@ -164,13 +164,60 @@ mixin _ExportOps on _RepositoryCore, _GroupOps, _ProductOps {
   String _bundleVerdictKey(Verdict v, String groupId) =>
       '${verdictKey(v.authorId, v.productRef, v.space)}|$groupId';
 
-  Future<Map<String, Verdict>> _localVerdictsByBundleKey() async {
+  Future<Map<String, Verdict>> _localVerdictsByBundleKey({
+    Map<String, String> authorRemap = const <String, String>{},
+  }) async {
     final Map<String, Verdict> result = <String, Verdict>{};
     for (final VerdictRow row in await db.select(db.verdicts).get()) {
-      final Verdict verdict = _verdict(row);
-      result[_bundleVerdictKey(verdict, row.groupId)] = verdict;
+      final Verdict stored = _verdict(row);
+      final String mappedId = authorRemap[stored.authorId] ?? stored.authorId;
+      final Verdict verdict =
+          mappedId == stored.authorId ? stored : stored.copyWith(authorId: mappedId);
+      final String key = _bundleVerdictKey(verdict, row.groupId);
+      final Verdict? existing = result[key];
+      result[key] = existing == null ? verdict : mergeVerdict(existing, verdict)!;
     }
     return result;
+  }
+
+  /// Resolves the local manifest that an incoming group [incomingManifest]
+  /// merges into: a known local group with the same id wins, otherwise the
+  /// active group (foreign file "gift"). Shared by preview and import so the
+  /// dry run reports the same target as the real merge.
+  Future<
+    ({
+      GroupManifest? base,
+      GroupManifest merged,
+      bool createsGroup,
+      bool mergesForeignGroup,
+      bool manifestChanged,
+    })
+  >
+  _resolveImportManifest(GroupManifest incomingManifest, AuthorProfile? me) async {
+    final GroupManifest? activeLocal = await readManifest();
+    GroupManifest? sameLocal;
+    for (final GroupManifest m in await readManifests()) {
+      if (m.groupId == incomingManifest.groupId) {
+        sameLocal = m;
+        break;
+      }
+    }
+    final GroupManifest? base = sameLocal ?? activeLocal;
+    final GroupManifest merged = mergeManifest(
+      base,
+      incomingManifest,
+      meId: me?.id,
+      meName: me?.name,
+      meEmoji: me?.emoji,
+      meAvatar: me?.avatar,
+    );
+    return (
+      base: base,
+      merged: merged,
+      createsGroup: base == null,
+      mergesForeignGroup: base != null && base.groupId != incomingManifest.groupId,
+      manifestChanged: base != null && jsonEncode(base.toJson()) != jsonEncode(merged.toJson()),
+    );
   }
 
   ({String productRef, CodeKind kind, DateTime createdAt}) _resolveAliasConflict(
@@ -313,36 +360,54 @@ mixin _ExportOps on _RepositoryCore, _GroupOps, _ProductOps {
     if (_bundleCarriesPhotoHashes(bundle)) {
       await _ensureDocsDir();
     }
+    final AuthorProfile? me = await myProfile();
+    final AuthorProfile? backupOwner =
+        bundle.exportKind == ExportKind.personalBackup ? personalBackupOwner(bundle) : null;
+    final AuthorProfile? backupTarget =
+        bundle.exportKind == ExportKind.personalBackup ? (backupOwner ?? me) : null;
+    final ExportBundle effective =
+        backupTarget == null ? bundle : _remapPersonalBundle(bundle, backupTarget);
     final Map<String, String?> photoPathCache = <String, String?>{};
     final List<Product> localProducts = (await db.select(db.products).get()).map(_product).toList();
     final Map<String, Product> productsByRef = <String, Product>{
       for (final Product p in localProducts) p.ref: p,
     };
     final Map<String, String?> existingPhotoPaths = _existingPhotoPaths(localProducts);
-    final GroupManifest? localManifest = await readManifest();
-    final bool hasManifest = bundle.manifest != null;
-    final bool createsGroup = hasManifest && localManifest == null;
-    final bool mergesForeignGroup =
-        hasManifest && localManifest != null && localManifest.groupId != bundle.manifest!.groupId;
-    final String targetGroupId = hasManifest
-        ? (localManifest?.groupId ?? bundle.manifest!.groupId)
-        : '';
+    final ({
+      GroupManifest? base,
+      GroupManifest merged,
+      bool createsGroup,
+      bool mergesForeignGroup,
+      bool manifestChanged,
+    })?
+    resolvedManifest = effective.manifest == null
+        ? null
+        : await _resolveImportManifest(effective.manifest!, me);
+    final bool hasManifest = effective.manifest != null;
+    final bool createsGroup = resolvedManifest?.createsGroup ?? false;
+    final bool mergesForeignGroup = resolvedManifest?.mergesForeignGroup ?? false;
+    final String targetGroupId = resolvedManifest?.merged.groupId ?? '';
     final Set<String> removedMemberIds = <String>{
-      if (bundle.manifest != null)
-        for (final GroupMember m in bundle.manifest!.members)
-          if (m.removedAt != null) m.id,
-      if (localManifest != null)
-        for (final GroupMember m in localManifest.members)
+      if (resolvedManifest != null)
+        for (final GroupMember m in resolvedManifest.merged.members)
           if (m.removedAt != null) m.id,
     };
-    final Map<String, Verdict> verdictsByKey = await _localVerdictsByBundleKey();
+    final Map<String, String> authorRemap =
+        bundle.exportKind == ExportKind.personalBackup &&
+            backupOwner != null &&
+            me != null &&
+            backupOwner.id != me.id
+        ? <String, String>{me.id: backupOwner.id}
+        : const <String, String>{};
+    final Map<String, Verdict> verdictsByKey =
+        await _localVerdictsByBundleKey(authorRemap: authorRemap);
     final Map<String, CodeRow> localAliases = <String, CodeRow>{
       for (final CodeRow a in await db.select(db.productCodes).get()) a.code: a,
     };
     final Set<String> localAuthors = (await db.select(db.knownAuthors).get()).map((AuthorRow a) => a.id).toSet();
 
     int newProducts = 0, updatedProducts = 0;
-    for (final Product incomingRaw in bundle.products) {
+    for (final Product incomingRaw in effective.products) {
       final Product incoming = _normalizeImportedProduct(
         incomingRaw,
         existingPhotoPaths: existingPhotoPaths,
@@ -366,7 +431,7 @@ mixin _ExportOps on _RepositoryCore, _GroupOps, _ProductOps {
     }
 
     int newVerdicts = 0, updatedVerdicts = 0, unchanged = 0;
-    for (final Verdict incoming in bundle.verdicts) {
+    for (final Verdict incoming in effective.verdicts) {
       if (incoming.space == Space.group && removedMemberIds.contains(incoming.authorId)) {
         continue;
       }
@@ -382,8 +447,15 @@ mixin _ExportOps on _RepositoryCore, _GroupOps, _ProductOps {
     }
 
     int newAuthors = 0;
-    for (final AuthorProfile a in bundle.authors) {
+    for (final AuthorProfile a in effective.authors) {
       if (removedMemberIds.contains(a.id)) {
+        continue;
+      }
+      // Import saves the owning profile before merging the bundle's authors,
+      // so the target profile itself never counts as a newly added author.
+      if (bundle.exportKind == ExportKind.personalBackup &&
+          backupTarget != null &&
+          a.id == backupTarget.id) {
         continue;
       }
       if (!localAuthors.contains(a.id)) {
@@ -392,7 +464,7 @@ mixin _ExportOps on _RepositoryCore, _GroupOps, _ProductOps {
     }
 
     int changedAliases = 0;
-    for (final CodeAlias a in bundle.aliases) {
+    for (final CodeAlias a in effective.aliases) {
       final CodeRow? existing = localAliases[a.code];
       if (existing == null) {
         changedAliases++;
@@ -411,7 +483,7 @@ mixin _ExportOps on _RepositoryCore, _GroupOps, _ProductOps {
         for (final ShoppingListRow r in await db.select(db.shoppingLists).get())
           r.id: _shoppingList(r),
       };
-      for (final ShoppingList incomingRaw in bundle.shoppingLists) {
+      for (final ShoppingList incomingRaw in effective.shoppingLists) {
         final ShoppingList incoming =
             incomingRaw.copyWith(space: Space.group, groupId: targetGroupId);
         final ShoppingList? existing = localLists[incoming.id];
@@ -430,7 +502,7 @@ mixin _ExportOps on _RepositoryCore, _GroupOps, _ProductOps {
         for (final ShoppingItemRow r in await db.select(db.shoppingListItems).get())
           shoppingItemKey(r.listId, r.productRef): _shoppingItem(r),
       };
-      for (final ShoppingItem incoming in bundle.shoppingItems) {
+      for (final ShoppingItem incoming in effective.shoppingItems) {
         final String key = shoppingItemKey(incoming.listId, incoming.productRef);
         final ShoppingItem? existing = localItems[key];
         final ShoppingItem merged = mergeShoppingItem(existing, incoming)!;
@@ -445,7 +517,7 @@ mixin _ExportOps on _RepositoryCore, _GroupOps, _ProductOps {
     }
 
     return ImportPreview(
-      bundle: bundle,
+      bundle: effective,
       newProducts: newProducts,
       updatedProducts: updatedProducts,
       newVerdicts: newVerdicts,
@@ -737,17 +809,42 @@ mixin _ExportOps on _RepositoryCore, _GroupOps, _ProductOps {
         }
       }
 
+      // --- Target manifest (same group or "gift" merged into the active group)
+      final GroupManifest? incomingManifest = bundle.manifest;
+      final ({
+        GroupManifest? base,
+        GroupManifest merged,
+        bool createsGroup,
+        bool mergesForeignGroup,
+        bool manifestChanged,
+      })?
+      resolvedManifest = incomingManifest == null
+          ? null
+          : await _resolveImportManifest(incomingManifest, me);
+      final String targetGroupId = resolvedManifest?.merged.groupId ?? '';
+      final Set<String> removedMemberIds = <String>{
+        if (resolvedManifest != null)
+          for (final GroupMember m in resolvedManifest.merged.members)
+            if (m.removedAt != null) m.id,
+      };
+
       // --- Authors ----------------------------------------------------------
       final Map<String, AuthorRow> existingAuthors = <String, AuthorRow>{
         for (final AuthorRow r in await db.select(db.knownAuthors).get()) r.id: r,
       };
       final Set<String> bundleAuthorIds = bundle.authors.map((AuthorProfile a) => a.id).toSet();
+      // Freshness only reflects authors whose data actually arrived in this
+      // bundle (their verdicts), not every name listed in the manifest.
       final Set<String> freshAuthorIds = <String>{
-        for (final AuthorProfile a in bundle.authors)
-          if (a.id != me.id) a.id,
+        if (incomingManifest != null)
+          for (final Verdict v in bundle.verdicts)
+            if (v.authorId != me.id && !removedMemberIds.contains(v.authorId)) v.authorId,
       };
       int authorsAdded = 0;
       for (final AuthorProfile incoming in bundle.authors) {
+        if (removedMemberIds.contains(incoming.id)) {
+          continue;
+        }
         final AuthorRow? existing = existingAuthors[incoming.id];
         if (existing == null) {
           await db.into(db.knownAuthors).insert(
@@ -775,33 +872,18 @@ mixin _ExportOps on _RepositoryCore, _GroupOps, _ProductOps {
       }
       // --- Manifest (same group or "gift" merged into the active group) ------
       bool groupCreated = false, groupMerged = false;
-      final GroupManifest? incomingManifest = bundle.manifest;
-      String targetGroupId = '';
-      final Set<String> removedMemberIds = <String>{};
       if (incomingManifest != null) {
-        final GroupManifest? activeLocal = await readManifest();
-        GroupManifest? sameLocal;
-        for (final GroupManifest m in await readManifests()) {
-          if (m.groupId == incomingManifest.groupId) {
-            sameLocal = m;
-            break;
-          }
-        }
-        final GroupManifest? base = sameLocal ?? activeLocal;
-        final GroupManifest merged = mergeManifest(
-          base,
-          incomingManifest,
-          meId: me.id,
-          meName: me.name,
-          meEmoji: me.emoji,
-          meAvatar: me.avatar,
-        );
-        targetGroupId = merged.groupId;
-        if (base == null) {
-          groupCreated = true;
-        } else if (jsonEncode(base.toJson()) != jsonEncode(merged.toJson())) {
-          groupMerged = true;
-        }
+        final ({
+          GroupManifest? base,
+          GroupManifest merged,
+          bool createsGroup,
+          bool mergesForeignGroup,
+          bool manifestChanged,
+        }) resolved = resolvedManifest!;
+        final GroupManifest? base = resolved.base;
+        final GroupManifest merged = resolved.merged;
+        groupCreated = resolved.createsGroup;
+        groupMerged = resolved.manifestChanged;
         if (base == null || groupMerged) {
           await _saveManifest(merged);
         }
@@ -809,19 +891,11 @@ mixin _ExportOps on _RepositoryCore, _GroupOps, _ProductOps {
           await setActiveGroup(merged.groupId);
           await setActiveSpace(Space.group);
         }
-        removedMemberIds.addAll(
-          merged.members
-              .where((GroupMember m) => m.removedAt != null)
-              .map((GroupMember m) => m.id),
-        );
         // Every manifest member gets a known-author profile so the UI can show
         // names/emojis of imported family members.
         for (final GroupMember member in merged.members) {
           if (member.removedAt != null) {
             continue;
-          }
-          if (member.id != me.id) {
-            freshAuthorIds.add(member.id);
           }
           if (!existingAuthors.containsKey(member.id) && member.id != me.id) {
             await db.into(db.knownAuthors).insertOnConflictUpdate(
