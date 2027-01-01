@@ -107,7 +107,8 @@ Future<int> runBackgroundLanSync(
   TasteMemoryRepository repo, {
   Duration discoverWindow = const Duration(seconds: 8),
 }) async {
-  final LanSyncNode node = LanSyncNode(repo: repo);
+  // A distinct mDNS name avoids colliding with a foreground node of this device.
+  final LanSyncNode node = LanSyncNode(repo: repo, instanceSuffix: '-bg');
   final Map<String, LanPeer> peers = <String, LanPeer>{};
   final StreamSubscription<List<LanPeer>> sub = node.peers.listen((List<LanPeer> list) {
     for (final LanPeer peer in list) {

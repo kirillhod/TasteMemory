@@ -53,6 +53,17 @@ void main() {
     driftRuntimeOptions.dontWarnAboutMultipleDatabases = true;
   });
 
+  test('background LAN nodes advertise a distinct mDNS instance name', () {
+    expect(
+      lanNodeInstanceName('0123456789abcdef'),
+      'TasteMemory-01234567',
+    );
+    expect(
+      lanNodeInstanceName('0123456789abcdef', suffix: '-bg'),
+      'TasteMemory-01234567-bg',
+    );
+  });
+
   test('joinGroup creates a new group with me as editor, supports multiple groups, and rejoin clears leftAt',
       () async {
     final _Peer alice = _Peer(tempDocs('tm_join_alice_'));

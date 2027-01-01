@@ -414,13 +414,26 @@ abstract class LanSyncService {
   Future<LanSyncResult> syncWith(LanPeer peer);
 }
 
+/// mDNS instance name of a LAN node for [authorId]. Background nodes pass a
+/// distinct [suffix] (e.g. `-bg`) so they do not advertise the same name as the
+/// foreground node of the same device on another port.
+String lanNodeInstanceName(String authorId, {String suffix = ''}) {
+  final String short = authorId.length >= 8 ? authorId.substring(0, 8) : authorId;
+  return 'TasteMemory-$short$suffix';
+}
+
 /// Runs the local HTTP server, advertises this device via mDNS and discovers
 /// other devices of the same group (bonsoir + shelf, SPEC §7).
 class LanSyncNode implements LanSyncService {
-  LanSyncNode({required this.repo, this.discoveryEnabled = true});
+  LanSyncNode({
+    required this.repo,
+    this.discoveryEnabled = true,
+    this.instanceSuffix = '',
+  });
 
   final TasteMemoryRepository repo;
   final bool discoveryEnabled;
+  final String instanceSuffix;
 
   LanSyncServer? _server;
   BonsoirBroadcast? _broadcast;
@@ -487,7 +500,7 @@ class LanSyncNode implements LanSyncService {
   Future<void> _startDiscovery(GroupManifest manifest, AuthorProfile me, int port) async {
     try {
       final BonsoirService service = BonsoirService(
-        name: 'TasteMemory-${me.id.length >= 8 ? me.id.substring(0, 8) : me.id}',
+        name: lanNodeInstanceName(me.id, suffix: instanceSuffix),
         type: kLanServiceType,
         port: port,
         attributes: <String, String>{
