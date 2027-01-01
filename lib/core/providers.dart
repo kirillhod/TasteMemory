@@ -361,36 +361,33 @@ final StreamProvider<Map<String, String>> settingsProvider = StreamProvider<Map<
   (Ref ref) => ref.watch(repositoryProvider).watchSettings(),
 );
 
+/// Every core data stream the shell waits for (and retries together).
+final List<StreamProvider<dynamic>> _coreDataStreams = <StreamProvider<dynamic>>[
+  productsProvider,
+  productOriginsProvider,
+  verdictsProvider,
+  allVerdictsProvider,
+  aliasesProvider,
+  tryItemsProvider,
+  authorsProvider,
+  freshnessProvider,
+  allShoppingListsProvider,
+  shoppingListsProvider,
+  shoppingItemsProvider,
+  settingsProvider,
+];
+
 /// True when all core streams have emitted at least once.
 final Provider<bool> dataReadyProvider = Provider<bool>((Ref ref) {
-  return ref.watch(productsProvider).value != null &&
-      ref.watch(verdictsProvider).value != null &&
-      ref.watch(allVerdictsProvider).value != null &&
-      ref.watch(aliasesProvider).value != null &&
-      ref.watch(tryItemsProvider).value != null &&
-      ref.watch(authorsProvider).value != null &&
-      ref.watch(freshnessProvider).value != null &&
-      ref.watch(allShoppingListsProvider).value != null &&
-      ref.watch(shoppingListsProvider).value != null &&
-      ref.watch(shoppingItemsProvider).value != null &&
-      ref.watch(settingsProvider).value != null;
+  return _coreDataStreams.every((StreamProvider<dynamic> provider) {
+    return ref.watch(provider).value != null;
+  });
 });
 
 /// First error from any core data stream, or null when all are healthy.
 final Provider<Object?> dataErrorProvider = Provider<Object?>((Ref ref) {
-  for (final AsyncValue<dynamic> value in <AsyncValue<dynamic>>[
-    ref.watch(productsProvider),
-    ref.watch(verdictsProvider),
-    ref.watch(allVerdictsProvider),
-    ref.watch(aliasesProvider),
-    ref.watch(tryItemsProvider),
-    ref.watch(authorsProvider),
-    ref.watch(freshnessProvider),
-    ref.watch(allShoppingListsProvider),
-    ref.watch(shoppingListsProvider),
-    ref.watch(shoppingItemsProvider),
-    ref.watch(settingsProvider),
-  ]) {
+  for (final StreamProvider<dynamic> provider in _coreDataStreams) {
+    final AsyncValue<dynamic> value = ref.watch(provider);
     if (value.hasError) {
       return value.error;
     }
@@ -400,17 +397,9 @@ final Provider<Object?> dataErrorProvider = Provider<Object?>((Ref ref) {
 
 /// Re-subscribes to every core data stream after an error (Retry action).
 void invalidateCoreData(WidgetRef ref) {
-  ref.invalidate(productsProvider);
-  ref.invalidate(verdictsProvider);
-  ref.invalidate(allVerdictsProvider);
-  ref.invalidate(aliasesProvider);
-  ref.invalidate(tryItemsProvider);
-  ref.invalidate(authorsProvider);
-  ref.invalidate(freshnessProvider);
-  ref.invalidate(allShoppingListsProvider);
-  ref.invalidate(shoppingListsProvider);
-  ref.invalidate(shoppingItemsProvider);
-  ref.invalidate(settingsProvider);
+  for (final StreamProvider<dynamic> provider in _coreDataStreams) {
+    ref.invalidate(provider);
+  }
 }
 
 final Provider<bool> onboardedProvider = Provider<bool>((Ref ref) {

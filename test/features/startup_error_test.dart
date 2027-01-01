@@ -41,4 +41,33 @@ void main() {
 
     await unmountApp(tester);
   });
+
+  testWidgets('startup also waits for and reports a failing product origins stream', (
+    WidgetTester tester,
+  ) async {
+    final TestHarness h = TestHarness();
+    addTearDown(h.close);
+
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: harnessOverrides(
+          h,
+          overrides: [
+            productOriginsProvider.overrideWith(
+              (Ref ref) => Stream<Map<String, Set<({Space space, String groupId})>>>.error(
+                StateError('origins down'),
+              ),
+            ),
+          ],
+        ),
+        child: const TasteMemoryApp(),
+      ),
+    );
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 80));
+
+    expect(find.text('Could not load data'), findsOneWidget);
+    expect(find.text('Retry'), findsOneWidget);
+    await unmountApp(tester);
+  });
 }
