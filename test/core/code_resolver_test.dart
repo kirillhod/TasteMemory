@@ -296,6 +296,17 @@ void main() {
       expect(Invite.tryParse('{"group_id":"g"}'), isNull);
       expect(Invite.tryParse('{broken'), isNull);
     });
+
+    test('invite without a name keeps the name empty for the UI fallback', () {
+      final Invite? legacy = Invite.tryParse(
+        'tastememory://invite?group_id=g&key=k',
+      );
+      expect(legacy, isNotNull);
+      expect(legacy!.groupName, '');
+      final Invite? json = Invite.tryParse('{"group_id":"g","key":"k"}');
+      expect(json, isNotNull);
+      expect(json!.groupName, '');
+    });
   });
 
   group('resolveBarcode — manual entry', () {

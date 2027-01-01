@@ -269,10 +269,13 @@ class _ScannerTabState extends ConsumerState<ScannerTab>
 
   Future<void> _showInvite(Invite invite) async {
     final AppLocalizations l10n = AppLocalizations.of(context);
+    final String groupName = invite.groupName.trim().isEmpty
+        ? l10n.createGroupNameDefault
+        : invite.groupName;
     final bool join = await showConfirmDialog(
       context,
       title: l10n.scanInviteTitle,
-      body: l10n.scanInviteBody(invite.groupName),
+      body: l10n.scanInviteBody(groupName),
       confirmLabel: l10n.joinInviteConfirm,
       icon: Icons.family_restroom_outlined,
     );

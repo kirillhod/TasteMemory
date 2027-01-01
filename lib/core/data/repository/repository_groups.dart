@@ -181,6 +181,10 @@ mixin _GroupOps on _RepositoryCore {
     String? emoji,
     String? avatar,
   }) async {
+    final String cleanName = name.trim();
+    if (cleanName.isEmpty) {
+      throw ArgumentError.value(name, 'name', 'empty group name');
+    }
     return db.transaction(() async {
       if (!createNew) {
         final GroupManifest? existing = await readManifest();
@@ -202,7 +206,7 @@ mixin _GroupOps on _RepositoryCore {
           : emoji!.trim();
       final GroupManifest manifest = GroupManifest(
         groupId: _uuid.v4(),
-        name: name.trim().isEmpty ? 'Группа' : name.trim(),
+        name: cleanName,
         key: _randomKey(),
         emoji: cleanEmoji,
         avatar: avatar,
@@ -260,13 +264,19 @@ mixin _GroupOps on _RepositoryCore {
   ///
   /// Adds a new group (me as editor) or, if this group is already known,
   /// rejoins it (clears `left_at` and refreshes my profile fields). The joined
-  /// group becomes the active context.
-  Future<GroupManifest> joinGroup(Invite invite) async {
+  /// group becomes the active context. Invites without a name use the caller's
+  /// localized [fallbackName]; core never stores a hard-coded locale string.
+  Future<GroupManifest> joinGroup(Invite invite, {String? fallbackName}) async {
     final String groupId = invite.groupId.trim();
     final String key = invite.key.trim();
-    final String groupName = invite.groupName.trim().isEmpty ? 'Группа' : invite.groupName.trim();
+    final String inviteName = invite.groupName.trim();
+    final String groupName =
+        inviteName.isNotEmpty ? inviteName : (fallbackName ?? '').trim();
     if (groupId.isEmpty || key.isEmpty) {
       throw ArgumentError('Broken invite: group_id and key are required');
+    }
+    if (groupName.isEmpty) {
+      throw ArgumentError('Group name is required');
     }
     return db.transaction(() async {
       final AuthorProfile me = await _requireProfile();

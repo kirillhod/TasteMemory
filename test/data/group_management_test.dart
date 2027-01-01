@@ -1,10 +1,35 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:tastememory/core/models/models.dart';
+import 'package:tastememory/core/sync_core/invite.dart';
 
 import '../support/test_harness.dart';
 
 void main() {
   setUpTestHarness();
+
+  test('core requires explicit names instead of storing a locale default', () async {
+    final TestHarness alice = TestHarness();
+    final TestHarness bob = TestHarness();
+    addTearDown(alice.close);
+    addTearDown(bob.close);
+    await alice.onboard(withFamily: true);
+    await bob.onboard();
+    final GroupManifest group = await alice.repo.createGroup(name: 'Семья');
+    final Invite nameless = Invite(groupId: group.groupId, key: group.key);
+
+    await expectLater(bob.repo.joinGroup(nameless), throwsArgumentError);
+    final GroupManifest joined = await bob.repo.joinGroup(
+      nameless,
+      fallbackName: 'Group',
+    );
+    expect(joined.name, 'Group');
+
+    await expectLater(alice.repo.createGroup(name: '   '), throwsArgumentError);
+    await expectLater(
+      alice.repo.quickAddProduct(gtin14: '04605825007430', name: '  '),
+      throwsArgumentError,
+    );
+  });
 
   test('per-group freshness is isolated; group actions target requested group; sync context follows active space', () async {
     final TestHarness h = TestHarness();

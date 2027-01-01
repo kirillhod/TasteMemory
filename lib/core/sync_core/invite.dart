@@ -21,7 +21,7 @@ const String kInviteWebPath = '/TasteMemory/';
 class Invite {
   const Invite({
     required this.groupId,
-    required this.groupName,
+    this.groupName = '',
     required this.key,
     this.version = 1,
   });
@@ -133,7 +133,7 @@ class Invite {
     }
     return Invite(
       groupId: groupId,
-      groupName: (q['name'] == null || q['name']!.isEmpty) ? 'Группа' : q['name']!,
+      groupName: q['name'] ?? '',
       key: key,
       version: int.tryParse(q['v'] ?? '1') ?? 1,
     );
@@ -162,7 +162,7 @@ class Invite {
     final Object? version = decoded['version'];
     return Invite(
       groupId: groupId,
-      groupName: name is String && name.isNotEmpty ? name : 'Группа',
+      groupName: name is String ? name : '',
       key: key,
       version: version is int ? version : int.tryParse('$version') ?? 1,
     );

@@ -39,6 +39,10 @@ mixin _ProductOps on _RepositoryCore {
     String? brand,
     String? photoPath,
   }) async {
+    final String cleanName = name.trim();
+    if (cleanName.isEmpty) {
+      throw ArgumentError.value(name, 'name', 'empty product name');
+    }
     await _ensureCanWriteCurrentContext();
     final DateTime now = _now();
     String? gtin;
@@ -57,7 +61,7 @@ mixin _ProductOps on _RepositoryCore {
     final Product product = Product(
       localId: localId,
       gtin: gtin,
-      name: name.trim().isEmpty ? 'Без названия' : name.trim(),
+      name: cleanName,
       brand: brand?.trim().isEmpty ?? true ? null : brand!.trim(),
       photoPath: photoPath,
       photoHash: _RepositoryCore.photoHashForPath(photoPath),

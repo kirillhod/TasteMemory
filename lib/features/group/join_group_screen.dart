@@ -81,7 +81,10 @@ class _JoinGroupScreenState extends ConsumerState<JoinGroupScreen> {
       } else {
         await repo.updateProfile(name: profileName, emoji: emoji);
       }
-      final GroupManifest manifest = await repo.joinGroup(widget.invite);
+      final GroupManifest manifest = await repo.joinGroup(
+        widget.invite,
+        fallbackName: l10n.createGroupNameDefault,
+      );
       if (!mounted) {
         return;
       }
@@ -119,7 +122,12 @@ class _JoinGroupScreenState extends ConsumerState<JoinGroupScreen> {
                 children: <Widget>[
                   Text(l10n.groupInviteTitle, style: theme.textTheme.labelLarge),
                   const SizedBox(height: 4),
-                  Text(widget.invite.groupName, style: theme.textTheme.titleLarge),
+                  Text(
+                    widget.invite.groupName.trim().isEmpty
+                        ? l10n.createGroupNameDefault
+                        : widget.invite.groupName,
+                    style: theme.textTheme.titleLarge,
+                  ),
                 ],
               ),
             ),
