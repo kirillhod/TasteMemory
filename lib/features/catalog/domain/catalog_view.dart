@@ -17,26 +17,20 @@ class CatalogRow {
     required this.product,
     required this.myValue,
     required this.myStars,
-    required this.myNote,
     this.myUpdatedAt,
     required this.familyCounts,
-    required this.familyAuthors,
     this.searchScore = 0,
   });
 
   final Product product;
   final VerdictValue? myValue;
   final int? myStars;
-  final String? myNote;
 
   /// When my verdict was last changed (used by the "recently rated" sort).
   final DateTime? myUpdatedAt;
 
   /// Non-deleted group verdicts of other active authors, by value.
   final Map<VerdictValue, int> familyCounts;
-
-  /// Author ids of those family verdicts (for the avatar stack / tooltip).
-  final List<String> familyAuthors;
 
   /// Relevance for the current non-empty search query (0 without a query).
   final int searchScore;
@@ -116,7 +110,6 @@ List<CatalogRow> buildCatalog({
 
     Verdict? mine;
     final Map<VerdictValue, int> familyCounts = <VerdictValue, int>{};
-    final List<String> familyAuthors = <String>[];
     for (final Verdict v in list) {
       if (v.authorId == myId) {
         mine = v;
@@ -128,7 +121,6 @@ List<CatalogRow> buildCatalog({
             member == null || (member.leftAt == null && member.removedAt == null);
         if (active) {
           familyCounts[v.value] = (familyCounts[v.value] ?? 0) + 1;
-          familyAuthors.add(v.authorId);
         }
       }
     }
@@ -149,10 +141,8 @@ List<CatalogRow> buildCatalog({
         product: product,
         myValue: mine?.value,
         myStars: mine?.stars,
-        myNote: mine?.note,
         myUpdatedAt: mine?.updatedAt,
         familyCounts: familyCounts,
-        familyAuthors: familyAuthors,
         searchScore: searchScore ?? 0,
       ),
     );

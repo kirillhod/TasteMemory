@@ -34,19 +34,6 @@ Verdict? mergeVerdict(Verdict? local, Verdict? incoming) {
   return b.compareTo(a) > 0 ? incoming : local;
 }
 
-/// Merges any number of verdict collections into one map keyed by [verdictKey].
-Map<String, Verdict> mergeVerdicts(Iterable<Verdict> local, Iterable<Verdict> incoming) {
-  final Map<String, Verdict> result = <String, Verdict>{
-    for (final Verdict verdict in local)
-      verdictKey(verdict.authorId, verdict.productRef, verdict.space): verdict,
-  };
-  for (final Verdict verdict in incoming) {
-    final String key = verdictKey(verdict.authorId, verdict.productRef, verdict.space);
-    result[key] = mergeVerdict(result[key], verdict)!;
-  }
-  return result;
-}
-
 /// Logical key of a shopping-list line. `id` is only a local line key; across
 /// devices the same planned product in one list is one line (ADR-040).
 String shoppingItemKey(String listId, String productRef) => '$listId|$productRef';
@@ -74,20 +61,6 @@ ShoppingList? mergeShoppingList(ShoppingList? local, ShoppingList? incoming) {
   return b.compareTo(a) > 0 ? incoming : local;
 }
 
-/// Merges any number of shopping lists into one map keyed by list id.
-Map<String, ShoppingList> mergeShoppingLists(
-  Iterable<ShoppingList> local,
-  Iterable<ShoppingList> incoming,
-) {
-  final Map<String, ShoppingList> result = <String, ShoppingList>{
-    for (final ShoppingList list in local) list.id: list,
-  };
-  for (final ShoppingList list in incoming) {
-    result[list.id] = mergeShoppingList(result[list.id], list)!;
-  }
-  return result;
-}
-
 /// Merges two versions of the same shopping-list line (same list and product).
 ///
 /// Version wins, then canonical JSON (which never contains local `takenQty`).
@@ -109,23 +82,6 @@ ShoppingItem? mergeShoppingItem(ShoppingItem? local, ShoppingItem? incoming) {
   final String a = canonicalJson(local.toJson());
   final String b = canonicalJson(incoming.toJson());
   return b.compareTo(a) > 0 ? incoming : local;
-}
-
-/// Merges any number of shopping-list lines into one map keyed by
-/// [shoppingItemKey] (list id + product ref).
-Map<String, ShoppingItem> mergeShoppingItems(
-  Iterable<ShoppingItem> local,
-  Iterable<ShoppingItem> incoming,
-) {
-  final Map<String, ShoppingItem> result = <String, ShoppingItem>{
-    for (final ShoppingItem item in local)
-      shoppingItemKey(item.listId, item.productRef): item,
-  };
-  for (final ShoppingItem item in incoming) {
-    final String key = shoppingItemKey(item.listId, item.productRef);
-    result[key] = mergeShoppingItem(result[key], item)!;
-  }
-  return result;
 }
 
 bool _isBlank(String? value) => value == null || value.trim().isEmpty;

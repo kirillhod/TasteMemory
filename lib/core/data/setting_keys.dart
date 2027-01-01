@@ -44,7 +44,6 @@ abstract final class SettingKeys {
 
   /// Persisted Personal/Group pane ('personal' or 'group').
   static const String activeSpace = 'active_space';
-  static const String lastImportAt = 'last_import_at';
 
   /// Locally active shopping lists (JSON array of ids, never exported, ADR-055).
   static const String activeShoppingListIds = 'active_shopping_list_ids';

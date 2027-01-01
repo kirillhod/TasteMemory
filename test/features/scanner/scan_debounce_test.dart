@@ -40,19 +40,6 @@ void main() {
       expect(debouncer.accept(ean13('5449000000996', 2100)), isTrue);
     });
 
-    test('manual entries always pass and do not affect camera debounce', () {
-      final ScanDebouncer debouncer = ScanDebouncer();
-      final ScannedCode manual = ScannedCode.manual(
-        value: '05449000000996',
-        capturedAt: t0,
-      );
-
-      expect(debouncer.accept(manual), isTrue);
-      expect(debouncer.accept(manual), isTrue);
-      expect(debouncer.suppressedCount, 0);
-      expect(debouncer.accept(ean13('4607034110019', 0)), isTrue);
-    });
-
     test('clock moved backwards does not suppress the code forever', () {
       final ScanDebouncer debouncer = ScanDebouncer();
 

@@ -5,7 +5,7 @@ import 'package:tastememory/features/scanner/domain/scan_formats.dart';
 
 void main() {
   group('fixed format set (SPEC §2 / S2)', () {
-    test('contains exactly EAN-13/8, UPC-A/E, DataMatrix and QR with short labels', () {
+    test('contains exactly EAN-13/8, UPC-A/E, DataMatrix and QR', () {
       const List<BarcodeFormat> formats = <BarcodeFormat>[
         BarcodeFormat.ean13,
         BarcodeFormat.ean8,
@@ -18,12 +18,6 @@ void main() {
       for (final BarcodeFormat format in BarcodeFormat.values) {
         expect(isSupportedScanFormat(format), formats.contains(format), reason: '$format');
       }
-      expect(scanFormatLabel(BarcodeFormat.ean13), 'EAN-13');
-      expect(scanFormatLabel(BarcodeFormat.ean8), 'EAN-8');
-      expect(scanFormatLabel(BarcodeFormat.upcA), 'UPC-A');
-      expect(scanFormatLabel(BarcodeFormat.upcE), 'UPC-E');
-      expect(scanFormatLabel(BarcodeFormat.dataMatrix), 'DataMatrix');
-      expect(scanFormatLabel(BarcodeFormat.qrCode), 'QR');
     });
   });
 
@@ -46,7 +40,6 @@ void main() {
       expect(code!.value, '4607034110019');
       expect(code.format, BarcodeFormat.ean13);
       expect(code.capturedAt, at);
-      expect(code.isManual, isFalse);
     });
 
     test('keeps DataMatrix payloads untouched for the GS1 layer', () {

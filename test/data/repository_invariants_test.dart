@@ -1227,10 +1227,9 @@ void main() {
       expect(rows, hasLength(1));
       expect(rows.single.product.ref, p.ref);
       expect(rows.single.myValue, isNull);
-      expect(rows.single.myNote, isNull);
     });
 
-    test('deleteProduct removes product, verdicts, codes, try item and shopping lines', () async {
+    test('deleting a product from every context removes row, codes, try item and shopping lines', () async {
       final Harness h = await Harness().start(withFamily: true);
       addTearDown(h.close);
       await h.repo.createGroup(name: 'Семья');
@@ -1244,7 +1243,8 @@ void main() {
       await h.repo.addShoppingItem(listId: list.id, productRef: p.ref, qtyNeeded: 1, unit: 'pcs');
       await h.repo.addShoppingItem(listId: list.id, productRef: other.ref, qtyNeeded: 1, unit: 'pcs');
 
-      await h.repo.deleteProduct(p.ref);
+      await h.repo.deleteProductInContext(p.ref, space: Space.personal);
+      await h.repo.deleteProductInContext(p.ref, space: Space.group);
 
       expect(await h.repo.productByRef(p.ref), isNull);
       expect(await h.repo.productByRef(other.ref), isNotNull);
@@ -1254,7 +1254,10 @@ void main() {
       final List<ShoppingItem> items = await h.repo.shoppingItemsForList(list.id);
       expect(items, hasLength(1));
       expect(items.single.productRef, other.ref);
-      await expectLater(() => h.repo.deleteProduct(p.ref), throwsArgumentError);
+      await expectLater(
+        () => h.repo.deleteProductInContext(p.ref, space: Space.personal),
+        throwsArgumentError,
+      );
     });
 
     test('deleteProductInContext keeps the product and its other spaces intact', () async {

@@ -4,8 +4,8 @@ import 'scan_code.dart';
 /// (S2: "повтор того же кода < 2 сек → одна карточка").
 ///
 /// The rule is per code value: the first decode is accepted, any further decode
-/// of the same value within [window] is suppressed. Manual entries bypass the
-/// debounce because they are explicit user actions.
+/// of the same value within [window] is suppressed. Manual entries are explicit
+/// user actions and never go through this debouncer.
 class ScanDebouncer {
   ScanDebouncer({this.window = const Duration(seconds: 2)});
 
@@ -19,10 +19,6 @@ class ScanDebouncer {
 
   /// Returns `true` if [code] should be presented as a new card.
   bool accept(ScannedCode code) {
-    if (code.isManual) {
-      return true;
-    }
-
     final DateTime? previous = _lastAcceptedAt[code.value];
     if (previous != null) {
       final Duration elapsed = code.capturedAt.difference(previous);

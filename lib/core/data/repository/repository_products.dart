@@ -274,27 +274,6 @@ mixin _ProductOps on _RepositoryCore {
     return updated;
   }
 
-  /// Deletes the product row and everything attached to it on this device:
-  /// all verdicts (including tombstones), bound codes, try-queue entries and
-  /// shopping-list lines. Unlike verdict deletion (D3 tombstone), this removes
-  /// the catalog product itself; a later group sync/import can bring it back
-  /// if another member still has it.
-  Future<void> deleteProduct(String ref) async {
-    final Product? existing = await productByRef(ref);
-    if (existing == null) {
-      throw ArgumentError.value(ref, 'ref', 'unknown product');
-    }
-    await db.transaction(() async {
-      await (db.delete(db.shoppingListItems)..where((t) => t.productRef.equals(ref))).go();
-      await (db.delete(db.tryItems)..where((t) => t.productRef.equals(ref))).go();
-      await (db.delete(db.productCodes)..where((t) => t.productRef.equals(ref))).go();
-      await (db.delete(db.verdicts)..where((t) => t.productRef.equals(ref))).go();
-      await (db.delete(db.productOrigins)..where((t) => t.productRef.equals(ref))).go();
-      await (db.delete(db.products)..where((t) => t.ref.equals(ref))).go();
-    });
-    await _removeOrphanPhoto(existing.photoPath);
-  }
-
   /// Deletes a product only from the active context (ADR-075): removes the
   /// verdict rows of that space/group (all authors, this device only), its
   /// origin if it points to this context, shopping-list lines of this

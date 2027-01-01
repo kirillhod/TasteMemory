@@ -5,6 +5,55 @@ import 'package:tastememory/core/sync_core/merge.dart';
 
 import '../support/fixtures.dart';
 
+// Map-level helpers used only by the invariant tests; production imports
+// verdicts/lists one at a time through the pairwise merge functions.
+Map<String, Verdict> mergeVerdicts(
+  Iterable<Verdict> local,
+  Iterable<Verdict> incoming,
+) {
+  final Map<String, Verdict> result = <String, Verdict>{
+    for (final Verdict verdict in local)
+      verdictKey(verdict.authorId, verdict.productRef, verdict.space): verdict,
+  };
+  for (final Verdict verdict in incoming) {
+    final String key = verdictKey(
+      verdict.authorId,
+      verdict.productRef,
+      verdict.space,
+    );
+    result[key] = mergeVerdict(result[key], verdict)!;
+  }
+  return result;
+}
+
+Map<String, ShoppingList> mergeShoppingLists(
+  Iterable<ShoppingList> local,
+  Iterable<ShoppingList> incoming,
+) {
+  final Map<String, ShoppingList> result = <String, ShoppingList>{
+    for (final ShoppingList list in local) list.id: list,
+  };
+  for (final ShoppingList list in incoming) {
+    result[list.id] = mergeShoppingList(result[list.id], list)!;
+  }
+  return result;
+}
+
+Map<String, ShoppingItem> mergeShoppingItems(
+  Iterable<ShoppingItem> local,
+  Iterable<ShoppingItem> incoming,
+) {
+  final Map<String, ShoppingItem> result = <String, ShoppingItem>{
+    for (final ShoppingItem item in local)
+      shoppingItemKey(item.listId, item.productRef): item,
+  };
+  for (final ShoppingItem item in incoming) {
+    final String key = shoppingItemKey(item.listId, item.productRef);
+    result[key] = mergeShoppingItem(result[key], item)!;
+  }
+  return result;
+}
+
 void main() {
   group('mergeVerdict (invariants 3, 6, 7)', () {
     test('null handling', () {

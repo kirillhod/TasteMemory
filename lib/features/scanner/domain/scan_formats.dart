@@ -20,17 +20,6 @@ const List<BarcodeFormat> kScanFormats = <BarcodeFormat>[
 bool isSupportedScanFormat(BarcodeFormat format) =>
     kScanFormats.contains(format);
 
-/// Short human-readable label for a decoded format.
-String scanFormatLabel(BarcodeFormat format) => switch (format) {
-  BarcodeFormat.ean13 => 'EAN-13',
-  BarcodeFormat.ean8 => 'EAN-8',
-  BarcodeFormat.upcA => 'UPC-A',
-  BarcodeFormat.upcE => 'UPC-E',
-  BarcodeFormat.dataMatrix => 'DataMatrix',
-  BarcodeFormat.qrCode => 'QR',
-  _ => format.name,
-};
-
 /// All supported barcodes with a non-empty payload, in detection order.
 List<ScannedCode> scannedCodesFromBarcodes(
   Iterable<Barcode> barcodes,

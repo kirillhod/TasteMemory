@@ -22,8 +22,6 @@ class ReminderWindow {
 
   int get startHour => startMinutes ~/ 60;
   int get startMinute => startMinutes % 60;
-  int get endHour => endMinutes ~/ 60;
-  int get endMinute => endMinutes % 60;
 
   static ReminderWindow fromSettings(Map<String, String>? settings) {
     final int? newStart = _parse(settings?[SettingKeys.reminderStartMinute]);
