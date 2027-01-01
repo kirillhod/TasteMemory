@@ -53,13 +53,12 @@ class _GroupStartScreenState extends ConsumerState<GroupStartScreen> {
     if (_busy) {
       return;
     }
-    final NavigatorState navigator = Navigator.of(context);
-    await navigator.push(
+    // Replace this route instead of waiting for the pushed one: the create
+    // flow replaces itself with the invite screen, so awaiting `push` would
+    // resume while the invite is on top and pop it by mistake.
+    await Navigator.of(context).pushReplacement(
       MaterialPageRoute<void>(builder: (BuildContext _) => const CreateGroupScreen()),
     );
-    if (mounted && ref.read(manifestsProvider).isNotEmpty) {
-      navigator.pop();
-    }
   }
 
   Future<void> _openJoin() async {

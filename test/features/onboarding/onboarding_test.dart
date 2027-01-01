@@ -5,6 +5,7 @@ import 'package:tastememory/core/models/models.dart';
 import 'package:tastememory/core/sync_core/export_format.dart';
 import 'package:tastememory/features/group/create_group_screen.dart';
 import 'package:tastememory/features/group/group_start_screen.dart';
+import 'package:tastememory/features/group/invite_screen.dart';
 import 'package:tastememory/features/group/join_qr_screen.dart';
 import 'package:tastememory/features/onboarding/onboarding_screen.dart';
 
@@ -87,6 +88,47 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.byType(CreateGroupScreen), findsOneWidget);
     expect(find.text('New group'), findsOneWidget);
+    await unmountApp(tester);
+  });
+
+  testWidgets('"With a group" → create keeps the invite on top and removes the start screen', (
+    WidgetTester tester,
+  ) async {
+    useTallViewport(tester);
+    final TestHarness h = TestHarness();
+    addTearDown(h.close);
+    await tester.pumpWidget(wrapApp(h, const OnboardingScreen()));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Next'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('With a group'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Create a group'));
+    await tester.pumpAndSettle();
+    expect(find.byType(CreateGroupScreen), findsOneWidget);
+
+    await tester.tap(find.text('Create and show invite'));
+    await tester.pumpAndSettle();
+    await tester.tap(
+      find.text('I understand that this data will be available to the group members'),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.widgetWithText(FilledButton, 'Continue'));
+    await tester.pumpAndSettle();
+
+    expect(find.byType(InviteScreen), findsOneWidget);
+    expect(find.byType(GroupStartScreen), findsNothing);
+    expect(find.byType(CreateGroupScreen), findsNothing);
+    expect(await h.repo.readManifests(), hasLength(1));
+
+    // Back from the invite lands below the onboarding start route, not on the
+    // "Create / Join" chooser again.
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+    expect(find.byType(InviteScreen), findsNothing);
+    expect(find.byType(GroupStartScreen), findsNothing);
+    expect(await h.repo.readManifests(), hasLength(1));
     await unmountApp(tester);
   });
 
