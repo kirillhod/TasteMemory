@@ -290,6 +290,11 @@ Future<LanSyncResult> exchangeWithPeer({
     final ExportBundle myBundle = await repo.buildAuthorExportBundle();
     final Map<String, Uint8List> myPhotos = repo.collectPhotoBytes(myBundle.products);
     for (final MapEntry<String, Uint8List> photo in myPhotos.entries) {
+      // A stale row whose file no longer matches its hash would be rejected
+      // by the peer (400) and abort the whole exchange: skip it instead.
+      if (photoHashHex(photo.value) != photo.key) {
+        continue;
+      }
       await request('POST', '/photos/${photo.key}', body: photo.value);
     }
     await request('POST', '/bundle', body: utf8.encode(encodeExportBundle(myBundle)));

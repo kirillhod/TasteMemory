@@ -65,11 +65,23 @@ void main() {
     expect(plain.photos, isEmpty);
   });
 
-  test('photo bytes that do not match their hash refuse the whole archive', () {
+  test('encodeExportZip skips photos whose bytes do not match the hash', () {
     final Uint8List zip = encodeExportZip(
       groupBundle(photoHash: hash),
       <String, Uint8List>{hash: Uint8List.fromList(<int>[1, 2, 3])},
     );
+    final DecodedExportArchive decoded = decodeExportBytes(zip);
+    expect(decoded.photos, isEmpty);
+    expect(decoded.bundle.products.single.photoHash, hash);
+  });
+
+  test('photo bytes that do not match their hash refuse the whole archive', () {
+    final Archive archive = Archive();
+    final List<int> jsonBytes = utf8.encode(encodeExportBundle(groupBundle(photoHash: hash)));
+    archive.addFile(ArchiveFile(kArchiveJsonName, jsonBytes.length, jsonBytes));
+    final Uint8List wrong = Uint8List.fromList(<int>[1, 2, 3]);
+    archive.addFile(ArchiveFile('$kArchivePhotosDir$hash.webp', wrong.length, wrong));
+    final Uint8List zip = Uint8List.fromList(ZipEncoder().encode(archive));
     expect(
       () => decodeExportBytes(zip),
       throwsA(

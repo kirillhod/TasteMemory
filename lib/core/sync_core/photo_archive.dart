@@ -40,6 +40,11 @@ Uint8List encodeExportZip(ExportBundle bundle, Map<String, Uint8List> photosByHa
   final List<String> hashes = photosByHash.keys.toList()..sort();
   for (final String hash in hashes) {
     final Uint8List bytes = photosByHash[hash]!;
+    // Never pack bytes under a hash they do not match (stale local row): the
+    // receiver would reject the whole archive. Skip the orphan photo instead.
+    if (!isPhotoHashHex(hash) || photoHashHex(bytes) != hash) {
+      continue;
+    }
     archive.addFile(ArchiveFile('$kArchivePhotosDir$hash.webp', bytes.length, bytes));
   }
   return Uint8List.fromList(ZipEncoder().encode(archive));
