@@ -25,8 +25,8 @@ are recorded in the archived 0.x log and in [`CHANGELOG.md`](../CHANGELOG.md)). 
       skipped by owner 2026-12-27; implementation not live-verified.
 - [ ] Workmanager background LAN sync run (periodic job is scheduled on both phones
       with a 15-minute initial delay; forced early runs are deferred by WorkManager).
-      Re-check after the discovery-window fix: multiple peers in one run, and whether
-      the background node's mDNS instance name collides with a foreground node.
+      Re-check after the discovery-window fix and the distinct `-bg` mDNS instance name:
+      multiple peers in one run, and that background and foreground nodes coexist.
 - [ ] Inexact reminder delivery on Android 14 and after reboot (SPEC §6 #13, #14,
       #22): Android 13 in-window delivery verified 2026-12-27; Android 14 emulator
       could not boot on the host (BIOS virtualization disabled, TCG software mode

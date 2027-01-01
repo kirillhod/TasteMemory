@@ -36,7 +36,8 @@ tables → targeted grep by symbol**. Canon: `docs/SPEC.md`. Last verified: 2027
 | `gs1/gs1.dart` | `parseGs1Gtin`, `parseGs1DigitalLinkGtin` | GS1 element strings + Digital Link QR (ADR-068) |
 | `barcode/code_resolver.dart` | `resolveBarcode`, `ResolvedCode` → `GtinProductCode` / `WeightProductCode` / `InviteQrCode` / `UnknownCode`, `expandUpcEToUpcA` | classification of any scanned/entered code |
 | `db/app_database.dart` | tables `Products`, `ProductOrigins`, `Verdicts` (+`group_id` PK), `ProductCodes`, `TryItems`, `KnownAuthors`, `Settings`, `GroupFreshness`, `ShoppingLists`, `ShoppingListItems`; `memory()`, `openAppDatabaseFile()`; `schemaVersion = 3` with `onUpgrade` v1→v2→v3 | DB schema/`build_runner` after edits |
-| `search/product_search.dart` | `ProductSearchQuery` (`parse`, `scoreProduct`), synonyms/transliteration/fuzzy ranking | catalog search (ADR-087) |
+| `search/product_search.dart` | `ProductSearchQuery` (`parse`, `scoreProduct`), `searchProducts` picker helper, synonyms/transliteration/fuzzy ranking | catalog search (ADR-087) |
+| `data/active_shopping.dart` | `activeShoppingListIdsFromSettings`, `selectActiveShoppingListIds`, `selectActiveShoppingListTarget` | active trip selection in providers/scanner |
 | `ui/route_observer.dart` | `appRouteObserver` (pauses scanner camera while a route covers the shell) | route-aware scanner wake policy (ADR-027) |
 | `data/tastememory_repository.dart`, `data/repository/*` | `TasteMemoryRepository` (core/groups/products/verdicts/export-import/shopping parts): streams, profile/settings, groups/roles/freshness, products/verdicts (D2/D4, aliases, try, OFF), shopping (`shopping_*`, local `takenQty`), photos, export/import/transfer/remove | any data operation |
 | `data/setting_keys.dart` | `SettingKeys.*` (`profileId`, `onboardingDone`, `defaultSpace`, `appLanguage`, `reminder*`, `lockWarned`, `groupManifests`, `activeGroupId`, `activeSpace`, `activeShoppingListId`) | new local settings |
