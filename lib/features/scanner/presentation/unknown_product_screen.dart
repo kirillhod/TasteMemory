@@ -318,25 +318,11 @@ class _ProductPickerSheetState extends ConsumerState<_ProductPickerSheet> {
     final AppLocalizations l10n = AppLocalizations.of(context);
     final ThemeData theme = Theme.of(context);
     final List<Product> all = ref.watch(visibleProductsProvider);
-    final ProductSearchQuery search = ProductSearchQuery.parse(_search.text);
-    int byName(Product a, Product b) => a.name.toLowerCase().compareTo(b.name.toLowerCase());
-    final List<Product> visible;
-    if (search.isEmpty) {
-      visible = <Product>[...all]..sort(byName);
-    } else {
-      final List<({Product product, int score})> hits = <({Product product, int score})>[];
-      for (final Product product in all) {
-        final int? score = search.scoreProduct(product, includeDetails: false);
-        if (score != null) {
-          hits.add((product: product, score: score));
-        }
-      }
-      hits.sort((({Product product, int score}) a, ({Product product, int score}) b) {
-        final int byScore = b.score.compareTo(a.score);
-        return byScore != 0 ? byScore : byName(a.product, b.product);
-      });
-      visible = <Product>[for (final ({Product product, int score}) hit in hits) hit.product];
-    }
+    final List<Product> visible = searchProducts(
+      all,
+      _search.text,
+      includeDetails: false,
+    );
 
     return SafeArea(
       child: Column(

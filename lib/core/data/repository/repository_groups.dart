@@ -442,32 +442,7 @@ mixin _GroupOps on _RepositoryCore {
             .toList(),
       );
       await _saveManifest(updated);
-      await (db.delete(db.verdicts)..where(
-            (t) =>
-                t.space.equalsValue(Space.group) &
-                t.groupId.equals(manifest.groupId) &
-                t.authorId.equals(memberId),
-          ))
-          .go();
-      await (db.delete(db.groupFreshness)
-            ..where(
-              (t) => t.groupId.equals(manifest.groupId) & t.authorId.equals(memberId),
-            ))
-          .go();
-      final List<ShoppingListRow> groupLists = await (db.select(db.shoppingLists)
-            ..where(
-              (t) =>
-                  t.space.equalsValue(Space.group) & t.groupId.equals(manifest.groupId),
-            ))
-          .get();
-      final Set<String> listIds = groupLists.map((ShoppingListRow r) => r.id).toSet();
-      if (listIds.isNotEmpty) {
-        await (db.update(db.shoppingListItems)
-              ..where(
-                (t) => t.listId.isIn(listIds) & t.assigneeId.equals(memberId),
-              ))
-            .write(const ShoppingListItemsCompanion(assigneeId: Value<String?>(null)));
-      }
+      await _purgeRemovedMembers(manifest.groupId, <String>{memberId});
       return updated;
     });
   }

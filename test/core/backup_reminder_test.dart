@@ -72,4 +72,40 @@ void main() {
     expect(parseBackupTime('not a date'), isNull);
     expect(parseBackupTime('2026-12-25T12:00:00.000Z'), now);
   });
+
+  test('nextBackupReminderChange reports the 14-day and snooze deadlines', () {
+    final DateTime fresh = now.subtract(const Duration(days: 3));
+    expect(
+      nextBackupReminderChange(now: now, lastBackupAt: fresh),
+      fresh.toUtc().add(const Duration(days: kBackupReminderIntervalDays)),
+    );
+    // Already overdue: only a backup/snooze write can change the status.
+    expect(
+      nextBackupReminderChange(
+        now: now,
+        lastBackupAt: now.subtract(const Duration(days: 30)),
+      ),
+      isNull,
+    );
+    // Future snooze deadline ends suppression at that instant.
+    final DateTime snoozeEnd = now.add(const Duration(days: 7));
+    expect(
+      nextBackupReminderChange(
+        now: now,
+        lastBackupAt: now.subtract(const Duration(days: 30)),
+        snoozedUntil: snoozeEnd,
+      ),
+      snoozeEnd,
+    );
+    // Not overdue yet, snooze deadline later: the stale deadline comes first.
+    expect(
+      nextBackupReminderChange(
+        now: now,
+        baselineAt: fresh,
+        snoozedUntil: now.add(const Duration(days: 20)),
+      ),
+      fresh.toUtc().add(const Duration(days: kBackupReminderIntervalDays)),
+    );
+    expect(nextBackupReminderChange(now: now), isNull);
+  });
 }

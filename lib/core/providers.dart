@@ -2,7 +2,8 @@ import 'dart:async';
 import 'dart:ui' show Locale, PlatformDispatcher;
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:material_ui/material_ui.dart' show ThemeMode;
+import 'package:material_ui/material_ui.dart'
+    show AppLifecycleState, ThemeMode, WidgetsBinding, WidgetsBindingObserver;
 
 import 'l10n/app_locale.dart';
 import '../l10n/generated/app_localizations.dart';
@@ -297,16 +298,12 @@ final Provider<List<String>> activeShoppingListIdsInContextProvider =
           activeShoppingListIdsFromSettings(ref.watch(settingsProvider).value);
       final List<ShoppingList> lists =
           ref.watch(allShoppingListsProvider).value ?? const <ShoppingList>[];
-      return activeIds
-          .where(
-            (String id) => lists.any(
-              (ShoppingList l) =>
-                  l.id == id &&
-                  l.space == space &&
-                  (space == Space.personal || l.groupId == groupId),
-            ),
-          )
-          .toList();
+      return selectActiveShoppingListIds(
+        activeIds: activeIds,
+        lists: lists,
+        space: space,
+        groupId: groupId,
+      );
     });
 
 /// Active shopping trips of the current write context with their list data.
@@ -328,14 +325,10 @@ final Provider<List<ShoppingList>> activeShoppingListsProvider =
 final Provider<String?> activeShoppingListIdProvider = Provider<String?>((Ref ref) {
   final Map<String, String>? settings = ref.watch(settingsProvider).value;
   final List<String> ids = ref.watch(activeShoppingListIdsInContextProvider);
-  if (ids.isEmpty) {
-    return null;
-  }
-  final String? raw = settings?[SettingKeys.activeShoppingListId];
-  if (raw != null && ids.contains(raw)) {
-    return raw;
-  }
-  return ids.last;
+  return selectActiveShoppingListTarget(
+    ids: ids,
+    preferred: settings?[SettingKeys.activeShoppingListId],
+  );
 });
 
 final Provider<ShoppingList?> activeShoppingListProvider = Provider<ShoppingList?>((Ref ref) {
@@ -440,16 +433,75 @@ final Provider<ThemeMode> appThemeModeProvider = Provider<ThemeMode>((Ref ref) {
 });
 
 /// Personal-backup reminder status (ADR-046).
-final Provider<BackupReminderStatus> backupReminderProvider =
-    Provider<BackupReminderStatus>((Ref ref) {
-      final Map<String, String>? settings = ref.watch(settingsProvider).value;
-      return evaluateBackupReminder(
-        now: DateTime.now().toUtc(),
-        lastBackupAt: parseBackupTime(settings?[SettingKeys.lastPersonalBackupAt]),
-        baselineAt: parseBackupTime(settings?[SettingKeys.backupReminderBaseline]),
-        snoozedUntil: parseBackupTime(settings?[SettingKeys.backupReminderSnoozedUntil]),
-      );
+///
+/// Re-evaluated when settings change, when the app returns to the foreground
+/// and on a timer at the next 14-day/snooze deadline so the card does not stay
+/// stale across a day boundary without a settings write.
+final NotifierProvider<BackupReminderNotifier, BackupReminderStatus>
+backupReminderProvider =
+    NotifierProvider<BackupReminderNotifier, BackupReminderStatus>(
+      BackupReminderNotifier.new,
+    );
+
+class BackupReminderNotifier extends Notifier<BackupReminderStatus>
+    with WidgetsBindingObserver {
+  Timer? _timer;
+
+  @override
+  BackupReminderStatus build() {
+    final WidgetsBinding binding = WidgetsBinding.instance;
+    binding.addObserver(this);
+    ref.onDispose(() {
+      binding.removeObserver(this);
+      _timer?.cancel();
     });
+    return _evaluate(ref.watch(settingsProvider).value);
+  }
+
+  BackupReminderStatus _evaluate(Map<String, String>? settings) {
+    _timer?.cancel();
+    _timer = null;
+    final DateTime now = DateTime.now().toUtc();
+    final DateTime? lastBackupAt = parseBackupTime(
+      settings?[SettingKeys.lastPersonalBackupAt],
+    );
+    final DateTime? baselineAt = parseBackupTime(
+      settings?[SettingKeys.backupReminderBaseline],
+    );
+    final DateTime? snoozedUntil = parseBackupTime(
+      settings?[SettingKeys.backupReminderSnoozedUntil],
+    );
+    final BackupReminderStatus status = evaluateBackupReminder(
+      now: now,
+      lastBackupAt: lastBackupAt,
+      baselineAt: baselineAt,
+      snoozedUntil: snoozedUntil,
+    );
+    final DateTime? next = nextBackupReminderChange(
+      now: now,
+      lastBackupAt: lastBackupAt,
+      baselineAt: baselineAt,
+      snoozedUntil: snoozedUntil,
+    );
+    if (next != null) {
+      Duration wait = next.difference(now);
+      if (wait <= Duration.zero) {
+        wait = const Duration(milliseconds: 1);
+      }
+      _timer = Timer(wait, () {
+        state = _evaluate(ref.read(settingsProvider).value);
+      });
+    }
+    return status;
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed) {
+      this.state = _evaluate(ref.read(settingsProvider).value);
+    }
+  }
+}
 
 final Provider<List<GroupManifest>> manifestsProvider = Provider<List<GroupManifest>>((Ref ref) {
   final Map<String, String>? settings = ref.watch(settingsProvider).value;
@@ -481,16 +533,13 @@ final Provider<GroupManifest?> manifestProvider = Provider<GroupManifest?>((Ref 
   return all.first;
 });
 
-/// Whether I may write group verdicts: active member with editor/owner role
-/// (viewer and left members are read-only, soft role rule S6.7).
+/// Whether I may write group data: active member with editor/owner role
+/// (viewer, left and removed members are read-only, soft role rule S6.7).
 final Provider<bool> canWriteGroupProvider = Provider<bool>((Ref ref) {
-  final GroupManifest? manifest = ref.watch(manifestProvider);
-  final AuthorProfile? me = ref.watch(myProfileProvider);
-  if (manifest == null || me == null) {
-    return true;
-  }
-  final GroupMember? member = manifest.memberById(me.id);
-  return member != null && member.leftAt == null && member.role != MemberRole.viewer;
+  return canWriteGroupData(
+    ref.watch(manifestProvider),
+    ref.watch(myProfileProvider),
+  );
 });
 
 // -----------------------------------------------------------------------------
@@ -501,9 +550,10 @@ final NotifierProvider<SpaceSelectionNotifier, Space?> spaceSelectionProvider =
     NotifierProvider<SpaceSelectionNotifier, Space?>(SpaceSelectionNotifier.new);
 
 class SpaceSelectionNotifier extends Notifier<Space?> {
-  @override
-  Space? build() {
-    final Map<String, String>? settings = ref.watch(settingsProvider).value;
+  Space? _pending;
+  Future<void> _pendingWrite = Future<void>.value();
+
+  Space? _savedFrom(Map<String, String>? settings) {
     final String? saved = settings?[SettingKeys.activeSpace];
     if (saved == Space.group.name) {
       return Space.group;
@@ -514,10 +564,41 @@ class SpaceSelectionNotifier extends Notifier<Space?> {
     return null;
   }
 
-  void select(Space? space) {
+  @override
+  Space? build() {
+    final Space? saved = _savedFrom(ref.watch(settingsProvider).value);
+    final Space? pending = _pending;
+    if (pending != null) {
+      if (saved == pending) {
+        _pending = null;
+      } else {
+        return pending;
+      }
+    }
+    return saved;
+  }
+
+  /// Selects [space] optimistically and persists it. A settings emission from
+  /// another write arriving before this write commits cannot roll the choice
+  /// back; a failed write restores the persisted selection.
+  Future<void> select(Space? space) async {
+    if (space == null) {
+      _pending = null;
+      state = null;
+      return;
+    }
+    _pending = space;
     state = space;
-    if (space != null) {
-      unawaited(ref.read(repositoryProvider).setActiveSpace(space));
+    final TasteMemoryRepository repo = ref.read(repositoryProvider);
+    final Future<void> write = _pendingWrite.then((_) => repo.setActiveSpace(space));
+    _pendingWrite = write.catchError((Object _) {});
+    try {
+      await write;
+    } on Object {
+      if (_pending == space) {
+        _pending = null;
+        state = _savedFrom(ref.read(settingsProvider).value);
+      }
     }
   }
 }

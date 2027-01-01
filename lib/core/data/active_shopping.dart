@@ -1,5 +1,6 @@
 import 'dart:convert';
 
+import '../models/models.dart';
 import 'setting_keys.dart';
 
 /// Parses the local set of shopping lists with an active trip (ADR-055).
@@ -42,4 +43,40 @@ String encodeActiveShoppingListIds(Iterable<String> ids) {
     }
   }
   return jsonEncode(unique);
+}
+
+/// Active trip ids of [space]/[groupId] in their persisted order. Lists of
+/// another space or group are never valid targets for this context.
+List<String> selectActiveShoppingListIds({
+  required List<String> activeIds,
+  required Iterable<ShoppingList> lists,
+  required Space space,
+  String? groupId,
+}) {
+  final List<ShoppingList> available = lists.toList(growable: false);
+  return activeIds
+      .where(
+        (String id) => available.any(
+          (ShoppingList l) =>
+              l.id == id &&
+              l.space == space &&
+              (space == Space.personal || l.groupId == groupId),
+        ),
+      )
+      .toList();
+}
+
+/// Explicit scanner target wins when it is among [ids], otherwise the latest
+/// active trip of the context. Returns `null` without active trips.
+String? selectActiveShoppingListTarget({
+  required List<String> ids,
+  String? preferred,
+}) {
+  if (ids.isEmpty) {
+    return null;
+  }
+  if (preferred != null && ids.contains(preferred)) {
+    return preferred;
+  }
+  return ids.last;
 }

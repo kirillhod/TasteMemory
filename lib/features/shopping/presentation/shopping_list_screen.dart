@@ -277,13 +277,9 @@ class _ShoppingListScreenState extends ConsumerState<ShoppingListScreen> {
     final bool itemsLoading = isAsyncLoading(gateValues);
     final List<Verdict> groupVerdicts = groupVerdictsAsync?.value ?? const <Verdict>[];
     final AuthorProfile? me = ref.watch(myProfileProvider);
-    final GroupMember? mine = me == null || groupManifest == null
-        ? null
-        : groupManifest.memberById(me.id);
     // Personal lists are always writable; a group list is writable only for an
     // active editor/owner (viewer and left members are read-only, ADR-077).
-    final bool canWrite = !isGroupList ||
-        (mine != null && mine.leftAt == null && mine.role != MemberRole.viewer);
+    final bool canWrite = !isGroupList || canWriteGroupData(groupManifest, me);
     String? assigneeLabel(String? assigneeId) {
       final String? id = assigneeId == null || assigneeId.isEmpty ? null : assigneeId;
       if (id == null) {

@@ -1,5 +1,38 @@
 import '../models/models.dart';
 
+/// Searches [products] with [query] and returns the matches ranked by score,
+/// with a stable name tie-breaker. [includeDetails] is forwarded to
+/// [ProductSearchQuery.scoreProduct].
+List<Product> searchProducts(
+  Iterable<Product> products,
+  String query, {
+  bool includeDetails = true,
+}) {
+  int byName(Product a, Product b) =>
+      a.name.toLowerCase().compareTo(b.name.toLowerCase());
+  final ProductSearchQuery search = ProductSearchQuery.parse(query);
+  final List<Product> all = products.toList(growable: false);
+  if (search.isEmpty) {
+    return all..sort(byName);
+  }
+  final List<({Product product, int score})> hits =
+      <({Product product, int score})>[];
+  for (final Product product in all) {
+    final int? score = search.scoreProduct(
+      product,
+      includeDetails: includeDetails,
+    );
+    if (score != null) {
+      hits.add((product: product, score: score));
+    }
+  }
+  hits.sort((({Product product, int score}) a, ({Product product, int score}) b) {
+    final int byScore = b.score.compareTo(a.score);
+    return byScore != 0 ? byScore : byName(a.product, b.product);
+  });
+  return <Product>[for (final ({Product product, int score}) hit in hits) hit.product];
+}
+
 /// Offline, deterministic product search shared by the catalog and pickers.
 ///
 /// Search keys are derived from the current product fields and are never

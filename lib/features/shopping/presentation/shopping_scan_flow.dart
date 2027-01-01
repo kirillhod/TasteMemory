@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/data/active_shopping.dart';
 import '../../../core/data/setting_keys.dart';
 import '../../../core/data/tastememory_repository.dart';
 import '../../../core/models/models.dart';
@@ -33,35 +34,26 @@ Future<void> handleShoppingScanProduct({
   }
   // Only active trips of the current space/group are valid targets; an active
   // list of another group must never receive a scan made in this context.
-  final List<String> activeIds = await repo.activeShoppingListIds();
-  final List<ShoppingList> contextLists = <ShoppingList>[];
-  for (final String id in activeIds) {
-    final ShoppingList? candidate = await repo.shoppingListById(id);
-    if (candidate == null) {
-      continue;
-    }
-    if (candidate.space != space) {
-      continue;
-    }
-    if (space == Space.group && candidate.groupId != groupId) {
-      continue;
-    }
-    contextLists.add(candidate);
-  }
-  if (contextLists.isEmpty) {
-    return;
-  }
+  final List<ShoppingList> allLists = await repo.allShoppingLists();
+  final List<String> activeIds = selectActiveShoppingListIds(
+    activeIds: await repo.activeShoppingListIds(),
+    lists: allLists,
+    space: space,
+    groupId: groupId,
+  );
   // Explicit target wins (ADR-076): the list chosen in the scanner (or the
   // latest active trip of this context) is used even if the product is already
   // planned in another active list of the same context.
-  final String preferred = (await repo.getSetting(SettingKeys.activeShoppingListId)) ?? '';
-  ShoppingList list = contextLists.last;
-  for (final ShoppingList candidate in contextLists) {
-    if (candidate.id == preferred) {
-      list = candidate;
-      break;
-    }
+  final String? targetId = selectActiveShoppingListTarget(
+    ids: activeIds,
+    preferred: await repo.getSetting(SettingKeys.activeShoppingListId),
+  );
+  if (targetId == null) {
+    return;
   }
+  final ShoppingList list = allLists.firstWhere(
+    (ShoppingList candidate) => candidate.id == targetId,
+  );
   final Product? product = await repo.productByRef(productRef);
   if (product == null) {
     return;

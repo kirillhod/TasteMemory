@@ -56,3 +56,37 @@ BackupReminderStatus evaluateBackupReminder({
     lastBackupAt: lastBackupAt,
   );
 }
+
+/// Next instant at which [evaluateBackupReminder] can change its result for
+/// unchanged settings: either the 14-day deadline or the snooze deadline.
+/// Returns `null` when only a settings write (backup/snooze reset) can change
+/// it.
+DateTime? nextBackupReminderChange({
+  required DateTime now,
+  DateTime? lastBackupAt,
+  DateTime? baselineAt,
+  DateTime? snoozedUntil,
+}) {
+  final DateTime nowUtc = now.toUtc();
+  final DateTime? from = (lastBackupAt ?? baselineAt)?.toUtc();
+  final List<DateTime> candidates = <DateTime>[];
+  if (from != null) {
+    final DateTime dueAt = from.add(
+      const Duration(days: kBackupReminderIntervalDays),
+    );
+    if (nowUtc.isBefore(dueAt)) {
+      candidates.add(dueAt);
+    }
+  }
+  if (snoozedUntil != null) {
+    final DateTime until = snoozedUntil.toUtc();
+    if (nowUtc.isBefore(until)) {
+      candidates.add(until);
+    }
+  }
+  if (candidates.isEmpty) {
+    return null;
+  }
+  candidates.sort();
+  return candidates.first;
+}

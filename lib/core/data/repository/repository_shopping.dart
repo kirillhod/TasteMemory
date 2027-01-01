@@ -55,6 +55,12 @@ mixin _ShoppingOps on _RepositoryCore, _GroupOps, _ProductOps {
         .map((List<ShoppingListRow> rows) => _mapShoppingLists(rows));
   }
 
+  /// One-shot read of every non-deleted shopping list across spaces/groups.
+  Future<List<ShoppingList>> allShoppingLists() async {
+    final List<ShoppingListRow> rows = await db.select(db.shoppingLists).get();
+    return _mapShoppingLists(rows);
+  }
+
   Future<void> _ensureCanWriteShoppingList(ShoppingListRow? list) async {
     if (list == null || list.space != Space.group) {
       return;
@@ -181,17 +187,6 @@ mixin _ShoppingOps on _RepositoryCore, _GroupOps, _ProductOps {
   /// lists can be in progress at once; falls back to the legacy single-id key.
   Future<List<String>> activeShoppingListIds() async =>
       List<String>.of(activeShoppingListIdsFromSettings(await _settingsMap()));
-
-  Future<void> _writeActiveShoppingLists(
-    List<String> ids, {
-    required String current,
-  }) async {
-    final String normalized = current.isNotEmpty && ids.contains(current)
-        ? current
-        : (ids.isEmpty ? '' : ids.last);
-    await setSetting(SettingKeys.activeShoppingListIds, encodeActiveShoppingListIds(ids));
-    await setSetting(SettingKeys.activeShoppingListId, normalized);
-  }
 
   /// Removes [id] from the active trip set after deletion/group removal.
   Future<void> _dropActiveShoppingList(String id) async {

@@ -413,6 +413,55 @@ class _RepositoryCore {
         .insertOnConflictUpdate(SettingsCompanion.insert(key: key, value: value));
   }
 
+  /// Persists the active-trip id set, normalizing the legacy single-id
+  /// pointer to an id that still exists (or the latest one).
+  Future<void> _writeActiveShoppingLists(
+    List<String> ids, {
+    required String current,
+  }) async {
+    final String normalized = current.isNotEmpty && ids.contains(current)
+        ? current
+        : (ids.isEmpty ? '' : ids.last);
+    await setSetting(SettingKeys.activeShoppingListIds, encodeActiveShoppingListIds(ids));
+    await setSetting(SettingKeys.activeShoppingListId, normalized);
+  }
+
+  /// Purges group-scoped data of removed/left-out members (verdicts,
+  /// freshness timestamps and shopping-line assignees) for one group.
+  Future<void> _purgeRemovedMembers(
+    String groupId,
+    Set<String> memberIds,
+  ) async {
+    if (memberIds.isEmpty || groupId.isEmpty) {
+      return;
+    }
+    await (db.delete(db.verdicts)..where(
+          (t) =>
+              t.space.equalsValue(Space.group) &
+              t.groupId.equals(groupId) &
+              t.authorId.isIn(memberIds),
+        ))
+        .go();
+    await (db.delete(db.groupFreshness)
+          ..where(
+            (t) => t.groupId.equals(groupId) & t.authorId.isIn(memberIds),
+          ))
+        .go();
+    final List<ShoppingListRow> groupLists = await (db.select(db.shoppingLists)
+          ..where(
+            (t) => t.space.equalsValue(Space.group) & t.groupId.equals(groupId),
+          ))
+        .get();
+    final Set<String> listIds = groupLists.map((ShoppingListRow r) => r.id).toSet();
+    if (listIds.isNotEmpty) {
+      await (db.update(db.shoppingListItems)
+            ..where(
+              (t) => t.listId.isIn(listIds) & t.assigneeId.isIn(memberIds),
+            ))
+          .write(const ShoppingListItemsCompanion(assigneeId: Value<String?>(null)));
+    }
+  }
+
   Future<bool> isOnboarded() async =>
       await getSetting(SettingKeys.onboardingDone) == '1' &&
       await getSetting(SettingKeys.profileId) != null;

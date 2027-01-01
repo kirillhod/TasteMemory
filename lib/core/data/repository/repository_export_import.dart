@@ -959,34 +959,7 @@ mixin _ExportOps on _RepositoryCore, _GroupOps, _ProductOps {
 
       // --- Removed members: delete their group verdicts everywhere -----------
       if (removedMemberIds.isNotEmpty && targetGroupId.isNotEmpty) {
-        await (db.delete(db.verdicts)..where(
-              (t) =>
-                  t.space.equalsValue(Space.group) &
-                  t.groupId.equals(targetGroupId) &
-                  t.authorId.isIn(removedMemberIds),
-            ))
-            .go();
-        await (db.delete(db.groupFreshness)
-              ..where(
-                (t) =>
-                    t.groupId.equals(targetGroupId) & t.authorId.isIn(removedMemberIds),
-              ))
-            .go();
-        final List<ShoppingListRow> groupLists = await (db.select(db.shoppingLists)
-              ..where(
-                (t) =>
-                    t.space.equalsValue(Space.group) &
-                    t.groupId.equals(targetGroupId),
-              ))
-              .get();
-        final Set<String> listIds = groupLists.map((ShoppingListRow r) => r.id).toSet();
-        if (listIds.isNotEmpty) {
-          await (db.update(db.shoppingListItems)
-                ..where(
-                  (t) => t.listId.isIn(listIds) & t.assigneeId.isIn(removedMemberIds),
-                ))
-              .write(const ShoppingListItemsCompanion(assigneeId: Value<String?>(null)));
-        }
+        await _purgeRemovedMembers(targetGroupId, removedMemberIds);
       }
 
       // --- Verdicts ---------------------------------------------------------
@@ -1100,8 +1073,6 @@ mixin _ExportOps on _RepositoryCore, _GroupOps, _ProductOps {
           localItemsById[toStore.id] = toStore;
         }
       }
-
-      await setSetting(SettingKeys.lastImportAt, now.toIso8601String());
 
       return ImportResult(
         productsAdded: productsAdded,
@@ -1219,14 +1190,7 @@ mixin _ExportOps on _RepositoryCore, _GroupOps, _ProductOps {
         if (activeIds.any(groupListIds.contains)) {
           activeIds.removeWhere(groupListIds.contains);
           final String current = (await getSetting(SettingKeys.activeShoppingListId)) ?? '';
-          final String normalized = current.isNotEmpty && activeIds.contains(current)
-              ? current
-              : (activeIds.isEmpty ? '' : activeIds.last);
-          await setSetting(
-            SettingKeys.activeShoppingListIds,
-            encodeActiveShoppingListIds(activeIds),
-          );
-          await setSetting(SettingKeys.activeShoppingListId, normalized);
+          await _writeActiveShoppingLists(activeIds, current: current);
         }
       }
       await (db.delete(db.groupFreshness)..where((t) => t.groupId.equals(groupId))).go();

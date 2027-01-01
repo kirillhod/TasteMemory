@@ -290,6 +290,19 @@ extension GroupManifestX on GroupManifest {
   int get visibleMemberCount => members.where((GroupMember m) => m.removedAt == null).length;
 }
 
+/// Whether [me] may write group data in [manifest]: an active member with the
+/// editor or owner role (viewer, left and removed members are read-only).
+bool canWriteGroupData(GroupManifest? manifest, AuthorProfile? me) {
+  if (manifest == null || me == null) {
+    return false;
+  }
+  final GroupMember? member = manifest.memberById(me.id);
+  return member != null &&
+      member.leftAt == null &&
+      member.removedAt == null &&
+      member.role != MemberRole.viewer;
+}
+
 /// Entry of the local "На пробу" queue (device-only, never exported).
 class TryEntry {
   const TryEntry({
