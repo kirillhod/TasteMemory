@@ -404,11 +404,14 @@ class MainActivity : FlutterActivity() {
                 errorCode = "readFailed"
                 errorMessage = error.message ?: "Cannot read the file"
             }
+            val finalErrorCode = errorCode
+            val finalErrorMessage = errorMessage
+            val finalPayload = payload
             mainHandler.post {
-                if (errorCode != null) {
-                    result.error(errorCode, errorMessage, null)
+                if (finalErrorCode != null) {
+                    result.error(finalErrorCode, finalErrorMessage, null)
                 } else {
-                    result.success(payload)
+                    result.success(finalPayload)
                 }
             }
         }.start()
