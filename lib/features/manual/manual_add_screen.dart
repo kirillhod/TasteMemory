@@ -78,6 +78,20 @@ class _ManualAddScreenState extends ConsumerState<ManualAddScreen> {
     }
   }
 
+  /// Returns the other product that already owns [code] (via an alias or as a
+  /// product key/GTIN). A code already owned by [allowedRef] is not a conflict.
+  Future<Product?> _codeConflict(String code, {String? allowedRef}) async {
+    if (code.isEmpty) {
+      return null;
+    }
+    final repo = ref.read(repositoryProvider);
+    final String? ownerRef = await repo.lookupProductRef(code);
+    if (ownerRef == null || ownerRef == allowedRef) {
+      return null;
+    }
+    return repo.productByRef(ownerRef);
+  }
+
   Future<void> _bindAndOpenExisting(Product existing) async {
     if (_busy) {
       return;
@@ -89,6 +103,15 @@ class _ManualAddScreenState extends ConsumerState<ManualAddScreen> {
     setState(() => _busy = true);
     try {
       if (code.isNotEmpty) {
+        final Product? conflict = await _codeConflict(code, allowedRef: existing.ref);
+        if (conflict != null) {
+          if (!mounted) {
+            return;
+          }
+          setState(() => _busy = false);
+          messenger.showSnackBar(SnackBar(content: Text(l10n.codeTaken(conflict.name))));
+          return;
+        }
         await ref.read(repositoryProvider).bindCode(
           code: code,
           productRef: existing.ref,
@@ -127,20 +150,16 @@ class _ManualAddScreenState extends ConsumerState<ManualAddScreen> {
 
     try {
       final repo = ref.read(repositoryProvider);
-      // A code already bound to another product must not be silently stolen.
-      if (code.isNotEmpty) {
-        final CodeAlias? existing = await repo.aliasByCode(code);
-        if (existing != null && existing.productRef != widget.initialGtin) {
-          final Product? other = await repo.productByRef(existing.productRef);
-          if (other != null) {
-            if (!mounted) {
-              return;
-            }
-            setState(() => _busy = false);
-            messenger.showSnackBar(SnackBar(content: Text(l10n.codeTaken(other.name))));
-            return;
-          }
+      // A code already owned by another product (bound alias or product
+      // key/GTIN) must not be silently stolen.
+      final Product? conflict = await _codeConflict(code, allowedRef: widget.initialGtin);
+      if (conflict != null) {
+        if (!mounted) {
+          return;
         }
+        setState(() => _busy = false);
+        messenger.showSnackBar(SnackBar(content: Text(l10n.codeTaken(conflict.name))));
+        return;
       }
 
       final Product product;

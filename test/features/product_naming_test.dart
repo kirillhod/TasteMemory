@@ -56,6 +56,60 @@ void main() {
     await unmountApp(tester);
   });
 
+  testWidgets('binding a code to an existing product refuses a code owned by another product', (
+    WidgetTester tester,
+  ) async {
+    useTallViewport(tester);
+    final TestHarness h = TestHarness();
+    addTearDown(h.close);
+    await h.onboard(withFamily: false);
+    await h.repo.createManualProduct(name: 'Coca-Cola Zero', brand: 'Coca-Cola');
+    final Product other = await h.repo.createManualProduct(name: 'Other product');
+    await h.repo.bindCode(code: '2010003007911', productRef: other.ref, kind: CodeKind.weight);
+
+    await tester.pumpWidget(wrapApp(h, const ManualAddScreen()));
+    await settleDatabase(tester);
+    final Finder fields = find.byType(TextField);
+    await tester.enterText(fields.at(0), 'кола');
+    await tester.pumpAndSettle();
+    await tester.enterText(fields.at(2), '2010003007911');
+    await tester.pumpAndSettle();
+    await tester.tap(find.textContaining('Bind code to'));
+    await tester.pumpAndSettle();
+
+    expect(find.textContaining('This code is already bound to'), findsOneWidget);
+    expect(await h.repo.lookupProductRef('2010003007911'), other.ref);
+    expect(find.byType(ManualAddScreen), findsOneWidget);
+    await drainSnackBars(tester);
+    await unmountApp(tester);
+  });
+
+  testWidgets('manual add refuses a code equal to another product GTIN', (
+    WidgetTester tester,
+  ) async {
+    useTallViewport(tester);
+    final TestHarness h = TestHarness();
+    addTearDown(h.close);
+    await h.onboard(withFamily: false);
+    const String gtin = '05449000000996';
+    final Product existing = await h.repo.quickAddProduct(gtin14: gtin, name: 'Coca-Cola');
+
+    await tester.pumpWidget(wrapApp(h, const ManualAddScreen()));
+    await tester.pumpAndSettle();
+    final Finder fields = find.byType(TextField);
+    await tester.enterText(fields.at(0), 'New drink');
+    await tester.enterText(fields.at(2), gtin);
+    await tester.tap(find.text('Add product'));
+    await tester.pumpAndSettle();
+    await settleDatabase(tester);
+
+    expect(find.textContaining('This code is already bound to'), findsOneWidget);
+    expect(await h.repo.lookupProductRef(gtin), existing.ref);
+    expect(await repoProducts(tester, h), hasLength(1));
+    await drainSnackBars(tester);
+    await unmountApp(tester);
+  });
+
   testWidgets('product card never shows a brand as the manufacturer', (
     WidgetTester tester,
   ) async {
