@@ -1,5 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:tastememory/core/barcode/code_resolver.dart';
+import 'package:tastememory/core/gtin/gtin.dart';
 import 'package:tastememory/features/scanner/presentation/widgets/manual_code_dialog.dart';
 import 'package:tastememory/l10n/generated/app_localizations.dart';
 
@@ -61,6 +63,34 @@ void main() {
     expect(find.text('Результат: 05449000000996'), findsOneWidget);
   });
 
+  testWidgets('weight EAN-13 keeps its raw 13-digit form for classification', (
+    WidgetTester tester,
+  ) async {
+    await pumpHost(tester);
+    await tester.enterText(find.byType(TextField), '2010003007911');
+    await tester.pump();
+    expect(applyButton(tester).onPressed, isNotNull);
+    await tester.tap(find.widgetWithText(FilledButton, 'Применить'));
+    await tester.pumpAndSettle();
+    // The helper shows the padded GTIN-14; the host also receives the raw
+    // 13-digit input needed to classify the weight code.
+    expect(find.text('Результат: 02010003007911'), findsOneWidget);
+    expect(find.text('Ввод: 2010003007911'), findsOneWidget);
+  });
+
+  test('weight EAN-13 entry exposes raw digits for WeightProductCode classification', () async {
+    // Mirrors _enterCode: the typed digits, not the zero-padded GTIN-14, are
+    // resolved so the key matches a camera scan of the same label.
+    final ResolvedCode code = resolveBarcode(rawValue: '2010003007911', format: null);
+    expect(code, isA<WeightProductCode>());
+    expect((code as WeightProductCode).code, '2010003007911');
+    final ResolvedCode padded = resolveBarcode(
+      rawValue: normalizeToGtin14('2010003007911'),
+      format: null,
+    );
+    expect((padded as GtinProductCode).gtin14, '02010003007911');
+  });
+
   testWidgets('non-digit characters are filtered out', (WidgetTester tester) async {
     await pumpHost(tester);
 
@@ -99,11 +129,15 @@ class _DialogHost extends StatefulWidget {
 
 class _DialogHostState extends State<_DialogHost> {
   String? _result;
+  String? _input;
 
   Future<void> _open() async {
-    final String? value = await showManualCodeDialog(context);
+    final ManualCodeEntry? entry = await showManualCodeDialog(context);
     if (mounted) {
-      setState(() => _result = value);
+      setState(() {
+        _result = entry?.gtin14;
+        _input = entry?.raw;
+      });
     }
   }
 
@@ -116,6 +150,7 @@ class _DialogHostState extends State<_DialogHost> {
           children: <Widget>[
             FilledButton(onPressed: _open, child: const Text('Открыть')),
             Text('Результат: ${_result ?? '—'}'),
+            Text('Ввод: ${_input ?? '—'}'),
           ],
         ),
       ),

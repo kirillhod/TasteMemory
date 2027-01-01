@@ -4,13 +4,22 @@ import 'package:material_ui/material_ui.dart';
 import '../../../../core/gtin/gtin.dart';
 import '../../../../l10n/generated/app_localizations.dart';
 
+/// Validated manual barcode entry: the digits as typed (needed to classify an
+/// EAN-13 prefix-2 weight code before zero-padding) and the normalized GTIN-14.
+class ManualCodeEntry {
+  const ManualCodeEntry({required this.raw, required this.gtin14});
+
+  final String raw;
+  final String gtin14;
+}
+
 /// Asks for a barcode number when the camera cannot read the package.
 ///
-/// Validates the GS1 check digit and returns the normalized GTIN-14, or `null`
-/// if the owner cancels. This path never touches the camera, so it also works
-/// when camera permission is denied (S0 / S2 / test case 12).
-Future<String?> showManualCodeDialog(BuildContext context) {
-  return showDialog<String>(
+/// Validates the GS1 check digit and returns the typed code plus its normalized
+/// GTIN-14, or `null` if the owner cancels. This path never touches the camera,
+/// so it also works when camera permission is denied (S0 / S2 / test case 12).
+Future<ManualCodeEntry?> showManualCodeDialog(BuildContext context) {
+  return showDialog<ManualCodeEntry>(
     context: context,
     builder: (BuildContext context) => const ManualCodeDialog(),
   );
@@ -42,7 +51,9 @@ class _ManualCodeDialogState extends State<ManualCodeDialog> {
   void _submit() {
     final String? value = _normalized;
     if (value != null) {
-      Navigator.of(context).pop(value);
+      Navigator.of(context).pop(
+        ManualCodeEntry(raw: _controller.text.trim(), gtin14: value),
+      );
     }
   }
 

@@ -27,6 +27,7 @@ import '../domain/scanner_wake_policy.dart';
 import 'scanner_colors.dart';
 import 'unknown_product_screen.dart';
 import 'widgets/manual_code_dialog.dart';
+
 import 'widgets/scanner_overlay.dart';
 
 /// S2 scanner, living permanently in the shell's IndexedStack.
@@ -388,12 +389,14 @@ class _ScannerTabState extends ConsumerState<ScannerTab> with WidgetsBindingObse
     if (_busy) {
       return;
     }
-    final String? gtin14 = await showManualCodeDialog(context);
-    if (gtin14 == null || !mounted) {
+    final ManualCodeEntry? entry = await showManualCodeDialog(context);
+    if (entry == null || !mounted) {
       return;
     }
     // Manual entry bypasses the camera debounce (it is an explicit action).
-    await _handleResolution(resolveBarcode(rawValue: gtin14, format: null));
+    // Resolve the typed digits (not the padded GTIN-14) so an EAN-13 prefix-2
+    // weight code gets the same WeightProductCode key as a camera scan.
+    await _handleResolution(resolveBarcode(rawValue: entry.raw, format: null));
   }
 
   Future<void> _addManually() async {
