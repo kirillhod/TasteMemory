@@ -25,6 +25,7 @@ import 'package:tastememory/core/reminders/reminder_gateway.dart';
 import 'package:tastememory/core/sync_core/hotspot.dart';
 import 'package:tastememory/core/sync_core/lan_sync.dart';
 import 'package:tastememory/core/theme/app_theme.dart';
+import 'package:tastememory/core/ui/route_observer.dart';
 import 'package:tastememory/features/scanner/application/scanner_providers.dart';
 import 'package:tastememory/features/scanner/domain/scan_code.dart';
 import 'package:tastememory/l10n/generated/app_localizations.dart';
@@ -569,6 +570,7 @@ Widget wrapApp(
         locale: locale,
         supportedLocales: AppLocalizations.supportedLocales,
         localizationsDelegates: AppLocalizations.localizationsDelegates,
+        navigatorObservers: <NavigatorObserver>[appRouteObserver],
         builder: mediaBuilder,
         home: home,
       ),
@@ -588,6 +590,7 @@ Widget wrapApp(
           locale: locale,
           supportedLocales: AppLocalizations.supportedLocales,
           localizationsDelegates: AppLocalizations.localizationsDelegates,
+          navigatorObservers: <NavigatorObserver>[appRouteObserver],
           builder: mediaBuilder,
           home: home,
         );

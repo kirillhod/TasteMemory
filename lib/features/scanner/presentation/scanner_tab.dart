@@ -17,6 +17,7 @@ import '../../group/join_group_screen.dart';
 import '../../group/widgets/context_switcher.dart';
 import '../../manual/manual_add_screen.dart';
 import '../../shopping/presentation/shopping_scan_flow.dart';
+import '../../../core/ui/route_observer.dart';
 import '../../verdict/presentation/product_card_screen.dart';
 import '../application/scanner_providers.dart';
 import '../domain/scan_code.dart';
@@ -56,10 +57,13 @@ class ScannerTab extends ConsumerStatefulWidget {
   ConsumerState<ScannerTab> createState() => _ScannerTabState();
 }
 
-class _ScannerTabState extends ConsumerState<ScannerTab> with WidgetsBindingObserver {
+class _ScannerTabState extends ConsumerState<ScannerTab>
+    with WidgetsBindingObserver, RouteAware {
   final ScanDebouncer _debouncer = ScanDebouncer();
   late final MobileScannerController _controller;
   late final ScannerWakePolicy _wakePolicy;
+  ModalRoute<void>? _route;
+  bool _routeVisible = true;
   bool _busy = false;
   String? _lastUnknownValue;
   DateTime? _lastUnknownAt;
@@ -90,12 +94,43 @@ class _ScannerTabState extends ConsumerState<ScannerTab> with WidgetsBindingObse
   }
 
   @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final ModalRoute<void>? route = ModalRoute.of(context);
+    if (route != _route) {
+      if (_route != null) {
+        appRouteObserver.unsubscribe(this);
+      }
+      _route = route;
+      if (route != null) {
+        appRouteObserver.subscribe(this, route);
+      }
+    }
+    _setRouteVisible(route?.isCurrent ?? true);
+  }
+
+  void _setRouteVisible(bool visible) {
+    if (_routeVisible == visible) {
+      return;
+    }
+    _routeVisible = visible;
+    _wakePolicy.setRouteCovered(!visible);
+  }
+
+  @override
+  void didPushNext() => _setRouteVisible(false);
+
+  @override
+  void didPopNext() => _setRouteVisible(true);
+
+  @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
     _wakePolicy.setBackgrounded(state != AppLifecycleState.resumed);
   }
 
   @override
   void dispose() {
+    appRouteObserver.unsubscribe(this);
     _focusTimer?.cancel();
     WidgetsBinding.instance.removeObserver(this);
     _wakePolicy.dispose();

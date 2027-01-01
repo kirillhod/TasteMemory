@@ -112,6 +112,38 @@ void main() {
     policy.dispose();
   });
 
+  testWidgets('a route above the shell sleeps the camera immediately and wakes it on return', (
+    WidgetTester tester,
+  ) async {
+    int wakes = 0;
+    int sleeps = 0;
+    final ScannerWakePolicy policy = ScannerWakePolicy(
+      grace: const Duration(seconds: 12),
+      onWake: () => wakes++,
+      onSleep: () => sleeps++,
+    );
+
+    policy.setActive(true);
+    expect(wakes, 1);
+    policy.setRouteCovered(true);
+    expect(sleeps, 1);
+    await tester.pump(const Duration(seconds: 20));
+    expect(wakes, 1);
+
+    policy.setRouteCovered(false);
+    expect(wakes, 2);
+    expect(policy.isCameraWanted, isTrue);
+
+    // Covered while the tab is inactive: uncovering does not start the camera.
+    policy.setActive(false);
+    policy.setRouteCovered(true);
+    policy.setRouteCovered(false);
+    await tester.pump(const Duration(seconds: 20));
+    expect(wakes, 2);
+    expect(policy.isCameraWanted, isFalse);
+    policy.dispose();
+  });
+
   testWidgets('dispose cancels a pending sleep timer', (WidgetTester tester) async {
     int sleeps = 0;
     final ScannerWakePolicy policy = ScannerWakePolicy(

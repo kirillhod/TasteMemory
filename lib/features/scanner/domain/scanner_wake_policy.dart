@@ -10,8 +10,9 @@ const Duration kScannerWakeGrace = Duration(seconds: 12);
 /// The camera starts only after the scan tab becomes active for the first time.
 /// Leaving the tab keeps the camera warm for [grace] and then asks to sleep
 /// (release it). Returning within the grace period cancels the timer, so the
-/// camera stays warm without a restart. Going to the background always sleeps
-/// immediately; resuming wakes the camera only if the scan tab is active.
+/// camera stays warm without a restart. Going to the background or pushing a
+/// route above the shell always sleeps immediately; resuming wakes the camera
+/// only if the scan tab is active and still visible.
 class ScannerWakePolicy {
   ScannerWakePolicy({
     required this.grace,
@@ -26,6 +27,7 @@ class ScannerWakePolicy {
   Timer? _sleepTimer;
   bool _active = false;
   bool _backgrounded = false;
+  bool _covered = false;
   bool _wanted = false;
 
   /// Whether the policy currently wants the camera running (active or inside
@@ -42,12 +44,19 @@ class ScannerWakePolicy {
     _apply();
   }
 
+  /// Another route is pushed above the shell (product card, dialog, ...):
+  /// sleep the camera immediately and resume on return when the tab is active.
+  void setRouteCovered(bool covered) {
+    _covered = covered;
+    _apply();
+  }
+
   void _apply() {
     _sleepTimer?.cancel();
     _sleepTimer = null;
 
     if (!_active) {
-      if (_backgrounded || !_wanted) {
+      if (_backgrounded || _covered || !_wanted) {
         _setWanted(false);
       } else {
         _sleepTimer = Timer(grace, () {
@@ -58,7 +67,7 @@ class ScannerWakePolicy {
       return;
     }
 
-    if (_backgrounded) {
+    if (_backgrounded || _covered) {
       _setWanted(false);
       return;
     }

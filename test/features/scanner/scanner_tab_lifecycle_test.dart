@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mobile_scanner/mobile_scanner.dart';
@@ -179,6 +181,51 @@ void main() {
     expect(camera.lastFocus!.dx, closeTo(0.5, 0.01));
     expect(camera.lastFocus!.dy, closeTo(0.5, 0.01));
 
+    await unmountApp(tester);
+  });
+
+  testWidgets('pushing a route above the shell sleeps the camera and resumes on return', (
+    WidgetTester tester,
+  ) async {
+    final TestHarness h = TestHarness();
+    addTearDown(h.close);
+    await h.onboard();
+    final _FakeScannerController camera = _FakeScannerController();
+
+    await tester.pumpWidget(
+      wrapApp(
+        h,
+        const HomeShell(),
+        overrides: [scannerControllerProvider.overrideWithValue(camera)],
+      ),
+    );
+    for (int i = 0; i < 6; i++) {
+      await tester.pump(const Duration(milliseconds: 20));
+    }
+    await tester.tap(find.text('Scan'));
+    await tester.pump();
+    expect(camera.startCalls, 1);
+
+    final BuildContext shellContext = tester.element(find.byType(ScannerTab));
+    unawaited(
+      Navigator.of(shellContext).push(
+        MaterialPageRoute<void>(
+          builder: (BuildContext _) => const Scaffold(body: Text('Overlay route')),
+        ),
+      ),
+    );
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 400));
+    expect(find.text('Overlay route'), findsOneWidget);
+    expect(camera.stopCalls, 1);
+    expect(camera.startCalls, 1);
+
+    Navigator.of(shellContext).pop();
+    for (int i = 0; i < 8; i++) {
+      await tester.pump(const Duration(milliseconds: 80));
+    }
+    expect(find.text('Overlay route'), findsNothing);
+    expect(camera.startCalls, 2);
     await unmountApp(tester);
   });
 

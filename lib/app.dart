@@ -5,6 +5,7 @@ import 'core/l10n/app_locale.dart';
 import 'core/providers.dart';
 import 'core/theme/app_theme.dart';
 import 'core/ui/data_state_view.dart';
+import 'core/ui/route_observer.dart';
 import 'features/onboarding/onboarding_screen.dart';
 import 'features/shell/home_shell.dart';
 import 'l10n/generated/app_localizations.dart';
@@ -41,6 +42,7 @@ class TasteMemoryApp extends ConsumerWidget {
       localeResolutionCallback: resolveAppLocale,
       supportedLocales: AppLocalizations.supportedLocales,
       localizationsDelegates: AppLocalizations.localizationsDelegates,
+      navigatorObservers: <NavigatorObserver>[appRouteObserver],
       home: !ready
           ? (dataError == null
                 ? const _SplashScreen()
