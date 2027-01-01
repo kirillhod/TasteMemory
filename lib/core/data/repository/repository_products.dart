@@ -248,6 +248,7 @@ mixin _ProductOps on _RepositoryCore {
     final String? nextPhotoHash = nextPhoto == existing.photoPath
         ? existing.photoHash ?? _RepositoryCore.photoHashForPath(nextPhoto)
         : _RepositoryCore.photoHashForPath(nextPhoto);
+    final String? previousPhoto = existing.photoPath;
     final Product updated = existing.copyWith(
       name: cleanName,
       brand: cleanOrKeep(brand, existing.brand),
@@ -263,6 +264,9 @@ mixin _ProductOps on _RepositoryCore {
       updatedAt: _now(),
     );
     await db.into(db.products).insertOnConflictUpdate(_productCompanion(updated));
+    if (previousPhoto != null && previousPhoto.isNotEmpty && previousPhoto != nextPhoto) {
+      await _removeOrphanPhoto(previousPhoto);
+    }
     return updated;
   }
 
@@ -520,6 +524,11 @@ mixin _ProductOps on _RepositoryCore {
     }
     return touched;
   }
+
+  /// Best-effort cleanup for a photo file picked/compressed in a form but never
+  /// saved (or replaced before saving): deletes the file only when no product
+  /// row references it.
+  Future<void> discardUnreferencedPhoto(String? photoPath) => _removeOrphanPhoto(photoPath);
 
   Future<void> _removeOrphanPhoto(String? photoPath) async {
     if (photoPath == null || photoPath.isEmpty) {

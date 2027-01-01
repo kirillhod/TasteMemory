@@ -269,4 +269,29 @@ void main() {
     expect(repaired.photoPath, storedPath);
     expect(File(repaired.photoPath!).readAsBytesSync(), pngBytes);
   });
+
+  test('replacing or clearing a product photo removes the old file; discarded picks are removed', () async {
+    final Directory docs = tempDocs('tm_cleanup_');
+    final _H h = _H(docs);
+    addTearDown(h.close);
+    await h.start();
+    final File first = File('${docs.path}/photos/first.webp')..createSync(recursive: true)
+      ..writeAsBytesSync(<int>[1, 2, 3]);
+    final File second = File('${docs.path}/photos/second.webp')..writeAsBytesSync(<int>[4, 5, 6]);
+    final File discarded = File('${docs.path}/photos/discarded.webp')..writeAsBytesSync(<int>[7, 8, 9]);
+
+    final Product created = await h.repo.createManualProduct(name: 'Milk', photoPath: first.path);
+    expect(first.existsSync(), isTrue);
+
+    await h.repo.updateProduct(ref: created.ref, name: 'Milk', photoPath: second.path);
+    expect(first.existsSync(), isFalse);
+    expect(second.existsSync(), isTrue);
+
+    // A picked photo that never reached a product row is cleaned explicitly.
+    await h.repo.discardUnreferencedPhoto(discarded.path);
+    expect(discarded.existsSync(), isFalse);
+
+    await h.repo.updateProduct(ref: created.ref, name: 'Milk', photoPath: null);
+    expect(second.existsSync(), isFalse);
+  });
 }

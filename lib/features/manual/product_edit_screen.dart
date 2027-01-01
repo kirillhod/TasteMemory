@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../core/data/tastememory_repository.dart';
 import '../../core/models/models.dart';
 import '../../core/providers.dart';
 import '../../core/ui/confirm_dialog.dart';
@@ -48,9 +49,14 @@ class _ProductEditScreenState extends ConsumerState<ProductEditScreen> {
   String _initialOrigin = '';
   String? _initialPhotoPath;
 
+  late final TasteMemoryRepository _repo;
+  final Set<String> _pickedPhotos = <String>{};
+  bool _saved = false;
+
   @override
   void initState() {
     super.initState();
+    _repo = ref.read(repositoryProvider);
     for (final TextEditingController c in <TextEditingController>[
       _name,
       _brand,
@@ -112,7 +118,25 @@ class _ProductEditScreenState extends ConsumerState<ProductEditScreen> {
     _categories.dispose();
     _manufacturer.dispose();
     _origin.dispose();
+    if (!_saved) {
+      for (final String path in _pickedPhotos) {
+        unawaited(_repo.discardUnreferencedPhoto(path));
+      }
+    }
     super.dispose();
+  }
+
+  void _discardPickedPhoto(String? path) {
+    if (path == null || !_pickedPhotos.remove(path)) {
+      return;
+    }
+    unawaited(_repo.discardUnreferencedPhoto(path));
+  }
+
+  void _removePhoto() {
+    final String? previous = _photoPath;
+    setState(() => _photoPath = null);
+    _discardPickedPhoto(previous);
   }
 
   void _seed(Product product) {
@@ -136,6 +160,9 @@ class _ProductEditScreenState extends ConsumerState<ProductEditScreen> {
   Future<void> _pickPhoto() async {
     final String? path = await pickProductPhotoFlow(context, ref);
     if (path != null && mounted) {
+      final String? previous = _photoPath;
+      _discardPickedPhoto(previous == path ? null : previous);
+      _pickedPhotos.add(path);
       setState(() => _photoPath = path);
     }
   }
@@ -171,6 +198,7 @@ class _ProductEditScreenState extends ConsumerState<ProductEditScreen> {
       if (!mounted) {
         return;
       }
+      _saved = true;
       messenger.showSnackBar(SnackBar(content: Text(l10n.productEditSaved)));
       _allowPop = true;
       navigator.pop();
@@ -286,7 +314,7 @@ class _ProductEditScreenState extends ConsumerState<ProductEditScreen> {
               ),
               if (_photoPath != null)
                 TextButton.icon(
-                  onPressed: _busy ? null : () => setState(() => _photoPath = null),
+                  onPressed: _busy ? null : _removePhoto,
                   icon: const Icon(Icons.delete_outline),
                   label: Text(l10n.manualPhotoRemove),
                 ),

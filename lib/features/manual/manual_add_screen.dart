@@ -4,6 +4,7 @@ import 'dart:io';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../core/data/tastememory_repository.dart';
 import '../../core/models/models.dart';
 import '../../core/providers.dart';
 import '../../core/search/product_search.dart';
@@ -54,13 +55,22 @@ class _ManualAddScreenState extends ConsumerState<ManualAddScreen> {
   bool _nameError = false;
   bool _busy = false;
 
+  late final TasteMemoryRepository _repo;
+  final Set<String> _ownedPhotos = <String>{};
+  bool _saved = false;
+
   @override
   void initState() {
     super.initState();
+    _repo = ref.read(repositoryProvider);
     _name = TextEditingController(text: widget.initialName);
     _brand = TextEditingController();
     _code = TextEditingController(text: widget.initialCode ?? '');
     _photoPath = widget.initialPhotoPath;
+    final String? initialPhoto = widget.initialPhotoPath;
+    if (initialPhoto != null && initialPhoto.isNotEmpty) {
+      _ownedPhotos.add(initialPhoto);
+    }
   }
 
   @override
@@ -68,14 +78,35 @@ class _ManualAddScreenState extends ConsumerState<ManualAddScreen> {
     _name.dispose();
     _brand.dispose();
     _code.dispose();
+    if (!_saved) {
+      for (final String path in _ownedPhotos) {
+        unawaited(_repo.discardUnreferencedPhoto(path));
+      }
+    }
     super.dispose();
+  }
+
+  void _discardOwnedPhoto(String? path) {
+    if (path == null || !_ownedPhotos.remove(path)) {
+      return;
+    }
+    unawaited(_repo.discardUnreferencedPhoto(path));
   }
 
   Future<void> _pickPhoto() async {
     final String? path = await pickProductPhotoFlow(context, ref);
     if (path != null && mounted) {
+      final String? previous = _photoPath;
+      _discardOwnedPhoto(previous == path ? null : previous);
+      _ownedPhotos.add(path);
       setState(() => _photoPath = path);
     }
+  }
+
+  void _removePhoto() {
+    final String? previous = _photoPath;
+    setState(() => _photoPath = null);
+    _discardOwnedPhoto(previous);
   }
 
   /// Returns the other product that already owns [code] (via an alias or as a
@@ -186,6 +217,7 @@ class _ManualAddScreenState extends ConsumerState<ManualAddScreen> {
       if (!mounted) {
         return;
       }
+      _saved = true;
       messenger.showSnackBar(SnackBar(content: Text(l10n.manualSaved)));
       navigator.pop(product.ref);
     } on Object catch (error) {
@@ -265,7 +297,7 @@ class _ManualAddScreenState extends ConsumerState<ManualAddScreen> {
               ),
               if (_photoPath != null)
                 TextButton.icon(
-                  onPressed: () => setState(() => _photoPath = null),
+                  onPressed: _removePhoto,
                   icon: const Icon(Icons.delete_outline),
                   label: Text(l10n.manualPhotoRemove),
                 ),
