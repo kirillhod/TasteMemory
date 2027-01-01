@@ -102,28 +102,15 @@ List<CatalogRow> buildCatalog({
   final List<CatalogRow> rows = <CatalogRow>[];
 
   for (final Product product in products) {
-    // Visible when the active context has a verdict (incl. tombstone) or an
-    // explicit origin (creation or share, ADR-077). Otherwise a product with
-    // origins elsewhere, or verdicts elsewhere, stays out of this context.
-    if (!knownRefs.contains(product.ref)) {
-      final Set<({Space space, String groupId})>? originsOf = origins[product.ref];
-      final bool hasOriginHere =
-          originsOf != null &&
-          originsOf.any(
-            (({Space space, String groupId}) o) =>
-                o.space == space &&
-                (space == Space.personal || o.groupId == manifest?.groupId),
-          );
-      if (!hasOriginHere) {
-        if (originsOf != null && originsOf.isNotEmpty) {
-          continue;
-        }
-        // Legacy row without any origin: counts as Personal only while it has
-        // no verdicts anywhere.
-        if (anyVerdictRefs.contains(product.ref) || space != Space.personal) {
-          continue;
-        }
-      }
+    if (!_isVisibleProduct(
+      product,
+      knownRefs: knownRefs,
+      anyVerdictRefs: anyVerdictRefs,
+      origins: origins,
+      space: space,
+      groupId: manifest?.groupId,
+    )) {
+      continue;
     }
     final List<Verdict> list = byProduct[product.ref] ?? const <Verdict>[];
 
@@ -178,6 +165,75 @@ List<CatalogRow> buildCatalog({
     return _compareRows(a, b, sort);
   });
   return rows;
+}
+
+/// A product is visible when the active context has a verdict (incl.
+/// tombstone) or an explicit origin (creation or share, ADR-077). Otherwise a
+/// product with origins elsewhere, or verdicts elsewhere, stays out of this
+/// context. Legacy rows without any origin count as Personal only while they
+/// have no verdicts anywhere.
+bool _isVisibleProduct(
+  Product product, {
+  required Set<String> knownRefs,
+  required Set<String> anyVerdictRefs,
+  required Map<String, Set<({Space space, String groupId})>> origins,
+  required Space space,
+  required String? groupId,
+}) {
+  if (knownRefs.contains(product.ref)) {
+    return true;
+  }
+  final Set<({Space space, String groupId})>? originsOf = origins[product.ref];
+  final bool hasOriginHere =
+      originsOf != null &&
+      originsOf.any(
+        (({Space space, String groupId}) o) =>
+            o.space == space && (space == Space.personal || o.groupId == groupId),
+      );
+  if (hasOriginHere) {
+    return true;
+  }
+  if (originsOf != null && originsOf.isNotEmpty) {
+    return false;
+  }
+  if (anyVerdictRefs.contains(product.ref) || space != Space.personal) {
+    return false;
+  }
+  return true;
+}
+
+/// Product refs visible in the active context, using the exact same rule as
+/// [buildCatalog]. Used by pickers that must not offer products of another
+/// context (shopping add sheet, weight-code binding).
+Set<String> visibleProductRefs({
+  required List<Product> products,
+  required List<Verdict> verdicts,
+  required Set<String> otherVerdictRefs,
+  Map<String, Set<({Space space, String groupId})>> origins =
+      const <String, Set<({Space space, String groupId})>>{},
+  required Space space,
+  required GroupManifest? manifest,
+}) {
+  final Set<String> knownRefs = <String>{
+    for (final Verdict v in verdicts)
+      if (v.space == space) v.productRef,
+  };
+  final Set<String> anyVerdictRefs = <String>{
+    ...otherVerdictRefs,
+    for (final Verdict v in verdicts) v.productRef,
+  };
+  return <String>{
+    for (final Product product in products)
+      if (_isVisibleProduct(
+        product,
+        knownRefs: knownRefs,
+        anyVerdictRefs: anyVerdictRefs,
+        origins: origins,
+        space: space,
+        groupId: manifest?.groupId,
+      ))
+        product.ref,
+  };
 }
 
 /// Counts of rows per filter chip for the current search [rows] (already

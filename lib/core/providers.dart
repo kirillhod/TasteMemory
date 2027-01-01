@@ -647,6 +647,40 @@ final Provider<Map<CatalogFilter, int>> catalogFilterCountsProvider =
       return countCatalogFilters(rows);
     });
 
+/// Products visible in the current context, using the same visibility rule as
+/// the catalog (verdict or origin in this context). Pickers must use this
+/// instead of raw `productsProvider` to avoid offering another context's cards.
+final Provider<List<Product>> visibleProductsProvider = Provider<List<Product>>((Ref ref) {
+  final List<Product>? products = ref.watch(productsProvider).value;
+  final List<Verdict>? verdicts = ref.watch(verdictsProvider).value;
+  final List<Verdict>? allVerdicts = ref.watch(allVerdictsProvider).value;
+  final Map<String, Set<({Space space, String groupId})>>? origins =
+      ref.watch(productOriginsProvider).value;
+  if (products == null ||
+      verdicts == null ||
+      allVerdicts == null ||
+      origins == null) {
+    return const <Product>[];
+  }
+  final Space space = ref.watch(activeSpaceProvider);
+  final GroupManifest? manifest = ref.watch(manifestProvider);
+  if (space == Space.group && manifest == null) {
+    return const <Product>[];
+  }
+  final Set<String> visible = visibleProductRefs(
+    products: products,
+    verdicts: verdicts,
+    otherVerdictRefs: <String>{for (final Verdict v in allVerdicts) v.productRef},
+    origins: origins,
+    space: space,
+    manifest: manifest,
+  );
+  return <Product>[
+    for (final Product product in products)
+      if (visible.contains(product.ref)) product,
+  ];
+});
+
 /// All products of the active space (ignoring search/filter), used for empty
 /// state decisions ("Пока пусто" vs "Ничего не найдено").
 final Provider<bool> catalogHasAnyRowsProvider = Provider<bool>((Ref ref) {

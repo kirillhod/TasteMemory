@@ -368,7 +368,7 @@ class _AddShoppingItemSheetState extends ConsumerState<_AddShoppingItemSheet> {
   Widget build(BuildContext context) {
     final AppLocalizations l10n = AppLocalizations.of(context);
     final ThemeData theme = Theme.of(context);
-    final List<Product> products = ref.watch(productsProvider).value ?? const <Product>[];
+    final List<Product> products = ref.watch(visibleProductsProvider);
     final String queryText = _search.text.trim();
     final ProductSearchQuery search = ProductSearchQuery.parse(_query);
     final List<Product> filtered = _searchProducts(products, search);

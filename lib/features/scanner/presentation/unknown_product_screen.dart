@@ -317,7 +317,7 @@ class _ProductPickerSheetState extends ConsumerState<_ProductPickerSheet> {
   Widget build(BuildContext context) {
     final AppLocalizations l10n = AppLocalizations.of(context);
     final ThemeData theme = Theme.of(context);
-    final List<Product> all = ref.watch(productsProvider).value ?? const <Product>[];
+    final List<Product> all = ref.watch(visibleProductsProvider);
     final ProductSearchQuery search = ProductSearchQuery.parse(_search.text);
     int byName(Product a, Product b) => a.name.toLowerCase().compareTo(b.name.toLowerCase());
     final List<Product> visible;
