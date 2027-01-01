@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/data/setting_keys.dart';
+import '../../../core/data/tastememory_repository.dart';
 import '../../../core/data/view_models.dart';
 import '../../../core/models/models.dart';
 import '../../../core/off/off_enricher.dart';
@@ -123,33 +124,41 @@ class _ProductCardScreenState extends ConsumerState<ProductCardScreen> {
       ..showSnackBar(SnackBar(content: Text(text)));
   }
 
-  Future<void> _put(VerdictValue value, {int? stars}) async {
+  Future<bool> _put(VerdictValue value, {int? stars}) async {
     if (_busy) {
-      return;
+      return false;
     }
     _busy = true;
     final AppLocalizations l10n = AppLocalizations.of(context);
+    // Freeze the submitted text: typing during the DB write must not mark
+    // unsaved characters as saved.
+    final String? sentNote = _noteText;
     try {
       await ref.read(repositoryProvider).putVerdict(
         productRef: widget.productRef,
         space: ref.read(writeSpaceProvider),
         value: value,
         stars: stars,
-        note: _noteText,
+        note: sentNote,
       );
       unawaited(HapticFeedback.selectionClick());
-      _savedNote = _noteText ?? '';
+      _savedNote = sentNote ?? '';
+      return true;
     } on Object catch (error) {
       _snack(appErrorMessage(l10n, error));
+      return false;
     } finally {
       _busy = false;
     }
   }
 
-  Future<void> _saveNote(Verdict mine) async {
+  Future<bool> _saveNote(Verdict mine) async {
     final AppLocalizations l10n = AppLocalizations.of(context);
-    await _put(mine.value, stars: mine.stars);
-    _snack(l10n.cardNoteSaved);
+    final bool saved = await _put(mine.value, stars: mine.stars);
+    if (saved) {
+      _snack(l10n.cardNoteSaved);
+    }
+    return saved;
   }
 
   Future<String?> _askUnsavedNote({required bool hasVerdict}) {
@@ -195,8 +204,8 @@ class _ProductCardScreenState extends ConsumerState<ProductCardScreen> {
       return;
     }
     if (action == 'save' && mine != null) {
-      await _saveNote(mine);
-      if (!mounted || _hasUnsavedNote) {
+      final bool saved = await _saveNote(mine);
+      if (!mounted || !saved || _hasUnsavedNote) {
         return;
       }
     }
@@ -303,14 +312,17 @@ class _ProductCardScreenState extends ConsumerState<ProductCardScreen> {
     if (!confirmed || !mounted) {
       return;
     }
-    await ref.read(repositoryProvider).deleteVerdict(productRef: widget.productRef, space: space);
+    final TasteMemoryRepository repo = ref.read(repositoryProvider);
+    final String productRef = widget.productRef;
+    await repo.deleteVerdict(productRef: productRef, space: space);
     if (!mounted) {
       return;
     }
     unawaited(HapticFeedback.selectionClick());
     _note.clear();
     _savedNote = '';
-    ScaffoldMessenger.of(context)
+    final ScaffoldMessengerState messenger = ScaffoldMessenger.of(context);
+    messenger
       ..hideCurrentSnackBar()
       ..showSnackBar(
         SnackBar(
@@ -319,20 +331,34 @@ class _ProductCardScreenState extends ConsumerState<ProductCardScreen> {
               ? null
               : SnackBarAction(
                   label: l10n.shoppingScanUndo,
-                  onPressed: () => unawaited(_restoreVerdict(previous, space)),
+                  // Undo may be tapped after the card was popped: restore
+                  // through captured repo/product data, not through this State.
+                  onPressed: () => unawaited(
+                    _restoreVerdict(
+                      repo,
+                      productRef: productRef,
+                      previous: previous,
+                      space: space,
+                      messenger: messenger,
+                      l10n: l10n,
+                    ),
+                  ),
                 ),
         ),
       );
   }
 
-  Future<void> _restoreVerdict(Verdict previous, Space space) async {
-    if (!mounted) {
-      return;
-    }
-    final AppLocalizations l10n = AppLocalizations.of(context);
+  Future<void> _restoreVerdict(
+    TasteMemoryRepository repo, {
+    required String productRef,
+    required Verdict previous,
+    required Space space,
+    required ScaffoldMessengerState messenger,
+    required AppLocalizations l10n,
+  }) async {
     try {
-      await ref.read(repositoryProvider).putVerdict(
-        productRef: widget.productRef,
+      await repo.putVerdict(
+        productRef: productRef,
         space: space,
         value: previous.value,
         stars: previous.stars,
@@ -351,6 +377,8 @@ class _ProductCardScreenState extends ConsumerState<ProductCardScreen> {
     } on Object catch (error) {
       if (mounted) {
         _snack(appErrorMessage(l10n, error));
+      } else {
+        messenger.showSnackBar(SnackBar(content: Text(appErrorMessage(l10n, error))));
       }
     }
   }
@@ -372,6 +400,12 @@ class _ProductCardScreenState extends ConsumerState<ProductCardScreen> {
       }
     }
     final bool locked = await ref.read(repositoryProvider).lockVerdictToPersonal(productRef: widget.productRef);
+    if (locked && mounted) {
+      // The group verdict became a tombstone; its old note must not linger in
+      // the editor and leak back into the next group verdict.
+      _note.clear();
+      _savedNote = '';
+    }
     _snack(locked ? l10n.cardLockedMessage : l10n.cardNoVerdict);
   }
 
