@@ -549,7 +549,8 @@ mixin _ProductOps on _RepositoryCore {
       throw ArgumentError('Cannot merge a product into itself');
     }
     await _ensureCanWriteCurrentContext();
-    return db.transaction(() async {
+    String? orphanPhotoPath;
+    final Product merged = await db.transaction(() async {
       final Product? keep = await productByRef(keepRef);
       final Product? drop = await productByRef(dropRef);
       if (keep == null || drop == null) {
@@ -724,8 +725,40 @@ mixin _ProductOps on _RepositoryCore {
         await (db.delete(db.shoppingListItems)..where((t) => t.id.equals(row.id))).go();
       }
 
+      // Origins follow the kept product (deleting the product row would
+      // cascade-delete them); a group card must stay visible in its context.
+      for (final ProductOriginRow origin in dropOrigins) {
+        await db.into(db.productOrigins).insertOnConflictUpdate(
+          ProductOriginsCompanion.insert(
+            productRef: keepRef,
+            space: origin.space,
+            groupId: Value<String>(origin.groupId),
+          ),
+        );
+      }
+      // Carry the dropped product's photo onto the kept one when it has none;
+      // otherwise the dropped photo file becomes an orphan after the delete.
+      bool keepHasPhoto(Product p) =>
+          (p.photoHash != null && p.photoHash!.isNotEmpty) ||
+          (p.photoPath != null && p.photoPath!.isNotEmpty);
+      bool dropHasPhoto(Product p) => keepHasPhoto(p);
+      if (!keepHasPhoto(keep) && dropHasPhoto(drop)) {
+        await (db.update(db.products)..where((t) => t.ref.equals(keepRef))).write(
+          ProductsCompanion(
+            photoPath: Value<String?>(drop.photoPath),
+            photoHash: Value<String?>(drop.photoHash),
+          ),
+        );
+      } else if (dropHasPhoto(drop)) {
+        orphanPhotoPath = drop.photoPath;
+      }
+
       await (db.delete(db.products)..where((t) => t.ref.equals(dropRef))).go();
       return (await productByRef(keepRef))!;
     });
+    if (orphanPhotoPath != null) {
+      await _removeOrphanPhoto(orphanPhotoPath);
+    }
+    return merged;
   }
 }

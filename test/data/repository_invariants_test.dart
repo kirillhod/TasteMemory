@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:io';
 
 import 'package:drift/drift.dart' hide isNotNull, isNull;
 import 'package:flutter_test/flutter_test.dart';
@@ -468,6 +469,59 @@ void main() {
       expect(merged.value, VerdictValue.buy);
       expect(merged.stars, 4);
       expect(merged.version, dropFinal.version);
+    });
+
+    test('moves product origins and the dropped photo to the kept product', () async {
+      final Harness h = await Harness().start(name: 'Me', withFamily: true);
+      addTearDown(h.close);
+      final GroupManifest group = await h.repo.createGroup(name: 'Family');
+
+      // keep lives in Personal only; drop lives in the group and has a photo.
+      await h.repo.setActiveSpace(Space.personal);
+      final Product keep = await h.repo.createManualProduct(name: 'Keep');
+      await h.repo.setActiveSpace(Space.group);
+      final Directory dir = Directory.systemTemp.createTempSync('tm_merge_');
+      addTearDown(() => dir.deleteSync(recursive: true));
+      final File photo = File('${dir.path}/drop.webp')..writeAsBytesSync(<int>[1, 2, 3, 4]);
+      final Product drop = await h.repo.createManualProduct(name: 'Drop', photoPath: photo.path);
+
+      final Product merged = await h.repo.mergeProducts(keepRef: keep.ref, dropRef: drop.ref);
+      expect(merged.ref, keep.ref);
+      expect(merged.photoPath, photo.path);
+      expect(merged.photoHash, isNotNull);
+      expect(photo.existsSync(), isTrue);
+
+      final Map<String, Set<({Space space, String groupId})>> origins =
+          await h.repo.watchProductOrigins().first;
+      expect(origins[drop.ref], isNull);
+      expect(
+        origins[keep.ref],
+        containsAll(<({Space space, String groupId})>[
+          (space: Space.personal, groupId: ''),
+          (space: Space.group, groupId: group.groupId),
+        ]),
+      );
+
+      // The kept card is now part of the group export (origin survived).
+      final ExportBundle bundle = await h.repo.buildGroupExportBundle();
+      expect(bundle.products.map((Product p) => p.ref), contains(keep.ref));
+    });
+
+    test('drops the dropped photo file when the kept product already has one', () async {
+      final Harness h = await Harness().start(name: 'Me', withFamily: true);
+      addTearDown(h.close);
+      await h.repo.createGroup(name: 'Family');
+      final Directory dir = Directory.systemTemp.createTempSync('tm_merge_');
+      addTearDown(() => dir.deleteSync(recursive: true));
+      final File keepPhoto = File('${dir.path}/keep.webp')..writeAsBytesSync(<int>[1, 2, 3]);
+      final File dropPhoto = File('${dir.path}/drop.webp')..writeAsBytesSync(<int>[4, 5, 6]);
+      final Product keep = await h.repo.createManualProduct(name: 'Keep', photoPath: keepPhoto.path);
+      final Product drop = await h.repo.createManualProduct(name: 'Drop', photoPath: dropPhoto.path);
+
+      final Product merged = await h.repo.mergeProducts(keepRef: keep.ref, dropRef: drop.ref);
+      expect(merged.photoPath, keepPhoto.path);
+      expect(keepPhoto.existsSync(), isTrue);
+      expect(dropPhoto.existsSync(), isFalse);
     });
 
     test('refuses unknown products, self-merge and products with GTIN', () async {
