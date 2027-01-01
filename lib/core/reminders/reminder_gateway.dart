@@ -29,6 +29,64 @@ abstract class ReminderGateway {
   Future<void> cancelReminders();
 }
 
+/// Next daily occurrence of [hour]:[minute] in [location], computed on the
+/// wall clock so DST transitions never shift the chosen time by an hour.
+tz.TZDateTime nextDailyOccurrenceAt(
+  tz.Location location,
+  tz.TZDateTime now,
+  int hour,
+  int minute,
+) {
+  tz.TZDateTime next = tz.TZDateTime(
+    location,
+    now.year,
+    now.month,
+    now.day,
+    hour,
+    minute,
+  );
+  if (!next.isAfter(now)) {
+    next = tz.TZDateTime(
+      location,
+      now.year,
+      now.month,
+      now.day + 1,
+      hour,
+      minute,
+    );
+  }
+  return next;
+}
+
+/// Fallback when the IANA zone name cannot be resolved (e.g. Android reports a
+/// fixed offset `GMT+03:00`): compute the next wall-clock occurrence using the
+/// device UTC [offset] instead of silently scheduling in UTC.
+tz.TZDateTime nextDailyOccurrenceWithOffset(
+  DateTime now,
+  Duration offset,
+  int hour,
+  int minute,
+) {
+  final DateTime wallNow = now.toUtc().add(offset);
+  DateTime wallNext = DateTime.utc(
+    wallNow.year,
+    wallNow.month,
+    wallNow.day,
+    hour,
+    minute,
+  );
+  if (!wallNext.isAfter(wallNow)) {
+    wallNext = DateTime.utc(
+      wallNow.year,
+      wallNow.month,
+      wallNow.day + 1,
+      hour,
+      minute,
+    );
+  }
+  return tz.TZDateTime.from(wallNext.subtract(offset), tz.UTC);
+}
+
 /// Real implementation: flutter_local_notifications + timezone.
 ///
 /// The reminder is a repeating daily notification with
@@ -42,6 +100,7 @@ class LocalReminderGateway implements ReminderGateway {
   final FlutterLocalNotificationsPlugin _plugin = FlutterLocalNotificationsPlugin();
   bool _initialized = false;
   bool _tzReady = false;
+  bool _zoneResolved = false;
 
   AndroidFlutterLocalNotificationsPlugin? get _android =>
       _plugin.resolvePlatformSpecificImplementation<AndroidFlutterLocalNotificationsPlugin>();
@@ -53,9 +112,12 @@ class LocalReminderGateway implements ReminderGateway {
         final String? name = await readTimeZoneName();
         if (name != null && name.isNotEmpty) {
           tz.setLocalLocation(tz.getLocation(name));
+          _zoneResolved = true;
         }
       } on Object {
-        // Unknown zone name: keep UTC (only shifts the reminder time).
+        // Unknown/fixed-offset zone name: schedule below uses the device UTC
+        // offset fallback instead of silently keeping UTC.
+        _zoneResolved = false;
       }
       _tzReady = true;
     }
@@ -93,17 +155,22 @@ class LocalReminderGateway implements ReminderGateway {
     await _ensureInitialized();
     final int startHour = startMinutes ~/ 60;
     final int startMinute = startMinutes % 60;
-    final tz.TZDateTime now = tz.TZDateTime.now(tz.local);
-    tz.TZDateTime next = tz.TZDateTime(
-      tz.local,
-      now.year,
-      now.month,
-      now.day,
-      startHour,
-      startMinute,
-    );
-    if (!next.isAfter(now)) {
-      next = next.add(const Duration(days: 1));
+    final tz.TZDateTime next;
+    if (_zoneResolved) {
+      next = nextDailyOccurrenceAt(
+        tz.local,
+        tz.TZDateTime.now(tz.local),
+        startHour,
+        startMinute,
+      );
+    } else {
+      final DateTime now = DateTime.now();
+      next = nextDailyOccurrenceWithOffset(
+        now,
+        now.timeZoneOffset,
+        startHour,
+        startMinute,
+      );
     }
     await _plugin.zonedSchedule(
       id: reminderId,
