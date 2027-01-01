@@ -81,7 +81,12 @@ mixin _GroupOps on _RepositoryCore {
         final List<GroupMember> members = m.members
             .map(
               (GroupMember x) => x.id == me.id
-                  ? x.copyWith(name: cleanName, emoji: emoji, avatar: nextAvatar)
+                  ? x.copyWith(
+                      name: cleanName,
+                      emoji: emoji,
+                      avatar: nextAvatar,
+                      profileUpdatedAt: now,
+                    )
                   : x,
             )
             .toList();
@@ -209,6 +214,7 @@ mixin _GroupOps on _RepositoryCore {
             avatar: me.avatar,
             role: MemberRole.owner,
             joinedAt: now,
+            profileUpdatedAt: now,
           ),
         ],
         nameUpdatedAt: now,
@@ -290,6 +296,7 @@ mixin _GroupOps on _RepositoryCore {
                       avatar: me.avatar,
                       leftAt: null,
                       membershipUpdatedAt: now,
+                      profileUpdatedAt: now,
                     )
                   : m,
             )
@@ -304,6 +311,7 @@ mixin _GroupOps on _RepositoryCore {
               role: MemberRole.editor,
               joinedAt: now,
               membershipUpdatedAt: now,
+              profileUpdatedAt: now,
             ),
           );
         }
@@ -328,6 +336,7 @@ mixin _GroupOps on _RepositoryCore {
             avatar: me.avatar,
             role: MemberRole.editor,
             joinedAt: now,
+            profileUpdatedAt: now,
           ),
         ],
         nameUpdatedAt: now,
@@ -505,6 +514,7 @@ mixin _GroupOps on _RepositoryCore {
                     avatar: me.avatar,
                     leftAt: null,
                     membershipUpdatedAt: now,
+                    profileUpdatedAt: now,
                   )
                 : m,
           )
@@ -519,6 +529,7 @@ mixin _GroupOps on _RepositoryCore {
             role: MemberRole.editor,
             joinedAt: now,
             membershipUpdatedAt: now,
+            profileUpdatedAt: now,
           ),
         );
       }

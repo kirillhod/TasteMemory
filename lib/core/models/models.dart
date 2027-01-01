@@ -195,6 +195,11 @@ abstract class GroupMember with _$GroupMember {
     /// removed member is hidden from the participant list; their group verdicts
     /// are deleted and stale copies cannot resurrect them.
     @JsonKey(name: 'removed_at') DateTime? removedAt,
+
+    /// When this member's own name/emoji/avatar last changed, for deterministic
+    /// profile-field sync between devices (absent in older manifests). Ties or
+    /// missing timestamps fall back to a commutative canonical-value order.
+    @JsonKey(name: 'profile_updated_at') DateTime? profileUpdatedAt,
   }) = _GroupMember;
 
   factory GroupMember.fromJson(Map<String, dynamic> json) =>

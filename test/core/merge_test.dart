@@ -406,7 +406,68 @@ void main() {
       );
     });
 
-    test('same group keeps the real owner when a joiner merges the creator manifest', () {
+    test('member profile fields merge symmetrically by profileUpdatedAt and canonical order', () {
+    final DateTime t0 = DateTime.utc(2026, 12, 24, 10);
+    GroupMember member(
+      String name, {
+      String emoji = 'x',
+      String? avatar,
+      DateTime? profileUpdatedAt,
+    }) => GroupMember(
+      id: 'bob',
+      name: name,
+      emoji: emoji,
+      avatar: avatar,
+      role: MemberRole.editor,
+      joinedAt: t0,
+      profileUpdatedAt: profileUpdatedAt,
+    );
+
+    final GroupMember oldMember = member(
+      'Bob',
+      emoji: 'a',
+      avatar: 'data:old',
+      profileUpdatedAt: t0,
+    );
+    final GroupMember newMember = member(
+      'Bobby',
+      emoji: 'b',
+      avatar: 'data:new',
+      profileUpdatedAt: t0.add(const Duration(hours: 1)),
+    );
+    for (final GroupMember merged in <GroupMember>[
+      mergeMember(oldMember, newMember),
+      mergeMember(newMember, oldMember),
+    ]) {
+      expect(merged.name, 'Bobby');
+      expect(merged.emoji, 'b');
+      expect(merged.avatar, 'data:new');
+      expect(merged.profileUpdatedAt, t0.add(const Duration(hours: 1)));
+    }
+
+    // Equal timestamps: a deterministic canonical tie-break is commutative.
+    final GroupMember a = member('Alice', emoji: 'a', avatar: 'data:a');
+    final GroupMember b = member('Zoe', emoji: 'z', avatar: 'data:z');
+    final GroupMember ab = mergeMember(a, b);
+    final GroupMember ba = mergeMember(b, a);
+    expect(ab.name, ba.name);
+    expect(ab.emoji, ba.emoji);
+    expect(ab.avatar, ba.avatar);
+
+    // A newer record with blank fields still receives non-blank values.
+    final GroupMember newerBlank = member(
+      '',
+      emoji: '',
+      avatar: null,
+      profileUpdatedAt: t0.add(const Duration(hours: 2)),
+    );
+    final GroupMember filled = mergeMember(newerBlank, oldMember);
+    expect(filled.name, 'Bob');
+    expect(filled.emoji, 'a');
+    expect(filled.avatar, 'data:old');
+  });
+
+  test('same group keeps the real owner when a joiner merges the creator manifest', () {
       final GroupManifest joiner = manifest(
         groupId: 'same',
         name: 'Group',

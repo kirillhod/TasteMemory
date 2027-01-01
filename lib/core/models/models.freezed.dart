@@ -950,7 +950,10 @@ mixin _$GroupMember {
 @JsonKey(name: 'membership_updated_at') DateTime? get membershipUpdatedAt;/// Soft-removal timestamp set by the active group owner (ADR-080). A
 /// removed member is hidden from the participant list; their group verdicts
 /// are deleted and stale copies cannot resurrect them.
-@JsonKey(name: 'removed_at') DateTime? get removedAt;
+@JsonKey(name: 'removed_at') DateTime? get removedAt;/// When this member's own name/emoji/avatar last changed, for deterministic
+/// profile-field sync between devices (absent in older manifests). Ties or
+/// missing timestamps fall back to a commutative canonical-value order.
+@JsonKey(name: 'profile_updated_at') DateTime? get profileUpdatedAt;
 /// Create a copy of GroupMember
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -964,20 +967,20 @@ $GroupMemberCopyWith<GroupMember> get copyWith => _$GroupMemberCopyWithImpl<Grou
 @override
 bool operator ==(Object other) {
   final _this = this as GroupMember;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is GroupMember&&(identical(other.id, _this.id) || other.id == _this.id)&&(identical(other.name, _this.name) || other.name == _this.name)&&(identical(other.emoji, _this.emoji) || other.emoji == _this.emoji)&&(identical(other.avatar, _this.avatar) || other.avatar == _this.avatar)&&(identical(other.role, _this.role) || other.role == _this.role)&&(identical(other.joinedAt, _this.joinedAt) || other.joinedAt == _this.joinedAt)&&(identical(other.leftAt, _this.leftAt) || other.leftAt == _this.leftAt)&&(identical(other.roleUpdatedAt, _this.roleUpdatedAt) || other.roleUpdatedAt == _this.roleUpdatedAt)&&(identical(other.membershipUpdatedAt, _this.membershipUpdatedAt) || other.membershipUpdatedAt == _this.membershipUpdatedAt)&&(identical(other.removedAt, _this.removedAt) || other.removedAt == _this.removedAt));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is GroupMember&&(identical(other.id, _this.id) || other.id == _this.id)&&(identical(other.name, _this.name) || other.name == _this.name)&&(identical(other.emoji, _this.emoji) || other.emoji == _this.emoji)&&(identical(other.avatar, _this.avatar) || other.avatar == _this.avatar)&&(identical(other.role, _this.role) || other.role == _this.role)&&(identical(other.joinedAt, _this.joinedAt) || other.joinedAt == _this.joinedAt)&&(identical(other.leftAt, _this.leftAt) || other.leftAt == _this.leftAt)&&(identical(other.roleUpdatedAt, _this.roleUpdatedAt) || other.roleUpdatedAt == _this.roleUpdatedAt)&&(identical(other.membershipUpdatedAt, _this.membershipUpdatedAt) || other.membershipUpdatedAt == _this.membershipUpdatedAt)&&(identical(other.removedAt, _this.removedAt) || other.removedAt == _this.removedAt)&&(identical(other.profileUpdatedAt, _this.profileUpdatedAt) || other.profileUpdatedAt == _this.profileUpdatedAt));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
   final _this = this as GroupMember;
-  return Object.hash(runtimeType,_this.id,_this.name,_this.emoji,_this.avatar,_this.role,_this.joinedAt,_this.leftAt,_this.roleUpdatedAt,_this.membershipUpdatedAt,_this.removedAt);
+  return Object.hash(runtimeType,_this.id,_this.name,_this.emoji,_this.avatar,_this.role,_this.joinedAt,_this.leftAt,_this.roleUpdatedAt,_this.membershipUpdatedAt,_this.removedAt,_this.profileUpdatedAt);
 }
 
 @override
 String toString() {
   final _this = this as GroupMember;
-  return 'GroupMember(id: ${_this.id}, name: ${_this.name}, emoji: ${_this.emoji}, avatar: ${_this.avatar}, role: ${_this.role}, joinedAt: ${_this.joinedAt}, leftAt: ${_this.leftAt}, roleUpdatedAt: ${_this.roleUpdatedAt}, membershipUpdatedAt: ${_this.membershipUpdatedAt}, removedAt: ${_this.removedAt})';
+  return 'GroupMember(id: ${_this.id}, name: ${_this.name}, emoji: ${_this.emoji}, avatar: ${_this.avatar}, role: ${_this.role}, joinedAt: ${_this.joinedAt}, leftAt: ${_this.leftAt}, roleUpdatedAt: ${_this.roleUpdatedAt}, membershipUpdatedAt: ${_this.membershipUpdatedAt}, removedAt: ${_this.removedAt}, profileUpdatedAt: ${_this.profileUpdatedAt})';
 }
 
 
@@ -988,7 +991,7 @@ abstract mixin class $GroupMemberCopyWith<$Res>  {
   factory $GroupMemberCopyWith(GroupMember value, $Res Function(GroupMember) _then) = _$GroupMemberCopyWithImpl;
 @useResult
 $Res call({
- String id, String name, String emoji, String? avatar, MemberRole role,@JsonKey(name: 'joined_at') DateTime joinedAt,@JsonKey(name: 'left_at') DateTime? leftAt,@JsonKey(name: 'role_updated_at') DateTime? roleUpdatedAt,@JsonKey(name: 'membership_updated_at') DateTime? membershipUpdatedAt,@JsonKey(name: 'removed_at') DateTime? removedAt
+ String id, String name, String emoji, String? avatar, MemberRole role,@JsonKey(name: 'joined_at') DateTime joinedAt,@JsonKey(name: 'left_at') DateTime? leftAt,@JsonKey(name: 'role_updated_at') DateTime? roleUpdatedAt,@JsonKey(name: 'membership_updated_at') DateTime? membershipUpdatedAt,@JsonKey(name: 'removed_at') DateTime? removedAt,@JsonKey(name: 'profile_updated_at') DateTime? profileUpdatedAt
 });
 
 
@@ -1005,7 +1008,7 @@ class _$GroupMemberCopyWithImpl<$Res>
 
 /// Create a copy of GroupMember
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? name = null,Object? emoji = null,Object? avatar = freezed,Object? role = null,Object? joinedAt = null,Object? leftAt = freezed,Object? roleUpdatedAt = freezed,Object? membershipUpdatedAt = freezed,Object? removedAt = freezed,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? name = null,Object? emoji = null,Object? avatar = freezed,Object? role = null,Object? joinedAt = null,Object? leftAt = freezed,Object? roleUpdatedAt = freezed,Object? membershipUpdatedAt = freezed,Object? removedAt = freezed,Object? profileUpdatedAt = freezed,}) {
   return _then(GroupMember(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as String,name: null == name ? _self.name : name // ignore: cast_nullable_to_non_nullable
@@ -1017,6 +1020,7 @@ as DateTime,leftAt: freezed == leftAt ? _self.leftAt : leftAt // ignore: cast_nu
 as DateTime?,roleUpdatedAt: freezed == roleUpdatedAt ? _self.roleUpdatedAt : roleUpdatedAt // ignore: cast_nullable_to_non_nullable
 as DateTime?,membershipUpdatedAt: freezed == membershipUpdatedAt ? _self.membershipUpdatedAt : membershipUpdatedAt // ignore: cast_nullable_to_non_nullable
 as DateTime?,removedAt: freezed == removedAt ? _self.removedAt : removedAt // ignore: cast_nullable_to_non_nullable
+as DateTime?,profileUpdatedAt: freezed == profileUpdatedAt ? _self.profileUpdatedAt : profileUpdatedAt // ignore: cast_nullable_to_non_nullable
 as DateTime?,
   ));
 }
@@ -1102,10 +1106,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String id,  String name,  String emoji,  String? avatar,  MemberRole role, @JsonKey(name: 'joined_at')  DateTime joinedAt, @JsonKey(name: 'left_at')  DateTime? leftAt, @JsonKey(name: 'role_updated_at')  DateTime? roleUpdatedAt, @JsonKey(name: 'membership_updated_at')  DateTime? membershipUpdatedAt, @JsonKey(name: 'removed_at')  DateTime? removedAt)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String id,  String name,  String emoji,  String? avatar,  MemberRole role, @JsonKey(name: 'joined_at')  DateTime joinedAt, @JsonKey(name: 'left_at')  DateTime? leftAt, @JsonKey(name: 'role_updated_at')  DateTime? roleUpdatedAt, @JsonKey(name: 'membership_updated_at')  DateTime? membershipUpdatedAt, @JsonKey(name: 'removed_at')  DateTime? removedAt, @JsonKey(name: 'profile_updated_at')  DateTime? profileUpdatedAt)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _GroupMember() when $default != null:
-return $default(_that.id,_that.name,_that.emoji,_that.avatar,_that.role,_that.joinedAt,_that.leftAt,_that.roleUpdatedAt,_that.membershipUpdatedAt,_that.removedAt);case _:
+return $default(_that.id,_that.name,_that.emoji,_that.avatar,_that.role,_that.joinedAt,_that.leftAt,_that.roleUpdatedAt,_that.membershipUpdatedAt,_that.removedAt,_that.profileUpdatedAt);case _:
   return orElse();
 
 }
@@ -1123,10 +1127,10 @@ return $default(_that.id,_that.name,_that.emoji,_that.avatar,_that.role,_that.jo
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String id,  String name,  String emoji,  String? avatar,  MemberRole role, @JsonKey(name: 'joined_at')  DateTime joinedAt, @JsonKey(name: 'left_at')  DateTime? leftAt, @JsonKey(name: 'role_updated_at')  DateTime? roleUpdatedAt, @JsonKey(name: 'membership_updated_at')  DateTime? membershipUpdatedAt, @JsonKey(name: 'removed_at')  DateTime? removedAt)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String id,  String name,  String emoji,  String? avatar,  MemberRole role, @JsonKey(name: 'joined_at')  DateTime joinedAt, @JsonKey(name: 'left_at')  DateTime? leftAt, @JsonKey(name: 'role_updated_at')  DateTime? roleUpdatedAt, @JsonKey(name: 'membership_updated_at')  DateTime? membershipUpdatedAt, @JsonKey(name: 'removed_at')  DateTime? removedAt, @JsonKey(name: 'profile_updated_at')  DateTime? profileUpdatedAt)  $default,) {final _that = this;
 switch (_that) {
 case _GroupMember():
-return $default(_that.id,_that.name,_that.emoji,_that.avatar,_that.role,_that.joinedAt,_that.leftAt,_that.roleUpdatedAt,_that.membershipUpdatedAt,_that.removedAt);case _:
+return $default(_that.id,_that.name,_that.emoji,_that.avatar,_that.role,_that.joinedAt,_that.leftAt,_that.roleUpdatedAt,_that.membershipUpdatedAt,_that.removedAt,_that.profileUpdatedAt);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -1143,10 +1147,10 @@ return $default(_that.id,_that.name,_that.emoji,_that.avatar,_that.role,_that.jo
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String id,  String name,  String emoji,  String? avatar,  MemberRole role, @JsonKey(name: 'joined_at')  DateTime joinedAt, @JsonKey(name: 'left_at')  DateTime? leftAt, @JsonKey(name: 'role_updated_at')  DateTime? roleUpdatedAt, @JsonKey(name: 'membership_updated_at')  DateTime? membershipUpdatedAt, @JsonKey(name: 'removed_at')  DateTime? removedAt)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String id,  String name,  String emoji,  String? avatar,  MemberRole role, @JsonKey(name: 'joined_at')  DateTime joinedAt, @JsonKey(name: 'left_at')  DateTime? leftAt, @JsonKey(name: 'role_updated_at')  DateTime? roleUpdatedAt, @JsonKey(name: 'membership_updated_at')  DateTime? membershipUpdatedAt, @JsonKey(name: 'removed_at')  DateTime? removedAt, @JsonKey(name: 'profile_updated_at')  DateTime? profileUpdatedAt)?  $default,) {final _that = this;
 switch (_that) {
 case _GroupMember() when $default != null:
-return $default(_that.id,_that.name,_that.emoji,_that.avatar,_that.role,_that.joinedAt,_that.leftAt,_that.roleUpdatedAt,_that.membershipUpdatedAt,_that.removedAt);case _:
+return $default(_that.id,_that.name,_that.emoji,_that.avatar,_that.role,_that.joinedAt,_that.leftAt,_that.roleUpdatedAt,_that.membershipUpdatedAt,_that.removedAt,_that.profileUpdatedAt);case _:
   return null;
 
 }
@@ -1158,7 +1162,7 @@ return $default(_that.id,_that.name,_that.emoji,_that.avatar,_that.role,_that.jo
 @JsonSerializable()
 
 class _GroupMember implements GroupMember {
-  const _GroupMember({required this.id, required this.name, this.emoji = '🙂', this.avatar, required this.role, @JsonKey(name: 'joined_at') required this.joinedAt, @JsonKey(name: 'left_at') this.leftAt, @JsonKey(name: 'role_updated_at') this.roleUpdatedAt, @JsonKey(name: 'membership_updated_at') this.membershipUpdatedAt, @JsonKey(name: 'removed_at') this.removedAt});
+  const _GroupMember({required this.id, required this.name, this.emoji = '🙂', this.avatar, required this.role, @JsonKey(name: 'joined_at') required this.joinedAt, @JsonKey(name: 'left_at') this.leftAt, @JsonKey(name: 'role_updated_at') this.roleUpdatedAt, @JsonKey(name: 'membership_updated_at') this.membershipUpdatedAt, @JsonKey(name: 'removed_at') this.removedAt, @JsonKey(name: 'profile_updated_at') this.profileUpdatedAt});
   factory _GroupMember.fromJson(Map<String, dynamic> json) => _$GroupMemberFromJson(json);
 
 @override final  String id;
@@ -1178,6 +1182,10 @@ class _GroupMember implements GroupMember {
 /// removed member is hidden from the participant list; their group verdicts
 /// are deleted and stale copies cannot resurrect them.
 @override@JsonKey(name: 'removed_at') final  DateTime? removedAt;
+/// When this member's own name/emoji/avatar last changed, for deterministic
+/// profile-field sync between devices (absent in older manifests). Ties or
+/// missing timestamps fall back to a commutative canonical-value order.
+@override@JsonKey(name: 'profile_updated_at') final  DateTime? profileUpdatedAt;
 
 /// Create a copy of GroupMember
 /// with the given fields replaced by the non-null parameter values.
@@ -1192,18 +1200,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _GroupMember&&(identical(other.id, id) || other.id == id)&&(identical(other.name, name) || other.name == name)&&(identical(other.emoji, emoji) || other.emoji == emoji)&&(identical(other.avatar, avatar) || other.avatar == avatar)&&(identical(other.role, role) || other.role == role)&&(identical(other.joinedAt, joinedAt) || other.joinedAt == joinedAt)&&(identical(other.leftAt, leftAt) || other.leftAt == leftAt)&&(identical(other.roleUpdatedAt, roleUpdatedAt) || other.roleUpdatedAt == roleUpdatedAt)&&(identical(other.membershipUpdatedAt, membershipUpdatedAt) || other.membershipUpdatedAt == membershipUpdatedAt)&&(identical(other.removedAt, removedAt) || other.removedAt == removedAt));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _GroupMember&&(identical(other.id, id) || other.id == id)&&(identical(other.name, name) || other.name == name)&&(identical(other.emoji, emoji) || other.emoji == emoji)&&(identical(other.avatar, avatar) || other.avatar == avatar)&&(identical(other.role, role) || other.role == role)&&(identical(other.joinedAt, joinedAt) || other.joinedAt == joinedAt)&&(identical(other.leftAt, leftAt) || other.leftAt == leftAt)&&(identical(other.roleUpdatedAt, roleUpdatedAt) || other.roleUpdatedAt == roleUpdatedAt)&&(identical(other.membershipUpdatedAt, membershipUpdatedAt) || other.membershipUpdatedAt == membershipUpdatedAt)&&(identical(other.removedAt, removedAt) || other.removedAt == removedAt)&&(identical(other.profileUpdatedAt, profileUpdatedAt) || other.profileUpdatedAt == profileUpdatedAt));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
-    return Object.hash(runtimeType,id,name,emoji,avatar,role,joinedAt,leftAt,roleUpdatedAt,membershipUpdatedAt,removedAt);
+    return Object.hash(runtimeType,id,name,emoji,avatar,role,joinedAt,leftAt,roleUpdatedAt,membershipUpdatedAt,removedAt,profileUpdatedAt);
 }
 
 @override
 String toString() {
-    return 'GroupMember(id: $id, name: $name, emoji: $emoji, avatar: $avatar, role: $role, joinedAt: $joinedAt, leftAt: $leftAt, roleUpdatedAt: $roleUpdatedAt, membershipUpdatedAt: $membershipUpdatedAt, removedAt: $removedAt)';
+    return 'GroupMember(id: $id, name: $name, emoji: $emoji, avatar: $avatar, role: $role, joinedAt: $joinedAt, leftAt: $leftAt, roleUpdatedAt: $roleUpdatedAt, membershipUpdatedAt: $membershipUpdatedAt, removedAt: $removedAt, profileUpdatedAt: $profileUpdatedAt)';
 }
 
 
@@ -1214,7 +1222,7 @@ abstract mixin class _$GroupMemberCopyWith<$Res> implements $GroupMemberCopyWith
   factory _$GroupMemberCopyWith(_GroupMember value, $Res Function(_GroupMember) _then) = __$GroupMemberCopyWithImpl;
 @override @useResult
 $Res call({
- String id, String name, String emoji, String? avatar, MemberRole role,@JsonKey(name: 'joined_at') DateTime joinedAt,@JsonKey(name: 'left_at') DateTime? leftAt,@JsonKey(name: 'role_updated_at') DateTime? roleUpdatedAt,@JsonKey(name: 'membership_updated_at') DateTime? membershipUpdatedAt,@JsonKey(name: 'removed_at') DateTime? removedAt
+ String id, String name, String emoji, String? avatar, MemberRole role,@JsonKey(name: 'joined_at') DateTime joinedAt,@JsonKey(name: 'left_at') DateTime? leftAt,@JsonKey(name: 'role_updated_at') DateTime? roleUpdatedAt,@JsonKey(name: 'membership_updated_at') DateTime? membershipUpdatedAt,@JsonKey(name: 'removed_at') DateTime? removedAt,@JsonKey(name: 'profile_updated_at') DateTime? profileUpdatedAt
 });
 
 
@@ -1231,7 +1239,7 @@ class __$GroupMemberCopyWithImpl<$Res>
 
 /// Create a copy of GroupMember
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? name = null,Object? emoji = null,Object? avatar = freezed,Object? role = null,Object? joinedAt = null,Object? leftAt = freezed,Object? roleUpdatedAt = freezed,Object? membershipUpdatedAt = freezed,Object? removedAt = freezed,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? name = null,Object? emoji = null,Object? avatar = freezed,Object? role = null,Object? joinedAt = null,Object? leftAt = freezed,Object? roleUpdatedAt = freezed,Object? membershipUpdatedAt = freezed,Object? removedAt = freezed,Object? profileUpdatedAt = freezed,}) {
   return _then(_GroupMember(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as String,name: null == name ? _self.name : name // ignore: cast_nullable_to_non_nullable
@@ -1243,6 +1251,7 @@ as DateTime,leftAt: freezed == leftAt ? _self.leftAt : leftAt // ignore: cast_nu
 as DateTime?,roleUpdatedAt: freezed == roleUpdatedAt ? _self.roleUpdatedAt : roleUpdatedAt // ignore: cast_nullable_to_non_nullable
 as DateTime?,membershipUpdatedAt: freezed == membershipUpdatedAt ? _self.membershipUpdatedAt : membershipUpdatedAt // ignore: cast_nullable_to_non_nullable
 as DateTime?,removedAt: freezed == removedAt ? _self.removedAt : removedAt // ignore: cast_nullable_to_non_nullable
+as DateTime?,profileUpdatedAt: freezed == profileUpdatedAt ? _self.profileUpdatedAt : profileUpdatedAt // ignore: cast_nullable_to_non_nullable
 as DateTime?,
   ));
 }

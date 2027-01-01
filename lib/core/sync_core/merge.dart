@@ -223,7 +223,10 @@ Product mergeProduct(Product local, Product incoming) {
 ///   equal, legacy rule: an active record (leftAt == null) wins, otherwise the
 ///   later leave date is kept;
 /// * the owner role is sticky: a member who is an owner in either record stays
-///   an owner (role demotion is an explicit local action, not an import).
+///   an owner (role demotion is an explicit local action, not an import);
+/// * name/emoji/avatar follow the later `profileUpdatedAt`; equal or missing
+///   timestamps use a commutative canonical-value tie-break, and a blank field
+///   is always filled from the non-blank side.
 GroupMember mergeMember(GroupMember local, GroupMember incoming) {
   if (local.id != incoming.id) {
     throw ArgumentError('mergeMember called for different member ids');
@@ -282,11 +285,49 @@ GroupMember mergeMember(GroupMember local, GroupMember incoming) {
     role = MemberRole.editor;
   }
   final DateTime? roleUpdatedAt = roleByTime >= 0 ? local.roleUpdatedAt : incoming.roleUpdatedAt;
+  final int profileByTime = _compareDates(
+    local.profileUpdatedAt,
+    incoming.profileUpdatedAt,
+  );
+  final String localProfile = canonicalJson(<String, Object?>{
+    'name': local.name,
+    'emoji': local.emoji,
+    'avatar': local.avatar,
+  });
+  final String incomingProfile = canonicalJson(<String, Object?>{
+    'name': incoming.name,
+    'emoji': incoming.emoji,
+    'avatar': incoming.avatar,
+  });
+  final bool takeIncomingProfile = profileByTime != 0
+      ? profileByTime < 0
+      : incomingProfile.compareTo(localProfile) > 0;
+  String pickProfileText(String localValue, String incomingValue) {
+    final bool localBlank = _isBlank(localValue);
+    final bool incomingBlank = _isBlank(incomingValue);
+    if (localBlank != incomingBlank) {
+      return incomingBlank ? localValue : incomingValue;
+    }
+    return takeIncomingProfile ? incomingValue : localValue;
+  }
+
+  String? pickProfileAvatar(String? localValue, String? incomingValue) {
+    final bool localBlank = _isBlank(localValue);
+    final bool incomingBlank = _isBlank(incomingValue);
+    if (localBlank != incomingBlank) {
+      return incomingBlank ? localValue : incomingValue;
+    }
+    return takeIncomingProfile ? incomingValue : localValue;
+  }
+
+  final DateTime? profileUpdatedAt = profileByTime >= 0
+      ? local.profileUpdatedAt
+      : incoming.profileUpdatedAt;
   return GroupMember(
     id: local.id,
-    name: _isBlank(local.name) ? incoming.name : local.name,
-    emoji: local.emoji.isNotEmpty ? local.emoji : incoming.emoji,
-    avatar: _isBlank(incoming.avatar) ? local.avatar : incoming.avatar,
+    name: pickProfileText(local.name, incoming.name),
+    emoji: pickProfileText(local.emoji, incoming.emoji),
+    avatar: pickProfileAvatar(local.avatar, incoming.avatar),
     role: role,
     joinedAt: local.joinedAt.isBefore(incoming.joinedAt)
         ? local.joinedAt
@@ -295,6 +336,7 @@ GroupMember mergeMember(GroupMember local, GroupMember incoming) {
     roleUpdatedAt: roleUpdatedAt,
     membershipUpdatedAt: membershipUpdatedAt,
     removedAt: removedAt,
+    profileUpdatedAt: profileUpdatedAt,
   );
 }
 
@@ -380,6 +422,7 @@ GroupManifest mergeManifest(
         name: _isBlank(existing.name) ? self.name : existing.name,
         emoji: existing.emoji.isNotEmpty ? existing.emoji : self.emoji,
         avatar: !_isBlank(existing.avatar) ? existing.avatar : self.avatar,
+        profileUpdatedAt: existing.profileUpdatedAt ?? self.profileUpdatedAt,
       );
       merged[incomingMember.id] = self;
     } else {
