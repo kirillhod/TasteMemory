@@ -351,41 +351,67 @@ class MainActivity : FlutterActivity() {
             result.success(null)
             return
         }
-        try {
-            val name = resolveDisplayName(uri) ?: ""
-            // Protection by file naming structure (no size limit): only our
-            // exported ZIP/JSON backups are read; foreign files are refused
-            // before any bytes are loaded.
-            if (!isTasteMemoryExportName(name)) {
-                result.success(mapOf("status" to "unsupportedName", "name" to name))
-                return
-            }
-            val bytes = contentResolver.openInputStream(uri)?.use { input ->
-                val out = ByteArrayOutputStream()
-                val buffer = ByteArray(64 * 1024)
-                while (true) {
-                    val read = input.read(buffer)
-                    if (read < 0) break
-                    out.write(buffer, 0, read)
+        val mainHandler = Handler(Looper.getMainLooper())
+        // Reading a multi-photo ZIP must never block the Android UI thread
+        // (ANR): resolve the name and stream the bytes on a worker thread, and
+        // cap the size so a malformed/oversized file cannot exhaust memory.
+        Thread {
+            var payload: Any? = null
+            var errorCode: String? = null
+            var errorMessage: String? = null
+            try {
+                val name = resolveDisplayName(uri) ?: ""
+                // Protection by file naming structure: only our exported
+                // ZIP/JSON backups are read; foreign files are refused before
+                // any bytes are loaded.
+                if (!isTasteMemoryExportName(name)) {
+                    payload = mapOf("status" to "unsupportedName", "name" to name)
+                } else {
+                    val input = contentResolver.openInputStream(uri)
+                    if (input == null) {
+                        errorCode = "unreadable"
+                        errorMessage = "Cannot open the file"
+                    } else {
+                        input.use { stream ->
+                            val out = ByteArrayOutputStream()
+                            val buffer = ByteArray(64 * 1024)
+                            var total = 0
+                            while (true) {
+                                val read = stream.read(buffer)
+                                if (read < 0) break
+                                total += read
+                                if (total > MAX_OPENED_FILE_BYTES) {
+                                    errorCode = "tooLarge"
+                                    errorMessage = "File is too large"
+                                    break
+                                }
+                                out.write(buffer, 0, read)
+                            }
+                            if (errorCode == null) {
+                                payload = mapOf(
+                                    "status" to "ok",
+                                    "name" to name,
+                                    "bytes" to out.toByteArray(),
+                                )
+                            }
+                        }
+                    }
                 }
-                out.toByteArray()
+            } catch (error: SecurityException) {
+                errorCode = "permissionDenied"
+                errorMessage = error.message ?: "Permission denied"
+            } catch (error: Exception) {
+                errorCode = "readFailed"
+                errorMessage = error.message ?: "Cannot read the file"
             }
-            if (bytes == null) {
-                result.error("unreadable", "Cannot open the file", null)
-                return
+            mainHandler.post {
+                if (errorCode != null) {
+                    result.error(errorCode, errorMessage, null)
+                } else {
+                    result.success(payload)
+                }
             }
-            result.success(
-                mapOf(
-                    "status" to "ok",
-                    "name" to name,
-                    "bytes" to bytes,
-                ),
-            )
-        } catch (error: SecurityException) {
-            result.error("permissionDenied", error.message ?: "Permission denied", null)
-        } catch (error: Exception) {
-            result.error("readFailed", error.message ?: "Cannot read the file", null)
-        }
+        }.start()
     }
 
     private fun resolveDisplayName(uri: Uri): String? {
@@ -449,6 +475,10 @@ class MainActivity : FlutterActivity() {
         const val LINK_CHANNEL = "com.kirillhod.tastememory/links"
         const val INVITE_CHANNEL = "com.kirillhod.tastememory/invite"
         const val HOTSPOT_PERMISSION_REQUEST = 4107
+
+        // Upper bound for an "Open with" import file (a photo ZIP can still be
+        // large, but this prevents unbounded memory growth on a bad file).
+        const val MAX_OPENED_FILE_BYTES = 256 * 1024 * 1024
 
         // Must stay in sync with Dart exportFileName regex
         // (lib/core/files/export_file_name.dart, ADR-045).
