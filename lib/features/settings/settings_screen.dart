@@ -7,10 +7,10 @@ import '../../core/models/models.dart';
 import '../../core/providers.dart';
 import '../../core/ui/app_error.dart';
 import '../../core/ui/avatar_emoji_fields.dart';
-import '../../core/ui/confirm_dialog.dart';
 import '../../core/ui/emoji_input.dart';
 import '../../core/ui/readable_width.dart';
 import '../../l10n/generated/app_localizations.dart';
+import '../group/widgets/group_profile_editor.dart';
 import 'about_settings_screen.dart';
 import 'appearance_settings_screen.dart';
 import 'backup_settings_screen.dart';
@@ -29,24 +29,32 @@ class SettingsScreen extends ConsumerStatefulWidget {
 class _SettingsScreenState extends ConsumerState<SettingsScreen> {
   final TextEditingController _name = TextEditingController();
   final TextEditingController _emoji = TextEditingController();
-  final TextEditingController _groupName = TextEditingController();
-  final TextEditingController _groupEmoji = TextEditingController(text: kDefaultGroupEmoji);
+  final GroupProfileEditorController _groupEditor =
+      GroupProfileEditorController();
   String? _avatar;
-  String? _groupAvatar;
-  String? _seededGroupId;
-  bool _groupError = false;
-  bool _groupBusy = false;
   bool _seeded = false;
   bool _busy = false;
-  bool _allowPop = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _groupEditor.addListener(_onGroupChanged);
+  }
 
   @override
   void dispose() {
     _name.dispose();
     _emoji.dispose();
-    _groupName.dispose();
-    _groupEmoji.dispose();
+    _groupEditor
+      ..removeListener(_onGroupChanged)
+      ..dispose();
     super.dispose();
+  }
+
+  void _onGroupChanged() {
+    if (mounted) {
+      setState(() {});
+    }
   }
 
   void _snack(String text) {
@@ -81,33 +89,15 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     }
   }
 
-  Future<void> _saveGroup() async {
-    if (_groupBusy) {
-      return;
-    }
+  Future<void> _saveGroup(GroupManifest manifest) async {
     final AppLocalizations l10n = AppLocalizations.of(context);
-    if (_groupName.text.trim().isEmpty) {
-      setState(() => _groupError = true);
-      return;
-    }
-    setState(() {
-      _groupError = false;
-      _groupBusy = true;
-    });
-    try {
-      await ref.read(repositoryProvider).updateGroupProfile(
-        name: _groupName.text,
-        emoji: normalizeEmoji(_groupEmoji.text, fallback: kDefaultGroupEmoji),
-        avatar: _groupAvatar,
-      );
-      _snack(l10n.settingsGroupSaved);
-    } on Object catch (error) {
-      _snack(appErrorMessage(l10n, error));
-    } finally {
-      if (mounted) {
-        setState(() => _groupBusy = false);
-      }
-    }
+    await _groupEditor.save(
+      repo: ref.read(repositoryProvider),
+      manifest: manifest,
+      successMessage: l10n.settingsGroupSaved,
+      showMessage: _snack,
+      errorMessage: (Object error) => appErrorMessage(l10n, error),
+    );
   }
 
   bool _profileDirty(AuthorProfile? me) {
@@ -122,30 +112,9 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
         _avatar != me.avatar;
   }
 
-  bool _groupDirty(GroupManifest? manifest) {
-    if (manifest == null) {
-      return false;
-    }
-    final String emoji = normalizeEmoji(_groupEmoji.text, fallback: kDefaultGroupEmoji);
-    return _groupName.text.trim() != manifest.name.trim() ||
-        emoji != normalizeEmoji(manifest.emoji, fallback: kDefaultGroupEmoji) ||
-        _groupAvatar != manifest.avatar;
-  }
-
   Future<void> _confirmDiscard() async {
     final AppLocalizations l10n = AppLocalizations.of(context);
-    final bool discard = await showConfirmDialog(
-      context,
-      title: l10n.settingsUnsavedTitle,
-      body: l10n.settingsUnsavedBody,
-      confirmLabel: l10n.cardUnsavedNoteDiscard,
-      cancelLabel: l10n.cardUnsavedNoteStay,
-    );
-    if (!discard || !mounted) {
-      return;
-    }
-    setState(() => _allowPop = true);
-    Navigator.of(context).pop();
+    await _groupEditor.confirmDiscard(context: context, l10n: l10n);
   }
 
   void _open(Widget screen) {
@@ -162,11 +131,8 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     final ThemeData theme = Theme.of(context);
     final AuthorProfile? me = ref.watch(myProfileProvider);
     final GroupManifest? manifest = ref.watch(manifestProvider);
-    if (manifest != null && _seededGroupId != manifest.groupId) {
-      _seededGroupId = manifest.groupId;
-      _groupName.text = manifest.name;
-      _groupEmoji.text = manifest.emoji;
-      _groupAvatar = manifest.avatar;
+    if (manifest != null) {
+      _groupEditor.seed(manifest);
     }
     if (!_seeded && me != null) {
       _seeded = true;
@@ -175,12 +141,12 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
       _avatar = me.avatar;
     }
     final bool profileDirty = _profileDirty(me);
-    final bool groupDirty = _groupDirty(manifest);
+    final bool groupDirty = _groupEditor.isDirty(manifest);
     final bool hasUnsaved = profileDirty || groupDirty;
     final bool canWriteGroup = ref.watch(canWriteGroupProvider);
 
     return PopScope(
-      canPop: _allowPop || !hasUnsaved,
+      canPop: _groupEditor.allowPop || !hasUnsaved,
       onPopInvokedWithResult: (bool didPop, Object? _) {
         if (!didPop) {
           unawaited(_confirmDiscard());
@@ -219,51 +185,19 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                 if (manifest == null)
                   Text(l10n.settingsGroupEmpty, style: theme.textTheme.bodySmall)
                 else if (!canWriteGroup) ...<Widget>[
-                  Text(
-                    '${manifest.emoji} ${manifest.name}',
-                    style: theme.textTheme.titleMedium,
-                  ),
-                  const SizedBox(height: 6),
-                  Text(
-                    l10n.settingsGroupId(manifest.groupId),
-                    style: theme.textTheme.bodySmall?.copyWith(
-                      color: theme.colorScheme.outline,
-                      fontFamily: 'monospace',
-                    ),
-                  ),
+                  GroupProfileSummary(manifest: manifest),
                 ] else ...<Widget>[
-                  AvatarEmojiFields(
-                    nameController: _groupName,
-                    nameLabel: l10n.settingsGroupNameLabel,
-                    nameErrorText: _groupError ? l10n.settingsGroupNameRequired : null,
-                    nameTextCapitalization: TextCapitalization.sentences,
-                    onNameChanged: () {
-                      if (_groupError) {
-                        setState(() => _groupError = false);
-                      } else {
-                        setState(() {});
-                      }
-                    },
-                    emojiController: _groupEmoji,
-                    emojiLabel: l10n.groupEmojiLabel,
-                    avatar: _groupAvatar,
-                    onAvatarChanged: (String? value) => setState(() => _groupAvatar = value),
-                    onChanged: () => setState(() {}),
-                    fallbackEmoji: kDefaultGroupEmoji,
-                  ),
-                  const SizedBox(height: 6),
-                  Text(
-                    l10n.settingsGroupId(manifest.groupId),
-                    style: theme.textTheme.bodySmall?.copyWith(
-                      color: theme.colorScheme.outline,
-                      fontFamily: 'monospace',
-                    ),
+                  GroupProfileFields(
+                    controller: _groupEditor,
+                    groupId: manifest.groupId,
                   ),
                   const SizedBox(height: 8),
                   Align(
                     alignment: Alignment.centerRight,
                     child: FilledButton.tonal(
-                      onPressed: _groupBusy || !groupDirty ? null : _saveGroup,
+                      onPressed: _groupEditor.busy || !groupDirty
+                          ? null
+                          : () => _saveGroup(manifest),
                       child: Text(l10n.settingsSaveGroup),
                     ),
                   ),

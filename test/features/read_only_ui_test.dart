@@ -4,6 +4,7 @@ import 'package:tastememory/core/models/models.dart';
 import 'package:tastememory/core/sync_core/invite.dart';
 import 'package:tastememory/features/catalog/presentation/catalog_page.dart';
 import 'package:tastememory/features/group/group_page.dart';
+import 'package:tastememory/features/group/group_profile_screen.dart';
 import 'package:tastememory/features/group/groups_screen.dart';
 import 'package:tastememory/features/settings/settings_screen.dart';
 import 'package:tastememory/features/shopping/presentation/shopping_list_screen.dart';
@@ -107,6 +108,23 @@ void main() {
     expect(find.text('Milk'), findsNothing);
     expect(find.text('Product deleted'), findsOneWidget);
     await drainSnackBars(tester);
+    await unmountApp(tester);
+  });
+
+  testWidgets('viewer group profile screen is read-only when opened directly', (
+    WidgetTester tester,
+  ) async {
+    useTallViewport(tester);
+    final _Fixture f = await _viewerFixture();
+
+    await tester.pumpWidget(
+      wrapApp(f.bob, GroupProfileScreen(groupId: f.group.groupId)),
+    );
+    await settleDatabase(tester);
+    expect(find.textContaining('Family'), findsOneWidget);
+    expect(find.byType(TextField), findsNothing);
+    expect(find.text('Save group'), findsNothing);
+
     await unmountApp(tester);
   });
 
