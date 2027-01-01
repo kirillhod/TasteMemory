@@ -109,6 +109,7 @@ class _ShoppingListScreenState extends ConsumerState<ShoppingListScreen> {
     ShoppingItem item,
     Product? product,
     bool showTaken, {
+    required bool canWrite,
     List<GroupMember> members = const <GroupMember>[],
   }) async {
     final _ItemEditResult? result = await showModalBottomSheet<_ItemEditResult>(
@@ -119,6 +120,7 @@ class _ShoppingListScreenState extends ConsumerState<ShoppingListScreen> {
         item: item,
         product: product,
         showTaken: showTaken,
+        readOnly: !canWrite,
         members: members,
       ),
     );
@@ -440,17 +442,22 @@ class _ShoppingListScreenState extends ConsumerState<ShoppingListScreen> {
                               assigneeLabel: hint == null ? aLabel : null,
                               hint: hint,
                               onMinus: isActive
-                                  ? (item.takenQty > 0 ? () => _changeTaken(item, -1) : null)
+                                  ? (canWrite && item.takenQty > 0
+                                      ? () => _changeTaken(item, -1)
+                                      : null)
                                   : (canWrite && item.qtyNeeded > 1
                                       ? () => _changeNeeded(item, -1)
                                       : null),
                               onPlus: isActive
-                                  ? (item.takenQty < item.qtyNeeded ? () => _changeTaken(item, 1) : null)
+                                  ? (canWrite && item.takenQty < item.qtyNeeded
+                                      ? () => _changeTaken(item, 1)
+                                      : null)
                                   : (canWrite ? () => _changeNeeded(item, 1) : null),
                               onTap: () => _openItemEditor(
                                 item,
                                 productsByRef[item.productRef],
                                 isActive,
+                                canWrite: canWrite,
                                 members: isGroupList ? groupMembers : const <GroupMember>[],
                               ),
                             );
@@ -478,12 +485,15 @@ class _ShoppingListScreenState extends ConsumerState<ShoppingListScreen> {
                                 counter: '${item.takenQty}/${item.qtyNeeded}',
                                 assigneeLabel: hint == null ? aLabel : null,
                                 hint: hint,
-                                onMinus: item.takenQty > 0 ? () => _changeTaken(item, -1) : null,
+                                onMinus: canWrite && item.takenQty > 0
+                                    ? () => _changeTaken(item, -1)
+                                    : null,
                                 onPlus: null,
                                 onTap: () => _openItemEditor(
                                   item,
                                   productsByRef[item.productRef],
                                   isActive,
+                                  canWrite: canWrite,
                                   members: isGroupList ? groupMembers : const <GroupMember>[],
                                 ),
                               );
@@ -493,7 +503,7 @@ class _ShoppingListScreenState extends ConsumerState<ShoppingListScreen> {
                     ],
                   ),
           ),
-          if (isActive)
+          if (isActive && canWrite)
             SafeArea(
               top: false,
               child: Padding(
@@ -847,12 +857,14 @@ class _ShoppingItemEditSheet extends StatefulWidget {
     required this.item,
     required this.product,
     required this.showTaken,
+    this.readOnly = false,
     this.members = const <GroupMember>[],
   });
 
   final ShoppingItem item;
   final Product? product;
   final bool showTaken;
+  final bool readOnly;
   final List<GroupMember> members;
 
   @override
@@ -939,54 +951,74 @@ class _ShoppingItemEditSheetState extends State<_ShoppingItemEditSheet> {
                 ],
               ),
               const SizedBox(height: 12),
-              _StepperRow(
-                label: l10n.shoppingQuantityLabel,
-                value: '$_qty',
-                plusKey: const ValueKey<String>('shoppingEditQtyPlus'),
-                onMinus: () => _changeQty(-1),
-                onPlus: () => _changeQty(1),
-              ),
-              if (widget.showTaken)
+              if (widget.readOnly) ...<Widget>[
+                ListTile(
+                  contentPadding: EdgeInsets.zero,
+                  title: Text(l10n.shoppingQuantityLabel),
+                  trailing: Text('${widget.item.qtyNeeded}'),
+                ),
+                if (widget.showTaken)
+                  ListTile(
+                    contentPadding: EdgeInsets.zero,
+                    title: Text(l10n.shoppingTakenLabel),
+                    trailing: Text('${widget.item.takenQty} / ${widget.item.qtyNeeded}'),
+                  ),
+                if (widget.item.unit != null && widget.item.unit!.trim().isNotEmpty)
+                  ListTile(
+                    contentPadding: EdgeInsets.zero,
+                    title: Text(l10n.shoppingUnitLabel),
+                    trailing: Text(widget.item.unit!.trim()),
+                  ),
+              ] else ...<Widget>[
                 _StepperRow(
-                  label: l10n.shoppingTakenLabel,
-                  value: '$_taken / $_qty',
-                  plusKey: const ValueKey<String>('shoppingEditTakenPlus'),
-                  onMinus: _taken > 0 ? () => _changeTaken(-1) : null,
-                  onPlus: _taken < _qty ? () => _changeTaken(1) : null,
+                  label: l10n.shoppingQuantityLabel,
+                  value: '$_qty',
+                  plusKey: const ValueKey<String>('shoppingEditQtyPlus'),
+                  onMinus: () => _changeQty(-1),
+                  onPlus: () => _changeQty(1),
                 ),
-              if (widget.members.isNotEmpty) ...<Widget>[
-                const SizedBox(height: 8),
-                Text(
-                  l10n.shoppingAssigneeLabel,
-                  style: theme.textTheme.labelLarge?.copyWith(fontWeight: FontWeight.w600),
-                ),
-                const SizedBox(height: 4),
-                Wrap(
-                  spacing: 6,
-                  runSpacing: 4,
-                  children: <Widget>[
-                    ChoiceChip(
-                      label: Text(l10n.shoppingAssigneeAnyone),
-                      selected: _assigneeId.isEmpty,
-                      onSelected: (_) => setState(() => _assigneeId = ''),
-                    ),
-                    for (final GroupMember member in widget.members)
+                if (widget.showTaken)
+                  _StepperRow(
+                    label: l10n.shoppingTakenLabel,
+                    value: '$_taken / $_qty',
+                    plusKey: const ValueKey<String>('shoppingEditTakenPlus'),
+                    onMinus: _taken > 0 ? () => _changeTaken(-1) : null,
+                    onPlus: _taken < _qty ? () => _changeTaken(1) : null,
+                  ),
+                if (widget.members.isNotEmpty) ...<Widget>[
+                  const SizedBox(height: 8),
+                  Text(
+                    l10n.shoppingAssigneeLabel,
+                    style: theme.textTheme.labelLarge?.copyWith(fontWeight: FontWeight.w600),
+                  ),
+                  const SizedBox(height: 4),
+                  Wrap(
+                    spacing: 6,
+                    runSpacing: 4,
+                    children: <Widget>[
                       ChoiceChip(
-                        label: Text('${member.emoji} ${member.name}'),
-                        selected: _assigneeId == member.id,
-                        onSelected: (_) => setState(() => _assigneeId = member.id),
+                        label: Text(l10n.shoppingAssigneeAnyone),
+                        selected: _assigneeId.isEmpty,
+                        onSelected: (_) => setState(() => _assigneeId = ''),
                       ),
-                  ],
+                      for (final GroupMember member in widget.members)
+                        ChoiceChip(
+                          label: Text('${member.emoji} ${member.name}'),
+                          selected: _assigneeId == member.id,
+                          onSelected: (_) => setState(() => _assigneeId = member.id),
+                        ),
+                    ],
+                  ),
+                ],
+                const SizedBox(height: 8),
+                TextField(
+                  controller: _unit,
+                  decoration: InputDecoration(
+                    labelText: l10n.shoppingUnitLabel,
+                    isDense: true,
+                  ),
                 ),
               ],
-              const SizedBox(height: 8),
-              TextField(
-                controller: _unit,
-                decoration: InputDecoration(
-                  labelText: l10n.shoppingUnitLabel,
-                  isDense: true,
-                ),
-              ),
               const SizedBox(height: 8),
               ListTile(
                 contentPadding: EdgeInsets.zero,
@@ -996,43 +1028,52 @@ class _ShoppingItemEditSheetState extends State<_ShoppingItemEditSheet> {
                   const _ItemEditResult(kind: _ItemEditKind.openProduct),
                 ),
               ),
-              ListTile(
-                contentPadding: EdgeInsets.zero,
-                leading: Icon(Icons.delete_outline, color: theme.colorScheme.error),
-                title: Text(
-                  l10n.shoppingRemoveItem,
-                  style: theme.textTheme.bodyMedium?.copyWith(color: theme.colorScheme.error),
-                ),
-                onTap: () => Navigator.of(context).pop(
-                  const _ItemEditResult(kind: _ItemEditKind.remove),
-                ),
-              ),
-              const SizedBox(height: 8),
-              Row(
-                children: <Widget>[
-                  Expanded(
-                    child: TextButton(
-                      onPressed: () => Navigator.of(context).pop(),
-                      child: Text(l10n.cancel),
-                    ),
+              if (!widget.readOnly) ...<Widget>[
+                ListTile(
+                  contentPadding: EdgeInsets.zero,
+                  leading: Icon(Icons.delete_outline, color: theme.colorScheme.error),
+                  title: Text(
+                    l10n.shoppingRemoveItem,
+                    style: theme.textTheme.bodyMedium?.copyWith(color: theme.colorScheme.error),
                   ),
-                  const SizedBox(width: 8),
-                  Expanded(
-                    child: FilledButton(
-                      onPressed: () => Navigator.of(context).pop(
-                        _ItemEditResult(
-                          kind: _ItemEditKind.save,
-                          qtyNeeded: _qty,
-                          takenQty: _taken,
-                          unit: _unit.text.trim(),
-                          assigneeId: _assigneeId.isEmpty ? null : _assigneeId,
-                        ),
+                  onTap: () => Navigator.of(context).pop(
+                    const _ItemEditResult(kind: _ItemEditKind.remove),
+                  ),
+                ),
+                const SizedBox(height: 8),
+                Row(
+                  children: <Widget>[
+                    Expanded(
+                      child: TextButton(
+                        onPressed: () => Navigator.of(context).pop(),
+                        child: Text(l10n.cancel),
                       ),
-                      child: Text(l10n.save),
                     ),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: FilledButton(
+                        onPressed: () => Navigator.of(context).pop(
+                          _ItemEditResult(
+                            kind: _ItemEditKind.save,
+                            qtyNeeded: _qty,
+                            takenQty: _taken,
+                            unit: _unit.text.trim(),
+                            assigneeId: _assigneeId.isEmpty ? null : _assigneeId,
+                          ),
+                        ),
+                        child: Text(l10n.save),
+                      ),
+                    ),
+                  ],
+                ),
+              ] else
+                Align(
+                  alignment: Alignment.centerRight,
+                  child: TextButton(
+                    onPressed: () => Navigator.of(context).pop(),
+                    child: Text(l10n.cancel),
                   ),
-                ],
-              ),
+                ),
             ],
           ),
         ),

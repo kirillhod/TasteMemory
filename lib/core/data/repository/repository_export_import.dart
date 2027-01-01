@@ -1068,7 +1068,7 @@ mixin _ExportOps on _RepositoryCore, _GroupOps, _ProductOps {
           throw ArgumentError.value(targetGroupId, 'targetGroupId', 'unknown group');
         }
         targetGid = target.groupId;
-        await _ensureCanWriteGroup(me, targetGid);
+        await _ensureCanWriteGroup(targetGid);
       }
       if (sourceSpace == targetSpace && sourceGid == targetGid) {
         throw ArgumentError('Source and target contexts are the same');

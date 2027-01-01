@@ -59,8 +59,7 @@ mixin _ShoppingOps on _RepositoryCore, _GroupOps, _ProductOps {
     if (list == null || list.space != Space.group) {
       return;
     }
-    final AuthorProfile me = await _requireProfile();
-    await _ensureCanWriteGroup(me, list.groupId);
+    await _ensureCanWriteGroup(list.groupId);
   }
 
   int _compareShoppingItems(ShoppingItem a, ShoppingItem b) {
@@ -125,8 +124,7 @@ mixin _ShoppingOps on _RepositoryCore, _GroupOps, _ProductOps {
         if (gid.isEmpty) {
           throw StateError('No group yet');
         }
-        final AuthorProfile me = await _requireProfile();
-        await _ensureCanWriteGroup(me, gid);
+        await _ensureCanWriteGroup(gid);
       }
       final ShoppingList list = ShoppingList(
         id: _uuid.v4(),
@@ -161,8 +159,7 @@ mixin _ShoppingOps on _RepositoryCore, _GroupOps, _ProductOps {
         throw ArgumentError.value(id, 'id', 'unknown shopping list');
       }
       if (existing.space == Space.group) {
-        final AuthorProfile me = await _requireProfile();
-        await _ensureCanWriteGroup(me, existing.groupId);
+        await _ensureCanWriteGroup(existing.groupId);
       }
       final DateTime now = _now();
       final int nextVersion = existing.version + 1;
@@ -258,7 +255,7 @@ mixin _ShoppingOps on _RepositoryCore, _GroupOps, _ProductOps {
         throw ArgumentError.value(listId, 'listId', 'unknown shopping list');
       }
       if (list.space == Space.group) {
-        await _ensureCanWriteGroupContext(list.groupId);
+        await _ensureCanWriteGroup(list.groupId);
       }
       final List<String> ids = await activeShoppingListIds();
       ids.remove(listId);
@@ -273,7 +270,7 @@ mixin _ShoppingOps on _RepositoryCore, _GroupOps, _ProductOps {
     await db.transaction(() async {
       final ShoppingList? list = await shoppingListById(listId);
       if (list != null && list.space == Space.group) {
-        await _ensureCanWriteGroupContext(list.groupId);
+        await _ensureCanWriteGroup(list.groupId);
       }
       await _resetShoppingProgressRows(listId);
       final List<String> ids = await activeShoppingListIds();
@@ -288,7 +285,7 @@ mixin _ShoppingOps on _RepositoryCore, _GroupOps, _ProductOps {
   Future<void> focusShoppingList(String listId) async {
     final ShoppingList? list = await shoppingListById(listId);
     if (list != null && list.space == Space.group) {
-      await _ensureCanWriteGroupContext(list.groupId);
+      await _ensureCanWriteGroup(list.groupId);
     }
     final List<String> ids = await activeShoppingListIds();
     if (!ids.contains(listId)) {
@@ -328,8 +325,7 @@ mixin _ShoppingOps on _RepositoryCore, _GroupOps, _ProductOps {
         throw ArgumentError.value(listId, 'listId', 'unknown shopping list');
       }
       if (list.space == Space.group) {
-        final AuthorProfile me = await _requireProfile();
-        await _ensureCanWriteGroup(me, list.groupId);
+        await _ensureCanWriteGroup(list.groupId);
       }
       final Product? product = await productByRef(productRef);
       if (product == null) {

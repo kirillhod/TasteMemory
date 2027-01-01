@@ -177,6 +177,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     final bool profileDirty = _profileDirty(me);
     final bool groupDirty = _groupDirty(manifest);
     final bool hasUnsaved = profileDirty || groupDirty;
+    final bool canWriteGroup = ref.watch(canWriteGroupProvider);
 
     return PopScope(
       canPop: _allowPop || !hasUnsaved,
@@ -217,7 +218,20 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                 SettingsSectionTitle(l10n.settingsGroupSection),
                 if (manifest == null)
                   Text(l10n.settingsGroupEmpty, style: theme.textTheme.bodySmall)
-                else ...<Widget>[
+                else if (!canWriteGroup) ...<Widget>[
+                  Text(
+                    '${manifest.emoji} ${manifest.name}',
+                    style: theme.textTheme.titleMedium,
+                  ),
+                  const SizedBox(height: 6),
+                  Text(
+                    l10n.settingsGroupId(manifest.groupId),
+                    style: theme.textTheme.bodySmall?.copyWith(
+                      color: theme.colorScheme.outline,
+                      fontFamily: 'monospace',
+                    ),
+                  ),
+                ] else ...<Widget>[
                   AvatarEmojiFields(
                     nameController: _groupName,
                     nameLabel: l10n.settingsGroupNameLabel,

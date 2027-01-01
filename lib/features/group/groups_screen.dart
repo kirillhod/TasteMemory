@@ -189,6 +189,10 @@ class _GroupCard extends StatelessWidget {
     final GroupMember? mine = me == null ? null : manifest.memberById(me!.id);
     final bool iLeft = mine?.leftAt != null;
     final bool iRemoved = mine?.removedAt != null;
+    final bool canEditProfile = mine != null &&
+        !iLeft &&
+        !iRemoved &&
+        mine.role != MemberRole.viewer;
 
     return Card(
       margin: const EdgeInsets.only(bottom: 10),
@@ -260,14 +264,15 @@ class _GroupCard extends StatelessWidget {
                 ),
               ),
             if (mine != null && !iLeft) ...<PopupMenuEntry<_GroupAction>>[
-              PopupMenuItem<_GroupAction>(
-                value: _GroupAction.edit,
-                child: ListTile(
-                  contentPadding: EdgeInsets.zero,
-                  leading: const Icon(Icons.edit_outlined),
-                  title: Text(l10n.groupEditAction),
+              if (canEditProfile)
+                PopupMenuItem<_GroupAction>(
+                  value: _GroupAction.edit,
+                  child: ListTile(
+                    contentPadding: EdgeInsets.zero,
+                    leading: const Icon(Icons.edit_outlined),
+                    title: Text(l10n.groupEditAction),
+                  ),
                 ),
-              ),
               PopupMenuItem<_GroupAction>(
                 value: _GroupAction.leave,
                 child: ListTile(

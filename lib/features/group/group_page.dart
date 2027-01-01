@@ -83,6 +83,10 @@ class GroupPage extends ConsumerWidget {
         myMember?.removedAt == null;
     final bool iLeft = myMember?.leftAt != null;
     final bool iRemoved = myMember?.removedAt != null;
+    final bool canWrite = myMember != null &&
+        !iLeft &&
+        !iRemoved &&
+        myMember.role != MemberRole.viewer;
     final DateTime now = DateTime.now();
     final String invitePayload = Invite.fromManifest(manifest).toWebUri().toString();
 
@@ -147,16 +151,17 @@ class GroupPage extends ConsumerWidget {
                           ],
                         ),
                       ),
-                      IconButton(
-                        tooltip: l10n.groupEditAction,
-                        icon: const Icon(Icons.edit_outlined),
-                        onPressed: () => Navigator.of(context).push(
-                          MaterialPageRoute<void>(
-                            builder: (BuildContext _) =>
-                                GroupProfileScreen(groupId: manifest.groupId),
+                      if (canWrite)
+                        IconButton(
+                          tooltip: l10n.groupEditAction,
+                          icon: const Icon(Icons.edit_outlined),
+                          onPressed: () => Navigator.of(context).push(
+                            MaterialPageRoute<void>(
+                              builder: (BuildContext _) =>
+                                  GroupProfileScreen(groupId: manifest.groupId),
+                            ),
                           ),
                         ),
-                      ),
                     ],
                   ),
                   const SizedBox(height: 12),

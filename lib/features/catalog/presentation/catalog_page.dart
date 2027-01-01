@@ -558,22 +558,30 @@ class _CatalogPageState extends ConsumerState<CatalogPage> {
                           row: row,
                           selecting: _selectionMode,
                           selected: _selected.contains(row.product.ref),
+                          canDelete: canWrite,
                           onToggle: () => _toggleSelected(row.product.ref),
                           onLongPress: canWrite
                               ? () => _enterSelection(ref_: row.product.ref)
                               : null,
                         );
-                        if (_selectionMode) {
+                        if (_selectionMode || !canWrite) {
                           return tile;
                         }
                         return Dismissible(
                           key: ValueKey<String>('catalog-${row.product.ref}'),
                           direction: DismissDirection.endToStart,
                           background: _DeleteSwipeBackground(label: l10n.productDeleteAction),
-                          confirmDismiss: (DismissDirection _) =>
-                              _confirmDeleteProduct(context, l10n),
-                          onDismissed: (DismissDirection _) =>
-                              _deleteProduct(context, ref, row.product.ref),
+                          // The row leaves only after the write succeeded; a
+                          // failed delete must not leave a dismissed widget in
+                          // the tree.
+                          confirmDismiss: (DismissDirection _) async {
+                            final ScaffoldMessengerState messenger =
+                                ScaffoldMessenger.of(context);
+                            if (!await _confirmDeleteProduct(context, l10n)) {
+                              return false;
+                            }
+                            return _deleteProduct(ref, l10n, messenger, row.product.ref);
+                          },
                           child: tile,
                         );
                       },
@@ -635,9 +643,12 @@ Future<bool> _confirmDeleteProduct(BuildContext context, AppLocalizations l10n) 
   );
 }
 
-Future<void> _deleteProduct(BuildContext context, WidgetRef ref, String ref_) async {
-  final AppLocalizations l10n = AppLocalizations.of(context);
-  final ScaffoldMessengerState messenger = ScaffoldMessenger.of(context);
+Future<bool> _deleteProduct(
+  WidgetRef ref,
+  AppLocalizations l10n,
+  ScaffoldMessengerState messenger,
+  String ref_,
+) async {
   final Space space = ref.read(writeSpaceProvider);
   final String? groupId = ref.read(activeVerdictGroupIdProvider);
   try {
@@ -645,8 +656,10 @@ Future<void> _deleteProduct(BuildContext context, WidgetRef ref, String ref_) as
         .read(repositoryProvider)
         .deleteProductInContext(ref_, space: space, groupId: groupId);
     messenger.showSnackBar(SnackBar(content: Text(l10n.productDeleted)));
+    return true;
   } on Object catch (error) {
     messenger.showSnackBar(SnackBar(content: Text(appErrorMessage(l10n, error))));
+    return false;
   }
 }
 
@@ -684,6 +697,7 @@ class _CatalogTile extends ConsumerWidget {
     required this.row,
     this.selecting = false,
     this.selected = false,
+    this.canDelete = false,
     this.onToggle,
     this.onLongPress,
   });
@@ -691,6 +705,7 @@ class _CatalogTile extends ConsumerWidget {
   final CatalogRow row;
   final bool selecting;
   final bool selected;
+  final bool canDelete;
   final VoidCallback? onToggle;
   final VoidCallback? onLongPress;
 
@@ -700,16 +715,17 @@ class _CatalogTile extends ConsumerWidget {
     final ThemeData theme = Theme.of(context);
     final bool hasFamily = row.familyCounts.values.any((int count) => count > 0);
     final Widget tile = _buildTile(context, l10n, theme, hasFamily);
-    if (selecting) {
+    if (selecting || !canDelete) {
       return tile;
     }
 
     return Semantics(
       customSemanticsActions: <CustomSemanticsAction, VoidCallback>{
         CustomSemanticsAction(label: l10n.productDeleteAction): () async {
+          final ScaffoldMessengerState messenger = ScaffoldMessenger.of(context);
           final bool confirmed = await _confirmDeleteProduct(context, l10n);
-          if (confirmed && context.mounted) {
-            await _deleteProduct(context, ref, row.product.ref);
+          if (confirmed) {
+            await _deleteProduct(ref, l10n, messenger, row.product.ref);
           }
         },
       },

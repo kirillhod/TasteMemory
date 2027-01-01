@@ -35,7 +35,7 @@ mixin _VerdictOps on _RepositoryCore, _GroupOps {
       final AuthorProfile me = await _requireProfile();
       final String gid = await _resolveGroupId(space, groupId);
       if (space == Space.group) {
-        await _ensureCanWriteGroup(me, gid);
+        await _ensureCanWriteGroup(gid);
       }
       final VerdictRow? prev = await _verdictRow(me.id, productRef, space, gid);
       final DateTime now = _now();
@@ -78,7 +78,7 @@ mixin _VerdictOps on _RepositoryCore, _GroupOps {
       final AuthorProfile me = await _requireProfile();
       final String gid = await _resolveGroupId(space, groupId);
       if (space == Space.group) {
-        await _ensureCanWriteGroup(me, gid);
+        await _ensureCanWriteGroup(gid);
       }
       final DateTime now = _now();
       final int floor = await _versionFloor();
@@ -146,7 +146,7 @@ mixin _VerdictOps on _RepositoryCore, _GroupOps {
       final AuthorProfile me = await _requireProfile();
       final String gid = await _resolveGroupId(space, groupId);
       if (space == Space.group) {
-        await _ensureCanWriteGroup(me, gid);
+        await _ensureCanWriteGroup(gid);
       }
       final VerdictRow? prev = await _verdictRow(me.id, productRef, space, gid);
       if (prev == null || prev.deleted) {
@@ -180,7 +180,7 @@ mixin _VerdictOps on _RepositoryCore, _GroupOps {
         return false;
       }
       final String gid = manifest.groupId;
-      await _ensureCanWriteGroup(me, gid);
+      await _ensureCanWriteGroup(gid);
       final VerdictRow? group = await _verdictRow(me.id, productRef, Space.group, gid);
       if (group == null || group.deleted) {
         return false;

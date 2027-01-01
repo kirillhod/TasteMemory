@@ -307,7 +307,7 @@ mixin _ProductOps on _RepositoryCore {
         ? (groupId ?? _activeGroupIdFromSettings(await _settingsMap()) ?? '')
         : '';
     if (space == Space.group) {
-      await _ensureCanWriteGroupContext(gid);
+      await _ensureCanWriteGroup(gid);
     }
     await db.transaction(() async {
       if (space == Space.personal) {
@@ -400,7 +400,7 @@ mixin _ProductOps on _RepositoryCore {
         ? (groupId ?? _activeGroupIdFromSettings(await _settingsMap()) ?? '')
         : '';
     if (space == Space.group) {
-      await _ensureCanWriteGroupContext(gid);
+      await _ensureCanWriteGroup(gid);
     }
     final List<List<String>> chunks = <List<String>>[
       for (int i = 0; i < unique.length; i += 400)
@@ -548,6 +548,7 @@ mixin _ProductOps on _RepositoryCore {
     if (keepRef == dropRef) {
       throw ArgumentError('Cannot merge a product into itself');
     }
+    await _ensureCanWriteCurrentContext();
     return db.transaction(() async {
       final Product? keep = await productByRef(keepRef);
       final Product? drop = await productByRef(dropRef);
@@ -561,6 +562,38 @@ mixin _ProductOps on _RepositoryCore {
       // Verdicts: remap or resolve per (author, space, group).
       final List<VerdictRow> dropVerdicts =
           await (db.select(db.verdicts)..where((t) => t.productRef.equals(dropRef))).get();
+      // A merge rewrites verdicts, shopping lines and origins of the dropped
+      // product in every context it lives in (ADR-077: read-only groups must
+      // stay untouched). Refuse when I cannot write to any affected group.
+      final Set<String> affectedGroups = <String>{
+        for (final VerdictRow row in dropVerdicts)
+          if (row.space == Space.group && row.groupId.isNotEmpty) row.groupId,
+      };
+      final List<ProductOriginRow> dropOrigins =
+          await (db.select(db.productOrigins)..where((t) => t.productRef.equals(dropRef))).get();
+      for (final ProductOriginRow origin in dropOrigins) {
+        if (origin.space == Space.group && origin.groupId.isNotEmpty) {
+          affectedGroups.add(origin.groupId);
+        }
+      }
+      final List<String> dropListIds = (await (db.select(db.shoppingListItems)
+            ..where((t) => t.productRef.equals(dropRef)))
+          .get())
+          .map((ShoppingItemRow row) => row.listId)
+          .toList();
+      if (dropListIds.isNotEmpty) {
+        final List<ShoppingListRow> lists = await (db.select(db.shoppingLists)
+              ..where((t) => t.id.isIn(dropListIds) & t.space.equalsValue(Space.group)))
+            .get();
+        for (final ShoppingListRow list in lists) {
+          if (list.groupId.isNotEmpty) {
+            affectedGroups.add(list.groupId);
+          }
+        }
+      }
+      for (final String groupId in affectedGroups) {
+        await _ensureCanWriteGroup(groupId);
+      }
       for (final VerdictRow row in dropVerdicts) {
         final Verdict moving = _verdict(row);
         final String gid = row.groupId;

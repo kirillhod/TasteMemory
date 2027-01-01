@@ -97,6 +97,9 @@ mixin _GroupOps on _RepositoryCore {
   Future<List<GroupManifest>> readManifests() async =>
       _manifestsFromSettings(await _settingsMap());
 
+  /// Reads the local manifest of [groupId], or the active group when [groupId]
+  /// is omitted. An explicit unknown id returns `null`: it must never fall back
+  /// to another group's manifest.
   Future<GroupManifest?> readManifest({String? groupId}) async {
     final Map<String, String> s = await _settingsMap();
     final List<GroupManifest> all = _manifestsFromSettings(s);
@@ -109,7 +112,7 @@ mixin _GroupOps on _RepositoryCore {
         return m;
       }
     }
-    return all.first;
+    return groupId == null ? all.first : null;
   }
 
   Future<void> _saveManifest(GroupManifest manifest) async {
@@ -525,23 +528,6 @@ mixin _GroupOps on _RepositoryCore {
     });
   }
 
-  Future<void> _ensureCanWriteGroup(AuthorProfile me, [String? groupId]) async {
-    final GroupManifest? manifest = await readManifest(groupId: groupId);
-    if (manifest == null) {
-      return;
-    }
-    final GroupMember? member = manifest.memberById(me.id);
-    if (member == null) {
-      throw StateError('Not a member of the group');
-    }
-    if (member.leftAt != null) {
-      throw StateError('Left the group');
-    }
-    if (member.role == MemberRole.viewer) {
-      throw StateError('Viewer cannot write to the group');
-    }
-  }
-
   /// Renames the local group. The group id and invite key never change; a
   /// timestamp lets other devices of the same group pick the newer name on sync.
   Future<GroupManifest> updateGroupName(String name, {String? groupId}) =>
@@ -571,6 +557,8 @@ mixin _GroupOps on _RepositoryCore {
       if (manifest == null) {
         throw StateError('No group yet');
       }
+      final AuthorProfile me = await _requireProfile();
+      _assertCanWriteGroup(manifest, me);
       final DateTime now = _now();
       final bool profileTouched = emoji != null || !identical(avatar, _unsetValue);
       final String? nextAvatar = identical(avatar, _unsetValue) ? manifest.avatar : avatar as String?;

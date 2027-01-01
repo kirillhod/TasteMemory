@@ -584,27 +584,41 @@ class _RepositoryCore {
         return map;
       });
 
-  /// Read-only guard for an explicit group context (viewer/left/unknown member
-  /// cannot write). Mirrors `_GroupOps._ensureCanWriteGroup` without needing a
-  /// manifest lookup in `_GroupOps`; unknown groups are a no-op like there.
-  Future<void> _ensureCanWriteGroupContext(String groupId) async {
-    if (groupId.isEmpty) {
-      return;
+  /// Single read-only guard for group writes: an active editor/owner of the
+  /// target group may write, viewer/left/removed/non-members may not, and an
+  /// explicit unknown [groupId] is rejected instead of falling back to another
+  /// group. A null or empty [groupId] targets the active group.
+  Future<void> _ensureCanWriteGroup(String? groupId) async {
+    final Map<String, String> s = await _settingsMap();
+    final List<GroupManifest> all = _manifestsFromSettings(s);
+    final String? wanted = (groupId == null || groupId.isEmpty)
+        ? _activeGroupIdFromSettings(s)
+        : groupId;
+    if (wanted == null || wanted.isEmpty) {
+      throw StateError('No group yet');
     }
     GroupManifest? manifest;
-    for (final GroupManifest m in _manifestsFromSettings(await _settingsMap())) {
-      if (m.groupId == groupId) {
+    for (final GroupManifest m in all) {
+      if (m.groupId == wanted) {
         manifest = m;
         break;
       }
     }
     if (manifest == null) {
-      return;
+      throw StateError('Unknown group');
     }
     final AuthorProfile me = await _requireProfile();
+    _assertCanWriteGroup(manifest, me);
+  }
+
+  /// Role check of [me] against an already loaded [manifest].
+  void _assertCanWriteGroup(GroupManifest manifest, AuthorProfile me) {
     final GroupMember? member = manifest.memberById(me.id);
     if (member == null) {
       throw StateError('Not a member of the group');
+    }
+    if (member.removedAt != null) {
+      throw StateError('Removed from the group');
     }
     if (member.leftAt != null) {
       throw StateError('Left the group');
@@ -619,7 +633,7 @@ class _RepositoryCore {
   Future<void> _ensureCanWriteCurrentContext() async {
     final ({Space space, String groupId}) ctx = await _writeContext();
     if (ctx.space == Space.group) {
-      await _ensureCanWriteGroupContext(ctx.groupId);
+      await _ensureCanWriteGroup(ctx.groupId);
     }
   }
 

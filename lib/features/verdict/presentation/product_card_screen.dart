@@ -278,6 +278,9 @@ class _ProductCardScreenState extends ConsumerState<ProductCardScreen> {
   }
 
   Future<void> _openEdit(Product product) async {
+    if (ref.read(writeSpaceProvider) == Space.group && !ref.read(canWriteGroupProvider)) {
+      return;
+    }
     final bool? deleted = await Navigator.of(context).push<bool>(
       MaterialPageRoute<bool>(
         builder: (BuildContext _) => ProductEditScreen(productRef: product.ref),
@@ -524,7 +527,7 @@ class _ProductCardScreenState extends ConsumerState<ProductCardScreen> {
               icon: const Icon(Icons.edit_outlined),
               onPressed: () => unawaited(_openEdit(product)),
             ),
-          if (product.gtin == null || canTransfer)
+          if ((product.gtin == null && !groupReadOnly) || canTransfer)
             PopupMenuButton<String>(
               onSelected: (String value) {
                 if (value == 'merge') {
@@ -541,7 +544,7 @@ class _ProductCardScreenState extends ConsumerState<ProductCardScreen> {
                 }
               },
               itemBuilder: (BuildContext context) => <PopupMenuEntry<String>>[
-                if (product.gtin == null)
+                if (product.gtin == null && !groupReadOnly)
                   PopupMenuItem<String>(value: 'merge', child: Text(l10n.cardMergeAction)),
                 if (canTransfer)
                   PopupMenuItem<String>(value: 'transfer', child: Text(l10n.transferProductAction)),
@@ -611,7 +614,7 @@ class _ProductCardScreenState extends ConsumerState<ProductCardScreen> {
               ],
             ),
           ],
-          if (OffEnricher.isFallbackName(product.name)) ...<Widget>[
+          if (OffEnricher.isFallbackName(product.name) && !groupReadOnly) ...<Widget>[
             const SizedBox(height: 12),
             Card(
               margin: EdgeInsets.zero,
