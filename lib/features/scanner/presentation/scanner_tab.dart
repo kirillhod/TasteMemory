@@ -415,12 +415,19 @@ class _ScannerTabState extends ConsumerState<ScannerTab> with WidgetsBindingObse
       final String? productRef = await Navigator.of(context).push<String?>(
         MaterialPageRoute<String?>(builder: (BuildContext _) => const ManualAddScreen()),
       );
-      if (productRef != null && mounted && ref.read(activeShoppingListProvider) != null) {
+      if (productRef != null && mounted) {
+        // Same follow-up as UnknownProductScreen._finishCreated: when a
+        // shopping trip is active the new product is handled by the shopping
+        // scan flow, then the product card opens.
         await handleShoppingScanProduct(
           context: context,
           ref: ref,
           productRef: productRef,
         );
+        if (!mounted) {
+          return;
+        }
+        await _openCard(productRef);
       }
     } finally {
       _busy = false;

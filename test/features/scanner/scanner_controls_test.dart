@@ -9,6 +9,7 @@ import 'package:tastememory/core/theme/app_theme.dart';
 import 'package:tastememory/features/scanner/application/scanner_providers.dart';
 import 'package:tastememory/features/scanner/presentation/scanner_tab.dart';
 import 'package:tastememory/features/shell/home_shell.dart';
+import 'package:tastememory/features/verdict/presentation/product_card_screen.dart';
 
 import '../../support/test_harness.dart';
 
@@ -74,6 +75,31 @@ void main() {
     expect(tester.getSize(torch).height, greaterThanOrEqualTo(48));
     expect(tester.takeException(), isNull);
 
+    await unmountApp(tester);
+  });
+
+  testWidgets('manual add from the scanner opens the product card', (
+    WidgetTester tester,
+  ) async {
+    tester.view.physicalSize = const Size(360, 640);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    final TestHarness h = await pumpScanner(tester);
+
+    await tester.tap(find.text('Manually'));
+    for (int i = 0; i < 8; i++) {
+      await tester.pump(const Duration(milliseconds: 40));
+    }
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextField).first, 'Milk');
+    await tester.tap(find.text('Add product'));
+    await tester.pumpAndSettle();
+    await settleDatabase(tester);
+
+    expect(find.byType(ProductCardScreen), findsOneWidget);
+    final List<Product> products = await repoProducts(tester, h);
+    expect(products.single.name, 'Milk');
     await unmountApp(tester);
   });
 
