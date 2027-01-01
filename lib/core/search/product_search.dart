@@ -146,10 +146,13 @@ int? _matchField(_QueryToken query, _FieldIndex field, int weight) {
     }
   }
   for (final String raw in field.rawTokens) {
+    // Prefix search works from 3 characters on ("choc" -> "Chocolate",
+    // "шоко" -> "Шоколад"); two-character queries still need a close match to
+    // avoid matching almost everything.
     if (query.raw.length >= 2 &&
         raw.length > query.raw.length &&
-        raw.length - query.raw.length <= 2 &&
-        raw.startsWith(query.raw)) {
+        raw.startsWith(query.raw) &&
+        (query.raw.length >= 3 || raw.length - query.raw.length <= 2)) {
       return _weighted(_prefixPoints, weight);
     }
   }

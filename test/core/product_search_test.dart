@@ -99,6 +99,22 @@ void main() {
       expect(_matches(product, 'кола кринж'), isFalse);
     });
 
+    test('prefixes from three characters match the start of a word', () {
+      final Product chocolate = _product('chocolate', 'Chocolate bar');
+      final Product chocolateRu = _product('chocolate-ru', 'Шоколад молочный');
+      final Product milk = _product('milk', 'Молоко');
+      final Product exact = _product('exact', 'Choc');
+
+      expect(_matches(chocolate, 'choc'), isTrue);
+      expect(_matches(chocolateRu, 'шоко'), isTrue);
+      expect(_matches(milk, 'моло'), isTrue);
+      // Exact matches still outrank prefix matches.
+      expect(
+        ProductSearchQuery.parse('choc').scoreProduct(exact)!,
+        greaterThan(ProductSearchQuery.parse('choc').scoreProduct(chocolate)!),
+      );
+    });
+
     test(
       'catalog ranks relevance above the selected sort and keeps filters',
       () {
