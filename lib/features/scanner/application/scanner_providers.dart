@@ -58,9 +58,10 @@ final Provider<ImageCodeDecoder> imageCodeDecoderProvider = Provider<ImageCodeDe
 ///   on. `ScannerTab` wakes it when the scan tab becomes active and releases it
 ///   after the post-leave grace period (ADR-027).
 ///
-/// Known limitation (ADR-014): inverted 2D codes (white on black) are not read
-/// by ML Kit by default; `invertImage: true` is the candidate fix to evaluate
-/// on a live device.
+/// Known limitation (ADR-078, evaluated 2026-12-28): inverted 2D codes (white
+/// on black) are not read by ML Kit by default. `invertImage: true` is
+/// deliberately NOT enabled: it converts every frame to a Bitmap and would
+/// flip normal dark-on-light codes unless a dual-pass is built.
 final Provider<MobileScannerController> scannerControllerProvider =
     Provider<MobileScannerController>((Ref ref) {
       final MobileScannerController controller = MobileScannerController(

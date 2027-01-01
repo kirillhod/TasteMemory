@@ -539,11 +539,6 @@ mixin _GroupOps on _RepositoryCore {
     });
   }
 
-  /// Renames the local group. The group id and invite key never change; a
-  /// timestamp lets other devices of the same group pick the newer name on sync.
-  Future<GroupManifest> updateGroupName(String name, {String? groupId}) =>
-      updateGroupProfile(name: name, groupId: groupId);
-
   /// Updates the group profile (name, emoji fallback and optional avatar photo),
   /// mirroring [updateProfile]: omitted [name]/[emoji] keep the current value,
   /// [avatar] omitted keeps it and `null` removes the photo. A group id/key never

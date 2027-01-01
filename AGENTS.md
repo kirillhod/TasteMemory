@@ -140,8 +140,10 @@ Breaking any rule below is an invariant bug:
   `UnknownCode`. Unverified check digit is rejected.
 - **Settings:** keys in `core/data/setting_keys.dart` (profile, language, theme/accent,
   reminder window, flags, manifests); never exported.
-- **Group manifest:** `group_id` UUID v4, `name`, 128-bit hex `key`, `members`,
-  `name_updated_at`; `updateGroupName` changes only name + timestamp, id/key stable.
+- **Group manifest:** `group_id` UUID v4, `name`, 128-bit hex `key`, `members`
+  (profile fields merge by `profile_updated_at`), `name_updated_at`,
+  `profile_updated_at`; `updateGroupProfile` changes name/emoji/avatar only (editor/owner
+  guard; viewer/left rejected), id/key stable.
 - **Profile/avatar:** `AuthorProfile.avatar`/`GroupMember.avatar` optional data URI
   (≤256 px WebP, JPEG fallback), in manifest/export; fallback emoji.
   `updateProfile(avatar: ...)`: omitted keeps, `null` removes. Schema (ADR-047):
@@ -168,9 +170,11 @@ Breaking any rule below is an invariant bug:
   `LanSyncCoordinator` runs only in Group context (restarts on switch, stops in Personal);
   workmanager 15-min task only then, worker checks `activeSyncGroupId()`. `joinGroup` adds
   or rejoins; `group_manifests`, active `active_group_id`/`active_space`; `GroupsScreen`
-  selects/renames/leaves/rejoins/removes (`updateGroupName/leaveGroup/rejoinGroup({groupId})`).
-  Viewer/left are fully read-only (no verdicts, product edits, alias binding, deletion,
-  shopping changes; ADR-077); `shareProduct` copies my verdict or adds a target
+  selects/renames/leaves/rejoins/removes (`updateGroupProfile/leaveGroup/rejoinGroup({groupId})`).
+  Viewer/left are fully read-only (no verdicts, product edits/merge, group profile edits,
+  alias binding, deletion, shopping changes; ADR-077); `_ensureCanWriteGroup` is the
+  single guard and rejects explicit unknown group ids (no fallback to another group);
+  `shareProduct` copies my verdict or adds a target
   `product_origins` row for an unrated card to Personal/another writable group (visible
   with verdict/tombstone/origin; ADR-077); `updateMemberRole`; `removeGroupFromDevice`
   local (also freshness and group origins); foreign import merges into active group

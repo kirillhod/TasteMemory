@@ -59,11 +59,19 @@ mixin _ExportOps on _RepositoryCore, _GroupOps, _ProductOps {
         .toList();
     List<ShoppingItem> shoppingItems = const <ShoppingItem>[];
     if (shoppingLists.isNotEmpty) {
-      final Set<String> listIds = shoppingLists.map((ShoppingList l) => l.id).toSet();
-      shoppingItems = (await db.select(db.shoppingListItems).get())
-          .where((ShoppingItemRow r) => listIds.contains(r.listId))
-          .map(_shoppingItem)
-          .toList();
+      final List<String> listIds = shoppingLists.map((ShoppingList l) => l.id).toList();
+      final List<ShoppingItem> items = <ShoppingItem>[];
+      for (int i = 0; i < listIds.length; i += 400) {
+        final List<String> chunk = listIds.sublist(
+          i,
+          i + 400 > listIds.length ? listIds.length : i + 400,
+        );
+        final List<ShoppingItemRow> rows = await (db.select(db.shoppingListItems)
+              ..where((t) => t.listId.isIn(chunk)))
+            .get();
+        items.addAll(rows.map(_shoppingItem));
+      }
+      shoppingItems = items;
     }
     // Products created in this group travel even without any verdict yet, so
     // an editor's new product card reaches the owner on sync (ADR-072).

@@ -743,30 +743,6 @@ abstract class AppLocalizations {
   /// **'Members: {n}'**
   String groupMembersCount(int n);
 
-  /// No description provided for @groupRenameAction.
-  ///
-  /// In en, this message translates to:
-  /// **'Rename'**
-  String get groupRenameAction;
-
-  /// No description provided for @groupRenameTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Rename group'**
-  String get groupRenameTitle;
-
-  /// No description provided for @groupRenameRequired.
-  ///
-  /// In en, this message translates to:
-  /// **'Enter a group name'**
-  String get groupRenameRequired;
-
-  /// No description provided for @groupRenamed.
-  ///
-  /// In en, this message translates to:
-  /// **'Group renamed'**
-  String get groupRenamed;
-
   /// No description provided for @groupEditAction.
   ///
   /// In en, this message translates to:
@@ -2956,12 +2932,6 @@ abstract class AppLocalizations {
   /// **'English'**
   String get languageEnglish;
 
-  /// No description provided for @avatarLabel.
-  ///
-  /// In en, this message translates to:
-  /// **'Avatar'**
-  String get avatarLabel;
-
   /// No description provided for @avatarPick.
   ///
   /// In en, this message translates to:
@@ -3471,12 +3441,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Done'**
   String get shoppingReviewDone;
-
-  /// No description provided for @shoppingScannerBanner.
-  ///
-  /// In en, this message translates to:
-  /// **'Shopping: {name}'**
-  String shoppingScannerBanner(String name);
 
   /// No description provided for @shoppingScanListTarget.
   ///

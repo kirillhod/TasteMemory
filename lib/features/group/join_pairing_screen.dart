@@ -5,7 +5,6 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../core/models/models.dart';
 import '../../core/providers.dart';
-import '../../core/sync_core/invite.dart';
 import '../../core/sync_core/lan_sync.dart';
 import '../../core/ui/profile_avatar.dart';
 import '../../l10n/generated/app_localizations.dart';
@@ -17,10 +16,9 @@ import '../../core/ui/app_error.dart';
 /// S6.3 pairing after QR join: find the group's device on the local network
 /// and exchange author bundles, with file import as a fallback.
 class JoinPairingScreen extends ConsumerStatefulWidget {
-  const JoinPairingScreen({super.key, required this.manifest, this.invite});
+  const JoinPairingScreen({super.key, required this.manifest});
 
   final GroupManifest manifest;
-  final Invite? invite;
 
   @override
   ConsumerState<JoinPairingScreen> createState() => _JoinPairingScreenState();

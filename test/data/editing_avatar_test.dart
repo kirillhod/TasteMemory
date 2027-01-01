@@ -300,19 +300,19 @@ void main() {
       final DateTime later = h.now.add(const Duration(minutes: 10));
       h.now = later;
 
-      final GroupManifest renamed = await h.repo.updateGroupName('  Одноклассники 11А ');
+      final GroupManifest renamed = await h.repo.updateGroupProfile(name: '  Одноклассники 11А ');
       expect(renamed.name, 'Одноклассники 11А');
       expect(renamed.groupId, created.groupId);
       expect(renamed.key, created.key);
       expect(renamed.nameUpdatedAt, later);
       expect((await h.repo.readManifest())!.name, 'Одноклассники 11А');
 
-      await expectLater(h.repo.updateGroupName('   '), throwsArgumentError);
+      await expectLater(h.repo.updateGroupProfile(name: '   '), throwsArgumentError);
 
       final _RepoHarness solo = _RepoHarness();
       addTearDown(solo.close);
       await solo.start();
-      await expectLater(solo.repo.updateGroupName('Group'), throwsStateError);
+      await expectLater(solo.repo.updateGroupProfile(name: 'Group'), throwsStateError);
     });
 
     test('group rename propagates to the same group id; foreign group keeps my name', () async {
@@ -361,7 +361,7 @@ void main() {
       addTearDown(h.close);
       await h.start(withFamily: true);
       await h.repo.createGroup(name: 'Друзья');
-      await h.repo.updateGroupName('Класс');
+      await h.repo.updateGroupProfile(name: 'Класс');
       final ExportBundle bundle = await h.repo.buildGroupExportBundle();
       expect(bundle.manifest!.name, 'Класс');
       expect(bundle.manifest!.nameUpdatedAt, isNotNull);

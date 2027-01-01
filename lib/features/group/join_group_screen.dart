@@ -88,7 +88,7 @@ class _JoinGroupScreenState extends ConsumerState<JoinGroupScreen> {
       await navigator.pushReplacement(
         MaterialPageRoute<void>(
           builder: (BuildContext _) =>
-              JoinPairingScreen(manifest: manifest, invite: widget.invite),
+              JoinPairingScreen(manifest: manifest),
         ),
       );
     } on Object catch (error) {

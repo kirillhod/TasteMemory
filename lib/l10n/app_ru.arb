@@ -154,10 +154,6 @@
   "@groupMembersCount": {
     "placeholders": { "n": { "type": "int" } }
   },
-  "groupRenameAction": "Переименовать",
-  "groupRenameTitle": "Переименовать группу",
-  "groupRenameRequired": "Введите название группы",
-  "groupRenamed": "Группа переименована",
   "groupEditAction": "Изменить группу",
   "groupProfileTitle": "Профиль группы",
   "groupProfileSaved": "Профиль группы сохранён",
@@ -723,7 +719,6 @@
   "languageSystem": "Как в системе",
   "languageRussian": "Русский",
   "languageEnglish": "English",
-  "avatarLabel": "Аватар",
   "avatarPick": "Выбрать фото",
   "avatarChange": "Заменить фото",
   "avatarRemove": "Убрать фото",
@@ -825,15 +820,11 @@
   "shoppingReviewTryAction": "Добавить в «На пробу»",
   "shoppingReviewInTry": "Уже в «На пробу»",
   "shoppingReviewDone": "Готово",
-  "shoppingScannerBanner": "Покупки: {name}",
   "shoppingScanListTarget": "Список: {name}",
   "@shoppingScanListTarget": {
     "placeholders": { "name": { "type": "String" } }
   },
   "shoppingScanPickListTitle": "В какой список записывать?",
-  "@shoppingScannerBanner": {
-    "placeholders": { "name": { "type": "String" } }
-  },
   "shoppingProgressLabel": "Взято {taken} из {total}",
   "@shoppingProgressLabel": {
     "placeholders": {

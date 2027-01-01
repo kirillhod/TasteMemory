@@ -371,18 +371,6 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get groupRenameAction => 'Rename';
-
-  @override
-  String get groupRenameTitle => 'Rename group';
-
-  @override
-  String get groupRenameRequired => 'Enter a group name';
-
-  @override
-  String get groupRenamed => 'Group renamed';
-
-  @override
   String get groupEditAction => 'Edit group';
 
   @override
@@ -1672,9 +1660,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get languageEnglish => 'English';
 
   @override
-  String get avatarLabel => 'Avatar';
-
-  @override
   String get avatarPick => 'Choose photo';
 
   @override
@@ -1956,11 +1941,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get shoppingReviewDone => 'Done';
-
-  @override
-  String shoppingScannerBanner(String name) {
-    return 'Shopping: $name';
-  }
 
   @override
   String shoppingScanListTarget(String name) {

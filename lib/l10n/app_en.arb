@@ -197,10 +197,6 @@
       }
     }
   },
-  "groupRenameAction": "Rename",
-  "groupRenameTitle": "Rename group",
-  "groupRenameRequired": "Enter a group name",
-  "groupRenamed": "Group renamed",
   "groupEditAction": "Edit group",
   "groupProfileTitle": "Group profile",
   "groupProfileSaved": "Group profile saved",
@@ -960,7 +956,6 @@
   "languageSystem": "System",
   "languageRussian": "Russian",
   "languageEnglish": "English",
-  "avatarLabel": "Avatar",
   "avatarPick": "Choose photo",
   "avatarChange": "Replace photo",
   "avatarRemove": "Remove photo",
@@ -1081,14 +1076,6 @@
   "shoppingReviewTryAction": "Add to “To try”",
   "shoppingReviewInTry": "Already in “To try”",
   "shoppingReviewDone": "Done",
-  "shoppingScannerBanner": "Shopping: {name}",
-  "@shoppingScannerBanner": {
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
-  },
   "shoppingScanListTarget": "List: {name}",
   "@shoppingScanListTarget": {
     "placeholders": {

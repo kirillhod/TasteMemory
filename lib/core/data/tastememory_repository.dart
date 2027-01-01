@@ -64,8 +64,6 @@ class ImportPreview {
   /// A group manifest exists locally and the bundle belongs to another group.
   final bool mergesForeignGroup;
 
-  int get totalVerdicts => newVerdicts + updatedVerdicts + unchangedVerdicts;
-
   bool get isGroup => bundle.exportKind == ExportKind.group;
 }
 
@@ -122,8 +120,6 @@ class TasteMemoryRepository extends _RepositoryCore
     super.docsDirectory,
     super.deviceIdentity,
   });
-
-  static String? photoHashForPath(String? path) => _RepositoryCore.photoHashForPath(path);
 
   static List<GroupManifest> manifestsFromSettings(Map<String, String> s) =>
       _manifestsFromSettings(s);

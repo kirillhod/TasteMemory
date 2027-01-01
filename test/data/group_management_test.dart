@@ -42,7 +42,7 @@ void main() {
 
     // Actions accept an explicit group id and never switch the active group.
     final GroupManifest renamed =
-        await h.repo.updateGroupName('Семья 2', groupId: family.groupId);
+        await h.repo.updateGroupProfile(name: 'Семья 2', groupId: family.groupId);
     expect(renamed.name, 'Семья 2');
     expect((await h.repo.readManifest(groupId: family.groupId))!.name, 'Семья 2');
     expect((await h.repo.readManifest())!.groupId, friends.groupId);

@@ -13,13 +13,14 @@ enum PhotoSource { gallery, camera }
 
 /// Picks photos and stores compressed copies inside the app sandbox.
 /// Photos never leave the device unless they are explicitly embedded in an
-/// export (avatars are small JPEG data URIs; product photos are not exported).
+/// export (product photos travel in ZIP/LAN bundles, ADR-026/052; avatars are
+/// bounded WebP data URIs with a JPEG fallback).
 abstract class PhotoPicker {
   /// Returns the local path of the compressed product photo, or `null` if cancelled.
   Future<String?> pickAndCompress({PhotoSource source = PhotoSource.gallery});
 
-  /// Returns a small avatar JPEG as a `data:image/jpeg;base64,...` URI, or
-  /// `null` if cancelled.
+  /// Returns a small avatar data URI (`data:image/webp;base64,...`, JPEG
+  /// fallback), or `null` if cancelled.
   Future<String?> pickAvatar({PhotoSource source = PhotoSource.gallery});
 }
 

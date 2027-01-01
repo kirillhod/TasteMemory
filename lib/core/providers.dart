@@ -282,12 +282,6 @@ final shoppingListSpaceVerdictsProvider =
           .map((List<Verdict> rows) => rows.where((Verdict v) => !v.deleted).toList()),
     );
 
-/// Every shopping list with an active trip on this device (ADR-055).
-final Provider<Set<String>> activeShoppingListIdsProvider = Provider<Set<String>>((Ref ref) {
-  final List<String> ids = activeShoppingListIdsFromSettings(ref.watch(settingsProvider).value);
-  return ids.toSet();
-});
-
 /// Active shopping trips of the current write context only (ADR-076): personal
 /// lists in Personal, lists of the active group in Group. Order follows the
 /// persisted active-id order (oldest first, latest last).

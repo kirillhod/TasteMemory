@@ -10,9 +10,9 @@ Single place for everything **not done yet**. Rules:
 
 ## Postponed
 
-- **SAF folder sync (S6.6, option C):** postponed 2026-12-24. Needs `saf_util`/`saf_stream`
-  (outside SPEC §7, approval required); group only, never personal. Manual
-  file exchange remains the fallback.
+- **SAF folder sync (S6.6, option C):** postponed 2026-12-24; group only, never
+  personal. Manual file exchange (SAF picker via `saf_util`/`saf_stream`, ADR-015)
+  remains the fallback.
 - **APK size:** not optimizing is a deliberate decision (Q10, ADR-020). Not planned; listed only
   so nobody re-opens it silently.
 
@@ -25,6 +25,8 @@ are recorded in the archived 0.x log and in [`CHANGELOG.md`](../CHANGELOG.md)). 
       skipped by owner 2026-12-27; implementation not live-verified.
 - [ ] Workmanager background LAN sync run (periodic job is scheduled on both phones
       with a 15-minute initial delay; forced early runs are deferred by WorkManager).
+      Re-check after the discovery-window fix: multiple peers in one run, and whether
+      the background node's mDNS instance name collides with a foreground node.
 - [ ] Inexact reminder delivery on Android 14 and after reboot (SPEC §6 #13, #14,
       #22): Android 13 in-window delivery verified 2026-12-27; Android 14 emulator
       could not boot on the host (BIOS virtualization disabled, TCG software mode
@@ -52,8 +54,6 @@ are recorded in the archived 0.x log and in [`CHANGELOG.md`](../CHANGELOG.md)). 
 
 ## Known limitations (accepted for now, not bugs)
 
-- `spaceSelectionProvider` is not persisted between launches (default comes from
-  onboarding).
 - Inverted 2D codes (white-on-black) are not decoded: ML Kit needs dark-on-light;
   `mobile_scanner`'s `invertImage: true` converts every camera frame to a Bitmap and
   inverts it (per-frame CPU) and would flip normal codes unless a dual-pass is built;
