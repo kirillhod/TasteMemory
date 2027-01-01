@@ -36,6 +36,7 @@ String _importIssueText(AppLocalizations l10n, ImportIssue? issue) {
     ImportIssue.productMissingIdentity => l10n.importIssueProductIdentity,
     ImportIssue.productInvalidGtin => l10n.importIssueProductGtin,
     ImportIssue.productInvalidPhotoHash => l10n.importIssueProductPhotoHash,
+    ImportIssue.avatarInvalid => l10n.importIssueAvatarInvalid,
     ImportIssue.duplicateProduct => l10n.importIssueDuplicateProduct,
     ImportIssue.authorMissingIdentity => l10n.importIssueAuthorIdentity,
     ImportIssue.duplicateAuthor => l10n.importIssueDuplicateAuthor,

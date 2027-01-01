@@ -1455,6 +1455,9 @@ class AppLocalizationsEn extends AppLocalizations {
       'A product contains an invalid photo_hash.';
 
   @override
+  String get importIssueAvatarInvalid => 'An avatar is damaged or too large.';
+
+  @override
   String get importIssueDuplicateProduct =>
       'The file contains a duplicate product.';
 

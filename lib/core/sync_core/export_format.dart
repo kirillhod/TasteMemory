@@ -29,6 +29,7 @@ enum ImportIssue {
   productMissingIdentity,
   productInvalidGtin,
   productInvalidPhotoHash,
+  avatarInvalid,
   duplicateProduct,
   authorMissingIdentity,
   duplicateAuthor,
@@ -300,6 +301,12 @@ void _validateBundle(ExportBundle bundle) {
     if (author.id.isEmpty || author.name.trim().isEmpty) {
       fail(ImportIssue.authorMissingIdentity);
     }
+    if (author.id.isEmpty || author.name.trim().isEmpty) {
+      fail(ImportIssue.authorMissingIdentity);
+    }
+    if (!isValidAvatarDataUri(author.avatar)) {
+      fail(ImportIssue.avatarInvalid, author.id);
+    }
     if (!authorIds.add(author.id)) {
       fail(ImportIssue.duplicateAuthor, author.id);
     }
@@ -307,6 +314,9 @@ void _validateBundle(ExportBundle bundle) {
   final AuthorProfile? profile = bundle.profile;
   if (profile != null && (profile.id.isEmpty || profile.name.trim().isEmpty)) {
     fail(ImportIssue.authorMissingIdentity);
+  }
+  if (profile != null && !isValidAvatarDataUri(profile.avatar)) {
+    fail(ImportIssue.avatarInvalid, profile.id);
   }
 
   // --- Manifest (group) -----------------------------------------------------
@@ -316,9 +326,15 @@ void _validateBundle(ExportBundle bundle) {
     if (manifest.groupId.isEmpty || manifest.key.isEmpty || manifest.name.isEmpty) {
       fail(ImportIssue.manifestIncomplete);
     }
+    if (!isValidAvatarDataUri(manifest.avatar)) {
+      fail(ImportIssue.avatarInvalid, manifest.groupId);
+    }
     for (final GroupMember member in manifest.members) {
       if (member.id.isEmpty || member.name.trim().isEmpty) {
         fail(ImportIssue.memberMissingIdentity);
+      }
+      if (!isValidAvatarDataUri(member.avatar)) {
+        fail(ImportIssue.avatarInvalid, member.id);
       }
       if (!memberIds.add(member.id)) {
         fail(ImportIssue.duplicateMember, member.id);

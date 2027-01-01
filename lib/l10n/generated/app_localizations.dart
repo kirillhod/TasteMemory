@@ -2584,6 +2584,12 @@ abstract class AppLocalizations {
   /// **'A product contains an invalid photo_hash.'**
   String get importIssueProductPhotoHash;
 
+  /// No description provided for @importIssueAvatarInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'An avatar is damaged or too large.'**
+  String get importIssueAvatarInvalid;
+
   /// No description provided for @importIssueDuplicateProduct.
   ///
   /// In en, this message translates to:

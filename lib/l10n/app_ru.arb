@@ -651,6 +651,7 @@
   "importIssueProductIdentity": "Товар без идентификатора или названия.",
   "importIssueProductGtin": "Товар содержит некорректный GTIN-14.",
   "importIssueProductPhotoHash": "Товар содержит некорректный photo_hash.",
+  "importIssueAvatarInvalid": "Аватар повреждён или слишком большой.",
   "importIssueDuplicateProduct": "В файле есть повторяющийся товар.",
   "importIssueAuthorIdentity": "Автор без идентификатора или имени.",
   "importIssueDuplicateAuthor": "В файле есть повторяющийся автор.",

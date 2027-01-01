@@ -881,6 +881,7 @@
   "importIssueProductIdentity": "A product has no identifier or name.",
   "importIssueProductGtin": "A product contains an invalid GTIN-14.",
   "importIssueProductPhotoHash": "A product contains an invalid photo_hash.",
+  "importIssueAvatarInvalid": "An avatar is damaged or too large.",
   "importIssueDuplicateProduct": "The file contains a duplicate product.",
   "importIssueAuthorIdentity": "An author has no identifier or name.",
   "importIssueDuplicateAuthor": "The file contains a duplicate author.",

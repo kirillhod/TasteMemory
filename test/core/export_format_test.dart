@@ -450,6 +450,33 @@ void main() {
       );
     });
 
+    test('oversized or malformed avatars are rejected with a structured issue', () {
+      final String huge =
+          'data:image/png;base64,${base64Encode(List<int>.filled(300 * 1024, 1))}';
+      expect(
+        issueOf(encodeExportBundle(groupBundle(
+          authors: <AuthorProfile>[
+            author('me', name: 'Me').copyWith(avatar: huge),
+            author('mom', name: 'Mom'),
+          ],
+        ))),
+        ImportIssue.avatarInvalid,
+      );
+      expect(
+        issueOf(encodeExportBundle(groupBundle(
+          manifestOverride: manifest(
+            members: <GroupMember>[
+              member('me', name: 'Me', role: MemberRole.owner).copyWith(
+                avatar: 'data:image/png;base64,%%%',
+              ),
+              member('mom', name: 'Mom', role: MemberRole.editor),
+            ],
+          ),
+        ))),
+        ImportIssue.avatarInvalid,
+      );
+    });
+
     test('alias must point to a product and be unique', () {
       final CodeAlias bad = CodeAlias(
         code: '2010003007911',

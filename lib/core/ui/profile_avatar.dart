@@ -3,12 +3,13 @@ import 'dart:typed_data';
 
 import 'package:material_ui/material_ui.dart';
 
+import '../models/models.dart';
 import 'emoji_input.dart';
 
 /// Decodes an avatar data URI (`data:image/...;base64,...`) into bytes.
 /// Returns `null` when there is no avatar or it is not a valid data URI.
 Uint8List? decodeAvatarBytes(String? avatar) {
-  if (avatar == null || !avatar.startsWith('data:image/')) {
+  if (avatar == null || avatar.isEmpty || !isValidAvatarDataUri(avatar)) {
     return null;
   }
   final int comma = avatar.indexOf(',');

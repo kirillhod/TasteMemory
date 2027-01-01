@@ -1455,6 +1455,10 @@ class AppLocalizationsRu extends AppLocalizations {
       'Товар содержит некорректный photo_hash.';
 
   @override
+  String get importIssueAvatarInvalid =>
+      'Аватар повреждён или слишком большой.';
+
+  @override
   String get importIssueDuplicateProduct => 'В файле есть повторяющийся товар.';
 
   @override

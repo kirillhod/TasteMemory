@@ -1,7 +1,39 @@
+import 'dart:convert';
+
 import 'package:freezed_annotation/freezed_annotation.dart';
 
 part 'models.freezed.dart';
 part 'models.g.dart';
+
+/// Maximum accepted avatar data URI length (a 256 px WebP/JPEG plus base64
+/// overhead). Protects import, storage and UI decoding from oversized avatars.
+const int kMaxAvatarDataUriLength = 256 * 1024;
+
+/// Whether [avatar] is absent (`null`/empty) or a valid bounded base64 image
+/// data URI (`data:image/...;base64,...`).
+bool isValidAvatarDataUri(String? avatar) {
+  if (avatar == null || avatar.isEmpty) {
+    return true;
+  }
+  if (avatar.length > kMaxAvatarDataUriLength) {
+    return false;
+  }
+  final int comma = avatar.indexOf(',');
+  if (!avatar.startsWith('data:image/') ||
+      comma <= 0 ||
+      comma == avatar.length - 1) {
+    return false;
+  }
+  if (!avatar.substring(0, comma).endsWith(';base64')) {
+    return false;
+  }
+  try {
+    base64Decode(avatar.substring(comma + 1));
+    return true;
+  } on Object {
+    return false;
+  }
+}
 
 /// Version of every open-JSON file / entity schema (SPEC §3, invariant 5).
 const int kSchemaVersion = 1;
