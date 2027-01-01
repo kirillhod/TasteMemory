@@ -4,6 +4,27 @@ Release notes for TasteMemory. The detailed pre-1.0 development history (per-bui
 records, test counts and APK notes) is archived in
 [`docs/archive/CHANGELOG-0.x.md`](docs/archive/CHANGELOG-0.x.md).
 
+## 1.4.0 — 2027-01-01
+
+- Read-only groups are now consistently read-only: viewers and members who left
+  cannot change verdicts, edit or merge products, edit the group profile, delete
+  shopping items or move cards into the group.
+- Group sync and imports are safer: preview matches the group that is actually
+  updated, removed members' opinions and assignments are cleared, product photos
+  are verified before they are stored, and malformed avatar data is rejected.
+- Search now finds words while you are still typing them (from three letters), and
+  Open Food Facts no longer replaces a name you typed yourself unless it is a
+  generated placeholder.
+- Scanning is less surprising: the camera sleeps while another screen is open,
+  manual entry of weighted codes works, manual add opens the new product card, and
+  invite links or files opened at the wrong moment are not lost.
+- Shopping quantities update atomically, reminders work across a full day and
+  across clock/time-zone changes, and the backup reminder refreshes on time
+  instead of waiting for a settings change.
+- Local network sync handles large data safely, stops when you leave its screen,
+  discovers all devices in the background, and no longer collides with the
+  foreground device name.
+
 ## 1.3.0 — 2026-12-31
 
 - Search understands the spelling you remember: Russian and original Latin names,
