@@ -118,7 +118,9 @@ Future<int> runBackgroundLanSync(
   try {
     await node.start();
     final DateTime deadline = DateTime.now().add(discoverWindow);
-    while (DateTime.now().isBefore(deadline) && peers.isEmpty) {
+    // Collect every peer for the whole discovery window; stopping at the first
+    // peer would skip the rest of the group until the next 15-minute run.
+    while (DateTime.now().isBefore(deadline)) {
       await Future<void>.delayed(const Duration(milliseconds: 500));
     }
   } on Object {

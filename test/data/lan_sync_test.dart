@@ -4,6 +4,7 @@ import 'dart:typed_data';
 
 import 'package:drift/drift.dart' show driftRuntimeOptions;
 import 'package:flutter_test/flutter_test.dart';
+import 'package:shelf/shelf.dart' show Request, Response;
 import 'package:tastememory/core/data/tastememory_repository.dart';
 import 'package:tastememory/core/db/app_database.dart';
 import 'package:tastememory/core/models/models.dart';
@@ -95,6 +96,39 @@ void main() {
     expect(second.name, 'Друзья');
     expect((await bob.repo.readManifests()).map((GroupManifest m) => m.groupId), containsAll(<String>['other', created.groupId]));
     expect((await bob.repo.readManifest())!.groupId, 'other');
+  });
+
+  test('LAN server rejects oversized bundle and photo bodies with 413', () async {
+    final _Peer alice = _Peer(tempDocs('tm_lan_limits_'));
+    addTearDown(alice.close);
+    await alice.start('Alice', withFamily: true);
+    final GroupManifest group = await alice.repo.createGroup(name: 'Group');
+    final LanSyncServer server = LanSyncServer(
+      alice.repo,
+      maxBundleBytes: 64,
+      maxPhotoBytes: 64,
+    );
+
+    Future<int> post(String path, List<int> body) async {
+      final Response response = await server.handle(
+        Request(
+          'POST',
+          Uri.parse('http://127.0.0.1$path'),
+          headers: <String, String>{kLanKeyHeader: group.key},
+          body: Stream<List<int>>.value(body),
+        ),
+      );
+      return response.statusCode;
+    }
+
+    expect(await post('/bundle', List<int>.filled(100, 65)), 413);
+    expect(
+      await post(
+        '/photos/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa',
+        List<int>.filled(100, 1),
+      ),
+      413,
+    );
   });
 
   test('connection refused is reported as LanSyncUnreachableException', () async {

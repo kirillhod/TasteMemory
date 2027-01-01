@@ -23,6 +23,7 @@ class _SyncNowScreenState extends ConsumerState<SyncNowScreen> {
   List<LanPeer> _peers = const <LanPeer>[];
   bool _starting = true;
   bool _syncing = false;
+  bool _startedService = false;
   Object? _error;
 
   @override
@@ -41,6 +42,9 @@ class _SyncNowScreenState extends ConsumerState<SyncNowScreen> {
   @override
   void dispose() {
     unawaited(_peerSub?.cancel());
+    if (_startedService) {
+      unawaited(_lan.stop());
+    }
     super.dispose();
   }
 
@@ -55,6 +59,7 @@ class _SyncNowScreenState extends ConsumerState<SyncNowScreen> {
       if (_lan.isRunning) {
         await _lan.refreshDiscovery();
       } else {
+        _startedService = true;
         await _lan.start();
       }
       if (mounted) {

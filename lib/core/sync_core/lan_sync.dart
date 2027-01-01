@@ -18,6 +18,11 @@ const String kLanServiceType = '_tastememory._tcp';
 /// Header carrying the open group invite key for LAN requests (soft auth).
 const String kLanKeyHeader = 'x-tm-key';
 
+/// Upper bounds for inbound LAN bodies: a holder of the group key must not be
+/// able to exhaust the receiver's memory with an unbounded upload.
+const int kLanMaxBundleBytes = 32 * 1024 * 1024;
+const int kLanMaxPhotoBytes = 16 * 1024 * 1024;
+
 /// A TasteMemory device found on the local network.
 class LanPeer {
   const LanPeer({
@@ -96,9 +101,15 @@ class LanSyncUnreachableException extends LanSyncException {
 /// Invariant 1/2: never serves personal rows or foreign verdicts; foreign
 /// bundles that arrive over LAN are merged only through [TasteMemoryRepository.importBundle].
 class LanSyncServer {
-  LanSyncServer(this.repo);
+  LanSyncServer(
+    this.repo, {
+    this.maxBundleBytes = kLanMaxBundleBytes,
+    this.maxPhotoBytes = kLanMaxPhotoBytes,
+  });
 
   final TasteMemoryRepository repo;
+  final int maxBundleBytes;
+  final int maxPhotoBytes;
   HttpServer? _server;
 
   bool get isRunning => _server != null;
@@ -109,7 +120,7 @@ class LanSyncServer {
       return;
     }
     final HttpServer server = await shelf_io.serve(
-      _handle,
+      handle,
       address ?? InternetAddress.anyIPv4,
       port,
     );
@@ -125,7 +136,8 @@ class LanSyncServer {
     }
   }
 
-  Future<Response> _handle(Request request) async {
+  /// Handles one LAN request (also callable directly from tests).
+  Future<Response> handle(Request request) async {
     final GroupManifest? manifest = await repo.readManifest();
     if (manifest == null) {
       return Response.notFound('No group');
@@ -171,7 +183,10 @@ class LanSyncServer {
       }
       if (method == 'POST') {
         try {
-          final Uint8List bytes = await _readBytes(request);
+          final Uint8List? bytes = await _readBytesLimited(request, maxPhotoBytes);
+          if (bytes == null) {
+            return Response(413, body: 'Photo too large');
+          }
           if (photoHashHex(bytes) != hash) {
             return Response.badRequest(body: 'Photo hash mismatch');
           }
@@ -189,7 +204,11 @@ class LanSyncServer {
   Future<Response> _receiveBundle(Request request, GroupManifest localManifest) async {
     final ExportBundle bundle;
     try {
-      bundle = decodeExportBundle(await request.readAsString());
+      final Uint8List? raw = await _readBytesLimited(request, maxBundleBytes);
+      if (raw == null) {
+        return Response(413, body: 'Bundle too large');
+      }
+      bundle = decodeExportBundle(utf8.decode(raw));
     } on Object catch (error) {
       return Response.badRequest(body: error.toString());
     }
@@ -228,9 +247,18 @@ class LanSyncServer {
     }
   }
 
-  Future<Uint8List> _readBytes(Request request) async {
+  /// Reads the request body up to [maxBytes]; returns `null` when the body is
+  /// (or declares to be) larger, without buffering the rest.
+  Future<Uint8List?> _readBytesLimited(Request request, int maxBytes) async {
+    final int? declared = request.contentLength;
+    if (declared != null && declared > maxBytes) {
+      return null;
+    }
     final BytesBuilder builder = BytesBuilder(copy: false);
     await for (final List<int> chunk in request.read()) {
+      if (builder.length + chunk.length > maxBytes) {
+        return null;
+      }
       builder.add(chunk);
     }
     return builder.takeBytes();
