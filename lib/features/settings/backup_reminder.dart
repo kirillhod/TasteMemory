@@ -15,11 +15,17 @@ DateTime? parseBackupTime(String? value) {
 class BackupReminderStatus {
   const BackupReminderStatus({
     required this.due,
+    required this.overdue,
     required this.neverBackedUp,
     this.lastBackupAt,
   });
 
+  /// Whether the catalog card reminder should be shown (respects snooze).
   final bool due;
+
+  /// Whether the last backup is older than the interval, independent of
+  /// snooze (Settings always shows this status).
+  final bool overdue;
   final bool neverBackedUp;
   final DateTime? lastBackupAt;
 }
@@ -31,13 +37,6 @@ BackupReminderStatus evaluateBackupReminder({
   DateTime? snoozedUntil,
 }) {
   final DateTime nowUtc = now.toUtc();
-  if (snoozedUntil != null && nowUtc.isBefore(snoozedUntil.toUtc())) {
-    return BackupReminderStatus(
-      due: false,
-      neverBackedUp: lastBackupAt == null,
-      lastBackupAt: lastBackupAt,
-    );
-  }
   bool staleFrom(DateTime? from) {
     if (from == null) {
       return false;
@@ -45,11 +44,14 @@ BackupReminderStatus evaluateBackupReminder({
     return nowUtc.difference(from.toUtc()).inDays >= kBackupReminderIntervalDays;
   }
 
-  final bool due = lastBackupAt != null
+  final bool overdue = lastBackupAt != null
       ? staleFrom(lastBackupAt)
       : staleFrom(baselineAt);
+  final bool snoozed =
+      snoozedUntil != null && nowUtc.isBefore(snoozedUntil.toUtc());
   return BackupReminderStatus(
-    due: due,
+    due: overdue && !snoozed,
+    overdue: overdue,
     neverBackedUp: lastBackupAt == null,
     lastBackupAt: lastBackupAt,
   );

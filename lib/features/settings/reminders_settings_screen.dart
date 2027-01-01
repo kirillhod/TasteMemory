@@ -54,8 +54,9 @@ class RemindersSettingsScreen extends ConsumerWidget {
       return;
     }
     int minutes = picked.hour * 60 + picked.minute;
-    // Midnight picked as the end means the end of the same day (24:00).
-    if (minutes == 0 && window.startMinutes > 0) {
+    // Midnight picked as the end means the end of the same day (24:00), also
+    // when the start is 00:00 (a full-day window).
+    if (minutes == 0) {
       minutes = ReminderWindow.dayMinutes;
     }
     if (minutes <= window.startMinutes) {

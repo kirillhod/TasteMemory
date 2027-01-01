@@ -209,6 +209,12 @@ void main() {
     final ShoppingList list = await h.repo.createShoppingList(name: 'Старый');
     await h.repo.setSetting(SettingKeys.activeShoppingListId, list.id);
     expect(await h.repo.activeShoppingListIds(), <String>[list.id]);
+
+    // A broken non-list value for the new key also falls back to the legacy id.
+    await h.repo.setSetting(SettingKeys.activeShoppingListIds, '{broken');
+    expect(await h.repo.activeShoppingListIds(), <String>[list.id]);
+    await h.repo.setSetting(SettingKeys.activeShoppingListIds, '"not-a-list"');
+    expect(await h.repo.activeShoppingListIds(), <String>[list.id]);
   });
 
   test('merging manual products moves/merges shopping list lines', () async {

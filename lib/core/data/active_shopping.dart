@@ -28,7 +28,7 @@ List<String> activeShoppingListIdsFromSettings(Map<String, String>? settings) {
     } on FormatException {
       // Broken value: fall through to the legacy single-id fallback.
     }
-    return const <String>[];
+    // Broken/non-list value: fall through to the legacy single-id fallback.
   }
   final String legacy = settings[SettingKeys.activeShoppingListId] ?? '';
   return legacy.isEmpty ? const <String>[] : <String>[legacy];

@@ -46,6 +46,8 @@ void main() {
       snoozedUntil: now.add(const Duration(days: 7)),
     );
     expect(snoozed.due, isFalse);
+    // Settings still shows the overdue status independent of the snooze.
+    expect(snoozed.overdue, isTrue);
 
     final BackupReminderStatus expired = evaluateBackupReminder(
       now: now,
@@ -53,7 +55,15 @@ void main() {
       snoozedUntil: now.subtract(const Duration(seconds: 1)),
     );
     expect(expired.due, isTrue);
+    expect(expired.overdue, isTrue);
     expect(expired.neverBackedUp, isFalse);
+
+    final BackupReminderStatus fresh = evaluateBackupReminder(
+      now: now,
+      lastBackupAt: now.subtract(const Duration(days: 3)),
+    );
+    expect(fresh.due, isFalse);
+    expect(fresh.overdue, isFalse);
   });
 
   test('parseBackupTime handles ISO values and blanks', () {

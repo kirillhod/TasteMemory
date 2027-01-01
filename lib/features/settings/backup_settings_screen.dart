@@ -35,7 +35,7 @@ class BackupSettingsScreen extends ConsumerWidget {
               Text(
                 backupReminder.lastBackupAt == null
                     ? l10n.settingsBackupNever
-                    : (backupReminder.due
+                    : (backupReminder.overdue
                           ? l10n.settingsBackupLastOverdue(
                               _formatBackupDate(context, backupReminder.lastBackupAt!.toLocal()),
                             )
@@ -44,7 +44,7 @@ class BackupSettingsScreen extends ConsumerWidget {
                             )),
                 style: theme.textTheme.bodyMedium?.copyWith(
                   fontWeight: FontWeight.w600,
-                  color: backupReminder.due
+                  color: backupReminder.overdue
                       ? theme.colorScheme.error
                       : theme.colorScheme.onSurfaceVariant,
                 ),

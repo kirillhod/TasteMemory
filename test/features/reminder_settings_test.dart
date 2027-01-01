@@ -126,6 +126,34 @@ void main() {
     await unmountApp(tester);
   });
 
+  testWidgets('a full-day window 00:00-24:00 can be configured', (
+    WidgetTester tester,
+  ) async {
+    useTallViewport(tester);
+    final TestHarness h = await _prepare(tester);
+    await h.repo.setSetting(SettingKeys.reminderStartMinute, '0');
+    await h.repo.setSetting(SettingKeys.reminderEndMinute, '60');
+    await tester.pumpWidget(
+      wrapApp(
+        h,
+        const RemindersSettingsScreen(),
+        alwaysUse24HourFormat: true,
+        overrides: _fakePicker(h),
+      ),
+    );
+    await settleDatabase(tester);
+
+    h.timePicker.nextTime = const TimeOfDay(hour: 0, minute: 0);
+    await tester.tap(find.byKey(const ValueKey<String>('reminderEndField')));
+    await tester.pumpAndSettle();
+    await settleDatabase(tester);
+
+    expect(await h.repo.getSetting(SettingKeys.reminderEndMinute), '1440');
+    expect(find.text('to 00:00'), findsOneWidget);
+    expect(find.text('End time must be later than start time'), findsNothing);
+    await unmountApp(tester);
+  });
+
   testWidgets('phone 12-hour setting formats labels and opens a 12-hour picker even in Russian (ADR-058)', (
     WidgetTester tester,
   ) async {
