@@ -45,6 +45,12 @@ class OffEnricher {
     }
   }
 
+  /// Legacy generated names are exactly "Товар NNNN"/"Product NNNN"; a user
+  /// name like "Product for birthday" must not be treated as a placeholder.
+  static final RegExp _legacyGeneratedName = RegExp(
+    r'^(?:товар|product)\s+\d+$',
+  );
+
   /// Whether [name] is a generated placeholder that OFF data may replace.
   /// Recognises the current placeholders and legacy "Товар NNNN"/"Product NNNN".
   static bool isFallbackName(String name) {
@@ -55,8 +61,7 @@ class OffEnricher {
     return clean == 'без названия' ||
         clean == 'untitled' ||
         clean == 'товар' ||
-        clean.startsWith('товар ') ||
         clean == 'product' ||
-        clean.startsWith('product ');
+        _legacyGeneratedName.hasMatch(clean);
   }
 }

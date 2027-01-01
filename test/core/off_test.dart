@@ -266,11 +266,12 @@ void main() {
 
     test('isFallbackName recognises generated placeholder names only', () {
       expect(OffEnricher.isFallbackName('Untitled'), isTrue);
-      expect(OffEnricher.isFallbackName('Untitled'), isTrue);
+      expect(OffEnricher.isFallbackName('Без названия'), isTrue);
       expect(OffEnricher.isFallbackName('Товар'), isTrue);
       expect(OffEnricher.isFallbackName('Товар 7430'), isTrue);
       expect(OffEnricher.isFallbackName('Product 7430'), isTrue);
       expect(OffEnricher.isFallbackName('Товарная лавка'), isFalse);
+      expect(OffEnricher.isFallbackName('Product for birthday'), isFalse);
       expect(OffEnricher.isFallbackName('Йогурт'), isFalse);
     });
 
