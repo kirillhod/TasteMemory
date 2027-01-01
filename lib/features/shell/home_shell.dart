@@ -51,6 +51,8 @@ class _HomeShellState extends ConsumerState<HomeShell> {
   InviteLinkGateway? _inviteLinkGateway;
   bool _openedFileBusy = false;
   bool _inviteLinkBusy = false;
+  bool _openedFilePending = false;
+  bool _inviteLinkPending = false;
 
   @override
   void initState() {
@@ -63,7 +65,9 @@ class _HomeShellState extends ConsumerState<HomeShell> {
       _openedFileGateway = gateway;
       gateway.setAvailableHandler(_onOpenedFileAvailable);
       unawaited(_consumeOpenedFile());
-      final InviteLinkGateway inviteGateway = ref.read(inviteLinkGatewayProvider);
+      final InviteLinkGateway inviteGateway = ref.read(
+        inviteLinkGatewayProvider,
+      );
       _inviteLinkGateway = inviteGateway;
       inviteGateway.setAvailableHandler(_onInviteLinkAvailable);
       unawaited(_consumeInviteLink());
@@ -78,10 +82,12 @@ class _HomeShellState extends ConsumerState<HomeShell> {
   }
 
   void _onOpenedFileAvailable() {
+    _openedFilePending = true;
     unawaited(_consumeOpenedFile());
   }
 
   void _onInviteLinkAvailable() {
+    _inviteLinkPending = true;
     unawaited(_consumeInviteLink());
   }
 
@@ -91,24 +97,34 @@ class _HomeShellState extends ConsumerState<HomeShell> {
     }
     _inviteLinkBusy = true;
     try {
-      final InviteLinkGateway gateway =
-          _inviteLinkGateway ?? ref.read(inviteLinkGatewayProvider);
-      final String? raw = await gateway.takeInviteLink();
-      if (raw == null || !mounted) {
-        return;
-      }
-      final Invite? invite = Invite.tryParse(raw);
-      if (invite == null) {
-        return;
-      }
-      await Navigator.of(context).push(
-        MaterialPageRoute<void>(
-          builder: (BuildContext _) => JoinGroupScreen(invite: invite),
-        ),
-      );
+      do {
+        _inviteLinkPending = false;
+        await _handleInviteLinkOnce();
+      } while (_inviteLinkPending && mounted);
     } finally {
       _inviteLinkBusy = false;
     }
+    if (_inviteLinkPending && mounted) {
+      unawaited(_consumeInviteLink());
+    }
+  }
+
+  Future<void> _handleInviteLinkOnce() async {
+    final InviteLinkGateway gateway =
+        _inviteLinkGateway ?? ref.read(inviteLinkGatewayProvider);
+    final String? raw = await gateway.takeInviteLink();
+    if (raw == null || !mounted) {
+      return;
+    }
+    final Invite? invite = Invite.tryParse(raw);
+    if (invite == null) {
+      return;
+    }
+    await Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (BuildContext _) => JoinGroupScreen(invite: invite),
+      ),
+    );
   }
 
   Future<void> _consumeOpenedFile() async {
@@ -117,65 +133,77 @@ class _HomeShellState extends ConsumerState<HomeShell> {
     }
     _openedFileBusy = true;
     try {
-      final OpenedFileGateway gateway =
-          _openedFileGateway ?? ref.read(openedFileGatewayProvider);
-      final OpenedFilePayload payload = await gateway.takeOpenedFile();
-      if (!mounted) {
+      do {
+        _openedFilePending = false;
+        await _handleOpenedFileOnce();
+      } while (_openedFilePending && mounted);
+    } finally {
+      _openedFileBusy = false;
+    }
+    if (_openedFilePending && mounted) {
+      unawaited(_consumeOpenedFile());
+    }
+  }
+
+  Future<void> _handleOpenedFileOnce() async {
+    final OpenedFileGateway gateway =
+        _openedFileGateway ?? ref.read(openedFileGatewayProvider);
+    final OpenedFilePayload payload = await gateway.takeOpenedFile();
+    if (!mounted) {
+      return;
+    }
+    switch (payload.status) {
+      case OpenedFileStatus.none:
         return;
-      }
-      switch (payload.status) {
-        case OpenedFileStatus.none:
+      case OpenedFileStatus.error:
+        final AppLocalizations l10n = AppLocalizations.of(context);
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(l10n.importPickFailed(payload.error ?? ''))),
+        );
+        return;
+      case OpenedFileStatus.unsupportedName:
+        await showImportErrorDialog(
+          context,
+          const ImportFormatException(ImportProblem.unsupportedFormat),
+        );
+        return;
+      case OpenedFileStatus.ok:
+        final Uint8List? bytes = payload.bytes;
+        if (bytes == null) {
           return;
-        case OpenedFileStatus.error:
-          final AppLocalizations l10n = AppLocalizations.of(context);
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(content: Text(l10n.importPickFailed(payload.error ?? ''))),
+        }
+        if (isTasteMemoryInviteFileName(payload.name)) {
+          final Invite? invite = Invite.tryParse(
+            utf8.decode(bytes, allowMalformed: true),
+          );
+          if (invite == null) {
+            ScaffoldMessenger.of(context).showSnackBar(
+              SnackBar(
+                content: Text(AppLocalizations.of(context).joinQrNotInviteFile),
+              ),
+            );
+            return;
+          }
+          await Navigator.of(context).push(
+            MaterialPageRoute<void>(
+              builder: (BuildContext _) => JoinGroupScreen(invite: invite),
+            ),
           );
           return;
-        case OpenedFileStatus.unsupportedName:
+        }
+        if (!isTasteMemoryExportFileName(payload.name)) {
           await showImportErrorDialog(
             context,
             const ImportFormatException(ImportProblem.unsupportedFormat),
           );
           return;
-        case OpenedFileStatus.ok:
-          final Uint8List? bytes = payload.bytes;
-          if (bytes == null) {
-            return;
-          }
-          if (isTasteMemoryInviteFileName(payload.name)) {
-            final Invite? invite = Invite.tryParse(
-              utf8.decode(bytes, allowMalformed: true),
-            );
-            if (invite == null) {
-              ScaffoldMessenger.of(context).showSnackBar(
-                SnackBar(content: Text(AppLocalizations.of(context).joinQrNotInviteFile)),
-              );
-              return;
-            }
-            await Navigator.of(context).push(
-              MaterialPageRoute<void>(
-                builder: (BuildContext _) => JoinGroupScreen(invite: invite),
-              ),
-            );
-            return;
-          }
-          if (!isTasteMemoryExportFileName(payload.name)) {
-            await showImportErrorDialog(
-              context,
-              const ImportFormatException(ImportProblem.unsupportedFormat),
-            );
-            return;
-          }
-          await startImportBytesFlow(
-            context,
-            ref,
-            name: payload.name,
-            bytes: bytes,
-          );
-      }
-    } finally {
-      _openedFileBusy = false;
+        }
+        await startImportBytesFlow(
+          context,
+          ref,
+          name: payload.name,
+          bytes: bytes,
+        );
     }
   }
 
@@ -213,7 +241,10 @@ class _HomeShellState extends ConsumerState<HomeShell> {
         children: <Widget>[
           if (dataError != null)
             MaterialBanner(
-              leading: Icon(Icons.error_outline, color: Theme.of(context).colorScheme.error),
+              leading: Icon(
+                Icons.error_outline,
+                color: Theme.of(context).colorScheme.error,
+              ),
               content: Text(l10n.errorGeneric),
               actions: <Widget>[
                 TextButton(
