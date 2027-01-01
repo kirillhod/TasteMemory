@@ -26,13 +26,17 @@ Future<void> leaveGroupFlow(
   final ScaffoldMessengerState messenger = ScaffoldMessenger.of(context);
   final String? activeGroupId = ref.read(activeGroupIdProvider);
   final Space activeSpace = ref.read(activeSpaceProvider);
-  await ref.read(repositoryProvider).leaveGroup(groupId: manifest.groupId);
-  // Leaving the group I am currently viewing must not strand me in its
-  // read-only archive: switch to Personal, the archive stays in Groups.
-  if (activeSpace == Space.group && activeGroupId == manifest.groupId) {
-    ref.read(spaceSelectionProvider.notifier).select(Space.personal);
+  try {
+    await ref.read(repositoryProvider).leaveGroup(groupId: manifest.groupId);
+    // Leaving the group I am currently viewing must not strand me in its
+    // read-only archive: switch to Personal, the archive stays in Groups.
+    if (activeSpace == Space.group && activeGroupId == manifest.groupId) {
+      ref.read(spaceSelectionProvider.notifier).select(Space.personal);
+    }
+    messenger.showSnackBar(SnackBar(content: Text(l10n.groupLeftDone)));
+  } on Object catch (error) {
+    messenger.showSnackBar(SnackBar(content: Text(l10n.exportFailed(appErrorMessage(l10n, error)))));
   }
-  messenger.showSnackBar(SnackBar(content: Text(l10n.groupLeftDone)));
 }
 
 /// Rejoins [manifest]'s group, clearing the "left" badge.
@@ -43,8 +47,12 @@ Future<void> rejoinGroupFlow(
 ) async {
   final AppLocalizations l10n = AppLocalizations.of(context);
   final ScaffoldMessengerState messenger = ScaffoldMessenger.of(context);
-  await ref.read(repositoryProvider).rejoinGroup(groupId: manifest.groupId);
-  messenger.showSnackBar(SnackBar(content: Text(l10n.groupRejoined)));
+  try {
+    await ref.read(repositoryProvider).rejoinGroup(groupId: manifest.groupId);
+    messenger.showSnackBar(SnackBar(content: Text(l10n.groupRejoined)));
+  } on Object catch (error) {
+    messenger.showSnackBar(SnackBar(content: Text(l10n.exportFailed(appErrorMessage(l10n, error)))));
+  }
 }
 
 /// Owner removes [member] and all their group verdicts after confirmation.
@@ -92,6 +100,10 @@ Future<void> removeGroupFlow(
     return;
   }
   final ScaffoldMessengerState messenger = ScaffoldMessenger.of(context);
-  await ref.read(repositoryProvider).removeGroupFromDevice(manifest.groupId);
-  messenger.showSnackBar(SnackBar(content: Text(l10n.groupRemoveDone)));
+  try {
+    await ref.read(repositoryProvider).removeGroupFromDevice(manifest.groupId);
+    messenger.showSnackBar(SnackBar(content: Text(l10n.groupRemoveDone)));
+  } on Object catch (error) {
+    messenger.showSnackBar(SnackBar(content: Text(l10n.exportFailed(appErrorMessage(l10n, error)))));
+  }
 }

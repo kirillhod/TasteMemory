@@ -45,12 +45,16 @@ class _HotspotSectionState extends ConsumerState<HotspotSection> {
     final ScaffoldMessengerState messenger = ScaffoldMessenger.of(context);
     try {
       final HotspotInfo info = await _hotspot.start();
-      if (mounted) {
-        setState(() {
-          _info = info;
-          _busy = false;
-        });
+      if (!mounted) {
+        // The screen went away while the hotspot was starting: stop it instead
+        // of leaving the access point enabled.
+        unawaited(_hotspot.stop());
+        return;
       }
+      setState(() {
+        _info = info;
+        _busy = false;
+      });
     } on Object catch (error) {
       if (mounted) {
         setState(() => _busy = false);
@@ -64,12 +68,21 @@ class _HotspotSectionState extends ConsumerState<HotspotSection> {
       return;
     }
     setState(() => _busy = true);
-    await _hotspot.stop();
-    if (mounted) {
-      setState(() {
-        _info = null;
-        _busy = false;
-      });
+    final AppLocalizations l10n = AppLocalizations.of(context);
+    final ScaffoldMessengerState messenger = ScaffoldMessenger.of(context);
+    try {
+      await _hotspot.stop();
+    } on Object catch (error) {
+      if (mounted) {
+        messenger.showSnackBar(SnackBar(content: Text(l10n.hotspotUnavailable(appErrorMessage(l10n, error)))));
+      }
+    } finally {
+      if (mounted) {
+        setState(() {
+          _info = null;
+          _busy = false;
+        });
+      }
     }
   }
 

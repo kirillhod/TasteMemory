@@ -88,21 +88,11 @@ class _ShoppingListScreenState extends ConsumerState<ShoppingListScreen> {
   }
 
   Future<void> _changeTaken(ShoppingItem item, int delta) async {
-    await ref.read(repositoryProvider).setShoppingItemTaken(
-      item.id,
-      item.takenQty + delta,
-    );
+    await ref.read(repositoryProvider).adjustShoppingItemTaken(item.id, delta);
   }
 
   Future<void> _changeNeeded(ShoppingItem item, int delta) async {
-    final int next = item.qtyNeeded + delta;
-    if (next < 1) {
-      return;
-    }
-    await ref.read(repositoryProvider).updateShoppingItem(
-      id: item.id,
-      qtyNeeded: next,
-    );
+    await ref.read(repositoryProvider).adjustShoppingItemNeeded(item.id, delta);
   }
 
   Future<void> _openItemEditor(

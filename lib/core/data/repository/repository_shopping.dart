@@ -492,6 +492,64 @@ mixin _ShoppingOps on _RepositoryCore, _GroupOps, _ProductOps {
     return _shoppingItem(updated);
   }
 
+  /// Atomic quick +/- for the taken counter: rapid taps before the UI stream
+  /// rebuilds must not overwrite each other with a stale snapshot value.
+  Future<ShoppingItem> adjustShoppingItemTaken(String id, int delta) async {
+    return db.transaction(() async {
+      final ShoppingItemRow? row =
+          await (db.select(db.shoppingListItems)..where((t) => t.id.equals(id))).getSingleOrNull();
+      if (row == null || row.deleted) {
+        throw ArgumentError.value(id, 'id', 'unknown shopping item');
+      }
+      final ShoppingListRow? listRow = await (db.select(db.shoppingLists)
+            ..where((t) => t.id.equals(row.listId)))
+          .getSingleOrNull();
+      await _ensureCanWriteShoppingList(listRow);
+      final int next = (row.takenQty + delta).clamp(0, row.qtyNeeded);
+      if (next != row.takenQty) {
+        await (db.update(db.shoppingListItems)..where((t) => t.id.equals(id))).write(
+          ShoppingListItemsCompanion(takenQty: Value<int>(next)),
+        );
+      }
+      final ShoppingItemRow updated =
+          await (db.select(db.shoppingListItems)..where((t) => t.id.equals(id))).getSingle();
+      return _shoppingItem(updated);
+    });
+  }
+
+  /// Atomic quick +/- for the planned quantity (plan mode).
+  Future<ShoppingItem> adjustShoppingItemNeeded(String id, int delta) async {
+    return db.transaction(() async {
+      final ShoppingItemRow? row =
+          await (db.select(db.shoppingListItems)..where((t) => t.id.equals(id))).getSingleOrNull();
+      if (row == null || row.deleted) {
+        throw ArgumentError.value(id, 'id', 'unknown shopping item');
+      }
+      final ShoppingListRow? listRow = await (db.select(db.shoppingLists)
+            ..where((t) => t.id.equals(row.listId)))
+          .getSingleOrNull();
+      await _ensureCanWriteShoppingList(listRow);
+      final int nextQty = row.qtyNeeded + delta;
+      if (nextQty < 1) {
+        return _shoppingItem(row);
+      }
+      final int nextTaken = row.takenQty > nextQty ? nextQty : row.takenQty;
+      final DateTime now = _now();
+      await (db.update(db.shoppingListItems)..where((t) => t.id.equals(id))).write(
+        ShoppingListItemsCompanion(
+          qtyNeeded: Value<int>(nextQty),
+          takenQty: Value<int>(nextTaken),
+          updatedAt: Value<DateTime>(now),
+          version: Value<int>(row.version + 1),
+        ),
+      );
+      await _touchShoppingList(row.listId, now);
+      final ShoppingItemRow updated =
+          await (db.select(db.shoppingListItems)..where((t) => t.id.equals(id))).getSingle();
+      return _shoppingItem(updated);
+    });
+  }
+
   /// Removes a line. Personal-list lines are deleted physically (device-local);
   /// group-list lines keep a tombstone so the removal syncs (ADR-040).
   Future<void> removeShoppingItem(String id) async {
